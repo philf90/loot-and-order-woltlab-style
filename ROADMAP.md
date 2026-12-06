@@ -1,0 +1,12 @@
+# Roadmap
+- [x] Repository and target version defined
+- [x] Initial visual concept and logo created
+- [x] Initial repository structure and documentation
+- [ ] Transfer original references and header artwork
+- [ ] Generate and approve remaining graphics; optimize derivatives
+- [ ] Obtain WoltLab 6.2.9 base style export and test installation
+- [ ] Handover to Codex or Claude Code for implementation
+- [ ] Implement native style, modular SCSS and necessary templates
+- [ ] Build and validate actual WoltLab import archive
+- [ ] Responsive, accessibility and functional tests
+- [ ] Release 1.0.0 after approval

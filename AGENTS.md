@@ -1,0 +1,2 @@
+# Agent instructions
+Target WoltLab Suite 6.2.9. Read DESIGN.md, ROADMAP.md and docs/acceptance-criteria.md before implementation. Verify actual selectors, style archive format and template APIs against the supplied base export and test installation. Prefer native components and SCSS, never modify core files. Preserve original logo. Do not invent assets, tests or server details. Use feature branches and reviewable commits for implementation. No production deployment or secrets in Git. Document blockers and test evidence. Do not claim an importable style until tested.
