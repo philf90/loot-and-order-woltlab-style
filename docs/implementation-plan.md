@@ -1,0 +1,232 @@
+# Implementierungsplan
+
+Projekt: **Loot & Order – Horde Edition** · Ziel: WoltLab Suite 6.2.9 · Stand: 2026-12-06 (Ende Phase 1)
+
+Grundlage: `docs/technical-analysis.md`. Alle Aussagen zu WoltLab-Interna sind dort mit Quelle belegt.
+Statuswerte: **geplant** · **begonnen** · **abgeschlossen** · **getestet**.
+
+---
+
+## 1. Architekturentscheidungen
+
+Entscheidungen mit „Empfehlung“ werden umgesetzt, sofern der Projektverantwortliche nicht widerspricht.
+Punkte mit erheblicher Folgewirkung sind als **Rückmeldung erforderlich** markiert.
+
+### A1 – Auslieferungsform · *Rückmeldung erforderlich*
+
+| Option | Inhalt | Vorteile | Nachteile |
+|---|---|---|---|
+| **a) Reiner Stilimport** (`.tgz`) | `style.xml`, `variables.xml`, `images.tar` | einfachste Form, ACP → Stile → Importieren | keine Schriftdateien möglich (`woff2` nicht erlaubt); Updates nur per Re-Import; keine Lizenzdateien im Zielsystem |
+| **b) Installationspaket** (`.tar.gz` mit `package.xml`) | Style-PIP (`style.tgz` aus a) + File-PIP (Schriften, Lizenztexte) | Cinzel lokal auslieferbar; versionierte Updates über die Paketverwaltung; saubere Deinstallation; entspricht dem ACP-Export „als Paket“ zzgl. File-PIP | etwas mehr Build-Aufwand; Zielverzeichnis der Schriftdateien muss an der Testinstanz verifiziert werden |
+| c) Paket + Zusatz-Plugin | b) + eigene PHP-/Template-Erweiterung | maximale Freiheit | nicht erforderlich, höherer Wartungsaufwand |
+
+**Empfehlung: b) Installationspaket** als Hauptartefakt; das enthaltene `style.tgz` wird zusätzlich als
+eigenständig importierbares Archiv veröffentlicht (dann ohne Cinzel, mit Fallback-Schrift).
+
+### A2 – Schriften
+
+- **Inter** über die native Stilvariable `wcfFontFamilyGoogle = Inter` (Fallback `wcfFontFamilyFallback = system`).
+  WoltLab lädt die Datei einmalig vom offiziellen Mirror `fonts.woltlab.com` und liefert sie danach lokal aus.
+- **Cinzel** (47 888 Byte, OFL 1.1) über den File-PIP des Pakets, eingebunden per `@font-face` im
+  `individualScss`. Zielpfad (eigener Unterordner, **nicht** `font/families/`, das vom `FontManager` verwaltet
+  wird) wird in Phase 2 an der Testinstanz verifiziert.
+- Rückfalloption ohne Paket: Cinzel als Base64-Data-URI im `individualScss` (≈ 64 KB CSS-Zuwachs) – nur falls A1 = a.
+- Fallback-Stapel: Überschriften `Cinzel, Georgia, "Times New Roman", serif`; Text über WoltLab-Systemschriften.
+- Lizenztexte (OFL 1.1) aus den offiziellen Projekt-Repositories ins Repository (`assets/fonts/LICENSE-*.txt`)
+  und ins Paket; Quelle und Version in `docs/license-information.md`.
+- Hinweis Performance: Die variablen Inter-Dateien sind groß (342 KiB normal, 377 KiB kursiv). Nur der Normalschnitt
+  wird vorgeladen; eine Untermengenbildung wird erst nach Messung und Lizenzprüfung erwogen.
+
+### A3 – Stilvariablen vs. SCSS-Tokens
+
+- Farben, Schriftgrößen, Layoutbreite und Logo werden über die **nativen Stilvariablen** gesetzt
+  (ACP-editierbar, vom Core-SCSS als `var(--wcf…)` genutzt). Zuordnung siehe Abschnitt 3.
+- Projektspezifische Tokens (Texturen, Rahmen, Pergament, Abstände, Schatten) als **SCSS-Variablen** im
+  `individualScss` (eigene Stilvariablen werden beim Import verworfen).
+- Wartungsregel aus dem Update-Verhalten: Nach v1.0.0 werden visuelle Korrekturen bevorzugt im SCSS umgesetzt,
+  weil Re-Import/Update nur das SCSS, nicht aber die übrigen Variablen aktualisiert. Notwendige Variablenänderungen
+  werden in `docs/release-notes.md` als manuelle ACP-Schritte dokumentiert.
+
+### A4 – Templates
+
+**Empfehlung: v1.0.0 ohne Template-Overrides.** Begründung: alle Entwurfselemente sind mit nativen Boxen und CSS
+erreichbar; Templates verhindern automatische Core-Template-Updates und führen beim Paketexport zu
+`excludedpackage com.woltlab.wcf version="6.3.0 Alpha 1"` (ohne Templates erst `7.0.0 Alpha 1`).
+Abweichungen, die nur per Template lösbar wären (z. B. Avatare in „Aktuell online“), werden dokumentiert statt
+umgesetzt, sofern nicht ausdrücklich gewünscht.
+
+### A5 – Dunkelmodus
+
+**Empfehlung:** v1.0.0 mit `hasDarkMode = 0`. Der Stil ist gestalterisch dunkel; ein zweiter Farbsatz verdoppelt
+die Test- und Kontrastmatrix. In Phase 3 an der Testinstanz zu prüfen: Verhalten des Farbschema-Umschalters bei
+`hasDarkMode = 0`.
+
+### A6 – Build-Werkzeuge
+
+- SCSS-Partials (`src/scss/_*.scss`) werden in fester Reihenfolge zu **einem** `individualScss`-String
+  zusammengeführt (scssphp 2.1.0 unterstützt kein `@use`).
+- Validierung mit **scssphp 2.1.0** (identische Version wie WoltLab 6.2.9) über Composer im Build; Testkompilat
+  gegen Core-Bootstrap und Mixins aus dem öffentlichen Tag `6.2.9` (nur zur Build-Zeit, nicht im Repository).
+- XML-Validierung gegen `style.xsd`, `styleVariables.xsd`, `package.xsd` mit `xmllint`.
+- Reproduzierbare Archive: sortierte Einträge, feste Zeitstempel, `gzip -n`, SHA-256 in `dist/SHA256SUMS`.
+- Abgleich der erzeugten Struktur mit einem echten ACP-Export der Testinstanz (Phase 9).
+
+---
+
+## 2. Gestaltungsentscheidungen · *Rückmeldung erforderlich*
+
+| ID | Thema | Befund | Empfehlung |
+|---|---|---|---|
+| E1 | Logo-Komposition | Entwurfslogo (einzeilig, ≈ 2 : 1) ≠ Originallogo (quadratisch) | Originalgetreue quadratische Variante `guild-logo-compact.webp` zentral, 200–240 px, ragt in die Navigationsleiste. Optional neue Breitvariante (G3), nur mit Freigabe |
+| E2 | Reihenfolge Header | Core: Navigation fixiert **oben**, Logo darunter. Entwurf: Logo oben, Navigation darunter | Entwurfsreihenfolge per CSS (`order`, `.pageHeaderPanel { position: static }`); dafür entfällt die beim Scrollen klebende Navigation. Fallback: native Reihenfolge |
+| E3 | Suchfeld | Entwurf: dauerhaft sichtbares Feld in der Navigation. Core: Lupen-Button öffnet Overlay | Nativen Such-Button beibehalten und gestalten; dauerhaftes Feld nur nach erfolgreichem Test |
+| E4 | Begrüßungstext in oberer Leiste | kein natives Element | entfällt; Begrüßung im Willkommensbanner |
+| E5 | Mobiler Header | Spezifikation 120–180 px, Core: fixierte 50-px-Leiste | Native Leiste behalten (kompaktes Logo); darunter nicht fixierter, dekorativer Bereich (Header-Grafik, 120–160 px) – nach visuellem Test |
+| E6 | „Aktuell online“ mit Avataren | Core-Box zeigt nur Namen | native Darstellung (Namen), Abweichung dokumentiert |
+| E7 | Pergamenthelligkeit | Textur (`#CFA367`) dunkler als Entwurf (`≈#E4CBAF`) | Aufhellende Überlagerung (z. B. 30–45 % helles Pergament) über der Textur; Wert per Screenshot-Vergleich festlegen |
+
+---
+
+## 3. Design-Tokens (Vorschlag, in Phase 3 per Kontrastmessung zu bestätigen)
+
+| Token (SCSS) | Wert | Native Stilvariablen (Auswahl) |
+|---|---|---|
+| `$lo-obsidian` | `#100E0D` | `wcfContentBackground` (Seitengrund), `wcfFooterCopyrightBackground` |
+| `$lo-steel` | `#242222` | `wcfSidebarBackground`, `wcfDropdownBackground`, `wcfHeaderMenuBackground` |
+| `$lo-red` | `#C51B14` | `wcfButtonPrimaryBackground`, `wcfHeaderMenuLinkBackgroundActive` |
+| `$lo-red-dark` | ≈ `#7A110D` (Text/Links auf Pergament) | `wcfContentLink` im Pergamentkontext (per SCSS) |
+| `$lo-silver` | `#B9B2A8` | `wcfSidebarText`, `wcfHeaderMenuLink`, `wcfFooterText` |
+| `$lo-gold` | `#E9A52B` | `wcfSidebarLink`, `wcfSidebarHeadlineText`, Fokus-Akzent |
+| `$lo-parchment` | `#D8BC94` | Pergamentflächen (Forenliste, Beiträge) per SCSS |
+| `$lo-ink` | `#190101`–`#291510` (aus Entwurf gemessen) | Text auf Pergament |
+| Status | aus Palette abgeleitet, je ≥ 4,5 : 1 | `wcfStatus{Info,Success,Warning,Error}{Background,Text,Border,Link}` |
+
+Layout: `wcfLayoutMaxWidth = 1440px`, `useFluidLayout = 1`; Abstände/Gutter per SCSS (24 px Desktop, 12–16 px mobil).
+Fokus: sichtbarer Ring ≥ 2 px in Gold auf dunklem und dunklem Rot/Obsidian auf hellem Grund (≥ 3 : 1 gegen beide
+angrenzenden Farben).
+
+---
+
+## 4. Geplante Repository-Struktur (Erweiterung)
+
+```text
+src/
+├── scss/                     # Partials, Reihenfolge in scss/order.txt (Build), kein @use
+│   ├── _variables.scss  _mixins.scss  _typography.scss  _layout.scss  _header.scss
+│   ├── _navigation.scss _hero.scss    _frames.scss      _forum.scss   _threads.scss
+│   ├── _messages.scss   _sidebar.scss _buttons.scss     _forms.scss   _tables.scss
+│   ├── _profiles.scss   _dialogs.scss _notifications.scss _footer.scss _decorations.scss
+│   └── _responsive.scss _accessibility.scss
+├── style/
+│   ├── style.xml.in          # Vorlage, Version/Datum per Build
+│   └── variables.base.xml    # native Stilvariablen (ohne individualScss)
+├── package/
+│   └── package.xml.in        # nur bei A1 = b
+└── templates/                # bleibt leer (A4)
+scripts/
+├── build.sh  validate.sh  extract-style-variables.py  check-assets.py  compile-scss.php
+tests/
+├── responsive/  (Playwright-Spezifikationen)  screenshots/
+dist/                          # Build-Ausgabe, nicht versioniert
+```
+
+Die Partial-Liste entspricht der Vorgabe; `_forum.scss`/`_threads.scss`/`_messages.scss` werden erst nach
+Verifikation der Forum-Selektoren gefüllt.
+
+---
+
+## 5. Phasenplan
+
+### Phase 2 – Entwicklungsumgebung · *geplant*
+1. Reproduzierbare Testumgebung gemäß `docs/development-environment.md` (PHP 8.3, MariaDB ≥ 10.5.15),
+   Download des offiziellen Core-Pakets mit SHA-256-Prüfung.
+2. Installation WoltLab Suite Core 6.2.9; **Forum nur nach Bereitstellung der Lizenz/Installationsdatei (V2)**.
+3. Testdaten (synthetisch): Kategorien, Foren, Unterforen, Themen in allen Zuständen, Beiträge mit Zitaten,
+   Spoilern, Code, Tabellen, Anhängen; Testbenutzer; keine Produktivdaten.
+4. ACP-Export des Standardstils (mit/ohne Bilder, als Paket) → `reference/woltlab-base-style-6.2.9*.tgz`;
+   vollständige Strukturanalyse; Ermittlung zusätzlicher App-Variablen.
+5. Ermittlung der Forum-Selektoren am gerenderten DOM; Dokumentation in `docs/architecture.md`.
+6. Verifikation: Zielpfad für Schriftdateien (A2), Verhalten bei `hasDarkMode = 0` (A5).
+- Ergebnis: dokumentierte, wiederherstellbare Instanz; Basisstilexport; Selektor-Inventar.
+
+### Phase 3 – Stilgrundlagen · *geplant*
+- Design-Tokens, native Variablen (`variables.base.xml`), Typografie inkl. Schriften, SCSS-Grundgerüst,
+  Grundlayout (Breiten, Gutter), Body-Hintergrund mit dunklem Fallback, Asset-Einbindung über `$style_image_path`.
+- Build v0 (`scripts/build.sh`) erzeugt importierbares Archiv; erster Import in die Testinstanz.
+- Prüfung: Import fehlerfrei, CSS kompiliert, keine Konsolenfehler, Kontrastmessung der Tokens.
+
+### Phase 4 – Zentrale Komponenten · *geplant*
+- Header (E1, E2, E5), Logo (`pageLogo`/`pageLogoMobile`), Hauptnavigation inkl. Dropdowns, Benutzerpanel,
+  Willkommensbanner als CMS-Box (`contentTop`, Inhalte konfigurierbar, Hintergrund `hero-background.webp`),
+  Nine-Slice-Rahmen (`border-image`, Slice 32/24 px bzw. 20/12 px, mobil reduziert), Sidebar-Boxen, Footer.
+- Prüfung: Screenshots 1920/1440/1024, Tastaturbedienung Navigation, kein horizontales Scrollen.
+
+### Phase 5 – Forum · *geplant, blockiert durch V2*
+- Forenübersicht (Pergamentzeilen, dunkle Kategorieköpfe, Icons, Statistik, letzter Beitrag, ungelesen),
+  Themenliste (angeheftet, geschlossen, ungelesen, Filter, Sortierung, Pagination, Moderation),
+  Beitragsansicht (Autor, Avatar, Rang, Signatur, Zitat, Spoiler, Code, Tabellen, Anhänge, Reaktionen).
+
+### Phase 6 – Weitere Komponenten · *geplant*
+- Formulare inkl. Validierung, Schaltflächen (Primary/Secondary/Success/Warning/Danger/Disabled), Dialoge,
+  Dropdowns, Tooltips, Profile, Mitgliederliste, Login/Registrierung/Passwort, Benachrichtigungen,
+  Konversationen, Tabellen, Breadcrumbs, Pagination, Suche, Fehler-/Wartungsseiten, CKEditor 5.
+
+### Phase 7 – Responsive · *geplant*
+- Viewports 2560/1920/1440/1280/1024/768/390/360; native mobile Navigation; Dekorationen nur ab ausreichendem
+  Rand (Startwert ≥ 1600 px, per Test); Rahmenbreiten mobil reduziert; Hintergründe mobil sparsam.
+
+### Phase 8 – Qualitätskontrolle · *geplant*
+- Playwright-Suite (Startseite, Header, Navigation, Forum, Thema, Beitrag, Sidebar, Profil, Login,
+  Registrierung, Dialog, Formular, Suche, mobile Navigation), Screenshots je Viewport, Prüfung auf horizontales
+  Scrollen (`scrollWidth ≤ clientWidth`), Konsolenfehler, Fokus-Sichtbarkeit, axe-core-Kontrastprüfung,
+  Netzwerkprüfung (keine externen Requests, `reference/` wird nie geladen), Mockup-Vergleich mit dokumentierten
+  Abweichungen.
+
+### Phase 9 – Packaging · *geplant*
+- `scripts/build.sh` (Struktur- und Asset-Prüfung, SCSS zusammenführen + testkompilieren, Variablen erzeugen,
+  `images.tar`, `style.tgz`, Paket, SHA-256), `scripts/validate.sh` (XSD, Archivinhalt, Dateiendungen,
+  Pfade, Größen), Strukturvergleich mit ACP-Export, Installation **und** Update-Test in frischer Instanz,
+  Deinstallationstest, `docs/installation.md`.
+
+### Phase 10 – Release · *geplant*
+- Release Notes, bekannte Einschränkungen, Lizenzinformationen, Version 1.0.0, finale Abnahme gegen
+  `docs/acceptance-criteria.md`; Bereitstellung erst nach Freigabe.
+
+---
+
+## 6. Zusätzliche Grafikanforderungen
+
+| ID | Zweck | Dateiname | Größe / Format | Anforderungen | Priorität |
+|---|---|---|---|---|---|
+| G1 | WoltLab-Favicon-Vorlage | `assets/logo/favicon-template.png` | 512 × 512 px, PNG, RGBA | Motiv wie `favicon.png` (Horde-Emblem auf dunklem Grund), bei 48 px noch erkennbar, kräftige Kontur, kein Text; volle Deckung oder saubere Transparenz | **erforderlich** |
+| G2 | Body-Hintergrund für große Monitore | `assets/backgrounds/body-background-2560.webp` | 2560 × 1440 px, WebP q≈80, RGB | identische Komposition zu `body-background.webp`, Mitte ruhig/dunkel für Inhalte, keine Texte | optional (nur falls Unschärfe bei 2560 px sichtbar) |
+| G3 | Breite Header-Logo-Variante nach Entwurf | `assets/logo/guild-logo-wide.webp` | ≈ 960 × 480 px (2 : 1), WebP, RGBA | **nur mit ausdrücklicher Freigabe**, da Ableitung des Originallogos; einzeiliger Schriftzug wie im Entwurf | optional |
+
+---
+
+## 7. Testmatrix (Soll)
+
+| Bereich | 2560 | 1920 | 1440 | 1280 | 1024 | 768 | 390 | 360 |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Header/Logo/Navigation | ● | ● | ● | ● | ● | ● | ● | ● |
+| Forenübersicht/Themen/Beiträge | ● | ● | ● | ● | ● | ● | ● | ● |
+| Sidebar | ● | ● | ● | ● | ● (gestapelt) | ● | ● | ● |
+| Formulare/Dialoge/Login | – | ● | – | ● | ● | ● | ● | ● |
+| Dekorationen sichtbar | ● | ● | geprüft | – | – | – | – | – |
+
+Browser: Chromium (vorinstalliert, automatisiert); Firefox/WebKit über Playwright, sofern installierbar;
+Ergebnis wird je Browser getrennt dokumentiert.
+
+---
+
+## 8. Risiken
+
+| Risiko | Wahrscheinlichkeit | Auswirkung | Maßnahme |
+|---|---|---|---|
+| Forum-Lizenz nicht verfügbar | mittel | Forum-Komponenten unverifiziert | Core-Arbeiten vorziehen; Forum-SCSS erst nach Verifikation |
+| Header-Umordnung (E2) bricht Offsets/Overlays | mittel | Dropdowns/Suche falsch positioniert | gezielte Playwright-Tests, Fallback native Reihenfolge |
+| Updates übernehmen Variablenänderungen nicht | sicher (Core-Verhalten) | Farbänderungen nach v1.0 nicht automatisch | Logik im SCSS, Release Notes mit ACP-Schritten |
+| Pergamentkontrast an dunklen Texturstellen | mittel | WCAG-Verfehlung | Aufhellung (E7), dunkles Rot + Unterstreichung für Links |
+| Große Assets/Schriften | mittel | Ladezeit | Logo 512 px, Dekorationen nur Desktop, Textur-Optimierung nach Freigabe |
+| Marken-/Fan-Art-Rechte | unbekannt | öffentliche Verbreitung | Prüfung durch Projektverantwortlichen vor Release |
+| Installierte Plugins unbekannt | hoch | ungeprüfte Darstellung | Liste anfordern (V3), nur installierte Apps testen |
