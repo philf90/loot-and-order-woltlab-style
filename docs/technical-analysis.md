@@ -94,6 +94,8 @@ Die Größen- und Abmessungsübereinstimmung mit dem Manifest ist ein starkes, a
 eine unversehrte Übertragung. Die aktuellen SHA-256-Werte des Repository-Stands sind in Anhang A dokumentiert;
 sie können mit einer nachgereichten `SHA256SUMS` abgeglichen werden.
 
+**Nachtrag 2026-12-06:** `SHA256SUMS` wurde vom Projektverantwortlichen nachgereicht (Commit `35311b2`). `sha256sum -c SHA256SUMS` meldet für alle **29** Einträge (16 Assets, 8 Referenzen, 5 Dokumente) `OK`; die Werte stimmen mit Anhang A überein. V1 ist damit erledigt.
+
 Bewusst **nicht** getan: eine neue `SHA256SUMS` aus dem Repository-Stand zu erzeugen und unter diesem Namen
 abzulegen – sie würde sonst fälschlich als Prüfsummendatei des Asset Packs erscheinen.
 
@@ -423,11 +425,11 @@ Details und Vorschlag: `docs/development-environment.md`.
 
 | ID | Voraussetzung | Blockiert | Verantwortlich |
 |---|---|---|---|
-| V1 | `SHA256SUMS` des Asset Packs | kryptografische Asset-Verifikation | Projektverantwortlicher |
+| V1 | `SHA256SUMS` des Asset Packs | kryptografische Asset-Verifikation | **erledigt** (29/29 OK) |
 | V2 | Lizenz/Installationspaket **WoltLab Suite Forum** für die Testinstanz | Forum-Selektoren, Phasen 5, 8, 9 | Projektverantwortlicher |
 | V3 | Liste der auf der Zielseite installierten Apps und Plugins (inkl. Versionen) | Kompatibilitätstests, Sidebar-Inhalte | Projektverantwortlicher |
 | V4 | ACP-Export des Standardstils aus der Testinstanz (mit Forum) | finale Archivstruktur | entsteht in Phase 2 |
-| V5 | 512 × 512-Favicon-Vorlage | Favicon | ChatGPT-Grafik oder Freigabe Ableitung (G1) |
+| V5 | 512 × 512-Favicon-Vorlage | Favicon | **erledigt:** `assets/logo/favicon-512.png` (Commit `1886872`), 512 × 512 PNG RGB, deckend; bei 48/32 px lesbar. Build legt sie als `favicon-template.png` ab |
 | V6 | Entscheidungen E1–E5 / A1–A3 | Phasen 3–4 | Projektverantwortlicher |
 | V7 | Visuelle Freigabe der KI-abgeleiteten Logo-Varianten (laut Manifest offen) | Header | Projektverantwortlicher |
 | V8 | Rechteprüfung Fan-Art/Marken vor öffentlicher Bereitstellung | Release | Projektverantwortlicher |
