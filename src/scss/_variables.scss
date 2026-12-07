@@ -64,3 +64,25 @@ $lo-focus-color: $lo-gold;
 
 // Bildpfade: $style_image_path zeigt auf images/style-<id>/ (StyleCompiler).
 $lo-image-path: $style_image_path;
+
+// Pergamentflächen der Forenlisten (Phase 5). Textur: assets/textures/parchment-light.webp, erzeugt und
+// gegen diese Textfarben geprüft von scripts/make-derivatives.py; Flächenwerte zusätzlich in check-contrast.py.
+$lo-parchment-bg: #debe90; // Mittelwert der Textur, Rückfallfarbe
+$lo-parchment-ink: #1e0e0a;
+$lo-parchment-dimmed: #4e3b2c;
+$lo-parchment-link: #7a110d;
+$lo-parchment-hover: rgba(30, 14, 10, 0.07); // Overlay über der Textur
+$lo-parchment-rule: rgba(78, 59, 44, 0.35); // Trennlinie zwischen Zeilen (dekorativ)
+
+// Forensymbole: rote Plakette (ungelesen) / dunkelbraune Plakette (gelesen), Symbol weiß
+$lo-node-icon-unread: #c51b14;
+$lo-node-icon-read: #5a3e33;
+$lo-node-icon-fg: #ffffff;
+
+// Kategorieköpfe und Listenköpfe (dunkle Stahlleiste)
+$lo-category-bg-top: #34302e;
+$lo-category-bg-bottom: #1a1716;
+$lo-category-text: #d8bc94;
+
+// Codeblöcke (dunkle Codefläche; Prism-Tokenfarben aus dem dunklen Core-Schema, siehe _messages.scss)
+$lo-code-bg: #0b0a09;

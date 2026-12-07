@@ -29,3 +29,22 @@
 		}
 	}
 }
+
+// Gleiche Box im Inhaltsbereich („Jetzt mitmachen!“, com.woltlab.wcf.RegisterButton.content; Core-Regel
+// .boxesContentTop/.boxesContentBottom .box.boxInfo, 0-3-0): Seitenleistenfarben mit roter Oberkante statt Petrol.
+// Fehler-/Warn-/Erfolgsboxen behalten bewusst ihre Statusfarben.
+.boxesContentTop .box.boxInfo,
+.boxesContentBottom .box.boxInfo {
+	background-color: var(--wcfSidebarBackground);
+	border-color: var(--wcfSidebarBorder);
+	border-top: 3px solid $lo-red-dark;
+	color: var(--wcfSidebarText);
+
+	a:not(.button) {
+		color: var(--wcfSidebarLink);
+	}
+
+	a:not(.button):hover {
+		color: var(--wcfSidebarLinkActive);
+	}
+}

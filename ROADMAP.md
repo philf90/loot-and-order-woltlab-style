@@ -40,7 +40,14 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Favicon set and 160 px mobile logo as reproducible derivatives (`scripts/make-derivatives.py`)
   - [x] Package update path (`fromversion="0.*"`) — **tested** locally; finding: WoltLab updates keep all variables except SCSS → variable changes need reinstall (documented)
   - [x] Owner test instance: v0.1.0 uninstalled, v0.2.0 installed, banner box created — **tested** 2026-12-07: 6 pages × 4 viewports (1920/1440/1024/390) without console/HTTP errors, external requests or overflow; component check 0 violations; Phase 3 readability finding fixed (`docs/development-environment.md` §5c-3)
-- [ ] Phase 5 – Forum components (no longer blocked: Forum test instance with test data available)
+- [x] Phase 5 – Forum components (approved 2026-12-07) — completed 2026-12-07 as v0.3.0
+  - [x] Board list: steel category headers (Cinzel, uppercase), parchment rows (texture derivative `parchment-light.webp`), 52 px board badges (unread red with gold edge, read brown), stats, last post, sub-boards — **tested** on the owner instance (guest + logged-in preview)
+  - [x] Thread list: parchment rows, steel list head with sort links, unread red edge, sticky dark edge, closed italic title — **tested** on the owner instance
+  - [x] Post view: author sidebar, rank badge, quote, code (readable syntax colours on dark code surface), spoiler, tables, poll, attachments — **tested** on the owner instance; signatures and reactions not present in the test data → not rendered/tested
+  - [x] Phase 4 leftover fixed: search overlay no longer overlaps the navigation (measured `top` = `navBottom` = 313 px)
+  - [x] Tools: `preview-css.cjs` (inject new CSS into delivered pages, GET only), `measure-contrast.cjs` (contrast against rendered pixels); contrast gate 98 pairs, 0 failing
+  - [x] Owner test instance: update 0.2.0 → 0.3.0 (style ID 3 kept) — **tested** 2026-12-07: 6 pages × 4 viewports without findings, component check 0 violations, rendered contrast 41 selectors ≥ 5.36 : 1 (`docs/development-environment.md` §5c-4); local Core instance: update tested, 20/20 pages without findings
+  - [ ] Moved to Phase 6: pagination styling (core rendering legible), native moderation checkboxes, dialog styling (thread-list filter dialog opens and is usable at 1440/390 px, visual check only)
 - [ ] Phase 6 – Further WoltLab components
 - [ ] Phase 7 – Responsive design
 - [ ] Phase 8 – Quality control (browser, accessibility, performance, mockup comparison)
@@ -56,5 +63,6 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
 - Final package identifier needed before the first installation on the target site (currently provisional `com.example.lootandorder.style`; updates are matched by this identifier)
 - Licence/copyright of the style itself (SCSS, build scripts) not yet defined — needed before release
 - (approved 2026-12-07: Phase 4 and installation on the test instance)
-- Phase 4 review / approval of Phase 5 (forum components) pending
+- (approved 2026-12-07: Phase 4 accepted, Phase 5 approved; reinstall on the test instance for releases with variable changes is OK — style ID changes each time)
+- Phase 5 acceptance and approval of Phase 6 pending
 - (decided 2026-12-06: A1 installation package with style PIP + file PIP; E1–E7 accepted)

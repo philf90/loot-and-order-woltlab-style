@@ -6,6 +6,8 @@ backgrounds/header-background.webp
 backgrounds/hero-background.webp
 frames/frame-panel.png
 frames/frame-heavy.png
+# Pergament der Forenlisten (Ableitung, scripts/make-derivatives.py)
+textures/parchment-light.webp
 # Logo (Stilvariablen pageLogo / pageLogoMobile in variables.base.xml)
 logo/guild-logo-compact.webp
 logo/guild-logo-compact-160.webp

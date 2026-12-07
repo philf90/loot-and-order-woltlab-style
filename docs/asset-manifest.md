@@ -29,10 +29,11 @@ Files included in the archive; GitHub upload pending. Original logo and mockup b
 | `reference/hero-background-source-sheet.png` | 1672 × 941 | 1909307 |
 | `reference/texture-atlas-source.png` | 2172 × 724 | 2933754 |
 
-## Technische Ableitungen (Phase 4, 2026-12-07)
+## Technische Ableitungen (Phase 4 und 5, 2026-12-07)
 
 Erzeugt mit `python3 -I scripts/make-derivatives.py` (Pillow, LANCZOS; Quellen werden nur gelesen; erneuter Lauf
-liefert byte-identische Dateien, geprüft 2026-12-07). Keine neue Gestaltung, nur Skalierung freigegebener Assets.
+liefert byte-identische Dateien, geprüft 2026-12-07). Keine neue Gestaltung, nur Skalierung freigegebener Assets
+bzw. (Phase 5) Aufhellung der freigegebenen Pergamenttextur.
 Im Paket landen die Favicon-Dateien im Wurzelverzeichnis des Stil-Bildordners (Abbildung `quelle => ziel` in
 `src/style/images.txt`), weil WoltLab sie dort erwartet (`favicon-template.png` setzt beim Import `hasFavicon`).
 
@@ -46,6 +47,8 @@ Im Paket landen die Favicon-Dateien im Wurzelverzeichnis des Stil-Bildordners (A
 | `assets/favicon/apple-touch-icon.png` | `favicon-512.png` | 180 × 180 | 57131 | `c28b2764500e9b438b96c1b2725d4e0c123ce297877a28b4f3104f5a3c31e373` |
 | `assets/favicon/mstile-150x150.png` | `favicon-512.png` | 150 × 150 | 41342 | `484cdf43a6462580ba70fe292c731563ee9411047b51625f0bfdbab75d6c247f` |
 | `assets/favicon/favicon-48x48.png` | `favicon-512.png` | 48 × 48 | 5764 | `b7e05dd1ef9cc3e6be2e256ce81996ae93851bedccb7beb0bcd346d0da53a167` |
+| `assets/textures/parchment-light.webp` | `assets/textures/parchment.webp`, 50 % mit `#ECD9B8` gemischt (`Image.blend`), WebP q80; Mittelwert `#DEBE90` | 512 × 512 | 5048 | `4d0fcc105109d95b63b2354e8f7bb42ca04fdf5312d01882025ce3153448388b` |
 
 `src/style/browserconfig.xml` (Kachel `mstile-150x150.png`, Farbe `#100e0d`) wird vom Build ebenfalls in den
-Wurzelordner von `images.tar` gelegt.
+Wurzelordner von `images.tar` gelegt. `parchment-light.webp` liegt im Paket unter `textures/` (Pergamentzeilen der
+Forenlisten, Phase 5); das Skript bricht ab, wenn ein Textkontrast auf der Textur unter 4,5 : 1 fällt.

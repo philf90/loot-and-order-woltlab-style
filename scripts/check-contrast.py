@@ -96,6 +96,31 @@ PAIRS = [
     ("ButtonBackground", "ContentContainerBackground", I, "Schaltflächenfläche vs. Container (Beschriftung trägt die Erkennbarkeit)"),
     ("ToggleButtonBackground", "ContentContainerBackground", U, "Schalter (aus) vs. Container"),
     ("ToggleButtonBackgroundActive", "ContentContainerBackground", U, "Schalter (an) vs. Container"),
+    # SCSS-Tokens ($…) aus src/scss/_variables.scss (Phase 5, Forenlisten). Pergament: Rückfallfarbe der Textur;
+    # die Textur selbst prüft scripts/make-derivatives.py gegen das dunkelste Prozent ihrer Pixel.
+    ("$lo-parchment-ink", "$lo-parchment-bg", T, "Pergament: Text"),
+    ("$lo-parchment-dimmed", "$lo-parchment-bg", T, "Pergament: gedimmter Text"),
+    ("$lo-parchment-link", "$lo-parchment-bg", T, "Pergament: Link"),
+    ("$lo-parchment-ink", "$lo-parchment-bg+hover", T, "Pergament :hover: Text"),
+    ("$lo-parchment-dimmed", "$lo-parchment-bg+hover", T, "Pergament :hover: gedimmter Text"),
+    ("$lo-parchment-link", "$lo-parchment-bg+hover", T, "Pergament :hover: Link"),
+    ("$lo-node-icon-fg", "$lo-node-icon-unread", U, "Forensymbol ungelesen"),
+    ("$lo-node-icon-fg", "$lo-node-icon-read", U, "Forensymbol gelesen"),
+    ("$lo-node-icon-unread", "$lo-parchment-bg", U, "Plakette ungelesen vs. Pergament"),
+    ("$lo-node-icon-read", "$lo-parchment-bg", U, "Plakette gelesen vs. Pergament"),
+    ("$lo-category-text", "$lo-category-bg-top", T, "Kategoriekopf (helle Kante)"),
+    ("$lo-category-text", "$lo-category-bg-bottom", T, "Kategoriekopf (dunkle Kante)"),
+    ("#FOCUS", "$lo-parchment-bg", I, "Fokusring auf Pergament (eigener dunkler Ring, siehe unten)"),
+    ("$lo-parchment-ink", "$lo-parchment-bg", U, "Fokusring auf Pergament (Tintenfarbe)"),
+    # Prism-Tokenfarben in .codeBox (Werte des dunklen Core-Schemas, src/scss/_messages.scss) auf der Codefläche
+    ("#8292a2", "$lo-code-bg", T, "Code: Kommentar/Prolog/Doctype/CDATA"),
+    ("#f8f8f2", "$lo-code-bg", T, "Code: Satzzeichen/Operator/Entity/URL/Variable"),
+    ("#f92672", "$lo-code-bg", T, "Code: Property/Tag/Konstante/Symbol/deleted"),
+    ("#ae81ff", "$lo-code-bg", T, "Code: Boolean/Zahl"),
+    ("#a6e22e", "$lo-code-bg", T, "Code: Selektor/Attributname/String/Char/Builtin/inserted"),
+    ("#e6db74", "$lo-code-bg", T, "Code: At-Rule/Attributwert/Funktion/Klassenname"),
+    ("#66d9ef", "$lo-code-bg", T, "Code: Schlüsselwort"),
+    ("#fd971f", "$lo-code-bg", T, "Code: Regex/important"),
 ]
 
 
@@ -132,13 +157,34 @@ def hexc(c):
     return "#%02X%02X%02X" % c[:3]
 
 
+def scss_tokens():
+    text = (ROOT / "src/scss/_variables.scss").read_text(encoding="utf-8")
+    tokens = {}
+    for m in re.finditer(r"^(\$lo-[a-z0-9-]+):\s*(#[0-9a-fA-F]{6}|rgba\([^)]*\))\s*;", text, re.M):
+        tokens[m.group(1)] = m.group(2)
+    return tokens
+
+
 def main():
     tree = ET.parse(ROOT / "src/style/variables.base.xml")
     v = {e.get("name"): e.text for e in tree.getroot().findall("w:variable", NS)}
     page = parse(v["wcfContentBackground"])
+    tok = scss_tokens()
+
+    def raw(name):
+        if name == "#FOCUS":
+            return FOCUS
+        if name.startswith("$"):
+            return tok[name]
+        if re.fullmatch(r"#[0-9a-fA-F]{6}", name):
+            return name
+        return v["wcf" + name]
 
     def colour(name):
-        c = parse(FOCUS if name == "#FOCUS" else v["wcf" + name])
+        if name.endswith("+hover"):
+            base = colour(name[: -len("+hover")])
+            return over(parse(tok["$lo-parchment-hover"]), base)
+        c = parse(raw(name))
         return over(c, page) if c[3] < 1 else c
 
     markdown = "--markdown" in sys.argv
@@ -149,8 +195,8 @@ def main():
     for fg_name, bg_name, need, ctx in PAIRS:
         bg = colour(bg_name)
         fg = colour(fg_name)
-        if fg_name != "#FOCUS" and parse(v["wcf" + fg_name])[3] < 1:
-            fg = over(parse(v["wcf" + fg_name]), bg)
+        if parse(raw(fg_name))[3] < 1:
+            fg = over(parse(raw(fg_name)), bg)
         r = ratio(fg, bg)
         if need is None:
             verdict = "info"

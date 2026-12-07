@@ -330,6 +330,34 @@ behoben). Screenshots nur im Arbeitsverzeichnis (Box „Team-Mitglieder online�
 
 Entfernen: ACP → Boxen → Banner-Box löschen; Paket wie in §5c-2 deinstallieren.
 
+### 5c-4. Update auf v0.3.0 (Phase 5, freigegeben 2026-12-07)
+
+Vorab, ohne Installation (nur GET): Das neu gebaute `individualScss` wurde mit `preview-css.cjs` in die
+ausgelieferten Seiten der Testinstanz injiziert und an 1440/768/390 px geprüft (Forenübersicht, Forum 4/5,
+Themen 3/6/7: 0 Fehler, kein Overflow); Kontraste mit `measure-contrast.cjs` gemessen (§6 Punkt 7). Für die
+Ansicht „ungelesen“ lief die Vorschau einmal mit Anmeldung als `claude_test`. Ein zweiter Anmeldeversuch für eine
+weitere Messung schlug fehl; er wurde nicht wiederholt, die Messung lief stattdessen als Gast.
+
+Weg: Paket-Update statt Neuinstallation, weil 0.3.0 keine nativen Variablen ändert (nur `individualScss` und ein
+neues Bild, §6 Punkt 4) und so der Update-Pfad auf der Forum-Instanz mitgeprüft wird. Konto `claude_test`,
+`LO_POST_GAP_MS=20000`, eine Anmeldung. Protokoll 2026-12-07: 13:28–13:30 `install-package.cjs
+dist/com.example.lootandorder.style_v0.3.0.tar.gz` (SHA-256
+`bd5ba1eca28cc7267a248d291d676e01cd482feb0018b4e8999388956f41f016`): Anmeldung, Upload, 5 Schritte bis
+`step=success`, alle POST-Antworten HTTP 200, keine WAF-403; Paketliste zeigt ID 10, Version 0.3.0.
+
+Prüfung danach (Gast, nur GET): Stil-ID 3 unverändert (`style/style-3.css`), `images/style-3/textures/
+parchment-light.webp` HTTP 200, 5048 B, SHA-256 identisch mit `assets/`; neue Regeln im ausgelieferten CSS.
+`check-frontend.cjs` 6 Seiten (Dashboard, Forenübersicht, Forum 4, Thema 7, Mitgliederliste, Anmeldung) ×
+4 Viewports (1920/1440/1024/390): 24/24 ohne Befund, Exit 0. `check-components.cjs`: 0 Verstöße; Such-Overlay
+beginnt jetzt bündig an der Navigationsunterkante (1440 px: `top` 313 = `navBottom` 313; in 0.2.0 3 px Überdeckung).
+`measure-contrast.cjs` auf Forenübersicht, Forum 4/5, Themen 3/4/6/7 an 1440/390 px (4 Läufe): 41 Selektoren mit
+Treffer (31 weitere ohne Treffer: ohne eigenen Textknoten oder nicht in den Testdaten), kleinster Wert 5,36 : 1 (Autor letzter Beitrag auf Pergament), 0 unter 4,5. Screenshots nur im
+Arbeitsverzeichnis (Box „Team-Mitglieder online“ kann echte Benutzernamen zeigen).
+
+Lokal vorher: Update 0.2.0 → 0.3.0 (Paket 11, Stil 10 bleibt Standard), Textur in `images/style-10/textures/`
+(SHA-256 identisch), `check-frontend.cjs` 20/20 ohne Befund, `check-components.cjs` 0 Verstöße. Forenansichten
+sind lokal nicht prüfbar (kein Forum-Paket, lizenzpflichtig).
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die
@@ -435,6 +463,16 @@ Systemoptionen geändert).
    gleichem Namen existiert. Entfernen: ACP → Boxen → „Loot & Order – Willkommensbanner (Testinhalt)“ löschen.
 6. Unkomprimiertes CSS erfordert `ENABLE_DEBUG_MODE` **und** `ENABLE_DEVELOPER_TOOLS`
    (`StyleCompiler.class.php` Z. 77–78); auf der Testinstanz des Projektverantwortlichen ist nur der Debug-Modus aktiv.
+7. Vorschau und gerenderter Kontrast (Phase 5, nur GET; ändern nichts auf der Instanz):
+   `node scripts/testenv/preview-css.cjs <baseUrl> build/stage/individual.css <screenshotDir>` injiziert das neu
+   gebaute `individualScss` als `<style>` in die ausgelieferten Seiten (Bildpfade auf die aktive Stil-ID
+   umgeschrieben, Bilder aus `build/stage/images` per `route.fulfill`) und meldet Seitenfehler, HTTP ≥ 400 und
+   horizontales Scrollen. `node scripts/testenv/measure-contrast.cjs <baseUrl> "<selektor>,…" [css]` misst je
+   sichtbarem Element mit eigenem Textknoten die Textfarbe gegen die tatsächlich gerenderten Hintergrundpixel
+   (Text transparent, Screenshot, 1. Perzentil der Leuchtdichte, auf den Elementrahmen beschnitten); Ausgabe der
+   schlechteste Wert je Selektor, Exit 1 unter `LO_MIN_RATIO` (Standard 4,5). Beide: `LO_PAGES="name=/pfad,…"`,
+   `LO_VIEWPORTS="1440x900,390x844"`, `LO_LOGIN=1` (eine Anmeldung je Viewport – auf der Testinstanz sparsam).
+   Ohne `css`-Argument misst `measure-contrast.cjs` den installierten Stil.
 
 Bekannte Abweichung vom Schema: `<instruction type="style" default="true">` – der Style-PIP wertet `default` aus
 (`StylePackageInstallationPlugin.class.php` Z. 42, `isset`), `package.xsd` 6.2.9 erlaubt das Attribut nicht.
@@ -450,6 +488,8 @@ Lokale Instanz nach Phase 3: Testpaket `com.example.lootandorder.a2a5test` deins
 Lokale Instanz nach Phase 4 (2026-12-07): Update 0.1.0 → 0.2.0 getestet (Paket 10, Stil 9), danach deinstalliert
 und 0.2.0 neu installiert (Paket 11, Stil 10 Standard, `pageLogo`/`pageLogoMobile`/220 × 220 gesetzt,
 `hasFavicon = 1`); Box 17 „Loot & Order – Willkommensbanner (Testinhalt)“ auf dem Dashboard.
+
+Lokale Instanz nach Phase 5 (2026-12-07): Update 0.2.0 → 0.3.0 (Paket 11, Stil 10 Standard, Box 17 unverändert).
 
 ## 7. Offene Punkte
 

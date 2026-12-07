@@ -60,7 +60,8 @@
 	// Leiste). Hier liegt die Leiste unter dem Kopfbereich → relativ zur Facade darunter anordnen.
 	.searchBarOpen .pageHeaderSearch {
 		position: absolute;
-		top: calc(100% + #{$lo-nav-height}) !important;
+		// + 3 px: Ober-/Unterkante der Navigation (_navigation.scss, 1 px + 2 px); sonst überdeckt das Overlay die rote Kante
+		top: calc(100% + #{$lo-nav-height} + 3px) !important;
 	}
 }
 

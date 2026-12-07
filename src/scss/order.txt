@@ -10,4 +10,7 @@ _navigation.scss
 _hero.scss
 _sidebar.scss
 _footer.scss
+_forum.scss
+_threads.scss
+_messages.scss
 _accessibility.scss

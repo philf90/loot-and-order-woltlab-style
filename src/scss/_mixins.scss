@@ -34,3 +34,46 @@
 @mixin lo-frame-heavy($width: $lo-frame-heavy) {
 	@include lo-frame("frames/frame-heavy.png", $lo-frame-heavy-slice, $width);
 }
+
+// Pergamentfläche: Textur + lokal umdefinierte Core-Farbvariablen, damit alle Core-Regeln innerhalb der Fläche
+// (Forenliste, Themenliste) automatisch Tinte statt heller Schrift verwenden. Fokusring in Tintenfarbe, weil
+// Gold auf Pergament nur 1,2 : 1 erreicht (scripts/check-contrast.py).
+@mixin lo-parchment-surface {
+	--wcfContentBackground: #{$lo-parchment-bg};
+	--wcfContentText: #{$lo-parchment-ink};
+	--wcfContentText-rgb: 30 14 10;
+	--wcfContentDimmedText: #{$lo-parchment-dimmed};
+	--wcfContentDimmedText-rgb: 78 59 44;
+	--wcfContentLink: #{$lo-parchment-link};
+	--wcfContentLink-rgb: 122 17 13;
+	--wcfContentLinkActive: #{$lo-parchment-ink};
+	--wcfContentLinkActive-rgb: 30 14 10;
+	--wcfContentDimmedLink: #{$lo-parchment-dimmed};
+	--wcfContentDimmedLinkActive: #{$lo-parchment-ink};
+	--wcfContentBorder: #{$lo-parchment-rule};
+	--wcfContentBorderInner: #{$lo-parchment-rule};
+	--wcfTabularBoxBackgroundActive: #{$lo-parchment-hover};
+
+	background-color: $lo-parchment-bg;
+	background-image: lo-image("textures/parchment-light.webp");
+	background-repeat: repeat;
+	color: $lo-parchment-ink;
+
+	a,
+	button,
+	input,
+	summary,
+	[tabindex] {
+		&:focus-visible {
+			outline-color: $lo-parchment-ink;
+		}
+	}
+}
+
+// Dunkle Stahlleiste für Kategorie- und Listenköpfe
+@mixin lo-steel-bar {
+	background-color: $lo-category-bg-bottom;
+	background-image: linear-gradient(to bottom, $lo-category-bg-top 0%, $lo-steel 50%, $lo-category-bg-bottom 100%);
+	border-bottom: 2px solid $lo-red-dark;
+	color: $lo-category-text;
+}

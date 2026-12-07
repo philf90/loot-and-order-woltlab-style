@@ -20,7 +20,15 @@ Herkunft, Größen und Prüfsummen der Bild-Assets: `docs/asset-manifest.md`, `S
 Fan-Art/Marken vor öffentlicher Bereitstellung ist offen (V8, `docs/technical-analysis.md`).
 Die in Phase 4 erzeugten Ableitungen (Mobil-Logo 160 px, Favicon-Größen) sind reine Skalierungen vorhandener
 Assets und teilen deren Rechtestatus; Liste und Prüfsummen in `docs/asset-manifest.md` (Abschnitt „Technische
-Ableitungen“). Das Original-Gildenlogo (`reference/guild-logo-original.webp`) wird nicht verwendet oder verändert.
+Ableitungen“). Die Phase-5-Ableitung `parchment-light.webp` ist eine farblich aufgehellte Fassung von
+`assets/textures/parchment.webp` und teilt deren Rechtestatus. Das Original-Gildenlogo (`reference/guild-logo-original.webp`) wird nicht verwendet oder verändert.
+
+## Übernommene Farbwerte
+
+Die Farben der Syntaxhervorhebung in Codeblöcken (`src/scss/_messages.scss`, 8 Hex-Werte) entsprechen den Werten,
+die WoltLab Suite Core 6.2.9 im eigenen CSS für das dunkle Farbschema ausliefert (`html[data-color-scheme=dark]
+.prism-token…`, gelesen aus dem kompilierten Stil der Testinstanz). Es wird kein Code übernommen, nur Farbwerte;
+Core-Lizenz: LGPL-2.1-or-later.
 
 ## Nur zur Build-Zeit verwendet (nicht im Repository, nicht im Paket)
 

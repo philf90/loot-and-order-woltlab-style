@@ -197,10 +197,30 @@ Verifikation der Forum-Selektoren gefüllt.
   die Navigation (Höhenvorgabe); leere Breadcrumb-Leiste → Phase 6; Such-Overlay überdeckt bei Desktop 3 px der
   Navigationsunterkante (kosmetisch, nächstes Release); Dekorationen (≥ 1600 px) → Phase 7.
 
-### Phase 5 – Forum · *geplant (V2 erledigt)*
+### Phase 5 – Forum · *erledigt 2026-12-07 (v0.3.0)*
 - Forenübersicht (Pergamentzeilen, dunkle Kategorieköpfe, Icons, Statistik, letzter Beitrag, ungelesen),
   Themenliste (angeheftet, geschlossen, ungelesen, Filter, Sortierung, Pagination, Moderation),
   Beitragsansicht (Autor, Avatar, Rang, Signatur, Zitat, Spoiler, Code, Tabellen, Anhänge, Reaktionen).
+- **Ergebnis:** neue Partials `_forum.scss` (Kategorie-Container mit panel-Rahmen, Kategorieköpfe als Stahlleiste mit
+  Cinzel in Versalien, Forenzeilen auf Pergament, Forensymbol als Plakette 52 px – ungelesen rot mit goldener
+  Kontur, gelesen braun –, Unterforen, „Foren ignorieren“), `_threads.scss` (Themenliste auf Pergament,
+  Listenkopf mit Sortierung als Stahlleiste, ungelesen: rote Kante links, angeheftet: dunkle Kante, geschlossen:
+  kursiver Titel), `_messages.scss` (Autorenspalte, Rang-Plakette ohne Farbklasse auf Pergament, Zitat mit
+  Goldkante, Codeblock dunkel mit Stahlkopf und lesbaren Prism-Farben, Spoiler, Tabellen, Umfrage, Anhänge);
+  Mixins `lo-parchment-surface` (lokal umdefinierte Core-Variablen) und `lo-steel-bar`; Pergamenttextur als
+  Ableitung `textures/parchment-light.webp` mit Kontrast-Gate in `make-derivatives.py`; Info-Boxen über/unter dem
+  Inhalt in Seitenleistenfarben; Such-Overlay-Überdeckung aus Phase 4 behoben. Werkzeuge `preview-css.cjs` und
+  `measure-contrast.cjs` (`development-environment.md` §6 Punkt 7). 98 Kontrastpaare im Soll.
+- **Getestet (Testinstanz, Forum 6.2.9):** Update 0.2.0 → 0.3.0 (Stil-ID bleibt); 6 Seiten × 4 Viewports ohne
+  Befund; Komponentenprüfung 0 Verstöße; gerenderter Kontrast an 1440/390 px auf Forenübersicht, Foren und Themen:
+  41 Selektoren, min. 5,36 : 1; ungelesen-Zustand angemeldet in der Vorschau sichtgeprüft. Lokal (Core): Update,
+  20/20 Seiten ohne Befund. Protokoll `development-environment.md` §5c-4.
+- **Abweichungen/Offen:** Signaturen und Reaktionen kommen in den Testdaten nicht vor → nicht gerendert geprüft;
+  Seitennavigation in Core-Darstellung (lesbar, 7,26 bzw. 9,69 : 1), Gestaltung in Phase 6; Moderations-Checkboxen
+  sind native weiße Checkboxen → Phase 6 (Formulare); der Filter der Themenliste ist ein Core-Dialog
+  (`wbbBoardSortFilter`), öffnet an 1440/390 px und ist bedienbar (Sichtprüfung, nicht abgesendet), eigene
+  Dialoggestaltung → Phase 6; keine Repository-Screenshots, weil das Forum nur auf der Testinstanz läuft und deren Seiten echte
+  Benutzernamen zeigen können (Screenshots dort nur im Arbeitsverzeichnis).
 
 ### Phase 6 – Weitere Komponenten · *geplant*
 - Formulare inkl. Validierung, Schaltflächen (Primary/Secondary/Success/Warning/Danger/Disabled), Dialoge,

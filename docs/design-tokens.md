@@ -46,6 +46,26 @@ Phase-4-Tokens (`_variables.scss`): Header 260 px Desktop / 140 px dekorativer M
 Navigation 50 px (+ 3 px Kanten = 53 px gemessen), Willkommensbanner min. 200 px; Rahmen panel 12 px (Slice 20),
 heavy 24 px (Slice 32, ≤ 768 px 12 px), Rückfallfarbe `#827970`.
 
+Phase-5-Tokens (`_variables.scss`, Forum):
+
+| Token | Wert | Verwendung |
+|---|---|---|
+| `$lo-parchment-bg` | `#DEBE90` | Rückfallfarbe der Pergamentfläche (Mittelwert der Textur `parchment-light.webp`) |
+| `$lo-parchment-ink` / `-dimmed` / `-link` | `#1E0E0A` / `#4E3B2C` / `#7A110D` | Text / gedimmter Text / Links auf Pergament |
+| `$lo-parchment-hover` | `rgba(30,14,10,.07)` | Hover-Fläche der Pergamentzeilen (`wcfTabularBoxBackgroundActive`) |
+| `$lo-parchment-rule` | `rgba(78,59,44,.35)` | Trennlinien zwischen Pergamentzeilen |
+| `$lo-node-icon-unread` / `-read` / `-fg` | `#C51B14` / `#5A3E33` / `#FFFFFF` | Forensymbol-Plakette ungelesen (goldene Kontur) / gelesen / Symbol |
+| `$lo-category-bg-top` / `-bottom` / `-text` | `#34302E` / `#1A1716` / `#D8BC94` | Stahlleiste der Kategorie- und Listenköpfe |
+| `$lo-code-bg` | `#0B0A09` | Codefläche (`.codeBox`) |
+
+Pergament funktioniert über lokal umdefinierte Core-Variablen (Mixin `lo-parchment-surface`: `--wcfContentText`,
+`--wcfContentDimmedText`, `--wcfContentLink*`, `--wcfContentBorder*`, `--wcfTabularBoxBackgroundActive`,
+`--wcfContentBackground`), weil die Forenlisten des Core ihre Farben aus diesen Variablen beziehen. Die Textur
+selbst prüft `scripts/make-derivatives.py` gegen das dunkelste Prozent ihrer Pixel (Tinte 9,67, gedimmt 5,47,
+Link 5,67; mit Hover-Fläche 8,46 / 4,78 / 4,96). Syntaxhervorhebung in `.codeBox`: Werte des dunklen Core-Schemas
+(Prism), weil die Core-Werte des hellen Schemas für helle Codeflächen gedacht sind (`#905` = 2,34 : 1 und
+`#07a` = 3,97 : 1 auf `#0B0A09`).
+
 ## 2. Kontrastmessung (`python3 -I scripts/check-contrast.py --markdown`)
 
 Text ≥ 4,5 : 1, UI-Konturen und Fokus ≥ 3 : 1 (WCAG 2.x, 1.4.3/1.4.11). „info“ = nur berichtet (deaktivierte
@@ -129,10 +149,34 @@ Elemente sind nach 1.4.3 ausgenommen; die übrigen info-Paare sind unten begrün
 | `ButtonBackground` #3A3533 | `ContentContainerBackground` #1A1716 | Schaltflächenfläche vs. Container (Beschriftung trägt die Erkennbarkeit) | 1.47 | – | info |
 | `ToggleButtonBackground` #7A7068 | `ContentContainerBackground` #1A1716 | Schalter (aus) vs. Container | 3.69 | 3.0 | ok |
 | `ToggleButtonBackgroundActive` #1A7A4C | `ContentContainerBackground` #1A1716 | Schalter (an) vs. Container | 3.34 | 3.0 | ok |
+| `$lo-parchment-ink` #1E0E0A | `$lo-parchment-bg` #DEBE90 | Pergament: Text | 10.58 | 4.5 | ok |
+| `$lo-parchment-dimmed` #4E3B2C | `$lo-parchment-bg` #DEBE90 | Pergament: gedimmter Text | 5.98 | 4.5 | ok |
+| `$lo-parchment-link` #7A110D | `$lo-parchment-bg` #DEBE90 | Pergament: Link | 6.21 | 4.5 | ok |
+| `$lo-parchment-ink` #1E0E0A | `$lo-parchment-bg+hover` #D1B287 | Pergament :hover: Text | 9.29 | 4.5 | ok |
+| `$lo-parchment-dimmed` #4E3B2C | `$lo-parchment-bg+hover` #D1B287 | Pergament :hover: gedimmter Text | 5.25 | 4.5 | ok |
+| `$lo-parchment-link` #7A110D | `$lo-parchment-bg+hover` #D1B287 | Pergament :hover: Link | 5.45 | 4.5 | ok |
+| `$lo-node-icon-fg` #FFFFFF | `$lo-node-icon-unread` #C51B14 | Forensymbol ungelesen | 5.93 | 3.0 | ok |
+| `$lo-node-icon-fg` #FFFFFF | `$lo-node-icon-read` #5A3E33 | Forensymbol gelesen | 9.67 | 3.0 | ok |
+| `$lo-node-icon-unread` #C51B14 | `$lo-parchment-bg` #DEBE90 | Plakette ungelesen vs. Pergament | 3.35 | 3.0 | ok |
+| `$lo-node-icon-read` #5A3E33 | `$lo-parchment-bg` #DEBE90 | Plakette gelesen vs. Pergament | 5.47 | 3.0 | ok |
+| `$lo-category-text` #D8BC94 | `$lo-category-bg-top` #34302E | Kategoriekopf (helle Kante) | 7.18 | 4.5 | ok |
+| `$lo-category-text` #D8BC94 | `$lo-category-bg-bottom` #1A1716 | Kategoriekopf (dunkle Kante) | 9.80 | 4.5 | ok |
+| `Fokus` #E9A52B | `$lo-parchment-bg` #DEBE90 | Fokusring auf Pergament (eigener dunkler Ring, siehe unten) | 1.20 | – | info |
+| `$lo-parchment-ink` #1E0E0A | `$lo-parchment-bg` #DEBE90 | Fokusring auf Pergament (Tintenfarbe) | 10.58 | 3.0 | ok |
+| `#8292a2` #8292A2 | `$lo-code-bg` #0B0A09 | Code: Kommentar/Prolog/Doctype/CDATA | 6.20 | 4.5 | ok |
+| `#f8f8f2` #F8F8F2 | `$lo-code-bg` #0B0A09 | Code: Satzzeichen/Operator/Entity/URL/Variable | 18.56 | 4.5 | ok |
+| `#f92672` #F92672 | `$lo-code-bg` #0B0A09 | Code: Property/Tag/Konstante/Symbol/deleted | 5.23 | 4.5 | ok |
+| `#ae81ff` #AE81FF | `$lo-code-bg` #0B0A09 | Code: Boolean/Zahl | 6.96 | 4.5 | ok |
+| `#a6e22e` #A6E22E | `$lo-code-bg` #0B0A09 | Code: Selektor/Attributname/String/Char/Builtin/inserted | 12.75 | 4.5 | ok |
+| `#e6db74` #E6DB74 | `$lo-code-bg` #0B0A09 | Code: At-Rule/Attributwert/Funktion/Klassenname | 13.89 | 4.5 | ok |
+| `#66d9ef` #66D9EF | `$lo-code-bg` #0B0A09 | Code: Schlüsselwort | 12.00 | 4.5 | ok |
+| `#fd971f` #FD971F | `$lo-code-bg` #0B0A09 | Code: Regex/important | 9.06 | 4.5 | ok |
 
-76 Paare, 0 unter Soll
+98 Paare, 0 unter Soll
 
 Begründung der info-Paare:
+- Fokusring auf Pergament (Gold, 1,20 : 1): Innerhalb von Pergamentflächen setzt `lo-parchment-surface` die
+  Fokusfarbe auf Tinte (`#1E0E0A`, 10,58 : 1); das Gold-Paar dokumentiert, warum.
 - Fokusring auf rotem Menüpunkt (2,79 : 1): Der Ring liegt außerhalb des Elements (`outline-offset: 2px`) auf
   `wcfHeaderMenuBackground` `#242222` (7,45 : 1); die Messung gegen Rot ist eine Obergrenze des Risikos.
   Sichtprüfung im Header folgt in Phase 4.
@@ -156,3 +200,7 @@ Korrektur während Phase 3: `wcfToggleButtonBackground` von `#5A534D` (2,36 : 1,
 - Fokusreihenfolge Desktop: Navigation vor Logo (DOM-Reihenfolge des Core), visuell steht das Logo darüber
   (E2 per CSS `order`). Bedienbarkeit unverändert; als bekannte Abweichung von der visuellen Reihenfolge notiert.
 - Native Checkboxen erscheinen weiß (Browser-Standard), Bewertung in Phase 6 (Formulare).
+- Seitennavigation (`woltlab-core-pagination`) und Mini-Seitenlinks bleiben in Core-Darstellung (gemessen 7,26 bzw.
+  9,69 : 1); eigene Gestaltung in Phase 6 (Pagination).
+- Reaktionen und Signaturen sind in den Testdaten nicht vorhanden und daher nicht gerendert geprüft; Gestaltung
+  folgt den Core-Variablen der dunklen Inhaltsfläche.
