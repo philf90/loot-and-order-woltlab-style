@@ -31,7 +31,7 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Base layout: 1440 px max width, gutters 24/16/12 px, sidebar 310 px + 24 px gap; body background with dark fallback, fixed only ≥ 1025 px
   - [x] Build v0: `scripts/build.sh` → `dist/com.example.lootandorder.style_v0.1.0.tar.gz`, reproducible (identical SHA-256 on rebuild), XSD validation (`scripts/validate.sh`), contrast gate (`scripts/check-contrast.py`, 76 pairs, 0 failing after fixing the toggle colour), scssphp 2.1.0 test compile
   - [x] Local install/uninstall/reinstall — **tested**: no errors, CSS compiled, 4 pages × 5 viewports without console/HTTP errors, external requests or horizontal overflow; visible 2 px gold focus ring; screenshots `tests/screenshots/phase3-v0.1.0/`
-  - [ ] Install on the owner test instance (Core + Forum) — needs approval
+  - [x] Install on the owner test instance (approved 2026-12-07) — **tested**: package 9 / style 2 default; first attempt aborted by a bug in my install script (completion detected too early), recovered by ACP uninstall and clean reinstall (details `docs/development-environment.md` §5c-2); nginx serves Cinzel as `font/woff2`; 6 pages × 3 viewports without console/HTTP errors or overflow
 - [ ] Phase 4 – Core components (header, logo, navigation, hero, frames, sidebar, footer)
 - [ ] Phase 5 – Forum components (no longer blocked: Forum test instance with test data available)
 - [ ] Phase 6 – Further WoltLab components
@@ -45,8 +45,8 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
 - (decided 2026-12-07: target site has the same 5 extra WoltLab packages as the test instance — Conversations, Infractions, Importer, Legal Notice, Moderated User Groups; they are in scope for Phase 6)
 - (decided 2026-12-07: WAF stays on Plesk defaults; scripts keep ≥ 20 s between write requests to the test instance)
 - (done 2026-12-07: debug mode enabled on the test instance; developer tools — needed for unminified CSS — not approved, not enabled)
-- (approved 2026-12-07: Phase 3) — style import/package installation on the owner instance still needs approval
+- (approved 2026-12-07: Phase 3 and installation of v0.1.0 on the owner instance)
 - Final package identifier needed before the first installation on the target site (currently provisional `com.example.lootandorder.style`; updates are matched by this identifier)
 - Licence/copyright of the style itself (SCSS, build scripts) not yet defined — needed before release
-- Approval needed for Phase 4
+- (approved 2026-12-07: Phase 4)
 - (decided 2026-12-06: A1 installation package with style PIP + file PIP; E1–E7 accepted)

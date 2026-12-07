@@ -10,13 +10,19 @@ const path = require('path');
 
 const BASE = (process.argv[2] || 'http://localhost').replace(/\/$/, '');
 const SHOTS = process.argv[3] || '';
-const PAGES = [
+// LO_PAGES="name=/pfad,name2=/pfad2" und LO_VIEWPORTS="1440x900,390x844" überschreiben die Vorgaben.
+const DEFAULT_PAGES = [
   ['dashboard', '/'],
   ['members', '/index.php?members-list/'],
   ['login', '/index.php?login/'],
   ['register', '/index.php?register/'],
 ];
-const VIEWPORTS = [[1920, 1080], [1440, 900], [1024, 768], [768, 1024], [390, 844]];
+const PAGES = process.env.LO_PAGES
+  ? process.env.LO_PAGES.split(',').map((e) => { const i = e.indexOf('='); return [e.slice(0, i), e.slice(i + 1)]; })
+  : DEFAULT_PAGES;
+const VIEWPORTS = process.env.LO_VIEWPORTS
+  ? process.env.LO_VIEWPORTS.split(',').map((v) => v.split('x').map(Number))
+  : [[1920, 1080], [1440, 900], [1024, 768], [768, 1024], [390, 844]];
 
 (async () => {
   const host = new URL(BASE).host;

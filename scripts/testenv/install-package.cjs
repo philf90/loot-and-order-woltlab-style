@@ -4,8 +4,12 @@
 // <anzeigename> = <packagename> aus package.xml (die Paketliste zeigt nicht die Kennung).
 // Zugangsdaten wie acp-login.cjs (WSC_ADMIN_USER/WSC_ADMIN_PASSWORD oder Zustandsdatei).
 // Nur für Testinstanzen; vor Einsatz auf einer fremden Instanz Freigabe einholen.
+// LO_POST_GAP_MS=<ms>: POST-Anfragen an baseUrl serialisieren, Mindestabstand <ms>; serverseitige
+// Apache-403 (WAF, keine WoltLab-Antwort) bis zu 3-mal nach 20 s wiederholen. Für die Testinstanz des
+// Projektverantwortlichen: LO_POST_GAP_MS=20000 (docs/development-environment.md §5c).
 const { chromium } = require('playwright');
 const { acpLogin } = require('./acp-login.cjs');
+const { log, throttlePosts, watchSteps, waitFor } = require('./acp-helpers.cjs');
 
 const [archive, displayName, baseArg] = process.argv.slice(2);
 if (!archive || !displayName) {
@@ -13,6 +17,7 @@ if (!archive || !displayName) {
   process.exit(2);
 }
 const BASE = (baseArg || 'http://localhost').replace(/\/$/, '');
+const GAP = Number(process.env.LO_POST_GAP_MS || 0);
 
 async function installedVersion(page) {
   await page.goto(`${BASE}/acp/index.php?package-list/`);
@@ -23,8 +28,10 @@ async function installedVersion(page) {
 
 (async () => {
   const browser = await chromium.launch();
-  const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
-  page.setDefaultTimeout(60000);
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  if (GAP) await throttlePosts(context, BASE, GAP);
+  const page = await context.newPage();
+  page.setDefaultTimeout(GAP ? 300000 : 60000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await acpLogin(page, BASE);
@@ -42,17 +49,14 @@ async function installedVersion(page) {
   if (uploadErrors.length) throw new Error('upload rejected: ' + uploadErrors.join(' | '));
   if (!(await page.locator('#submitButton').count())) throw new Error('no install confirmation button on ' + page.url());
 
+  // Fertig ist die Installation erst, wenn install-package mit "step":"success" antwortet
+  // (InstallPackageAction::stepInstall()); der Paketeintrag existiert schon nach dem Knoten "package".
+  const state = watchSteps(page, 'install-package');
   await page.click('#submitButton');
-  // Abschluss über die Paketliste in einem zweiten Tab erkennen (der Dialogtext ist nicht verlässlich)
-  const probe = await page.context().newPage();
-  let rows = [];
-  for (let i = 0; i < 24 && !rows.length; i++) {
-    await page.waitForTimeout(5000);
-    const dlg = (await page.locator('woltlab-core-dialog, .dialogContainer').allInnerTexts().catch(() => [])).join(' ').replace(/\s+/g, ' ');
-    if (/fehler|error/i.test(dlg)) throw new Error('installation dialog reports: ' + dlg.slice(0, 300));
-    rows = await installedVersion(probe);
-  }
-  if (!rows.length) throw new Error('package not listed within 120 s');
+  await waitFor(page, state, GAP ? 30 * 60000 : 120000);
+  await page.waitForTimeout(2000);
+  const rows = await installedVersion(await page.context().newPage());
+  if (!rows.length) throw new Error('installation reported success but package is not listed');
   console.log('package list:', rows.join(' || '));
   console.log('page errors:', errors.length ? errors.join(' | ') : 'none');
   await browser.close();

@@ -271,6 +271,42 @@ Auskunft des Projektverantwortlichen nötig, bevor Lasttests oder Stilimporte mi
 alle Skripte: Schreibzugriffe auf die Testinstanz mit ≥ 20 s Abstand, bei `403` einmalig nach 20 s wiederholen,
 keine parallelen Schreibzugriffe.
 
+### 5c-2. Installation des Stilpakets v0.1.0 (freigegeben 2026-12-07)
+
+Ablauf (Konto `claude_test`, `LO_POST_GAP_MS=20000`, d. h. ≥ 20 s zwischen POST-Anfragen):
+
+1. **Erster Versuch, abgebrochen durch einen Fehler meines Skripts:** `install-package.cjs` wertete „Paket steht in
+   der Paketliste“ als Abschluss. Der Paketeintrag entsteht aber schon beim Knoten `package`, vor den PIPs. Das Skript
+   schloss den Browser nach dem 3. von 5 `install-package`-Schritten. Zustand danach (lesend geprüft): Paket 8
+   registriert, **kein** Stil angelegt, `font/lootandorder/` nicht vorhanden (HTTP 404), Frontend unverändert auf
+   `style-1.css`. Lokal exakt nachgestellt (Queue-Eintrag `done = 0`, Knoten `start`/`package` erledigt,
+   `pip file`/`pip style`/`end` offen).
+2. **Rückweg, zuerst lokal getestet:** Deinstallation des unvollständigen Pakets über das ACP (`uninstall-package`
+   bis `step=success`) entfernt Paket und Einträge; eine anschließende Neuinstallation läuft vollständig. Auf der
+   Testinstanz ausgeführt: Paket 8 deinstalliert (4 Schritte, alle HTTP 200).
+3. **Neuinstallation:** 5 `install-package`-Schritte bis `step=success`, keine WAF-403. Ergebnis: Paket 9
+   `com.example.lootandorder.style` 0.1.0, Stil 2 „Loot & Order – Horde Edition“ ist Standardstil, Frontend lädt
+   `style-2.css`.
+
+Rest des Zwischenfalls: Ein verwaister Eintrag in `wcf1_package_installation_queue` (lokal nachgewiesen:
+`packageID` NULL, `done = 0`, 5 Knotenzeilen) bleibt nach der Deinstallation stehen; über das ACP nicht entfernbar,
+ohne erkennbare Wirkung (lokale Neuinstallation danach fehlerfrei). Auf der Testinstanz vermutlich gleich, nicht
+prüfbar ohne Datenbankzugriff.
+
+Korrektur der Skripte: Abschluss jetzt nur bei `"step":"success"` der JSON-Antwort (`acp-helpers.cjs`,
+`watchSteps()`); Drosselung und WAF-Wiederholung auch für die Deinstallation; Multipart-Uploads werden nur verzögert
+und unverändert durchgereicht (`route.fetch()` beschädigte den Upload, lokal festgestellt).
+
+Prüfung nach der Installation (Gast, nur GET): Cinzel unter nginx mit `content-type: font/woff2`, 47 888 Byte;
+Lizenzdatei `text/plain`; Preload für Inter und Cinzel im HTML; `check-frontend.cjs` mit 6 Seiten (Dashboard,
+Forenübersicht, Forum, Thema mit BBCodes, Mitgliederliste, Anmeldung) × 3 Viewports (1440/1024/390): 0 Konsolenfehler,
+0 HTTP-Fehler, keine externen Requests, kein horizontales Scrollen. Screenshots nur im Arbeitsverzeichnis (die Box
+„Benutzer online“ kann echte Benutzernamen zeigen). Sichtbefund: Bei 1440 px stehen Kategorietitel direkt auf hellen
+Bildbereichen des Seitenhintergrunds (schlecht lesbar) → Phase 4 (dunkle Inhaltsfläche/Rahmen).
+
+Entfernen: ACP → Pakete → „Loot & Order – Horde Edition“ deinstallieren (stellt Stil 1 als Standard wieder her) oder
+`LO_POST_GAP_MS=20000 node scripts/testenv/uninstall-package.cjs "Loot & Order – Horde Edition" https://woltlab.pf90.de`.
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die
@@ -381,6 +417,5 @@ Lokale Instanz nach Phase 3: Testpaket `com.example.lootandorder.a2a5test` deins
 - (erledigt 2026-12-07) WAF: Plesk-Standard bleibt, Schreibzugriffe ≥ 20 s Abstand (§5c)
 - (erledigt 2026-12-07) Debug-Modus der Testinstanz aktiviert; Entwicklerwerkzeuge (für unkomprimiertes CSS) nicht
   freigegeben – bei Bedarf gesondert anfragen
-- A2-Rest: echte Cinzel-Datei lokal unter Apache geprüft (HTTP 200, `Content-Type: font/woff2`, 47 888 Byte); unter
-  nginx (Testinstanz des Projektverantwortlichen) erst mit Freigabe einer Paketinstallation dort
+- (erledigt 2026-12-07) A2-Rest: Cinzel unter Apache (lokal) und nginx (Testinstanz) mit `font/woff2` ausgeliefert
 - Testdaten bei Projektende oder auf Wunsch nach §5e entfernen
