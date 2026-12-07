@@ -144,3 +144,33 @@
 @mixin lo-button-shape($top, $bottom, $stroke-top, $stroke-bottom, $highlight) {
 	border-image-source: lo-button-svg($top, $bottom, $stroke-top, $stroke-bottom, $highlight);
 }
+
+// Endkappe der Navigationsleiste (Phase 8a-3) als SVG aus Tokens: 60 × 80, Spitze links (rechte Kappe: $mirror).
+// Außenform mit Horn oben/unten und hohler Außenkante (breites Metallband im Verlauf), innen eine dunkle Fläche mit
+// heller Innenkante, glühende Unterkante, Niete. Übergang zur Leiste bei x = 60 (y 11–69; die 50-px-Leiste liegt bei
+// y 15–65, die Kappe deckt ihre Schienen ab).
+@function lo-nav-cap-svg($mirror: false) {
+	$g: "%3Cg%3E";
+	@if $mirror {
+		$g: "%3Cg transform='translate(60 0) scale(-1 1)'%3E";
+	}
+	$stroke: lo-svg-color($lo-nav-cap-stroke);
+	$svg: "%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='80' viewBox='0 0 60 80'%3E"
+		+ "%3ClinearGradient id='m' x1='0' y1='0' x2='0' y2='1'%3E"
+		+ "%3Cstop offset='0' stop-color='#{lo-svg-color($lo-nav-cap-light)}'/%3E"
+		+ "%3Cstop offset='.45' stop-color='#{lo-svg-color($lo-nav-cap-mid)}'/%3E"
+		+ "%3Cstop offset='1' stop-color='#{lo-svg-color($lo-nav-cap-dark)}'/%3E%3C/linearGradient%3E"
+		+ "%3ClinearGradient id='f' x1='0' y1='0' x2='0' y2='1'%3E"
+		+ "%3Cstop offset='0' stop-color='#{lo-svg-color($lo-nav-cap-face-top)}'/%3E"
+		+ "%3Cstop offset='1' stop-color='#{lo-svg-color($lo-nav-cap-face-bottom)}'/%3E%3C/linearGradient%3E"
+		+ $g
+		+ "%3Cpath d='M60 11H50L40 1Q26 26 1 40Q26 54 40 79L50 69H60Z' fill='url(%23m)' stroke='#{$stroke}' stroke-width='1'/%3E"
+		+ "%3Cpath d='M60 19H48L42 13Q33 30 15 40Q33 50 42 67L48 61H60Z' fill='url(%23f)' stroke='#{$stroke}' stroke-width='1'/%3E"
+		+ "%3Cpath d='M47.5 20L42.5 15Q34 31 17.5 40' fill='none' stroke='rgba(255,255,255,0.28)' stroke-width='1'/%3E"
+		+ "%3Cpath d='M40 2.5Q26 26 2.5 40' fill='none' stroke='rgba(255,255,255,0.6)' stroke-width='1'/%3E"
+		+ "%3Cpath d='M2.5 40Q26 54 40 77.5' fill='none' stroke='#{lo-svg-color($lo-nav-cap-edge)}' stroke-width='2'/%3E"
+		+ "%3Cpath d='M33 35L38 40L33 45L28 40Z' fill='#{lo-svg-color($lo-nav-cap-light)}' stroke='#{$stroke}' stroke-width='1'/%3E"
+		+ "%3Cpath d='M33 36.5L36.5 40L33 40Z' fill='rgba(255,255,255,0.7)'/%3E"
+		+ "%3C/g%3E%3C/svg%3E";
+	@return url("data:image/svg+xml,#{$svg}");
+}

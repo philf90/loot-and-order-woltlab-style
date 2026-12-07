@@ -18,6 +18,10 @@ Aufruf: python3 -I scripts/make-derivatives.py
 - assets/decorations/corner-top-right-160.webp und corner-top-left-160.webp aus
   assets/decorations/corner-top-right.webp: auf die Pixel mit Alpha > 32 zugeschnitten (Box 36,3–653,621), 160 px
   (80 CSS-px bei 2x), links = horizontal gespiegelt; Eckornamente der Inhaltsfläche ab 1600 px, WebP q85
+- assets/decorations/chain-136.webp aus assets/decorations/chain.webp: auf Alpha > 32 zugeschnitten (Box
+  154,10–350,715), 136 px breit (68 CSS-px bei 2x); Seitenketten ab 1600 px (Phase 8a-3), WebP q85
+- assets/textures/metal-256.webp aus assets/textures/metal.webp: 256 px statt 512 px (Navigationsleiste, Phase 8a-3;
+  337 KB wären für eine 50-px-Leiste unverhältnismäßig), WebP q70
 Die Quellen werden nur gelesen. Skalierung: Pillow, LANCZOS.
 """
 import shutil
@@ -97,4 +101,17 @@ tr = corner.crop(bbox).resize((160, 160), Image.LANCZOS)
 tr.save(A / "decorations/corner-top-right-160.webp", "WEBP", quality=85, method=6)
 tr.transpose(Image.FLIP_LEFT_RIGHT).save(A / "decorations/corner-top-left-160.webp", "WEBP", quality=85, method=6)
 print("corner", tr.size)
+
+chain = Image.open(A / "decorations/chain.webp").convert("RGBA")
+cbox = chain.getchannel("A").point(lambda v: 255 if v > 32 else 0).getbbox()
+assert cbox == (154, 10, 350, 715), cbox
+chain = chain.crop(cbox)
+cw = 136
+chain_s = chain.resize((cw, round(chain.size[1] * cw / chain.size[0])), Image.LANCZOS)
+chain_s.save(A / "decorations/chain-136.webp", "WEBP", quality=85, method=6)
+print("chain", chain_s.size)
+
+metal = Image.open(A / "textures/metal.webp").convert("RGB")
+metal.resize((256, 256), Image.LANCZOS).save(A / "textures/metal-256.webp", "WEBP", quality=70, method=6)
+print("metal-256", (256, 256))
 print("ok")

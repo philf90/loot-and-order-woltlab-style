@@ -184,6 +184,7 @@ PAIRS = [
     ("$lo-nav-tab-active-top", "$lo-nav-tab-top", I, "aktiver vs. inaktiver Reiter (Fläche oben; zusätzlich Kontur)"),
     ("$lo-nav-tab-stroke-top", "$lo-steel", I, "inaktiver Reiter: Kontur vs. Leiste (dekorativ, Beschriftung trägt)"),
     ("#FOCUS", "$lo-steel", U, "Fokusring um Reiter (liegt auf der Leiste)"),
+    ("HeaderMenuLink", "$lo-nav-bar-body", T, "Benutzerleiste auf Leistenkörper (Rückfall ohne Textur; gerendert gemessen)"),
     ("HeaderSearchBoxText", "$lo-search-fill-bottom", T, "Kopfsuche: Eingabe"),
     ("HeaderSearchBoxTextActive", "$lo-search-fill-bottom", T, "Kopfsuche: Eingabe (Fokus)"),
     ("HeaderSearchBoxPlaceholder", "$lo-search-fill-bottom", T, "Kopfsuche: Platzhalter"),

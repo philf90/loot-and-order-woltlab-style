@@ -323,7 +323,7 @@ Verifikation der Forum-Selektoren gefüllt.
   und „Hero“ nicht einbezogen (auf den Instanzen nicht belegt). Status-Boxen und Willkommensbanner bleiben bewusst
   ohne Pergament – bitte bestätigen.
 
-### Phase 8 – Qualitätskontrolle · *freigegeben 2026-12-07, begonnen; 8a erledigt und abgenommen (v0.6.3), 8a-2 umgesetzt (v0.6.6), 8c abgenommen (v0.6.4/v0.6.5)*
+### Phase 8 – Qualitätskontrolle · *freigegeben 2026-12-07, begonnen; 8a erledigt und abgenommen (v0.6.3), 8a-2/8a-3 umgesetzt (v0.6.6/v0.6.8), 8c abgenommen (v0.6.4/v0.6.5)*
 Freigaben 2026-12-07: Phase 7 inkl. v0.5.1 abgenommen (Pergament-Boxen und Ausnahmen bestätigt), Phase 8 freigegeben,
 eine moderierte Benutzergruppe auf der Testinstanz und eine lokale axe-core-Installation genehmigt.
 
@@ -429,6 +429,43 @@ andere Form und Rahmen; bis 0.5.1 nur Farben/Kontur aus Phase 6 auf dem Core-Rec
   Instanz: `tests/screenshots/phase8a2-v0.6.6/`.
 - **Nicht getestet:** Menü mit so vielen Punkten, dass der Core Blätterpfeile einblendet (breitere Reiter: + 4 px je
   Punkt); Touch-Geräte ≥ 1025 px; nur Chromium.
+
+**8a-3 – Metallleiste, Seitenketten, Banner-Ecken** (Rückmeldung des Projektverantwortlichen 2026-12-07 zu 0.6.6 mit
+Screenshots: „Die Leiste selbst ist aber noch Default und sieht nicht so aus wie auf dem Mockup. Das muss zwingend
+angepasst werden. Des Weiteren fehlen mir die weiteren dekorativen Elemente … wie z.B. die Ketten an den Seiten. Das Hero
+Bild braucht in den Ecken auch zusätzliche dekorative Elemente“; v0.6.8)
+- **Mockup (Pixel/Ausschnitte):** Die Leiste ist kein voll breiter Streifen, sondern eine Metallleiste in der
+  Layoutbreite: helle Metallschienen oben/unten, dunkler Körper, rotes Glühen, an beiden Enden eine Kappe mit Horn oben
+  und unten, hohler Außenkante und Spitze nach außen; daneben läuft das Kopfbild weiter. Kette links im Seitenrand mit
+  Halterung und Spitze (unten Feuerschale im Seitenhintergrund). Das Banner hat im Mockup keine Eckornamente (Wunsch
+  des Projektverantwortlichen, über den Mockup hinaus).
+- **Leiste (`_navigation.scss`, ab 1025 px):** `.pageHeaderPanel` ohne eigenen Hintergrund; das Kopfbild liegt jetzt auf
+  `.pageHeader` (Logo- und Leistenbereich, `_header.scss`, weicher Schatten zum Seitenhintergrund statt der früheren roten
+  Unterkante). `.pageHeaderPanel > .layoutBoundary::before` = Körper (Ableitung `metal-256.webp`, abgedunkelt; Schienen 1 + 3
+  + 1 px als Innenschatten; rotes Glühen), `::after` = beide Kappen als SVG aus Tokens (`lo-nav-cap-svg`, 60 × 80 px, ragt
+  15 px über/unter die 50-px-Leiste, rotes Glühen per `drop-shadow`). Beide `z-index: -1` im eigenen Stapelkontext
+  (`isolation`), ohne Interaktion. 1025–1599 px füllt die Leiste die Breite, die Kappen liegen im Innenabstand (64 px statt
+  24 px); ab 1600 px ragen sie 36 px in den Seitenrand (Innenabstand wie zuvor). Reiter, Benutzerleiste, Untermenüs und
+  Kopfsuche unverändert; das Such-Overlay schwebt 3 px unter der Leiste (vorher bündig an der roten Unterkante).
+  Mobil (≤ 1024 px) unverändert.
+- **Ketten (`_decorations.scss`, ab 1600 px):** `chain-136.webp` (Ableitung aus `chain.webp`) an `.pageHeaderPanel::before/
+  ::after`, 68 × 245 px, hinter den Kappen; Lage und Prüfung in `docs/decoration-integration.md`. Die Phase-7-Entscheidung
+  „Ketten entfallen“ ist damit auf Wunsch aufgehoben.
+- **Banner-Ecken (`_hero.scss`):** die Eckornamente der Inhaltsfläche an allen vier Ecken von `.box.loHero` (64 px, ≤ 768 px
+  40 px), auf dem Bannerrahmen.
+- **Zwischenstand:** 0.6.7 wurde nur lokal installiert (danach Kappen vergrößert, Schienen verstärkt, Ketten hinter die
+  Kappen gelegt); dieselbe Version lässt sich nicht erneut installieren, daher 0.6.8 als Ergebnis (lokal und Testinstanz).
+- **Getestet (installierte 0.6.8):** Kontrast-Gate 164 Paare, 0 unter Soll; gerendert Reiter 8,76 : 1, Benutzerleiste auf
+  der Metalltextur 10,94 : 1 (Testinstanz und lokal, 1100/1440/1920 px). Geometrie der neuen Dekorationen (`scripts/testenv/check-decorations.cjs`, misst Pseudo-Element-Boxen gegen Viewport, Inhaltsrahmen, Menülinks und Textzeilen/Schaltflächen
+  des Banners; 390/1100/1440/1600/1920/2560 px; lokal Dashboard, Testinstanz Dashboard als Gast und Forenübersicht als
+  Moderator): 0 Befunde – kein waagerechtes Scrollen, Ketten im Seitenrand, kein Menüpunkt unter einer Kappe.
+  `check-responsive.cjs` Testinstanz Gast 48/48, Moderator 56/56, lokal 48/48 ohne Befund; `check-frontend.cjs`
+  Testinstanz Gast/Moderator und lokal je 0; `check-components.cjs` je 0; `check-focus-clip.cjs` (Menülinks,
+  Benutzerleiste, Schaltflächen) Testinstanz 197 (Dashboard, Forenübersicht, Thema 7; 1920/1440/1100/430 px), lokal 120,
+  0 abgeschnitten. Screenshots der lokalen Instanz: `tests/screenshots/phase8a3-v0.6.8/`.
+- **Nicht umgesetzt / offen:** dauerhaft sichtbares Suchfeld in der Leiste (Mockup; E3, Rückfrage offen); der voll breite
+  Brotkrumen-Streifen unter der Leiste auf Forenseiten (Mockup: Brotkrumen innerhalb der Layoutbreite, ohne Streifen);
+  nur Chromium.
 
 **8c – Forenbeiträge auf Pergament** (Vorgabe des Projektverantwortlichen 2026-12-07: „Auch die eigentlichen
 Forenbeiträge sollen in der Pergament Optik dargestellt werden … Überlege zusätzlich wie die Seitenleiste mit dem

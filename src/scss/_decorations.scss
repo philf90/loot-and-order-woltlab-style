@@ -1,7 +1,8 @@
 // ---------------------------------------------------------------------------
 // Eckornamente der Inhaltsfläche (Phase 7, docs/decoration-integration.md). Nur breite Viewports
 // (≥ $lo-ornament-min-viewport); rein dekorativ: Pseudo-Elemente, pointer-events: none.
-// Ketten und Feuerschalen entfallen, sie sind im Seitenhintergrund bereits enthalten.
+// Feuerschalen entfallen (im Seitenhintergrund enthalten). Ketten: seit Phase 8a-3 auf Wunsch des Projektverantwortlichen
+// (Rückmeldung 2026-12-07: „fehlen mir … die Ketten an den Seiten“), siehe unten.
 // Bild: corner-top-*-160.webp (auf die sichtbaren Pixel zugeschnitten, scripts/make-derivatives.py).
 // Lage: Die Ornamentecke steht $lo-ornament-offset über der Außenkante; da das Motiv L-förmig ist, reicht kein
 // deckender Pixel (Alpha > 32) tiefer als 14 px hinter beide Außenkanten – Rahmen 12 px + Innenabstand 24 px
@@ -40,5 +41,36 @@
 	.main > .layoutBoundary:last-child::after {
 		bottom: -($lo-frame-panel + $lo-ornament-offset);
 		transform: scaleY(-1);
+	}
+}
+
+// Seitenketten (Phase 8a-3): je eine Kette links und rechts im Seitenrand, aufgehängt unter den Endkappen der
+// Navigationsleiste. Bezug: .pageHeaderPanel (volle Breite, position: relative, _header.scss); die Layoutbreite ist ab
+// 1600 px immer var(--wcfLayoutMaxWidth) (1440 px), der Rand also ≥ 80 px. Kette 68 px breit, Mitte 44 px außerhalb
+// der Layoutkante: belegt 10–78 px außerhalb, endet vor der Eckornamentik der Inhaltsfläche (10 px Überstand) und
+// innerhalb des Viewports (kein waagerechtes Scrollen). Liegt mit der Leiste über dem Seitenhintergrund, nie über
+// Inhalt; pointer-events: none.
+@media (min-width: $lo-ornament-min-viewport) {
+	.pageHeaderPanel::before,
+	.pageHeaderPanel::after {
+		background-image: lo-image("decorations/chain-136.webp");
+		background-repeat: no-repeat;
+		background-size: $lo-chain-width $lo-chain-height;
+		content: "";
+		height: $lo-chain-height;
+		pointer-events: none;
+		position: absolute;
+		top: calc(100% + #{$lo-chain-top});
+		width: $lo-chain-width;
+		// hinter der Leiste und ihren Kappen (Stapelkontext des Panels, Core z-index: 300)
+		z-index: -1;
+	}
+
+	.pageHeaderPanel::before {
+		left: calc(50% - var(--wcfLayoutMaxWidth) / 2 - #{$lo-chain-center + $lo-chain-width * 0.5});
+	}
+
+	.pageHeaderPanel::after {
+		right: calc(50% - var(--wcfLayoutMaxWidth) / 2 - #{$lo-chain-center + $lo-chain-width * 0.5});
 	}
 }

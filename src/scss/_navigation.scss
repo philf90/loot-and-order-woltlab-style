@@ -4,12 +4,60 @@
 // ---------------------------------------------------------------------------
 
 @include screen-lg {
+	// Metallleiste nach Mockup (Phase 8a-3; vorher eine durchgehende Stahlleiste über die volle Breite): Die Leiste
+	// liegt in der Layoutbreite (.layoutBoundary), daneben läuft das Kopfbild weiter (_header.scss: Bild auf .pageHeader).
+	// ::before = Körper (Metalltextur abgedunkelt, helle Schienen oben/unten als Innenschatten, rotes Glühen),
+	// ::after = beide Endkappen (SVG). Beide hinter dem Inhalt (z-index: -1 im eigenen Stapelkontext), ohne Interaktion.
 	.pageHeaderPanel {
-		background-color: $lo-steel;
-		background-image: linear-gradient(to bottom, #34302e 0%, $lo-steel 45%, #191716 100%);
-		border-bottom: 2px solid $lo-red-dark;
-		border-top: 1px solid #4a4340;
-		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+		background: none;
+		// Core: var(--wcfHeaderMenuBackground) – hier liegt das Kopfbild dahinter
+	}
+
+	.pageHeaderPanel > .layoutBoundary {
+		isolation: isolate;
+		padding-left: $lo-nav-bar-padding-narrow;
+		padding-right: $lo-nav-bar-padding-narrow;
+		position: relative;
+
+		&::before,
+		&::after {
+			content: "";
+			pointer-events: none;
+			position: absolute;
+			z-index: -1;
+		}
+
+		&::before {
+			background-color: $lo-nav-bar-body;
+			background-image:
+				linear-gradient(to bottom, rgba(255, 240, 220, 0.07) 0%, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.35) 100%),
+				linear-gradient($lo-nav-bar-veil, $lo-nav-bar-veil),
+				lo-image("textures/metal-256.webp");
+			background-size: auto, auto, 256px 256px;
+			box-shadow:
+				inset 0 1px 0 $lo-nav-bar-rail-light,
+				inset 0 4px 0 $lo-nav-bar-rail,
+				inset 0 5px 0 $lo-nav-bar-rail-dark,
+				inset 0 -1px 0 $lo-nav-bar-rail-light,
+				inset 0 -4px 0 $lo-nav-bar-rail,
+				inset 0 -5px 0 $lo-nav-bar-rail-dark,
+				0 0 0 1px $lo-nav-bar-rail-dark,
+				0 0 16px 2px $lo-nav-bar-glow,
+				0 6px 14px rgba(0, 0, 0, 0.7);
+			inset: 0 ($lo-nav-cap-width * 0.5);
+		}
+
+		&::after {
+			background-image: lo-nav-cap-svg(), lo-nav-cap-svg(true);
+			background-position: left center, right center;
+			background-repeat: no-repeat;
+			background-size: $lo-nav-cap-width $lo-nav-cap-height;
+			bottom: -(($lo-nav-cap-height - $lo-nav-height) * 0.5);
+			filter: drop-shadow(0 0 5px rgba(224, 48, 26, 0.45));
+			left: 0;
+			right: 0;
+			top: -(($lo-nav-cap-height - $lo-nav-height) * 0.5);
+		}
 	}
 
 	.mainMenu .boxMenu > li > a,
@@ -80,4 +128,21 @@
 	}
 
 	// Ausblend-Verläufe am Rand (Core nutzt wcfHeaderMenuBackground) bleiben passend zur Leiste
+}
+
+// Ab 1600 px ist neben der Layoutbreite Platz: Kappen ragen in den Seitenrand, Innenabstand wie im Core-Layout
+@media (min-width: $lo-ornament-min-viewport) {
+	.pageHeaderPanel > .layoutBoundary {
+		padding-left: $lo-gutter;
+		padding-right: $lo-gutter;
+
+		&::after {
+			left: -$lo-nav-cap-out;
+			right: -$lo-nav-cap-out;
+		}
+
+		&::before {
+			inset: 0 ($lo-nav-cap-width * 0.5 - $lo-nav-cap-out);
+		}
+	}
 }

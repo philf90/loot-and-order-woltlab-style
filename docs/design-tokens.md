@@ -117,6 +117,20 @@ Werte in `docs/implementation-plan.md` 8a-2):
 | `$lo-search-fill-top/-bottom` | `#0B0A0A` → `#1C1B1B` | Feld; Eingabe 12,88 : 1, Platzhalter 5,60 : 1 |
 | `$lo-search-divider` / `$lo-search-segment-hover` | `#3A3533` / `rgba(255, 255, 255, 0.08)` | Trennlinie hinter der Bereichsauswahl / Hover der Segmente |
 
+Phase 8a-3 – Metallleiste, Ketten, Banner-Ecken (v0.6.8, `_navigation.scss`/`_decorations.scss`/`_hero.scss`):
+
+| Token | Wert | Verwendung |
+|---|---|---|
+| `$lo-nav-cap-width` / `$lo-nav-cap-height` | `60px` / `80px` | Endkappe (SVG `lo-nav-cap-svg`), ragt 15 px über/unter die Leiste |
+| `$lo-nav-cap-out` | `36px` | ab 1600 px: Überstand der Kappe in den Seitenrand |
+| `$lo-nav-bar-padding-narrow` | `64px` | 1025–1599 px: Innenabstand der Leiste (Kappe 60 + 4) |
+| `$lo-nav-bar-body` / `$lo-nav-bar-veil` | `#1F1A18` / `rgba(22, 18, 16, 0.62)` | Leistenkörper: Rückfall / Abdunklung von `metal-256.webp`; Benutzerleiste gerendert 10,94 : 1 |
+| `$lo-nav-bar-rail-light/-rail/-rail-dark` | `#C9C1B9` / `#6E6660` / `#0C0A09` | Metallschienen oben/unten (Innenschatten 1 + 3 + 1 px) |
+| `$lo-nav-bar-glow` | `rgba(196, 24, 15, 0.38)` | rotes Glühen um die Leiste |
+| `$lo-nav-cap-light/-mid/-dark`, `-face-top/-bottom`, `-edge`, `-stroke` | `#D3CBC3` → `#7A726B` → `#2B2522`; Fläche `#2E2724` → `#171311`; Kante `#E0301A`; Kontur `#0C0A09` | Farben der Kappe (dekorativ) |
+| `$lo-chain-width/-height/-center/-top` | `68px` / `245px` / `44px` / `-10px` | Seitenketten ab 1600 px (`chain-136.webp`) |
+| `$lo-hero-ornament-size` / `-offset` | `64px` / `4px` | Eckornamente des Willkommensbanners (≤ 768 px 40 px) |
+
 Phase 8c – Beiträge auf Pergament (v0.6.4, `_messages.scss`; Overlays liegen über der Textur):
 
 | Token | Wert | Verwendung |
@@ -324,6 +338,7 @@ Elemente sind nach 1.4.3 ausgenommen; die übrigen info-Paare sind unten begrün
 | `$lo-nav-tab-active-top` #AE0D0E | `$lo-nav-tab-top` #2A221E | aktiver vs. inaktiver Reiter (Fläche oben; zusätzlich Kontur) | 2.13 | – | info |
 | `$lo-nav-tab-stroke-top` #5A4A40 | `$lo-steel` #242222 | inaktiver Reiter: Kontur vs. Leiste (dekorativ, Beschriftung trägt) | 1.88 | – | info |
 | `Fokus` #E9A52B | `$lo-steel` #242222 | Fokusring um Reiter (liegt auf der Leiste) | 7.45 | 3.0 | ok |
+| `HeaderMenuLink` #E6DED2 | `$lo-nav-bar-body` #1F1A18 | Benutzerleiste auf Leistenkörper (Rückfall ohne Textur; gerendert gemessen) | 12.91 | 4.5 | ok |
 | `HeaderSearchBoxText` #E6DED2 | `$lo-search-fill-bottom` #1C1B1B | Kopfsuche: Eingabe | 12.88 | 4.5 | ok |
 | `HeaderSearchBoxTextActive` #FFFFFF | `$lo-search-fill-bottom` #1C1B1B | Kopfsuche: Eingabe (Fokus) | 17.19 | 4.5 | ok |
 | `HeaderSearchBoxPlaceholder` #9A9288 | `$lo-search-fill-bottom` #1C1B1B | Kopfsuche: Platzhalter | 5.60 | 4.5 | ok |
@@ -333,7 +348,7 @@ Elemente sind nach 1.4.3 ausgenommen; die übrigen info-Paare sind unten begrün
 | `$lo-gold` #E9A52B | `$lo-obsidian` #100E0D | Kopfsuche: Goldrand bei Fokus vs. Seitengrund | 9.06 | 3.0 | ok |
 | `$lo-focus-color-inset` #F5C463 | `$lo-search-fill-bottom+$lo-search-segment-hover` #2E2D2D | Kopfsuche: innerer Fokusrahmen | 8.47 | 3.0 | ok |
 
-163 Paare, 0 unter Soll
+164 Paare, 0 unter Soll
 
 Begründung der info-Paare:
 - Fokusring auf Pergament (Gold, 1,20 : 1): Innerhalb von Pergamentflächen setzt `lo-parchment-surface` die

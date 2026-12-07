@@ -515,6 +515,22 @@ Befund; `check-frontend.cjs` Gast (Standardseiten) und Moderator (35 Läufe) je 
 Lokal: Responsive 48/48, Frontend/Komponenten 0, `check-focus-clip.cjs` 24/0, Reiterbeschriftung 8,78 : 1.
 Screenshots der Testinstanz nur im Arbeitsverzeichnis.
 
+### 5c-12. Update auf v0.6.8 (Phase 8a-3 Metallleiste, Ketten, Banner-Ecken, 2026-12-07)
+
+Lokal: 0.6.7 als Zwischenstand installiert (nicht auf der Testinstanz), danach 20:35 0.6.8 (`step=success`, keine
+Seitenfehler); Zwischenschritte als Vorschau mit injiziertem CSS. Testinstanz mit Konto `claude_test`,
+`LO_POST_GAP_MS=20000`, eine Anmeldung, alle POST-Antworten HTTP 200, `step=success`:
+- 20:35–20:38 `dist/com.example.lootandorder.style_v0.6.8.tar.gz` (SHA-256
+  `3c6e3ecf847a7755deff4ee3630bd82fce7675f2d5b5269c80a1ef08d139792b`), Paketliste ID 10, Version 0.6.8, keine
+  Seitenfehler. Kompilierte Datei nach dem ersten Seitenaufruf neu erzeugt (`style-3.css?m=1796675904`, 451 444 B).
+
+Prüfung (nur GET, installierte 0.6.8): `check-responsive.cjs` Gast 48/48, Moderator 56/56 ohne Befund (Seitenlisten wie
+§5c-11); `check-frontend.cjs` Gast und Moderator je 0; `check-components.cjs` 0; `check-focus-clip.cjs` mit
+`LO_FOCUS_SELECTOR` (Dashboard, Forenübersicht, Thema 7; 1920/1440/1100/430 px) 197, 0 abgeschnitten;
+`measure-contrast.cjs` Reiter 8,76 : 1, Benutzerleiste 10,94 : 1; Geometrie der Dekorationen (`check-decorations.cjs`; Dashboard Gast,
+Forenübersicht Moderator; 390–2560 px) ohne Befund. Lokal: Responsive 48/48, Frontend/Komponenten 0, Fokus 120/0,
+Geometrie ohne Befund. Screenshots der Testinstanz nur im Arbeitsverzeichnis.
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die

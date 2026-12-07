@@ -20,7 +20,37 @@
 	justify-content: center;
 	min-height: $lo-hero-min-height;
 	padding: 20px 32px;
+	position: relative;
 	text-align: center;
+
+	// Eckornamente (Phase 8a-3, Rückmeldung 2026-12-07: „braucht in den Ecken auch zusätzliche dekorative Elemente“):
+	// dieselben Ornamente wie die Inhaltsfläche, 64 px, 4 px über die Rahmenaußenkante; ::before oben, ::after unten
+	// (gespiegelt). Das L-förmige Motiv liegt auf dem 24-px-Rahmen und reicht nur in der Ecke hinein, der zentrierte
+	// Inhalt (Innenabstand 20/32 px + Rahmen) wird nicht überdeckt. Ohne Interaktion.
+	&::before,
+	&::after {
+		background-image:
+			lo-image("decorations/corner-top-left-160.webp"),
+			lo-image("decorations/corner-top-right-160.webp");
+		background-position: left top, right top;
+		background-repeat: no-repeat;
+		background-size: $lo-hero-ornament-size $lo-hero-ornament-size;
+		content: "";
+		height: $lo-hero-ornament-size;
+		left: -($lo-frame-heavy + $lo-hero-ornament-offset);
+		pointer-events: none;
+		position: absolute;
+		right: -($lo-frame-heavy + $lo-hero-ornament-offset);
+	}
+
+	&::before {
+		top: -($lo-frame-heavy + $lo-hero-ornament-offset);
+	}
+
+	&::after {
+		bottom: -($lo-frame-heavy + $lo-hero-ornament-offset);
+		transform: scaleY(-1);
+	}
 
 	.boxTitle {
 		color: $lo-bone;
@@ -65,5 +95,22 @@
 		@include lo-frame-heavy(12px);
 
 		padding: 16px;
+
+		// schmaler Rahmen: kleinere Ornamente, Bezug ist die Innenkante des 12-px-Rahmens
+		&::before,
+		&::after {
+			background-size: ($lo-hero-ornament-size * 0.625) ($lo-hero-ornament-size * 0.625);
+			height: $lo-hero-ornament-size * 0.625;
+			left: -(12px + $lo-hero-ornament-offset);
+			right: -(12px + $lo-hero-ornament-offset);
+		}
+
+		&::before {
+			top: -(12px + $lo-hero-ornament-offset);
+		}
+
+		&::after {
+			bottom: -(12px + $lo-hero-ornament-offset);
+		}
 	}
 }

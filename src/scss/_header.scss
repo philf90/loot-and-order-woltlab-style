@@ -12,19 +12,23 @@
 		padding-top: 0;
 	}
 
+	// Kopfbild auf dem gesamten Kopf (Bereich mit Logo + Navigation, Phase 8a-3): Die Metallleiste liegt nur in der
+	// Layoutbreite, daneben läuft das Bild weiter (vorher nur auf .pageHeaderFacade, Leiste voll breit)
 	.pageHeader {
+		background-color: $lo-obsidian;
+		background-image:
+			linear-gradient(to bottom, rgba($lo-obsidian, 0) 45%, rgba($lo-obsidian, 0.7) 80%, rgba($lo-obsidian, 0.9) 100%),
+			lo-image("backgrounds/header-background.webp");
+		background-position: center, center 40%;
+		background-repeat: no-repeat;
+		background-size: cover, cover;
+		// weicher Übergang zum Seitenhintergrund (vorher deckte die rote Unterkante der vollen Leiste die Kante ab)
+		box-shadow: 0 8px 16px -4px rgba(0, 0, 0, 0.8);
 		display: flex;
 		flex-direction: column;
 	}
 
 	.pageHeaderFacade {
-		background-color: $lo-obsidian;
-		background-image:
-			linear-gradient(to bottom, rgba($lo-obsidian, 0) 55%, rgba($lo-obsidian, 0.85) 100%),
-			lo-image("backgrounds/header-background.webp");
-		background-position: center, center 40%;
-		background-repeat: no-repeat;
-		background-size: cover, cover;
 		order: 1;
 		position: relative;
 
@@ -60,7 +64,8 @@
 	// Leiste). Hier liegt die Leiste unter dem Kopfbereich → relativ zur Facade darunter anordnen.
 	.searchBarOpen .pageHeaderSearch {
 		position: absolute;
-		// + 3 px: Ober-/Unterkante der Navigation (_navigation.scss, 1 px + 2 px); sonst überdeckt das Overlay die rote Kante
+		// + 3 px: bis 0.6.6 Ober-/Unterkante der vollen Leiste (1 px + 2 px); seit 0.6.7 (Metallleiste ohne Kanten) bewusst
+		// als kleiner Abstand unter der Leiste belassen – das Feld mit Metallrand schwebt unter den Schienen
 		top: calc(100% + #{$lo-nav-height} + 3px) !important;
 	}
 
