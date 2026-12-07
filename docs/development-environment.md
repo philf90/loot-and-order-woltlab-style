@@ -124,6 +124,20 @@ bereit (Anforderungen siehe Abschnitt 5a).
   Zitat, Code-Block, Spoiler, ungelesene Themen, Benutzer mit verschiedenen Gruppen/Rängen
 - Debug-Modus aktiv (lesbares CSS); vor Stil-Importen eine Sicherung bzw. ein Snapshot
 
+### 5b. Stand der bereitgestellten Instanz (geprüft 2026-12-07, nur lesend, ohne Login)
+
+- URL: `https://woltlab.pf90.de/` (Repository ist privat; die URL ist kein Geheimnis, Zugangsdaten stehen nicht hier)
+- erreichbar per HTTPS, HTTP 200; Server nginx (Plesk), **PHP 8.4.28** (vom Setup akzeptiert: 8.1.2–8.4.x)
+- Footer: „WoltLab Suite™ 6.2.9“ (Core-Version); Forum vorhanden (`/forum/`, `data-application="wbb"`,
+  Template `boardList`). Die **Forum-Version** ist ohne ACP-Zugang nicht ablesbar – noch zu prüfen.
+- Testdaten: nur die Standardforen „Main Category“ und „Default Forum“, **0 Themen, 0 Beiträge**.
+- Standardstil `style-1`, Farbschema `system` (Hell/Dunkel nach Systemeinstellung).
+- Forenübersicht nutzt in 6.2.9 BEM-Klassen, z. B. `wbbBoardNodeContainerList`, `wbbBoardNodeContainer__header`,
+  `wbbBoardNodeList`, `wbbBoardNode__title`, `wbbBoardNode__stats`, `wbbBoardNode__lastPosts`,
+  `wbbBoardNode__unreadIcon` (aus dem ausgelieferten HTML, vollständiges Inventar folgt mit Testdaten).
+- ACP-Login mit dem Testkonto: **noch nicht möglich**, die Umgebungsvariable `WSC_TEST_ADMIN_PASSWORD` ist in der
+  laufenden Sitzung nicht gesetzt (Variablen greifen erst beim nächsten Sitzungsstart).
+
 Alternative (bisheriger Plan): Paketdatei `com.woltlab.wbb.tar` aus dem WoltLab-Kundenbereich bereitstellen; sie wird nur im
 flüchtigen Scratch-Verzeichnis gehalten und über ACP → Pakete installiert, nie committet.
 

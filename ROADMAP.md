@@ -29,5 +29,5 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
 - [ ] Phase 10 – Release 1.0.0 after approval
 
 ## Open decisions (owner feedback required)
-- V2 Forum access: owner-provided Core+Forum test instance (URL, access method, test admin account) pending
+- V2 Forum access: owner instance `https://woltlab.pf90.de/` reachable, Forum present (checked read-only 2026-12-07); ACP login pending (`WSC_TEST_ADMIN_PASSWORD` only visible in a new session); synthetic test data still missing
 - (decided 2026-12-06: A1 installation package with style PIP + file PIP; E1–E7 accepted)
