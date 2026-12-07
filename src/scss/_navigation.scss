@@ -17,16 +17,52 @@
 		background-color: transparent;
 	}
 
+	// Reiter nach Mockup (Phase 8a-2): abgeschrägte Form als Nine-Slice wie die Schaltflächen (_buttons.scss), 38 px
+	// hoch, vertikal mittig in der 50-px-Leiste. Der Core schneidet .boxMenu ab (overflow: hidden, Menü-Scrollen): Die
+	// Außenabstände lassen dem außen liegenden Fokusrahmen (2 px Abstand + 2 px) oben, unten und am ersten Reiter
+	// links Platz (vorher oben/unten abgeschnitten, check-focus-clip.cjs). Aktiv = rot, Hover/geöffnet = Goldkontur.
 	.mainMenu .boxMenu > li {
 		> a {
+			border-image-outset: 0;
+			border-image-repeat: stretch;
+			border-image-slice: 10 fill;
+			border-image-width: $lo-btn-chamfer-width;
+			box-shadow: none; // bis 0.6.5 goldene Unterkante als Aktiv-/Hover-Markierung (auch in den Zuständen unten)
 			font-weight: 600;
+			height: $lo-nav-height - 2 * $lo-nav-tab-inset-y;
 			letter-spacing: 0.02em;
+			margin: $lo-nav-tab-inset-y ($lo-nav-tab-gap * 0.5);
+
+			@include lo-button-shape($lo-nav-tab-top, $lo-nav-tab-bottom, $lo-nav-tab-stroke-top, $lo-nav-tab-stroke-bottom, $lo-nav-tab-hl);
 		}
 
-		&.active > a,
-		&:hover > a {
-			background-color: var(--wcfHeaderMenuLinkBackgroundActive);
-			box-shadow: inset 0 -3px 0 $lo-gold;
+		&:first-child > a {
+			margin-left: $lo-nav-tab-gap;
+		}
+
+		&:hover > a,
+		> a[aria-expanded="true"] {
+			background-color: transparent;
+			box-shadow: none;
+			color: var(--wcfHeaderMenuLinkActive);
+
+			@include lo-button-shape($lo-nav-tab-hover-top, $lo-nav-tab-hover-bottom, $lo-nav-tab-hover-stroke-top, $lo-nav-tab-hover-stroke-bottom, $lo-nav-tab-hover-hl);
+		}
+
+		// nach :hover, damit der aktive Reiter beim Überfahren rot bleibt
+		&.active > a {
+			background-color: transparent;
+			box-shadow: none;
+			color: var(--wcfHeaderMenuLinkActive);
+
+			@include lo-button-shape($lo-nav-tab-active-top, $lo-nav-tab-active-bottom, $lo-nav-tab-active-stroke-top, $lo-nav-tab-active-stroke-bottom, $lo-nav-tab-active-hl);
+
+			// Zähler (Core .badgeUpdate, Rot #CC0001) wäre auf dem roten Reiter kaum abgegrenzt: dunkel mit Konturfarbe
+			> .boxMenuLinkOutstandingItems {
+				background-color: $lo-obsidian;
+				box-shadow: inset 0 0 0 1px $lo-nav-tab-active-stroke-top;
+				color: #ffffff;
+			}
 		}
 	}
 

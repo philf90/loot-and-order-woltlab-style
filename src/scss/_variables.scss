@@ -102,6 +102,36 @@ $lo-focus-inset-scope: ".contentInteractionButtons, .searchFilters"; // Core-Con
 // Rang-/Titel-Plakette ohne Core-Farbklasse (Liste der Farbklassen aus dem ausgelieferten CSS); _messages.scss, _boxes.scss
 $lo-user-title-badge-plain: ".badge.userTitleBadge:not(.red):not(.green):not(.blue):not(.yellow):not(.black):not(.orange):not(.purple):not(.pink):not(.brown)";
 $lo-nav-height: 50px; // Core-Höhe der Menüpunkte, Vorgabe 48–56 px
+// Hauptnavigation als abgeschrägte Reiter (Phase 8a-2, _navigation.scss): Form wie die Schaltflächen (lo-button-svg),
+// Farben am Mockup gemessen (reference/design-mockup.png, Pixel „Forum“ bzw. „News“: inaktiv Fläche #231C1A → #080706,
+// Kontur oben #5A4A40; aktiv Fläche #AE0D0E → #620B08, Kontur #FA7143 → #D71610). Hover/geöffnet: Goldkontur.
+$lo-nav-tab-inset-y: 6px; // Reiter 38 px hoch in der 50-px-Leiste; Platz für den außen liegenden Fokusrahmen (4 px)
+$lo-nav-tab-gap: 4px; // Abstand zwischen Reitern (= Ausdehnung des Fokusrahmens)
+$lo-nav-tab-top: #2a221e;
+$lo-nav-tab-bottom: #0e0b0a;
+$lo-nav-tab-stroke-top: #5a4a40;
+$lo-nav-tab-stroke-bottom: #241b17;
+$lo-nav-tab-hl: rgba(255, 220, 180, 0.06);
+$lo-nav-tab-hover-top: #3a2e27;
+$lo-nav-tab-hover-bottom: #15100e;
+$lo-nav-tab-hover-stroke-top: #e9a52b;
+$lo-nav-tab-hover-stroke-bottom: #8a5a14;
+$lo-nav-tab-hover-hl: rgba(245, 196, 99, 0.18);
+$lo-nav-tab-active-top: #ae0d0e;
+$lo-nav-tab-active-bottom: #620b08;
+$lo-nav-tab-active-stroke-top: #fa7143;
+$lo-nav-tab-active-stroke-bottom: #d71610;
+$lo-nav-tab-active-hl: rgba(255, 170, 140, 0.3);
+// Kopfsuche als ein abgerundetes Feld mit Metallrand (Phase 8a-2, _header.scss; Mockup: Radius ≈ 8 px, Rand oben
+// #8A8179, seitlich #4C4541, Fläche #040404 → #1C1B1B). Rand für ≥ 3 : 1 gegen den Seitengrund aufgehellt.
+$lo-search-radius: 8px;
+$lo-search-rim-width: 2px;
+$lo-search-rim-top: #a39b93;
+$lo-search-rim-bottom: #6e6660;
+$lo-search-fill-top: #0b0a0a;
+$lo-search-fill-bottom: #1c1b1b;
+$lo-search-divider: #3a3533; // Trennlinie zwischen Bereichsauswahl und Eingabe
+$lo-search-segment-hover: rgba(255, 255, 255, 0.08);
 
 // Willkommensbanner (CMS-Box mit CSS-Klasse loHero, docs/components.md)
 $lo-hero-min-height: 200px; // 180–240 px

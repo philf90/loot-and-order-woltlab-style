@@ -323,7 +323,7 @@ Verifikation der Forum-Selektoren gefüllt.
   und „Hero“ nicht einbezogen (auf den Instanzen nicht belegt). Status-Boxen und Willkommensbanner bleiben bewusst
   ohne Pergament – bitte bestätigen.
 
-### Phase 8 – Qualitätskontrolle · *freigegeben 2026-12-07, begonnen; 8a erledigt und abgenommen (v0.6.3), 8c umgesetzt (v0.6.4, Korrektur Erwähnung v0.6.5)*
+### Phase 8 – Qualitätskontrolle · *freigegeben 2026-12-07, begonnen; 8a erledigt und abgenommen (v0.6.3), 8a-2 umgesetzt (v0.6.6), 8c abgenommen (v0.6.4/v0.6.5)*
 Freigaben 2026-12-07: Phase 7 inkl. v0.5.1 abgenommen (Pergament-Boxen und Ausnahmen bestätigt), Phase 8 freigegeben,
 eine moderierte Benutzergruppe auf der Testinstanz und eine lokale axe-core-Installation genehmigt.
 
@@ -365,8 +365,8 @@ andere Form und Rahmen; bis 0.5.1 nur Farben/Kontur aus Phase 6 auf dem Core-Rec
   `check-frontend.cjs`/`check-components.cjs` je 0 Befunde (0.6.0 und 0.6.2). `check-focus-clip.cjs` auf 0.6.2:
   Testinstanz 106, lokal 39 Schaltflächen, 0 abgeschnitten. Tab-Navigation: Fokusrahmen an allen geprüften
   Schaltflächen sichtbar (`tests/screenshots/phase8-v0.6.0/`).
-- **Freigegeben 2026-12-07, noch nicht umgesetzt:** abgeschrägte Hauptnavigations-Reiter und gerundetes Suchfeld
-  mit Metallrand wie im Mockup (nächster Schritt 8a-2).
+- **Freigegeben 2026-12-07:** abgeschrägte Hauptnavigations-Reiter und gerundetes Suchfeld mit Metallrand wie im
+  Mockup – umgesetzt in 8a-2 (v0.6.6, unten).
 - **Nachtrag v0.6.3 (Rückmeldung 2026-12-07 mit Handy-Screenshots: Schaltflächen abgenommen; mobil wird eine
   Schaltfläche abgeschnitten, im Querformat fehlen Abstände):**
   - *Ursache abgeschnitten:* Der Core lässt die Interaktionsleiste seitlich scrollen
@@ -391,6 +391,44 @@ andere Form und Rahmen; bis 0.5.1 nur Farben/Kontur aus Phase 6 auf dem Core-Rec
 - **Nicht getestet:** Touch-Geräte (dort kein Hover, wie Core), Browser ohne SVG-`border-image` (nicht bekannt;
   Rückfall wäre die transparente Fläche mit Text – nicht geprüft), Schaltflächen in Dialogen/Dropdowns nur
   stichprobenartig (Filterdialog der Mitgliederliste, Sortier-Dropdown).
+
+**8a-2 – Hauptnavigation als Reiter, Kopfsuche als Feld mit Metallrand** (freigegeben 2026-12-07; v0.6.6)
+- **Bestandsaufnahme:** Mockup (`reference/design-mockup.png`, Pixel gemessen): Reiter direkt nebeneinander mit
+  kleiner Schräge, inaktiv dunkel (Fläche #231C1A → #080706, Kontur oben #5A4A40), aktiv rot (#AE0D0E → #620B08, Kontur
+  #FA7143 → #D71610); Suchfeld abgerundet (≈ 8 px), dunkle Fläche (#040404 → #1C1B1B), 1 px Metallrand (oben #8A8179,
+  seitlich #4C4541), Lupe rechts. Core 6.2.9 (`style/layout/pageHeader.scss`, `templates/pageHeaderSearch.tpl`,
+  `js/WoltLabSuite/Core/Ui/Search.js`): Menüpunkte `.mainMenu .boxMenu > li > a` 50 px hoch in `.boxMenu
+  { overflow: hidden }`; die Kopfsuche ist ab 1025 px ein Overlay unter der Leiste (Lupe `#userPanelSearchButton`,
+  `.searchBarOpen`) aus drei Segmenten: Bereichsauswahl, Eingabe, Lupe. **Befund (bestehend seit Phase 4):** Der
+  Fokusrahmen der Menülinks wurde von `.boxMenu` oben und unten (am ersten Reiter auch links) abgeschnitten –
+  `check-focus-clip.cjs` mit neuer Option `LO_FOCUS_SELECTOR`: lokal 3 von 3 Menülinks betroffen.
+- **Reiter (`_navigation.scss`):** dieselbe Nine-Slice-Form wie die Schaltflächen (`lo-button-shape`, Schräge 6 px),
+  38 px hoch, 6 px Abstand oben/unten in der 50-px-Leiste, 4 px zwischen den Reitern (erster Reiter 4 px links) – genau
+  die Ausdehnung des außen liegenden Fokusrahmens, der damit nicht mehr abgeschnitten wird. Zustände: inaktiv dunkel,
+  Hover/geöffnetes Untermenü mit Goldkontur, aktiv rot mit hellroter Kontur (bleibt beim Überfahren rot). Die bisherige
+  goldene Unterkante entfällt. Zähler im aktiven Reiter (Core `.badgeUpdate` #CC0001 auf Rot kaum abgegrenzt) dunkel mit
+  Konturfarbe. Untermenüs unverändert (Lage geprüft: direkt unter der Leiste).
+- **Kopfsuche (`_header.scss`, ab 1025 px):** Segmente bilden ein Feld: Fläche und Metallrand als zwei
+  Hintergrundebenen (padding-box/border-box), Rand 2 px, Radius 8 px, Rand für ≥ 3 : 1 gegen den Seitengrund
+  aufgehellt (#A39B93 → #6E6660); Segmente transparent, Trennlinie hinter der Bereichsauswahl, Hover hellt das Segment
+  auf. Fokus: Goldrand am ganzen Feld (`:focus-within`), Bereichsauswahl und Lupe zusätzlich mit innen liegendem
+  Fokusrahmen; die Eingabe zeigt den Fokus über den Goldrand und die Einfügemarke (kein zusätzlicher Ring über dem
+  Rand). Mobil (≤ 1024 px) bleibt das Core-Overlay unverändert. Das Feld bleibt ein Overlay hinter der Lupe (E3);
+  ein dauerhaft sichtbares Feld wie im Mockup wurde nicht umgesetzt (nicht beauftragt).
+- **Getestet:** Kontrast-Gate 163 Paare, 0 unter Soll (20 neue Paare: Beschriftung gegen beide Verlaufsenden aller
+  Reiterzustände min. 7,33 : 1, aktive Kontur 5,66 und Goldkontur 7,45 : 1 gegen die Leiste, Platzhalter 5,60 : 1,
+  Metallrand 3,42 : 1 gegen den Seitengrund und 3,05 : 1 gegen das Feld, innerer Fokusrahmen 8,47 : 1; info: aktive
+  vs. inaktive Fläche 2,13 : 1, zusätzlich unterscheidet die Kontur). Gerendert (`measure-contrast.cjs`): Reiter-
+  beschriftung min. 8,76 : 1 (Testinstanz) bzw. 8,78 : 1 (lokal), Zähler 19,25 : 1. Fokus: Menülinks vorher lokal
+  3/3 abgeschnitten, Vorschau 0.6.6 lokal 14 und Testinstanz 18 Links (1440/1100 px), 0 abgeschnitten; installiert
+  Testinstanz (Forenübersicht, Thema 7; 1440/1100/430 px; Menülinks, Benutzerleiste und Schaltflächen) 110, 0
+  abgeschnitten; lokal Standardschaltflächen 24/0. Tastaturprüfung mit Screenshot: Fokus auf Reiter, Lupe und
+  Bereichsauswahl sichtbar. `check-responsive.cjs` Testinstanz Gast 48/48, Moderator 56/56, lokal 48/48 ohne Befund;
+  `check-frontend.cjs` Testinstanz Gast und Moderator, lokal je 0; `check-components.cjs` (u. a. Such-Overlay öffnet,
+  Eingabe fokussiert und klickbar, Dropdown über der Inhaltsfläche) Testinstanz und lokal je 0. Screenshots der lokalen
+  Instanz: `tests/screenshots/phase8a2-v0.6.6/`.
+- **Nicht getestet:** Menü mit so vielen Punkten, dass der Core Blätterpfeile einblendet (breitere Reiter: + 4 px je
+  Punkt); Touch-Geräte ≥ 1025 px; nur Chromium.
 
 **8c – Forenbeiträge auf Pergament** (Vorgabe des Projektverantwortlichen 2026-12-07: „Auch die eigentlichen
 Forenbeiträge sollen in der Pergament Optik dargestellt werden … Überlege zusätzlich wie die Seitenleiste mit dem

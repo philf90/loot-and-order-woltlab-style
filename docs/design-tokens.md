@@ -103,6 +103,20 @@ Phase-8-Tokens (`_variables.scss`, Schaltflächen nach Mockup, `_buttons.scss`):
 | `$lo-focus-color-inset` / `$lo-focus-offset-inset` | `$lo-gold-light` / `-5px` | Fokusrahmen innen in Core-Containern mit `overflow` ≠ visible; ≥ 3,01 : 1 gegen alle Schaltflächenflächen |
 | `$lo-focus-inset-scope` | `.contentInteractionButtons, .searchFilters` | diese Container (Core: `overflow: auto/hidden`) |
 
+Phase 8a-2 – Hauptnavigation und Kopfsuche (v0.6.6, `_navigation.scss`/`_header.scss`; Farben am Mockup gemessen,
+Werte in `docs/implementation-plan.md` 8a-2):
+
+| Token | Wert | Verwendung |
+|---|---|---|
+| `$lo-nav-tab-inset-y` / `$lo-nav-tab-gap` | `6px` / `4px` | Reiter 38 px hoch in der 50-px-Leiste; Abstände = Ausdehnung des Fokusrahmens (Core `.boxMenu { overflow: hidden }`) |
+| `$lo-nav-tab-top/-bottom`, `-stroke-top/-bottom`, `-hl` | `#2A221E` → `#0E0B0A`, Kontur `#5A4A40` → `#241B17` | inaktiver Reiter; Beschriftung 11,70 / 14,70 : 1 |
+| `$lo-nav-tab-hover-*` | `#3A2E27` → `#15100E`, Kontur `#E9A52B` → `#8A5A14` | Reiter :hover / geöffnetes Untermenü; Beschriftung weiß 13,12 / 18,88 : 1, Kontur 7,45 : 1 gegen die Leiste |
+| `$lo-nav-tab-active-*` | `#AE0D0E` → `#620B08`, Kontur `#FA7143` → `#D71610` | aktiver Reiter; Beschriftung weiß 7,33 / 13,37 : 1, Kontur 5,66 : 1 gegen die Leiste |
+| `$lo-search-radius` / `$lo-search-rim-width` | `8px` / `2px` | Kopfsuche: Radius, Metallrand |
+| `$lo-search-rim-top/-bottom` | `#A39B93` → `#6E6660` | Metallrand; unten 3,42 : 1 gegen den Seitengrund, 3,05 : 1 gegen das Feld; bei Fokus Gold (`$lo-gold-light` → `$lo-gold`) |
+| `$lo-search-fill-top/-bottom` | `#0B0A0A` → `#1C1B1B` | Feld; Eingabe 12,88 : 1, Platzhalter 5,60 : 1 |
+| `$lo-search-divider` / `$lo-search-segment-hover` | `#3A3533` / `rgba(255, 255, 255, 0.08)` | Trennlinie hinter der Bereichsauswahl / Hover der Segmente |
+
 Phase 8c – Beiträge auf Pergament (v0.6.4, `_messages.scss`; Overlays liegen über der Textur):
 
 | Token | Wert | Verwendung |
@@ -298,8 +312,28 @@ Elemente sind nach 1.4.3 ausgenommen; die übrigen info-Paare sind unten begrün
 | `$lo-gold` #E9A52B | `$lo-steel` #242222 | Beitrag: Erwähnung (Marke) | 7.45 | 4.5 | ok |
 | `$lo-gold-light` #F5C463 | `$lo-steel` #242222 | Beitrag: Erwähnung :hover | 9.77 | 4.5 | ok |
 | `$lo-steel` #242222 | `$lo-parchment-bg` #DEBE90 | Beitrag: Erwähnungsmarke vs. Pergament | 8.95 | 3.0 | ok |
+| `HeaderMenuLink` #E6DED2 | `$lo-nav-tab-top` #2A221E | Reiter (Verlauf oben) | 11.70 | 4.5 | ok |
+| `HeaderMenuLink` #E6DED2 | `$lo-nav-tab-bottom` #0E0B0A | Reiter (Verlauf unten) | 14.70 | 4.5 | ok |
+| `HeaderMenuLinkActive` #FFFFFF | `$lo-nav-tab-hover-top` #3A2E27 | Reiter :hover/geöffnet (oben) | 13.12 | 4.5 | ok |
+| `HeaderMenuLinkActive` #FFFFFF | `$lo-nav-tab-hover-bottom` #15100E | Reiter :hover/geöffnet (unten) | 18.88 | 4.5 | ok |
+| `HeaderMenuLinkActive` #FFFFFF | `$lo-nav-tab-active-top` #AE0D0E | aktiver Reiter (oben) | 7.33 | 4.5 | ok |
+| `HeaderMenuLinkActive` #FFFFFF | `$lo-nav-tab-active-bottom` #620B08 | aktiver Reiter (unten) | 13.37 | 4.5 | ok |
+| `HeaderMenuLinkActive` #FFFFFF | `$lo-obsidian` #100E0D | Zähler im aktiven Reiter | 19.25 | 4.5 | ok |
+| `$lo-nav-tab-active-stroke-top` #FA7143 | `$lo-steel` #242222 | aktiver Reiter: Kontur vs. Leiste | 5.66 | 3.0 | ok |
+| `$lo-nav-tab-hover-stroke-top` #E9A52B | `$lo-steel` #242222 | Reiter :hover: Goldkontur vs. Leiste | 7.45 | 3.0 | ok |
+| `$lo-nav-tab-active-top` #AE0D0E | `$lo-nav-tab-top` #2A221E | aktiver vs. inaktiver Reiter (Fläche oben; zusätzlich Kontur) | 2.13 | – | info |
+| `$lo-nav-tab-stroke-top` #5A4A40 | `$lo-steel` #242222 | inaktiver Reiter: Kontur vs. Leiste (dekorativ, Beschriftung trägt) | 1.88 | – | info |
+| `Fokus` #E9A52B | `$lo-steel` #242222 | Fokusring um Reiter (liegt auf der Leiste) | 7.45 | 3.0 | ok |
+| `HeaderSearchBoxText` #E6DED2 | `$lo-search-fill-bottom` #1C1B1B | Kopfsuche: Eingabe | 12.88 | 4.5 | ok |
+| `HeaderSearchBoxTextActive` #FFFFFF | `$lo-search-fill-bottom` #1C1B1B | Kopfsuche: Eingabe (Fokus) | 17.19 | 4.5 | ok |
+| `HeaderSearchBoxPlaceholder` #9A9288 | `$lo-search-fill-bottom` #1C1B1B | Kopfsuche: Platzhalter | 5.60 | 4.5 | ok |
+| `HeaderMenuLink` #E6DED2 | `$lo-search-fill-bottom+$lo-search-segment-hover` #2E2D2D | Kopfsuche: Bereichsauswahl/Lupe :hover | 10.29 | 4.5 | ok |
+| `$lo-search-rim-bottom` #6E6660 | `$lo-obsidian` #100E0D | Kopfsuche: Metallrand (unten) vs. Seitengrund | 3.42 | 3.0 | ok |
+| `$lo-search-rim-bottom` #6E6660 | `$lo-search-fill-bottom` #1C1B1B | Kopfsuche: Metallrand (unten) vs. Feld | 3.05 | 3.0 | ok |
+| `$lo-gold` #E9A52B | `$lo-obsidian` #100E0D | Kopfsuche: Goldrand bei Fokus vs. Seitengrund | 9.06 | 3.0 | ok |
+| `$lo-focus-color-inset` #F5C463 | `$lo-search-fill-bottom+$lo-search-segment-hover` #2E2D2D | Kopfsuche: innerer Fokusrahmen | 8.47 | 3.0 | ok |
 
-143 Paare, 0 unter Soll
+163 Paare, 0 unter Soll
 
 Begründung der info-Paare:
 - Fokusring auf Pergament (Gold, 1,20 : 1): Innerhalb von Pergamentflächen setzt `lo-parchment-surface` die

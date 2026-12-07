@@ -497,6 +497,24 @@ das Skript wurde danach mit Sitzung zweimal ausgeführt); `check-components.cjs`
 Responsive 48/48, `check-focus-clip.cjs` 24/0, Frontend/Komponenten 0. Screenshots der Beiträge 27–29 nur im
 Arbeitsverzeichnis.
 
+### 5c-11. Update auf v0.6.6 (Phase 8a-2 Reiter und Kopfsuche, 2026-12-07)
+
+Vorab Vorschau ohne Installation (nur GET; gebautes CSS injiziert): Testinstanz als `lo_test_officer` Forenübersicht
+an 1440/1100 px (Reiter, Hover, Untermenüs, geöffnete Suche, Tastaturfokus; das Öffnen der Suche ist rein clientseitig).
+Lokal 20:06 Paket 13 auf 0.6.6 (`step=success`, keine Seitenfehler). Testinstanz mit Konto `claude_test`,
+`LO_POST_GAP_MS=20000`, eine Anmeldung, alle POST-Antworten HTTP 200, `step=success`:
+- 20:07–20:09 `dist/com.example.lootandorder.style_v0.6.6.tar.gz` (SHA-256
+  `252667753f5f5ea6f9e38a6229b28698390012a5ba095216916a173ddde2f011`), Paketliste ID 10, Version 0.6.6, keine
+  Seitenfehler. Kompilierte Datei nach dem ersten Seitenaufruf neu erzeugt (`style-3.css?m=1796674178`, 446 667 B).
+
+Prüfung (nur GET, installierte 0.6.6): `check-responsive.cjs` Gast (Dashboard, Forenübersicht, Forum 4, Thema 7,
+Mitglieder, Anmeldung) 48/48 und Moderator (Forenübersicht, Forum 5, Themen 1/3/6/7, Konversation 1) 56/56 ohne
+Befund; `check-frontend.cjs` Gast (Standardseiten) und Moderator (35 Läufe) je 0; `check-components.cjs` 0;
+`check-focus-clip.cjs` mit `LO_FOCUS_SELECTOR` (Menülinks, Benutzerleiste, Schaltflächen; Forenübersicht, Thema 7;
+1440/1100/430 px) 110, 0 abgeschnitten; `measure-contrast.cjs` Reiterbeschriftung min. 8,76 : 1, Zähler 19,25 : 1.
+Lokal: Responsive 48/48, Frontend/Komponenten 0, `check-focus-clip.cjs` 24/0, Reiterbeschriftung 8,78 : 1.
+Screenshots der Testinstanz nur im Arbeitsverzeichnis.
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die

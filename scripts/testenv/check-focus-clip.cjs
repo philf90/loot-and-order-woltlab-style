@@ -6,6 +6,7 @@
 //   node scripts/testenv/check-focus-clip.cjs <baseUrl> [css]
 // [css] wie preview-css.cjs (neu gebautes individualScss vor der Installation einspielen).
 // LO_PAGES="name=/pfad,…", LO_VIEWPORTS="1440x900,390x844", LO_STORAGE_STATE=<datei> wie die übrigen Werkzeuge.
+// LO_FOCUS_SELECTOR=<css>: andere Elemente als Schaltflächen prüfen (z. B. Links der Hauptnavigation).
 // LO_OPEN_DETAILS=1: vor der Messung alle <details> aufklappen (z. B. erweiterte Suchfilter).
 // Ausgabe: je betroffener Schaltfläche Seite@Breite, Text, Klasse, Ausdehnung und abschneidende Vorfahren mit
 // abgeschnittenen Seiten (L/R/T/B in px); „NO OUTLINE“ = kein Fokusrahmen. Exit 1 bei mindestens einem Befund.
@@ -22,7 +23,7 @@ const BASE = baseArg.replace(/\/$/, '');
 const PAGES = (process.env.LO_PAGES || 'dashboard=/,members=/index.php?members-list/,login=/index.php?login/')
   .split(',').map((e) => { const i = e.indexOf('='); return [e.slice(0, i), e.slice(i + 1)]; });
 const VIEWPORTS = (process.env.LO_VIEWPORTS || '1440x900,390x844').split(',').map((v) => v.split('x').map(Number));
-const SELECTOR = 'input[type=button],input[type=reset],input[type=submit],.button,a.button';
+const SELECTOR = process.env.LO_FOCUS_SELECTOR || 'input[type=button],input[type=reset],input[type=submit],.button,a.button';
 
 (async () => {
   const css = cssFile ? fs.readFileSync(cssFile, 'utf8') : null;

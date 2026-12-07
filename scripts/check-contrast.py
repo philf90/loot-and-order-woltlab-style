@@ -171,6 +171,27 @@ PAIRS = [
     ("$lo-gold", "$lo-steel", T, "Beitrag: Erwähnung (Marke)"),
     ("$lo-gold-light", "$lo-steel", T, "Beitrag: Erwähnung :hover"),
     ("$lo-steel", "$lo-parchment-bg", U, "Beitrag: Erwähnungsmarke vs. Pergament"),
+    # Phase 8a-2: Hauptnavigation als Reiter (Text gegen beide Verlaufsenden) und Kopfsuche als Feld mit Metallrand
+    ("HeaderMenuLink", "$lo-nav-tab-top", T, "Reiter (Verlauf oben)"),
+    ("HeaderMenuLink", "$lo-nav-tab-bottom", T, "Reiter (Verlauf unten)"),
+    ("HeaderMenuLinkActive", "$lo-nav-tab-hover-top", T, "Reiter :hover/geöffnet (oben)"),
+    ("HeaderMenuLinkActive", "$lo-nav-tab-hover-bottom", T, "Reiter :hover/geöffnet (unten)"),
+    ("HeaderMenuLinkActive", "$lo-nav-tab-active-top", T, "aktiver Reiter (oben)"),
+    ("HeaderMenuLinkActive", "$lo-nav-tab-active-bottom", T, "aktiver Reiter (unten)"),
+    ("HeaderMenuLinkActive", "$lo-obsidian", T, "Zähler im aktiven Reiter"),
+    ("$lo-nav-tab-active-stroke-top", "$lo-steel", U, "aktiver Reiter: Kontur vs. Leiste"),
+    ("$lo-nav-tab-hover-stroke-top", "$lo-steel", U, "Reiter :hover: Goldkontur vs. Leiste"),
+    ("$lo-nav-tab-active-top", "$lo-nav-tab-top", I, "aktiver vs. inaktiver Reiter (Fläche oben; zusätzlich Kontur)"),
+    ("$lo-nav-tab-stroke-top", "$lo-steel", I, "inaktiver Reiter: Kontur vs. Leiste (dekorativ, Beschriftung trägt)"),
+    ("#FOCUS", "$lo-steel", U, "Fokusring um Reiter (liegt auf der Leiste)"),
+    ("HeaderSearchBoxText", "$lo-search-fill-bottom", T, "Kopfsuche: Eingabe"),
+    ("HeaderSearchBoxTextActive", "$lo-search-fill-bottom", T, "Kopfsuche: Eingabe (Fokus)"),
+    ("HeaderSearchBoxPlaceholder", "$lo-search-fill-bottom", T, "Kopfsuche: Platzhalter"),
+    ("HeaderMenuLink", "$lo-search-fill-bottom+$lo-search-segment-hover", T, "Kopfsuche: Bereichsauswahl/Lupe :hover"),
+    ("$lo-search-rim-bottom", "$lo-obsidian", U, "Kopfsuche: Metallrand (unten) vs. Seitengrund"),
+    ("$lo-search-rim-bottom", "$lo-search-fill-bottom", U, "Kopfsuche: Metallrand (unten) vs. Feld"),
+    ("$lo-gold", "$lo-obsidian", U, "Kopfsuche: Goldrand bei Fokus vs. Seitengrund"),
+    ("$lo-focus-color-inset", "$lo-search-fill-bottom+$lo-search-segment-hover", U, "Kopfsuche: innerer Fokusrahmen"),
 ]
 
 

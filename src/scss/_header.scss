@@ -63,6 +63,63 @@
 		// + 3 px: Ober-/Unterkante der Navigation (_navigation.scss, 1 px + 2 px); sonst überdeckt das Overlay die rote Kante
 		top: calc(100% + #{$lo-nav-height} + 3px) !important;
 	}
+
+	// Kopfsuche nach Mockup (Phase 8a-2): Bereichsauswahl, Eingabe und Lupe bilden ein abgerundetes Feld mit
+	// Metallrand (Verlaufsrand über zwei Hintergrundebenen: Fläche padding-box, Rand border-box). Die Segmente sind
+	// transparent; Hover hellt das Segment leicht auf. Fokus: Das Feld bekommt einen Goldrand (:focus-within), die
+	// beiden Schaltflächen zusätzlich den Fokusrahmen innen (außen läge er über dem Metallrand); die Eingabe zeigt
+	// den Fokus über den Goldrand und die Einfügemarke. Mobil (≤ 1024 px) bleibt das Core-Overlay unverändert.
+	.pageHeaderSearchInputContainer {
+		background:
+			linear-gradient(to bottom, $lo-search-fill-top, $lo-search-fill-bottom) padding-box,
+			linear-gradient(to bottom, $lo-search-rim-top, $lo-search-rim-bottom) border-box;
+		border: $lo-search-rim-width solid transparent;
+		border-radius: $lo-search-radius;
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+
+		&:focus-within {
+			background:
+				linear-gradient(to bottom, $lo-search-fill-top, $lo-search-fill-bottom) padding-box,
+				linear-gradient(to bottom, $lo-gold-light, $lo-gold) border-box;
+		}
+
+		.pageHeaderSearchType > .button,
+		.pageHeaderSearchInput,
+		.pageHeaderSearchInputButton.pageHeaderSearchInputButton {
+			background-color: transparent;
+			box-shadow: none;
+		}
+
+		.pageHeaderSearchType > .button {
+			border-radius: ($lo-search-radius - $lo-search-rim-width) 0 0 ($lo-search-radius - $lo-search-rim-width);
+			border-right: 1px solid $lo-search-divider;
+		}
+
+		.pageHeaderSearchInputButton.pageHeaderSearchInputButton {
+			border-radius: 0 ($lo-search-radius - $lo-search-rim-width) ($lo-search-radius - $lo-search-rim-width) 0;
+		}
+
+		.pageHeaderSearchType > .button:hover,
+		.pageHeaderSearchType.dropdownOpen > .button,
+		.pageHeaderSearchInputButton.pageHeaderSearchInputButton:hover {
+			background-color: $lo-search-segment-hover;
+		}
+
+		.pageHeaderSearchInput:focus,
+		.pageHeaderSearchInput:hover {
+			background-color: transparent;
+		}
+
+		.pageHeaderSearchInput:focus-visible {
+			outline: none;
+		}
+
+		.pageHeaderSearchType > .button:focus-visible,
+		.pageHeaderSearchInputButton.pageHeaderSearchInputButton:focus-visible {
+			outline-color: $lo-focus-color-inset;
+			outline-offset: -4px;
+		}
+	}
 }
 
 // Mobil/Tablet: native 50-px-Leiste bleibt (fixiert, kleines Logo); darunter ein nicht fixierter,
