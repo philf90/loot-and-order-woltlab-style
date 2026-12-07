@@ -39,11 +39,24 @@ $lo-gutter: 24px; // Desktop
 $lo-gutter-md: 16px; // 545–1024 px
 $lo-gutter-xs: 12px; // ≤ 544 px
 $lo-sidebar-width: 310px; // Core-Standard, innerhalb 300–320 px
-$lo-sidebar-gap: $lo-gutter;
+$lo-sidebar-gap: 16px; // layout-specification.md (Phase 3 hatte versehentlich 24 px)
 
-// Rahmenstärken für Phase 4 (docs/frame-integration.md)
+// Rahmen (docs/frame-integration.md): Slice in Quellpixeln, Breite in CSS-Pixeln
 $lo-frame-heavy: 24px;
+$lo-frame-heavy-slice: 32;
 $lo-frame-panel: 12px;
+$lo-frame-panel-slice: 20;
+$lo-frame-fallback: #827970; // Volltonrahmen, falls border-image nicht greift
+
+// Header (layout-specification.md, E1/E2/E5)
+$lo-logo-size: 220px; // Desktop 200–240 px
+$lo-logo-size-mobile: 120px; // dekorativer Kopfbereich ≤ 1024 px, 120–150 px
+$lo-header-height: 260px; // Kopfbereich ohne Navigation, 220–280 px
+$lo-header-height-mobile: 140px; // 120–180 px
+$lo-nav-height: 50px; // Core-Höhe der Menüpunkte, Vorgabe 48–56 px
+
+// Willkommensbanner (CMS-Box mit CSS-Klasse loHero, docs/components.md)
+$lo-hero-min-height: 200px; // 180–240 px
 
 // Fokus (implementation-plan.md §3)
 $lo-focus-width: 2px;

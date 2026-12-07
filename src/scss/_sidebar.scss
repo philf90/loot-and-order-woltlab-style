@@ -1,0 +1,31 @@
+// ---------------------------------------------------------------------------
+// Seitenleisten-Boxen: Rahmen "panel" (12 px), Titel mit Trennlinie.
+// Core: .boxesSidebarLeft/.boxesSidebarRight .box:not(.boxBorderless) (style/layout/box.scss).
+// ---------------------------------------------------------------------------
+
+.boxesSidebarLeft,
+.boxesSidebarRight {
+	.box:not(.boxBorderless) {
+		@include lo-frame-panel;
+
+		@include screen-lg {
+			padding: 16px;
+		}
+	}
+
+	.boxTitle {
+		border-bottom: 1px solid $lo-border;
+		padding-bottom: 8px;
+	}
+
+	// Registrierungs-Box (box.boxInfo) und andere Info-Boxen: in der Seitenleiste Palette statt
+	// Status-Petrol (Befund Phase 3); Kontraste wie Seitenleiste (7,53/7,45 : 1).
+	.box.boxInfo {
+		background-color: var(--wcfSidebarBackground);
+		color: var(--wcfSidebarText);
+
+		a:not(.button) {
+			color: var(--wcfSidebarLink);
+		}
+	}
+}

@@ -173,11 +173,29 @@ Verifikation der Forum-Selektoren gefüllt.
   vorläufig; das eigenständige `style.tgz` ohne Paket (A1-Zusatz, ohne Cinzel) ist noch nicht gebaut (Phase 9);
   `default`-Attribut am Style-PIP nicht im XSD (siehe `development-environment.md` §6).
 
-### Phase 4 – Zentrale Komponenten · *geplant*
+### Phase 4 – Zentrale Komponenten · *erledigt 2026-12-07 (v0.2.0)*
 - Header (E1, E2, E5), Logo (`pageLogo`/`pageLogoMobile`), Hauptnavigation inkl. Dropdowns, Benutzerpanel,
   Willkommensbanner als CMS-Box (`contentTop`, Inhalte konfigurierbar, Hintergrund `hero-background.webp`),
   Nine-Slice-Rahmen (`border-image`, Slice 32/24 px bzw. 20/12 px, mobil reduziert), Sidebar-Boxen, Footer.
 - Prüfung: Screenshots 1920/1440/1024, Tastaturbedienung Navigation, kein horizontales Scrollen.
+- **Ergebnis:** neue Partials `_frames.scss` (dunkle, gerahmte Inhaltsfläche um `.main > .layoutBoundary`),
+  `_header.scss` (Desktop: Kopfbereich 260 px mit Header-Grafik und zentriertem Logo 220 px über der Navigation,
+  Navigation `position: relative` statt fixiert, Such-Overlay unter der Navigation; ≤ 1024 px: native 50-px-Leiste
+  bleibt, darunter dekorativer, nicht interaktiver Kopf 140 px mit Logo 120 px), `_navigation.scss`
+  (Stahlverlauf, rote Unterkante, aktiv rot mit goldener Unterlinie, Dropdown-Oberkante), `_hero.scss` (Box-Klasse
+  `loHero`, heavy-Rahmen 24 px / ≤ 768 px 12 px, Overlay), `_sidebar.scss` (panel-Rahmen 12 px, `.boxInfo` in
+  Seitenleistenfarben), `_footer.scss`; Mixins `lo-frame*`; Logo-Variablen; Seitenleistenabstand 16 px; Favicons
+  und Mobil-Logo als reproduzierbare Ableitungen (`scripts/make-derivatives.py`); Bild-Abbildung `quelle => ziel`
+  im Build; Update-Anweisung `fromversion="0.*"`; Skripte `create-hero-box.cjs`, `check-components.cjs`.
+- **Getestet lokal (Core):** Update 0.1.0 → 0.2.0 und Neuinstallation; 4 Seiten × 5 Viewports ohne Konsolen-/HTTP-
+  Fehler, externe Requests, Overflow; Maße im Soll (Header 260, Navigation 53, Logo 220, Seitenleiste 310, Abstand
+  16 px bei 1100–1920 px); Dropdown sichtbar über der Inhaltsfläche; Such-Overlay an 1440/1024/390 px bedienbar;
+  10 Tab-Stopps mit 2-px-Fokusring; Hero-Textkontrast ≥ 6,34 : 1 (gemessen über Bild); 76 Kontrastpaare im Soll.
+  Screenshots `tests/screenshots/phase4-v0.2.0/`.
+- **Abweichungen/Offen:** Update übernimmt keine Variablen (Core-Verhalten, `development-environment.md` §6) →
+  0.2.0 auf der Testinstanz per Neuinstallation; Fokusreihenfolge Navigation vor Logo (DOM); kein heavy-Rahmen um
+  die Navigation (Höhenvorgabe); leere Breadcrumb-Leiste → Phase 6; Such-Overlay überdeckt bei Desktop 3 px der
+  Navigationsunterkante (kosmetisch, nächstes Release); Dekorationen (≥ 1600 px) → Phase 7.
 
 ### Phase 5 – Forum · *geplant (V2 erledigt)*
 - Forenübersicht (Pergamentzeilen, dunkle Kategorieköpfe, Icons, Statistik, letzter Beitrag, ungelesen),

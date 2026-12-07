@@ -1,0 +1,88 @@
+// ---------------------------------------------------------------------------
+// Header (E1, E2, E5). DOM laut pageHeader.tpl: #pageHeader > #pageHeaderPanel (Menü, Benutzer)
+// + #pageHeaderFacade (Logo, Suche). Core-Regeln: style/layout/pageHeader.scss.
+// ---------------------------------------------------------------------------
+
+// Desktop: Kopfbereich mit Grafik und zentralem Logo über der Navigation (E2).
+// Die Navigation klebt damit nicht mehr oben (position: relative statt fixed). Scroll.js und
+// Alignment.js setzen bei "relative" den Header-Versatz auf 0 – passend, da nichts mehr klebt.
+@include screen-lg {
+	.pageHeaderContainer {
+		// Core reserviert 50 px für die fixierte Leiste
+		padding-top: 0;
+	}
+
+	.pageHeader {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.pageHeaderFacade {
+		background-color: $lo-obsidian;
+		background-image:
+			linear-gradient(to bottom, rgba($lo-obsidian, 0) 55%, rgba($lo-obsidian, 0.85) 100%),
+			lo-image("backgrounds/header-background.webp");
+		background-position: center, center 40%;
+		background-repeat: no-repeat;
+		background-size: cover, cover;
+		order: 1;
+		position: relative;
+
+		> .layoutBoundary {
+			justify-content: center;
+			min-height: $lo-header-height;
+			padding-bottom: 20px;
+			padding-top: 20px;
+		}
+	}
+
+	.pageHeaderPanel {
+		order: 2;
+		position: relative;
+		z-index: 300;
+	}
+
+	.pageHeaderLogo {
+		flex: 0 0 auto;
+
+		> a {
+			padding: 0;
+		}
+
+		.pageHeaderLogoLarge {
+			filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.75));
+			height: auto;
+			width: $lo-logo-size;
+		}
+	}
+
+	// Such-Overlay: Search.js setzt top = Höhe des Panels relativ zum Viewport (für die fixierte
+	// Leiste). Hier liegt die Leiste unter dem Kopfbereich → relativ zur Facade darunter anordnen.
+	.searchBarOpen .pageHeaderSearch {
+		position: absolute;
+		top: calc(100% + #{$lo-nav-height}) !important;
+	}
+}
+
+// Mobil/Tablet: native 50-px-Leiste bleibt (fixiert, kleines Logo); darunter ein nicht fixierter,
+// rein dekorativer Kopfbereich mit Grafik und Logo (E5). Pseudo-Element ohne Interaktion.
+@include screen-md-down {
+	.pageHeader {
+		border-bottom: 1px solid $lo-border;
+	}
+
+	.pageHeaderContainer::before {
+		background-color: $lo-obsidian;
+		background-image:
+			lo-image("logo/guild-logo-compact.webp"),
+			linear-gradient(to bottom, rgba($lo-obsidian, 0.25), rgba($lo-obsidian, 0.8)),
+			lo-image("backgrounds/header-background.webp");
+		background-position: center, center, center 40%;
+		background-repeat: no-repeat;
+		background-size: auto $lo-logo-size-mobile, cover, cover;
+		content: "";
+		display: block;
+		height: $lo-header-height-mobile;
+		pointer-events: none;
+	}
+}

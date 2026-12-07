@@ -18,3 +18,19 @@
 	outline: $lo-focus-width solid $lo-focus-color;
 	outline-offset: 2px;
 }
+
+// Nine-Slice-Rahmen ohne "fill": die Mitte bleibt für den Inhalt frei. Volltonrahmen als Rückfall.
+@mixin lo-frame($file, $slice, $width) {
+	background-clip: padding-box;
+	border: $width solid $lo-frame-fallback;
+	border-image: lo-image($file) $slice stretch;
+	border-radius: 0;
+}
+
+@mixin lo-frame-panel($width: $lo-frame-panel) {
+	@include lo-frame("frames/frame-panel.png", $lo-frame-panel-slice, $width);
+}
+
+@mixin lo-frame-heavy($width: $lo-frame-heavy) {
+	@include lo-frame("frames/frame-heavy.png", $lo-frame-heavy-slice, $width);
+}

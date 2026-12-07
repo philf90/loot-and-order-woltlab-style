@@ -28,3 +28,24 @@ Files included in the archive; GitHub upload pending. Original logo and mockup b
 | `reference/header-background-source.png` | 2172 × 724 | 2212547 |
 | `reference/hero-background-source-sheet.png` | 1672 × 941 | 1909307 |
 | `reference/texture-atlas-source.png` | 2172 × 724 | 2933754 |
+
+## Technische Ableitungen (Phase 4, 2026-12-07)
+
+Erzeugt mit `python3 -I scripts/make-derivatives.py` (Pillow, LANCZOS; Quellen werden nur gelesen; erneuter Lauf
+liefert byte-identische Dateien, geprüft 2026-12-07). Keine neue Gestaltung, nur Skalierung freigegebener Assets.
+Im Paket landen die Favicon-Dateien im Wurzelverzeichnis des Stil-Bildordners (Abbildung `quelle => ziel` in
+`src/style/images.txt`), weil WoltLab sie dort erwartet (`favicon-template.png` setzt beim Import `hasFavicon`).
+
+| Path | Quelle | Dimensions | Bytes | SHA-256 |
+|---|---|---:|---:|---|
+| `assets/logo/guild-logo-compact-160.webp` | `assets/logo/guild-logo-compact.webp` (WebP q90) | 160 × 160 | 16544 | `54fb812573a53a957408705b6ea165bbfa343e7edbbf9e2f77cce27b0f84b63d` |
+| `assets/favicon/favicon-template.png` | Kopie von `assets/logo/favicon-512.png` | 512 × 512 | 316008 | `54a53108c03b89e413275848f1f161e8011e5f0a776ed7c544b18e2f3c94459e` |
+| `assets/favicon/android-chrome-512x512.png` | `favicon-512.png` (neu gespeichert, PNG optimize) | 512 × 512 | 308009 | `de00231765965edf4ee345ea9724ff616a73ffcfd6b1ee6ca693582ddb649b30` |
+| `assets/favicon/android-chrome-256x256.png` | `favicon-512.png` | 256 × 256 | 105224 | `b060088cf2dc67a9e0a811599a039cf42f570f1179d4d24984d5a3f61e979581` |
+| `assets/favicon/android-chrome-192x192.png` | `favicon-512.png` | 192 × 192 | 63850 | `2c90ddcd0ef7c26d86cef44f7db920dd5ccfe5fc2fd70049169810839cb82cbe` |
+| `assets/favicon/apple-touch-icon.png` | `favicon-512.png` | 180 × 180 | 57131 | `c28b2764500e9b438b96c1b2725d4e0c123ce297877a28b4f3104f5a3c31e373` |
+| `assets/favicon/mstile-150x150.png` | `favicon-512.png` | 150 × 150 | 41342 | `484cdf43a6462580ba70fe292c731563ee9411047b51625f0bfdbab75d6c247f` |
+| `assets/favicon/favicon-48x48.png` | `favicon-512.png` | 48 × 48 | 5764 | `b7e05dd1ef9cc3e6be2e256ce81996ae93851bedccb7beb0bcd346d0da53a167` |
+
+`src/style/browserconfig.xml` (Kachel `mstile-150x150.png`, Farbe `#100e0d`) wird vom Build ebenfalls in den
+Wurzelordner von `images.tar` gelegt.

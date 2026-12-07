@@ -19,4 +19,11 @@
 		<instruction type="file">files.tar</instruction>
 		<instruction type="style" default="true">style.tgz</instruction>
 	</instructions>
+	<!-- Update aus jeder 0.x-Version: Style-PIP aktualisiert den vorhandenen Stil desselben Pakets
+	     (StyleHandler::getStyleByName), Stil-ID bleibt. Ohne default, damit eine spätere Wahl des
+	     Standardstils durch die Administration nicht überschrieben wird. -->
+	<instructions type="update" fromversion="0.*">
+		<instruction type="file">files.tar</instruction>
+		<instruction type="style">style.tgz</instruction>
+	</instructions>
 </package>

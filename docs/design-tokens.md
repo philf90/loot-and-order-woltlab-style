@@ -39,7 +39,12 @@ Gewicht 600; Fließtext Inter über `wcfFontFamilyGoogle` mit Systemschrift-Fall
 1,5), 13 px klein, 20/24/28 px Überschrift/Abschnitt/Titel.
 
 Layout: `wcfLayoutMaxWidth = 1440px`, `useFluidLayout = 1`; Gutter 24 px (≥ 1025 px), 16 px (545–1024 px),
-12 px (≤ 544 px); Seitenleiste 310 px, Abstand 24 px (Core: 30 px).
+12 px (≤ 544 px); Seitenleiste 310 px, Abstand 16 px laut `layout-specification.md` (Core: 30 px; Phase 3 hatte
+versehentlich 24 px, korrigiert in Phase 4, gemessen 16 px bei 1100–1920 px).
+
+Phase-4-Tokens (`_variables.scss`): Header 260 px Desktop / 140 px dekorativer Mobil-Kopf, Logo 220 px / 120 px,
+Navigation 50 px (+ 3 px Kanten = 53 px gemessen), Willkommensbanner min. 200 px; Rahmen panel 12 px (Slice 20),
+heavy 24 px (Slice 32, ≤ 768 px 12 px), Rückfallfarbe `#827970`.
 
 ## 2. Kontrastmessung (`python3 -I scripts/check-contrast.py --markdown`)
 
@@ -139,6 +144,15 @@ Korrektur während Phase 3: `wcfToggleButtonBackground` von `#5A534D` (2,36 : 1,
 
 ## 3. Offene Gestaltungspunkte
 
-- Die Core-Box „Registrierung“ (Seitenleiste, Gäste) nutzt die Info-Statusfarben und erscheint petrol
-  (`#10303A`). Lesbar (10,27 : 1), aber farblich fremd. Bewertung in Phase 4 (Seitenleiste).
+- (erledigt Phase 4) Die Core-Box „Registrierung“ (`.boxInfo`) nutzt in den Seitenleisten jetzt die
+  Seitenleistenfarben statt Info-Petrol (`_sidebar.scss`); Kontrast wie Seitenleiste (geprüfte Paare in §2).
+- Willkommensbanner (Text über Bild): gemessen an 1920/1440/1024/390 px gegen das hellste Prozent der
+  Hintergrundpixel unter jedem Textblock (Text ausgeblendet): min. 6,34 : 1 (Titel), Leitsatz 8,55 : 1, Fließtext
+  11,83 : 1. Gilt für das mitgelieferte Hero-Bild; ein im ACP getauschtes Bild muss neu geprüft werden.
+- Leere Breadcrumb-Leiste (`.pageNavigation`, 40 px) erscheint auf Seiten ohne Brotkrumen als dunkles Band unter der
+  Navigation – Core-Verhalten, Gestaltung in Phase 6 (Breadcrumbs).
+- Hauptnavigation hat keinen „heavy“-Rahmen (frame-integration.md nennt ihn als Option): 24 px Rand ergäbe eine
+  ca. 100 px hohe Leiste und kollidiert mit der Vorgabe 48–56 px; stattdessen Stahlverlauf mit roter Unterkante.
+- Fokusreihenfolge Desktop: Navigation vor Logo (DOM-Reihenfolge des Core), visuell steht das Logo darüber
+  (E2 per CSS `order`). Bedienbarkeit unverändert; als bekannte Abweichung von der visuellen Reihenfolge notiert.
 - Native Checkboxen erscheinen weiß (Browser-Standard), Bewertung in Phase 6 (Formulare).

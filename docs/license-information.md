@@ -18,6 +18,9 @@ Schriftname bleibt „Cinzel“, die Datei ist unverändert (gleiche Prüfsumme 
 
 Herkunft, Größen und Prüfsummen der Bild-Assets: `docs/asset-manifest.md`, `SHA256SUMS`. Rechteprüfung zu
 Fan-Art/Marken vor öffentlicher Bereitstellung ist offen (V8, `docs/technical-analysis.md`).
+Die in Phase 4 erzeugten Ableitungen (Mobil-Logo 160 px, Favicon-Größen) sind reine Skalierungen vorhandener
+Assets und teilen deren Rechtestatus; Liste und Prüfsummen in `docs/asset-manifest.md` (Abschnitt „Technische
+Ableitungen“). Das Original-Gildenlogo (`reference/guild-logo-original.webp`) wird nicht verwendet oder verändert.
 
 ## Nur zur Build-Zeit verwendet (nicht im Repository, nicht im Paket)
 

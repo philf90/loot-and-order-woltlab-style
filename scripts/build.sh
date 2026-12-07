@@ -71,10 +71,17 @@ entry = "\t<variable name=\"individualScss\"><![CDATA[" + scss + "]]></variable>
 open(sys.argv[3], "w", encoding="utf-8").write(base.replace("</variables>", entry + "</variables>"))
 ' src/style/variables.base.xml "$STAGE/individual.scss" "$STAGE/style/variables.xml"
 
-# 4) images.tar laut src/style/images.txt (Pfade relativ zu assets/)
-mapfile -t IMAGES < <(grep -vE '^\s*(#|$)' src/style/images.txt)
-for img in "${IMAGES[@]}"; do [[ -f "assets/$img" ]] || { echo "missing image: assets/$img" >&2; exit 1; }; done
-(cd assets && "${TAR[@]}" -cf "$STAGE/style/images.tar" "${IMAGES[@]}")
+# 4) images.tar laut src/style/images.txt ("quelle [=> ziel]", Quelle relativ zu assets/)
+mkdir -p "$STAGE/images"
+while read -r line; do
+	src=${line%%=>*}; src=$(echo "$src" | xargs)
+	if [[ "$line" == *"=>"* ]]; then dst=$(echo "${line#*=>}" | xargs); else dst=$src; fi
+	[[ -f "assets/$src" ]] || { echo "missing image: assets/$src" >&2; exit 1; }
+	mkdir -p "$STAGE/images/$(dirname "$dst")"
+	cp "assets/$src" "$STAGE/images/$dst"
+done < <(grep -vE '^\s*(#|$)' src/style/images.txt)
+cp src/style/browserconfig.xml "$STAGE/images/browserconfig.xml"
+(cd "$STAGE/images" && "${TAR[@]}" -cf "$STAGE/style/images.tar" $(find . -type f -printf '%P\n' | sort))
 
 # 5) style.tgz
 (cd "$STAGE/style" && "${TAR[@]}" -cf - style.xml variables.xml images.tar | gzip -n -9 > "$STAGE/package/style.tgz")

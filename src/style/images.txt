@@ -1,4 +1,20 @@
-# Bilder für images.tar (Pfad relativ zu assets/ = Pfad unter images/style-<id>/).
-# Nur tatsächlich im SCSS verwendete Dateien; erlaubte Endungen laut
+# Bilder für images.tar. Zeile: <pfad unter assets/> [=> <zielpfad unter images/style-<id>/>]
+# Ohne "=>" ist der Zielpfad gleich dem Quellpfad. Nur tatsächlich verwendete Dateien; erlaubte Endungen laut
 # StyleEditor::VALID_IMAGE_EXTENSIONS: gif jpg jpeg png svg xml json webp ico.
 backgrounds/body-background.webp
+backgrounds/header-background.webp
+backgrounds/hero-background.webp
+frames/frame-panel.png
+frames/frame-heavy.png
+# Logo (Stilvariablen pageLogo / pageLogoMobile in variables.base.xml)
+logo/guild-logo-compact.webp
+logo/guild-logo-compact-160.webp
+# Favicon: Vorlage + abgeleitete Dateien im Wurzelverzeichnis (Style::getFaviconPath(), StyleEditor::import()
+# setzt hasFavicon = 1 bei favicon-template.png); browserconfig.xml (src/style/) kopiert der Build dazu.
+favicon/favicon-template.png => favicon-template.png
+favicon/favicon-48x48.png => favicon-48x48.png
+favicon/android-chrome-192x192.png => android-chrome-192x192.png
+favicon/android-chrome-256x256.png => android-chrome-256x256.png
+favicon/android-chrome-512x512.png => android-chrome-512x512.png
+favicon/apple-touch-icon.png => apple-touch-icon.png
+favicon/mstile-150x150.png => mstile-150x150.png

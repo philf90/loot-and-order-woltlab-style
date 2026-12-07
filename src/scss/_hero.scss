@@ -1,0 +1,69 @@
+// ---------------------------------------------------------------------------
+// Willkommensbanner: CMS-Box (Position contentTop) mit CSS-Klasse "loHero".
+// Klasse und empfohlener Inhalt: docs/components.md. Live-Text, keine eingebrannten Bildtexte.
+// ---------------------------------------------------------------------------
+
+.box.loHero {
+	@include lo-frame-heavy;
+
+	align-items: center;
+	background-color: $lo-obsidian;
+	background-image:
+		radial-gradient(ellipse at center, rgba($lo-obsidian, 0.82) 0%, rgba($lo-obsidian, 0.62) 55%, rgba($lo-obsidian, 0.35) 100%),
+		lo-image("backgrounds/hero-background.webp");
+	background-position: center, center;
+	background-repeat: no-repeat;
+	background-size: cover, cover;
+	color: $lo-bone;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	min-height: $lo-hero-min-height;
+	padding: 20px 32px;
+	text-align: center;
+
+	.boxTitle {
+		color: $lo-bone;
+		font-size: clamp(26px, 3.2vw, 40px);
+		line-height: 1.15;
+		margin: 0;
+		text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+
+		+ .boxContent {
+			margin-top: 8px;
+		}
+	}
+
+	.boxContent {
+		text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+	}
+
+	.loHero__kicker {
+		@include lo-heading-font;
+
+		color: $lo-parchment;
+		font-size: 13px;
+		letter-spacing: 0.25em;
+		text-transform: uppercase;
+	}
+
+	.loHero__lead {
+		color: $lo-gold;
+		font-size: 17px;
+		font-weight: 600;
+	}
+
+	.loHero__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px;
+		justify-content: center;
+		margin-top: 16px;
+	}
+
+	@include screen-sm-down {
+		@include lo-frame-heavy(12px);
+
+		padding: 16px;
+	}
+}

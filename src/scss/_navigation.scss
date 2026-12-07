@@ -1,0 +1,47 @@
+// ---------------------------------------------------------------------------
+// Hauptnavigation (Desktop). Farben über native Variablen (wcfHeaderMenu*); hier nur Form.
+// Core: .pageHeaderPanel, .mainMenu .boxMenu, .userPanel (style/layout/pageHeader.scss).
+// ---------------------------------------------------------------------------
+
+@include screen-lg {
+	.pageHeaderPanel {
+		background-color: $lo-steel;
+		background-image: linear-gradient(to bottom, #34302e 0%, $lo-steel 45%, #191716 100%);
+		border-bottom: 2px solid $lo-red-dark;
+		border-top: 1px solid #4a4340;
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+	}
+
+	.mainMenu .boxMenu > li > a,
+	.userPanel > ul > li > a {
+		background-color: transparent;
+	}
+
+	.mainMenu .boxMenu > li {
+		> a {
+			font-weight: 600;
+			letter-spacing: 0.02em;
+		}
+
+		&.active > a,
+		&:hover > a {
+			background-color: var(--wcfHeaderMenuLinkBackgroundActive);
+			box-shadow: inset 0 -3px 0 $lo-gold;
+		}
+	}
+
+	.userPanel > ul > li {
+		&.dropdownOpen > a,
+		&.open > a,
+		&:hover > a {
+			background-color: var(--wcfHeaderMenuLinkBackgroundActive);
+		}
+	}
+
+	// Dropdowns der Hauptnavigation
+	.mainMenu .boxMenu .boxMenuDepth1 {
+		border-top: 2px solid $lo-red;
+	}
+
+	// Ausblend-Verläufe am Rand (Core nutzt wcfHeaderMenuBackground) bleiben passend zur Leiste
+}

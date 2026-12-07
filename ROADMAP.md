@@ -28,11 +28,18 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Design tokens (`src/scss/_variables.scss`) and 151 native style variables (`src/style/variables.base.xml`, all 141 colour variables); documented in `docs/design-tokens.md`
   - [x] Typography: Cinzel 2.000 (OFL 1.1, 47 888 B, SHA-256 verified) via file PIP → `font/lootandorder/`, preloaded; Inter via `wcfFontFamilyGoogle` (downloaded by WoltLab on import) — **tested**: both fonts loaded, `font/woff2` served; licences in `docs/license-information.md`
   - [x] SCSS skeleton: 5 partials concatenated per `src/scss/order.txt` (no `@use`)
-  - [x] Base layout: 1440 px max width, gutters 24/16/12 px, sidebar 310 px + 24 px gap; body background with dark fallback, fixed only ≥ 1025 px
+  - [x] Base layout: 1440 px max width, gutters 24/16/12 px, sidebar 310 px + 24 px gap (corrected to 16 px in Phase 4); body background with dark fallback, fixed only ≥ 1025 px
   - [x] Build v0: `scripts/build.sh` → `dist/com.example.lootandorder.style_v0.1.0.tar.gz`, reproducible (identical SHA-256 on rebuild), XSD validation (`scripts/validate.sh`), contrast gate (`scripts/check-contrast.py`, 76 pairs, 0 failing after fixing the toggle colour), scssphp 2.1.0 test compile
   - [x] Local install/uninstall/reinstall — **tested**: no errors, CSS compiled, 4 pages × 5 viewports without console/HTTP errors, external requests or horizontal overflow; visible 2 px gold focus ring; screenshots `tests/screenshots/phase3-v0.1.0/`
   - [x] Install on the owner test instance (approved 2026-12-07) — **tested**: package 9 / style 2 default; first attempt aborted by a bug in my install script (completion detected too early), recovered by ACP uninstall and clean reinstall (details `docs/development-environment.md` §5c-2); nginx serves Cinzel as `font/woff2`; 6 pages × 3 viewports without console/HTTP errors or overflow
-- [ ] Phase 4 – Core components (header, logo, navigation, hero, frames, sidebar, footer)
+- [x] Phase 4 – Core components (approved 2026-12-07) — completed 2026-12-07 as v0.2.0
+  - [x] Header E1/E2/E5: desktop header art 260 px with centred 220 px logo above the navigation (navigation no longer fixed); ≤ 1024 px native 50 px bar plus decorative 140 px header; logo variables `pageLogo`/`pageLogoMobile` — **tested** locally
+  - [x] Main navigation + dropdowns, user panel, search overlay repositioned below the navigation — **tested**: dropdown on top, search usable at 1440/1024/390 px, 2 px focus ring on all tested tab stops
+  - [x] Dark framed content surface (fixes readability finding of Phase 3), panel frames on sidebar boxes, `.boxInfo` in sidebar palette, footer edges; sidebar gap corrected to 16 px — **tested** (measured 16 px, 1100–1920 px)
+  - [x] Welcome banner as CMS box (`contentTop`, class `loHero`, heavy frame) via `scripts/testenv/create-hero-box.cjs` — **tested** locally; text contrast over image ≥ 6.34 : 1 (measured)
+  - [x] Favicon set and 160 px mobile logo as reproducible derivatives (`scripts/make-derivatives.py`)
+  - [x] Package update path (`fromversion="0.*"`) — **tested** locally; finding: WoltLab updates keep all variables except SCSS → variable changes need reinstall (documented)
+  - [x] Owner test instance: v0.1.0 uninstalled, v0.2.0 installed, banner box created — **tested** 2026-12-07: 6 pages × 4 viewports (1920/1440/1024/390) without console/HTTP errors, external requests or overflow; component check 0 violations; Phase 3 readability finding fixed (`docs/development-environment.md` §5c-3)
 - [ ] Phase 5 – Forum components (no longer blocked: Forum test instance with test data available)
 - [ ] Phase 6 – Further WoltLab components
 - [ ] Phase 7 – Responsive design
@@ -48,5 +55,6 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
 - (approved 2026-12-07: Phase 3 and installation of v0.1.0 on the owner instance)
 - Final package identifier needed before the first installation on the target site (currently provisional `com.example.lootandorder.style`; updates are matched by this identifier)
 - Licence/copyright of the style itself (SCSS, build scripts) not yet defined — needed before release
-- (approved 2026-12-07: Phase 4)
+- (approved 2026-12-07: Phase 4 and installation on the test instance)
+- Phase 4 review / approval of Phase 5 (forum components) pending
 - (decided 2026-12-06: A1 installation package with style PIP + file PIP; E1–E7 accepted)

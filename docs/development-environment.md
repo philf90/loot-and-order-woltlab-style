@@ -307,6 +307,29 @@ Bildbereichen des Seitenhintergrunds (schlecht lesbar) → Phase 4 (dunkle Inhal
 Entfernen: ACP → Pakete → „Loot & Order – Horde Edition“ deinstallieren (stellt Stil 1 als Standard wieder her) oder
 `LO_POST_GAP_MS=20000 node scripts/testenv/uninstall-package.cjs "Loot & Order – Horde Edition" https://woltlab.pf90.de`.
 
+### 5c-3. Neuinstallation v0.2.0 und Willkommensbanner (Phase 4, freigegeben 2026-12-07)
+
+Weg: Deinstallation + Neuinstallation statt Update, weil ein Update keine nativen Variablen übernimmt (§6 Punkt 4)
+und 0.2.0 die Logo-Variablen einführt. Konto `claude_test`, `LO_POST_GAP_MS=20000`; alle POST-Antworten HTTP 200,
+keine WAF-403. Protokoll (Uhrzeiten 2026-12-07):
+
+1. 12:54–12:55 `uninstall-package.cjs`: Paket 9 (0.1.0) deinstalliert, `step=success`, Paket nicht mehr gelistet.
+2. 12:55–12:57 `install-package.cjs dist/com.example.lootandorder.style_v0.2.0.tar.gz` (SHA-256
+   `030905a2afdda502450aa570269dec75437374b399ea45b0bec8412dd2322298`): 5 Schritte bis `step=success`; Paketliste
+   zeigt ID 10, Version 0.2.0; Frontend lädt den neuen Stil aus `images/style-3/`.
+3. 12:58 `create-hero-box.cjs https://woltlab.pf90.de com.woltlab.wcf.Dashboard`: Box „Loot & Order –
+   Willkommensbanner (Testinhalt)“ angelegt (HTML-Box, `contentTop`, Klasse `loHero`, nur Dashboard = Startseite).
+
+Prüfung danach (Gast, nur GET): `check-frontend.cjs` 6 Seiten (Dashboard, Forenübersicht, Forum 5, Thema 7,
+Mitgliederliste, Anmeldung) × 4 Viewports (1920/1440/1024/390): 0 Konsolen-/HTTP-Fehler, keine externen Requests,
+kein horizontales Scrollen, Cinzel geladen. `check-components.cjs`: Header 260 px, Navigation 53 px, Logo 220 px,
+Seitenleiste 310 px, Abstand 16 px (1100–1920 px), Dropdown über der Inhaltsfläche, Such-Overlay an 1440/1024/390 px
+bedienbar, 10 Tab-Stopps mit Fokusring – 0 Verstöße. Favicon, `browserconfig.xml`, Logo und Rahmen-PNG HTTP 200 mit
+passendem Content-Type. Sichtbefund: Kategorietitel stehen jetzt auf der dunklen Inhaltsfläche (Befund aus §5c-2
+behoben). Screenshots nur im Arbeitsverzeichnis (Box „Team-Mitglieder online“ zeigt echte Benutzernamen).
+
+Entfernen: ACP → Boxen → Banner-Box löschen; Paket wie in §5c-2 deinstallieren.
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die
@@ -395,9 +418,22 @@ Systemoptionen geändert).
 3. Frontend-Prüfung (Gast, nur lesend): `node scripts/testenv/check-frontend.cjs [baseUrl] [screenshotDir]` –
    4 Seiten × 5 Viewports (1920/1440/1024/768/390), meldet Konsolen-/Seitenfehler, HTTP ≥ 400, externe Requests,
    horizontales Scrollen, berechnete Basis-Styles und geladene Schriften.
-4. Re-Import-/Update-Tests: Update übernimmt nur das SCSS (`technical-analysis.md`); bis Phase 9 wird vor einer
-   Neuinstallation derselben Version deinstalliert.
-5. Unkomprimiertes CSS erfordert `ENABLE_DEBUG_MODE` **und** `ENABLE_DEVELOPER_TOOLS`
+4. Update vs. Neuinstallation (Core-Code geprüft und lokal getestet 2026-12-07, 0.1.0 → 0.2.0): Das Paket hat ab
+   0.2.0 eine Update-Anweisung (`fromversion="0.*"`, File-PIP + Style-PIP ohne `default`). Der Style-PIP sucht den
+   vorhandenen Stil desselben Pakets (`StyleHandler::getStyleByName()`) und importiert in ihn hinein; Stil-ID und
+   Standardstil-Wahl bleiben. `StyleEditor::import()` (Z. 669–707) übernimmt beim Update aber **nur**
+   `individualScss`, `individualScssDarkMode`, `overrideScss` (eigene Ergänzungen nach dem Trennkommentar bleiben)
+   und die Bilder; **alle übrigen Variablen behalten ihren bisherigen Wert**. Lokal nachgewiesen: nach dem Update
+   blieb `pageLogo` leer, `hasFavicon` wurde 1, neue Bilder lagen in `images/style-9/`. Folge: Releases, die
+   native Variablen ändern (Farben, Logo, Schriftgrößen), brauchen Deinstallation + Neuinstallation (neue Stil-ID)
+   oder eine Anpassung im ACP-Stileditor; reine SCSS-/Bildänderungen gehen per Update. Versionshinweise müssen das
+   je Release angeben (Phase 9).
+5. Willkommensbanner (Phase 4): `node scripts/testenv/create-hero-box.cjs [baseUrl] [seitenkennung,…]` legt über
+   das ACP-Formular `box-add` eine HTML-Box an (Position `contentTop`, CSS-Klasse `loHero`, Titel anzeigen, nur auf
+   den genannten Seiten, Standard `com.woltlab.wcf.Dashboard`). Inhalt ist synthetischer Testinhalt mit den Klassen
+   `loHero__kicker`, `loHero__lead`, `loHero__actions` (`src/scss/_hero.scss`). Legt nichts an, wenn eine Box mit
+   gleichem Namen existiert. Entfernen: ACP → Boxen → „Loot & Order – Willkommensbanner (Testinhalt)“ löschen.
+6. Unkomprimiertes CSS erfordert `ENABLE_DEBUG_MODE` **und** `ENABLE_DEVELOPER_TOOLS`
    (`StyleCompiler.class.php` Z. 77–78); auf der Testinstanz des Projektverantwortlichen ist nur der Debug-Modus aktiv.
 
 Bekannte Abweichung vom Schema: `<instruction type="style" default="true">` – der Style-PIP wertet `default` aus
@@ -410,6 +446,10 @@ Lokale Instanz nach Phase 3: Testpaket `com.example.lootandorder.a2a5test` deins
 (Paket 5, Stil 5 Standard, `hasDarkMode = 0`); Deinstallation von 0.1.0 einmal getestet (`font/lootandorder/`,
 `images/style-4/` entfernt, Stil 1 wieder Standard). `font/families/Inter/` bleibt nach Deinstallation (vom
 `FontManager` verwaltet, nicht Teil des Pakets).
+
+Lokale Instanz nach Phase 4 (2026-12-07): Update 0.1.0 → 0.2.0 getestet (Paket 10, Stil 9), danach deinstalliert
+und 0.2.0 neu installiert (Paket 11, Stil 10 Standard, `pageLogo`/`pageLogoMobile`/220 × 220 gesetzt,
+`hasFavicon = 1`); Box 17 „Loot & Order – Willkommensbanner (Testinhalt)“ auf dem Dashboard.
 
 ## 7. Offene Punkte
 

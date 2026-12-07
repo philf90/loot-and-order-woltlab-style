@@ -4,4 +4,10 @@ _variables.scss
 _mixins.scss
 _typography.scss
 _layout.scss
+_frames.scss
+_header.scss
+_navigation.scss
+_hero.scss
+_sidebar.scss
+_footer.scss
 _accessibility.scss

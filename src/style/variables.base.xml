@@ -4,6 +4,11 @@
 <variables xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/styleVariables.xsd">
 	<!-- Layout und Typografie (A2, layout-specification.md) -->
 	<variable name="useFluidLayout"><![CDATA[1]]></variable>
+	<!-- Logo (E1): Pfade relativ zum Bildordner des Stils; Breite/Höhe werden als img-Attribute ausgegeben (pageHeaderLogo.tpl) -->
+	<variable name="pageLogo"><![CDATA[logo/guild-logo-compact.webp]]></variable>
+	<variable name="pageLogoMobile"><![CDATA[logo/guild-logo-compact-160.webp]]></variable>
+	<variable name="pageLogoWidth"><![CDATA[220]]></variable>
+	<variable name="pageLogoHeight"><![CDATA[220]]></variable>
 	<variable name="wcfLayoutMaxWidth"><![CDATA[1440px]]></variable>
 	<variable name="wcfFontFamilyGoogle"><![CDATA[Inter]]></variable>
 	<variable name="wcfFontFamilyFallback"><![CDATA[system]]></variable>

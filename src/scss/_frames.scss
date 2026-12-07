@@ -1,0 +1,30 @@
+// ---------------------------------------------------------------------------
+// Dunkle, gerahmte Inhaltsfläche um Hauptspalte und Seitenleiste.
+// Grund: Ohne Fläche steht Text direkt auf hellen Bildbereichen des Seitenhintergrunds
+// (Befund auf der Testinstanz, 1440 px). Core: section#main.main > .layoutBoundary.
+// ---------------------------------------------------------------------------
+
+.main > .layoutBoundary {
+	background-color: rgba($lo-obsidian, 0.94);
+
+	@include screen-md-down {
+		padding-bottom: $lo-gutter-md;
+		padding-top: $lo-gutter-md;
+	}
+
+	@include screen-lg {
+		@include lo-frame-panel;
+
+		box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+		padding-bottom: $lo-gutter;
+		padding-top: $lo-gutter;
+	}
+}
+
+@include screen-lg {
+	// Core .main: 60 px oben/unten; die Fläche bringt eigenen Innenabstand mit
+	.main {
+		padding-bottom: 40px;
+		padding-top: 32px;
+	}
+}
