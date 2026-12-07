@@ -125,11 +125,28 @@ PAIRS = [
     ("$lo-form-error", "ContentContainerBackground", T, "Formular: Beschriftung im Fehlerzustand"),
     ("$lo-form-success", "ContentContainerBackground", T, "Formular: Beschriftung im Erfolgszustand"),
     ("StatusErrorText", "StatusErrorBackground", T, "Formular: Fehlermeldung unter dem Feld (.innerError)"),
-    ("$lo-border-strong", "ContentContainerBackground", U, "Schaltflächenkontur vs. Container"),
-    ("#ffffff", "$lo-success", T, "Schaltfläche loButton--success"),
-    ("$lo-ink", "$lo-warning", T, "Schaltfläche loButton--warning"),
-    ("#ffffff", "$lo-danger", T, "Schaltfläche loButton--danger"),
-    ("#ffffff", "$lo-red-active", T, "Schaltfläche loButton--danger :hover"),
+    # Phase 8: Schaltflächen nach Mockup (Verlaufsfläche als SVG): Text gegen beide Verlaufsenden
+    ("ButtonText", "$lo-btn-top", T, "Schaltfläche (Verlauf oben)"),
+    ("ButtonText", "$lo-btn-bottom", T, "Schaltfläche (Verlauf unten)"),
+    ("ButtonTextActive", "$lo-btn-hover-top", T, "Schaltfläche :hover (Verlauf oben)"),
+    ("ButtonTextActive", "$lo-btn-hover-bottom", T, "Schaltfläche :hover (Verlauf unten)"),
+    ("ButtonPrimaryText", "$lo-btn-primary-top", T, "Primärschaltfläche (Verlauf oben)"),
+    ("ButtonPrimaryText", "$lo-btn-primary-bottom", T, "Primärschaltfläche (Verlauf unten)"),
+    ("ButtonPrimaryTextActive", "$lo-btn-primary-hover-top", T, "Primärschaltfläche :hover (Verlauf oben)"),
+    ("ButtonPrimaryTextActive", "$lo-btn-primary-hover-bottom", T, "Primärschaltfläche :hover (Verlauf unten)"),
+    ("ButtonDisabledText", "$lo-btn-disabled-top", I, "deaktiviert, Verlauf oben (ausgenommen)"),
+    ("$lo-focus-color-inset", "$lo-btn-top", U, "innerer Fokusrahmen auf Schaltfläche"),
+    ("$lo-focus-color-inset", "$lo-btn-hover-top", U, "innerer Fokusrahmen auf Schaltfläche :hover"),
+    ("$lo-focus-color-inset", "$lo-btn-primary-top", U, "innerer Fokusrahmen auf Primärschaltfläche"),
+    ("$lo-focus-color-inset", "$lo-btn-primary-hover-top", U, "innerer Fokusrahmen auf Primärschaltfläche :hover"),
+    ("$lo-btn-stroke-bottom", "ContentContainerBackground", U, "Schaltflächenkontur (unten) vs. Container"),
+    ("$lo-btn-primary-stroke-bottom", "ContentContainerBackground", U, "Primärkontur (unten) vs. Container"),
+    ("#ffffff", "$lo-btn-success-top", T, "Schaltfläche loButton--success (Verlauf oben)"),
+    ("#ffffff", "$lo-btn-success-bottom", T, "Schaltfläche loButton--success (Verlauf unten)"),
+    ("$lo-ink", "$lo-btn-warning-top", T, "Schaltfläche loButton--warning (Verlauf oben)"),
+    ("$lo-ink", "$lo-btn-warning-bottom", T, "Schaltfläche loButton--warning (Verlauf unten)"),
+    ("#ffffff", "$lo-btn-danger-top", T, "Schaltfläche loButton--danger (Verlauf oben)"),
+    ("#ffffff", "$lo-btn-danger-bottom", T, "Schaltfläche loButton--danger (Verlauf unten)"),
     ("$lo-red", "ContentContainerBackground", U, "Fehlerseite: Symbol"),
     ("ButtonPrimaryText", "ButtonPrimaryBackground", T, "Seitennavigation: aktuelle Seite"),
     # "Name@$token": Vordergrund mit der Deckkraft aus dem SCSS-Token über den Hintergrund gelegt
@@ -178,6 +195,10 @@ def scss_tokens():
     tokens = {}
     for m in re.finditer(r"^(\$lo-[a-z0-9-]+):\s*(#[0-9a-fA-F]{6}|rgba\([^)]*\)|0?\.\d+|1)\s*;", text, re.M):
         tokens[m.group(1)] = m.group(2)
+    # Verweise auf andere Tokens ($lo-a: $lo-b;) auflösen
+    for m in re.finditer(r"^(\$lo-[a-z0-9-]+):\s*(\$lo-[a-z0-9-]+)\s*;", text, re.M):
+        if m.group(2) in tokens:
+            tokens[m.group(1)] = tokens[m.group(2)]
     return tokens
 
 

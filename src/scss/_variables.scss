@@ -62,6 +62,42 @@ $lo-ornament-offset: 10px; // Überstand über die Außenkante der Fläche
 
 // Boxen auf Pergament (_boxes.scss): Innenabstand der Pergamentfläche
 $lo-box-parchment-padding: 12px;
+// Schaltflächen nach Mockup (Phase 8, _buttons.scss): abgeschrägte Ecken, Verlauf oben → unten, Außenkontur als
+// Verlauf, Innenkontur. Farben am Mockup gemessen (reference/design-mockup.png, Pixelwerte „Jetzt bewerben“/„Anmelden“:
+// Sekundär Fläche #6B2D03 → #3E2006, Kontur #FFC64D → #D17501; Primär Fläche #CD1012 → #490D0C, Kontur #FC895B →
+// #F43012) und für die Textkontraste angepasst. Text: Standard #E6DED2 bzw. #FFF (Hover), Primär/Erfolg/Gefahr #FFF,
+// Warnung $lo-ink. Kontrast gegen die hellere Verlaufsfarbe (-top) in scripts/check-contrast.py.
+$lo-btn-top: #6b3a08; // Standard (Sekundär): Bernstein mit Goldkontur
+$lo-btn-bottom: #3d2006;
+$lo-btn-stroke-top: #ffc64d;
+$lo-btn-stroke-bottom: #d17501;
+$lo-btn-hover-top: #81470b;
+$lo-btn-hover-bottom: #4a2808;
+$lo-btn-hover-stroke-top: #ffd77a;
+$lo-btn-hover-stroke-bottom: #e98c12;
+$lo-btn-primary-top: #cd1a14; // Primär: Rot mit hellroter Kontur
+$lo-btn-primary-bottom: #5e0f0c;
+$lo-btn-primary-stroke-top: #fc895b;
+$lo-btn-primary-stroke-bottom: #f43012;
+$lo-btn-primary-hover-top: #dc2418;
+$lo-btn-primary-hover-bottom: #74140e;
+$lo-btn-primary-hover-stroke-top: #ffa47c;
+$lo-btn-primary-hover-stroke-bottom: #ff4a22;
+$lo-btn-disabled-top: #2a2725;
+$lo-btn-disabled-bottom: #221f1d;
+$lo-btn-success-top: #1b7a4c;
+$lo-btn-success-bottom: #0f4a2d;
+$lo-btn-warning-top: #f0b440;
+$lo-btn-warning-bottom: #c98a1c;
+$lo-btn-danger-top: #9a1610;
+$lo-btn-danger-bottom: #5a0c08;
+$lo-btn-font-weight: 600; // Mockup: halbfette Beschriftung (Inter ist variabel, 600 wird nicht synthetisiert)
+$lo-btn-chamfer-width: 10px; // Kantenbereich des Nine-Slice (Schräge 6 px)
+$lo-btn-chamfer-width-small: 7px; // .button.small (Schräge ca. 4 px)
+$lo-focus-color-inset: $lo-gold-light; // innen liegender Fokusrahmen auf Schaltflächen: ≥ 3 : 1 gegen alle Flächen
+$lo-focus-offset-inset: -5px; // Ring 3–5 px innerhalb des Randes: innerhalb der Schräge und des Innenabstands
+$lo-focus-inset-scope: ".contentInteractionButtons, .searchFilters"; // Core-Container mit overflow ≠ visible
+
 // Rang-/Titel-Plakette ohne Core-Farbklasse (Liste der Farbklassen aus dem ausgelieferten CSS); _messages.scss, _boxes.scss
 $lo-user-title-badge-plain: ".badge.userTitleBadge:not(.red):not(.green):not(.blue):not(.yellow):not(.black):not(.orange):not(.purple):not(.pink):not(.brown)";
 $lo-nav-height: 50px; // Core-Höhe der Menüpunkte, Vorgabe 48–56 px

@@ -85,6 +85,27 @@ Phase-7-Tokens (`_variables.scss`, Responsive):
 | `$lo-box-parchment-padding` | `12px` | Innenabstand der Pergamentfläche in Boxen (v0.5.1, `_boxes.scss`); in der Seitenleiste seitlich/unten der Box-Innenabstand (16 bzw. 10/20 px) |
 | `$lo-user-title-badge-plain` | Selektor | Rang-Plakette ohne Core-Farbklasse; Pergament auf dunklem Grund (`_messages.scss`), Stahl `#242222` mit Pergamentschrift auf Pergament (`_boxes.scss`, 8,70 : 1) |
 
+Phase-8-Tokens (`_variables.scss`, Schaltflächen nach Mockup, `_buttons.scss`):
+
+| Token | Wert | Verwendung |
+|---|---|---|
+| `$lo-btn-top` / `-bottom` | `#6B3A08` / `#3D2006` | Standard-(Sekundär-)Schaltfläche, Verlauf; Text `#E6DED2` 7,05 / 11,18 : 1 |
+| `$lo-btn-stroke-top` / `-bottom` | `#FFC64D` / `#D17501` | Außenkontur als Verlauf (Mockup „Jetzt bewerben“) |
+| `$lo-btn-hover-*` | `#81470B` / `#4A2808`, Kontur `#FFD77A` / `#E98C12` | `:hover` (ohne Touch), `.active`, geöffnetes Dropdown; Text weiß 7,40 / 13,14 : 1 |
+| `$lo-btn-primary-top` / `-bottom` | `#CD1A14` / `#5E0F0C` | Primärschaltfläche (`.buttonPrimary`, `input[type=submit]`); Text weiß 5,59 / 13,55 : 1 |
+| `$lo-btn-primary-stroke-top` / `-bottom` | `#FC895B` / `#F43012` | Außenkontur Primär |
+| `$lo-btn-primary-hover-*` | `#DC2418` / `#74140E`, Kontur `#FFA47C` / `#FF4A22` | Primär `:hover`; Text weiß 4,87 / 11,36 : 1 |
+| `$lo-btn-disabled-top` / `-bottom` | `#2A2725` / `#221F1D` | deaktiviert (Kontur `$lo-border`, Text Core `#7A7068`) |
+| `$lo-btn-success-*` / `-warning-*` / `-danger-*` | `#1B7A4C`/`#0F4A2D` · `#F0B440`/`#C98A1C` · `#9A1610`/`#5A0C08` | Opt-in `loButton--*` (weiß 5,34 / Tinte 6,36 / weiß 8,41 : 1 am ungünstigeren Ende) |
+| `$lo-btn-font-weight` | `600` | Beschriftung halbfett (Mockup); Inter ist variabel, keine synthetische Fettung |
+| `$lo-btn-chamfer-width` / `-small` | `10px` / `7px` | Kantenbereich des Nine-Slice (`border-image-width`); Schräge 6,3 bzw. ca. 4,4 px |
+| `$lo-focus-color-inset` / `$lo-focus-offset-inset` | `$lo-gold-light` / `-5px` | Fokusrahmen innen in Core-Containern mit `overflow` ≠ visible; ≥ 3,01 : 1 gegen alle Schaltflächenflächen |
+| `$lo-focus-inset-scope` | `.contentInteractionButtons, .searchFilters` | diese Container (Core: `overflow: auto/hidden`) |
+
+Farbwerte am Mockup gemessen (Pixel von „Jetzt bewerben“ und „Anmelden“ in `reference/design-mockup.png`: Sekundär
+Fläche `#6B2D03` → `#3E2006`, Kontur `#FFC64D` → `#D17501`; Primär Fläche `#CD1012` → `#490D0C`, Kontur `#FC895B` →
+`#F43012`) und für die Textkontraste angepasst (Sekundär oben etwas heller/weniger rot, Primär unten etwas heller).
+
 Entscheidungen Phase 7: Rahmen der Seitenleisten-Boxen ≤ 768 px 8 statt 12 px (wie Forenkategorien und
 Themenlisten); Reiter ≤ 768 px 14 px mit 0,03 em Laufweite (Core 20 px; gemessen 8,39 : 1); kein Seitenhintergrund-
 bild ≤ 1024 px (nur `$lo-obsidian`); dekorativer Kopf ≤ 1024 px mit verkleinerter Bildableitung.
@@ -98,6 +119,7 @@ Entscheidungen Phase 6:
   Meter.
 - Schaltflächen behalten die nativen Farben (`wcfButton*`); dazu ein dezenter Verlauf und eine 1-px-Kontur
   `$lo-border-strong` (3,17 : 1 zum Container, behebt das info-Paar „Schaltflächenfläche vs. Container“).
+  *Abgelöst in Phase 8 (v0.6.0) durch die Mockup-Form; die nativen Variablen bleiben für Core-Ausnahmen.*
   Success/Warning/Danger gibt es im Core nicht als Schaltflächenklasse; die Klassen `loButton--*` sind eigene
   Opt-in-Klassen für eigene Inhalte (z. B. CMS-Boxen), der Core verwendet sie nicht.
 - Kontrollfeld-Gruppen (`.flexibleButtonGroup`, z. B. Ja/Nein) auf Schaltflächenfarben statt Core-Hellgrau
@@ -213,17 +235,34 @@ Elemente sind nach 1.4.3 ausgenommen; die übrigen info-Paare sind unten begrün
 | `$lo-form-error` #FF4747 | `ContentContainerBackground` #1A1716 | Formular: Beschriftung im Fehlerzustand | 5.30 | 4.5 | ok |
 | `$lo-form-success` #3FB37A | `ContentContainerBackground` #1A1716 | Formular: Beschriftung im Erfolgszustand | 6.74 | 4.5 | ok |
 | `StatusErrorText` #F2C9C4 | `StatusErrorBackground` #4A100C | Formular: Fehlermeldung unter dem Feld (.innerError) | 10.16 | 4.5 | ok |
-| `$lo-border-strong` #6E665F | `ContentContainerBackground` #1A1716 | Schaltflächenkontur vs. Container | 3.17 | 3.0 | ok |
-| `#ffffff` #FFFFFF | `$lo-success` #145F3B | Schaltfläche loButton--success | 7.69 | 4.5 | ok |
-| `$lo-ink` #1E0E0A | `$lo-warning` #E9A52B | Schaltfläche loButton--warning | 8.80 | 4.5 | ok |
-| `#ffffff` #FFFFFF | `$lo-danger` #7A110D | Schaltfläche loButton--danger | 10.97 | 4.5 | ok |
-| `#ffffff` #FFFFFF | `$lo-red-active` #A01510 | Schaltfläche loButton--danger :hover | 8.05 | 4.5 | ok |
+| `ButtonText` #E6DED2 | `$lo-btn-top` #6B3A08 | Schaltfläche (Verlauf oben) | 7.05 | 4.5 | ok |
+| `ButtonText` #E6DED2 | `$lo-btn-bottom` #3D2006 | Schaltfläche (Verlauf unten) | 11.18 | 4.5 | ok |
+| `ButtonTextActive` #FFFFFF | `$lo-btn-hover-top` #81470B | Schaltfläche :hover (Verlauf oben) | 7.40 | 4.5 | ok |
+| `ButtonTextActive` #FFFFFF | `$lo-btn-hover-bottom` #4A2808 | Schaltfläche :hover (Verlauf unten) | 13.14 | 4.5 | ok |
+| `ButtonPrimaryText` #FFFFFF | `$lo-btn-primary-top` #CD1A14 | Primärschaltfläche (Verlauf oben) | 5.59 | 4.5 | ok |
+| `ButtonPrimaryText` #FFFFFF | `$lo-btn-primary-bottom` #5E0F0C | Primärschaltfläche (Verlauf unten) | 13.55 | 4.5 | ok |
+| `ButtonPrimaryTextActive` #FFFFFF | `$lo-btn-primary-hover-top` #DC2418 | Primärschaltfläche :hover (Verlauf oben) | 4.87 | 4.5 | ok |
+| `ButtonPrimaryTextActive` #FFFFFF | `$lo-btn-primary-hover-bottom` #74140E | Primärschaltfläche :hover (Verlauf unten) | 11.36 | 4.5 | ok |
+| `ButtonDisabledText` #7A7068 | `$lo-btn-disabled-top` #2A2725 | deaktiviert, Verlauf oben (ausgenommen) | 3.07 | – | info |
+| `$lo-focus-color-inset` #F5C463 | `$lo-btn-top` #6B3A08 | innerer Fokusrahmen auf Schaltfläche | 5.80 | 3.0 | ok |
+| `$lo-focus-color-inset` #F5C463 | `$lo-btn-hover-top` #81470B | innerer Fokusrahmen auf Schaltfläche :hover | 4.56 | 3.0 | ok |
+| `$lo-focus-color-inset` #F5C463 | `$lo-btn-primary-top` #CD1A14 | innerer Fokusrahmen auf Primärschaltfläche | 3.45 | 3.0 | ok |
+| `$lo-focus-color-inset` #F5C463 | `$lo-btn-primary-hover-top` #DC2418 | innerer Fokusrahmen auf Primärschaltfläche :hover | 3.01 | 3.0 | ok |
+| `$lo-btn-stroke-bottom` #D17501 | `ContentContainerBackground` #1A1716 | Schaltflächenkontur (unten) vs. Container | 5.31 | 3.0 | ok |
+| `$lo-btn-primary-stroke-bottom` #F43012 | `ContentContainerBackground` #1A1716 | Primärkontur (unten) vs. Container | 4.48 | 3.0 | ok |
+| `#ffffff` #FFFFFF | `$lo-btn-success-top` #1B7A4C | Schaltfläche loButton--success (Verlauf oben) | 5.34 | 4.5 | ok |
+| `#ffffff` #FFFFFF | `$lo-btn-success-bottom` #0F4A2D | Schaltfläche loButton--success (Verlauf unten) | 10.31 | 4.5 | ok |
+| `$lo-ink` #1E0E0A | `$lo-btn-warning-top` #F0B440 | Schaltfläche loButton--warning (Verlauf oben) | 10.07 | 4.5 | ok |
+| `$lo-ink` #1E0E0A | `$lo-btn-warning-bottom` #C98A1C | Schaltfläche loButton--warning (Verlauf unten) | 6.36 | 4.5 | ok |
+| `#ffffff` #FFFFFF | `$lo-btn-danger-top` #9A1610 | Schaltfläche loButton--danger (Verlauf oben) | 8.41 | 4.5 | ok |
+| `#ffffff` #FFFFFF | `$lo-btn-danger-bottom` #5A0C08 | Schaltfläche loButton--danger (Verlauf unten) | 14.09 | 4.5 | ok |
 | `$lo-red` #C51B14 | `ContentContainerBackground` #1A1716 | Fehlerseite: Symbol | 3.01 | 3.0 | ok |
 | `ButtonPrimaryText` #FFFFFF | `ButtonPrimaryBackground` #C51B14 | Seitennavigation: aktuelle Seite | 5.93 | 4.5 | ok |
 | `ContentText@$lo-signature-opacity` #BDB6AC | `ContentContainerBackground` #1A1716 | Signatur: Text (Deckkraft) | 8.87 | 4.5 | ok |
 | `ContentLink@$lo-signature-opacity` #C08927 | `ContentContainerBackground` #1A1716 | Signatur: Link (Deckkraft) | 5.81 | 4.5 | ok |
+| `$lo-parchment` #D8BC94 | `$lo-steel` #242222 | Box auf Pergament: Rang-Plakette | 8.70 | 4.5 | ok |
 
-110 Paare, 0 unter Soll
+127 Paare, 0 unter Soll
 
 Begründung der info-Paare:
 - Fokusring auf Pergament (Gold, 1,20 : 1): Innerhalb von Pergamentflächen setzt `lo-parchment-surface` die
@@ -231,8 +270,10 @@ Begründung der info-Paare:
 - Fokusring auf rotem Menüpunkt (2,79 : 1): Der Ring liegt außerhalb des Elements (`outline-offset: 2px`) auf
   `wcfHeaderMenuBackground` `#242222` (7,45 : 1); die Messung gegen Rot ist eine Obergrenze des Risikos.
   Sichtprüfung im Header folgt in Phase 4.
-- Schaltflächenfläche vs. Container (1,47 : 1): Schaltflächen sind über ihre Beschriftung erkennbar
-  (9,06 : 1). Seit Phase 6 haben sie zusätzlich eine Kontur `$lo-border-strong` (3,17 : 1, eigenes Paar).
+- Schaltflächenfläche vs. Container (1,47 : 1): betrifft nur noch Schaltflächen mit Core-Darstellung (Geister-
+  Schaltflächen der Diskussionslisten, Kopfsuche mit Kontur `$lo-border-strong`). Seit Phase 8 zeichnen alle
+  übrigen Schaltflächen eine Außenkontur (unten `#D17501` 5,31 : 1, Primär `#F43012` 4,48 : 1 zum Container).
+- Deaktivierte Schaltfläche (Verlauf oben `#2A2725`): nach WCAG 1.4.3 ausgenommen, nur berichtet.
 
 Korrektur während Phase 3: `wcfToggleButtonBackground` von `#5A534D` (2,36 : 1, durchgefallen) auf `#7A7068`
 (3,69 : 1). Die Messung lief vor dem lokalen Test und fand den Fehler.

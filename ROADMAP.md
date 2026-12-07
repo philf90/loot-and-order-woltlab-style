@@ -58,7 +58,7 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Local: clean install 0.4.0 and update path 0.3.0 → 0.4.0 → 0.4.1 — **tested** (cover photo imported both ways, 0 findings); owner instance: update 0.3.0 → 0.4.0 → 0.4.1 — **tested** 2026-12-07: 24/24 pages, Phase 6 pages as guest and logged in, component check 0 violations (`docs/development-environment.md` §5c-5)
   - [x] Addendum (approved 2026-12-07): test conversation 1 and test warning 1 (0 points) created on the owner instance — **tested** rendering at 1440/390 px: min. contrast 5.76 : 1, warnings table 8.27 : 1; warnings table scrolls horizontally at 1440 px (core `.gridView`), not changed (`docs/development-environment.md` §5d)
   - [ ] Not rendered/tested: moderated user groups page (no menu entry for the test account; would need a moderated group), legal notice content (empty on the owner instance), maintenance page on the owner instance (only tested locally; would need a system option change)
-- [x] Phase 7 – Responsive design (approved 2026-12-07) — completed 2026-12-07 as v0.5.0
+- [x] Phase 7 – Responsive design (approved 2026-12-07) — completed 2026-12-07 as v0.5.0; **accepted 2026-12-07** incl. v0.5.1 and the box exceptions
   - [x] Audit of 0.4.1 at 2560/1920/1440/1280/1024/768/390/360 px, locally and on the owner instance: no overflow, no font < 12 px; findings: mobile loaded desktop-size images (514,545 B), body image visible only as a ~40 px strip, 20 px uppercase tabs at 390 px, 12 px box frames on mobile
   - [x] Corner ornaments from 1600 px (`_decorations.scss`, pseudo-elements, `pointer-events: none`, 80 px, 10 px beyond the frame; opaque pixels ≤ 14 px behind the edges, frame + padding = 36 px) — **tested** locally and on the owner instance
   - [x] Mobile (≤ 1024 px): no body background image, header derivative 1536 px (64,776 B instead of 212,258 B) — **tested**: home page style images 260,371 B instead of 519,593 B (−50 %)
@@ -68,7 +68,11 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [ ] Not tested: real iOS/Android devices (Chromium viewport emulation only); 1600 px breakpoint with a classic 15 px scrollbar (calculated margin 72 px)
   - [x] Addendum v0.5.1 (owner requirement 2026-12-07: all boxes uniformly on parchment like "Unread threads"; deviates from the mockup) — `_boxes.scss`: box content on parchment in all content positions, container/title dark; exceptions: welcome banner, status boxes (error/warning/success), table boxes, main/footer menu — **tested** locally (48/48) and on the owner instance (guest 48/48, logged in 40/40), rendered contrast of all box contents min. 5.15 : 1 (`docs/development-environment.md` §5c-7)
   - [x] Tool fixes: `measure-contrast.cjs` no longer treats transparent overlays (stretched links) as covering; `check-responsive.cjs` ignores elements with opacity 0; `preview-css.cjs` accepts `LO_STORAGE_STATE`
-- [ ] Phase 8 – Quality control (browser, accessibility, performance, mockup comparison)
+- [ ] Phase 8 – Quality control (browser, accessibility, performance, mockup comparison) (approved 2026-12-07) — in progress
+  - [x] 8a Buttons per mockup (owner question 2026-12-07: mockup buttons have a different shape and frame) — v0.6.0–v0.6.2: chamfered corners, gradient fill, gradient outer stroke and inner highlight as a token-generated SVG nine-slice `border-image` (no layout change, focus ring not clipped, works on `<input>`); secondary gold/amber, primary red, colours measured from the mockup pixels; label weight 600; core exceptions: discussion-list ghost buttons and header search segments — **tested** locally and on the owner instance: contrast gate 127 pairs (min. 4.87 : 1 primary hover), rendered min. 7.16 : 1, responsive 48/48 + 40/40, frontend/components 0 findings
+  - [x] Focus ring fix (pre-existing since Phase 6, found during 8a): core `overflow: auto/hidden` on `.contentInteractionButtons`/`.contentInteractionButton` and `.searchFilters` clipped the outside ring (15 of 106 buttons); there the ring is now inset in light gold (≥ 3.01 : 1) — **tested** with the new `check-focus-clip.cjs`: 106 (owner) + 39 (local) buttons, 0 clipped
+  - [ ] Not done (decision needed): mockup-style chamfered main-navigation tabs and rounded metal-rim search field
+  - [ ] 8b QA suite: moderated user group on the test instance (approved 2026-12-07) and its page render test, axe-core locally (approved 2026-12-07), Playwright page suite, focus order, network check, full mockup comparison with documented deviations
 - [ ] Phase 9 – Packaging (build, validation, import/update/uninstall test)
 - [ ] Phase 10 – Release 1.0.0 after approval
 
@@ -84,6 +88,6 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
 - (approved 2026-12-07: Phase 4 accepted, Phase 5 approved; reinstall on the test instance for releases with variable changes is OK — style ID changes each time)
 - (approved 2026-12-07: Phase 5 accepted, Phase 6 approved; synthetic test data for a signature and a reaction on the test instance approved)
 - (approved 2026-12-07: Phase 6 accepted, Phase 7 approved; synthetic test conversation and test warning approved — created and tested)
-- Moderated user groups page: render test would need a moderated user group on the test instance (system configuration) — not answered yet, not done
-- Phase 7 review: accept Phase 7 incl. v0.5.1 (boxes on parchment) / approve Phase 8 (quality control); confirm the box exceptions (welcome banner, status boxes keep their colours)
+- (approved 2026-12-07: Phase 7 incl. v0.5.1 accepted, box exceptions confirmed, Phase 8 approved; a moderated user group on the test instance and a local axe-core installation approved — group not yet created)
+- Phase 8a review: accept the mockup buttons (v0.6.2) incl. the two exceptions (header search segments, discussion-list ghost buttons); decide whether the main-navigation tabs and the header search field should also get the mockup shape
 - (decided 2026-12-06: A1 installation package with style PIP + file PIP; E1–E7 accepted)

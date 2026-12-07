@@ -323,7 +323,58 @@ Verifikation der Forum-Selektoren gefüllt.
   und „Hero“ nicht einbezogen (auf den Instanzen nicht belegt). Status-Boxen und Willkommensbanner bleiben bewusst
   ohne Pergament – bitte bestätigen.
 
-### Phase 8 – Qualitätskontrolle · *geplant*
+### Phase 8 – Qualitätskontrolle · *freigegeben 2026-12-07, begonnen; 8a erledigt (v0.6.2)*
+Freigaben 2026-12-07: Phase 7 inkl. v0.5.1 abgenommen (Pergament-Boxen und Ausnahmen bestätigt), Phase 8 freigegeben,
+eine moderierte Benutzergruppe auf der Testinstanz und eine lokale axe-core-Installation genehmigt.
+
+**8a – Schaltflächen nach Mockup** (Anlass: Rückfrage des Projektverantwortlichen, die Mockup-Schaltflächen haben eine
+andere Form und Rahmen; bis 0.5.1 nur Farben/Kontur aus Phase 6 auf dem Core-Rechteck)
+- **Mockup-Analyse** (`reference/design-mockup.png`, Ausschnitte „Zur Forenübersicht“, „Jetzt bewerben“,
+  „Anmelden“): abgeschrägte (achteckige) Ecken, Verlauf von oben nach unten, leuchtende Außenkontur, halbfette
+  Beschriftung; Primär rot mit hellroter Kontur, Sekundär bernsteinbraun mit Goldkontur und cremefarbener Schrift.
+  Farben aus Pixelwerten gemessen und für die Kontraste angepasst (`docs/design-tokens.md`, Phase-8-Tokens).
+- **Technik:** Form als SVG-Data-URI aus den Tokens (`lo-button-svg()` in `_mixins.scss`: Fläche mit Verlauf,
+  Außenkontur mit Verlauf, Innenkontur), eingesetzt als Nine-Slice `border-image` mit `fill` (Slice 10, Breite 10 px,
+  `.small` 7 px). Begründung: `clip-path`/`mask` würden den außen liegenden Fokusrahmen abschneiden; das
+  `border-image` ändert weder `border-width` noch Größe (Layout unverändert), braucht keine Pseudo-Elemente (gilt
+  auch für `<input>`) und keine Bilddatei. Hintergrundfarbe transparent mit `!important`, weil der Core den
+  deaktivierten Zustand mit `!important` setzt.
+- **Zustände:** Standard = Sekundär (Gold), Primär (`.buttonPrimary`, `input[type=submit]` wie im Core), `:hover`
+  nur ohne Touch (wie Core), `.active` und geöffnetes Dropdown wie Hover, deaktiviert dunkel ohne Leuchtkontur,
+  Opt-in `loButton--success/--warning/--danger` in derselben Form.
+- **Ausnahmen** (`$lo-btn-exclude`): Geister-Schaltflächen der Diskussionslisten (Core: transparent) und die Segmente
+  der Kopfsuche (`.pageHeaderSearchInputContainer`: Bereichsauswahl und Lupe bilden mit dem Feld ein Steuerelement;
+  als Achtecke wirkten sie zerstückelt, Sichtprüfung 1440/390 px) – dort bleibt die Phase-6-Kontur.
+- **Fokusrahmen** (bestehender Fehler seit Phase 6, bei der Prüfung gefunden): Der Core setzt
+  `.contentInteractionButtons { overflow: auto }`, `.contentInteractionButton { overflow: hidden }`
+  (`style/layout/content.scss`) und ab md-up `.searchFilters > :is(div, dl) { overflow: hidden }`
+  (`style/ui/search.scss`); der außen liegende Ring (2 px Abstand + 2 px) wurde dort vollständig bzw. unten
+  abgeschnitten (15 von 106 Schaltflächen auf 10 Seiten der Testinstanz, dazu die Datumsauswahl der erweiterten
+  Suchfilter). Lösung ohne Eingriff in Core-Overflow: in diesen Containern liegt der Ring 3–5 px innen in hellerem
+  Gold (`$lo-focus-color-inset`, ≥ 3,01 : 1 gegen alle Schaltflächenflächen). Neues Prüfwerkzeug
+  `scripts/testenv/check-focus-clip.cjs` (erzwingt `:focus-visible` per DevTools-Protokoll).
+- **Versionen:** 0.6.0 (Form), 0.6.1 (Fokus innen in Interaktionsleisten), 0.6.2 (auch Suchfilter); jeweils lokal
+  und auf der Testinstanz per Paket-Update installiert.
+- **Getestet:** Kontrast-Gate 127 Paare, 0 unter Soll (Text gegen beide Verlaufsenden; kleinster Wert Primär-Hover
+  oben 4,87 : 1). Gerendert (`measure-contrast.cjs`, Testinstanz): `.button` min. 7,16 : 1, `.button span` 7,22 : 1;
+  `<input>`-Beschriftungen haben keinen Textknoten und sind nur über die Token-Paare geprüft. Schaltflächen-Inventar
+  (Testinstanz, angemeldet, 10 Seiten): 58 erfasste Schaltflächen (davon 2 im zugeklappten Suchfilter), alle in der neuen Form. `check-responsive.cjs`
+  auf 0.6.0 (halbfette Schrift macht Schaltflächen breiter): lokal 48/48, Testinstanz Gast 48/48, angemeldet 40/40
+  ohne Befund; 0.6.1/0.6.2 ändern nur `outline-color`/`outline-offset` (kein Einfluss auf das Layout).
+  `check-frontend.cjs`/`check-components.cjs` je 0 Befunde (0.6.0 und 0.6.2). `check-focus-clip.cjs` auf 0.6.2:
+  Testinstanz 106, lokal 39 Schaltflächen, 0 abgeschnitten. Tab-Navigation: Fokusrahmen an allen geprüften
+  Schaltflächen sichtbar (`tests/screenshots/phase8-v0.6.0/`).
+- **Nicht umgesetzt (Entscheidung offen):** Das Mockup zeigt auch abgeschrägte Hauptnavigations-Reiter und ein
+  gerundetes Suchfeld mit Metallrand; beides ist nicht Teil der Schaltflächen und unverändert.
+- **Bekannte Ungenauigkeit im Quelltext:** Der Kopfkommentar in `_buttons.scss` sagt „keine Größenänderung“ und
+  „Braun“; richtig ist: Rahmenbreite und Innenabstand bleiben, die halbfette Schrift macht Beschriftungen etwas
+  breiter; Sekundär ist Bernstein. Korrektur mit dem nächsten Release, weil Kommentare Teil von `individualScss`
+  sind und den Paket-SHA ändern (installiert ist 0.6.2 mit `f357eba6…`).
+- **Nicht getestet:** Touch-Geräte (dort kein Hover, wie Core), Browser ohne SVG-`border-image` (nicht bekannt;
+  Rückfall wäre die transparente Fläche mit Text – nicht geprüft), Schaltflächen in Dialogen/Dropdowns nur
+  stichprobenartig (Filterdialog der Mitgliederliste, Sortier-Dropdown).
+
+**8b – QS-Suite** (offen)
 - Playwright-Suite (Startseite, Header, Navigation, Forum, Thema, Beitrag, Sidebar, Profil, Login,
   Registrierung, Dialog, Formular, Suche, mobile Navigation), Screenshots je Viewport, Prüfung auf horizontales
   Scrollen (`scrollWidth ≤ clientWidth`), Konsolenfehler, Fokus-Sichtbarkeit, axe-core-Kontrastprüfung,

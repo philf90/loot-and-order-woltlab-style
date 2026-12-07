@@ -77,3 +77,32 @@
 	border-bottom: 2px solid $lo-red-dark;
 	color: $lo-category-text;
 }
+
+// Schaltflächenform als SVG (Data-URI, aus Tokens erzeugt): 32 × 32, Schräge 6, Außenkontur 1,5, Innenkontur 1.
+// Verwendung als Nine-Slice mit "fill" (border-image), Slice 10: Ecken bleiben 10 px groß, Kanten und Mitte dehnen
+// sich. Vorteil gegenüber clip-path: Fokusrahmen (outline) und Größe bleiben unverändert, funktioniert auch bei
+// <input>. Farben als rgb()/rgba(), damit kein "#" in der URL steht (Fragment-Trenner).
+@function lo-svg-color($c) {
+	@if alpha($c) < 1 {
+		@return "rgba(#{red($c)},#{green($c)},#{blue($c)},#{alpha($c)})";
+	}
+	@return "rgb(#{red($c)},#{green($c)},#{blue($c)})";
+}
+
+@function lo-button-svg($top, $bottom, $stroke-top, $stroke-bottom, $highlight) {
+	$svg: "%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E"
+		+ "%3ClinearGradient id='f' x1='0' y1='0' x2='0' y2='1'%3E"
+		+ "%3Cstop offset='0' stop-color='#{lo-svg-color($top)}'/%3E%3Cstop offset='1' stop-color='#{lo-svg-color($bottom)}'/%3E"
+		+ "%3C/linearGradient%3E"
+		+ "%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E"
+		+ "%3Cstop offset='0' stop-color='#{lo-svg-color($stroke-top)}'/%3E%3Cstop offset='1' stop-color='#{lo-svg-color($stroke-bottom)}'/%3E"
+		+ "%3C/linearGradient%3E"
+		+ "%3Cpath d='M6.3 .75H25.7L31.25 6.3V25.7L25.7 31.25H6.3L.75 25.7V6.3Z' fill='url(%23f)' stroke='url(%23s)' stroke-width='1.5'/%3E"
+		+ "%3Cpath d='M6.9 2.25H25.1L29.75 6.9V25.1L25.1 29.75H6.9L2.25 25.1V6.9Z' fill='none' stroke='#{lo-svg-color($highlight)}' stroke-width='1'/%3E"
+		+ "%3C/svg%3E";
+	@return url("data:image/svg+xml,#{$svg}");
+}
+
+@mixin lo-button-shape($top, $bottom, $stroke-top, $stroke-bottom, $highlight) {
+	border-image-source: lo-button-svg($top, $bottom, $stroke-top, $stroke-bottom, $highlight);
+}
