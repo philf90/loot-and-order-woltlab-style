@@ -1,0 +1,20 @@
+// ---------------------------------------------------------------------------
+// Loot & Order – Hilfs-Mixins. Core-Breakpoints (screen-xs … screen-xl) und
+// wcfFont*-Mixins kommen aus style/bootstrap/mixin*.scss des Core.
+// ---------------------------------------------------------------------------
+
+// Bild aus images.tar des Stils (Pfad relativ zu images/style-<id>/)
+@function lo-image($file) {
+	@return url("#{$lo-image-path}#{$file}");
+}
+
+@mixin lo-heading-font {
+	font-family: $lo-font-heading;
+	font-weight: $lo-font-heading-weight;
+	letter-spacing: 0.02em;
+}
+
+@mixin lo-focus-ring {
+	outline: $lo-focus-width solid $lo-focus-color;
+	outline-offset: 2px;
+}

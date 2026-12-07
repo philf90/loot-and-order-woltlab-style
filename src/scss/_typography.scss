@@ -1,0 +1,23 @@
+// ---------------------------------------------------------------------------
+// Typografie (A2): Cinzel lokal aus WCF_DIR/font/lootandorder/ (File-PIP).
+// getFont($file, "", $version) liefert "../font/<file>?v=<version>".
+// ---------------------------------------------------------------------------
+
+@font-face {
+	font-display: swap;
+	font-family: "Cinzel";
+	font-style: normal;
+	font-weight: 400 900;
+	src: url(getFont($lo-font-file-cinzel, "", $lo-version)) format("woff2");
+}
+
+// Vorladen wie beim FontManager des Core (StyleCompiler::extractPreloadRequests)
+woltlab-suite-preload:root {
+	--woltlab-suite-preload: #{preload(getFont($lo-font-file-cinzel, "", $lo-version), $as: "font", $crossorigin: true, $type: "font/woff2")};
+}
+
+.contentTitle,
+.sectionTitle,
+.boxTitle {
+	@include lo-heading-font;
+}

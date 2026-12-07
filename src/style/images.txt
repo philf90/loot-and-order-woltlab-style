@@ -1,0 +1,4 @@
+# Bilder für images.tar (Pfad relativ zu assets/ = Pfad unter images/style-<id>/).
+# Nur tatsächlich im SCSS verwendete Dateien; erlaubte Endungen laut
+# StyleEditor::VALID_IMAGE_EXTENSIONS: gif jpg jpeg png svg xml json webp ico.
+backgrounds/body-background.webp

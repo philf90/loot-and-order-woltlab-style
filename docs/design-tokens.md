@@ -1,0 +1,144 @@
+# Design-Tokens und native Stilvariablen
+
+Stand: 2026-12-07 (Phase 3, Build v0.1.0). Quellen im Repository:
+
+| Datei | Inhalt |
+|---|---|
+| `src/scss/_variables.scss` | projektspezifische SCSS-Tokens (Palette, Schriften, Gutter, Rahmen, Fokus) |
+| `src/style/variables.base.xml` | 151 der 162 nativen WoltLab-Stilvariablen (alle 141 Farbvariablen + 10 Layout-/Typografie-Variablen) |
+| `scripts/check-contrast.py` | WCAG-2.x-Kontrastmessung der Variablenpaare; Pflichtschritt in `scripts/build.sh` |
+
+Nicht gesetzt (Core-Standard bzw. spätere Phasen): `pageLogo*` (Phase 4), `messageSidebarOrientation`,
+`wcfLayoutFixedWidth`, `wcfLayoutMinWidth`, `overrideScss`, `individualScssDarkMode`; `individualScss` erzeugt der
+Build. `wcfPageThemeColor` wird bewusst nicht gesetzt: `Style::loadVariables()` überschreibt sie immer mit
+`wcfHeaderBackground` (`Style.class.php` Z. 231).
+
+Alle Farbvariablen werden gesetzt, weil beim Import fehlende Variablen den hellen Core-Standardwert behalten würden.
+
+## 1. Palette und abgeleitete Töne
+
+| Token | Wert | Verwendung |
+|---|---|---|
+| `$lo-obsidian` | `#100E0D` | Seitengrund, Header, `wcfContentBackground` |
+| `$lo-steel` | `#242222` | Seitenleiste, Dropdowns, Hauptmenü |
+| `$lo-surface` | `#1A1716` | Container, Navigation, Footer-Boxen |
+| `$lo-surface-raised` / `$lo-border` | `#3A3533` | Schaltflächen, innere Rahmen |
+| `$lo-border-strong` | `#6E665F` | Kontur von Eingabefeldern (≥ 3 : 1) |
+| `$lo-bone` | `#E6DED2` | Fließtext auf dunklem Grund |
+| `$lo-text-dimmed` | `#A39B90` | gedimmter Text |
+| `$lo-silver` | `#B9B2A8` | Text in Seitenleiste/Footer |
+| `$lo-gold` / `$lo-gold-light` | `#E9A52B` / `#F5C463` | Links (normal/hover), Seitenleisten-Überschriften, Fokus |
+| `$lo-red` / `$lo-red-active` | `#C51B14` / `#A01510` | Primärschaltfläche, aktiver Menüpunkt (nur als Fläche mit weißem Text) |
+| `$lo-red-dark` | `#7A110D` | Links auf Pergament (Phase 5) |
+| `$lo-parchment` | `#D8BC94` | Feldbeschriftungen; Pergamentflächen (Phase 5) |
+| `$lo-ink` | `#1E0E0A` | Text auf Pergament (Phase 5) |
+| Status Fehler / Hinweis / Erfolg / Warnung | Grund `#4A100C` / `#10303A` / `#0F3A26` / `#4A3208` | `wcfStatus*`; Text jeweils hell, Links weiß |
+
+Schriften: Überschriften (`.contentTitle`, `.sectionTitle`, `.boxTitle`) `Cinzel, Georgia, "Times New Roman", serif`,
+Gewicht 600; Fließtext Inter über `wcfFontFamilyGoogle` mit Systemschrift-Fallback. Größen: 15 px Text (Zeilenhöhe
+1,5), 13 px klein, 20/24/28 px Überschrift/Abschnitt/Titel.
+
+Layout: `wcfLayoutMaxWidth = 1440px`, `useFluidLayout = 1`; Gutter 24 px (≥ 1025 px), 16 px (545–1024 px),
+12 px (≤ 544 px); Seitenleiste 310 px, Abstand 24 px (Core: 30 px).
+
+## 2. Kontrastmessung (`python3 -I scripts/check-contrast.py --markdown`)
+
+Text ≥ 4,5 : 1, UI-Konturen und Fokus ≥ 3 : 1 (WCAG 2.x, 1.4.3/1.4.11). „info“ = nur berichtet (deaktivierte
+Elemente sind nach 1.4.3 ausgenommen; die übrigen info-Paare sind unten begründet).
+
+| Vordergrund | Hintergrund | Kontext | Verhältnis | Soll | Ergebnis |
+|---|---|---|---:|---:|:-:|
+| `ContentText` #E6DED2 | `ContentBackground` #100E0D | Fließtext auf Seitengrund | 14.44 | 4.5 | ok |
+| `ContentText` #E6DED2 | `ContentContainerBackground` #1A1716 | Fließtext in Containern | 13.36 | 4.5 | ok |
+| `ContentDimmedText` #A39B90 | `ContentBackground` #100E0D | gedimmter Text | 7.01 | 4.5 | ok |
+| `ContentDimmedText` #A39B90 | `ContentContainerBackground` #1A1716 | gedimmter Text in Containern | 6.49 | 4.5 | ok |
+| `ContentLink` #E9A52B | `ContentBackground` #100E0D | Link | 9.06 | 4.5 | ok |
+| `ContentLink` #E9A52B | `ContentContainerBackground` #1A1716 | Link in Containern | 8.39 | 4.5 | ok |
+| `ContentLinkActive` #F5C463 | `ContentContainerBackground` #1A1716 | Link :hover | 11.00 | 4.5 | ok |
+| `ContentDimmedLink` #B9B2A8 | `ContentContainerBackground` #1A1716 | gedimmter Link | 8.49 | 4.5 | ok |
+| `ContentHeadlineText` #E6DED2 | `ContentContainerBackground` #1A1716 | Überschrift | 13.36 | 4.5 | ok |
+| `ContentHeadlineLinkActive` #E9A52B | `ContentContainerBackground` #1A1716 | Überschriften-Link :hover | 8.39 | 4.5 | ok |
+| `TabularBoxHeadline` #E9A52B | `ContentContainerBackground` #1A1716 | Tabellenkopf | 8.39 | 4.5 | ok |
+| `ButtonText` #E6DED2 | `ButtonBackground` #3A3533 | Schaltfläche | 9.06 | 4.5 | ok |
+| `ButtonTextActive` #FFFFFF | `ButtonBackgroundActive` #4A4340 | Schaltfläche :hover | 9.69 | 4.5 | ok |
+| `ButtonPrimaryText` #FFFFFF | `ButtonPrimaryBackground` #C51B14 | Primärschaltfläche | 5.93 | 4.5 | ok |
+| `ButtonPrimaryTextActive` #FFFFFF | `ButtonPrimaryBackgroundActive` #A01510 | Primärschaltfläche :hover | 8.05 | 4.5 | ok |
+| `ButtonDisabledText` #7A7068 | `ButtonDisabledBackground` #2A2725 | deaktiviert (ausgenommen) | 3.07 | – | info |
+| `DropdownText` #E6DED2 | `DropdownBackground` #242222 | Dropdown | 11.86 | 4.5 | ok |
+| `DropdownLink` #E6DED2 | `DropdownBackground` #242222 | Dropdown-Link | 11.86 | 4.5 | ok |
+| `DropdownLinkActive` #FFFFFF | `DropdownBackgroundActive` #3A3533 | Dropdown-Link :hover | 12.09 | 4.5 | ok |
+| `EditorButtonText` #E6DED2 | `EditorButtonBackground` #3A3533 | Editor-Schaltfläche | 9.06 | 4.5 | ok |
+| `EditorButtonTextActive` #FFFFFF | `EditorButtonBackgroundActive` #4A4340 | Editor-Schaltfläche :hover | 9.69 | 4.5 | ok |
+| `EditorButtonTextDisabled` #7A7068 | `EditorButtonBackground` #3A3533 | Editor deaktiviert (ausgenommen) | 2.50 | – | info |
+| `FooterText` #B9B2A8 | `FooterBackground` #0B0A09 | Footer | 9.42 | 4.5 | ok |
+| `FooterLink` #E9A52B | `FooterBackground` #0B0A09 | Footer-Link | 9.31 | 4.5 | ok |
+| `FooterLinkActive` #F5C463 | `FooterBackground` #0B0A09 | Footer-Link :hover | 12.21 | 4.5 | ok |
+| `FooterHeadlineText` #E6DED2 | `FooterBackground` #0B0A09 | Footer-Überschrift | 14.83 | 4.5 | ok |
+| `FooterBoxText` #B9B2A8 | `FooterBoxBackground` #1A1716 | Footer-Box | 8.49 | 4.5 | ok |
+| `FooterBoxLink` #E9A52B | `FooterBoxBackground` #1A1716 | Footer-Box-Link | 8.39 | 4.5 | ok |
+| `FooterBoxHeadlineText` #E6DED2 | `FooterBoxBackground` #1A1716 | Footer-Box-Überschrift | 13.36 | 4.5 | ok |
+| `FooterCopyrightText` #B9B2A8 | `FooterCopyrightBackground` #070605 | Copyright | 9.64 | 4.5 | ok |
+| `FooterCopyrightLink` #E6DED2 | `FooterCopyrightBackground` #070605 | Copyright-Link | 15.18 | 4.5 | ok |
+| `HeaderText` #E6DED2 | `HeaderBackground` #100E0D | Header | 14.44 | 4.5 | ok |
+| `HeaderLink` #E6DED2 | `HeaderBackground` #100E0D | Header-Link | 14.44 | 4.5 | ok |
+| `HeaderLinkActive` #E9A52B | `HeaderBackground` #100E0D | Header-Link :hover | 9.06 | 4.5 | ok |
+| `HeaderMenuLink` #E6DED2 | `HeaderMenuLinkBackground` #242222 | Hauptmenü | 11.86 | 4.5 | ok |
+| `HeaderMenuLinkActive` #FFFFFF | `HeaderMenuLinkBackgroundActive` #C51B14 | Hauptmenü aktiv | 5.93 | 4.5 | ok |
+| `HeaderMenuDropdownLink` #E6DED2 | `HeaderMenuDropdownBackground` #242222 | Hauptmenü-Dropdown | 11.86 | 4.5 | ok |
+| `HeaderMenuDropdownLinkActive` #FFFFFF | `HeaderMenuDropdownBackgroundActive` #3A3533 | Hauptmenü-Dropdown :hover | 12.09 | 4.5 | ok |
+| `HeaderSearchBoxText` #E6DED2 | `HeaderSearchBoxBackground` #1A1716 | Suchfeld | 13.36 | 4.5 | ok |
+| `HeaderSearchBoxPlaceholder` #9A9288 | `HeaderSearchBoxBackground` #1A1716 | Suchfeld-Platzhalter | 5.81 | 4.5 | ok |
+| `InputText` #E6DED2 | `InputBackground` #171413 | Eingabefeld | 13.74 | 4.5 | ok |
+| `InputTextActive` #FFFFFF | `InputBackgroundActive` #1E1A19 | Eingabefeld :focus | 17.26 | 4.5 | ok |
+| `InputPlaceholder` #9A9288 | `InputBackground` #171413 | Platzhalter | 5.97 | 4.5 | ok |
+| `InputLabel` #D8BC94 | `ContentContainerBackground` #1A1716 | Feldbeschriftung | 9.80 | 4.5 | ok |
+| `InputLabel` #D8BC94 | `ContentBackground` #100E0D | Feldbeschriftung auf Seitengrund | 10.58 | 4.5 | ok |
+| `InputDisabledText` #7A7068 | `InputDisabledBackground` #221F1E | Eingabe deaktiviert (ausgenommen) | 3.39 | – | info |
+| `InputBorder` #6E665F | `InputBackground` #171413 | Feldkontur | 3.25 | 3.0 | ok |
+| `InputBorderActive` #E9A52B | `InputBackground` #171413 | Feldkontur :focus | 8.62 | 3.0 | ok |
+| `NavigationText` #A39B90 | `NavigationBackground` #1A1716 | Breadcrumbs-Text | 6.49 | 4.5 | ok |
+| `NavigationLink` #B9B2A8 | `NavigationBackground` #1A1716 | Breadcrumbs-Link | 8.49 | 4.5 | ok |
+| `NavigationLinkActive` #E9A52B | `NavigationBackground` #1A1716 | Breadcrumbs-Link :hover | 8.39 | 4.5 | ok |
+| `SidebarText` #B9B2A8 | `SidebarBackground` #242222 | Seitenleiste | 7.53 | 4.5 | ok |
+| `SidebarLink` #E9A52B | `SidebarBackground` #242222 | Seitenleisten-Link | 7.45 | 4.5 | ok |
+| `SidebarLinkActive` #F5C463 | `SidebarBackground` #242222 | Seitenleisten-Link :hover | 9.77 | 4.5 | ok |
+| `SidebarHeadlineText` #E9A52B | `SidebarBackground` #242222 | Seitenleisten-Überschrift | 7.45 | 4.5 | ok |
+| `SidebarDimmedText` #A39B90 | `SidebarBackground` #242222 | Seitenleiste gedimmt | 5.76 | 4.5 | ok |
+| `SidebarDimmedLink` #B9B2A8 | `SidebarBackground` #242222 | Seitenleiste gedimmter Link | 7.53 | 4.5 | ok |
+| `StatusErrorText` #F2C9C4 | `StatusErrorBackground` #4A100C | Fehlermeldung | 10.16 | 4.5 | ok |
+| `StatusErrorLink` #FFFFFF | `StatusErrorBackground` #4A100C | Fehlermeldung-Link | 15.32 | 4.5 | ok |
+| `StatusInfoText` #C6E2EA | `StatusInfoBackground` #10303A | Hinweis | 10.27 | 4.5 | ok |
+| `StatusInfoLink` #FFFFFF | `StatusInfoBackground` #10303A | Hinweis-Link | 13.95 | 4.5 | ok |
+| `StatusSuccessText` #C3E6D2 | `StatusSuccessBackground` #0F3A26 | Erfolg | 9.42 | 4.5 | ok |
+| `StatusSuccessLink` #FFFFFF | `StatusSuccessBackground` #0F3A26 | Erfolg-Link | 12.70 | 4.5 | ok |
+| `StatusWarningText` #F2DDB0 | `StatusWarningBackground` #4A3208 | Warnung | 8.99 | 4.5 | ok |
+| `StatusWarningLink` #FFFFFF | `StatusWarningBackground` #4A3208 | Warnung-Link | 11.99 | 4.5 | ok |
+| `TooltipText` #FFFFFF | `TooltipBackground` #020101 | Tooltip | 20.85 | 4.5 | ok |
+| `UserMenuText` #E6DED2 | `UserMenuBackground` #242222 | Benutzermenü | 11.86 | 4.5 | ok |
+| `UserMenuTextDimmed` #A39B90 | `UserMenuBackground` #242222 | Benutzermenü gedimmt | 5.76 | 4.5 | ok |
+| `UserMenuTextActive` #FFFFFF | `UserMenuBackgroundActive` #3A3533 | Benutzermenü :hover | 12.09 | 4.5 | ok |
+| `Fokus` #E9A52B | `ContentBackground` #100E0D | Fokusring auf Seitengrund | 9.06 | 3.0 | ok |
+| `Fokus` #E9A52B | `ContentContainerBackground` #1A1716 | Fokusring in Containern | 8.39 | 3.0 | ok |
+| `Fokus` #E9A52B | `SidebarBackground` #242222 | Fokusring in der Seitenleiste | 7.45 | 3.0 | ok |
+| `Fokus` #E9A52B | `HeaderMenuLinkBackgroundActive` #C51B14 | Fokusring auf rotem Menüpunkt | 2.79 | – | info |
+| `ButtonBackground` #3A3533 | `ContentContainerBackground` #1A1716 | Schaltflächenfläche vs. Container (Beschriftung trägt die Erkennbarkeit) | 1.47 | – | info |
+| `ToggleButtonBackground` #7A7068 | `ContentContainerBackground` #1A1716 | Schalter (aus) vs. Container | 3.69 | 3.0 | ok |
+| `ToggleButtonBackgroundActive` #1A7A4C | `ContentContainerBackground` #1A1716 | Schalter (an) vs. Container | 3.34 | 3.0 | ok |
+
+76 Paare, 0 unter Soll
+
+Begründung der info-Paare:
+- Fokusring auf rotem Menüpunkt (2,79 : 1): Der Ring liegt außerhalb des Elements (`outline-offset: 2px`) auf
+  `wcfHeaderMenuBackground` `#242222` (7,45 : 1); die Messung gegen Rot ist eine Obergrenze des Risikos.
+  Sichtprüfung im Header folgt in Phase 4.
+- Schaltflächenfläche vs. Container (1,47 : 1): Schaltflächen sind über ihre Beschriftung erkennbar
+  (9,06 : 1). Eine sichtbare Kontur wird mit den Rahmen in Phase 4 bewertet.
+
+Korrektur während Phase 3: `wcfToggleButtonBackground` von `#5A534D` (2,36 : 1, durchgefallen) auf `#7A7068`
+(3,69 : 1). Die Messung lief vor dem lokalen Test und fand den Fehler.
+
+## 3. Offene Gestaltungspunkte
+
+- Die Core-Box „Registrierung“ (Seitenleiste, Gäste) nutzt die Info-Statusfarben und erscheint petrol
+  (`#10303A`). Lesbar (10,27 : 1), aber farblich fremd. Bewertung in Phase 4 (Seitenleiste).
+- Native Checkboxen erscheinen weiß (Browser-Standard), Bewertung in Phase 6 (Formulare).

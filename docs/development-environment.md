@@ -238,6 +238,9 @@ Core und Forum sind 6.2.9 (Anforderung erfüllt). **Abweichung zu V3:** Neben Co
 WoltLab-Pakete installiert (mit dem Forum ausgelieferte Zusatzpakete). Laut V3 laufen auf der Zielseite nur Core
 und Forum – Rückmeldung erforderlich, ob die Zielseite diese Pakete ebenfalls hat (Konversationen, Verwarnungen und
 Impressum erzeugen eigene Seiten/Elemente).
+**Entschieden 2026-12-07 (Projektverantwortlicher):** Die Zielseite hat zum Start dieselben fünf Zusatzpakete;
+weitere Pakete folgen erst nach dem Go-live in späteren Sessions. Konversationen, Verwarnungen, Impressum und
+Moderierte Benutzergruppen sind damit Teil des Testumfangs (Phase 6); der Importer hat keine Frontend-Seiten.
 
 Testkonto `claude_test`: Benutzer-ID 2, Gruppen **Administratoren** und **Moderatoren** (zusätzlich implizit
 „Jeder“, „Registrierte Benutzer“); das ACP-Menü bietet u. a. Pakete installieren, Stile importieren/bearbeiten,
@@ -247,7 +250,13 @@ Testkontos ist eine echte Adresse und wird hier nicht dokumentiert.
 Weitere Befunde: ein Stil (ID 1 „WoltLab Suite Core 6.0“, Version 6.0.0, Standard); Seitentitel
 „Loot & Order (Test)“; `ENABLE_DEBUG_MODE = false` (laut JS-Konstante im ACP), das ausgelieferte CSS ist minimiert
 (`style-1.css`, 401 609 Byte, 8 Zeilen) – die Anforderung „Debug-Modus aktiv“ aus §5a ist **nicht** erfüllt
-(Änderung von Systemoptionen ist nicht freigegeben, daher nicht geändert).
+(Änderung von Systemoptionen war zu diesem Zeitpunkt nicht freigegeben, daher nicht geändert).
+**Debug-Modus aktiviert 2026-12-07** nach Freigabe des Projektverantwortlichen: ACP → Optionen → Allgemein → Modul
+(`option/1/`), nur `enable_debug_mode` gesetzt. Kontrolle nach dem Speichern („Die Änderungen wurden gespeichert.“):
+`enable_debug_mode = 1`, `enable_production_debug_mode = 1` (unverändert), `enable_developer_tools = 0`; Frontend-JS
+meldet `ENABLE_DEBUG_MODE = true`, `ENABLE_DEVELOPER_TOOLS = false`. Unkomprimiertes CSS erfordert zusätzlich
+`ENABLE_DEVELOPER_TOOLS` (`StyleCompiler.class.php` Z. 77–78) – **nicht** freigegeben, daher nicht gesetzt; das CSS
+bleibt minimiert. Rückgängig: dieselbe Option wieder abwählen.
 
 Stilexport (ACP-Formular, ohne Templates, ohne Paket; `export-style.cjs` mit `WSC_ADMIN_*`): siehe
 `technical-analysis.md` §7 – inhaltlich identisch mit dem Core-Export, daher nicht als eigene Referenz abgelegt.
@@ -258,6 +267,9 @@ Schnellantworten im Abstand von ca. 8–10 s; Anfrageinhalt und Token waren bei 
 Anfragen bis auf den Nachrichtentext identisch, Ablehnung und Annahme wechselten sich ab. Wiederholung nach 20 s
 war jeweils erfolgreich. Vermutlich Ratenbegrenzung/WAF (ModSecurity o. Ä.) vor WoltLab – **nicht verifiziert**,
 Auskunft des Projektverantwortlichen nötig, bevor Lasttests oder Stilimporte mit vielen Anfragen laufen.
+**Auskunft 2026-12-07:** Die WAF läuft mit den Plesk-Standardeinstellungen und wird nicht geändert. Konsequenz für
+alle Skripte: Schreibzugriffe auf die Testinstanz mit ≥ 20 s Abstand, bei `403` einmalig nach 20 s wiederholen,
+keine parallelen Schreibzugriffe.
 
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
@@ -331,19 +343,44 @@ setzen).
 Kontrolle: Paketliste und Stilliste bleiben unverändert (es wurden weder Pakete noch Stile installiert, keine
 Systemoptionen geändert).
 
-## 6. Arbeitsablauf (geplant)
+## 6. Arbeitsablauf (Build und Test, umgesetzt in Phase 3, getestet 2026-12-07)
 
-1. `scripts/build.sh` → `dist/…`
-2. Import bzw. Paketinstallation in der Testinstanz
-3. Playwright-Tests und Screenshots (`tests/`)
-4. Für Re-Import-Tests: Stil aus Testinstanz entfernen oder bewusst Update-Pfad testen (Update übernimmt nur SCSS!)
-5. Debug-Modus der Testinstanz aktivieren, damit das kompilierte CSS unkomprimiert lesbar ist
-   (`StyleCompiler::makeCompiler()`: expandierte Ausgabe bei `ENABLE_DEBUG_MODE` und `ENABLE_DEVELOPER_TOOLS`).
+1. Build: `LO_WCF_DIR=/var/www/wsc scripts/build.sh` (oder `--wcf-dir DIR`) → `dist/<paket>_v<version>.tar.gz`
+   und `dist/SHA256SUMS`; Zwischenstände in `build/stage/` (beide nicht versioniert). Schritte: SCSS-Partials laut
+   `src/scss/order.txt` verketten → `variables.xml` (= `src/style/variables.base.xml` + `individualScss`) →
+   `style.xml`/`package.xml` aus Vorlagen und `src/release.conf` → `images.tar` laut `src/style/images.txt` →
+   `style.tgz` → `files.tar` (Cinzel + OFL) → `scripts/validate.sh` (XSD, Archivregeln) →
+   `scripts/check-contrast.py` → SCSS-Testkompilat (`scripts/compile-scss.php`, scssphp 2.1.0 der angegebenen
+   Installation, nur lesend) → Paket. Archive mit festen Zeitstempeln/Eigentümern, `gzip -n`: zwei Läufe ergaben
+   dieselbe SHA-256.
+2. Installation (lokal): `node scripts/testenv/install-package.cjs dist/<archiv> "<packagename>"`;
+   Deinstallation: `node scripts/testenv/uninstall-package.cjs "<packagename>"`. Die ACP-Paketliste zeigt den
+   Anzeigenamen (`packagename`), nicht die Kennung. Zugangsdaten wie `acp-login.cjs`.
+3. Frontend-Prüfung (Gast, nur lesend): `node scripts/testenv/check-frontend.cjs [baseUrl] [screenshotDir]` –
+   4 Seiten × 5 Viewports (1920/1440/1024/768/390), meldet Konsolen-/Seitenfehler, HTTP ≥ 400, externe Requests,
+   horizontales Scrollen, berechnete Basis-Styles und geladene Schriften.
+4. Re-Import-/Update-Tests: Update übernimmt nur das SCSS (`technical-analysis.md`); bis Phase 9 wird vor einer
+   Neuinstallation derselben Version deinstalliert.
+5. Unkomprimiertes CSS erfordert `ENABLE_DEBUG_MODE` **und** `ENABLE_DEVELOPER_TOOLS`
+   (`StyleCompiler.class.php` Z. 77–78); auf der Testinstanz des Projektverantwortlichen ist nur der Debug-Modus aktiv.
+
+Bekannte Abweichung vom Schema: `<instruction type="style" default="true">` – der Style-PIP wertet `default` aus
+(`StylePackageInstallationPlugin.class.php` Z. 42, `isset`), `package.xsd` 6.2.9 erlaubt das Attribut nicht.
+`validate.sh` prüft deshalb eine Kopie ohne genau dieses Attribut. Format A1 mit `default="true"` war freigegeben und
+lokal getestet (Installation setzt den Stil als Standard).
+
+Lokale Instanz nach Phase 3: Testpaket `com.example.lootandorder.a2a5test` deinstalliert (Ordner
+`font/lootandorder-a2test/`, `images/style-3/` entfernt); `com.example.lootandorder.style` 0.1.0 installiert
+(Paket 5, Stil 5 Standard, `hasDarkMode = 0`); Deinstallation von 0.1.0 einmal getestet (`font/lootandorder/`,
+`images/style-4/` entfernt, Stil 1 wieder Standard). `font/families/Inter/` bleibt nach Deinstallation (vom
+`FontManager` verwaltet, nicht Teil des Pakets).
 
 ## 7. Offene Punkte
 
-- Rückmeldung: zusätzliche WoltLab-Pakete der Testinstanz (§5c) vs. V3 „nur Core + Forum“
-- Rückmeldung: sporadische serverseitige `403` der Testinstanz (§5c) – Ratenbegrenzung/WAF?
-- Debug-Modus der Testinstanz (§5a) ist aus; Aktivierung nur nach Freigabe (Systemoption)
-- A2-Rest: echte Cinzel-Datei und Content-Type unter nginx erst mit Freigabe einer Paketinstallation auf der Testinstanz
+- (erledigt 2026-12-07) Zusatzpakete: Zielseite hat dieselben fünf Pakete (§5c)
+- (erledigt 2026-12-07) WAF: Plesk-Standard bleibt, Schreibzugriffe ≥ 20 s Abstand (§5c)
+- (erledigt 2026-12-07) Debug-Modus der Testinstanz aktiviert; Entwicklerwerkzeuge (für unkomprimiertes CSS) nicht
+  freigegeben – bei Bedarf gesondert anfragen
+- A2-Rest: echte Cinzel-Datei lokal unter Apache geprüft (HTTP 200, `Content-Type: font/woff2`, 47 888 Byte); unter
+  nginx (Testinstanz des Projektverantwortlichen) erst mit Freigabe einer Paketinstallation dort
 - Testdaten bei Projektende oder auf Wunsch nach §5e entfernen

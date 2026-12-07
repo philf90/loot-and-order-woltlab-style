@@ -1,0 +1,53 @@
+// ---------------------------------------------------------------------------
+// Loot & Order – Design-Tokens (Phase 3)
+// Native Stilvariablen (Farben, Schriftgrößen, Layoutbreite) stehen in
+// src/style/variables.base.xml und sind im Core als var(--wcf…) verfügbar.
+// Hier nur projektspezifische Tokens, die WoltLab nicht kennt (A3).
+// Kontraste: scripts/check-contrast.py (Ergebnis in docs/design-tokens.md).
+// ---------------------------------------------------------------------------
+
+// Version für Cache-Busting der Schriftdatei; vom Build ersetzt.
+$lo-version: "@@LO_VERSION@@";
+
+// Basispalette (docs/design-system.md)
+$lo-obsidian: #100e0d;
+$lo-steel: #242222;
+$lo-red: #c51b14;
+$lo-red-active: #a01510;
+$lo-red-dark: #7a110d; // nur Text/Links auf Pergament (Anhang B)
+$lo-silver: #b9b2a8;
+$lo-gold: #e9a52b;
+$lo-gold-light: #f5c463;
+$lo-parchment: #d8bc94;
+$lo-ink: #1e0e0a; // Text auf Pergament
+
+// Abgeleitete Flächen und Texte (dunkle Oberfläche)
+$lo-surface: #1a1716; // Container auf Obsidian
+$lo-surface-raised: #3a3533; // Schaltflächen, innere Rahmen
+$lo-bone: #e6ded2; // Fließtext auf dunklem Grund
+$lo-text-dimmed: #a39b90;
+$lo-border: #3a3533;
+$lo-border-strong: #6e665f; // UI-Kontur ≥ 3 : 1 auf Eingabefeldern
+
+// Schriften (A2): Inter kommt über wcfFontFamilyGoogle, Cinzel über den File-PIP.
+$lo-font-heading: "Cinzel", Georgia, "Times New Roman", serif;
+$lo-font-heading-weight: 600;
+$lo-font-file-cinzel: "lootandorder/cinzel-wght.woff2";
+
+// Layout (docs/layout-specification.md): Maximalbreite 1440 px = wcfLayoutMaxWidth
+$lo-gutter: 24px; // Desktop
+$lo-gutter-md: 16px; // 545–1024 px
+$lo-gutter-xs: 12px; // ≤ 544 px
+$lo-sidebar-width: 310px; // Core-Standard, innerhalb 300–320 px
+$lo-sidebar-gap: $lo-gutter;
+
+// Rahmenstärken für Phase 4 (docs/frame-integration.md)
+$lo-frame-heavy: 24px;
+$lo-frame-panel: 12px;
+
+// Fokus (implementation-plan.md §3)
+$lo-focus-width: 2px;
+$lo-focus-color: $lo-gold;
+
+// Bildpfade: $style_image_path zeigt auf images/style-<id>/ (StyleCompiler).
+$lo-image-path: $style_image_path;

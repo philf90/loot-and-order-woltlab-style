@@ -1,0 +1,74 @@
+// ---------------------------------------------------------------------------
+// Grundlayout: Seitenhintergrund, Gutter, Abstand Inhalt/Seitenleiste.
+// Core-Regeln: style/layout/global.scss (.layoutBoundary),
+// style/layout/layout.scss (body, .content, .sidebar).
+// ---------------------------------------------------------------------------
+
+body {
+	// dunkler Fallback, falls das Bild fehlt oder noch lädt
+	background-color: $lo-obsidian;
+	background-image: lo-image("backgrounds/body-background.webp");
+	background-position: center top;
+	background-repeat: no-repeat;
+	// mobil: Bild nur oben, kein fixierter Hintergrund (layout-specification.md)
+	background-size: 100% auto;
+
+	@include screen-lg {
+		background-attachment: fixed;
+		background-size: cover;
+	}
+}
+
+.layoutBoundary {
+	@include screen-xs {
+		padding-left: $lo-gutter-xs;
+		padding-right: $lo-gutter-xs;
+	}
+
+	@include screen-sm-md {
+		padding-left: $lo-gutter-md;
+		padding-right: $lo-gutter-md;
+	}
+
+	@include screen-lg {
+		padding-left: $lo-gutter;
+		padding-right: $lo-gutter;
+	}
+}
+
+// Abstand Inhalt/Seitenleiste: Core 30 px → $lo-sidebar-gap (gleiche Struktur wie layout.scss)
+@include screen-lg {
+	.content.content--sidebar-right {
+		flex-basis: calc(100% - #{$lo-sidebar-width + $lo-sidebar-gap});
+		max-width: calc(100% - #{$lo-sidebar-width + $lo-sidebar-gap});
+
+		& + .sidebar {
+			margin-left: $lo-sidebar-gap;
+		}
+	}
+
+	.sidebar {
+		flex-basis: $lo-sidebar-width;
+
+		&:first-child {
+			margin-right: $lo-sidebar-gap;
+		}
+
+		& + .content {
+			flex-basis: calc(100% - #{$lo-sidebar-width + $lo-sidebar-gap});
+			max-width: calc(100% - #{$lo-sidebar-width + $lo-sidebar-gap});
+
+			&:not(:last-child) {
+				flex-basis: calc(100% - #{2 * ($lo-sidebar-width + $lo-sidebar-gap)});
+				max-width: calc(100% - #{2 * ($lo-sidebar-width + $lo-sidebar-gap)});
+			}
+		}
+	}
+}
+
+@include screen-md-down {
+	.sidebar + .content,
+	.content + .sidebar {
+		margin-top: $lo-sidebar-gap;
+	}
+}

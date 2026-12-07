@@ -1,0 +1,16 @@
+// ---------------------------------------------------------------------------
+// Sichtbarer Tastaturfokus (≥ 2 px Gold, ≥ 3 : 1 gegen dunkle Flächen).
+// Nur :focus-visible, damit Mausklicks keinen Ring erzeugen.
+// ---------------------------------------------------------------------------
+
+a,
+button,
+input,
+select,
+textarea,
+summary,
+[tabindex] {
+	&:focus-visible {
+		@include lo-focus-ring;
+	}
+}

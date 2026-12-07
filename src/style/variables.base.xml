@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Native Stilvariablen (A3). Quelle der Werte: src/scss/_variables.scss (Tokens), Kontraste: scripts/check-contrast.py.
+     individualScss wird vom Build (scripts/build.sh) aus src/scss/ eingefügt. Kein variables_dark.xml (A5). -->
+<variables xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/styleVariables.xsd">
+	<!-- Layout und Typografie (A2, layout-specification.md) -->
+	<variable name="useFluidLayout"><![CDATA[1]]></variable>
+	<variable name="wcfLayoutMaxWidth"><![CDATA[1440px]]></variable>
+	<variable name="wcfFontFamilyGoogle"><![CDATA[Inter]]></variable>
+	<variable name="wcfFontFamilyFallback"><![CDATA[system]]></variable>
+	<variable name="wcfFontSizeDefault"><![CDATA[15px]]></variable>
+	<variable name="wcfFontLineHeight"><![CDATA[1.5]]></variable>
+	<variable name="wcfFontSizeSmall"><![CDATA[13px]]></variable>
+	<variable name="wcfFontSizeHeadline"><![CDATA[20px]]></variable>
+	<variable name="wcfFontSizeSection"><![CDATA[24px]]></variable>
+	<variable name="wcfFontSizeTitle"><![CDATA[28px]]></variable>
+	<!-- Inhaltsbereich -->
+	<variable name="wcfContentBackground"><![CDATA[rgba(16, 14, 13, 1)]]></variable>
+	<variable name="wcfContentBorder"><![CDATA[rgba(122, 17, 13, 1)]]></variable>
+	<variable name="wcfContentBorderInner"><![CDATA[rgba(58, 53, 51, 1)]]></variable>
+	<variable name="wcfContentContainerBackground"><![CDATA[rgba(26, 23, 22, 1)]]></variable>
+	<variable name="wcfContentContainerBorder"><![CDATA[rgba(58, 53, 51, 1)]]></variable>
+	<variable name="wcfContentDimmedLink"><![CDATA[rgba(185, 178, 168, 1)]]></variable>
+	<variable name="wcfContentDimmedLinkActive"><![CDATA[rgba(230, 222, 210, 1)]]></variable>
+	<variable name="wcfContentDimmedText"><![CDATA[rgba(163, 155, 144, 1)]]></variable>
+	<variable name="wcfContentHeadlineBorder"><![CDATA[rgba(58, 53, 51, 1)]]></variable>
+	<variable name="wcfContentHeadlineLink"><![CDATA[rgba(230, 222, 210, 1)]]></variable>
+	<variable name="wcfContentHeadlineLinkActive"><![CDATA[rgba(233, 165, 43, 1)]]></variable>
+	<variable name="wcfContentHeadlineText"><![CDATA[rgba(230, 222, 210, 1)]]></variable>
+	<variable name="wcfContentLink"><![CDATA[rgba(233, 165, 43, 1)]]></variable>
+	<variable name="wcfContentLinkActive"><![CDATA[rgba(245, 196, 99, 1)]]></variable>
+	<variable name="wcfContentText"><![CDATA[rgba(230, 222, 210, 1)]]></variable>
+	<!-- Schaltflächen -->
+	<variable name="wcfButtonBackground"><![CDATA[rgba(58, 53, 51, 1)]]></variable>
+	<variable name="wcfButtonBackgroundActive"><![CDATA[rgba(74, 67, 64, 1)]]></variable>
+	<variable name="wcfButtonText"><![CDATA[rgba(230, 222, 210, 1)]]></variable>
+	<variable name="wcfButtonTextActive"><![CDATA[rgba(255, 255, 255, 1)]]></variable>
+	<variable name="wcfButtonDisabledBackground"><![CDATA[rgba(42, 39, 37, 1)]]></variable>
+	<variable name="wcfButtonDisabledText"><![CDATA[rgba(122, 112, 104, 1)]]></variable>
+	<variable name="wcfButtonPrimaryBackground"><![CDATA[rgba(197, 27, 20, 1)]]></variable>
+	<variable name="wcfButtonPrimaryBackgroundActive"><![CDATA[rgba(160, 21, 16, 1)]]></variable>
+	<variable name="wcfButtonPrimaryText"><![CDATA[rgba(255, 255, 255, 1)]]></variable>
+	<variable name="wcfButtonPrimaryTextActive"><![CDATA[rgba(255, 255, 255, 1)]]></variable>
+	<!-- Dropdowns -->
+	<variable name="wcfDropdownBackground"><![CDATA[rgba(36, 34, 34, 1)]]></variable>
+	<variable name="wcfDropdownBackgroundActive"><![CDATA[rgba(58, 53, 51, 1)]]></variable>
+	<variable name="wcfDropdownBorderInner"><![CDATA[rgba(58, 53, 51, 1)]]></variable>
+	<variable name="wcfDropdownLink"><![CDATA[rgba(230, 222, 210, 1)]]></variable>
+	<variable name="wcfDropdownLinkActive"><![CDATA[rgba(255, 255, 255, 1)]]></variable>
+	<variable name="wcfDropdownText"><![CDATA[rgba(230, 222, 210, 1)]]></variable>
+	<!-- Editor -->
+	<variable name="wcfEditorButtonBackground"><![CDATA[rgba(58, 53, 51, 1)]]></variable>
+	<variable name="wcfEditorButtonBackgroundActive"><![CDATA[rgba(74, 67, 64, 1)]]></variable>
+	<variable name="wcfEditorButtonText"><![CDATA[rgba(230, 222, 210, 1)]]></variable>
+	<variable name="wcfEditorButtonTextActive"><![CDATA[rgba(255, 255, 255, 1)]]></variable>
+	<variable name="wcfEditorButtonTextDisabled"><![CDATA[rgba(122, 112, 104, 1)]]></variable>
+	<variable name="wcfEditorTableBorder"><![CDATA[rgba(90, 83, 77, 1)]]></variable>
+	<!-- Footer -->
+	<variable name="wcfFooterBackground"><![CDATA[rgba(11, 10, 9, 1)]]></variable>
+	<variable name="wcfFooterBoxBackground"><![CDATA[rgba(26, 23, 22, 1)]]></variable>
+	<variable name="wcfFooterBoxHeadlineLink"><![CDATA[rgba(230, 222, 210, 1)]]></variable>
+	<variable name="wcfFooterBoxHeadlineLinkActive"><![CDATA[rgba(233, 165, 43, 1)]]></variable>
+	<variable name="wcfFooterBoxHeadlineText"><![CDATA[rgba(230, 222, 210, 1)]]></variable>
+	<variable name="wcfFooterBoxLink"><![CDATA[rgba(233, 165, 43, 1)]]></variable>
+	<variable name="wcfFooterBoxLinkActive"><![CDATA[rgba(245, 196, 99, 1)]]></variable>
+	<variable name="wcfFooterBoxText"><![CDATA[rgba(185, 178, 168, 1)]]></variable>
+	<variable name="wcfFooterCopyrightBackground"><![CDATA[rgba(7, 6, 5, 1)]]></variable>
+	<variable name="wcfFooterCopyrightLink"><![CDATA[rgba(230, 222, 210, 1)]]></variable>
+	<variable name="wcfFooterCopyrightLinkActive"><![CDATA[rgba(233, 165, 43, 1)]]></variable>
+	<variable name="wcfFooterCopyrightText"><![CDATA[rgba(185, 178, 168, 1)]]></variable>
+	<variable name="wcfFooterHeadlineLink"><![CDATA[rgba(230, 222, 210, 1)]]></variable>
+	<variable name="wcfFooterHeadlineLinkActive"><![CDATA[rgba(233, 165, 43, 1)]]></variable>
+	<variable name="wcfFooterHeadlineText"><![CDATA[rgba(230, 222, 210, 1)]]></variable>
+	<variable name="wcfFooterLink"><![CDATA[rgba(233, 165, 43, 1)]]></variable>
+	<variable name="wcfFooterLinkActive"><![CDATA[rgba(245, 196, 99, 1)]]></variable>
+	<variable name="wcfFooterText"><![CDATA[rgba(185, 178, 168, 1)]]></variable>
+	<!-- Header und Hauptmenü -->
+	<variable name="wcfHeaderBackground"><![CDATA[rgba(16, 14, 13, 1)]]></variable>
+	<variable name="wcfHeaderText"><![CDATA[rgba(230, 222, 210, 1)]]></variable>
+	<variable name="wcfHeaderLink"><![CDATA[rgba(230, 222, 210, 1)]]></variable>
+	<variable name="wcfHeaderLinkActive"><![CDATA[rgba(233, 165, 43, 1)]]></variable>
+	<variable name="wcfHeaderMenuBackground"><![CDATA[rgba(36, 34, 34, 1)]]></variable>
+	<variable name="wcfHeaderMenuLinkBackground"><![CDATA[rgba(36, 34, 34, 1)]]></variable>
+	<variable name="wcfHeaderMenuLinkBackgroundActive"><![CDATA[rgba(197, 27, 20, 1)]]></variable>
+	<variable name="wcfHeaderMenuLink"><![CDATA[rgba(230, 222, 210, 1)]]></variable>
+	<variable name="wcfHeaderMenuLinkActive"><![CDATA[rgba(255, 255, 255, 1)]]></variable>
+	<variable name="wcfHeaderMenuDropdownBackground"><![CDATA[rgba(36, 34, 34, 1)]]></variable>
+	<variable name="wcfHeaderMenuDropdownBackgroundActive"><![CDATA[rgba(58, 53, 51, 1)]]></variable>
+	<variable name="wcfHeaderMenuDropdownBorder"><![CDATA[rgba(58, 53, 51, 1)]]></variable>
+	<variable name="wcfHeaderMenuDropdownLink"><![CDATA[rgba(230, 222, 210, 1)]]></variable>
+	<variable name="wcfHeaderMenuDropdownLinkActive"><![CDATA[rgba(255, 255, 255, 1)]]></variable>
+	<variable name="wcfHeaderSearchBoxBackground"><![CDATA[rgba(26, 23, 22, 1)]]></variable>
+	<variable name="wcfHeaderSearchBoxBackgroundActive"><![CDATA[rgba(36, 34, 34, 1)]]></variable>
+	<variable name="wcfHeaderSearchBoxText"><![CDATA[rgba(230, 222, 210, 1)]]></variable>
+	<variable name="wcfHeaderSearchBoxTextActive"><![CDATA[rgba(255, 255, 255, 1)]]></variable>
+	<variable name="wcfHeaderSearchBoxPlaceholder"><![CDATA[rgba(154, 146, 136, 1)]]></variable>
+	<variable name="wcfHeaderSearchBoxPlaceholderActive"><![CDATA[rgba(154, 146, 136, 1)]]></variable>
+	<!-- Formularfelder -->
+	<variable name="wcfInputBackground"><![CDATA[rgba(23, 20, 19, 1)]]></variable>
+	<variable name="wcfInputBackgroundActive"><![CDATA[rgba(30, 26, 25, 1)]]></variable>
+	<variable name="wcfInputBorder"><![CDATA[rgba(110, 102, 95, 1)]]></variable>
+	<variable name="wcfInputBorderActive"><![CDATA[rgba(233, 165, 43, 1)]]></variable>
+	<variable name="wcfInputDisabledBackground"><![CDATA[rgba(34, 31, 30, 1)]]></variable>
+	<variable name="wcfInputDisabledBorder"><![CDATA[rgba(58, 53, 51, 1)]]></variable>
+	<variable name="wcfInputDisabledText"><![CDATA[rgba(122, 112, 104, 1)]]></variable>
+	<variable name="wcfInputLabel"><![CDATA[rgba(216, 188, 148, 1)]]></variable>
+	<variable name="wcfInputText"><![CDATA[rgba(230, 222, 210, 1)]]></variable>
+	<variable name="wcfInputTextActive"><![CDATA[rgba(255, 255, 255, 1)]]></variable>
+	<variable name="wcfInputPlaceholder"><![CDATA[rgba(154, 146, 136, 1)]]></variable>
+	<variable name="wcfInputPlaceholderActive"><![CDATA[rgba(142, 134, 124, 1)]]></variable>
+	<!-- Navigation (Seitennavigation, Breadcrumbs) -->
+	<variable name="wcfNavigationBackground"><![CDATA[rgba(26, 23, 22, 1)]]></variable>
+	<variable name="wcfNavigationLink"><![CDATA[rgba(185, 178, 168, 1)]]></variable>
+	<variable name="wcfNavigationLinkActive"><![CDATA[rgba(233, 165, 43, 1)]]></variable>
+	<variable name="wcfNavigationText"><![CDATA[rgba(163, 155, 144, 1)]]></variable>
+	<!-- Seitenleiste -->
+	<variable name="wcfSidebarBackground"><![CDATA[rgba(36, 34, 34, 1)]]></variable>
+	<variable name="wcfSidebarBorder"><![CDATA[rgba(58, 53, 51, 1)]]></variable>
+	<variable name="wcfSidebarDimmedLink"><![CDATA[rgba(185, 178, 168, 1)]]></variable>
+	<variable name="wcfSidebarDimmedLinkActive"><![CDATA[rgba(230, 222, 210, 1)]]></variable>
+	<variable name="wcfSidebarDimmedText"><![CDATA[rgba(163, 155, 144, 1)]]></variable>
+	<variable name="wcfSidebarHeadlineLink"><![CDATA[rgba(233, 165, 43, 1)]]></variable>
+	<variable name="wcfSidebarHeadlineLinkActive"><![CDATA[rgba(245, 196, 99, 1)]]></variable>
+	<variable name="wcfSidebarHeadlineText"><![CDATA[rgba(233, 165, 43, 1)]]></variable>
+	<variable name="wcfSidebarLink"><![CDATA[rgba(233, 165, 43, 1)]]></variable>
+	<variable name="wcfSidebarLinkActive"><![CDATA[rgba(245, 196, 99, 1)]]></variable>
+	<variable name="wcfSidebarText"><![CDATA[rgba(185, 178, 168, 1)]]></variable>
+	<!-- Statusmeldungen -->
+	<variable name="wcfStatusErrorBackground"><![CDATA[rgba(74, 16, 12, 1)]]></variable>
+	<variable name="wcfStatusErrorBorder"><![CDATA[rgba(122, 26, 18, 1)]]></variable>
+	<variable name="wcfStatusErrorLink"><![CDATA[rgba(255, 255, 255, 1)]]></variable>
+	<variable name="wcfStatusErrorLinkActive"><![CDATA[rgba(255, 255, 255, 1)]]></variable>
+	<variable name="wcfStatusErrorText"><![CDATA[rgba(242, 201, 196, 1)]]></variable>
+	<variable name="wcfStatusInfoBackground"><![CDATA[rgba(16, 48, 58, 1)]]></variable>
+	<variable name="wcfStatusInfoBorder"><![CDATA[rgba(26, 77, 92, 1)]]></variable>
+	<variable name="wcfStatusInfoLink"><![CDATA[rgba(255, 255, 255, 1)]]></variable>
+	<variable name="wcfStatusInfoLinkActive"><![CDATA[rgba(255, 255, 255, 1)]]></variable>
+	<variable name="wcfStatusInfoText"><![CDATA[rgba(198, 226, 234, 1)]]></variable>
+	<variable name="wcfStatusSuccessBackground"><![CDATA[rgba(15, 58, 38, 1)]]></variable>
+	<variable name="wcfStatusSuccessBorder"><![CDATA[rgba(26, 92, 61, 1)]]></variable>
+	<variable name="wcfStatusSuccessLink"><![CDATA[rgba(255, 255, 255, 1)]]></variable>
+	<variable name="wcfStatusSuccessLinkActive"><![CDATA[rgba(255, 255, 255, 1)]]></variable>
+	<variable name="wcfStatusSuccessText"><![CDATA[rgba(195, 230, 210, 1)]]></variable>
+	<variable name="wcfStatusWarningBackground"><![CDATA[rgba(74, 50, 8, 1)]]></variable>
+	<variable name="wcfStatusWarningBorder"><![CDATA[rgba(122, 82, 13, 1)]]></variable>
+	<variable name="wcfStatusWarningLink"><![CDATA[rgba(255, 255, 255, 1)]]></variable>
+	<variable name="wcfStatusWarningLinkActive"><![CDATA[rgba(255, 255, 255, 1)]]></variable>
+	<variable name="wcfStatusWarningText"><![CDATA[rgba(242, 221, 176, 1)]]></variable>
+	<!-- Tabellen und Listen -->
+	<variable name="wcfTabularBoxBackgroundActive"><![CDATA[rgba(36, 34, 34, 1)]]></variable>
+	<variable name="wcfTabularBoxBorderInner"><![CDATA[rgba(58, 53, 51, 1)]]></variable>
+	<variable name="wcfTabularBoxHeadline"><![CDATA[rgba(233, 165, 43, 1)]]></variable>
+	<variable name="wcfTabularBoxHeadlineActive"><![CDATA[rgba(245, 196, 99, 1)]]></variable>
+	<!-- Schatten, Tooltips, Benutzermenü, Schalter -->
+	<variable name="wcfTextShadowDark"><![CDATA[rgba(0, 0, 0, .8)]]></variable>
+	<variable name="wcfTextShadowLight"><![CDATA[rgba(255, 255, 255, .8)]]></variable>
+	<variable name="wcfTooltipBackground"><![CDATA[rgba(0, 0, 0, .9)]]></variable>
+	<variable name="wcfTooltipText"><![CDATA[rgba(255, 255, 255, 1)]]></variable>
+	<variable name="wcfUserMenuBackground"><![CDATA[rgba(36, 34, 34, 1)]]></variable>
+	<variable name="wcfUserMenuBackgroundActive"><![CDATA[rgba(58, 53, 51, 1)]]></variable>
+	<variable name="wcfUserMenuBorder"><![CDATA[rgba(58, 53, 51, 1)]]></variable>
+	<variable name="wcfUserMenuIndicator"><![CDATA[rgba(197, 27, 20, 1)]]></variable>
+	<variable name="wcfUserMenuText"><![CDATA[rgba(230, 222, 210, 1)]]></variable>
+	<variable name="wcfUserMenuTextActive"><![CDATA[rgba(255, 255, 255, 1)]]></variable>
+	<variable name="wcfUserMenuTextDimmed"><![CDATA[rgba(163, 155, 144, 1)]]></variable>
+	<variable name="wcfToggleButtonBackground"><![CDATA[rgba(122, 112, 104, 1)]]></variable>
+	<variable name="wcfToggleButtonBackgroundActive"><![CDATA[rgba(26, 122, 76, 1)]]></variable>
+	<variable name="wcfToggleButtonSliderBackground"><![CDATA[rgba(230, 222, 210, 1)]]></variable>
+	<variable name="wcfToggleButtonSliderBackgroundActive"><![CDATA[rgba(255, 255, 255, 1)]]></variable>
+</variables>

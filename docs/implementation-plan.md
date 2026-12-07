@@ -156,11 +156,22 @@ Verifikation der Forum-Selektoren gefüllt.
 6. Verifikation: Zielpfad für Schriftdateien (A2), Verhalten bei `hasDarkMode = 0` (A5).
 - Ergebnis: dokumentierte, wiederherstellbare Instanz; Basisstilexport; Selektor-Inventar.
 
-### Phase 3 – Stilgrundlagen · *geplant*
+### Phase 3 – Stilgrundlagen · *abgeschlossen, lokal getestet (2026-12-07)*
 - Design-Tokens, native Variablen (`variables.base.xml`), Typografie inkl. Schriften, SCSS-Grundgerüst,
   Grundlayout (Breiten, Gutter), Body-Hintergrund mit dunklem Fallback, Asset-Einbindung über `$style_image_path`.
 - Build v0 (`scripts/build.sh`) erzeugt importierbares Archiv; erster Import in die Testinstanz.
 - Prüfung: Import fehlerfrei, CSS kompiliert, keine Konsolenfehler, Kontrastmessung der Tokens.
+- **Ergebnis:** `src/scss/` (5 Partials + `order.txt`), `src/style/variables.base.xml` (151 Variablen),
+  `src/style/style.xml.in`, `src/style/images.txt`, `src/package/package.xml.in`, `src/release.conf`,
+  `scripts/build.sh`, `scripts/validate.sh`, `scripts/check-contrast.py`, `scripts/compile-scss.php`; Cinzel + OFL in
+  `assets/fonts/`. Tokens und Kontraste: `docs/design-tokens.md`; Lizenzen: `docs/license-information.md`.
+- **Getestet (lokale Core-Instanz):** Paketinstallation fehlerfrei, CSS kompiliert (`style-5.css`), Cinzel/Inter
+  geladen und vorgeladen, 20 Seiten/Viewport-Kombinationen ohne Konsolen-/HTTP-Fehler, ohne externe Requests,
+  ohne horizontales Scrollen; 76 Kontrastpaare im Soll; Deinstallation sauber.
+- **Abweichungen/Offen:** „erster Import in die Testinstanz“ nur lokal (Core ohne Forum) – Installation auf der
+  Testinstanz des Projektverantwortlichen braucht Freigabe; Paketkennung `com.example.lootandorder.style` ist
+  vorläufig; das eigenständige `style.tgz` ohne Paket (A1-Zusatz, ohne Cinzel) ist noch nicht gebaut (Phase 9);
+  `default`-Attribut am Style-PIP nicht im XSD (siehe `development-environment.md` §6).
 
 ### Phase 4 – Zentrale Komponenten · *geplant*
 - Header (E1, E2, E5), Logo (`pageLogo`/`pageLogoMobile`), Hauptnavigation inkl. Dropdowns, Benutzerpanel,
@@ -168,7 +179,7 @@ Verifikation der Forum-Selektoren gefüllt.
   Nine-Slice-Rahmen (`border-image`, Slice 32/24 px bzw. 20/12 px, mobil reduziert), Sidebar-Boxen, Footer.
 - Prüfung: Screenshots 1920/1440/1024, Tastaturbedienung Navigation, kein horizontales Scrollen.
 
-### Phase 5 – Forum · *geplant, blockiert durch V2*
+### Phase 5 – Forum · *geplant (V2 erledigt)*
 - Forenübersicht (Pergamentzeilen, dunkle Kategorieköpfe, Icons, Statistik, letzter Beitrag, ungelesen),
   Themenliste (angeheftet, geschlossen, ungelesen, Filter, Sortierung, Pagination, Moderation),
   Beitragsansicht (Autor, Avatar, Rang, Signatur, Zitat, Spoiler, Code, Tabellen, Anhänge, Reaktionen).

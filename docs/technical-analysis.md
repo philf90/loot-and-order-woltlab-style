@@ -467,7 +467,7 @@ Details und Vorschlag: `docs/development-environment.md`.
 |---|---|---|---|
 | V1 | `SHA256SUMS` des Asset Packs | kryptografische Asset-Verifikation | **erledigt** (29/29 OK) |
 | V2 | Lizenz/Installationspaket **WoltLab Suite Forum** für die Testinstanz | Forum-Selektoren, Phasen 5, 8, 9 | **erledigt (2026-12-07):** Core+Forum-Testinstanz des Projektverantwortlichen, ACP-Zugang funktioniert, Forum 6.2.9; Paketserver-Weg aufgegeben (`development-environment.md` §5c) |
-| V3 | Liste der auf der Zielseite installierten Apps und Plugins (inkl. Versionen) | Kompatibilitätstests, Sidebar-Inhalte | **erledigt:** Core + Forum 6.2.9, keine weiteren Plugins |
+| V3 | Liste der auf der Zielseite installierten Apps und Plugins (inkl. Versionen) | Kompatibilitätstests, Sidebar-Inhalte | **erledigt:** Core + Forum 6.2.9; **korrigiert 2026-12-07:** zusätzlich Konversationen 6.2.7, Verwarnungen 6.2.9, Importer 6.2.9, Impressum 6.2.0, Moderierte Benutzergruppen 6.2.8 (wie Testinstanz); weitere Pakete erst nach Go-live |
 | V4 | ACP-Export des Standardstils aus der Testinstanz (mit Forum) | finale Archivstruktur | **erledigt (2026-12-07):** Core-Export `reference/woltlab-base-style-6.2.9-core.tgz`; Forum-Export inhaltlich identisch, nur Analyse dokumentiert (§7) |
 | V5 | 512 × 512-Favicon-Vorlage | Favicon | **erledigt:** `assets/logo/favicon-512.png` (Commit `1886872`), 512 × 512 PNG RGB, deckend; bei 48/32 px lesbar. Build legt sie als `favicon-template.png` ab |
 | V6 | Entscheidungen E1–E5 / A1–A3 | Phasen 3–4 | **teilweise:** A1 und E1–E7 am 2026-12-06 freigegeben; A2 und A5 am 2026-12-07 lokal geprüft (`development-environment.md` §3a/§3b); A3 in Phase 3 |
