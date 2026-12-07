@@ -108,7 +108,23 @@ Weg 1 (freigegeben): Paketserver mit der Lizenz des Projektverantwortlichen.
 - **Stand 2026-12-07:** Der Server lehnt die hinterlegten Daten ab
   (`401`, Header `Wcf-Update-Server-Auth: rejected`). Kein weiterer Versuch, bis die Werte geprüft sind.
 
-Alternative: Paketdatei `com.woltlab.wbb.tar` aus dem WoltLab-Kundenbereich bereitstellen; sie wird nur im
+Weitere Versuche am 2026-12-07 (nach Korrektur in den Einstellungen und erneutem Speichern über das sichere
+Formular): viermal `401`, Antworttext „Please enter a valid WoltLab license number and serial.“ Laut
+Projektverantwortlichem sind die Werte korrekt; ob der Fehler beim Proxy oder bei WoltLab liegt, ist aus dieser
+Umgebung nicht feststellbar. **Entscheidung:** Der Projektverantwortliche stellt eine eigene Core+Forum-Testinstanz
+bereit (Anforderungen siehe Abschnitt 5a).
+
+### 5a. Anforderungen an die bereitgestellte Core+Forum-Testinstanz
+
+- WoltLab Suite Core 6.2.9 + Forum 6.2.9, frische Installation, eigene Datenbank, **keine Produktivdaten**
+- aus dieser Cloud-Umgebung per HTTPS erreichbar (z. B. Test-Subdomain mit gültigem Zertifikat);
+  optional zusätzlich HTTP-Basic-Auth vor der ganzen Instanz (wird als Netzwerk-Secret hinterlegt)
+- eigenes Test-Administratorkonto nur für diese Instanz (Stile verwalten, Pakete installieren)
+- synthetische Testdaten: mehrere Kategorien/Foren, Unterforen, Themen mit Antworten, Umfrage, Anhang,
+  Zitat, Code-Block, Spoiler, ungelesene Themen, Benutzer mit verschiedenen Gruppen/Rängen
+- Debug-Modus aktiv (lesbares CSS); vor Stil-Importen eine Sicherung bzw. ein Snapshot
+
+Alternative (bisheriger Plan): Paketdatei `com.woltlab.wbb.tar` aus dem WoltLab-Kundenbereich bereitstellen; sie wird nur im
 flüchtigen Scratch-Verzeichnis gehalten und über ACP → Pakete installiert, nie committet.
 
 ## 6. Arbeitsablauf (geplant)

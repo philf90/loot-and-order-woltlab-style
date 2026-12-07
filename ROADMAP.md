@@ -17,7 +17,7 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Core 6.2.9 test instance, native, reproducible via `scripts/testenv/` — **tested** 2026-12-07 (install log ends `nodeType: end`, frontend HTTP 200, first-time setup completed without licence data)
   - [x] Default style export from Core instance (V4 partial) — **tested**: `reference/woltlab-base-style-6.2.9-core.tgz`, `variables.xml`/`variables_dark.xml` empty
   - [x] V3 package list: Core + Forum only, no further plugins (owner, 2026-12-07)
-  - [ ] Forum 6.2.9 installation — **blocked**: uploaded ZIP is Core-only; package server rejected stored licence credentials (401)
+  - [ ] Forum 6.2.9 test instance — package server rejected the licence credentials 4× (401, "Please enter a valid WoltLab license number and serial."; owner confirms values are correct). Decision 2026-12-07: owner builds a separate Core+Forum test instance; local Core instance stays for Core tests
   - [ ] Synthetic test data, Core+Forum style export, Forum selector inventory, verification A2 (font path) and A5 (`hasDarkMode = 0`)
 - [ ] Phase 3 – Style foundation (tokens, typography, SCSS architecture, base layout)
 - [ ] Phase 4 – Core components (header, logo, navigation, hero, frames, sidebar, footer)
@@ -29,5 +29,5 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
 - [ ] Phase 10 – Release 1.0.0 after approval
 
 ## Open decisions (owner feedback required)
-- V2 Forum access: verify licence number/serial stored as network secret "WoltLab Lizenz (Paketserver)", or provide the Forum package file
+- V2 Forum access: owner-provided Core+Forum test instance (URL, access method, test admin account) pending
 - (decided 2026-12-06: A1 installation package with style PIP + file PIP; E1–E7 accepted)
