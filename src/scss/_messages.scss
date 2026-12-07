@@ -211,7 +211,9 @@ html[data-color-scheme="light"] .codeBox {
 
 .messageBody > .messageText a.button,
 .messageSignature > div a.button,
-.messageBody > .messageText .codeBox a {
+.messageBody > .messageText .codeBox a,
+.messageBody > .messageText a.userMention,
+.messageSignature > div a.userMention {
 	text-decoration: none;
 }
 
@@ -399,6 +401,16 @@ $lo-post-sheet: ".messageList:not(.messageReducedList) > li:not([id='messageQuic
 		@include screen-md-up {
 			opacity: $lo-signature-opacity-parchment;
 		}
+	}
+
+	// Erwähnung (Core: Hintergrund --wcfSidebarBackground, Schrift --wcfSidebarLink). Die Seitenleisten-Variablen sind
+	// im Blatt für die Autorenspalte auf Tinte/Dunkelrot umgestellt – auf der dunklen Marke unlesbar (gefunden mit
+	// Testbeitrag 27). Die Marke bleibt dunkel wie die Rang-Plakette, Schrift Gold (7,45 : 1); gilt auch im Editor.
+	.userMention,
+	.ck.ck-content .mention {
+		--wcfSidebarBackground: #{$lo-steel};
+		--wcfSidebarLink: #{$lo-gold};
+		--wcfSidebarLinkActive: #{$lo-gold-light};
 	}
 
 	// Bearbeiten im Beitrag (Core: .messageBody.editor): Editor wie überall dunkel, als Einlage im Blatt

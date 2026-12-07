@@ -520,7 +520,7 @@ setzen).
 | 4 | Raidplanung Woche 1 (Test, mehrseitig) | 8 | 5 (veteran) | 9–11 (grunt), 12–15 (shaman), 16–18 (officer) | 11 Beiträge → **3 Seiten** |
 | 5 | Biete Kräuter, suche Erz (Test) | 11 | 6 (grunt) | 24 (shaman) | |
 | 6 | Umfrage: Bester Raidtag (Test) | 5 | 7 (grunt) | 19 (veteran), 20 (shaman) | **Umfrage** ID 1 |
-| 7 | BBCode-Beispiele: Zitat, Code, Spoiler, Liste, Tabelle (Test) | 9 | 8 (veteran) | 23 (grunt, mit Zitat) | `[quote]`, `[code=php]`, `[spoiler]`, `[list=1]`, `[table]`, Inline-BBCodes |
+| 7 | BBCode-Beispiele: Zitat, Code, Spoiler, Liste, Tabelle (Test) | 9 | 8 (veteran) | 23 (grunt, mit Zitat); Phase 8c: 27 (veteran), 28 (grunt, **deaktiviert**), 29 (shaman, **im Papierkorb**) | `[quote]`, `[code=php]`, `[spoiler]`, `[list=1]`, `[table]`, Inline-BBCodes; 27: Überschriften, Inline-Code, Tabellenkopf, Erwähnung |
 | 8 | Neues Thema, für claude_test ungelesen (Test) | 5 | 26 (shaman) | – | zuletzt erstellt; von `claude_test` nie geöffnet |
 
 - BBCodes wurden als Text eingegeben; die serverseitige Umwandlung wurde vorab über die Editor-**Vorschau**
@@ -567,10 +567,28 @@ setzen).
   (`.gridView__tableContainer { overflow: auto }`), scrollt also waagerecht; die klebende Aktionsspalte
   (`.gridView__actionColumn`) überdeckt dabei die Datumsspalte. Kein Stilfehler, nicht angepasst.
 
+- **Phase 8c (freigegeben 2026-12-07), Darstellungszustände der Beiträge, Thema 7** – je Schreibzugriff ≥ 20 s
+  Abstand, ohne Anmeldung (vorhandene Sitzungen der Testbenutzer), Protokoll aller Nicht-GET-Anfragen im
+  flüchtigen Scratch-Verzeichnis:
+  - 19:29:37 `lo_test_veteran`, Schnellantwort → **Beitrag 27**: Überschrift Ebene 2 „Abschnitt mit Überschrift
+    (Test)“, Ebene 3 „Unterabschnitt (Test)“, Inline-Code (`/raid start`, `loot = true`; der Editor speichert ihn als
+    `<kbd>`), Tabelle mit Kopfzeile (Klasse/Rolle; Schamane/Heiler, Krieger/Tank), Erwähnung von `lo_test_grunt`
+    (über die Vorschlagsliste des Editors, `woltlab-metacode data-name="user"`). Vorher Editor-Vorschau ohne
+    Speichern geprüft (19:28:32). Nebeneffekt: vermutlich Erwähnungs-Benachrichtigung an `lo_test_grunt` (nicht
+    geprüft).
+  - 19:30:31 `lo_test_grunt` → **Beitrag 28** „Synthetische Antwort, wird zur Darstellungsprüfung deaktiviert
+    (Test).“; 19:31:12 `lo_test_shaman` → **Beitrag 29** „… in den Papierkorb verschoben (Test).“
+  - 19:32:07 `lo_test_officer` deaktiviert Beitrag 28 (Bearbeiten-Menü → „Deaktivieren“, AJAX-POST HTTP 200;
+    Gäste sehen ihn nicht); 19:34:10 verschiebt Beitrag 29 in den Papierkorb (Bearbeiten-Menü → „Löschen“, Grund
+    „Darstellungsprüfung des Stils (Test)“, AJAX-POST HTTP 200; eingeklappt mit Hinweis, auch für Gäste sichtbar).
+  - Je Seitenaufruf sendet der Core zusätzlich einen AJAX-POST (`ajax-proxy`), beim Öffnen des Bearbeiten-Menüs
+    einen weiteren; alle HTTP 200, keine WAF-403.
+
 ### 5e. Entfernen der Testdaten (Anleitung, noch nicht ausgeführt)
 
-1. Forum-ACP → Foren: Foren 12, 11, 10, 9, 8, 6, 5, 4, 7, 3 löschen (entfernt Themen 1–8, Beiträge 1–26,
-   Umfrage 1, Anhang 1 mit den Foren).
+1. Forum-ACP → Foren: Foren 12, 11, 10, 9, 8, 6, 5, 4, 7, 3 löschen (entfernt Themen 1–8, Beiträge 1–29,
+   Umfrage 1, Anhang 1 mit den Foren). Einzeln für Phase 8c: als Moderator Beitrag 28 freischalten oder endgültig
+   löschen, Beitrag 29 wiederherstellen oder endgültig löschen, Beitrag 27 löschen (Bearbeiten-Menü).
 2. ACP → Artikel: Artikel 1 löschen.
 3. ACP → Benutzer: Benutzer 3, 4, 5, 6 löschen (entfernt auch die Phase-6-Signatur von Benutzer 5). Die Reaktion
    von `claude_test` auf Beitrag 8 verschwindet mit Forum 9 (Schritt 1); einzeln: Beitrag 8 → Reaktion erneut

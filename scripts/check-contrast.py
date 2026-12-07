@@ -168,6 +168,9 @@ PAIRS = [
     ("$lo-red-dark", "$lo-parchment-bg+hover", I, "Beitrag: Zitatkante (dekorativ, Zitat hat Symbol und Titel)"),
     ("$lo-btn-bottom", "$lo-parchment-bg", U, "Beitrag: Schaltflächenfüllung (unten) vs. Pergament"),
     ("$lo-btn-primary-bottom", "$lo-parchment-bg", U, "Beitrag: Primärfüllung (unten) vs. Pergament"),
+    ("$lo-gold", "$lo-steel", T, "Beitrag: Erwähnung (Marke)"),
+    ("$lo-gold-light", "$lo-steel", T, "Beitrag: Erwähnung :hover"),
+    ("$lo-steel", "$lo-parchment-bg", U, "Beitrag: Erwähnungsmarke vs. Pergament"),
 ]
 
 
