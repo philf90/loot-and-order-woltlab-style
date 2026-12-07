@@ -12,20 +12,35 @@
 		padding-top: 0;
 	}
 
-	// Kopfbild auf dem gesamten Kopf (Bereich mit Logo + Navigation, Phase 8a-3): Die Metallleiste liegt nur in der
-	// Layoutbreite, daneben läuft das Bild weiter (vorher nur auf .pageHeaderFacade, Leiste voll breit)
+	// Kopf und Seite als eine Einheit (Phase 8a-4, Rückmeldung 2026-12-07: „abgesetzt und überlagernd“, „komisches
+	// Scrollverhalten“): Der Kopf hat keine eigene Fläche mehr, dahinter liegt der mitscrollende Seitenhintergrund
+	// (_layout.scss) mit Säulen, Bannern und Feuerschalen. Das Kopfbild liefert nur noch die Burgkulisse hinter dem Logo:
+	// ::before, zur Mitte hin elliptisch maskiert, damit seine eigenen Säulen und Banner an den Rändern ausgeblendet
+	// werden (vorher doppelt mit denen des Seitenhintergrunds) und es ohne Kante in den Seitenhintergrund übergeht.
+	.pageHeaderContainer {
+		background-color: transparent;
+	}
+
 	.pageHeader {
-		background-color: $lo-obsidian;
-		background-image:
-			linear-gradient(to bottom, rgba($lo-obsidian, 0) 45%, rgba($lo-obsidian, 0.7) 80%, rgba($lo-obsidian, 0.9) 100%),
-			lo-image("backgrounds/header-background.webp");
-		background-position: center, center 40%;
-		background-repeat: no-repeat;
-		background-size: cover, cover;
-		// weicher Übergang zum Seitenhintergrund (vorher deckte die rote Unterkante der vollen Leiste die Kante ab)
-		box-shadow: 0 8px 16px -4px rgba(0, 0, 0, 0.8);
+		background: none;
 		display: flex;
 		flex-direction: column;
+		isolation: isolate;
+		position: relative;
+
+		&::before {
+			background-image: lo-image("backgrounds/header-background.webp");
+			background-position: center 40%;
+			background-repeat: no-repeat;
+			background-size: cover;
+			content: "";
+			inset: 0;
+			-webkit-mask-image: $lo-header-art-mask;
+			mask-image: $lo-header-art-mask;
+			pointer-events: none;
+			position: absolute;
+			z-index: -1;
+		}
 	}
 
 	.pageHeaderFacade {
@@ -60,12 +75,12 @@
 		}
 	}
 
-	// Such-Overlay: Search.js setzt top = Höhe des Panels relativ zum Viewport (für die fixierte
-	// Leiste). Hier liegt die Leiste unter dem Kopfbereich → relativ zur Facade darunter anordnen.
+	// 1025–1279 px: Such-Overlay wie in 8a-2 (Suchknopf in der Benutzerleiste). Search.js setzt top = Höhe des Panels
+	// relativ zum Viewport (für die fixierte Leiste); hier liegt die Leiste unter dem Kopfbereich → relativ zur Facade
+	// darunter anordnen, 3 px Abstand unter der Leiste. Ab $lo-search-inline-min-viewport steht das Feld fest in der
+	// Leiste (unten).
 	.searchBarOpen .pageHeaderSearch {
 		position: absolute;
-		// + 3 px: bis 0.6.6 Ober-/Unterkante der vollen Leiste (1 px + 2 px); seit 0.6.7 (Metallleiste ohne Kanten) bewusst
-		// als kleiner Abstand unter der Leiste belassen – das Feld mit Metallrand schwebt unter den Schienen
 		top: calc(100% + #{$lo-nav-height} + 3px) !important;
 	}
 
@@ -115,14 +130,76 @@
 			background-color: transparent;
 		}
 
+		// Fokus der Eingabe: Ring um das ganze Feld (Gold, 2 px, Abstand 2 px wie lo-focus-ring); seit 8a-4 ist das Feld
+		// ab 1280 px ein regulärer Tab-Stopp, der Goldrand allein (:focus-within) war nur ein Farbwechsel des Rands
 		.pageHeaderSearchInput:focus-visible {
 			outline: none;
+		}
+
+		&:has(.pageHeaderSearchInput:focus-visible) {
+			@include lo-focus-ring;
 		}
 
 		.pageHeaderSearchType > .button:focus-visible,
 		.pageHeaderSearchInputButton.pageHeaderSearchInputButton:focus-visible {
 			outline-color: $lo-focus-color-inset;
 			outline-offset: -4px;
+		}
+	}
+}
+
+@media (min-width: $lo-search-inline-min-viewport) {
+	// Kopfsuche dauerhaft in der Leiste (Phase 8a-4, Rückmeldung 2026-12-07; ersetzt E3 „Overlay über den Suchknopf“)
+	// ab $lo-search-inline-min-viewport (darunter verdrängte das Feld Menüpunkte: 1100 px, Gast, Menü nur bis „Mi…“):
+	// #pageHeaderSearch liegt im DOM in der Facade (Logo-Bereich); hier absolut an das rechte Ende der Leiste darunter
+	// gesetzt. Bezug ist die Layoutbreite der Facade (gleiche Breite wie die der Leiste). Der Suchknopf der
+	// Benutzerleiste entfällt; Search.js setzt Inline-Position und .searchBarOpen nur nach Klick auf diesen Knopf
+	// (openSearch(), WCF 6.2.9 js/WoltLabSuite/Core/Ui/Search.js), ohne ihn bleibt das Feld unberührt. Bereichsauswahl,
+	// Eingabe und Absenden funktionieren unverändert (Formular des Core). Die Leiste hält rechts Platz frei
+	// (_navigation.scss). Tab-Reihenfolge: Menü → Benutzerleiste → Logo → Suche (DOM-Reihenfolge des Core).
+	.pageHeaderFacade > .layoutBoundary {
+		position: relative;
+	}
+
+	.pageHeaderSearch,
+	.searchBarOpen .pageHeaderSearch {
+		display: block;
+		left: auto !important;
+		position: absolute;
+		// !important gegen Inline-Werte von Search.js, falls das Overlay unter 1280 px geöffnet und das Fenster danach
+		// verbreitert wurde (.searchBarOpen bleibt bis zum Schließen gesetzt; Overlay-Regel oben ebenfalls !important)
+		right: $lo-nav-bar-padding-narrow + $lo-nav-tab-gap !important;
+		top: calc(100% + #{($lo-nav-height - $lo-search-inline-height) * 0.5}) !important;
+		width: $lo-search-inline-width;
+		// über der Leiste (.pageHeaderPanel: z-index 300 im selben Stapelkontext .pageHeader)
+		z-index: 310;
+	}
+
+	.userPanel .userPanelItems > li:has(> #userPanelSearchButton) {
+		display: none;
+	}
+
+	// kompaktes Feld zwischen den Schienen; Bereichsauswahl schmaler als im Core (min. 130, max. 200 px)
+	.pageHeaderSearchInputContainer {
+		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+		box-sizing: border-box;
+		height: $lo-search-inline-height;
+
+		.pageHeaderSearchType {
+			flex: 0 0 auto;
+		}
+
+		.pageHeaderSearchType > .button {
+			max-width: 120px;
+			min-width: 0;
+		}
+
+		.pageHeaderSearchInput {
+			flex: 1 1 auto;
+			min-width: 0;
+			padding-bottom: 0;
+			padding-top: 0;
+			width: auto;
 		}
 	}
 }

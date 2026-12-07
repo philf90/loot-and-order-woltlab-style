@@ -59,3 +59,23 @@
 		display: none;
 	}
 }
+
+// Brotkrumen ohne eigenes Band (Phase 8a-4, Rückmeldung 2026-12-07; Mockup: kleines dunkles Feld in der Layoutbreite
+// unter der Leiste, daneben läuft der Seitenhintergrund weiter). Core: .pageNavigation hat ab 769 px die Fläche
+// var(--wcfNavigationBackground) über die volle Breite (style/ui/breadcrumb.scss). Die Fläche wandert auf die Liste
+// selbst: gleiche Farbe, damit die geprüften Paare NavigationText/-Link/-LinkActive auf NavigationBackground
+// (scripts/check-contrast.py) unverändert gelten; deckend, damit kein Bildmotiv dahinter den Kontrast mindert.
+@include screen-md-up {
+	.pageNavigation {
+		background-color: transparent;
+	}
+
+	.breadcrumbs__list {
+		background-color: var(--wcfNavigationBackground);
+		border: 1px solid $lo-border;
+		border-radius: $lo-search-radius;
+		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+		padding: 3px 12px;
+		width: fit-content;
+	}
+}

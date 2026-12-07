@@ -53,10 +53,17 @@ $lo-logo-size: 220px; // Desktop 200–240 px
 $lo-logo-size-mobile: 120px; // dekorativer Kopfbereich ≤ 1024 px, 120–150 px
 $lo-header-height: 260px; // Kopfbereich ohne Navigation, 220–280 px
 $lo-header-height-mobile: 140px; // 120–180 px
+// Maske des Kopfbilds (Phase 8a-4, _header.scss): Ellipse um die obere Mitte; blendet die Säulen/Banner des Kopfbilds an
+// den Rändern (Bild 2172 px, Säulen ≈ 0–17 % und 83–100 %) und die Unterkante aus
+// Höhe des Seitenhintergrunds bei voller Viewportbreite (body-background.webp 1672 × 941; _layout.scss)
+$lo-body-art-height: calc(100vw * 941 / 1672);
+$lo-header-art-mask: radial-gradient(ellipse 40% 115% at 50% 0%, #000 55%, transparent 100%);
 
 // Eckornamente der Inhaltsfläche (Phase 7, _decorations.scss). Erst ab $lo-ornament-min-viewport: Die Fläche ist
 // 1440 px breit (wcfLayoutMaxWidth); darunter fehlt seitlich der Platz (bei 1440 px reicht sie bis an den Rand).
 $lo-ornament-min-viewport: 1600px;
+// Seitenrand neben der Layoutbreite (≥ 0) als CSS-Ausdruck; als Zeichenkette, damit scssphp max() nicht selbst auswertet
+$lo-layout-margin: unquote("max(0px, (100% - var(--wcfLayoutMaxWidth)) / 2)");
 $lo-ornament-size: 80px;
 $lo-ornament-offset: 10px; // Überstand über die Außenkante der Fläche
 
@@ -122,31 +129,40 @@ $lo-nav-tab-active-bottom: #620b08;
 $lo-nav-tab-active-stroke-top: #fa7143;
 $lo-nav-tab-active-stroke-bottom: #d71610;
 $lo-nav-tab-active-hl: rgba(255, 170, 140, 0.3);
-// Navigationsleiste als Metallleiste mit spitzen Endkappen (Phase 8a-3, _navigation.scss; Mockup: Leiste innerhalb
-// der Layoutbreite, helle Metallschienen oben/unten, dunkler Körper, rotes Glühen, Kappen mit Horn oben/unten und
-// Spitze nach außen). Kappe als SVG (lo-nav-cap-svg, _mixins.scss), 60 × 80 px, ragt 15 px über/unter die Leiste.
-$lo-nav-cap-width: 60px;
+// Navigationsleiste als Metallleiste mit spitzen Endkappen (Phase 8a-3, überarbeitet 8a-4; _navigation.scss). Mockup:
+// Leiste innerhalb der Layoutbreite, Metallschienen oben/unten, dunkler Körper, Kappe als winkelförmiges Metallband mit
+// Horn oben/unten, Spitze nach außen und glühender Unterkante; das Band ist so stark wie die Schienen und geht ohne
+// Absatz in sie über (Rückmeldung 2026-12-07: „dickerer Rand an den Kappen als an der Leiste“). Kappe als SVG
+// (lo-nav-cap-svg, _mixins.scss), 72 × 80 px, ragt 15 px über/unter die 50-px-Leiste; innen transparent: Der Körper
+// läuft per clip-path bis in die Kappenspitze ($lo-nav-cap-clip-*), Textur und Schienen setzen sich darunter fort.
+$lo-nav-cap-width: 72px;
 $lo-nav-cap-height: 80px;
 $lo-nav-cap-out: 36px; // ab $lo-ornament-min-viewport ragt die Kappe so weit in den Seitenrand
-$lo-nav-bar-padding-narrow: 64px; // 1025–1599 px: Leiste füllt die Breite, Kappe liegt im Innenabstand (60 + 4)
+$lo-nav-cap-clip-x: 40px; // Körper-Polygon: Ober-/Unterkante beginnt hier (liegt unter dem Kappenband)
+$lo-nav-cap-clip-tip: 6px; // Körper-Polygon: Spitze (Kappenspitze bei 2 px, Bandinnenkante bei 10 px)
+$lo-nav-bar-padding-narrow: 66px; // 1025–1599 px: Leiste füllt die Breite, Kappe liegt im Innenabstand (Fuge bei 62 px)
+$lo-nav-rail-width: 6px; // Schiene oben/unten = Stärke des Kappenbands: 1 px hell (außen), 4 px Mitte, 1 px dunkel (innen)
 $lo-nav-bar-body: #1f1a18; // Rückfall unter der Textur
 $lo-nav-bar-veil: rgba(22, 18, 16, 0.62); // dunkelt metal-256.webp (Mittel #312E2A) ab
 $lo-nav-bar-rail-light: #c9c1b9;
 $lo-nav-bar-rail: #6e6660;
 $lo-nav-bar-rail-dark: #0c0a09;
-$lo-nav-bar-glow: rgba(196, 24, 15, 0.38);
-$lo-nav-cap-light: #d3cbc3;
-$lo-nav-cap-mid: #7a726b;
-$lo-nav-cap-dark: #2b2522;
-$lo-nav-cap-face-top: #2e2724;
-$lo-nav-cap-face-bottom: #171311;
+$lo-nav-bar-glow: rgba(196, 24, 15, 0.3);
 $lo-nav-cap-edge: #e0301a; // glühende Unterkante der Kappe
-$lo-nav-cap-stroke: #0c0a09;
-// Seitenketten (Phase 8a-3, _decorations.scss): chain-136.webp (136 × 489, 2x) hängt ab 1600 px unter den Kappen
-$lo-chain-width: 68px;
-$lo-chain-height: 245px; // 489 / 2 (gerundet)
-$lo-chain-center: 44px; // Mitte der Kette links/rechts außerhalb der Layoutkante
-$lo-chain-top: -10px; // relativ zur Unterkante der Navigationsleiste (Halterung unter der Kappe)
+// Kopfsuche dauerhaft in der Leiste (Phase 8a-4, Rückmeldung 2026-12-07; ersetzt E3 ab 1280 px): rechts, 36 px hoch
+// (zwischen den Schienen: 50 − 2 × 6 = 38 px)
+$lo-search-inline-min-viewport: 1280px; // darunter Overlay wie 8a-2 (Platz für Menü + Benutzerleiste)
+$lo-search-inline-width: 320px;
+$lo-search-inline-height: 36px;
+$lo-search-inline-gap: 12px; // Abstand zwischen Benutzerleiste und Suchfeld
+// Seitenketten (Phase 8a-4, _decorations.scss): chain-long.webp (2x, scripts/make-derivatives.py) hängt ab 1600 px im
+// Seitenrand vom oberen Seitenrand herab und endet mit der Speerspitze neben der Inhaltsfläche (Mockup: dünne, lange
+// Kette, Spitze ≈ 250 px unter der Leiste)
+$lo-chain-width: 42px;
+$lo-chain-height: 623px; // 1246 / 2; Oberkante 23 px oberhalb der Seite (Kopf 310 px + 290 − 623)
+$lo-chain-end: 290px; // Unterkante der Speerspitze unter der Unterkante des Kopfbereichs (= Unterkante der Leiste)
+$lo-chain-center: 0.45; // Mitte der Kette mindestens bei diesem Anteil des Seitenrands, von außen gemessen
+$lo-chain-inset: 64px; // sonst Mitte so weit vor der Layoutkante
 // Eckornamente des Willkommensbanners (Phase 8a-3, _hero.scss): corner-top-*-160.webp
 $lo-hero-ornament-size: 64px;
 $lo-hero-ornament-offset: 4px; // über die Außenkante des Bannerrahmens

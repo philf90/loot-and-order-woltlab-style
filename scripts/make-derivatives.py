@@ -18,8 +18,9 @@ Aufruf: python3 -I scripts/make-derivatives.py
 - assets/decorations/corner-top-right-160.webp und corner-top-left-160.webp aus
   assets/decorations/corner-top-right.webp: auf die Pixel mit Alpha > 32 zugeschnitten (Box 36,3–653,621), 160 px
   (80 CSS-px bei 2x), links = horizontal gespiegelt; Eckornamente der Inhaltsfläche ab 1600 px, WebP q85
-- assets/decorations/chain-136.webp aus assets/decorations/chain.webp: auf Alpha > 32 zugeschnitten (Box
-  154,10–350,715), 136 px breit (68 CSS-px bei 2x); Seitenketten ab 1600 px (Phase 8a-3), WebP q85
+- assets/decorations/chain-long.webp aus assets/decorations/chain.webp: Glieder 19-mal wiederholt (Periode 129 px,
+  Naht Zeile 132) plus Endstück mit Speerspitze, ohne Halterung; 84 px breit (42 CSS-px bei 2x); Seitenketten ab
+  1600 px (Phase 8a-4, ersetzt chain-136.webp aus 8a-3), WebP q82
 - assets/textures/metal-256.webp aus assets/textures/metal.webp: 256 px statt 512 px (Navigationsleiste, Phase 8a-3;
   337 KB wären für eine 50-px-Leiste unverhältnismäßig), WebP q70
 Die Quellen werden nur gelesen. Skalierung: Pillow, LANCZOS.
@@ -105,11 +106,21 @@ print("corner", tr.size)
 chain = Image.open(A / "decorations/chain.webp").convert("RGBA")
 cbox = chain.getchannel("A").point(lambda v: 255 if v > 32 else 0).getbbox()
 assert cbox == (154, 10, 350, 715), cbox
-chain = chain.crop(cbox)
-cw = 136
-chain_s = chain.resize((cw, round(chain.size[1] * cw / chain.size[0])), Image.LANCZOS)
-chain_s.save(A / "decorations/chain-136.webp", "WEBP", quality=85, method=6)
-print("chain", chain_s.size)
+# Glieder wiederholen sich mit 129 px Periode (mittlere Abweichung Zeile y zu y + 129 im Bereich 140–380: 2,5 / 255);
+# Naht bei Zeile 132 (Abweichung 1,2 / 255). Lange Kette = 19 × Periode (Zeilen 132–260) + Rest ab Zeile 261 (zwei
+# weitere Glieder und Speerspitze), ohne Halterung: Die Oberkante liegt oberhalb der Seite (_decorations.scss).
+period, seam, repeats = 129, 132, 19
+tile = chain.crop((0, seam, chain.width, seam + period))
+rest = chain.crop((0, seam + period, chain.width, chain.height))
+long = Image.new("RGBA", (chain.width, period * repeats + rest.height), (0, 0, 0, 0))
+for i in range(repeats):
+    long.paste(tile, (0, i * period))
+long.paste(rest, (0, period * repeats))
+long = long.crop((cbox[0], 0, cbox[2], long.height))  # waagerecht auf die sichtbaren Pixel
+lw = 84  # 42 CSS-px bei 2x
+chain_l = long.resize((lw, round(long.height * lw / long.width)), Image.LANCZOS)
+chain_l.save(A / "decorations/chain-long.webp", "WEBP", quality=82, method=6)
+print("chain-long", chain_l.size, long.size)
 
 metal = Image.open(A / "textures/metal.webp").convert("RGB")
 metal.resize((256, 256), Image.LANCZOS).save(A / "textures/metal-256.webp", "WEBP", quality=70, method=6)

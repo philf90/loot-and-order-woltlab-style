@@ -531,6 +531,33 @@ Prüfung (nur GET, installierte 0.6.8): `check-responsive.cjs` Gast 48/48, Moder
 Forenübersicht Moderator; 390–2560 px) ohne Befund. Lokal: Responsive 48/48, Frontend/Komponenten 0, Fokus 120/0,
 Geometrie ohne Befund. Screenshots der Testinstanz nur im Arbeitsverzeichnis.
 
+### 5c-13. Update auf v0.6.11 (Phase 8a-4 Kopf als Einheit, Kappen, lange Ketten, Brotkrumen, Suchfeld, 2026-12-07)
+
+Vorab Vorschau ohne Installation (nur GET; gebautes CSS injiziert, Reste der installierten 0.6.8 per Vorschau-Regel
+abgeschaltet): lokal 1100–2560 px, Testinstanz als `lo_test_officer` Forenübersicht 1280/1440/1920 px. Lokal 0.6.9 und
+0.6.10 als Zwischenstände (0.6.10: Kette um eine Gliederperiode verlängert, weil ihre Oberkante bei y = 4 sichtbar war;
+0.6.11: Fokusring um das Suchfeld, weil die Eingabe ab 1280 px ein Tab-Stopp ist), danach 0.6.11 (`step=success`, keine
+Seitenfehler). Testinstanz mit Konto `claude_test`, `LO_POST_GAP_MS=20000`, eine Anmeldung, alle POST-Antworten HTTP 200,
+`step=success`:
+- 21:20–21:23 `dist/com.example.lootandorder.style_v0.6.11.tar.gz` (SHA-256
+  `e22ee3d3f0e71484552c5d2ea56de5442307daec61d3903cdd28268d60a6115a`), Paketliste ID 10, Version 0.6.11, keine
+  Seitenfehler. Kompilierte Datei nach dem ersten Seitenaufruf neu erzeugt (`style-3.css?m=1796678596`).
+
+Prüfung (nur GET, installierte 0.6.11): `check-responsive.cjs` Gast (Dashboard, Forenübersicht, Forum 4, Thema 7,
+Mitglieder, Anmeldung) 48/48 und Moderator (Forenübersicht, Forum 5, Themen 1/3/6/7, Konversation 1; Anmeldung geprüft)
+56/56 ohne Befund; `check-frontend.cjs` Gast 20 und Moderator 35 Läufe je 0; `check-components.cjs` 0 (neu: ab 1280 px
+dauerhaftes Feld – klickbar, fokussiert, kein Suchknopf, Bereichsauswahl öffnet über dem Inhalt; 1100 px Overlay;
+≤ 1024 px mobiles Overlay; Fokusring der Eingabe am Feld); `check-focus-clip.cjs` mit `LO_FOCUS_SELECTOR` (Menülinks,
+Benutzerleiste, Bereichsauswahl, Lupe, Brotkrumen, Schaltflächen; Dashboard, Forenübersicht, Thema 7;
+1920/1440/1280/1100/430 px, Moderator) 288, 0 abgeschnitten; `measure-contrast.cjs` (Moderator, 1100/1280/1920 px)
+Brotkrumen 8,49 : 1, Reiter 8,78 : 1, Bereichsauswahl 13,41 : 1; `check-decorations.cjs` (Dashboard Gast, Forenübersicht
+Moderator 390–2560 px, Thema 7 Moderator 1280 px) ohne Befund: Ketten 15–57 / 1543–1585 px (1600), 155–197 / 1723–1765 px
+(1920), Oberkante −23 px, Spitze 290 px unter der Leiste; Suchfeld zwischen den Schienen (y 267–303, Leiste 260–310),
+keine Überschneidung mit Menü/Benutzerleiste; kein Menüpunkt unter einer Kappe; kein waagerechtes Scrollen.
+Lokal: Responsive 48/48, Frontend 0, Komponenten 0, Fokus 44/0 (Standard) und 49/0 (Kopf-Selektor), Kontrast Brotkrumen
+8,49, Reiter 8,78, Benutzerleiste 10,96 : 1, Geometrie ohne Befund; Kontrast-Gate 164 Paare, 0 unter Soll.
+Screenshots der lokalen Instanz: `tests/screenshots/phase8a4-v0.6.11/`; die der Testinstanz nur im Arbeitsverzeichnis.
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die

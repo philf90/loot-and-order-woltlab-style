@@ -117,18 +117,28 @@ Werte in `docs/implementation-plan.md` 8a-2):
 | `$lo-search-fill-top/-bottom` | `#0B0A0A` → `#1C1B1B` | Feld; Eingabe 12,88 : 1, Platzhalter 5,60 : 1 |
 | `$lo-search-divider` / `$lo-search-segment-hover` | `#3A3533` / `rgba(255, 255, 255, 0.08)` | Trennlinie hinter der Bereichsauswahl / Hover der Segmente |
 
-Phase 8a-3 – Metallleiste, Ketten, Banner-Ecken (v0.6.8, `_navigation.scss`/`_decorations.scss`/`_hero.scss`):
+Phase 8a-3/8a-4 – Metallleiste, Ketten, Banner-Ecken, Kopf als Einheit, Suche in der Leiste (v0.6.8, überarbeitet
+v0.6.11; `_navigation.scss`/`_decorations.scss`/`_hero.scss`/`_header.scss`/`_layout.scss`):
 
 | Token | Wert | Verwendung |
 |---|---|---|
-| `$lo-nav-cap-width` / `$lo-nav-cap-height` | `60px` / `80px` | Endkappe (SVG `lo-nav-cap-svg`), ragt 15 px über/unter die Leiste |
+| `$lo-nav-cap-width` / `$lo-nav-cap-height` | `72px` / `80px` | Endkappe (SVG `lo-nav-cap-svg`, nur Metallband, innen transparent), ragt 15 px über/unter die Leiste; Maße am Mockup abgenommen (8a-3: 60 px, eigene Kappenfarben) |
 | `$lo-nav-cap-out` | `36px` | ab 1600 px: Überstand der Kappe in den Seitenrand |
-| `$lo-nav-bar-padding-narrow` | `64px` | 1025–1599 px: Innenabstand der Leiste (Kappe 60 + 4) |
-| `$lo-nav-bar-body` / `$lo-nav-bar-veil` | `#1F1A18` / `rgba(22, 18, 16, 0.62)` | Leistenkörper: Rückfall / Abdunklung von `metal-256.webp`; Benutzerleiste gerendert 10,94 : 1 |
-| `$lo-nav-bar-rail-light/-rail/-rail-dark` | `#C9C1B9` / `#6E6660` / `#0C0A09` | Metallschienen oben/unten (Innenschatten 1 + 3 + 1 px) |
-| `$lo-nav-bar-glow` | `rgba(196, 24, 15, 0.38)` | rotes Glühen um die Leiste |
-| `$lo-nav-cap-light/-mid/-dark`, `-face-top/-bottom`, `-edge`, `-stroke` | `#D3CBC3` → `#7A726B` → `#2B2522`; Fläche `#2E2724` → `#171311`; Kante `#E0301A`; Kontur `#0C0A09` | Farben der Kappe (dekorativ) |
-| `$lo-chain-width/-height/-center/-top` | `68px` / `245px` / `44px` / `-10px` | Seitenketten ab 1600 px (`chain-136.webp`) |
+| `$lo-nav-cap-clip-x` / `$lo-nav-cap-clip-tip` | `40px` / `6px` | Körper-Polygon (`clip-path`): Körper läuft bis in die Kappenspitze, Kanten liegen unter dem Kappenband |
+| `$lo-nav-bar-padding-narrow` | `66px` | 1025–1599 px: Innenabstand der Leiste (Fuge der Kappe bei 62 px) |
+| `$lo-nav-rail-width` | `6px` | Schiene oben/unten = Stärke des Kappenbands (1 px hell außen, 4 px Mitte, 1 px dunkel innen; 8a-3: 5 px Schiene, Kappenband 8 px) |
+| `$lo-nav-bar-body` / `$lo-nav-bar-veil` | `#1F1A18` / `rgba(22, 18, 16, 0.62)` | Leistenkörper: Rückfall / Abdunklung von `metal-256.webp`; Benutzerleiste gerendert 10,96 : 1 |
+| `$lo-nav-bar-rail-light/-rail/-rail-dark` | `#C9C1B9` / `#6E6660` / `#0C0A09` | Schienen und Kappenband (gleiche Farben) |
+| `$lo-nav-bar-glow` | `rgba(196, 24, 15, 0.3)` | rotes Glühen um die Leiste (`.pageHeaderPanel::before`, außerhalb des `clip-path`) |
+| `$lo-nav-cap-edge` | `#E0301A` | glühende Unterkante der Kappe |
+| `$lo-layout-margin` | `max(0px, (100% - var(--wcfLayoutMaxWidth)) / 2)` | Seitenrand neben der Layoutbreite (CSS-Ausdruck, als Zeichenkette an scssphp vorbei) |
+| `$lo-body-art-height` | `calc(100vw * 941 / 1672)` | Höhe des Seitenhintergrunds bei Viewportbreite; unten 30 % Verlauf in den Grundton |
+| `$lo-header-art-mask` | `radial-gradient(ellipse 40% 115% at 50% 0%, #000 55%, transparent 100%)` | Maske des Kopfbilds: blendet dessen Säulen/Banner und Unterkante aus |
+| `$lo-search-inline-min-viewport` | `1280px` | ab hier Suchfeld dauerhaft in der Leiste; darunter Overlay wie 8a-2 |
+| `$lo-search-inline-width` / `-height` / `-gap` | `320px` / `36px` / `12px` | dauerhaftes Suchfeld (zwischen den Schienen) / Abstand zur Benutzerleiste |
+| `$lo-chain-width` / `$lo-chain-height` | `42px` / `623px` | lange Seitenkette ab 1600 px (`chain-long.webp`, 2x) |
+| `$lo-chain-end` | `290px` | Spitze endet so weit unter der Leiste |
+| `$lo-chain-center` / `$lo-chain-inset` | `0.45` / `64px` | Mitte der Kette = max(Rand × 0,45, Rand − 64 px) |
 | `$lo-hero-ornament-size` / `-offset` | `64px` / `4px` | Eckornamente des Willkommensbanners (≤ 768 px 40 px) |
 
 Phase 8c – Beiträge auf Pergament (v0.6.4, `_messages.scss`; Overlays liegen über der Textur):

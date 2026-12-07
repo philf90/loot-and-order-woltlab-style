@@ -10,12 +10,18 @@ body {
 
 	// Bild nur ab 1025 px. Darunter liegt die Inhaltsfläche über die ganze Breite; vom Bild blieb nur ein
 	// ca. 40 px hoher Streifen unter dem Kopf sichtbar (Phase 7, 1024 px), bei 111 740 B Ladevolumen.
+	// Seit Phase 8a-4 scrollt das Bild mit der Seite (vorher fixed: Der Kopf glitt beim Scrollen über das stehende Bild,
+	// Rückmeldung 2026-12-07 „komisches Scrollverhalten“) und bildet mit dem Kopf eine Fläche (_header.scss). Breite =
+	// Viewport, Höhe nach Seitenverhältnis (1672 × 941); unten blendet ein Verlauf über die letzten 30 % in den Grundton
+	// aus, darunter läuft die Seite im Grundton weiter (keine Kante, wenn die Seite länger als das Bild ist).
 	@include screen-lg {
-		background-attachment: fixed;
-		background-image: lo-image("backgrounds/body-background.webp");
+		background-attachment: scroll;
+		background-image:
+			linear-gradient(to bottom, rgba($lo-obsidian, 0) calc(#{$lo-body-art-height} * 0.7), $lo-obsidian $lo-body-art-height),
+			lo-image("backgrounds/body-background.webp");
 		background-position: center top;
 		background-repeat: no-repeat;
-		background-size: cover;
+		background-size: 100% auto, 100% auto;
 	}
 }
 

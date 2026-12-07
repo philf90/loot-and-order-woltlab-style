@@ -86,7 +86,7 @@ Benutzereinstellungen bleibt sichtbar, ohne Wirkung (`development-environment.md
 |---|---|---|---|
 | E1 | Logo-Komposition | Entwurfslogo (einzeilig, ≈ 2 : 1) ≠ Originallogo (quadratisch) | Originalgetreue quadratische Variante `guild-logo-compact.webp` zentral, 200–240 px, ragt in die Navigationsleiste. Optional neue Breitvariante (G3), nur mit Freigabe |
 | E2 | Reihenfolge Header | Core: Navigation fixiert **oben**, Logo darunter. Entwurf: Logo oben, Navigation darunter | Entwurfsreihenfolge per CSS (`order`, `.pageHeaderPanel { position: static }`); dafür entfällt die beim Scrollen klebende Navigation. Fallback: native Reihenfolge |
-| E3 | Suchfeld | Entwurf: dauerhaft sichtbares Feld in der Navigation. Core: Lupen-Button öffnet Overlay | Nativen Such-Button beibehalten und gestalten; dauerhaftes Feld nur nach erfolgreichem Test |
+| E3 | Suchfeld | Entwurf: dauerhaft sichtbares Feld in der Navigation. Core: Lupen-Button öffnet Overlay | Nativen Such-Button beibehalten und gestalten; dauerhaftes Feld nur nach erfolgreichem Test. **Geändert 2026-12-07 (8a-4, Wunsch des Projektverantwortlichen):** ab 1280 px dauerhaftes Feld in der Leiste, 1025–1279 px Overlay |
 | E4 | Begrüßungstext in oberer Leiste | kein natives Element | entfällt; Begrüßung im Willkommensbanner |
 | E5 | Mobiler Header | Spezifikation 120–180 px, Core: fixierte 50-px-Leiste | Native Leiste behalten (kompaktes Logo); darunter nicht fixierter, dekorativer Bereich (Header-Grafik, 120–160 px) – nach visuellem Test |
 | E6 | „Aktuell online“ mit Avataren | Core-Box zeigt nur Namen | native Darstellung (Namen), Abweichung dokumentiert |
@@ -323,7 +323,7 @@ Verifikation der Forum-Selektoren gefüllt.
   und „Hero“ nicht einbezogen (auf den Instanzen nicht belegt). Status-Boxen und Willkommensbanner bleiben bewusst
   ohne Pergament – bitte bestätigen.
 
-### Phase 8 – Qualitätskontrolle · *freigegeben 2026-12-07, begonnen; 8a erledigt und abgenommen (v0.6.3), 8a-2/8a-3 umgesetzt (v0.6.6/v0.6.8), 8c abgenommen (v0.6.4/v0.6.5)*
+### Phase 8 – Qualitätskontrolle · *freigegeben 2026-12-07, begonnen; 8a erledigt und abgenommen (v0.6.3), 8a-2/8a-3/8a-4 umgesetzt (v0.6.6/v0.6.8/v0.6.11), 8c abgenommen (v0.6.4/v0.6.5)*
 Freigaben 2026-12-07: Phase 7 inkl. v0.5.1 abgenommen (Pergament-Boxen und Ausnahmen bestätigt), Phase 8 freigegeben,
 eine moderierte Benutzergruppe auf der Testinstanz und eine lokale axe-core-Installation genehmigt.
 
@@ -448,7 +448,7 @@ Bild braucht in den Ecken auch zusätzliche dekorative Elemente“; v0.6.8)
   24 px); ab 1600 px ragen sie 36 px in den Seitenrand (Innenabstand wie zuvor). Reiter, Benutzerleiste, Untermenüs und
   Kopfsuche unverändert; das Such-Overlay schwebt 3 px unter der Leiste (vorher bündig an der roten Unterkante).
   Mobil (≤ 1024 px) unverändert.
-- **Ketten (`_decorations.scss`, ab 1600 px):** `chain-136.webp` (Ableitung aus `chain.webp`) an `.pageHeaderPanel::before/
+- **Ketten (`_decorations.scss`, ab 1600 px; in 8a-4 ersetzt):** `chain-136.webp` (Ableitung aus `chain.webp`) an `.pageHeaderPanel::before/
   ::after`, 68 × 245 px, hinter den Kappen; Lage und Prüfung in `docs/decoration-integration.md`. Die Phase-7-Entscheidung
   „Ketten entfallen“ ist damit auf Wunsch aufgehoben.
 - **Banner-Ecken (`_hero.scss`):** die Eckornamente der Inhaltsfläche an allen vier Ecken von `.box.loHero` (64 px, ≤ 768 px
@@ -466,6 +466,36 @@ Bild braucht in den Ecken auch zusätzliche dekorative Elemente“; v0.6.8)
 - **Nicht umgesetzt / offen:** dauerhaft sichtbares Suchfeld in der Leiste (Mockup; E3, Rückfrage offen); der voll breite
   Brotkrumen-Streifen unter der Leiste auf Forenseiten (Mockup: Brotkrumen innerhalb der Layoutbreite, ohne Streifen);
   nur Chromium.
+
+**8a-4 – Kopf und Seite als Einheit, Kappen nach Mockup, lange Ketten, Brotkrumen, Suchfeld in der Leiste**
+(Rückmeldung des Projektverantwortlichen 2026-12-07 zu 0.6.8 mit Screenshot: „Brotkrumen ja, Suchfeld dauerhaft in die
+Leiste. … Die Ketten sind zu kurz und entfalten damit keinerlei Wirkung. Header und die Seiten passen nicht mehr zueinander
+und haben ein komisches Scrollverhalten. … Header und Seiten müssen zwingend als eine Einheit wirken. Die Leiste hat an den
+neuen nachgebauten Kappen einen dickeren Rand als an der Leiste selbst. … Die Kappen müssen wie im Mockup aussehen.“;
+v0.6.11, 0.6.9/0.6.10 nur lokal)
+- **Ursachen (gemessen, 0.6.8 bei 1920 px):** Der Seitenhintergrund war `background-attachment: fixed`, der Kopf mit
+  eigenem Bild scrollte darüber; Säulen und Banner kamen doppelt (Kopfbild und Seitenhintergrund in verschiedenen
+  Maßstäben); harte Kante unter dem Brotkrumen-Band (y 350) und Schatten unter dem Kopf. Kappenband 8 px plus 1-px-Konturen
+  gegen 5-px-Schienen.
+- **Kopf/Seite (`_layout.scss`, `_header.scss`, ab 1025 px):** Seitenhintergrund scrollt mit (Breite = Viewport, Höhe nach
+  Seitenverhältnis, unten 30 % Verlauf in den Grundton). Kopf ohne eigene Fläche und ohne Schatten; das Kopfbild liegt als
+  `.pageHeader::before` mit elliptischer Maske nur noch als Burgkulisse hinter dem Logo und geht ohne Kante in den
+  Seitenhintergrund über. ≤ 1024 px unverändert.
+- **Leiste/Kappen (`_navigation.scss`, `_mixins.scss`):** Kappe neu gezeichnet, Maße am Mockup abgenommen (Horn ≈ 11 px über
+  der Schiene, Spitze mittig, hohle Außenkante, Fuge am Ansatz); sie besteht nur aus dem Metallband in Stärke und Farben der
+  Schienen (6 px: 1 hell, 4 Mitte, 1 dunkel) und ist innen transparent. Der Leistenkörper reicht bis in die Kappenspitzen
+  (`clip-path`-Sechseck unter dem Band), Textur und Schienen laufen ohne Absatz in die Kappe. Schatten/Glühen auf
+  `.pageHeaderPanel::before` (das `clip-path` würde äußere Schatten abschneiden).
+- **Ketten (`_decorations.scss`):** lang und dünn wie im Mockup (`chain-long.webp`, 42 × 623 px), von oberhalb der Seite bis
+  290 px unter die Leiste, nahe der Inhaltsfläche; Details in `docs/decoration-integration.md`.
+- **Brotkrumen (`_pages.scss`, ab 769 px):** kein voll breites Band mehr; die Liste selbst ist ein kleines deckendes Feld
+  (gleiche Farbe `wcfNavigationBackground`, damit die geprüften Kontrastpaare gelten) in der Layoutbreite.
+- **Suchfeld (`_header.scss`, ab 1280 px; ersetzt E3 auf Wunsch):** `#pageHeaderSearch` dauerhaft rechts in der Leiste
+  (320 × 36 px), Suchknopf der Benutzerleiste ausgeblendet; Search.js setzt Inline-Werte nur nach Klick auf diesen Knopf
+  (6.2.9 `Ui/Search.js`, `openSearch()`), Formular und Bereichsauswahl unverändert. Eingabe ist jetzt ein regulärer
+  Tab-Stopp: Goldring 2 px um das Feld (`:has(:focus-visible)`). 1025–1279 px bleibt das Overlay aus 8a-2, weil das Feld dort
+  Menüpunkte verdrängte (Vorschau 1100 px, Gast: Menü bis „Mi…“ mit Blätterpfeil).
+- **Getestet:** siehe `docs/development-environment.md` §5c-13.
 
 **8c – Forenbeiträge auf Pergament** (Vorgabe des Projektverantwortlichen 2026-12-07: „Auch die eigentlichen
 Forenbeiträge sollen in der Pergament Optik dargestellt werden … Überlege zusätzlich wie die Seitenleiste mit dem

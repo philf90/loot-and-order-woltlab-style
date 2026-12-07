@@ -14,13 +14,19 @@ owner's Core+Forum test instance) with `scripts/testenv/check-responsive.cjs`: n
 the viewport, opaque pixels reach at most 14 px behind the frame edges (border 12 px + padding 24 px stay clear).
 Chain and brazier are not used (already part of the body background art).
 
-Integration status (Phase 8a-3, v0.6.8, 2026-12-07, owner feedback: "fehlen mir die weiteren dekorativen Elemente …
-wie z.B. die Ketten an den Seiten"; the background art shows no chain at common widths):
-- Chain: derivative `chain-136.webp` (cropped to alpha > 32, box 154,10–350,715, 136 px wide = 68 CSS px at 2x) on
-  `.pageHeaderPanel::before/::after`, from 1600 px, 68 × 245 px, centre 44 px outside the layout edge, top 10 px above
-  the bottom of the navigation bar (bracket under the bar end caps), `z-index: -1` (behind the bar), `pointer-events:
-  none`. Measured (`scripts/testenv/check-decorations.cjs`): occupies 10–78 px outside the layout edge, inside the viewport at
-  1600 px (2..70 / 1530..1598), no overlap with the content frame and its corner ornaments, no horizontal overflow.
+Integration status (Phase 8a-4, v0.6.11, 2026-12-07; owner feedback on 0.6.8: "Die Ketten sind zu kurz und entfalten
+damit keinerlei Wirkung"; Phase 8a-3/v0.6.8 had a 68 × 245 px chain hanging under the bar caps):
+- Chain: derivative `chain-long.webp` (from `chain.webp`: the links repeat with a period of 129 px — mean deviation
+  2.5/255 between row y and y + 129 — so the tile rows 132–260 are repeated 19 times plus the original end piece with two
+  links and the spearhead; no mount, cropped to x 154–350; 84 px wide = 42 CSS px at 2x, 1246 px high = 623 CSS px).
+  One pseudo-element `.pageHeader::after` across the full width with two background layers (left/right), from 1600 px.
+  Like the mockup the thin chain comes down from above the page (top 23 px above the page) and ends with the spearhead
+  290 px below the bar, beside the top of the content frame. Horizontal centre = max(margin × 0.45, margin − 64 px):
+  close to the content frame over the dark rock area instead of over the banners of the background art. Above the header
+  art, below the bar and its caps (`z-index` 1 vs. 300 in the `.pageHeader` stacking context), `pointer-events: none`.
+  Measured (`scripts/testenv/check-decorations.cjs`, installed 0.6.11, local): 1600 px 15–57 / 1543–1585, 1920 px
+  155–197 / 1723–1765, 2560 px 475–517 / 2043–2085; inside the viewport, clear of the content frame and its corner
+  ornaments (10 px), no horizontal overflow. The derivative `chain-136.webp` from 8a-3 is removed.
 - Corner ornaments also on the welcome banner (`.box.loHero::before/::after`), 64 px (40 px ≤ 768 px), 4 px beyond the
   banner frame; measured against the banner's text lines and buttons at 390–2560 px: no overlap.
 - Brazier: still not used (part of the body background art, visible at the page sides).

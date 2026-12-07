@@ -8,7 +8,7 @@ backgrounds/header-background-md.webp
 decorations/corner-top-left-160.webp
 decorations/corner-top-right-160.webp
 # Phase 8a-3: Seitenketten ab 1600 px, Textur der Navigationsleiste (Ableitungen, scripts/make-derivatives.py)
-decorations/chain-136.webp
+decorations/chain-long.webp
 textures/metal-256.webp
 backgrounds/hero-background.webp
 frames/frame-panel.png
