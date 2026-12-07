@@ -30,6 +30,9 @@ eigenständig importierbares Archiv veröffentlicht (dann ohne Cinzel, mit Fallb
 - **Cinzel** (47 888 Byte, OFL 1.1) über den File-PIP des Pakets, eingebunden per `@font-face` im
   `individualScss`. Zielpfad (eigener Unterordner, **nicht** `font/families/`, das vom `FontManager` verwaltet
   wird) wird in Phase 2 an der Testinstanz verifiziert.
+  **Geprüft 2026-12-07 (lokal):** File-PIP legt Dateien unter `WCF_DIR/font/<unterordner>/` ab, Auslieferung per HTTP
+  funktioniert, Einbindung per `url(getFont("lootandorder/<datei>.woff2", ""))` → `../font/lootandorder/<datei>.woff2`
+  (`development-environment.md` §3a). Zielpfad: `font/lootandorder/`.
 - Rückfalloption ohne Paket: Cinzel als Base64-Data-URI im `individualScss` (≈ 64 KB CSS-Zuwachs) – nur falls A1 = a.
 - Fallback-Stapel: Überschriften `Cinzel, Georgia, "Times New Roman", serif`; Text über WoltLab-Systemschriften.
 - Lizenztexte (OFL 1.1) aus den offiziellen Projekt-Repositories ins Repository (`assets/fonts/LICENSE-*.txt`)
@@ -60,6 +63,10 @@ umgesetzt, sofern nicht ausdrücklich gewünscht.
 **Empfehlung:** v1.0.0 mit `hasDarkMode = 0`. Der Stil ist gestalterisch dunkel; ein zweiter Farbsatz verdoppelt
 die Test- und Kontrastmatrix. In Phase 3 an der Testinstanz zu prüfen: Verhalten des Farbschema-Umschalters bei
 `hasDarkMode = 0`.
+**Geprüft 2026-12-07 (lokal):** `data-color-scheme` bleibt immer `light`, kein Dark-Variablensatz im CSS. Wichtig für
+den Build: `<hasDarkMode>` in `style.xml` **weglassen** – schon `<hasDarkMode>0</hasDarkMode>` aktiviert den
+Dunkelmodus (`StyleEditor::readStyleData()` wertet nur das Vorhandensein aus). Die Farbschema-Auswahl in den
+Benutzereinstellungen bleibt sichtbar, ohne Wirkung (`development-environment.md` §3b).
 
 ### A6 – Build-Werkzeuge
 

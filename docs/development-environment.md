@@ -1,7 +1,9 @@
 # Entwicklungs- und Testumgebung
 
-Stand: 2026-12-07 · Status: **Core-Testinstanz umgesetzt und getestet** (native Variante, Abschnitt 3).
-Forum: **blockiert** (Abschnitt 5). Docker-Variante: Entwurf, **ungetestet** (Abschnitt 4).
+Stand: 2026-12-07 · Status: **Core-Testinstanz umgesetzt und getestet** (native Variante, Abschnitt 3; Neuaufbau
+am 2026-12-07 erneut getestet, A2/A5 geprüft: §3a, §3b). Forum: über die **Core+Forum-Testinstanz des
+Projektverantwortlichen** gelöst (ACP-Zugang, Stilexport, synthetische Testdaten: §5b–§5e).
+Docker-Variante: Entwurf, **ungetestet** (Abschnitt 4).
 
 ## 1. Ausgangslage
 
@@ -38,7 +40,8 @@ Skripte unter `scripts/testenv/` (Ubuntu 24.04, Root-Rechte, nur für flüchtige
 | `setup-native.sh [zip]` | installiert MariaDB, Apache, mod_php 8.3, php8.3-gmp; legt DB `wsc`/Benutzer `wsc` mit Zufallspasswort an; prüft den SHA-256 des Core-Archivs (lädt es ohne Argument offiziell herunter); entpackt `upload/*` nach `/var/www/wsc`; Apache-VHost auf `127.0.0.1:80`, `Require local` |
 | `install-wsc.cjs` | führt `install.php` per Playwright unbeaufsichtigt aus (Sprache Deutsch, Lizenz, DB, Administrator `TestAdmin` / `admin@example.com`) und wartet auf „Installation abgeschlossen“ |
 | `first-time-setup.cjs` | durchläuft die ACP-Ersteinrichtung: Lizenzschritt **ohne** Lizenzdaten übersprungen, Seitentitel „Loot & Order (Testinstanz)“, Zeitzone Europe/Berlin, E-Mail-Defaults (example.com) unverändert; beendet damit den Wartungsmodus |
-| `export-style.cjs <id> <datei> [--templates] [--package]` | exportiert einen Stil über das reguläre ACP-Formular (`style-export/<id>/`) |
+| `export-style.cjs <id> <datei> [--templates] [--package] [baseUrl]` | exportiert einen Stil über das reguläre ACP-Formular (`style-export/<id>/`) |
+| `acp-login.cjs` | gemeinsamer ACP-Login der Skripte; Benutzer/Passwort über `WSC_ADMIN_USER`/`WSC_ADMIN_PASSWORD` überschreibbar (Standard: `TestAdmin` + Passwortdatei) |
 | `reset.sh` | leert die Datenbank und löscht `/var/www/wsc` für einen Neuaufbau |
 
 Vollständiger Ablauf (getestet, Laufzeit ca. 27 s nach Paketinstallation):
@@ -46,8 +49,23 @@ Vollständiger Ablauf (getestet, Laufzeit ca. 27 s nach Paketinstallation):
 ```bash
 sudo scripts/testenv/reset.sh                       # nur bei vorhandener Instanz
 sudo scripts/testenv/setup-native.sh
-sudo node scripts/testenv/install-wsc.cjs
-sudo node scripts/testenv/first-time-setup.cjs
+node scripts/testenv/install-wsc.cjs                # als root, aber OHNE sudo (siehe unten)
+node scripts/testenv/first-time-setup.cjs
+```
+
+Korrekturen nach dem Neuaufbau am 2026-12-07 (frischer Container):
+- `setup-native.sh` brach ab (`E: Unable to locate package apache2`, Exit 100), weil die Paketlisten im frischen
+  Container leer sind. Das Skript ruft jetzt vorher `apt-get update` auf; danach lief es durch (Exit 0).
+- `sudo node …` fand Playwright nicht (`Cannot find module 'playwright'`): `sudo` verwirft `NODE_PATH`
+  (`/usr/local/lib/node_modules_global`). Die Sitzung läuft bereits als root, die Node-Skripte werden daher ohne
+  `sudo` gestartet (alternativ `sudo env NODE_PATH="$NODE_PATH" node …`). Danach Installation und Ersteinrichtung
+  erfolgreich (`first-time-setup` meldet Frontend HTTP 200).
+
+Externe Instanz (Benutzer und Passwort aus der Umgebung, lokales Verhalten unverändert):
+
+```bash
+WSC_ADMIN_USER=claude_test WSC_ADMIN_PASSWORD="$WSC_TEST_ADMIN_PASSWORD" \
+  node scripts/testenv/export-style.cjs 1 /pfad/ausserhalb/des/repos/style.tgz https://woltlab.pf90.de
 ```
 
 Ergebnis des Testlaufs: Installationsprotokoll endet mit `nodeType: end`; Frontend `http://localhost/` liefert
@@ -59,6 +77,68 @@ Geheimnisse: DB-Passwort, Administratorpasswort und ACP-Sitzung liegen ausschlie
 Einschränkungen:
 - Die Cloud-Arbeitsumgebung ist flüchtig; nach einem Neustart muss der Ablauf wiederholt werden.
 - Kein TLS, nur lokal erreichbar. Nicht gegen produktive Systeme verwenden.
+
+### 3a. A2 – Ablageort von Schriftdateien (geprüft 2026-12-07, lokale Instanz)
+
+Quellcode der installierten Instanz (`/var/www/wsc`):
+- `FontManager::getCssFilename()` (`lib/system/style/FontManager.class.php` Z. 64–70): heruntergeladene Familien
+  liegen unter `WCF_DIR . 'font/families/<Familie>/'` (mit `font.css`). Im Auslieferungszustand liegt dort bereits
+  `font/families/Open Sans/` (10 `woff2` + `LICENSE.txt` + `font.css`, aus dem Core-Paket).
+- `StyleCompiler` (Z. 613–622) stellt im SCSS die Funktion `getFont($filename, $family: "/", $version: "")`
+  bereit; Rückgabe `"../font/" + $family + $filename + $version`, wobei ein nicht leeres `$family` zu
+  `families/<Familie>/` wird. Mit `$family = ""` ergibt sich `../font/<datei>`, relativ zu `style/style-<id>.css`
+  also `WCF_DIR/font/<datei>`.
+
+Praxistest mit einem minimalen lokalen Testpaket `com.example.lootandorder.a2a5test` (nur in der flüchtigen
+Instanz, nicht im Repository): `package.xml` mit `<instruction type="file">files.tar</instruction>` und
+`<instruction type="style">style.tgz</instruction>`; `files.tar` enthält `font/lootandorder-a2test/a2-test.woff2`
+(77-Byte-Platzhalter, keine echte Schrift); `individualScss` des Stils enthält
+`src: url(getFont("lootandorder-a2test/a2-test.woff2", ""))`.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Installation über ACP → Pakete (Upload) | „Installation abgeschlossen 100%“; Paket-ID 2 |
+| Ablage | `/var/www/wsc/font/lootandorder-a2test/a2-test.woff2`; `wcf1_package_installation_file_log`: `application = wcf` |
+| HTTP | `GET http://localhost/font/lootandorder-a2test/a2-test.woff2` → `200`, `Content-Type: font/woff2` (Apache) |
+| Kompiliertes CSS (`style/style-3.css`, nach Neuinstallation) | `@font-face{font-family:"LoA2Test";src:url("../font/lootandorder-a2test/a2-test.woff2") format("woff2")}` |
+| Deinstallation | Paket, Stil, Datei, Verzeichnis `font/lootandorder-a2test/` und `images/style-2/` entfernt; File-Log leer |
+
+**Ergebnis A2:** Zielpfad für Cinzel: `font/lootandorder/` (eigener Unterordner unter `WCF_DIR/font/`, nicht
+`font/families/`), File-PIP ohne `application`-Attribut (= `wcf`), Einbindung im `individualScss` per
+`url(getFont("lootandorder/<datei>.woff2", ""))`. Die Paketform A1 (File-PIP + Style-PIP) ist damit lokal
+installier- und deinstallierbar. Offen: Test mit der echten Cinzel-Datei und auf nginx (Content-Type der
+Zielumgebung) – erst mit Freigabe einer Paketinstallation dort.
+
+### 3b. A5 – Verhalten bei `hasDarkMode = 0` (geprüft 2026-12-07, lokale Instanz)
+
+Wichtiger Befund aus dem Quellcode (`lib/data/style/StyleEditor.class.php`):
+- `readStyleData()` Z. 336–338: `case 'hasDarkMode': $data[$element->tagName] = true;` – **allein das Vorhandensein
+  des Elements** setzt den Dunkelmodus, der Inhalt wird nicht ausgewertet. `<hasDarkMode>0</hasDarkMode>` ergibt
+  also `hasDarkMode = 1`. Am Testpaket bestätigt: erste Installation mit `<hasDarkMode>0</hasDarkMode>` →
+  `wcf1_style.hasDarkMode = 1`.
+- `export()` Z. 1010–1012 schreibt das Element nur, wenn der Dunkelmodus aktiv ist; `create()` Z. 1352–1354 setzt
+  `hasDarkMode = 1`, sobald Dunkelmodus-Variablen vorhanden sind.
+- **Konsequenz für den Build:** Für `hasDarkMode = 0` muss `style.xml` das Element **weglassen** und es darf keine
+  `variables_dark.xml`/`variablesDarkMode` geben. Nach Neuinstallation ohne Element: `hasDarkMode = 0`.
+
+Verhalten im Frontend (Teststil als Standardstil per Style-PIP-Attribut `default="true"`):
+
+| Prüfung | `hasDarkMode = 0` (lokal, Stil 3) | Vergleich `hasDarkMode = 1` (extern, Stil 1) |
+|---|---|---|
+| `html[data-color-scheme]`, Gast, System hell | `light` | `light` |
+| `html[data-color-scheme]`, Gast, System dunkel (Playwright `colorScheme: 'dark'`) | `light`, Hintergrund `rgb(250, 250, 250)` | `dark`, Hintergrund `rgb(26, 29, 33)` |
+| angemeldeter Benutzer, System dunkel | `light` | – |
+| Dark-Variablenblock im CSS (`html[data-color-scheme=dark]{--wcf…}`) | fehlt | vorhanden (284 Deklarationen) |
+| statische Core-Regeln `html[data-color-scheme=dark]` | 105 (wirkungslos, da Attribut immer `light`) | 110 |
+| Auswahl „Farbschema“ in Einstellungen (`index.php?settings/`, `select#colorScheme`) | **weiterhin angezeigt** | – |
+
+Ursache der letzten Zeile: `templates/settings.tpl` Z. 83–93 zeigt die Auswahl ohne Bedingung an;
+`StyleHandler::getColorScheme()` (Z. 324–328) liefert bei `!hasDarkMode` im Frontend aber immer `light`.
+
+**Ergebnis A5:** `hasDarkMode = 0` funktioniert wie geplant (immer helles Farbschema-Attribut, kein
+Dark-Variablensatz); unser dunkles Design kommt dann vollständig aus den hellen Variablen + SCSS. Einschränkung:
+Die Farbschema-Auswahl in den Benutzereinstellungen bleibt sichtbar, hat aber keine Wirkung. Ausblenden wäre nur per
+CSS möglich (Selektor `#colorScheme` bzw. dessen `dl`) – Entscheidung in Phase 3/6.
 
 ## 4. Variante Docker Compose (lokal beim Entwickler, Entwurf – ungetestet)
 
@@ -95,9 +175,9 @@ RUN echo "memory_limit=256M" > /usr/local/etc/php/conf.d/wsc.ini
 Die Playwright-Skripte aus Abschnitt 3 sind mit `baseUrl http://localhost` auch gegen diese Variante nutzbar
 (DB-Host dann `db` statt `localhost` – im Skript anzupassen). Nicht getestet.
 
-## 5. Forum (WoltLab Suite Forum 6.2.9) – blockiert
+## 5. Forum (WoltLab Suite Forum 6.2.9) – gelöst über bereitgestellte Instanz (§5b–§5e)
 
-Weg 1 (freigegeben): Paketserver mit der Lizenz des Projektverantwortlichen.
+Weg 1 (freigegeben, **erledigt/aufgegeben**: der Paketserver wird nicht mehr angesprochen): Paketserver mit der Lizenz des Projektverantwortlichen.
 
 - Endpunkt: `POST https://update.woltlab.com/6.2/` mit `packageName=com.woltlab.wbb`,
   `packageVersion=6.2.9`, `apiVersion=2.1`; Authentifizierung per HTTP Basic (Lizenznummer als Benutzer,
@@ -124,22 +204,132 @@ bereit (Anforderungen siehe Abschnitt 5a).
   Zitat, Code-Block, Spoiler, ungelesene Themen, Benutzer mit verschiedenen Gruppen/Rängen
 - Debug-Modus aktiv (lesbares CSS); vor Stil-Importen eine Sicherung bzw. ein Snapshot
 
-### 5b. Stand der bereitgestellten Instanz (geprüft 2026-12-07, nur lesend, ohne Login)
+### 5b. Stand der bereitgestellten Instanz (erste Prüfung 2026-12-07, nur lesend, ohne Login)
 
 - URL: `https://woltlab.pf90.de/` (Repository ist privat; die URL ist kein Geheimnis, Zugangsdaten stehen nicht hier)
 - erreichbar per HTTPS, HTTP 200; Server nginx (Plesk), **PHP 8.4.28** (vom Setup akzeptiert: 8.1.2–8.4.x)
 - Footer: „WoltLab Suite™ 6.2.9“ (Core-Version); Forum vorhanden (`/forum/`, `data-application="wbb"`,
-  Template `boardList`). Die **Forum-Version** ist ohne ACP-Zugang nicht ablesbar – noch zu prüfen.
-- Testdaten: nur die Standardforen „Main Category“ und „Default Forum“, **0 Themen, 0 Beiträge**.
+  Template `boardList`). Forum-Version: siehe §5c (6.2.9).
+- Testdaten vor dem 2026-12-07: nur die Standardforen „Main Category“ und „Default Forum“, 0 Themen (seitdem §5d).
 - Standardstil `style-1`, Farbschema `system` (Hell/Dunkel nach Systemeinstellung).
 - Forenübersicht nutzt in 6.2.9 BEM-Klassen, z. B. `wbbBoardNodeContainerList`, `wbbBoardNodeContainer__header`,
   `wbbBoardNodeList`, `wbbBoardNode__title`, `wbbBoardNode__stats`, `wbbBoardNode__lastPosts`,
   `wbbBoardNode__unreadIcon` (aus dem ausgelieferten HTML, vollständiges Inventar folgt mit Testdaten).
-- ACP-Login mit dem Testkonto: **noch nicht möglich**, die Umgebungsvariable `WSC_TEST_ADMIN_PASSWORD` ist in der
-  laufenden Sitzung nicht gesetzt (Variablen greifen erst beim nächsten Sitzungsstart).
+- Ein leeres Forum (`board/2-default-forum/`) lieferte HTTP 404 mit der normalen Seite „Es ist kein Thema in diesem
+  Forum vorhanden.“ – nicht weiter bewertet (Forum 2 wurde nicht verändert). Die neuen Testforen mit Themen liefern 200.
 
-Alternative (bisheriger Plan): Paketdatei `com.woltlab.wbb.tar` aus dem WoltLab-Kundenbereich bereitstellen; sie wird nur im
-flüchtigen Scratch-Verzeichnis gehalten und über ACP → Pakete installiert, nie committet.
+### 5c. ACP-Befund (2026-12-07, Login als `claude_test`, nur lesend)
+
+ACP-Login per Playwright erfolgreich (Variable `WSC_TEST_ADMIN_PASSWORD` gesetzt, Länge geprüft, Wert nie ausgegeben).
+
+Installierte Pakete (ACP → Pakete, Paketdetailseiten):
+
+| ID | Paket | Bezeichner | Version |
+|---:|---|---|---|
+| 1 | WoltLab Suite Core | `com.woltlab.wcf` | **6.2.9** |
+| 2 | WoltLab Suite Core: Konversationen | `com.woltlab.wcf.conversation` | 6.2.7 |
+| 3 | WoltLab Suite Core: Verwarnungen | `com.woltlab.wcf.infraction` | 6.2.9 |
+| 4 | WoltLab Suite Forum | `com.woltlab.wbb` | **6.2.9** |
+| 5 | WoltLab Suite Core: Importer | `com.woltlab.wcf.exporter` | 6.2.9 |
+| 6 | WoltLab Suite Core: Impressum | `com.woltlab.wcf.legalNotice` | 6.2.0 |
+| 7 | WoltLab Suite Core: Moderierte Benutzergruppen | `com.woltlab.wcf.moderatedUserGroup` | 6.2.8 |
+
+Core und Forum sind 6.2.9 (Anforderung erfüllt). **Abweichung zu V3:** Neben Core und Forum sind fünf weitere
+WoltLab-Pakete installiert (mit dem Forum ausgelieferte Zusatzpakete). Laut V3 laufen auf der Zielseite nur Core
+und Forum – Rückmeldung erforderlich, ob die Zielseite diese Pakete ebenfalls hat (Konversationen, Verwarnungen und
+Impressum erzeugen eigene Seiten/Elemente).
+
+Testkonto `claude_test`: Benutzer-ID 2, Gruppen **Administratoren** und **Moderatoren** (zusätzlich implizit
+„Jeder“, „Registrierte Benutzer“); das ACP-Menü bietet u. a. Pakete installieren, Stile importieren/bearbeiten,
+Optionen, Benutzer- und Forenverwaltung – also volle Administratorrechte. Die hinterlegte E-Mail-Adresse des
+Testkontos ist eine echte Adresse und wird hier nicht dokumentiert.
+
+Weitere Befunde: ein Stil (ID 1 „WoltLab Suite Core 6.0“, Version 6.0.0, Standard); Seitentitel
+„Loot & Order (Test)“; `ENABLE_DEBUG_MODE = false` (laut JS-Konstante im ACP), das ausgelieferte CSS ist minimiert
+(`style-1.css`, 401 609 Byte, 8 Zeilen) – die Anforderung „Debug-Modus aktiv“ aus §5a ist **nicht** erfüllt
+(Änderung von Systemoptionen ist nicht freigegeben, daher nicht geändert).
+
+Stilexport (ACP-Formular, ohne Templates, ohne Paket; `export-style.cjs` mit `WSC_ADMIN_*`): siehe
+`technical-analysis.md` §7 – inhaltlich identisch mit dem Core-Export, daher nicht als eigene Referenz abgelegt.
+
+Netzwerkverhalten: Bei Schreibzugriffen antwortete der Server sporadisch mit einem **serverseitigen** `403 Forbidden`
+(Apache-Fehlerseite „You don't have permission to access this resource“, keine WoltLab-Antwort), zuerst bei
+Schnellantworten im Abstand von ca. 8–10 s; Anfrageinhalt und Token waren bei abgelehnten und angenommenen
+Anfragen bis auf den Nachrichtentext identisch, Ablehnung und Annahme wechselten sich ab. Wiederholung nach 20 s
+war jeweils erfolgreich. Vermutlich Ratenbegrenzung/WAF (ModSecurity o. Ä.) vor WoltLab – **nicht verifiziert**,
+Auskunft des Projektverantwortlichen nötig, bevor Lasttests oder Stilimporte mit vielen Anfragen laufen.
+
+### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
+
+Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die
+Standardforen 1/2 wurden nicht verändert. Werkzeug: Playwright über die regulären ACP-/Frontend-Formulare
+(Skripte nur im flüchtigen Scratch-Verzeichnis). Zugangsdaten der Testbenutzer wurden zufällig erzeugt und nur im
+flüchtigen Scratch-Verzeichnis gehalten (nicht im Repository; nach Sitzungsende verloren – bei Bedarf im ACP neu
+setzen).
+
+**Benutzer** (ACP → Benutzer hinzufügen; E-Mail `<name mit Bindestrichen>@example.com`):
+
+| ID | Name | Gruppen | Rang/Titel (ausgeliefert) |
+|---:|---|---|---|
+| 3 | `lo_test_grunt` | Registrierte Benutzer | „Anfänger“ |
+| 4 | `lo_test_officer` | Registrierte Benutzer, **Moderatoren** | „Moderator“ (`userTitleBadge blue`) |
+| 5 | `lo_test_veteran` | Registrierte Benutzer | eigener Benutzertitel „Veteran der Testgilde“ |
+| 6 | `lo_test_shaman` | Registrierte Benutzer | „Anfänger“; Profilfeld Wohnort „Orgrimmar (fiktiv)“ |
+
+**Foren** (Forum-ACP → Forum hinzufügen; Typ 1 = Kategorie, 0 = Forum, 2 = Link):
+
+| ID | Titel | Typ | Übergeordnet | Besonderheit |
+|---:|---|---|---|---|
+| 3 | Gildenhalle (Test) | Kategorie | – | |
+| 4 | Ankündigungen (Test) | Forum | 3 | |
+| 5 | Allgemeines (Test) | Forum | 3 | |
+| 6 | Vorstellungen (Test) | Forum | 5 | **Unterforum** |
+| 7 | Raids & Dungeons (Test) | Kategorie | – | |
+| 8 | Raidplanung (Test) | Forum | 7 | `postsPerPage = 5` (Seitennavigation) |
+| 9 | Taktiken (Test) | Forum | 7 | |
+| 10 | Handel & Berufe (Test) | Kategorie | – | |
+| 11 | Marktplatz (Test) | Forum | 10 | |
+| 12 | Externer Link (Test) | Link | 10 | `https://example.com/` |
+
+**Themen und Beiträge** (Beitrags-IDs 1–26 lückenlos; Frontend-Formulare bzw. Schnellantwort):
+
+| Thema | Titel | Forum | Startbeitrag (Autor) | Antworten (Beitrags-IDs, Autoren) | Merkmal |
+|---:|---|---:|---|---|---|
+| 1 | Willkommen in der Testgilde (Test, angepinnt) | 4 | 1 (officer) | 2 (grunt), 25 (veteran) | **angepinnt**; Liste, Tabelle |
+| 2 | Gildenregeln (Test, geschlossen) | 4 | 3 (officer) | – | **geschlossen** beim Erstellen |
+| 3 | Hallo aus Orgrimmar (Test, mit Anhang) | 6 | 4 (shaman) | 21 (grunt), 22 (officer) | **Anhang** ID 1 |
+| 4 | Raidplanung Woche 1 (Test, mehrseitig) | 8 | 5 (veteran) | 9–11 (grunt), 12–15 (shaman), 16–18 (officer) | 11 Beiträge → **3 Seiten** |
+| 5 | Biete Kräuter, suche Erz (Test) | 11 | 6 (grunt) | 24 (shaman) | |
+| 6 | Umfrage: Bester Raidtag (Test) | 5 | 7 (grunt) | 19 (veteran), 20 (shaman) | **Umfrage** ID 1 |
+| 7 | BBCode-Beispiele: Zitat, Code, Spoiler, Liste, Tabelle (Test) | 9 | 8 (veteran) | 23 (grunt, mit Zitat) | `[quote]`, `[code=php]`, `[spoiler]`, `[list=1]`, `[table]`, Inline-BBCodes |
+| 8 | Neues Thema, für claude_test ungelesen (Test) | 5 | 26 (shaman) | – | zuletzt erstellt; von `claude_test` nie geöffnet |
+
+- BBCodes wurden als Text eingegeben; die serverseitige Umwandlung wurde vorab über die Editor-**Vorschau**
+  (ohne Speichern) geprüft (`quoteBox`, `codeBox`, `spoilerBox`, Liste, `messageTableOverflow`).
+- **Umfrage 1** „Welcher Raidtag passt am besten? (Test)“, Optionen Mittwoch/Donnerstag/Sonntag, 1 Stimme je
+  Benutzer; Stimmen: veteran → Mittwoch, shaman → Sonntag, grunt → Mittwoch (Badge „Insgesamt 3 Stimmen“).
+- **Anhang 1** an Beitrag 4: selbst erzeugte Testgrafik (PNG 480 × 240, SHA-256
+  `00c93dd066cb698db66d24b44fb49af26cf654a3bfa22581a588edbb31c46c5f`); der Upload-Client hat sie vor dem Hochladen
+  in WebP umgewandelt (`testgrafik.webp`, 3,1 kB; `data-resize-configuration` des Upload-Elements), ausgeliefert
+  über `index.php?file-download/1/`.
+- **Artikel 1** „Testartikel: Gildennachrichten (Test)“, Kategorie 1 („Default Category“), veröffentlicht,
+  Autor `claude_test` (ACP → Artikel hinzufügen, einsprachig).
+- Nebeneffekte: Die Autoren haben ihre Themen abonniert (Formular-Standard „Thema abonnieren“), dadurch
+  Benachrichtigungen an Testbenutzer; Aktivitätspunkte/Statistiken der Testbenutzer; Sitzungen der Testbenutzer.
+- Ungelesen für `claude_test`: Alle neuen Themen waren beim Selektor-Abruf ungelesen (`wbbThread new`,
+  Forum-Badges); Themenseiten wurden für das Inventar bewusst als `lo_test_officer` bzw. Gast abgerufen.
+  Thema 8 wurde von `claude_test` nie geöffnet.
+
+### 5e. Entfernen der Testdaten (Anleitung, noch nicht ausgeführt)
+
+1. Forum-ACP → Foren: Foren 12, 11, 10, 9, 8, 6, 5, 4, 7, 3 löschen (entfernt Themen 1–8, Beiträge 1–26,
+   Umfrage 1, Anhang 1 mit den Foren).
+2. ACP → Artikel: Artikel 1 löschen.
+3. ACP → Benutzer: Benutzer 3, 4, 5, 6 löschen.
+4. ACP → Wartung → Daten aktualisieren (Statistiken, Benutzerzähler) und Cache leeren.
+
+Kontrolle: Paketliste und Stilliste bleiben unverändert (es wurden weder Pakete noch Stile installiert, keine
+Systemoptionen geändert).
 
 ## 6. Arbeitsablauf (geplant)
 
@@ -152,6 +342,8 @@ flüchtigen Scratch-Verzeichnis gehalten und über ACP → Pakete installiert, n
 
 ## 7. Offene Punkte
 
-- Forum-Zugang (V2): Lizenzdaten prüfen/korrigieren oder Paketdatei bereitstellen
-- Nach Forum-Installation: synthetische Testdaten, Core+Forum-Stilexport, Forum-Selektor-Inventar,
-  Prüfung Schrift-Zielpfad (A2) und `hasDarkMode = 0` (A5)
+- Rückmeldung: zusätzliche WoltLab-Pakete der Testinstanz (§5c) vs. V3 „nur Core + Forum“
+- Rückmeldung: sporadische serverseitige `403` der Testinstanz (§5c) – Ratenbegrenzung/WAF?
+- Debug-Modus der Testinstanz (§5a) ist aus; Aktivierung nur nach Freigabe (Systemoption)
+- A2-Rest: echte Cinzel-Datei und Content-Type unter nginx erst mit Freigabe einer Paketinstallation auf der Testinstanz
+- Testdaten bei Projektende oder auf Wunsch nach §5e entfernen

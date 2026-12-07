@@ -27,6 +27,8 @@ log() { printf '[setup] %s\n' "$*"; }
 log "installing packages"
 export DEBIAN_FRONTEND=noninteractive
 # php8.3-gmp: test.php of 6.2.9 requires gmp or bcmath (not listed in the release readme)
+# A fresh container has empty package lists (seen 2026-12-07: "Unable to locate package apache2")
+apt-get update -q >/dev/null
 apt-get install -y -q mariadb-server apache2 libapache2-mod-php8.3 php8.3-gmp unzip >/dev/null
 
 mkdir -p "$STATE_DIR"

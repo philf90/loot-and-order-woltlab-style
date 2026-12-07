@@ -9,26 +9,17 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
+const { STATE, acpLogin } = require('./acp-login.cjs');
 
 const BASE = (process.argv[2] || 'http://localhost').replace(/\/$/, '');
-const STATE = process.env.WSC_TESTENV_STATE || '/var/lib/wsc-testenv';
-
-async function acpLogin(page) {
-  await page.goto(`${BASE}/acp/`);
-  if (await page.locator('input[name=password]').count()) {
-    await page.fill('input[name=username]', 'TestAdmin');
-    await page.fill('input[name=password]', fs.readFileSync(path.join(STATE, 'admin-password'), 'utf8').trim());
-    await Promise.all([page.waitForLoadState('load'), page.click('form [type=submit]')]);
-  }
-  await page.waitForLoadState('networkidle');
-}
 
 (async () => {
   const browser = await chromium.launch();
   const context = await browser.newContext();
   const page = await context.newPage();
   page.setDefaultTimeout(60000);
-  await acpLogin(page);
+  await acpLogin(page, BASE);
+  await page.waitForLoadState('networkidle');
 
   for (let i = 0; i < 10; i++) {
     const url = page.url();
