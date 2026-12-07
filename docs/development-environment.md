@@ -457,6 +457,19 @@ Befund, inklusive der neuen Prüfung auf Schaltflächen in Scroll-Containern (Ge
 doppelt gestartet (einmal mit Standardseiten, einmal mit der Seitenliste; beide ohne Befund). Screenshots der
 Testinstanz nur im Arbeitsverzeichnis.
 
+### 5c-9. Update auf v0.6.4 (Phase 8c Beiträge auf Pergament, 2026-12-07)
+
+Vorab Vorschau ohne Installation (nur GET; Skripte im Arbeitsverzeichnis injizieren das gebaute CSS wie
+`preview-css.cjs`): `lo_test_veteran` bzw. `lo_test_officer` auf Thema 1, 3, 4, 6, 7 und Konversation 1 an 1440/430 px.
+Einmalig zur Sichtprüfung des Editors im Beitrag: als `lo_test_veteran` im eigenen Beitrag (Thema 7) „Bearbeiten“ →
+„Beitrag bearbeiten“ geöffnet, nicht gespeichert; dabei drei POST-Anfragen des Core (zweimal `ajax-proxy` für Menü und
+Editor, einmal `background-queue-perform`), zwei Läufe mit ≥ 20 s Abstand, keine Daten geändert.
+Update mit Konto `claude_test`, `LO_POST_GAP_MS=20000`, eine Anmeldung, alle POST-Antworten HTTP 200, `step=success`:
+- 19:06–19:08 `dist/com.example.lootandorder.style_v0.6.4.tar.gz` (SHA-256
+  `40f0a625305671784c3eb5170c406131946f5dad9a75f6a7a582229ced13f781`), Paketliste ID 10, Version 0.6.4, keine
+  Seitenfehler. Die kompilierte Datei `style/style-3.css` lieferte direkt danach per curl HTTP 404 (vom Core nach dem
+  Update gelöscht); nach einem Seitenaufruf neu erzeugt (`style-3.css?m=1796670604`, 441 958 B, neue Regeln enthalten).
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die

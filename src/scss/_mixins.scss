@@ -70,6 +70,44 @@
 	}
 }
 
+// Dunkle Einlage innerhalb einer Pergamentfläche (Codeblock, Editor): stellt die von lo-parchment-surface
+// umdefinierten Inhaltsvariablen auf die Werte aus src/style/variables.base.xml zurück und setzt den Fokusring
+// wieder in Gold (der Tintenring der Pergamentfläche wäre auf dunklem Grund unsichtbar).
+@mixin lo-dark-content-vars {
+	--wcfContentBackground: #{$lo-obsidian};
+	--wcfContentBackground-rgb: 16 14 13;
+	--wcfContentText: #{$lo-bone};
+	--wcfContentText-rgb: 230 222 210;
+	--wcfContentDimmedText: #{$lo-text-dimmed};
+	--wcfContentDimmedText-rgb: 163 155 144;
+	--wcfContentLink: #{$lo-gold};
+	--wcfContentLink-rgb: 233 165 43;
+	--wcfContentLinkActive: #{$lo-gold-light};
+	--wcfContentLinkActive-rgb: 245 196 99;
+	--wcfContentDimmedLink: #{$lo-silver};
+	--wcfContentDimmedLinkActive: #{$lo-bone};
+	--wcfContentBorder: #{$lo-red-dark};
+	--wcfContentBorderInner: #{$lo-border};
+	--wcfContentContainerBackground: #{$lo-surface};
+	--wcfContentContainerBorder: #{$lo-border};
+	--wcfContentHeadlineText: #{$lo-bone};
+	--wcfContentHeadlineLink: #{$lo-bone};
+	--wcfContentHeadlineLinkActive: #{$lo-gold};
+	--wcfTabularBoxBackgroundActive: #{$lo-steel};
+
+	color: $lo-bone;
+
+	a,
+	button,
+	input,
+	summary,
+	[tabindex] {
+		&:focus-visible {
+			outline-color: $lo-focus-color;
+		}
+	}
+}
+
 // Dunkle Stahlleiste für Kategorie- und Listenköpfe
 @mixin lo-steel-bar {
 	background-color: $lo-category-bg-bottom;

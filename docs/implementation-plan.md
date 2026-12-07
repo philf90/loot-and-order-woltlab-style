@@ -323,7 +323,7 @@ Verifikation der Forum-Selektoren gefüllt.
   und „Hero“ nicht einbezogen (auf den Instanzen nicht belegt). Status-Boxen und Willkommensbanner bleiben bewusst
   ohne Pergament – bitte bestätigen.
 
-### Phase 8 – Qualitätskontrolle · *freigegeben 2026-12-07, begonnen; 8a erledigt und abgenommen (v0.6.3)*
+### Phase 8 – Qualitätskontrolle · *freigegeben 2026-12-07, begonnen; 8a erledigt und abgenommen (v0.6.3), 8c umgesetzt (v0.6.4)*
 Freigaben 2026-12-07: Phase 7 inkl. v0.5.1 abgenommen (Pergament-Boxen und Ausnahmen bestätigt), Phase 8 freigegeben,
 eine moderierte Benutzergruppe auf der Testinstanz und eine lokale axe-core-Installation genehmigt.
 
@@ -391,6 +391,40 @@ andere Form und Rahmen; bis 0.5.1 nur Farben/Kontur aus Phase 6 auf dem Core-Rec
 - **Nicht getestet:** Touch-Geräte (dort kein Hover, wie Core), Browser ohne SVG-`border-image` (nicht bekannt;
   Rückfall wäre die transparente Fläche mit Text – nicht geprüft), Schaltflächen in Dialogen/Dropdowns nur
   stichprobenartig (Filterdialog der Mitgliederliste, Sortier-Dropdown).
+
+**8c – Forenbeiträge auf Pergament** (Vorgabe des Projektverantwortlichen 2026-12-07: „Auch die eigentlichen
+Forenbeiträge sollen in der Pergament Optik dargestellt werden … Überlege zusätzlich wie die Seitenleiste mit dem
+User … nahtlos eingebunden … wird“; löst die Phase-5-Entscheidung „Beiträge bleiben dunkel“ ab)
+- **Bestandsaufnahme** (Testinstanz, nur GET, 1440/430 px, Themen 1/3/4/6/7, Konversation 1, Schnellantwort):
+  Core `style/ui/message.scss` – Beitrag `.message` ab 769 px als Flex-Zeile, Autorenspalte als eigener Kasten
+  (`align-self: flex-start`, `--wcfSidebarBackground`, Rand, Radius) mit 20/30 px Außenabstand zur Inhaltsspalte;
+  ≤ 768 px Spalte als Kopfleiste (`margin: 0 -10px`). Liste mit Trennlinien in `--wcfContentBorder` und 30 px
+  Abstand. Zitat, Spoiler und Codeblock nutzen `--wcfContentBackground`, Code und Editor zusätzlich
+  `--wcfContentText`; Tabellenkopf, Kennzahlen (`dl.dataList > dt`: `--wcfContentDimmedText`), Überschriften
+  (`--wcfContentHeadline*`) und Umfrage (`--wcfContentContainerBackground`) lesen weitere Variablen.
+- **Gestaltung:** Jeder Beitrag ist ein Blatt (`lo-parchment-surface`, Kontur `$lo-border-strong`, rote Kopfkante
+  3 px wie zuvor die Autorenspalte, Innenschatten wie die Themenliste). Die Autorenspalte ist kein eigener Kasten mehr,
+  sondern eine Spalte desselben Blatts: Textur läuft durch, abgesetzt nur durch einen Tintenschleier
+  (`$lo-post-sidebar-veil`) und eine Trennlinie (`$lo-parchment-rule`), über die volle Blatthöhe (`align-self:
+  stretch`); bei „Seitenleiste rechts“ liegt die Linie links. ≤ 768 px wird sie zur Kopfleiste des Blatts mit
+  Trennlinie unten; das Blatt übernimmt den Core-Versatz von 10 px. Rang-Plakette ohne Farbklasse dunkel wie in
+  Boxen; Avatar mit feiner Tintenkontur. Die Core-Außenabstände zwischen Spalte und Inhalt werden Innenabstände
+  (15 px bzw. 20/24 px), Spaltenbreiten des Core (200/240 px) bleiben. Trennlinien der Liste entfallen, Abstand
+  zwischen Blättern 30 px.
+- **Elemente im Blatt:** Zitat mit Tintenschleier und roter Kante (Gold auf Pergament 1,4 : 1), Titel in Tinte;
+  Codeblock bleibt dunkle Einlage (Mixin `lo-dark-content-vars` stellt Inhaltsvariablen und Goldfokus zurück; Prism-
+  Farben unverändert geprüft); Spoiler: Stahlleiste, Inhalt auf Pergament; Tabellen: Linien in Tinte, Zebra
+  `$lo-post-zebra`; Umfrage ohne dunkle Fläche, Balkenbahn in Tinte, Balken `$lo-red-dark` (`$lo-red` nur 2,34 : 1);
+  Signatur ab 769 px mit Deckkraft 0,85 statt 0,8 (Link sonst 4,45 : 1), Hover des Core weiter wirksam; Bearbeiten im
+  Beitrag (`.messageBody.editor`) als dunkle Editor-Einlage. Kopf, Fußnotizen, Kennzahlen, Anhänge, Reaktionen,
+  Plaketten und Schaltflächen folgen über die umdefinierten Variablen bzw. bleiben unverändert.
+- **Links im Beitragstext und in der Signatur unterstrichen** (gilt auch für dunkle Kontexte): Link- und Textfarbe
+  unterscheiden sich auf Pergament nur um 1,12 : 1, auf dunklem Grund um 1,56 : 1 – WCAG 1.4.1 verlangt dann ein
+  zweites Merkmal (bisher nicht erfüllt, bei dieser Prüfung gefunden). Ausnahmen: Schaltflächen, Bildlinks,
+  Zeilennummern im Codeblock.
+- **Bewusst ausgenommen:** Schnellantwort (`li#messageQuickReply`) bleibt ein dunkles Editorformular wie alle
+  übrigen Formulare; reduzierte Listen (`.messageReducedList`).
+- **Aufgeräumt:** verwaister Kommentar am Dateiende von `_messages.scss` (seit Phase 5 ohne Regel) entfernt.
 
 **8b – QS-Suite** (offen)
 - Playwright-Suite (Startseite, Header, Navigation, Forum, Thema, Beitrag, Sidebar, Profil, Login,

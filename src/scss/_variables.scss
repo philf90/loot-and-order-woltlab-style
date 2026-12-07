@@ -144,3 +144,10 @@ $lo-form-error: #ff4747; // Core-Wert des dunklen Schemas; 5,30 : 1 auf Containe
 $lo-form-success: #3fb37a; // 6,74 : 1 auf Container (Core hell: rgb(46,139,87) = 4,20 : 1)
 // Deckkraft der Signatur ab 769 px (Core: 0.6 → Link in Gold 3,80 : 1 gemessen; 0.8 → ≥ 4,5, check-contrast.py)
 $lo-signature-opacity: 0.8;
+
+// Phase 8c: Beiträge auf Pergament (_messages.scss). Overlays liegen über der Textur; Kontraste in check-contrast.py.
+$lo-post-sidebar-veil: rgba(30, 14, 10, 0.08); // Autorenspalte als getönte Spalte desselben Blatts
+$lo-post-zebra: rgba(30, 14, 10, 0.05); // jede zweite Tabellenzeile
+$lo-post-meter-track: rgba(30, 14, 10, 0.18); // Umfrage: Balkenbahn; Balken $lo-red-dark (4,32 : 1, $lo-red nur 2,34)
+$lo-signature-opacity-parchment: 0.85; // Signatur im Blatt: Link 4,88 : 1 (0.8 ergäbe 4,45)
+$lo-post-sheet-shadow: inset 0 0 18px rgba(60, 35, 15, 0.28), 0 2px 8px rgba(0, 0, 0, 0.45);

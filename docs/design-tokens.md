@@ -103,6 +103,20 @@ Phase-8-Tokens (`_variables.scss`, Schaltflächen nach Mockup, `_buttons.scss`):
 | `$lo-focus-color-inset` / `$lo-focus-offset-inset` | `$lo-gold-light` / `-5px` | Fokusrahmen innen in Core-Containern mit `overflow` ≠ visible; ≥ 3,01 : 1 gegen alle Schaltflächenflächen |
 | `$lo-focus-inset-scope` | `.contentInteractionButtons, .searchFilters` | diese Container (Core: `overflow: auto/hidden`) |
 
+Phase 8c – Beiträge auf Pergament (v0.6.4, `_messages.scss`; Overlays liegen über der Textur):
+
+| Token | Wert | Verwendung |
+|---|---|---|
+| `$lo-post-sidebar-veil` | `rgba(30, 14, 10, 0.08)` | Autorenspalte als getönte Spalte des Beitragsblatts; Tinte 9,09, gedimmt 5,14, Benutzername 5,33 : 1 |
+| `$lo-post-zebra` | `rgba(30, 14, 10, 0.05)` | jede zweite Tabellenzeile im Beitrag; Tinte 9,60, Link 5,63 : 1 |
+| `$lo-post-meter-track` | `rgba(30, 14, 10, 0.18)` | Umfrage: Balkenbahn; Balken `$lo-red-dark` 4,32 : 1 (`$lo-red` nur 2,34 : 1) |
+| `$lo-post-sheet-shadow` | `inset 0 0 18px rgba(60,35,15,.28), 0 2px 8px rgba(0,0,0,.45)` | Blattschatten (Innenschatten wie Themenliste) |
+| `$lo-signature-opacity-parchment` | `0.85` | Signatur im Blatt ab 769 px; Link 4,88 : 1 (0,8 ergäbe 4,45 : 1) |
+
+Mixin `lo-dark-content-vars` (`_mixins.scss`): stellt in dunklen Einlagen des Blatts (Codeblock, Bearbeiten im
+Beitrag) die von `lo-parchment-surface` umdefinierten Inhaltsvariablen auf die Werte aus `variables.base.xml` zurück
+und setzt den Fokusring wieder in Gold.
+
 Farbwerte am Mockup gemessen (Pixel von „Jetzt bewerben“ und „Anmelden“ in `reference/design-mockup.png`: Sekundär
 Fläche `#6B2D03` → `#3E2006`, Kontur `#FFC64D` → `#D17501`; Primär Fläche `#CD1012` → `#490D0C`, Kontur `#FC895B` →
 `#F43012`) und für die Textkontraste angepasst (Sekundär oben etwas heller/weniger rot, Primär unten etwas heller).
@@ -262,8 +276,21 @@ Elemente sind nach 1.4.3 ausgenommen; die übrigen info-Paare sind unten begrün
 | `ContentText@$lo-signature-opacity` #BDB6AC | `ContentContainerBackground` #1A1716 | Signatur: Text (Deckkraft) | 8.87 | 4.5 | ok |
 | `ContentLink@$lo-signature-opacity` #C08927 | `ContentContainerBackground` #1A1716 | Signatur: Link (Deckkraft) | 5.81 | 4.5 | ok |
 | `$lo-parchment` #D8BC94 | `$lo-steel` #242222 | Box auf Pergament: Rang-Plakette | 8.70 | 4.5 | ok |
+| `$lo-parchment-ink` #1E0E0A | `$lo-parchment-bg+$lo-post-sidebar-veil` #CFB085 | Beitrag: Autorenspalte Text | 9.09 | 4.5 | ok |
+| `$lo-parchment-dimmed` #4E3B2C | `$lo-parchment-bg+$lo-post-sidebar-veil` #CFB085 | Beitrag: Autorenspalte gedimmt (Credits) | 5.14 | 4.5 | ok |
+| `$lo-parchment-link` #7A110D | `$lo-parchment-bg+$lo-post-sidebar-veil` #CFB085 | Beitrag: Autorenspalte Benutzername | 5.33 | 4.5 | ok |
+| `$lo-parchment-ink` #1E0E0A | `$lo-parchment-bg+$lo-post-sidebar-veil` #CFB085 | Beitrag: Fokusring in der Autorenspalte | 9.09 | 3.0 | ok |
+| `$lo-parchment-ink` #1E0E0A | `$lo-parchment-bg+$lo-post-zebra` #D4B589 | Beitrag: Tabellenzeile (Zebra) | 9.60 | 4.5 | ok |
+| `$lo-parchment-link` #7A110D | `$lo-parchment-bg+$lo-post-zebra` #D4B589 | Beitrag: Link in Tabellenzeile (Zebra) | 5.63 | 4.5 | ok |
+| `$lo-parchment-ink@$lo-signature-opacity-parchment` #3B281E | `$lo-parchment-bg` #DEBE90 | Beitrag: Signatur Text (Deckkraft) | 7.87 | 4.5 | ok |
+| `$lo-parchment-link@$lo-signature-opacity-parchment` #892B21 | `$lo-parchment-bg` #DEBE90 | Beitrag: Signatur Link (Deckkraft) | 4.88 | 4.5 | ok |
+| `$lo-red-dark` #7A110D | `$lo-parchment-bg+$lo-post-meter-track` #BB9E78 | Beitrag: Umfragebalken vs. Bahn | 4.32 | 3.0 | ok |
+| `$lo-post-meter-track` #BB9E78 | `$lo-parchment-bg` #DEBE90 | Beitrag: Umfrage-Balkenbahn vs. Pergament (dekorativ) | 1.43 | – | info |
+| `$lo-red-dark` #7A110D | `$lo-parchment-bg+hover` #D1B287 | Beitrag: Zitatkante (dekorativ, Zitat hat Symbol und Titel) | 5.45 | – | info |
+| `$lo-btn-bottom` #3D2006 | `$lo-parchment-bg` #DEBE90 | Beitrag: Schaltflächenfüllung (unten) vs. Pergament | 8.44 | 3.0 | ok |
+| `$lo-btn-primary-bottom` #5E0F0C | `$lo-parchment-bg` #DEBE90 | Beitrag: Primärfüllung (unten) vs. Pergament | 7.66 | 3.0 | ok |
 
-127 Paare, 0 unter Soll
+140 Paare, 0 unter Soll
 
 Begründung der info-Paare:
 - Fokusring auf Pergament (Gold, 1,20 : 1): Innerhalb von Pergamentflächen setzt `lo-parchment-surface` die

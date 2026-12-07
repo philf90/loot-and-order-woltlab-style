@@ -154,6 +154,20 @@ PAIRS = [
     ("ContentLink@$lo-signature-opacity", "ContentContainerBackground", T, "Signatur: Link (Deckkraft)"),
     # Phase 7 Nachtrag: Boxen auf Pergament – Rang-Plakette ohne Farbklasse dunkel abgesetzt
     ("$lo-parchment", "$lo-steel", T, "Box auf Pergament: Rang-Plakette"),
+    # Phase 8c: Beiträge auf Pergament ("Fläche+$token" = Overlay-Token über der Fläche)
+    ("$lo-parchment-ink", "$lo-parchment-bg+$lo-post-sidebar-veil", T, "Beitrag: Autorenspalte Text"),
+    ("$lo-parchment-dimmed", "$lo-parchment-bg+$lo-post-sidebar-veil", T, "Beitrag: Autorenspalte gedimmt (Credits)"),
+    ("$lo-parchment-link", "$lo-parchment-bg+$lo-post-sidebar-veil", T, "Beitrag: Autorenspalte Benutzername"),
+    ("$lo-parchment-ink", "$lo-parchment-bg+$lo-post-sidebar-veil", U, "Beitrag: Fokusring in der Autorenspalte"),
+    ("$lo-parchment-ink", "$lo-parchment-bg+$lo-post-zebra", T, "Beitrag: Tabellenzeile (Zebra)"),
+    ("$lo-parchment-link", "$lo-parchment-bg+$lo-post-zebra", T, "Beitrag: Link in Tabellenzeile (Zebra)"),
+    ("$lo-parchment-ink@$lo-signature-opacity-parchment", "$lo-parchment-bg", T, "Beitrag: Signatur Text (Deckkraft)"),
+    ("$lo-parchment-link@$lo-signature-opacity-parchment", "$lo-parchment-bg", T, "Beitrag: Signatur Link (Deckkraft)"),
+    ("$lo-red-dark", "$lo-parchment-bg+$lo-post-meter-track", U, "Beitrag: Umfragebalken vs. Bahn"),
+    ("$lo-post-meter-track", "$lo-parchment-bg", I, "Beitrag: Umfrage-Balkenbahn vs. Pergament (dekorativ)"),
+    ("$lo-red-dark", "$lo-parchment-bg+hover", I, "Beitrag: Zitatkante (dekorativ, Zitat hat Symbol und Titel)"),
+    ("$lo-btn-bottom", "$lo-parchment-bg", U, "Beitrag: Schaltflächenfüllung (unten) vs. Pergament"),
+    ("$lo-btn-primary-bottom", "$lo-parchment-bg", U, "Beitrag: Primärfüllung (unten) vs. Pergament"),
 ]
 
 
@@ -221,6 +235,10 @@ def main():
         if name.endswith("+hover"):
             base = colour(name[: -len("+hover")])
             return over(parse(tok["$lo-parchment-hover"]), base)
+        # "Fläche+$lo-token": halbtransparentes Overlay-Token über der Fläche (z. B. Autorenspalte im Beitrag)
+        if "+$" in name:
+            base_name, _, overlay = name.partition("+")
+            return over(parse(tok[overlay]), colour(base_name))
         c = parse(raw(name))
         return over(c, page) if c[3] < 1 else c
 

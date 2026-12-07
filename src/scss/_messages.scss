@@ -1,6 +1,8 @@
 // ---------------------------------------------------------------------------
-// Beitragsansicht (Template thread) und BBCodes. Beiträge bleiben dunkel (Lesbarkeit langer Texte,
-// Code/Zitate); Pergament nur für Listen. Selektoren: forum-selectors.md §4–§6.
+// Beitragsansicht (Template thread, Konversationen) und BBCodes. Selektoren: forum-selectors.md §4–§7.
+// Phase 5 hielt Beiträge dunkel; seit Phase 8c (Vorgabe des Projektverantwortlichen) ist jeder Beitrag einer
+// Beitragsliste ein Pergamentblatt, die Autorenspalte eine getönte Spalte desselben Blatts (Abschnitt unten).
+// Die Regeln bis dahin gelten weiter für dunkle Kontexte (Schnellantwort, Vorschau, reduzierte Listen).
 // ---------------------------------------------------------------------------
 
 // Autorenspalte
@@ -196,4 +198,222 @@ html[data-color-scheme="light"] .codeBox {
 	border: 1px solid $lo-border-strong;
 }
 
-// Thementitel-Kopf: Symbol-Plaketten (angepinnt/Ankündigung) mit Rand in Seitenfarbe (Core: ContentBackground)
+// Links im Beitragstext und in der Signatur unterstrichen: Linkfarbe und Textfarbe unterscheiden sich auf
+// Pergament nur um 1,12 : 1 ($lo-parchment-link/-ink), auf dunklem Grund um 1,56 : 1 (Gold/Bein); WCAG 1.4.1
+// verlangt dann ein zweites Merkmal. Ausnahmen: Schaltflächen, Bildlinks (eigene Regel, damit Browser ohne
+// :has() nur die Ausnahme verwerfen) und die Zeilennummern im Codeblock.
+.messageBody > .messageText a,
+.messageSignature > div a {
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 2px;
+}
+
+.messageBody > .messageText a.button,
+.messageSignature > div a.button,
+.messageBody > .messageText .codeBox a {
+	text-decoration: none;
+}
+
+.messageBody > .messageText a:has(img),
+.messageSignature > div a:has(img) {
+	text-decoration: none;
+}
+
+// ---------------------------------------------------------------------------
+// Phase 8c: Beitrag als Pergamentblatt mit eingebundener Autorenspalte
+// ---------------------------------------------------------------------------
+// Geltung: Beiträge (article.message) in Beitragslisten – Themen (ul.wbbThreadPostList.messageList) und
+// Konversationen (gleiches Markup). Ausgenommen: reduzierte Listen (.messageReducedList) und die Schnellantwort
+// (li#messageQuickReply), die ein Editorformular ist und wie alle Formulare dunkel bleibt. Attribut- statt
+// ID-Selektor, damit die Spezifität im Klassenbereich bleibt.
+// Aufbau: ein Blatt (Rahmen, rote Kopfkante, Textur durchgehend); die Autorenspalte liegt im Blatt, nur mit
+// Tintenschleier und Trennlinie abgesetzt. ≤ 768 px wird sie (Core-Layout) zur Kopfleiste mit Trennlinie unten.
+$lo-post-sheet: ".messageList:not(.messageReducedList) > li:not([id='messageQuickReply']) > .message";
+
+#{$lo-post-sheet} {
+	@include lo-parchment-surface;
+
+	// Variablen, die lo-parchment-surface nicht umstellt, die im Beitrag aber gelesen werden: Überschriften
+	// (htmlContent, eingebettete Inhalte), Container (Umfrage) und die Seitenleisten-Variablen der Autorenspalte
+	--wcfContentHeadlineText: #{$lo-parchment-ink};
+	--wcfContentHeadlineLink: #{$lo-parchment-ink};
+	--wcfContentHeadlineLinkActive: #{$lo-parchment-link};
+	--wcfContentContainerBackground: #{$lo-parchment-hover};
+	--wcfContentContainerBorder: #{$lo-parchment-rule};
+	--wcfSidebarText: #{$lo-parchment-ink};
+	--wcfSidebarLink: #{$lo-parchment-link};
+	--wcfSidebarLinkActive: #{$lo-parchment-ink};
+	--wcfSidebarDimmedText: #{$lo-parchment-dimmed};
+	--wcfSidebarDimmedLink: #{$lo-parchment-dimmed};
+	--wcfSidebarDimmedLinkActive: #{$lo-parchment-ink};
+
+	border: 1px solid $lo-border-strong;
+	border-top: 3px solid $lo-red-dark;
+	box-shadow: $lo-post-sheet-shadow;
+
+	@include screen-sm-down {
+		// Core zieht die Autorenspalte ≤ 768 px um 10 px an den Rand der Inhaltsfläche; das Blatt übernimmt das
+		margin: 0 -10px;
+	}
+}
+
+// Liste: Core trennt Beiträge ab 769 px mit Linien in --wcfContentBorder (oben an der Liste, unten je Eintrag)
+// und 30 px Innenabstand oben/unten. Die Blätter grenzen sich selbst ab; Linien entfallen, Abstand 2 × 15 px.
+.messageList:not(.messageReducedList) {
+	@include screen-md-up {
+		border-top-width: 0;
+
+		> li {
+			border-bottom-width: 0;
+			padding-bottom: 15px;
+			padding-top: 15px;
+		}
+	}
+}
+
+#{$lo-post-sheet} > .messageSidebar {
+	background-color: $lo-post-sidebar-veil;
+	background-image: none;
+	border: 0;
+	border-radius: 0;
+
+	@include screen-md-up {
+		// Core: align-self: flex-start (Kasten so hoch wie sein Inhalt); als Spalte reicht sie über die Blatthöhe
+		align-self: stretch;
+		border-right: 1px solid $lo-parchment-rule;
+	}
+
+	@include screen-sm-down {
+		border-bottom: 1px solid $lo-parchment-rule;
+		margin: 0;
+	}
+
+	.userAvatarImage {
+		box-shadow: 0 0 0 1px $lo-parchment-rule;
+	}
+
+	// Rang-Plakette ohne Farbklasse ist selbst Pergament (oben) und verschwände: dunkel absetzen wie in Boxen
+	#{$lo-user-title-badge-plain} {
+		--background-color: #{$lo-steel};
+		--color: #{$lo-parchment};
+
+		background-color: $lo-steel;
+		border-color: $lo-steel;
+		color: $lo-parchment;
+	}
+}
+
+// Autorenspalte rechts (Benutzeroption „Seitenleiste rechts“): Trennlinie auf der anderen Seite
+#{$lo-post-sheet}.messageSidebarOrientationRight > .messageSidebar {
+	@include screen-md-up {
+		border-left: 1px solid $lo-parchment-rule;
+		border-right: 0;
+	}
+}
+
+// Inhaltsspalte: Core trennt Spalte und Inhalt mit 20/30 px Außenabstand; im Blatt wird daraus Innenabstand.
+// Core-Breiten (200 px ab 769, 240 px ab 1025) bleiben; flex-basis/max-width ohne den entfallenen Außenabstand.
+#{$lo-post-sheet} > .messageContent {
+	@include screen-md {
+		padding: 15px;
+	}
+
+	@include screen-lg {
+		padding: 20px 24px;
+	}
+
+	@include screen-sm-down {
+		padding: 10px;
+	}
+}
+
+#{$lo-post-sheet} > .messageSidebar + .messageContent {
+	@include screen-md {
+		flex-basis: calc(100% - 200px);
+		margin-left: 0;
+		margin-right: 0;
+		max-width: calc(100% - 200px);
+	}
+
+	@include screen-lg {
+		flex-basis: calc(100% - 240px);
+		margin-left: 0;
+		margin-right: 0;
+		max-width: calc(100% - 240px);
+	}
+
+	@include screen-sm-down {
+		margin-top: 0;
+	}
+}
+
+// Elemente im Blatt
+#{$lo-post-sheet} {
+	// Zitat: Tintenschleier statt hellem Schleier, rote statt goldener Kante (Gold auf Pergament nur 1,4 : 1)
+	.quoteBox {
+		background-color: $lo-parchment-hover;
+		border-color: $lo-parchment-rule;
+		border-left-color: $lo-red-dark;
+	}
+
+	.quoteBoxTitle,
+	.quoteBoxIcon {
+		color: $lo-parchment-ink;
+	}
+
+	// Codeblock bleibt eine dunkle Einlage (Prism-Farben sind für dunklen Grund geprüft, siehe oben)
+	.codeBox {
+		@include lo-dark-content-vars;
+	}
+
+	// Tabellen: Kopf bleibt Stahl, Linien und Zebra in Tinte
+	.messageBody > .messageText table {
+		td,
+		th {
+			border-bottom-color: $lo-parchment-rule;
+		}
+
+		tr:nth-child(even) td {
+			background-color: $lo-post-zebra;
+		}
+	}
+
+	// Umfrage: Container im Blatt ohne eigene dunkle Fläche (Variable oben), Balkenbahn in Tinte
+	.pollContainer {
+		border-color: $lo-parchment-rule;
+		border-top-color: $lo-red-dark;
+		box-shadow: none;
+	}
+
+	.pollMeter {
+		background-color: $lo-post-meter-track;
+	}
+
+	.pollMeterValue {
+		background-color: $lo-red-dark;
+	}
+
+	// Signatur: auf Pergament stärker zurückgenommen wäre der Link unter 4,5 : 1
+	.messageSignature {
+		@include screen-md-up {
+			opacity: $lo-signature-opacity-parchment;
+		}
+	}
+
+	// Bearbeiten im Beitrag (Core: .messageBody.editor): Editor wie überall dunkel, als Einlage im Blatt
+	.messageBody.editor {
+		@include lo-dark-content-vars;
+
+		background-color: $lo-surface;
+		border: 1px solid $lo-border-strong;
+		padding: 10px;
+	}
+}
+
+// Core blendet die Signatur bei Hover voll ein (.message:hover .messageSignature); die Regel oben ist spezifischer
+#{$lo-post-sheet}:hover .messageSignature {
+	@include screen-md-up {
+		opacity: 1;
+	}
+}
