@@ -478,6 +478,25 @@ zusätzlich je ein Lauf mit den Standardseiten (Gast und Moderator) ohne Befund;
 `check-components.cjs` je 0. Lokal (Paket 13, Stil 12, 0.5.x-Seitenliste): Responsive 48/48, `check-focus-clip.cjs`
 24 Schaltflächen, 0 abgeschnitten, Frontend/Komponenten 0. Screenshots der Testinstanz nur im Arbeitsverzeichnis.
 
+### 5c-10. Update auf v0.6.5 (Korrektur Erwähnung im Beitragsblatt, 2026-12-07)
+
+Anlass: Die in Phase 8c angelegte Erwähnung (Beitrag 27, §5d) war in 0.6.4 kaum lesbar (Core-Erwähnung nutzt die vom
+Blatt umgestellten Sidebar-Variablen). Update mit Konto `claude_test`, `LO_POST_GAP_MS=20000`, eine Anmeldung, alle
+POST-Antworten HTTP 200, `step=success`:
+- 19:37–19:39 `dist/com.example.lootandorder.style_v0.6.5.tar.gz` (SHA-256
+  `f7e369aec6a8896a317c48eba3ae8dece404939b7d6f481e4448efa82bc1f7cf`), Paketliste ID 10, Version 0.6.5, keine
+  Seitenfehler. Kompilierte Datei nach dem ersten Seitenaufruf neu erzeugt (`style-3.css?m=1796672399`, 442 317 B).
+
+Prüfung (nur GET, installierte 0.6.5): `measure-contrast.cjs` Thema 7 als `lo_test_officer` (1440/430 px), alle Werte
+in `docs/implementation-plan.md` 8c (Erwähnung 7,45 : 1; der Wert 1,18 für `.messageText p` ist ein belegtes
+Messartefakt des Absatzes mit Erwähnungs-Chip); `check-focus-clip.cjs` Thema 7 (1440/932/430 px, Details offen) 65
+Schaltflächen, 0 abgeschnitten; `check-responsive.cjs` Moderator (Forenübersicht, Forum 5, Themen 1/3/6/7,
+Konversation 1) 56/56 ohne Befund; `check-frontend.cjs` mit derselben Seitenliste als Moderator 35/35 ohne Befund
+(neue Option `LO_STORAGE_STATE`; der erste Lauf ohne sie lief als Gast und meldete für Konversation 1 korrekt HTTP 403,
+das Skript wurde danach mit Sitzung zweimal ausgeführt); `check-components.cjs` (Gast) 0. Lokal (Paket 13, Stil 12):
+Responsive 48/48, `check-focus-clip.cjs` 24/0, Frontend/Komponenten 0. Screenshots der Beiträge 27–29 nur im
+Arbeitsverzeichnis.
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die

@@ -117,6 +117,12 @@ Mixin `lo-dark-content-vars` (`_mixins.scss`): stellt in dunklen Einlagen des Bl
 Beitrag) die von `lo-parchment-surface` umdefinierten Inhaltsvariablen auf die Werte aus `variables.base.xml` zurück
 und setzt den Fokusring wieder in Gold.
 
+Erwähnung im Blatt (v0.6.5): Der Core färbt `.userMention` mit `--wcfSidebarBackground`/`--wcfSidebarLink`; weil das
+Blatt die Sidebar-Variablen für die Autorenspalte auf Tinte/Dunkelrot umstellt, setzt die Erwähnung (auch im Editor,
+`.ck.ck-content .mention`) sie lokal auf `$lo-steel`, `$lo-gold`, `$lo-gold-light` zurück: Gold auf Stahl 7,45 : 1
+(Gate und gerendert), Hellgold auf Stahl (:hover) 9,77 : 1, Stahlmarke vs. Pergament 8,95 : 1; ohne Unterstreichung (der Chip ist das
+zweite Merkmal nach WCAG 1.4.1).
+
 Farbwerte am Mockup gemessen (Pixel von „Jetzt bewerben“ und „Anmelden“ in `reference/design-mockup.png`: Sekundär
 Fläche `#6B2D03` → `#3E2006`, Kontur `#FFC64D` → `#D17501`; Primär Fläche `#CD1012` → `#490D0C`, Kontur `#FC895B` →
 `#F43012`) und für die Textkontraste angepasst (Sekundär oben etwas heller/weniger rot, Primär unten etwas heller).
@@ -289,8 +295,11 @@ Elemente sind nach 1.4.3 ausgenommen; die übrigen info-Paare sind unten begrün
 | `$lo-red-dark` #7A110D | `$lo-parchment-bg+hover` #D1B287 | Beitrag: Zitatkante (dekorativ, Zitat hat Symbol und Titel) | 5.45 | – | info |
 | `$lo-btn-bottom` #3D2006 | `$lo-parchment-bg` #DEBE90 | Beitrag: Schaltflächenfüllung (unten) vs. Pergament | 8.44 | 3.0 | ok |
 | `$lo-btn-primary-bottom` #5E0F0C | `$lo-parchment-bg` #DEBE90 | Beitrag: Primärfüllung (unten) vs. Pergament | 7.66 | 3.0 | ok |
+| `$lo-gold` #E9A52B | `$lo-steel` #242222 | Beitrag: Erwähnung (Marke) | 7.45 | 4.5 | ok |
+| `$lo-gold-light` #F5C463 | `$lo-steel` #242222 | Beitrag: Erwähnung :hover | 9.77 | 4.5 | ok |
+| `$lo-steel` #242222 | `$lo-parchment-bg` #DEBE90 | Beitrag: Erwähnungsmarke vs. Pergament | 8.95 | 3.0 | ok |
 
-140 Paare, 0 unter Soll
+143 Paare, 0 unter Soll
 
 Begründung der info-Paare:
 - Fokusring auf Pergament (Gold, 1,20 : 1): Innerhalb von Pergamentflächen setzt `lo-parchment-surface` die

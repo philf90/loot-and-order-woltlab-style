@@ -323,7 +323,7 @@ Verifikation der Forum-Selektoren gefüllt.
   und „Hero“ nicht einbezogen (auf den Instanzen nicht belegt). Status-Boxen und Willkommensbanner bleiben bewusst
   ohne Pergament – bitte bestätigen.
 
-### Phase 8 – Qualitätskontrolle · *freigegeben 2026-12-07, begonnen; 8a erledigt und abgenommen (v0.6.3), 8c umgesetzt (v0.6.4)*
+### Phase 8 – Qualitätskontrolle · *freigegeben 2026-12-07, begonnen; 8a erledigt und abgenommen (v0.6.3), 8c umgesetzt (v0.6.4, Korrektur Erwähnung v0.6.5)*
 Freigaben 2026-12-07: Phase 7 inkl. v0.5.1 abgenommen (Pergament-Boxen und Ausnahmen bestätigt), Phase 8 freigegeben,
 eine moderierte Benutzergruppe auf der Testinstanz und eine lokale axe-core-Installation genehmigt.
 
@@ -439,10 +439,30 @@ User … nahtlos eingebunden … wird“; löst die Phase-5-Entscheidung „Beit
   ohne Befund; `check-frontend.cjs`/`check-components.cjs` je 0; lokal (Core, ohne Forum) Responsive 48/48,
   Fokusrahmen 24/0, Frontend/Komponenten 0. Sichtprüfung 1440/932/430 px als Veteran und Moderator (Auswahl-
   Checkbox im Beitragskopf), Schnellantwort, Konversation, Umfrage, Anhang, geöffneter Spoiler, Editor im Beitrag.
-- **Nicht getestet (keine Testdaten):** gelöschte/deaktivierte Beiträge, Beiträge ignorierter Benutzer, Erwähnungen,
-  Überschriften, eingebettete Medien, Inline-Code (das Testthema enthält `[icode]` als Klartext), Benutzernamen mit
-  Gruppenfarbe aus dem ACP (Kontrast hängt von der gewählten Farbe ab), Tabellen mit Kopfzeile `th`; nur Chromium.
-  Keine Repository-Screenshots (Forum nur auf der Testinstanz).
+- **Nachtrag 0.6.5 – zusätzliche Testdaten (freigegeben 2026-12-07) und Korrektur:** Auf der Testinstanz in Thema 7
+  angelegt: Beitrag 27 (`lo_test_veteran`: Überschriften h2/h3, Inline-Code, Tabelle mit Kopfzeile `th`, Erwähnung),
+  Beitrag 28 (`lo_test_grunt`, deaktiviert), Beitrag 29 (`lo_test_shaman`, gelöscht mit Grund); Protokoll in
+  `docs/development-environment.md` §5d. **Befund:** Die Erwähnung (`.userMention`) war in 0.6.4 kaum lesbar – der
+  Core färbt sie mit `--wcfSidebarBackground`/`--wcfSidebarLink`, und das Blatt hatte die Sidebar-Variablen für die
+  Autorenspalte auf Tinte/Dunkelrot umgestellt (dunkelrot auf dunklem Grund). **Korrektur 0.6.5:** Erwähnung (auch im
+  Editor, `.ck.ck-content .mention`) setzt die drei Variablen lokal zurück (Stahl, Gold, Hellgold), ohne Unterstreichung
+  (Chip ist zweites Merkmal); gerendert 7,45 : 1. Kontrast-Gate jetzt 143 Paare, 0 unter Soll.
+- **Getestet 0.6.5 (installiert, Testinstanz, nur GET):** `measure-contrast.cjs` Thema 7 (Moderator, 1440/430 px):
+  Erwähnung 7,45, h2 9,57, h3 9,43, `th` 8,70, Inline-Code (`kbd`, Core-Kasten) 9,74, eingeklappter gelöschter Beitrag
+  Titel 9,63 / Text 9,69 / Link 6,00, Plakette „Deaktiviert“ (Core grün) 4,63, Signatur Text 7,34 / Link 4,56,
+  Zeitangabe 5,33, Benutzername 4,77, Beitragstext 8,49 : 1. Der Selektor `.messageText p` meldete zunächst 1,18 : 1:
+  **Messartefakt**, belegt – betroffen ist nur der Absatz mit Erwähnung (`p:has(.userMention)` 1,18, alle übrigen 16
+  Absätze 8,49); das Werkzeug misst die Textbox aller Inhalte des Absatzes, die den dunklen Chip einschließt; die
+  Textknoten des Absatzes enden exakt am Chip (1440 px: Text x 322–410,70, Chip ab 410,70; 430 px: 24–106,78 / ab
+  106,78), keine Überdeckung. Grenze im Kopf von `measure-contrast.cjs` dokumentiert. Fokus Thema 7 (1440/932/430 px,
+  Details offen) 65 Schaltflächen, 0 abgeschnitten; `check-responsive.cjs` Moderator (Forenübersicht, Forum 5, Themen
+  1/3/6/7, Konversation 1) 56/56 ohne Befund; `check-frontend.cjs` als Moderator (neu: `LO_STORAGE_STATE`; bisher lief
+  das Skript nur als Gast, Konversation 1 lieferte dann korrekt HTTP 403) 35/35 ohne Befund; `check-components.cjs`
+  (Gast) 0. Lokal 0.6.5: Responsive 48/48, Fokusrahmen 24/0, Frontend/Komponenten 0. Sichtprüfung der Beiträge
+  27–29 an 1440/430 px (Screenshots nur im Arbeitsverzeichnis).
+- **Nicht getestet:** Beiträge ignorierter Benutzer, eingebettete Medien, Benutzernamen mit Gruppenfarbe aus dem ACP
+  (Kontrast hängt von der gewählten Farbe ab); nur Chromium. Keine Repository-Screenshots (Forum nur auf der
+  Testinstanz).
 
 **8b – QS-Suite** (offen)
 - Playwright-Suite (Startseite, Header, Navigation, Forum, Thema, Beitrag, Sidebar, Profil, Login,

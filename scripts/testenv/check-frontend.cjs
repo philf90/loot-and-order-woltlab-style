@@ -1,5 +1,6 @@
 'use strict';
-// Frontend-Prüfung eines installierten Stils (nur lesend, als Gast).
+// Frontend-Prüfung eines installierten Stils (nur lesend, als Gast; LO_STORAGE_STATE=<datei>: vorhandene Sitzung
+// (Playwright storageState, wird nur gelesen), z. B. für Konversationen, die Gäste nicht sehen).
 //   node scripts/testenv/check-frontend.cjs [baseUrl] [screenshotDir]
 // Je Seite und Viewport: Konsolen-/Seitenfehler, HTTP-Fehler ≥ 400, Requests an fremde Hosts,
 // horizontales Scrollen (scrollWidth > clientWidth), berechnete Basis-Styles, geladene Schriften.
@@ -30,7 +31,7 @@ const VIEWPORTS = process.env.LO_VIEWPORTS
   let problems = 0;
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
   for (const [w, h] of VIEWPORTS) {
-    const context = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+    const context = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, ...(process.env.LO_STORAGE_STATE ? { storageState: process.env.LO_STORAGE_STATE } : {}) });
     for (const [name, url] of PAGES) {
       const page = await context.newPage();
       const issues = [];

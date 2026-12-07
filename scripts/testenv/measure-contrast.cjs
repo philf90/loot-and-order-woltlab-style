@@ -10,6 +10,9 @@
 // Teilnehmer sehen (Konversationen); die Datei wird nur gelesen.
 // Gemessen wird nur der sichtbare Teil des Textes: beschnitten auf Vorfahren mit overflow ≠ visible, die
 // Viewportbreite und den von anderen Elementen nicht überdeckten Bereich (elementFromPoint).
+// Grenze: Gemessen wird die Textbox aller Inhalte des Elements. Liegt darin ein Kindelement mit eigenem Hintergrund
+// (z. B. Erwähnungs-Chip .userMention in einem Absatz), zählen dessen Pixel mit – Ergebnis dann aufteilen, z. B.
+// "p:not(:has(.userMention))" und das Kindelement selbst messen.
 // Ausgabe: je Selektor schlechtester Wert; Exit 1, wenn ein Wert < 4,5 : 1 liegt (LO_MIN_RATIO überschreibt).
 const fs = require('fs');
 const path = require('path');
