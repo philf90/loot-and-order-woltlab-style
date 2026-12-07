@@ -1,7 +1,8 @@
 // ---------------------------------------------------------------------------
 // Schaltflächen nach Mockup (Phase 8; vorher Phase 6: Verlauf + Kontur auf Core-Rechteck). Form: abgeschrägte Ecken,
-// Verlauf, Außen- und Innenkontur als Nine-Slice-SVG (lo-button-svg, _mixins.scss) – keine Größenänderung, der
-// Fokusrahmen bleibt sichtbar. Standard = Sekundär (Braun, Goldkontur), Primär = Rot mit hellroter Kontur
+// Verlauf, Außen- und Innenkontur als Nine-Slice-SVG (lo-button-svg, _mixins.scss) – Rahmenbreite und Innenabstand
+// bleiben wie im Core (nur die halbfette Schrift macht Beschriftungen etwas breiter), der Fokusrahmen wird nicht
+// beschnitten. Standard = Sekundär (Bernstein, Goldkontur), Primär = Rot mit hellroter Kontur
 // (reference/design-mockup.png: „Jetzt bewerben“ / „Zur Forenübersicht“).
 // Core-Regeln: style/ui/button.scss (input[type=button|reset|submit], .button, a.button; input[type=submit] ist
 // dort immer Primär; Hover nur html:not(.touch); deaktiviert mit !important).
@@ -70,6 +71,52 @@ html:not(.touch) :is(input[type="button"].buttonPrimary, input[type="submit"], .
 :is(#{$lo-focus-inset-scope}) :is(input[type="button"], input[type="reset"], input[type="submit"], .button, a.button):not(#{$lo-btn-exclude}):focus-visible {
 	outline-color: $lo-focus-color-inset;
 	outline-offset: $lo-focus-offset-inset;
+}
+
+// Abstände: Der Core reiht Schaltflächen teils als verbundene Gruppe (1 px, Ecken innen gerade), teils mit 5 px.
+// Abgeschrägte Einzelschaltflächen brauchen einheitlich Luft ($lo-btn-gap).
+// Interaktionsleiste über Listen/Themen: Core scrollt sie seitlich (.contentInteractionButtons { overflow: auto });
+// auf schmalen Bildschirmen wurde die letzte Schaltfläche abgeschnitten (Rückmeldung 2026-12-07, 430 px: Inhalt
+// 386 px in 324 px). Die Hülle wird aufgelöst (display: contents, kein Core-JS greift darauf zu), alle Schaltflächen
+// der Leiste brechen gemeinsam rechtsbündig um.
+.contentInteractionButtonContainer {
+	flex-wrap: wrap;
+	gap: $lo-btn-gap;
+	justify-content: flex-end;
+}
+
+.contentInteractionButtons {
+	display: contents;
+}
+
+.contentInteractionButton:not(:first-child),
+.contentInteractionShareButton,
+.contentInteractionDropdown {
+	margin-left: 0;
+}
+
+.contentInteractionShareButton,
+.contentInteractionDropdown {
+	flex: 0 0 auto;
+}
+
+// Verbundene Gruppen (Core .buttonGroup, per @extend auch die Beitrags-Fußleisten) und Artikel-Fußleiste
+:is(.buttonGroup, .messageFooterButtons, .messageFooterButtonsExtra) {
+	gap: $lo-btn-gap;
+	margin-bottom: 0;
+
+	> li {
+		margin-bottom: 0;
+	}
+
+	> li:not(:last-child) {
+		margin-right: 0;
+	}
+}
+
+.entry__footerButtons,
+.listView__header__buttons {
+	gap: $lo-btn-gap;
 }
 
 // Kopfsuche: Segmentkontur wie vor Phase 8 (Fläche/Farben vom Core: --wcfHeaderMenuLink*)

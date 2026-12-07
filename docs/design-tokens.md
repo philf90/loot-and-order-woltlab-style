@@ -99,6 +99,7 @@ Phase-8-Tokens (`_variables.scss`, Schaltflächen nach Mockup, `_buttons.scss`):
 | `$lo-btn-success-*` / `-warning-*` / `-danger-*` | `#1B7A4C`/`#0F4A2D` · `#F0B440`/`#C98A1C` · `#9A1610`/`#5A0C08` | Opt-in `loButton--*` (weiß 5,34 / Tinte 6,36 / weiß 8,41 : 1 am ungünstigeren Ende) |
 | `$lo-btn-font-weight` | `600` | Beschriftung halbfett (Mockup); Inter ist variabel, keine synthetische Fettung |
 | `$lo-btn-chamfer-width` / `-small` | `10px` / `7px` | Kantenbereich des Nine-Slice (`border-image-width`); Schräge 6,3 bzw. ca. 4,4 px |
+| `$lo-btn-gap` | `8px` | Abstand zwischen nebeneinander liegenden Schaltflächen (v0.6.3; Core: Gruppen 1 px, sonst 5 px) |
 | `$lo-focus-color-inset` / `$lo-focus-offset-inset` | `$lo-gold-light` / `-5px` | Fokusrahmen innen in Core-Containern mit `overflow` ≠ visible; ≥ 3,01 : 1 gegen alle Schaltflächenflächen |
 | `$lo-focus-inset-scope` | `.contentInteractionButtons, .searchFilters` | diese Container (Core: `overflow: auto/hidden`) |
 

@@ -323,7 +323,7 @@ Verifikation der Forum-Selektoren gefüllt.
   und „Hero“ nicht einbezogen (auf den Instanzen nicht belegt). Status-Boxen und Willkommensbanner bleiben bewusst
   ohne Pergament – bitte bestätigen.
 
-### Phase 8 – Qualitätskontrolle · *freigegeben 2026-12-07, begonnen; 8a erledigt (v0.6.2)*
+### Phase 8 – Qualitätskontrolle · *freigegeben 2026-12-07, begonnen; 8a erledigt und abgenommen (v0.6.3)*
 Freigaben 2026-12-07: Phase 7 inkl. v0.5.1 abgenommen (Pergament-Boxen und Ausnahmen bestätigt), Phase 8 freigegeben,
 eine moderierte Benutzergruppe auf der Testinstanz und eine lokale axe-core-Installation genehmigt.
 
@@ -353,7 +353,8 @@ andere Form und Rahmen; bis 0.5.1 nur Farben/Kontur aus Phase 6 auf dem Core-Rec
   Suchfilter). Lösung ohne Eingriff in Core-Overflow: in diesen Containern liegt der Ring 3–5 px innen in hellerem
   Gold (`$lo-focus-color-inset`, ≥ 3,01 : 1 gegen alle Schaltflächenflächen). Neues Prüfwerkzeug
   `scripts/testenv/check-focus-clip.cjs` (erzwingt `:focus-visible` per DevTools-Protokoll).
-- **Versionen:** 0.6.0 (Form), 0.6.1 (Fokus innen in Interaktionsleisten), 0.6.2 (auch Suchfilter); jeweils lokal
+- **Versionen:** 0.6.0 (Form), 0.6.1 (Fokus innen in Interaktionsleisten), 0.6.2 (auch Suchfilter), 0.6.3
+  (Abstände, Umbruch der Interaktionsleiste, Nachtrag unten); jeweils lokal
   und auf der Testinstanz per Paket-Update installiert.
 - **Getestet:** Kontrast-Gate 127 Paare, 0 unter Soll (Text gegen beide Verlaufsenden; kleinster Wert Primär-Hover
   oben 4,87 : 1). Gerendert (`measure-contrast.cjs`, Testinstanz): `.button` min. 7,16 : 1, `.button span` 7,22 : 1;
@@ -364,12 +365,29 @@ andere Form und Rahmen; bis 0.5.1 nur Farben/Kontur aus Phase 6 auf dem Core-Rec
   `check-frontend.cjs`/`check-components.cjs` je 0 Befunde (0.6.0 und 0.6.2). `check-focus-clip.cjs` auf 0.6.2:
   Testinstanz 106, lokal 39 Schaltflächen, 0 abgeschnitten. Tab-Navigation: Fokusrahmen an allen geprüften
   Schaltflächen sichtbar (`tests/screenshots/phase8-v0.6.0/`).
-- **Nicht umgesetzt (Entscheidung offen):** Das Mockup zeigt auch abgeschrägte Hauptnavigations-Reiter und ein
-  gerundetes Suchfeld mit Metallrand; beides ist nicht Teil der Schaltflächen und unverändert.
-- **Bekannte Ungenauigkeit im Quelltext:** Der Kopfkommentar in `_buttons.scss` sagt „keine Größenänderung“ und
-  „Braun“; richtig ist: Rahmenbreite und Innenabstand bleiben, die halbfette Schrift macht Beschriftungen etwas
-  breiter; Sekundär ist Bernstein. Korrektur mit dem nächsten Release, weil Kommentare Teil von `individualScss`
-  sind und den Paket-SHA ändern (installiert ist 0.6.2 mit `f357eba6…`).
+- **Freigegeben 2026-12-07, noch nicht umgesetzt:** abgeschrägte Hauptnavigations-Reiter und gerundetes Suchfeld
+  mit Metallrand wie im Mockup (nächster Schritt 8a-2).
+- **Nachtrag v0.6.3 (Rückmeldung 2026-12-07 mit Handy-Screenshots: Schaltflächen abgenommen; mobil wird eine
+  Schaltfläche abgeschnitten, im Querformat fehlen Abstände):**
+  - *Ursache abgeschnitten:* Der Core lässt die Interaktionsleiste seitlich scrollen
+    (`.contentInteractionButtons { overflow: auto }`); bei 430 px war ihr Inhalt 386 px breit, sichtbar 324 px
+    („1. offizieller Beitrag“ abgeschnitten). Lösung: Hülle per `display: contents` aufgelöst (kein Core-JS greift
+    auf die Klasse zu, nur Templates), `.contentInteractionButtonContainer` bricht rechtsbündig um.
+  - *Ursache Abstände:* Der Core reiht Schaltflächen als verbundene Gruppe mit 1 px (Interaktionsleiste,
+    Beitrags-Fußleisten über `.buttonGroup`, Artikel-Fußleiste) bzw. mit 5 px. Für abgeschrägte Einzelschaltflächen
+    jetzt einheitlich `$lo-btn-gap` 8 px.
+  - *Lücke im Test:* `check-responsive.cjs` nahm Überstand in Scroll-Containern bewusst aus und meldete den Fehler
+    deshalb nicht; es prüft jetzt zusätzlich, ob Schaltflächen teilweise außerhalb eines Scroll-/Clip-Containers
+    liegen (Gegenprobe auf der installierten 0.6.2: Befund „1. offizieller Beitrag“ bei 430 px).
+  - *Weiterer Punkt auf dem Screenshot:* Die goldene Schaltfläche hinter „Zum Seitenanfang“ ist „Reagieren“ unter dem
+    ersten Beitrag (gemessen x 371–407 px, 20 px unter der Tabelle), die unter die fest positionierte Schaltfläche
+    scrollt – Core-Verhalten, keine Änderung.
+  - Kopfkommentar in `_buttons.scss` korrigiert (Rahmenbreite/Innenabstand unverändert, Bernstein).
+  - *Getestet (0.6.3, installiert):* Testinstanz Responsive Gast 48/48 und Moderator `lo_test_officer` (Forenübersicht,
+    Forum 5, Thema 1, Mitglieder, Artikel, Konversation) 48/48, Fokusrahmen 162 Schaltflächen bei 1440/932/430 px
+    0 abgeschnitten, keine Schaltflächenabstände < 6 px, Frontend/Komponenten 0; lokal Responsive 48/48,
+    Fokusrahmen 39/0, Frontend/Komponenten 0. Emuliert mit Chromium (Touch, 430 × 932, 932 × 430, 360 × 780),
+    nicht auf einem echten iPhone/Safari.
 - **Nicht getestet:** Touch-Geräte (dort kein Hover, wie Core), Browser ohne SVG-`border-image` (nicht bekannt;
   Rückfall wäre die transparente Fläche mit Text – nicht geprüft), Schaltflächen in Dialogen/Dropdowns nur
   stichprobenartig (Filterdialog der Mitgliederliste, Sortier-Dropdown).

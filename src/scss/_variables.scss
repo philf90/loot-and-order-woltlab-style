@@ -94,6 +94,7 @@ $lo-btn-danger-bottom: #5a0c08;
 $lo-btn-font-weight: 600; // Mockup: halbfette Beschriftung (Inter ist variabel, 600 wird nicht synthetisiert)
 $lo-btn-chamfer-width: 10px; // Kantenbereich des Nine-Slice (Schräge 6 px)
 $lo-btn-chamfer-width-small: 7px; // .button.small (Schräge ca. 4 px)
+$lo-btn-gap: 8px; // Abstand zwischen nebeneinander liegenden Schaltflächen (Core: Gruppen 1 px, sonst 5 px)
 $lo-focus-color-inset: $lo-gold-light; // innen liegender Fokusrahmen auf Schaltflächen: ≥ 3 : 1 gegen alle Flächen
 $lo-focus-offset-inset: -5px; // Ring 3–5 px innerhalb des Randes: innerhalb der Schräge und des Innenabstands
 $lo-focus-inset-scope: ".contentInteractionButtons, .searchFilters"; // Core-Container mit overflow ≠ visible

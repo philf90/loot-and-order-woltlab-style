@@ -10,7 +10,8 @@
 // Interaktion und ohne Überdeckung der Inhaltsbox; abgeschnittene Texte
 // (text-overflow: ellipsis mit scrollWidth > clientWidth); kleinste Schriftgröße sichtbarer Texte;
 // Bedienelemente in Kopf/Navigation unter 24 × 24 px (WCAG 2.2, 2.5.8).
-// Befunde (Exit 1): Overflow, überstehende Elemente, Dekoration über Inhalt/Bedienelementen, Schrift < 12 px.
+// Befunde (Exit 1): Overflow, überstehende Elemente, Dekoration über Inhalt/Bedienelementen, Schrift < 12 px,
+// Schaltflächen teilweise außerhalb des sichtbaren Bereichs eines Scroll-/Clip-Containers (seit v0.6.3).
 // Abgeschnittene Texte und kleine Ziele werden berichtet, sind aber kein Abbruchgrund (oft Core-Verhalten).
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -121,6 +122,24 @@ const VIEWPORTS = (process.env.LO_VIEWPORTS || '2560x1440,1920x1080,1440x900,128
             truncated.push(`${e.tagName.toLowerCase()}.${String(e.className).trim().split(/\s+/).slice(0, 2).join('.')}`);
           }
         }
+        // Schaltflächen, die in einem Scroll-/Clip-Container teilweise außerhalb seines sichtbaren Bereichs liegen
+        // (v0.6.3: Core-Interaktionsleiste scrollte seitlich, letzte Schaltfläche bei 430 px abgeschnitten – vom
+        // Overflow-Test oben nicht erfasst, weil er Scroll-Container ausnimmt)
+        const clippedButtons = [];
+        for (const e of document.querySelectorAll('input[type=button],input[type=reset],input[type=submit],.button,a.button')) {
+          if (!visible(e) || !e.checkVisibility({ contentVisibilityAuto: true }) || e.closest('.pageAction')) continue;
+          const r = e.getBoundingClientRect();
+          if (r.width < 2) continue;
+          for (let x = e.parentElement; x && x !== document.body; x = x.parentElement) {
+            const s = getComputedStyle(x);
+            if (s.display === 'contents' || (s.overflowX === 'visible' && s.overflowY === 'visible')) continue;
+            const c = x.getBoundingClientRect();
+            const l = c.left + x.clientLeft, rt = l + x.clientWidth, t = c.top + x.clientTop, b = t + x.clientHeight;
+            if (r.left < l - 1 || r.right > rt + 1 || (s.overflowY !== 'visible' && (r.top < t - 1 || r.bottom > b + 1))) {
+              clippedButtons.push(`${(e.innerText || e.value || e.getAttribute('aria-label') || '').trim().slice(0, 24)} in ${x.tagName.toLowerCase()}.${String(x.className).trim().split(/\s+/)[0] || ''}`);
+            }
+          }
+        }
         // kleinste Schrift sichtbarer Texte (Elemente mit eigenem Textknoten)
         let minFont = 99, minFontEl = '';
         for (const e of document.body.querySelectorAll('*')) {
@@ -147,7 +166,7 @@ const VIEWPORTS = (process.env.LO_VIEWPORTS || '2560x1440,1920x1080,1440x900,128
           bgAttachment: getComputedStyle(document.body).backgroundAttachment,
           decorations: decos.length, ornaments: ornaments.map((o) => `${o.frame}${o.pe} ${o.left}…${o.right} y${o.top} out${o.outX}/${o.outY} depth${o.depth}`), decoIssues,
           truncated: [...new Set(truncated)].slice(0, 6), truncatedCount: truncated.length,
-          minFont, minFontEl, smallTargets: small.slice(0, 6),
+          minFont, minFontEl, smallTargets: small.slice(0, 6), clippedButtons,
         };
       });
       const issues = [];
@@ -155,6 +174,7 @@ const VIEWPORTS = (process.env.LO_VIEWPORTS || '2560x1440,1920x1080,1440x900,128
       if (m.offenders.length) issues.push('elements beyond viewport: ' + m.offenders.join(', '));
       if (m.decoIssues.length) issues.push('decoration: ' + [...new Set(m.decoIssues)].join(', '));
       if (m.minFont < 12) issues.push(`font below 12px: ${m.minFont}px (${m.minFontEl})`);
+      if (m.clippedButtons.length) issues.push('buttons clipped by scroll/clip container: ' + [...new Set(m.clippedButtons)].join(', '));
       errors.forEach((e) => issues.push('pageerror: ' + e));
       problems += issues.length;
       console.log(JSON.stringify({ viewport: `${w}x${h}`, page: name, ...m, issues }));

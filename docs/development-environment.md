@@ -431,7 +431,7 @@ behoben war (unsichtbares Core-Optionsmenü der Konversationsliste, §6 Punkt 8)
 Forenübersicht, Thema 7 an 1440/390 px): 12 Selektoren, kleinster Wert 5,15 : 1; mit Vorschau angemeldet zusätzlich
 Box-Menüs 5,35, Speicherplatz 5,57, „Angemeldet als“ 5,77, Rang-Plakette 8,70 : 1.
 
-### 5c-8. Updates auf v0.6.0, v0.6.1, v0.6.2 (Phase 8a Schaltflächen, 2026-12-07)
+### 5c-8. Updates auf v0.6.0 bis v0.6.3 (Phase 8a Schaltflächen, 2026-12-07)
 
 Vorab Vorschau ohne Installation (nur GET; Inventar-Skript im Arbeitsverzeichnis, injiziert das gebaute CSS wie
 `preview-css.cjs`): `lo_test_veteran` auf 10 Seiten (Dashboard, Forenübersicht, Forum 5, Thema 1, Konversation 1,
@@ -441,6 +441,7 @@ Einstellungen, Mitglieder, Artikel 1, Benachrichtigungen, Suche), 0 Seitenfehler
   `23f9bf41ca1b955ab455f224179b76d3e4dedaddaa61181397279eb20df9fcab`), Paketliste ID 10, Version 0.6.0.
 - 17:48–17:50 `…_v0.6.1.tar.gz` (`6d8d82806fc3301d063cf24213a17fbcbb23d3b34407e29314e9724b44eeeaae`), Version 0.6.1.
 - 17:56–17:58 `…_v0.6.2.tar.gz` (`f357eba6da9b5ebce9d175693a6f92248ea2c55d0285cdb39607ce9d65c5d1cf`), Version 0.6.2.
+- 18:19–18:21 `…_v0.6.3.tar.gz` (`8b80d00a3a556e7d3f3ed1b3eb8390e4666b24772a16895c24368b606e5fe599`), Version 0.6.3.
 
 Prüfung (nur GET): auf 0.6.0 `check-responsive.cjs` Gast 6 Seiten × 8 Viewports 48/48, angemeldet (`lo_test_veteran`:
 Dashboard, Thema 1, Konversation 1, Einstellungen, Mitglieder) 40/40 ohne Befund; `check-frontend.cjs`,
@@ -448,7 +449,11 @@ Dashboard, Thema 1, Konversation 1, Einstellungen, Mitglieder) 40/40 ohne Befund
 Dashboard/Anmeldung/Suche/Mitglieder an 1440/390 px, angemeldet Thema 1/Forum 5 an 1440 px): kleinster Wert 7,16 : 1
 (weiß auf Primär), Sekundär 8,18 : 1. `check-focus-clip.cjs` auf 0.6.2 (angemeldet, 10 Seiten, 1440/390 px, Details
 aufgeklappt): 106 Schaltflächen, 0 abgeschnitten (0.6.0: 15 abgeschnitten in Interaktionsleisten, dazu die
-Datumsauswahl der Suchfilter). Hinweis: Ein Gast-Lauf von `check-responsive.cjs` auf 0.6.0 wurde versehentlich
+Datumsauswahl der Suchfilter). Auf 0.6.3 (Abstände, Umbruch der Interaktionsleiste): `check-responsive.cjs` Gast
+48/48, Moderator `lo_test_officer` (Forenübersicht, Forum 5, Thema 1, Mitglieder, Artikel, Konversation) 48/48 ohne
+Befund, inklusive der neuen Prüfung auf Schaltflächen in Scroll-Containern (Gegenprobe auf 0.6.2: Befund);
+`check-focus-clip.cjs` 162 Schaltflächen bei 1440/932/430 px, 0 abgeschnitten; `check-frontend.cjs`/
+`check-components.cjs` je 0. Hinweis: Ein Gast-Lauf von `check-responsive.cjs` auf 0.6.0 wurde versehentlich
 doppelt gestartet (einmal mit Standardseiten, einmal mit der Seitenliste; beide ohne Befund). Screenshots der
 Testinstanz nur im Arbeitsverzeichnis.
 
@@ -623,7 +628,10 @@ Systemoptionen geändert).
    Inhaltsfläche: im Viewport, `pointer-events: none`, Überstand, Motivtiefe ≤ Rahmen + Innenabstand der betroffenen
    Kanten; Motivtiefe = 30 % der Kantenlänge laut Alphakanal minus Überstand), abgeschnittene Texte, kleinste
    Schrift (Befund < 12 px), Ziele in Kopf/Navigation < 24 px (nur berichtet). Exit 1 bei Befund. Als unsichtbar
-   gelten auch Elemente mit Deckkraft 0 eines Vorfahren (v0.5.1; Core-Optionsmenü der Konversationsliste). Beobachtung
+   gelten auch Elemente mit Deckkraft 0 eines Vorfahren (v0.5.1; Core-Optionsmenü der Konversationsliste). Seit
+   v0.6.3 Befund auch für Schaltflächen, die teilweise außerhalb eines Scroll-/Clip-Containers liegen (`display:
+   contents` zählt nicht als Container); Anlass: abgeschnittene Interaktionsleiste bei 430 px, die der Overflow-Test
+   nicht sah, weil er Scroll-Container ausnimmt. Beobachtung
    2026-12-07 (lokal): Mit `LO_LOGIN=1` scheiterte die 7. Anmeldung eines Laufs („login form still shown“); eine
    einzelne Anmeldung danach gelang. Ursache nicht untersucht; empfohlen ist eine Anmeldung je Lauf über
    `LO_STORAGE_STATE`.
@@ -674,10 +682,10 @@ Update 0.5.0 → 0.5.1 (2026-12-07, Paket 13, Stil 12): `check-responsive.cjs` (
 Profil 1, Einstellungen, Artikel) × 8 Viewports 48/48 ohne Befund, `check-frontend.cjs`/`check-components.cjs` je 0.
 Vorher waren Apache und MariaDB der lokalen Instanz nicht gestartet (Container neu gestartet); mit `service mariadb
 start` und `service apache2 start` wieder gestartet. Screenshots `tests/screenshots/phase7-v0.5.1/`.
-Updates 0.5.1 → 0.6.0 → 0.6.1 → 0.6.2 (2026-12-07, Paket 13, Stil 12, je `step=success`): auf 0.6.0
+Updates 0.5.1 → 0.6.0 → 0.6.1 → 0.6.2 → 0.6.3 (2026-12-07, Paket 13, Stil 12, je `step=success`): auf 0.6.0 und 0.6.3
 `check-responsive.cjs` (Dashboard, Mitglieder, Anmeldung, Profil 1, Einstellungen, Artikel) × 8 Viewports 48/48,
-`check-frontend.cjs`/`check-components.cjs` je 0 (0.6.0 und 0.6.2); `check-focus-clip.cjs` auf 0.6.2 (7 Seiten inkl.
-Suche, 1440/390 px) 39 Schaltflächen, 0 abgeschnitten. Apache und MariaDB waren nach einem Container-Neustart
+`check-frontend.cjs`/`check-components.cjs` je 0 (0.6.0, 0.6.2, 0.6.3); `check-focus-clip.cjs` auf 0.6.2 und 0.6.3 (7 Seiten
+inkl. Suche, 1440/390 px) 39 Schaltflächen, 0 abgeschnitten. Apache und MariaDB waren nach einem Container-Neustart
 erneut gestoppt und wurden mit `service` gestartet. Screenshots `tests/screenshots/phase8-v0.6.0/`.
 
 Korrektur `scripts/validate.sh` (Phase 6): Die Prüfung „referenziertes Bild in `images.tar`“ nutzte
