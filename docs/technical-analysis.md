@@ -2,6 +2,7 @@
 
 Projekt: **Loot & Order – Horde Edition** · Zielplattform: **WoltLab Suite 6.2.9**
 Stand: 2026-12-06 · Basis-Commit des Repositorys: `7bbfed9` (identisch mit `origin/main`)
+Nachträge Phase 2 (2026-12-07): §6.11, §7, §8, §11 – an der Core-Testinstanz verifiziert.
 
 Dieses Dokument hält fest, was in Phase 1 **tatsächlich geprüft** wurde, mit welchen Quellen und mit welchem
 Ergebnis. Aussagen über WoltLab-Interna sind mit Datei und Zeile der verifizierten Quelle belegt. Nicht
@@ -351,8 +352,9 @@ Das kompilierte CSS wird beim Speichern bzw. Import neu erzeugt (`StyleHandler::
 | 64-Bit-PHP | ja | ja |
 | Datenbank | MySQL ≥ 8.0.30 oder MariaDB ≥ 10.5.15, mysqlnd | identisch, InnoDB |
 | PHP-Erweiterungen | openssl, curl; GD oder ImageMagick | ctype, dom, exif, intl, libxml, mbstring, pdo, pdo_mysql, zlib; GD oder Imagick **mit WebP** |
+| zusätzlich laut `test.php` | fileinfo; **gmp oder bcmath** (am 2026-12-07 an der Testinstanz festgestellt: ohne gmp/bcmath bricht `test.php` ab) | – |
 | memory_limit | ≥ 128 MiB | ≥ 128 MiB |
-| Sicherer Kontext | TLS **oder** Host `localhost`/`127.0.0.1`/`*.localhost` (`RouteHandler::secureContext()`) | – |
+| Sicherer Kontext | TLS **oder** `HTTP_HOST` exakt `localhost`/`127.0.0.1`/`*.localhost` (`RouteHandler::secureContext()`); mit Port (z. B. `localhost:8080`) **nicht** erfüllt – an der Testinstanz bestätigt | – |
 | Netzwerk | – | ausgehende HTTPS-Verbindungen |
 
 Empfehlung für die Testumgebung: **PHP 8.3** (von beiden Quellen abgedeckt), MariaDB ≥ 10.5.15 oder MySQL ≥ 8.0.30.
@@ -361,7 +363,23 @@ Empfehlung für die Testumgebung: **PHP 8.3** (von beiden Quellen abgedeckt), Ma
 
 ## 7. WoltLab-Basisstilexport
 
-`reference/woltlab-base-style.tgz` (oder ein gleichwertiger Export) ist **nicht vorhanden**.
+**Stand 2026-12-07:** Export des Standardstils aus der **Core-Testinstanz** (ohne Forum) liegt vor:
+`reference/woltlab-base-style-6.2.9-core.tgz` (7 384 Byte, SHA-256
+`3b17ef2c52772d0fa30a16f25401729744a4428fcee2d5ab873eea72933a6c2f`, LGPL-2.1+ wie der Core), erzeugt mit
+`scripts/testenv/export-style.cjs 1 …` (Optionen: ohne Templates, kein Paket). Inhalt:
+
+| Datei | Befund |
+|---|---|
+| `style.xml` | `stylename` „WoltLab Suite Core 6.0“, `packageName` com.woltlab.wcf, `version` 6.0.0, `hasDarkMode` 1; verweist auf `variables.xml`, `variables_dark.xml` (als `variablesDarkMode`), `images.tar` mit `path="images/style-1/"` |
+| `variables.xml` | **0 Variablen** |
+| `variables_dark.xml` | **0 Variablen** |
+| `images.tar` | `manifest-1.json`, `manifest-2.json` |
+| `stylePreview.png`, `stylePreview@2x.png` | Vorschaubilder |
+
+`tar` meldet beim Entpacken „A lone zero block“ – kosmetisch, Inhalt vollständig lesbar.
+Damit ist der Phase-1-Befund am echten Export bestätigt (siehe unten). Ein Export **mit Forum** steht noch aus.
+
+Ursprüngliche Analyse (Phase 1):
 
 Ergebnis der Analyse: Der Standardstil des Cores wird aus `com.woltlab.wcf/defaultStyle.tar` installiert; dessen
 `variables.xml` ist **leer**. Der Standardstil verwendet also ausschließlich die Defaultwerte aus
@@ -373,9 +391,9 @@ Ein ACP-Export einer **Testinstallation mit installiertem Forum** bleibt dennoch
 2. nur ein echter Export das exakte, von 6.2.9 erzeugte Archivformat (inkl. `images.tar`) belegt,
 3. die offizielle Doku den ACP-Export als Erzeugungsweg empfiehlt.
 
-Anleitung zum Export: ACP → *Gestaltung → Stile* → beim Stil „Export“ wählen → Optionen „Bilder“ (und ggf.
-„Templates“) aktivieren → Archiv herunterladen; für ein Installationspaket zusätzlich einen Paketnamen angeben.
-(Menüpfad aus `acpMenu.xml`/Formular im Code abgeleitet; an der Testinstallation zu bestätigen.)
+Anleitung zum Export: ACP → *Anpassung → Stile* → beim Stil „Exportieren“ → Optionen (Templates, als Paket)
+wählen → Archiv herunterladen; direkt erreichbar über `acp/index.php?style-export/<styleID>/`
+(an der Testinstanz am 2026-12-07 bestätigt; der in Phase 1 genannte Pfad „Gestaltung → Stile“ war falsch).
 
 ---
 
@@ -383,14 +401,14 @@ Anleitung zum Export: ACP → *Gestaltung → Stile* → beim Stil „Export“ 
 
 | Prüfpunkt | Ergebnis |
 |---|---|
-| WoltLab-Suite-6.2.9-Testinstallation | **nicht vorhanden / nicht bereitgestellt** |
+| WoltLab-Suite-6.2.9-Testinstallation | **Core: vorhanden** (2026-12-07, `scripts/testenv/`, getestet); Forum: blockiert |
 | WoltLab Suite Core 6.2.9 Installationspaket | frei und rechtmäßig verfügbar (`assets.woltlab.com/release/woltlab-suite-6.2.9.zip`, LGPL) |
 | WoltLab Suite Forum | kommerziell lizenziert – **muss vom Projektverantwortlichen bereitgestellt werden** |
 | PHP in der Arbeitsumgebung | 8.3.6, alle geforderten Erweiterungen vorhanden, GD 2.3.3 mit WebP, `memory_limit = -1` |
-| Datenbankserver | nicht vorhanden |
+| Datenbankserver | MariaDB aus Ubuntu-Paketen (durch `setup-native.sh` installiert) |
 | Docker | Client 29.9.3 und `dockerd` installiert, Daemon läuft nicht |
 | Playwright/Chromium | vorinstalliert |
-| Liste der installierten Apps/Plugins der Zielseite | **unbekannt** |
+| Liste der installierten Apps/Plugins der Zielseite | Core + Forum, keine weiteren Plugins (Auskunft 2026-12-07) |
 
 Details und Vorschlag: `docs/development-environment.md`.
 
@@ -426,11 +444,11 @@ Details und Vorschlag: `docs/development-environment.md`.
 | ID | Voraussetzung | Blockiert | Verantwortlich |
 |---|---|---|---|
 | V1 | `SHA256SUMS` des Asset Packs | kryptografische Asset-Verifikation | **erledigt** (29/29 OK) |
-| V2 | Lizenz/Installationspaket **WoltLab Suite Forum** für die Testinstanz | Forum-Selektoren, Phasen 5, 8, 9 | Projektverantwortlicher |
-| V3 | Liste der auf der Zielseite installierten Apps und Plugins (inkl. Versionen) | Kompatibilitätstests, Sidebar-Inhalte | Projektverantwortlicher |
-| V4 | ACP-Export des Standardstils aus der Testinstanz (mit Forum) | finale Archivstruktur | entsteht in Phase 2 |
+| V2 | Lizenz/Installationspaket **WoltLab Suite Forum** für die Testinstanz | Forum-Selektoren, Phasen 5, 8, 9 | Projektverantwortlicher – **offen:** hochgeladenes ZIP enthält nur den Core; Paketserver lehnt hinterlegte Lizenzdaten ab (401, `Wcf-Update-Server-Auth: rejected`) |
+| V3 | Liste der auf der Zielseite installierten Apps und Plugins (inkl. Versionen) | Kompatibilitätstests, Sidebar-Inhalte | **erledigt:** Core + Forum 6.2.9, keine weiteren Plugins |
+| V4 | ACP-Export des Standardstils aus der Testinstanz (mit Forum) | finale Archivstruktur | **teilweise:** Core-Export `reference/woltlab-base-style-6.2.9-core.tgz` (§7); Export mit Forum offen |
 | V5 | 512 × 512-Favicon-Vorlage | Favicon | **erledigt:** `assets/logo/favicon-512.png` (Commit `1886872`), 512 × 512 PNG RGB, deckend; bei 48/32 px lesbar. Build legt sie als `favicon-template.png` ab |
-| V6 | Entscheidungen E1–E5 / A1–A3 | Phasen 3–4 | Projektverantwortlicher |
+| V6 | Entscheidungen E1–E5 / A1–A3 | Phasen 3–4 | **teilweise:** A1 und E1–E7 am 2026-12-06 freigegeben; A2/A3 werden in Phase 2/3 an der Testinstanz geprüft |
 | V7 | Visuelle Freigabe der KI-abgeleiteten Logo-Varianten (laut Manifest offen) | Header | Projektverantwortlicher |
 | V8 | Rechteprüfung Fan-Art/Marken vor öffentlicher Bereitstellung | Release | Projektverantwortlicher |
 

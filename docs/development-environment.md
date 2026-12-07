@@ -1,33 +1,66 @@
-# Entwicklungs- und Testumgebung (Vorschlag)
+# Entwicklungs- und Testumgebung
 
-Stand: 2026-12-06 · Status: **Vorschlag, nicht umgesetzt, nicht getestet**. Umsetzung in Phase 2 nach Freigabe.
+Stand: 2026-12-07 · Status: **Core-Testinstanz umgesetzt und getestet** (native Variante, Abschnitt 3).
+Forum: **blockiert** (Abschnitt 5). Docker-Variante: Entwurf, **ungetestet** (Abschnitt 4).
 
-## 1. Ausgangslage (geprüft in Phase 1)
+## 1. Ausgangslage
 
-- Es existiert **keine** WoltLab-Suite-6.2.9-Testinstallation.
 - WoltLab Suite Core 6.2.9 ist frei verfügbar (LGPL-2.1+):
   `https://assets.woltlab.com/release/woltlab-suite-6.2.9.zip`,
   12 723 891 Byte, SHA-256 `baf6efcbbe7bc18422195a28e21ca4b48ba13effef73f341e1c867319cd8f40b` (Abruf 2026-12-06).
   Inhalt: `upload/WCFSetup.tar.gz`, `upload/install.php`, `upload/test.php`, Readme/Lizenztexte.
-- **WoltLab Suite Forum** ist kommerziell lizenziert und wird **nicht** aus öffentlichen Quellen bezogen.
-  Bereitstellung durch den Projektverantwortlichen (Installationsarchiv aus dem WoltLab-Kundenbereich oder
-  Paketserver-Zugang). Lizenzschlüssel, Zugangsdaten und Archive werden **nie** ins Repository übernommen.
-- Arbeitsumgebung der Analyse: PHP 8.3.6 mit allen geforderten Erweiterungen (GD 2.3.3 mit WebP), Composer,
-  Playwright/Chromium vorhanden; kein Datenbankserver; Docker-Client und `dockerd` installiert, Daemon nicht
-  gestartet. Die Analyseumgebung ist flüchtig – eine dort installierte Instanz muss per Skript reproduzierbar sein.
+  `WCFSetup.tar.gz` enthält unter `install/packages/` **nur** `com.woltlab.wcf.tar` (kein Forum).
+- Das vom Projektverantwortlichen am 2026-12-07 hochgeladene `woltlab-suite-6.2.9.zip` ist **byte-identisch**
+  mit diesem öffentlichen Core-Archiv (gleicher SHA-256) – es enthält also **kein** Forum.
+- **WoltLab Suite Forum** ist kommerziell lizenziert und wird nicht aus öffentlichen Quellen bezogen.
+  Lizenzschlüssel, Zugangsdaten und Archive werden **nie** ins Repository übernommen.
+- Auf der Zielseite werden außer Core + Forum **keine weiteren Plugins** eingesetzt (Auskunft des
+  Projektverantwortlichen vom 2026-12-07, V3 erledigt).
 
 ## 2. Systemanforderungen (verifiziert, Details in `technical-analysis.md` 6.11)
 
-- PHP 8.3 (empfohlen; Setup akzeptiert 8.1.2–8.4.x, Readme nennt 8.1.2+/8.2/8.3), 64 Bit, `memory_limit` ≥ 128 MiB
-- Erweiterungen: ctype, curl, dom, exif, intl, libxml, mbstring, openssl, pdo, pdo_mysql (mysqlnd), zlib,
-  GD **oder** Imagick jeweils mit WebP
+- PHP 8.3 (Setup akzeptiert 8.1.2–8.4.x, Readme nennt 8.1.2+/8.2/8.3), 64 Bit, `memory_limit` ≥ 128 MiB
+- Erweiterungen: ctype, curl, dom, exif, fileinfo, intl, libxml, mbstring, openssl, pdo, pdo_mysql (mysqlnd),
+  zlib, **gmp oder bcmath**, GD **oder** Imagick jeweils mit WebP.
+  `fileinfo` und `gmp|bcmath` prüft erst `test.php`; die Release-Readme nennt sie nicht.
 - MariaDB ≥ 10.5.15 oder MySQL ≥ 8.0.30 (InnoDB)
-- Aufruf über `http://localhost` (gilt im Setup als sicherer Kontext) oder HTTPS
+- **Sicherer Kontext:** HTTPS oder ein `HTTP_HOST`, der *exakt* `localhost`, `127.0.0.1` oder `*.localhost`
+  lautet (`RouteHandler::secureContext()`). Ein Host mit Port (`localhost:8080`) gilt **nicht** als sicher und
+  wird von `test.php` abgelehnt. Die lokale Instanz läuft deshalb auf **Port 80**.
 - ausgehende HTTPS-Verbindungen (u. a. für den Schriften-Download von `fonts.woltlab.com`)
 
-## 3. Empfohlene Variante: Docker Compose (lokal beim Entwickler)
+## 3. Native Testinstanz (umgesetzt, getestet am 2026-12-07)
 
-Reproduzierbar, getrennt vom Produktivsystem, beliebig oft neu aufsetzbar. Skizze – **ungetestet**:
+Skripte unter `scripts/testenv/` (Ubuntu 24.04, Root-Rechte, nur für flüchtige Test-Container):
+
+| Skript | Zweck |
+|---|---|
+| `setup-native.sh [zip]` | installiert MariaDB, Apache, mod_php 8.3, php8.3-gmp; legt DB `wsc`/Benutzer `wsc` mit Zufallspasswort an; prüft den SHA-256 des Core-Archivs (lädt es ohne Argument offiziell herunter); entpackt `upload/*` nach `/var/www/wsc`; Apache-VHost auf `127.0.0.1:80`, `Require local` |
+| `install-wsc.cjs` | führt `install.php` per Playwright unbeaufsichtigt aus (Sprache Deutsch, Lizenz, DB, Administrator `TestAdmin` / `admin@example.com`) und wartet auf „Installation abgeschlossen“ |
+| `first-time-setup.cjs` | durchläuft die ACP-Ersteinrichtung: Lizenzschritt **ohne** Lizenzdaten übersprungen, Seitentitel „Loot & Order (Testinstanz)“, Zeitzone Europe/Berlin, E-Mail-Defaults (example.com) unverändert; beendet damit den Wartungsmodus |
+| `export-style.cjs <id> <datei> [--templates] [--package]` | exportiert einen Stil über das reguläre ACP-Formular (`style-export/<id>/`) |
+| `reset.sh` | leert die Datenbank und löscht `/var/www/wsc` für einen Neuaufbau |
+
+Vollständiger Ablauf (getestet, Laufzeit ca. 27 s nach Paketinstallation):
+
+```bash
+sudo scripts/testenv/reset.sh                       # nur bei vorhandener Instanz
+sudo scripts/testenv/setup-native.sh
+sudo node scripts/testenv/install-wsc.cjs
+sudo node scripts/testenv/first-time-setup.cjs
+```
+
+Ergebnis des Testlaufs: Installationsprotokoll endet mit `nodeType: end`; Frontend `http://localhost/` liefert
+HTTP 200; Optionen `offline = 0`, Seitentitel und Zeitzone wie oben gesetzt.
+
+Geheimnisse: DB-Passwort, Administratorpasswort und ACP-Sitzung liegen ausschließlich in
+`/var/lib/wsc-testenv/` (Verzeichnis 0700, Dateien 0600), außerhalb des Repositorys, und werden nicht ausgegeben.
+
+Einschränkungen:
+- Die Cloud-Arbeitsumgebung ist flüchtig; nach einem Neustart muss der Ablauf wiederholt werden.
+- Kein TLS, nur lokal erreichbar. Nicht gegen produktive Systeme verwenden.
+
+## 4. Variante Docker Compose (lokal beim Entwickler, Entwurf – ungetestet)
 
 ```yaml
 # docker/compose.yaml (Entwurf)
@@ -42,7 +75,7 @@ services:
     volumes: [db:/var/lib/mysql]
   web:
     build: ./web                    # php:8.3-apache + Erweiterungen, siehe unten
-    ports: ["127.0.0.1:8080:80"]
+    ports: ["127.0.0.1:80:80"]      # Port 80 zwingend, siehe Abschnitt 2 (sicherer Kontext)
     volumes: [wsc:/var/www/html]
     depends_on: [db]
 volumes: { db: {}, wsc: {} }
@@ -52,35 +85,33 @@ volumes: { db: {}, wsc: {} }
 # docker/web/Dockerfile (Entwurf)
 FROM php:8.3-apache
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      libicu-dev libpng-dev libjpeg-dev libwebp-dev libfreetype6-dev unzip \
+      libicu-dev libpng-dev libjpeg-dev libwebp-dev libfreetype6-dev libgmp-dev unzip \
  && docker-php-ext-configure gd --with-jpeg --with-webp --with-freetype \
- && docker-php-ext-install gd intl exif pdo_mysql \
+ && docker-php-ext-install gd intl exif pdo_mysql gmp \
  && rm -rf /var/lib/apt/lists/*
 RUN echo "memory_limit=256M" > /usr/local/etc/php/conf.d/wsc.ini
 ```
 
-Ablauf:
-1. `scripts/fetch-woltlab-core.sh` (Phase 2) lädt das offizielle ZIP und bricht ab, wenn der SHA-256 nicht dem
-   oben dokumentierten Wert entspricht; entpackt `upload/*` in das Web-Volume.
-2. `http://localhost:8080/install.php` aufrufen, Setup durchlaufen (DB-Host `db`). Der Setup-Code kennt einen
-   Entwicklermodus (`install.php?dev=1`) mit DB-Zugangsdaten aus Umgebungsvariablen (`WCFSETUP_DBHOST` usw.,
-   `WCFSetup.class.php` Z. 455–461); ob sich damit eine vollständig automatische Installation erreichen lässt,
-   wird in Phase 2 geprüft.
-3. Forum-Paket (sofern bereitgestellt) über ACP → Pakete installieren.
-4. Testdaten anlegen (Skript oder dokumentierte manuelle Schritte), danach Datenbank-Dump als Ausgangszustand
-   (enthält keine Produktivdaten, wird nicht committet).
+Die Playwright-Skripte aus Abschnitt 3 sind mit `baseUrl http://localhost` auch gegen diese Variante nutzbar
+(DB-Host dann `db` statt `localhost` – im Skript anzupassen). Nicht getestet.
 
-## 4. Alternative: Native Installation in der Cloud-Arbeitsumgebung
+## 5. Forum (WoltLab Suite Forum 6.2.9) – blockiert
 
-Für automatisierte Tests durch den Coding-Agenten: MariaDB aus den Distributionspaketen, PHP 8.3 mit eingebautem
-Webserver oder Apache, Aufruf über `http://localhost`. Vorteil: sofort nutzbar ohne Docker-Daemon. Nachteil:
-Umgebung ist flüchtig; Installation muss bei jeder Sitzung skriptgesteuert wiederholt werden. Forum nur, wenn das
-Lizenzpaket in der Sitzung bereitgestellt wird (nicht im Repository).
+Weg 1 (freigegeben): Paketserver mit der Lizenz des Projektverantwortlichen.
 
-Hinweis: Ob in der Cloud-Umgebung Paketinstallationen (MariaDB) und das Starten von `dockerd` zulässig sind, wird zu
-Beginn von Phase 2 geprüft.
+- Endpunkt: `POST https://update.woltlab.com/6.2/` mit `packageName=com.woltlab.wbb`,
+  `packageVersion=6.2.9`, `apiVersion=2.1`; Authentifizierung per HTTP Basic (Lizenznummer als Benutzer,
+  Seriennummer als Passwort). Ohne Zugangsdaten antwortet der Server mit `401`, Realm
+  „Official WoltLab Package Database“.
+- Die Zugangsdaten sind als Netzwerk-Secret „WoltLab Lizenz (Paketserver)“ der Umgebung „Standard“
+  hinterlegt und werden vom Proxy eingefügt – nicht im Repository, nicht in der Testdatenbank.
+- **Stand 2026-12-07:** Der Server lehnt die hinterlegten Daten ab
+  (`401`, Header `Wcf-Update-Server-Auth: rejected`). Kein weiterer Versuch, bis die Werte geprüft sind.
 
-## 5. Arbeitsablauf (geplant)
+Alternative: Paketdatei `com.woltlab.wbb.tar` aus dem WoltLab-Kundenbereich bereitstellen; sie wird nur im
+flüchtigen Scratch-Verzeichnis gehalten und über ACP → Pakete installiert, nie committet.
+
+## 6. Arbeitsablauf (geplant)
 
 1. `scripts/build.sh` → `dist/…`
 2. Import bzw. Paketinstallation in der Testinstanz
@@ -89,8 +120,8 @@ Beginn von Phase 2 geprüft.
 5. Debug-Modus der Testinstanz aktivieren, damit das kompilierte CSS unkomprimiert lesbar ist
    (`StyleCompiler::makeCompiler()`: expandierte Ausgabe bei `ENABLE_DEBUG_MODE` und `ENABLE_DEVELOPER_TOOLS`).
 
-## 6. Offene Punkte
+## 7. Offene Punkte
 
-- Bereitstellung WoltLab Suite Forum (V2)
-- Liste der produktiv installierten Apps/Plugins und Versionen (V3)
-- Entscheidung Docker lokal vs. native Cloud-Instanz (beides wird vorbereitet, sofern technisch möglich)
+- Forum-Zugang (V2): Lizenzdaten prüfen/korrigieren oder Paketdatei bereitstellen
+- Nach Forum-Installation: synthetische Testdaten, Core+Forum-Stilexport, Forum-Selektor-Inventar,
+  Prüfung Schrift-Zielpfad (A2) und `hasDarkMode = 0` (A5)
