@@ -425,6 +425,24 @@ User … nahtlos eingebunden … wird“; löst die Phase-5-Entscheidung „Beit
 - **Bewusst ausgenommen:** Schnellantwort (`li#messageQuickReply`) bleibt ein dunkles Editorformular wie alle
   übrigen Formulare; reduzierte Listen (`.messageReducedList`).
 - **Aufgeräumt:** verwaister Kommentar am Dateiende von `_messages.scss` (seit Phase 5 ohne Regel) entfernt.
+- **Getestet:** Kontrast-Gate 140 Paare, 0 unter Soll (13 neue Paare; zwei Entwurfswerte fielen durch und wurden vor
+  der Installation korrigiert: Umfragebalken `$lo-red` 2,34 : 1 → `$lo-red-dark` 4,32 : 1, Signatur-Link bei 0,8
+  Deckkraft 4,45 : 1 → 0,85 mit 4,88 : 1). Gerendert (`measure-contrast.cjs`, Testinstanz, Themen 1/3/6/7, 1440/430 px,
+  Vorschau 0.6.4): 25 Selektoren mit Textknoten, alle ≥ 4,5 : 1, kleinster Wert Benutzername in der Autorenspalte
+  4,77 : 1 (Textur), Signatur-Link 4,78 : 1, Beitragstext 8,49 : 1, Zeitangabe 5,33 : 1; Zeilennummern im Code sind
+  ein `::before`-Inhalt (nicht messbar), berechnete Farbe Gold auf `$lo-code-bg`. Fokus: `check-focus-clip.cjs`
+  (Themen 3/6/7, Konversation 1, 1440/932/430 px, Details offen) 125 Schaltflächen, 0 abgeschnitten; Tab-Navigation
+  mit Screenshot: Tintenring sichtbar an Benutzername, Textlink, Spoiler, Fußschaltfläche, Goldring an der
+  Kopierschaltfläche im Codeblock. Schaltflächenabstände < 6 px: keine (Themen 4/6/7, 3 Viewports). Installiert
+  (0.6.4): `check-responsive.cjs` Testinstanz Gast (Dashboard, Forenübersicht, Forum 4, Thema 7, Mitglieder,
+  Anmeldung) 48/48 und Moderator `lo_test_officer` (Forenübersicht, Forum 5, Themen 1/3/6/7, Konversation 1) 56/56
+  ohne Befund; `check-frontend.cjs`/`check-components.cjs` je 0; lokal (Core, ohne Forum) Responsive 48/48,
+  Fokusrahmen 24/0, Frontend/Komponenten 0. Sichtprüfung 1440/932/430 px als Veteran und Moderator (Auswahl-
+  Checkbox im Beitragskopf), Schnellantwort, Konversation, Umfrage, Anhang, geöffneter Spoiler, Editor im Beitrag.
+- **Nicht getestet (keine Testdaten):** gelöschte/deaktivierte Beiträge, Beiträge ignorierter Benutzer, Erwähnungen,
+  Überschriften, eingebettete Medien, Inline-Code (das Testthema enthält `[icode]` als Klartext), Benutzernamen mit
+  Gruppenfarbe aus dem ACP (Kontrast hängt von der gewählten Farbe ab), Tabellen mit Kopfzeile `th`; nur Chromium.
+  Keine Repository-Screenshots (Forum nur auf der Testinstanz).
 
 **8b – QS-Suite** (offen)
 - Playwright-Suite (Startseite, Header, Navigation, Forum, Thema, Beitrag, Sidebar, Profil, Login,

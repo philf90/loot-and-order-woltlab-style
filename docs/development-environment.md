@@ -470,6 +470,14 @@ Update mit Konto `claude_test`, `LO_POST_GAP_MS=20000`, eine Anmeldung, alle POS
   Seitenfehler. Die kompilierte Datei `style/style-3.css` lieferte direkt danach per curl HTTP 404 (vom Core nach dem
   Update gelöscht); nach einem Seitenaufruf neu erzeugt (`style-3.css?m=1796670604`, 441 958 B, neue Regeln enthalten).
 
+Prüfung (nur GET): Vorschau `check-focus-clip.cjs` (`lo_test_veteran`, Themen 3/6/7, Konversation 1, 1440/932/430 px,
+`LO_OPEN_DETAILS=1`) 125 Schaltflächen, 0 abgeschnitten; `measure-contrast.cjs` 25 Selektoren, min. 4,77 : 1. Auf der
+installierten 0.6.4: `check-responsive.cjs` Gast (Dashboard, Forenübersicht, Forum 4, Thema 7, Mitglieder, Anmeldung)
+48/48, Moderator `lo_test_officer` (Forenübersicht, Forum 5, Themen 1/3/6/7, Konversation 1) 56/56 ohne Befund;
+zusätzlich je ein Lauf mit den Standardseiten (Gast und Moderator) ohne Befund; `check-frontend.cjs`/
+`check-components.cjs` je 0. Lokal (Paket 13, Stil 12, 0.5.x-Seitenliste): Responsive 48/48, `check-focus-clip.cjs`
+24 Schaltflächen, 0 abgeschnitten, Frontend/Komponenten 0. Screenshots der Testinstanz nur im Arbeitsverzeichnis.
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die
