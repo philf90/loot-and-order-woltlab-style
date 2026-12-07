@@ -414,6 +414,23 @@ Themen 3/4/6/7, Mitglieder, Anmeldung, Registrierung) beziehen sich nur `dt.visu
 (+ 12 774 B Ornamente). `measure-contrast.cjs` (Forenübersicht, Forum 4, Thema 7 an 1920/390 px): 7 Selektoren,
 kleinster Wert 5,59 : 1 (`.wbbBoardNode__lastPostLink`), Forentitel 9,44, Beschreibung 5,70, Boxtitel 7,45 : 1.
 
+### 5c-7. Update auf v0.5.1 (Boxen auf Pergament, 2026-12-07)
+
+Vorab Vorschau ohne Installation (`preview-css.cjs` mit `LO_STORAGE_STATE`, nur GET): Gast und `lo_test_veteran`,
+Dashboard, Forenübersicht, Thema 7, Mitglieder, Artikel, Konversationen, Einstellungen an 1440/390 px, 0 Fehler.
+Update: Konto `claude_test`, `LO_POST_GAP_MS=20000`, eine Anmeldung; 16:46–16:49 `install-package.cjs
+dist/com.example.lootandorder.style_v0.5.1.tar.gz` (SHA-256
+`70dbf0533e6d971fbf2097d7575248efe6e09d4977857d4cfddf954b6376169a`): 5 POST-Antworten HTTP 200, `step=success`,
+keine WAF-403; Paketliste ID 10, Version 0.5.1.
+
+Prüfung danach (nur GET): `check-responsive.cjs` als Gast (Dashboard, Forenübersicht, Forum 4, Thema 7, Mitglieder,
+Anmeldung) × 8 Viewports 48/48 ohne Befund; angemeldet (vorhandene Sitzung `lo_test_veteran`: Dashboard, Artikel,
+Konversationen, Einstellungen, Mitglieder) × 8 Viewports 40/40 ohne Befund, nachdem ein Fehlalarm des Werkzeugs
+behoben war (unsichtbares Core-Optionsmenü der Konversationsliste, §6 Punkt 8). `check-frontend.cjs`,
+`check-components.cjs`: je 0 Befunde. `measure-contrast.cjs` auf der installierten Fassung (Gast, Dashboard,
+Forenübersicht, Thema 7 an 1440/390 px): 12 Selektoren, kleinster Wert 5,15 : 1; mit Vorschau angemeldet zusätzlich
+Box-Menüs 5,35, Speicherplatz 5,57, „Angemeldet als“ 5,77, Rang-Plakette 8,70 : 1.
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die
@@ -572,7 +589,11 @@ Systemoptionen geändert).
    Scroll-Pfeil `.tabMenuOverlayRight` (Farbe 230,222,210) über dem abgeschnittenen Reiter, nicht lesbarer Text
    (nach der Korrektur 8,39 : 1). Gegenprobe alte/neue Fassung auf 4 lokalen Seiten × 1920/390 px, 10 Selektoren: alle
    übrigen Werte identisch. Die Ausgabe nennt je Selektor die Zahl gemessener Textboxen (`n=`), damit stilles
-   Auslassen auffällt. Grenze: Überdeckung durch Elemente mit `pointer-events: none` wird nicht erkannt.
+   Auslassen auffällt. Ebenen ohne eigene Darstellung (transparent, ohne Hintergrundbild und eigenen Text; bei
+   Treffern außerhalb der eigenen Box zählen nur gezeichnete `::before`/`::after`) gelten nicht als Überdeckung –
+   Anlass v0.5.1: Der gestreckte Link `a.recentActivityListItem__link::after` über jedem Eintrag von „Letzte
+   Aktivitäten“ ließ alle Beschreibungen ausfallen (`n/a`; danach n=18, 9,53 : 1). Grenze: Überdeckung durch
+   Elemente mit `pointer-events: none` wird nicht erkannt.
 8. Responsive-Prüfung (Phase 7, nur GET): `node scripts/testenv/check-responsive.cjs [baseUrl] [screenshotDir]`,
    Standard 8 Viewports (2560/1920/1440/1280/1024/768/390/360), `LO_PAGES`, `LO_LOGIN=1` oder
    `LO_STORAGE_STATE`. Je Seite und Viewport: horizontales Scrollen und überstehende Elemente (außer in
@@ -580,7 +601,8 @@ Systemoptionen geändert).
    Rahmenbreite, Seitenleiste neben/unter dem Inhalt, Hintergrund fixiert, Eckornamente (`::before`/`::after` der
    Inhaltsfläche: im Viewport, `pointer-events: none`, Überstand, Motivtiefe ≤ Rahmen + Innenabstand der betroffenen
    Kanten; Motivtiefe = 30 % der Kantenlänge laut Alphakanal minus Überstand), abgeschnittene Texte, kleinste
-   Schrift (Befund < 12 px), Ziele in Kopf/Navigation < 24 px (nur berichtet). Exit 1 bei Befund. Beobachtung
+   Schrift (Befund < 12 px), Ziele in Kopf/Navigation < 24 px (nur berichtet). Exit 1 bei Befund. Als unsichtbar
+   gelten auch Elemente mit Deckkraft 0 eines Vorfahren (v0.5.1; Core-Optionsmenü der Konversationsliste). Beobachtung
    2026-12-07 (lokal): Mit `LO_LOGIN=1` scheiterte die 7. Anmeldung eines Laufs („login form still shown“); eine
    einzelne Anmeldung danach gelang. Ursache nicht untersucht; empfohlen ist eine Anmeldung je Lauf über
    `LO_STORAGE_STATE`.
@@ -618,6 +640,10 @@ Lokale Instanz in Phase 7 (2026-12-07): Update 0.4.1 → 0.5.0 (Paket 13, Stil 1
 auf 9 lokalen Seiten beziehen sich nur zwei visuell versteckte Radio-Buttons der Einstellungen (`left: -3000px`,
 `opacity: 0`) neu auf die Fläche; senkrechte Lage gleich (y = 1065 bei 1440 und 1920 px), weiter außerhalb des
 Viewports. Screenshots `tests/screenshots/phase7-v0.5.0/`.
+Update 0.5.0 → 0.5.1 (2026-12-07, Paket 13, Stil 12): `check-responsive.cjs` (Dashboard, Mitglieder, Anmeldung,
+Profil 1, Einstellungen, Artikel) × 8 Viewports 48/48 ohne Befund, `check-frontend.cjs`/`check-components.cjs` je 0.
+Vorher waren Apache und MariaDB der lokalen Instanz nicht gestartet (Container neu gestartet); mit `service mariadb
+start` und `service apache2 start` wieder gestartet. Screenshots `tests/screenshots/phase7-v0.5.1/`.
 
 Korrektur `scripts/validate.sh` (Phase 6): Die Prüfung „referenziertes Bild in `images.tar`“ nutzte
 `tar -tf | grep -q` unter `pipefail`; `grep -q` beendet sich beim ersten Treffer, `tar` erhält SIGPIPE (141), und

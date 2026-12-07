@@ -135,6 +135,8 @@ PAIRS = [
     # "Name@$token": Vordergrund mit der Deckkraft aus dem SCSS-Token über den Hintergrund gelegt
     ("ContentText@$lo-signature-opacity", "ContentContainerBackground", T, "Signatur: Text (Deckkraft)"),
     ("ContentLink@$lo-signature-opacity", "ContentContainerBackground", T, "Signatur: Link (Deckkraft)"),
+    # Phase 7 Nachtrag: Boxen auf Pergament – Rang-Plakette ohne Farbklasse dunkel abgesetzt
+    ("$lo-parchment", "$lo-steel", T, "Box auf Pergament: Rang-Plakette"),
 ]
 
 

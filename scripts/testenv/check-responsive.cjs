@@ -46,7 +46,10 @@ const VIEWPORTS = (process.env.LO_VIEWPORTS || '2560x1440,1920x1080,1440x900,128
         const vw = document.documentElement.clientWidth;
         const q = (s) => document.querySelector(s);
         const box = (e) => (e ? e.getBoundingClientRect() : null);
-        const visible = (e) => { const s = getComputedStyle(e); const r = e.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 0 && r.height > 0; };
+        // unsichtbar auch bei Deckkraft 0 eines Vorfahren (Core discussionList: Optionsmenü ohne Hover opacity: 0 und
+        // auf Breite 0 geschoben – ragt unsichtbar über den Rand, Befund Konversationsliste 390 px)
+        const transparent = (e) => { for (let a = e; a && a.nodeType === 1; a = a.parentElement) if (getComputedStyle(a).opacity === '0') return true; return false; };
+        const visible = (e) => { const s = getComputedStyle(e); const r = e.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 0 && r.height > 0 && !transparent(e); };
         // Elemente, die rechts über den Viewport ragen und nicht in einem eigenen Scroll-/Clip-Container liegen
         const clipped = (e) => { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) { const s = getComputedStyle(p); if (/(auto|scroll|hidden|clip)/.test(s.overflowX)) return true; } return false; };
         const offenders = [];

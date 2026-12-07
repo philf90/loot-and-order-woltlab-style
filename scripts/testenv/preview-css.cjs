@@ -9,7 +9,8 @@
 // wirksam; native Variablen der installierten Version gelten. Abschließende Prüfung nur nach Installation.
 // LO_PAGES / LO_VIEWPORTS wie check-frontend.cjs; LO_FULLPAGE=0 für Viewport-Screenshots.
 // LO_LOGIN=1: vorher einmal anmelden (acp-login.cjs, eine POST-Anfrage je Viewport; Zugangsdaten wie dort),
-// z. B. für Zustände wie „ungelesen“, die Gäste nicht sehen.
+// z. B. für Zustände wie „ungelesen“, die Gäste nicht sehen. LO_STORAGE_STATE=<datei>: vorhandene Sitzung
+// (Playwright storageState) statt Anmeldung; die Datei wird nur gelesen.
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
@@ -33,7 +34,10 @@ const TYPES = { '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+x
   const browser = await chromium.launch();
   const problems = [];
   for (const [w, h] of VIEWPORTS) {
-    const context = await browser.newContext({ viewport: { width: w, height: h } });
+    const context = await browser.newContext({
+      viewport: { width: w, height: h },
+      ...(process.env.LO_STORAGE_STATE ? { storageState: process.env.LO_STORAGE_STATE } : {}),
+    });
     await context.route(/\/images\/style-\d+\/(.+)$/, (route) => {
       const rel = decodeURIComponent(new URL(route.request().url()).pathname.replace(/^.*\/images\/style-\d+\//, ''));
       const local = path.join(STAGE_IMAGES, rel);

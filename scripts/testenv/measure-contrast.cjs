@@ -81,12 +81,23 @@ function lum([r, g, b]) {
           // Teile, die ein anderes Element überdeckt (z. B. der Scroll-Pfeil .tabMenuOverlayRight über dem letzten
           // sichtbaren Reiter), sind kein lesbarer Text: waagerecht auf den zusammenhängenden Bereich beschränken, in
           // dem elementFromPoint auf halber Höhe das Element selbst trifft (dazu kurz in den Viewport scrollen).
+          // Ebenen ohne eigene Darstellung (transparent, ohne Hintergrundbild und eigenen Text) zählen nicht als Überdeckung.
           // Grenze: Elemente mit pointer-events: none erkennt elementFromPoint nicht als Überdeckung.
           if (R - L >= 2 && B - T >= 2 && getComputedStyle(e).pointerEvents !== 'none') {
             const absTop = T + scrollY;
             window.scrollTo(0, Math.max(0, absTop - 100));
             const dy = absTop - scrollY - T, cy = (T + B) / 2 + dy;
-            const hit = (x) => { const h = document.elementFromPoint(x, cy); return !!h && (h === e || e.contains(h)); };
+            // Ebenen ohne eigene Darstellung (transparenter Hintergrund, kein Hintergrundbild, kein eigener Text) überdecken
+            // nichts – z. B. der über den ganzen Eintrag gelegte Link a.recentActivityListItem__link („Letzte
+            // Aktivitäten“); sie werden übersprungen, bis das Element selbst oder eine deckende Ebene kommt
+            const paints = (h) => { const cs = getComputedStyle(h); const bg = cs.backgroundColor.match(/[\d.]+/g) || [];
+              return cs.backgroundImage !== 'none' || (bg.length === 4 ? Number(bg[3]) > 0 : bg.length === 3) || [...h.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()); };
+            // Liegt der Punkt außerhalb der eigenen Box des getroffenen Elements, stammt der Treffer von einem
+            // Pseudo-Element (Muster „gestreckter Link“: a::after { position: absolute; inset: 0 }) – dann zählt nur,
+            // ob ::before/::after selbst etwas zeichnen
+            const pseudoPaints = (h) => ['::before', '::after'].some((pe) => { const cs = getComputedStyle(h, pe); if (cs.content === 'none') return false; const bg = cs.backgroundColor.match(/[\d.]+/g) || []; return cs.backgroundImage !== 'none' || (bg.length === 4 ? Number(bg[3]) > 0 : bg.length === 3); });
+            const covers = (h, x) => { const r = h.getBoundingClientRect(); return (x >= r.left && x <= r.right && cy >= r.top && cy <= r.bottom) ? paints(h) : pseudoPaints(h); };
+            const hit = (x) => { for (const h of document.elementsFromPoint(x, cy)) { if (h === e || e.contains(h)) return true; if (h.contains(e)) return false; if (covers(h, x)) return false; } return false; };
             let x0 = L + 1; while (x0 < R - 1 && !hit(x0)) x0 += 2;
             let x1 = x0; while (x1 + 2 < R && hit(x1 + 2)) x1 += 2;
             if (hit(x0)) { L = Math.max(L, x0 - 1); R = Math.min(R, x1 + 1); } else R = L;

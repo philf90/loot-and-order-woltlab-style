@@ -290,6 +290,39 @@ Verifikation der Forum-Selektoren gefüllt.
   Viewport-Emulation; Breakpoint 1600 px mit klassischer Scrollleiste (15 px) nicht separat gemessen (Rand dann
   72 px statt 80 px, rechnerisch ausreichend für 10 px Überstand).
 
+### Phase 7 Nachtrag – Boxen einheitlich auf Pergament · *erledigt 2026-12-07 (v0.5.1)*
+- **Anlass:** Vorgabe des Projektverantwortlichen vom 2026-12-07: Boxen wie „Letzte Aktivitäten“ sollen wie
+  „Ungelesene Themen“ auf Pergament stehen, „durchgängig und einheitlich bei allen Boxen“. Bis 0.5.0 lag Pergament nur
+  in Forenlisten (wie im Mockup, `reference/design-mockup.png`: Seitenleisten-Boxen dunkel); „Ungelesene Themen“ war
+  nur deshalb Pergament, weil die Box intern eine Themenliste rendert. Die Vorgabe weicht damit bewusst vom Mockup ab.
+- **Ergebnis:** neues Partial `_boxes.scss`: In allen Inhaltspositionen (Seitenleiste links/rechts, Inhalt oben/
+  unten, oben/unten, Footer-Boxen) wird `.box > .boxContent` Pergament (Mixin `lo-parchment-surface` plus lokal
+  umdefinierte Seitenleisten-, Footer-Box- und Info-Variablen), Box-Container und Titel bleiben dunkel. Steht der
+  Titel im Inhalt (`.section > .sectionHeader`, „Letzte Aktivitäten“), wird nur der Teil darunter Pergament. In der
+  Seitenleiste reicht das Pergament seitlich und unten bis an den Rahmen (eingerückt fehlten 24 px Breite: Benutzer-
+  name brach um, Rang-Plakette abgeschnitten). Box-Menüs: aktiver Eintrag mit Tintenschleier und roter Kante; Rang-
+  Plakette ohne Farbklasse auf Pergament dunkel (8,70 : 1). Ausnahmen: Willkommensbanner `.loHero` (Bild), Status-
+  Boxen `.boxError/.boxWarning/.boxSuccess` (Farbe trägt Bedeutung), Boxen mit Tabelle (`.tabularBox`, schon
+  Pergamentzeilen), Haupt- und Footer-Menü (Navigation, keine Inhaltsposition). Selektoren mit `:is()`, `:not()`-
+  Listen und `:has()` (CSS 32 525 statt 48 194 B bei verschachtelter Schreibweise).
+- **Getestet:** Vorschau ohne Installation (nur GET) auf der Testinstanz, Gast und angemeldet, 1440/390 px; danach
+  lokal (Update 0.5.0 → 0.5.1, `check-responsive.cjs` 6 Seiten × 8 Viewports 48/48, Frontend/Komponenten 0 Befunde)
+  und Testinstanz (Update 0.5.0 → 0.5.1; Gast 6 Seiten × 8 Viewports 48/48, angemeldet 5 Seiten × 8 Viewports
+  40/40, Frontend/Komponenten 0). Gerenderter Kontrast aller Box-Inhalte (Statistik, Letzte Beiträge/Heiße Themen,
+  Neueste/Aktivste Mitglieder, Letzte Aktivitäten, Angemeldet als, Box-Menüs, Speicherplatz, Registrierung/„Jetzt
+  mitmachen!“, Footer-Boxen): kleinster Wert 5,15 : 1 (`.boxContent dt`, gedimmte Tinte). Screenshots der lokalen
+  Instanz `tests/screenshots/phase7-v0.5.1/`.
+- **Werkzeugkorrekturen dabei:** `measure-contrast.cjs` übersprang Texte unter transparenten Ebenen (gestreckter Link
+  `a.recentActivityListItem__link::after` in „Letzte Aktivitäten“: 0 statt 18 gemessene Beschreibungen, sichtbar
+  geworden durch die Zählung `n=`); jetzt zählen nur Ebenen als Überdeckung, die selbst etwas zeichnen.
+  `check-responsive.cjs` meldete ein unsichtbares Element (Core-Optionsmenü der Konversationsliste, `opacity: 0`,
+  5 px über dem Rand bei 390 px) – Elemente mit Deckkraft 0 eines Vorfahren zählen nicht mehr als sichtbar.
+  `preview-css.cjs` kann `LO_STORAGE_STATE`.
+- **Offen:** Browser ohne `:has()` (z. B. Firefox < 121) verwerfen die Pergament-Regel und zeigen die Boxen dunkel
+  wie bis 0.5.0 – nicht getestet, nur aus der CSS-Regel abgeleitet. Box-Positionen „Kopfbereich“ (`.boxesHeaderBoxes`)
+  und „Hero“ nicht einbezogen (auf den Instanzen nicht belegt). Status-Boxen und Willkommensbanner bleiben bewusst
+  ohne Pergament – bitte bestätigen.
+
 ### Phase 8 – Qualitätskontrolle · *geplant*
 - Playwright-Suite (Startseite, Header, Navigation, Forum, Thema, Beitrag, Sidebar, Profil, Login,
   Registrierung, Dialog, Formular, Suche, mobile Navigation), Screenshots je Viewport, Prüfung auf horizontales

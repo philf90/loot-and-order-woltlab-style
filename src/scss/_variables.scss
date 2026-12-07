@@ -59,6 +59,11 @@ $lo-header-height-mobile: 140px; // 120–180 px
 $lo-ornament-min-viewport: 1600px;
 $lo-ornament-size: 80px;
 $lo-ornament-offset: 10px; // Überstand über die Außenkante der Fläche
+
+// Boxen auf Pergament (_boxes.scss): Innenabstand der Pergamentfläche
+$lo-box-parchment-padding: 12px;
+// Rang-/Titel-Plakette ohne Core-Farbklasse (Liste der Farbklassen aus dem ausgelieferten CSS); _messages.scss, _boxes.scss
+$lo-user-title-badge-plain: ".badge.userTitleBadge:not(.red):not(.green):not(.blue):not(.yellow):not(.black):not(.orange):not(.purple):not(.pink):not(.brown)";
 $lo-nav-height: 50px; // Core-Höhe der Menüpunkte, Vorgabe 48–56 px
 
 // Willkommensbanner (CMS-Box mit CSS-Klasse loHero, docs/components.md)

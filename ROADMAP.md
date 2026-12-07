@@ -66,6 +66,8 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Tools: new `check-responsive.cjs`; `measure-contrast.cjs` measures only visible text (false alarm 1.59 : 1 from the core scroll arrow fixed), reports sample counts; `LO_STORAGE_STATE` for both
   - [x] Local: update 0.4.1 → 0.5.0, 32/32 responsive cases, frontend/components 0 findings; owner instance: update 0.4.1 → 0.5.0 — **tested** 2026-12-07: 48/48 responsive cases, frontend/components 0 findings, contrast min. 5.59 : 1 (`docs/development-environment.md` §5c-6)
   - [ ] Not tested: real iOS/Android devices (Chromium viewport emulation only); 1600 px breakpoint with a classic 15 px scrollbar (calculated margin 72 px)
+  - [x] Addendum v0.5.1 (owner requirement 2026-12-07: all boxes uniformly on parchment like "Unread threads"; deviates from the mockup) — `_boxes.scss`: box content on parchment in all content positions, container/title dark; exceptions: welcome banner, status boxes (error/warning/success), table boxes, main/footer menu — **tested** locally (48/48) and on the owner instance (guest 48/48, logged in 40/40), rendered contrast of all box contents min. 5.15 : 1 (`docs/development-environment.md` §5c-7)
+  - [x] Tool fixes: `measure-contrast.cjs` no longer treats transparent overlays (stretched links) as covering; `check-responsive.cjs` ignores elements with opacity 0; `preview-css.cjs` accepts `LO_STORAGE_STATE`
 - [ ] Phase 8 – Quality control (browser, accessibility, performance, mockup comparison)
 - [ ] Phase 9 – Packaging (build, validation, import/update/uninstall test)
 - [ ] Phase 10 – Release 1.0.0 after approval
@@ -83,5 +85,5 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
 - (approved 2026-12-07: Phase 5 accepted, Phase 6 approved; synthetic test data for a signature and a reaction on the test instance approved)
 - (approved 2026-12-07: Phase 6 accepted, Phase 7 approved; synthetic test conversation and test warning approved — created and tested)
 - Moderated user groups page: render test would need a moderated user group on the test instance (system configuration) — not answered yet, not done
-- Phase 7 review: accept Phase 7 / approve Phase 8 (quality control)
+- Phase 7 review: accept Phase 7 incl. v0.5.1 (boxes on parchment) / approve Phase 8 (quality control); confirm the box exceptions (welcome banner, status boxes keep their colours)
 - (decided 2026-12-06: A1 installation package with style PIP + file PIP; E1–E7 accepted)

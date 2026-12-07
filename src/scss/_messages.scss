@@ -15,7 +15,7 @@
 
 // Rang-/Titel-Plakette ohne Core-Farbklasse (Liste aus dem ausgelieferten CSS: black blue brown green orange
 // pink purple red yellow): Pergament statt Core-Grau. Eigene CSS-Klassen eines Rangs werden davon ebenfalls erfasst.
-.badge.userTitleBadge:not(.red):not(.green):not(.blue):not(.yellow):not(.black):not(.orange):not(.purple):not(.pink):not(.brown) {
+#{$lo-user-title-badge-plain} {
 	--background-color: #{$lo-parchment-bg};
 	--color: #{$lo-parchment-ink};
 
