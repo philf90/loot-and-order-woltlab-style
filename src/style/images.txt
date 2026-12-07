@@ -3,6 +3,10 @@
 # StyleEditor::VALID_IMAGE_EXTENSIONS: gif jpg jpeg png svg xml json webp ico.
 backgrounds/body-background.webp
 backgrounds/header-background.webp
+# Ableitungen (scripts/make-derivatives.py): mobiler Kopf, Eckornamente ab 1600 px
+backgrounds/header-background-md.webp
+decorations/corner-top-left-160.webp
+decorations/corner-top-right-160.webp
 backgrounds/hero-background.webp
 frames/frame-panel.png
 frames/frame-heavy.png

@@ -394,6 +394,26 @@ moderierte Benutzergruppen (Links: ACP, Benutzerkonto verwalten, Einstellungen, 
 nicht geprüft und keine URL geraten. Konversationsdetail und Verwarnungen: keine Daten vorhanden (Anlage bräuchte
 Freigabe). Screenshots nur im Arbeitsverzeichnis (können echte Benutzernamen zeigen).
 
+### 5c-6. Update auf v0.5.0 (Phase 7, freigegeben 2026-12-07)
+
+Weg: Paket-Update (nur SCSS und neue Bilder, keine nativen Variablen). Konto `claude_test`, `LO_POST_GAP_MS=20000`,
+eine Anmeldung. Protokoll 2026-12-07: 15:38–15:40 `install-package.cjs
+dist/com.example.lootandorder.style_v0.5.0.tar.gz` (SHA-256
+`ce91221e5491950bb12a7c2dde85c034305bd58c7103ee0b2e9cb3b82c8d1168`): Anmeldung, Upload, Schritte bis
+`step=success`, alle POST-Antworten HTTP 200, keine WAF-403; Paketliste: ID 10, Version 0.5.0.
+
+Prüfung (Gast, nur GET): `check-responsive.cjs` 6 Seiten (Dashboard, Forenübersicht, Forum 4, Thema 7,
+Mitgliederliste, Anmeldung) × 8 Viewports (2560/1920/1440/1280/1024/768/390/360): 48/48 ohne Befund, kein
+horizontales Scrollen; Eckornamente nur bei 2560/1920 (je 2 Pseudo-Elemente, 10 px Überstand, Motivtiefe 14 px <
+36 px Rahmen + Innenabstand); abgeschnittene Texte nur `.wbbBoardNode__lastPostLink` (Core-Ellipsis, Anzahl wie in
+der Bestandsaufnahme 0.4.1, 24 vergleichbare Fälle). `check-frontend.cjs` und `check-components.cjs` (gleiche 6 Seiten):
+je 0 Befunde. `position: relative` der Inhaltsfläche ab 1600 px: Auf 11 Seiten (Dashboard, Forenübersicht, Foren 4/5,
+Themen 3/4/6/7, Mitglieder, Anmeldung, Registrierung) beziehen sich nur `dt.visuallyHidden` (Core: `clip`, ohne
+`top`/`left`, Lage = statische Position) neu auf die Fläche – keine sichtbare Änderung. Geladene Stilbilder
+(Startseite, `images/style-3/`): 390/1024 px 260 371 B (0.4.1: 519 593 B), 1440 px 519 593 B, 1920 px 532 367 B
+(+ 12 774 B Ornamente). `measure-contrast.cjs` (Forenübersicht, Forum 4, Thema 7 an 1920/390 px): 7 Selektoren,
+kleinster Wert 5,59 : 1 (`.wbbBoardNode__lastPostLink`), Forentitel 9,44, Beschreibung 5,70, Boxtitel 7,45 : 1.
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die
@@ -460,6 +480,28 @@ setzen).
   Reaktion von `claude_test` auf Beitrag 8 (Thema 7) mit dem ersten Reaktionstyp (Popover `reactionTypeButton`,
   AJAX-POST HTTP 200); Gast-HTML zeigt `woltlab-core-reaction-summary data="[[1,1]]"`; Profil von `lo_test_veteran` zeigt
   „Reaktionen 1“. Vermutlich auch eine Benachrichtigung an `lo_test_veteran` (Core-Standard, nicht geprüft).
+- **Phase-6-Nachtrag (freigegeben 2026-12-07), Konversation:** 15:06 `lo_test_officer` startet Konversation 1
+  „Raidplanung intern (Test)“ (Formular `conversation-add`, POST HTTP 302 → `conversation/1/`), Nachricht 1: Absatz
+  und Liste (synthetisch). Teilnehmer: `lo_test_officer`, `lo_test_veteran`; `lo_test_grunt` sollte ebenfalls
+  eingeladen werden, wurde vom Eingabefeld aber nicht übernommen (nicht nachgeholt, um weitere Schreibzugriffe zu
+  vermeiden). 15:06:47 Antwort von `lo_test_veteran` (Nachricht 2, Schnellantwort, AJAX-POST HTTP 200). Hinweis
+  WAF-Abstand: Die Namensvorschläge des Teilnehmerfelds lösen einen AJAX-POST aus (15:06:15), 1 s vor dem
+  Absenden; keine WAF-403.
+- **Phase-6-Nachtrag, Verwarnung:** 15:12 `lo_test_officer` verwarnt `lo_test_grunt` für Beitrag 2 (Thema 1)
+  über „Verwarnen“ am Beitrag: individuelle Verwarnung „Testverwarnung (Test)“, 0 Punkte, Ablauf nach 168 Stunden
+  (angezeigt 14. Dezember 2026, 16:12 Uhr Ortszeit), Begründung „Synthetische Testverwarnung zur
+  Darstellungsprüfung des Stils (Test).“ POST `user-warn` HTTP 200 (`{"result":[]}`); das Öffnen des Dialogs löst
+  selbst einen AJAX-POST aus (15:12:21, 4 s vor dem Absenden); keine WAF-403. Sichtbar im Profil von
+  `lo_test_grunt`, Reiter „Verwarnungen“ (Verwarnung ID 1); am Beitrag selbst zeigt der Core keinen Hinweis.
+  0 Punkte gewählt, weil automatische Sperren in WoltLab an Punktgrenzen hängen; die Sperr-Konfiguration der
+  Instanz wurde nicht eingesehen.
+- **Phase-6-Nachtrag, Darstellung** (vorhandene Sitzungen, nur GET, 1440/390 px, Stand 0.4.1, `measure-contrast.cjs`
+  vor der Phase-7-Korrektur): Konversation 1 und Konversationsliste ohne Wert unter 4,5 : 1 – Nachrichtentext 13,36,
+  Benutzerdaten der Autorenspalte 7,81, Rang-Plakette 6,00, Datum 6,49, Signatur 8,89/5,79, Listeneinträge 13,36/6,49,
+  kleinster Wert `.box small` 5,76 : 1. Reiter „Verwarnungen“ (Profil `lo_test_grunt`): `.gridView__column *`
+  8,27 : 1. Befund Core: Bei 1440 px ist die Tabelle 1010 px breit im 1000 px breiten Container
+  (`.gridView__tableContainer { overflow: auto }`), scrollt also waagerecht; die klebende Aktionsspalte
+  (`.gridView__actionColumn`) überdeckt dabei die Datumsspalte. Kein Stilfehler, nicht angepasst.
 
 ### 5e. Entfernen der Testdaten (Anleitung, noch nicht ausgeführt)
 
@@ -469,6 +511,10 @@ setzen).
 3. ACP → Benutzer: Benutzer 3, 4, 5, 6 löschen (entfernt auch die Phase-6-Signatur von Benutzer 5). Die Reaktion
    von `claude_test` auf Beitrag 8 verschwindet mit Forum 9 (Schritt 1); einzeln: Beitrag 8 → Reaktion erneut
    anklicken.
+   Konversation 1: Beide Teilnehmer (`lo_test_officer`, `lo_test_veteran`) wählen „Verlassen“; ob der Core sie
+   danach löscht bzw. ob das Löschen der Benutzer sie entfernt, ist nicht geprüft. Verwarnung 1: im Profil von
+   `lo_test_grunt` (Reiter „Verwarnungen“) über das Aktionsmenü der Zeile; Verhalten beim Löschen von Benutzer 3
+   nicht geprüft.
 4. ACP → Wartung → Daten aktualisieren (Statistiken, Benutzerzähler) und Cache leeren.
 
 Kontrolle: Paketliste und Stilliste bleiben unverändert (es wurden weder Pakete noch Stile installiert, keine
@@ -519,7 +565,25 @@ Systemoptionen geändert).
    die Signatur mit Core-Deckkraft 0,6 wurde mit 8,39 statt 3,80 : 1 gemessen). Grenze: Bei Custom Elements wird
    die ganze Box gemessen; enthält sie Bilder (z. B. Reaktions-Emoji), ist der Wert ein Artefakt. Beide: `LO_PAGES="name=/pfad,…"`,
    `LO_VIEWPORTS="1440x900,390x844"`, `LO_LOGIN=1` (eine Anmeldung je Viewport – auf der Testinstanz sparsam).
-   Ohne `css`-Argument misst `measure-contrast.cjs` den installierten Stil.
+   Ohne `css`-Argument misst `measure-contrast.cjs` den installierten Stil. Seit Phase 7: `LO_STORAGE_STATE=<datei>`
+   (vorhandene Sitzung statt Anmeldung); gemessen wird nur der sichtbare Teil eines Textes – beschnitten auf
+   Vorfahren mit `overflow ≠ visible`, die Viewportbreite und den Bereich, in dem `elementFromPoint` das Element
+   selbst trifft. Anlass: Bei 390 px meldete das Werkzeug für die Profil-Reiter 1,59 : 1; gemessen war der
+   Scroll-Pfeil `.tabMenuOverlayRight` (Farbe 230,222,210) über dem abgeschnittenen Reiter, nicht lesbarer Text
+   (nach der Korrektur 8,39 : 1). Gegenprobe alte/neue Fassung auf 4 lokalen Seiten × 1920/390 px, 10 Selektoren: alle
+   übrigen Werte identisch. Die Ausgabe nennt je Selektor die Zahl gemessener Textboxen (`n=`), damit stilles
+   Auslassen auffällt. Grenze: Überdeckung durch Elemente mit `pointer-events: none` wird nicht erkannt.
+8. Responsive-Prüfung (Phase 7, nur GET): `node scripts/testenv/check-responsive.cjs [baseUrl] [screenshotDir]`,
+   Standard 8 Viewports (2560/1920/1440/1280/1024/768/390/360), `LO_PAGES`, `LO_LOGIN=1` oder
+   `LO_STORAGE_STATE`. Je Seite und Viewport: horizontales Scrollen und überstehende Elemente (außer in
+   Scroll-/Clip-Containern, fixierten und links versteckten Elementen), Kopf- und Navigationshöhe, Logobreite,
+   Rahmenbreite, Seitenleiste neben/unter dem Inhalt, Hintergrund fixiert, Eckornamente (`::before`/`::after` der
+   Inhaltsfläche: im Viewport, `pointer-events: none`, Überstand, Motivtiefe ≤ Rahmen + Innenabstand der betroffenen
+   Kanten; Motivtiefe = 30 % der Kantenlänge laut Alphakanal minus Überstand), abgeschnittene Texte, kleinste
+   Schrift (Befund < 12 px), Ziele in Kopf/Navigation < 24 px (nur berichtet). Exit 1 bei Befund. Beobachtung
+   2026-12-07 (lokal): Mit `LO_LOGIN=1` scheiterte die 7. Anmeldung eines Laufs („login form still shown“); eine
+   einzelne Anmeldung danach gelang. Ursache nicht untersucht; empfohlen ist eine Anmeldung je Lauf über
+   `LO_STORAGE_STATE`.
 
 Bekannte Abweichung vom Schema: `<instruction type="style" default="true">` – der Style-PIP wertet `default` aus
 (`StylePackageInstallationPlugin.class.php` Z. 42, `isset`), `package.xsd` 6.2.9 erlaubt das Attribut nicht.
@@ -547,6 +611,13 @@ Profil zeigt `images/style-12/coverPhoto.webp`; Update auf 0.4.1 (Paket 13, Stil
 `check-frontend.cjs`/`check-components.cjs` je 0 Befunde. Lokale Testdaten: Signatur für den lokalen Benutzer 1
 (`TestAdmin` der lokalen Instanz, nicht die Testinstanz). Wartungsmodus lokal kurz aktiviert (Seitenprüfung),
 danach zurückgesetzt.
+
+Lokale Instanz in Phase 7 (2026-12-07): Update 0.4.1 → 0.5.0 (Paket 13, Stil 12 Standard, `step=success`).
+`check-responsive.cjs` (Dashboard, Mitglieder, Anmeldung, Profil 1; angemeldet über `LO_STORAGE_STATE`) × 8 Viewports:
+32/32 ohne Befund; `check-frontend.cjs` und `check-components.cjs` je 0 Befunde. `position: relative` ab 1600 px:
+auf 9 lokalen Seiten beziehen sich nur zwei visuell versteckte Radio-Buttons der Einstellungen (`left: -3000px`,
+`opacity: 0`) neu auf die Fläche; senkrechte Lage gleich (y = 1065 bei 1440 und 1920 px), weiter außerhalb des
+Viewports. Screenshots `tests/screenshots/phase7-v0.5.0/`.
 
 Korrektur `scripts/validate.sh` (Phase 6): Die Prüfung „referenziertes Bild in `images.tar`“ nutzte
 `tar -tf | grep -q` unter `pipefail`; `grep -q` beendet sich beim ersten Treffer, `tar` erhält SIGPIPE (141), und

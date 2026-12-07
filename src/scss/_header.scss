@@ -77,7 +77,8 @@
 		background-image:
 			lo-image("logo/guild-logo-compact.webp"),
 			linear-gradient(to bottom, rgba($lo-obsidian, 0.25), rgba($lo-obsidian, 0.8)),
-			lo-image("backgrounds/header-background.webp");
+			// verkleinerte Ableitung (1536 px, 64 776 B statt 212 258 B; scripts/make-derivatives.py)
+			lo-image("backgrounds/header-background-md.webp");
 		background-position: center, center, center 40%;
 		background-repeat: no-repeat;
 		background-size: auto $lo-logo-size-mobile, cover, cover;

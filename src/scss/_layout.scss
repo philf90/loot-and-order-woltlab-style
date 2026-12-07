@@ -7,14 +7,14 @@
 body {
 	// dunkler Fallback, falls das Bild fehlt oder noch lädt
 	background-color: $lo-obsidian;
-	background-image: lo-image("backgrounds/body-background.webp");
-	background-position: center top;
-	background-repeat: no-repeat;
-	// mobil: Bild nur oben, kein fixierter Hintergrund (layout-specification.md)
-	background-size: 100% auto;
 
+	// Bild nur ab 1025 px. Darunter liegt die Inhaltsfläche über die ganze Breite; vom Bild blieb nur ein
+	// ca. 40 px hoher Streifen unter dem Kopf sichtbar (Phase 7, 1024 px), bei 111 740 B Ladevolumen.
 	@include screen-lg {
 		background-attachment: fixed;
+		background-image: lo-image("backgrounds/body-background.webp");
+		background-position: center top;
+		background-repeat: no-repeat;
 		background-size: cover;
 	}
 }

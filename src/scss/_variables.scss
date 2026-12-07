@@ -53,6 +53,12 @@ $lo-logo-size: 220px; // Desktop 200–240 px
 $lo-logo-size-mobile: 120px; // dekorativer Kopfbereich ≤ 1024 px, 120–150 px
 $lo-header-height: 260px; // Kopfbereich ohne Navigation, 220–280 px
 $lo-header-height-mobile: 140px; // 120–180 px
+
+// Eckornamente der Inhaltsfläche (Phase 7, _decorations.scss). Erst ab $lo-ornament-min-viewport: Die Fläche ist
+// 1440 px breit (wcfLayoutMaxWidth); darunter fehlt seitlich der Platz (bei 1440 px reicht sie bis an den Rand).
+$lo-ornament-min-viewport: 1600px;
+$lo-ornament-size: 80px;
+$lo-ornament-offset: 10px; // Überstand über die Außenkante der Fläche
 $lo-nav-height: 50px; // Core-Höhe der Menüpunkte, Vorgabe 48–56 px
 
 // Willkommensbanner (CMS-Box mit CSS-Klasse loHero, docs/components.md)

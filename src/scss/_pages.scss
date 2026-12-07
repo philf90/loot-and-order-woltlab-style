@@ -13,6 +13,13 @@
 	@include screen-md-up {
 		font-size: 16px;
 	}
+
+	// ≤ 768 px: Core 20 px; mit Versalien und Laufweite passten bei 390 px kaum zwei Reiter in die Zeile
+	// (Profil: 708 px Gesamtbreite auf 314 px). Gescrollt wird weiterhin nativ (Core).
+	@include screen-sm-down {
+		font-size: 14px;
+		letter-spacing: 0.03em;
+	}
 }
 
 .tabMenu > ul > li::before {

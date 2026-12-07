@@ -6,6 +6,10 @@
 //   node scripts/testenv/measure-contrast.cjs <baseUrl> <selectors> [css]
 // <selectors> kommagetrennt, z. B. ".wbbBoardNode__title a,.wbbBoardNode__description"; optional [css] wie
 // preview-css.cjs (neu gebautes individualScss vor der Installation). LO_PAGES/LO_VIEWPORTS/LO_LOGIN wie dort.
+// LO_STORAGE_STATE=<datei>: vorhandene Sitzung (Playwright storageState) statt Anmeldung, z. B. für Seiten, die nur
+// Teilnehmer sehen (Konversationen); die Datei wird nur gelesen.
+// Gemessen wird nur der sichtbare Teil des Textes: beschnitten auf Vorfahren mit overflow ≠ visible, die
+// Viewportbreite und den von anderen Elementen nicht überdeckten Bereich (elementFromPoint).
 // Ausgabe: je Selektor schlechtester Wert; Exit 1, wenn ein Wert < 4,5 : 1 liegt (LO_MIN_RATIO überschreibt).
 const fs = require('fs');
 const path = require('path');
@@ -30,8 +34,9 @@ function lum([r, g, b]) {
   const css = cssFile ? fs.readFileSync(cssFile, 'utf8') : null;
   const browser = await chromium.launch();
   const worst = {};
+  const count = {}; // gemessene Textboxen je Selektor (alle Seiten und Viewports)
   for (const [w, h] of VIEWPORTS) {
-    const context = await browser.newContext({ viewport: { width: w, height: h } });
+    const context = await browser.newContext({ viewport: { width: w, height: h }, ...(process.env.LO_STORAGE_STATE ? { storageState: process.env.LO_STORAGE_STATE } : {}) });
     if (css) {
       await context.route(/\/images\/style-\d+\/(.+)$/, (route) => {
         const rel = decodeURIComponent(new URL(route.request().url()).pathname.replace(/^.*\/images\/style-\d+\//, ''));
@@ -61,9 +66,33 @@ function lum([r, g, b]) {
           const r = document.createRange(); r.selectNodeContents(e);
           const t = custom ? e.getBoundingClientRect() : r.getBoundingClientRect();
           // Textbox auf die sichtbare Box des Elements beschneiden (gekürzter Text mit overflow: hidden)
+          // außerdem auf alle Vorfahren mit overflow ≠ visible (z. B. waagerecht scrollende Reiter: verdeckte Teile
+          // lägen sonst unter Bedienelementen wie .tabMenuOverlayRight oder außerhalb des Viewports) und auf die
+          // Viewportbreite (die Seite scrollt nicht waagerecht)
           const eb = e.getBoundingClientRect();
-          const left = Math.max(t.left, eb.left), top = Math.max(t.top, eb.top);
-          const b = { left, top, width: Math.min(t.right, eb.right) - left, height: Math.min(t.bottom, eb.bottom) - top };
+          let L = Math.max(t.left, eb.left, 0), T = Math.max(t.top, eb.top), R = Math.min(t.right, eb.right, document.documentElement.clientWidth), B = Math.min(t.bottom, eb.bottom);
+          for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) {
+            const cs = getComputedStyle(a);
+            if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
+            const ab = a.getBoundingClientRect();
+            if (cs.overflowX !== 'visible') { L = Math.max(L, ab.left); R = Math.min(R, ab.right); }
+            if (cs.overflowY !== 'visible') { T = Math.max(T, ab.top); B = Math.min(B, ab.bottom); }
+          }
+          // Teile, die ein anderes Element überdeckt (z. B. der Scroll-Pfeil .tabMenuOverlayRight über dem letzten
+          // sichtbaren Reiter), sind kein lesbarer Text: waagerecht auf den zusammenhängenden Bereich beschränken, in
+          // dem elementFromPoint auf halber Höhe das Element selbst trifft (dazu kurz in den Viewport scrollen).
+          // Grenze: Elemente mit pointer-events: none erkennt elementFromPoint nicht als Überdeckung.
+          if (R - L >= 2 && B - T >= 2 && getComputedStyle(e).pointerEvents !== 'none') {
+            const absTop = T + scrollY;
+            window.scrollTo(0, Math.max(0, absTop - 100));
+            const dy = absTop - scrollY - T, cy = (T + B) / 2 + dy;
+            const hit = (x) => { const h = document.elementFromPoint(x, cy); return !!h && (h === e || e.contains(h)); };
+            let x0 = L + 1; while (x0 < R - 1 && !hit(x0)) x0 += 2;
+            let x1 = x0; while (x1 + 2 < R && hit(x1 + 2)) x1 += 2;
+            if (hit(x0)) { L = Math.max(L, x0 - 1); R = Math.min(R, x1 + 1); } else R = L;
+            window.scrollTo(0, 0);
+          }
+          const b = { left: L, top: T, width: R - L, height: B - T };
           if (b.width < 2 || b.height < 2 || getComputedStyle(e).visibility === 'hidden') return;
           const m = getComputedStyle(e).color.match(/\d+(\.\d+)?/g).map(Number);
           // Deckkraft des Elements und aller Vorfahren (z. B. Core: .messageSignature { opacity: .6 }) wirkt auf die
@@ -100,6 +129,7 @@ function lum([r, g, b]) {
         if (!ratios.length) return;
         const r = ratios[Math.floor(ratios.length * 0.01)];
         const key = it.sel;
+        count[key] = (count[key] || 0) + 1;
         if (!worst[key] || r < worst[key].ratio) worst[key] = { ratio: Math.round(r * 100) / 100, page: name, viewport: w, color: it.color.join(','), alpha: Math.round(it.alpha * 100) / 100 };
       });
       await page.close();
@@ -112,7 +142,7 @@ function lum([r, g, b]) {
     const v = worst[s];
     if (!v) { console.log(`n/a    ${s} (nicht gefunden)`); continue; }
     const ok = v.ratio >= MIN; if (!ok) fail++;
-    console.log(`${ok ? 'ok  ' : 'FAIL'}  ${v.ratio.toFixed(2).padStart(5)}  ${s}  (rgb ${v.color}${v.alpha < 1 ? ' a=' + v.alpha : ''}, ${v.page}@${v.viewport})`);
+    console.log(`${ok ? 'ok  ' : 'FAIL'}  ${v.ratio.toFixed(2).padStart(5)}  ${s}  (rgb ${v.color}${v.alpha < 1 ? ' a=' + v.alpha : ''}, ${v.page}@${v.viewport}, n=${count[s]})`);
   }
   console.log(`${SELECTORS.length} selectors, ${fail} below ${MIN}`);
   process.exit(fail ? 1 : 0);

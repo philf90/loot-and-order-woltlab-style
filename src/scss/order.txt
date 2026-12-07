@@ -5,6 +5,7 @@ _mixins.scss
 _typography.scss
 _layout.scss
 _frames.scss
+_decorations.scss
 _header.scss
 _navigation.scss
 _hero.scss

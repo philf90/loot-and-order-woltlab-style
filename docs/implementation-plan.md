@@ -246,17 +246,49 @@ Verifikation der Forum-Selektoren gefüllt.
   6.2.9): Update 0.3.0 → 0.4.0 → 0.4.1, 24/24 Seiten ohne Befund, Phase-6-Seiten als Gast und angemeldet
   (Konversationsliste, Benachrichtigungen, Suche) ohne Befund, Signatur 8,89/5,79 : 1, Seitennavigation 5,93 : 1,
   Komponentenprüfung 0 Verstöße. Protokoll `development-environment.md` §5c-5.
-- **Abweichungen/Offen:** Konversationsdetail und Verwarnungen (Infractions) nicht gerendert geprüft – keine Daten,
-  Anlage einer Test-Konversation/-Verwarnung braucht Freigabe; Seite der moderierten Benutzergruppen ohne
+- **Nachtrag (freigegeben 2026-12-07):** Test-Konversation 1 und Test-Verwarnung 1 (0 Punkte) auf der Testinstanz
+  angelegt und gerendert geprüft (1440/390 px, Stand 0.4.1): kleinster Kontrast 5,76 : 1, Verwarnungstabelle
+  8,27 : 1; die Verwarnungstabelle scrollt bei 1440 px waagerecht (Core `.gridView`, 1010 px in 1000 px), nicht
+  angepasst. Protokoll `development-environment.md` §5d.
+- **Abweichungen/Offen:** ~~Konversationsdetail und Verwarnungen nicht gerendert geprüft~~ (Nachtrag oben); Seite der moderierten Benutzergruppen ohne
   Einstieg im Menü des Testkontos (vermutlich erst mit einer moderierten Gruppe) → nicht geprüft; Impressum auf der
   Testinstanz ohne Inhalt (nur Rahmen geprüft); Importer ist nur im ACP (Frontend-Stil wirkt dort nicht);
   Wartungsseite nur lokal geprüft (keine Systemoption der Testinstanz geändert); Tooltip nur an einem Element
   (Such-Symbol) geprüft; `loButton--*` sind Opt-in-Klassen, der Core nutzt sie nicht. Reitermenü bei 390 px
   scrollt horizontal (Core-Verhalten, Pfeil sichtbar) – in Phase 7 bewerten.
 
-### Phase 7 – Responsive · *geplant*
+### Phase 7 – Responsive · *erledigt 2026-12-07 (v0.5.0)*
 - Viewports 2560/1920/1440/1280/1024/768/390/360; native mobile Navigation; Dekorationen nur ab ausreichendem
   Rand (Startwert ≥ 1600 px, per Test); Rahmenbreiten mobil reduziert; Hintergründe mobil sparsam.
+- **Bestandsaufnahme (0.4.1, lokal und Testinstanz, 8 Viewports):** kein horizontales Scrollen, keine Schrift
+  < 12 px; mobile Navigation ist die native Core-Leiste (unverändert). Befunde: ≤ 1024 px lud die Startseite
+  514 545 B Stilbilder wie am Desktop, davon Seitenhintergrund 111 740 B, sichtbar nur als ca. 40 px hoher Streifen
+  unter dem Kopf, und das Kopfbild in voller Größe (2172 px, 212 258 B); Reiter bei 390 px mit 20 px in Versalien
+  (Profil: 708 px Reiterbreite auf 314 px); Seitenleisten-Boxen auch mobil mit 12-px-Rahmen. Bei 1440 px reicht die
+  1440 px breite Fläche bis an den Rand – Dekorationen erst ab 1600 px (dort 80 px Rand je Seite).
+- **Ergebnis:** neues Partial `_decorations.scss` (Eckornamente als `::before`/`::after` der Inhaltsfläche ab
+  `$lo-ornament-min-viewport` 1600 px, 80 px, 10 px Überstand, `pointer-events: none`, Fläche dafür
+  `position: relative`); `_layout.scss` (Seitenhintergrundbild nur ab 1025 px); `_header.scss` (mobiler Kopf mit
+  Ableitung `header-background-md.webp`, 1536 px, 64 776 B); `_sidebar.scss` (Boxrahmen ≤ 768 px 8 px);
+  `_pages.scss` (Reiter ≤ 768 px 14 px, Laufweite 0,03 em). Ableitungen in `scripts/make-derivatives.py`
+  (Kopfbild, Ornament zugeschnitten und gespiegelt). Neues Prüfwerkzeug `scripts/testenv/check-responsive.cjs`;
+  `measure-contrast.cjs` misst nur noch sichtbare Textteile (vorher Fehlalarm 1,59 : 1 durch den Core-Scroll-Pfeil
+  über einem abgeschnittenen Reiter).
+- **Getestet:** lokal (Core) Update 0.4.1 → 0.5.0, `check-responsive.cjs` 4 Seiten × 8 Viewports 32/32 ohne
+  Befund, Frontend- und Komponentenprüfung je 0 Befunde, Reiter 8,39 : 1. Testinstanz (Forum 6.2.9): Update
+  0.4.1 → 0.5.0, `check-responsive.cjs` 6 Seiten × 8 Viewports 48/48 ohne Befund, Frontend/Komponenten je 0,
+  Kontrast min. 5,59 : 1; Stilbilder der Startseite ≤ 1024 px 260 371 B statt 519 593 B (−50 %), ab 1600 px
+  + 12 774 B für die Ornamente. Ornament-Tiefe 14 px < 36 px (Rahmen + Innenabstand) auf allen geprüften Seiten.
+  `position: relative` der Fläche: einzig visuell versteckte Elemente beziehen sich neu darauf (keine sichtbare
+  Änderung). Protokoll `development-environment.md` §5c-6; Screenshots der lokalen Instanz
+  `tests/screenshots/phase7-v0.5.0/`.
+- **Abweichungen/Offen:** layout-specification nennt „body background cover with dark fallback“ – ≤ 1024 px gilt
+  jetzt nur der dunkle Grund (Begründung oben). Ketten/Feuerschalen nicht eingesetzt (im Hintergrundbild enthalten).
+  Reiter scrollen bei 390 px weiterhin waagerecht (Core, Pfeil sichtbar), bei 390 px jetzt 2 statt 1 vollständig sichtbare Reiter (Profil, gemessen).
+  Abgeschnittene Texte (Ellipsis) nur Core: „letzter Beitrag“ der Forenübersicht, Verwarnungstabelle. Ziele unter
+  24 px in Kopf/Navigation: keine gefunden. Echte Geräte (iOS/Android) nicht getestet – nur Chromium mit
+  Viewport-Emulation; Breakpoint 1600 px mit klassischer Scrollleiste (15 px) nicht separat gemessen (Rand dann
+  72 px statt 80 px, rechnerisch ausreichend für 10 px Überstand).
 
 ### Phase 8 – Qualitätskontrolle · *geplant*
 - Playwright-Suite (Startseite, Header, Navigation, Forum, Thema, Beitrag, Sidebar, Profil, Login,

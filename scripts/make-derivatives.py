@@ -13,6 +13,11 @@ Aufruf: python3 -I scripts/make-derivatives.py
   Pixel, auch mit dem Hover-Overlay (7 % Tinte) – bricht ab, wenn ein Wert < 4,5 : 1 liegt.
 - assets/backgrounds/cover-photo.jpg aus assets/backgrounds/hero-background.webp: Standard-Titelbild des Stils
   (style.xml <coverPhoto>; StyleEditor::import() übernimmt nur PNG/JPEG/GIF, daher JPEG q85, gleiche Größe)
+- assets/backgrounds/header-background-md.webp aus assets/backgrounds/header-background.webp: dekorativer Kopf
+  ≤ 1024 px (.pageHeaderContainer::before), 1536 px breit (768-px-Tablet bei 2x ohne Hochskalierung), WebP q75
+- assets/decorations/corner-top-right-160.webp und corner-top-left-160.webp aus
+  assets/decorations/corner-top-right.webp: auf die Pixel mit Alpha > 32 zugeschnitten (Box 36,3–653,621), 160 px
+  (80 CSS-px bei 2x), links = horizontal gespiegelt; Eckornamente der Inhaltsfläche ab 1600 px, WebP q85
 Die Quellen werden nur gelesen. Skalierung: Pillow, LANCZOS.
 """
 import shutil
@@ -78,4 +83,18 @@ hero = Image.open(A / "backgrounds/hero-background.webp").convert("RGB")
 assert hero.size[0] >= 500 and hero.size[1] >= 200, hero.size  # UserCoverPhoto::MIN_WIDTH/MIN_HEIGHT
 hero.save(A / "backgrounds/cover-photo.jpg", "JPEG", quality=85, optimize=True)
 print("cover-photo", hero.size)
+
+header = Image.open(A / "backgrounds/header-background.webp").convert("RGB")
+w = 1536
+header_md = header.resize((w, round(header.size[1] * w / header.size[0])), Image.LANCZOS)
+header_md.save(A / "backgrounds/header-background-md.webp", "WEBP", quality=75, method=6)
+print("header-background-md", header_md.size)
+
+corner = Image.open(A / "decorations/corner-top-right.webp").convert("RGBA")
+bbox = corner.getchannel("A").point(lambda v: 255 if v > 32 else 0).getbbox()
+assert bbox == (36, 3, 653, 621), bbox  # Quelle unverändert; Zuschnitt ist in _decorations.scss eingerechnet
+tr = corner.crop(bbox).resize((160, 160), Image.LANCZOS)
+tr.save(A / "decorations/corner-top-right-160.webp", "WEBP", quality=85, method=6)
+tr.transpose(Image.FLIP_LEFT_RIGHT).save(A / "decorations/corner-top-left-160.webp", "WEBP", quality=85, method=6)
+print("corner", tr.size)
 print("ok")

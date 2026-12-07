@@ -75,6 +75,18 @@ Phase-6-Tokens (`_variables.scss`, Formulare, Schaltflächen, Dialoge):
 | `$lo-dialog-backdrop` | `rgba(0,0,0,.66)` | `.dialog::backdrop` (Core `.34`) |
 | `$lo-signature-opacity` | `0.8` | Deckkraft der Signatur ab 769 px (Core `.6`: Link gerendert 3,80 : 1) |
 
+Phase-7-Tokens (`_variables.scss`, Responsive):
+
+| Token | Wert | Verwendung |
+|---|---|---|
+| `$lo-ornament-min-viewport` | `1600px` | Eckornamente erst ab dieser Viewportbreite (Fläche 1440 px; bei 1440 px reicht sie bis an den Rand) |
+| `$lo-ornament-size` | `80px` | Kantenlänge der Eckornamente (Datei 160 px für 2x) |
+| `$lo-ornament-offset` | `10px` | Überstand über die Außenkante der Fläche; Motivtiefe dahinter 14 px < Rahmen 12 + Innenabstand 24 px |
+
+Entscheidungen Phase 7: Rahmen der Seitenleisten-Boxen ≤ 768 px 8 statt 12 px (wie Forenkategorien und
+Themenlisten); Reiter ≤ 768 px 14 px mit 0,03 em Laufweite (Core 20 px; gemessen 8,39 : 1); kein Seitenhintergrund-
+bild ≤ 1024 px (nur `$lo-obsidian`); dekorativer Kopf ≤ 1024 px mit verkleinerter Bildableitung.
+
 Entscheidungen Phase 6:
 - `html { color-scheme: dark }`: Ohne `hasDarkMode` liefert der Core immer `data-color-scheme="light"` und setzt
   `color-scheme: dark` nur im dunklen Schema; native Bedienelemente (Checkboxen, Radios, Select-Pfeile,

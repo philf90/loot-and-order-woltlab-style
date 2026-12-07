@@ -8,6 +8,11 @@
 	.box:not(.boxBorderless) {
 		@include lo-frame-panel;
 
+		// schmale Viewports: Rahmen 8 px wie Forenkategorien und Themenlisten (Phase 7)
+		@include screen-sm-down {
+			@include lo-frame-panel(8px);
+		}
+
 		@include screen-lg {
 			padding: 16px;
 		}

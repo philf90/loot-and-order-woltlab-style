@@ -33,7 +33,8 @@ Files included in the archive; GitHub upload pending. Original logo and mockup b
 
 Erzeugt mit `python3 -I scripts/make-derivatives.py` (Pillow, LANCZOS; Quellen werden nur gelesen; erneuter Lauf
 liefert byte-identische Dateien, geprüft 2026-12-07). Keine neue Gestaltung, nur Skalierung freigegebener Assets
-bzw. (Phase 5) Aufhellung der freigegebenen Pergamenttextur bzw. (Phase 6) Formatwandlung des Hero-Bilds.
+bzw. (Phase 5) Aufhellung der freigegebenen Pergamenttextur bzw. (Phase 6) Formatwandlung des Hero-Bilds bzw.
+(Phase 7) Verkleinerung des Kopfbilds sowie Zuschnitt, Skalierung und Spiegelung des Eckornaments.
 Im Paket landen die Favicon-Dateien im Wurzelverzeichnis des Stil-Bildordners (Abbildung `quelle => ziel` in
 `src/style/images.txt`), weil WoltLab sie dort erwartet (`favicon-template.png` setzt beim Import `hasFavicon`).
 
@@ -49,6 +50,9 @@ Im Paket landen die Favicon-Dateien im Wurzelverzeichnis des Stil-Bildordners (A
 | `assets/favicon/favicon-48x48.png` | `favicon-512.png` | 48 × 48 | 5764 | `b7e05dd1ef9cc3e6be2e256ce81996ae93851bedccb7beb0bcd346d0da53a167` |
 | `assets/textures/parchment-light.webp` | `assets/textures/parchment.webp`, 50 % mit `#ECD9B8` gemischt (`Image.blend`), WebP q80; Mittelwert `#DEBE90` | 512 × 512 | 5048 | `4d0fcc105109d95b63b2354e8f7bb42ca04fdf5312d01882025ce3153448388b` |
 | `assets/backgrounds/cover-photo.jpg` | `assets/backgrounds/hero-background.webp`, unverändert in JPEG q85 (optimize) umgewandelt | 1672 × 351 | 82710 | `cac2d007d00ecd2fe5da25ef9d9945f6b3d3c7a3b70ef12bb0f4cd3e84df4e51` |
+| `assets/backgrounds/header-background-md.webp` | `assets/backgrounds/header-background.webp`, auf 1536 px Breite skaliert (LANCZOS), WebP q75 | 1536 × 512 | 64776 | `f71961ab3ca3712f8cc3cf41057492d06183e405ec2d9e5e9a8dfc14512f65e3` |
+| `assets/decorations/corner-top-right-160.webp` | `assets/decorations/corner-top-right.webp`, auf die Pixel mit Alpha > 32 zugeschnitten (36,3–653,621), auf 160 px skaliert, WebP q85 | 160 × 160 | 6406 | `8f7a9158c2acd29c41c5c08a9ee4cd2d5e61132fc6380232467b8138e234df88` |
+| `assets/decorations/corner-top-left-160.webp` | wie `corner-top-right-160.webp`, horizontal gespiegelt | 160 × 160 | 6368 | `3ed3b170fb8ec56cccc627b211d394561a6d1d4bb8607e671d85565ecf7823c4` |
 
 `src/style/browserconfig.xml` (Kachel `mstile-150x150.png`, Farbe `#100e0d`) wird vom Build ebenfalls in den
 Wurzelordner von `images.tar` gelegt. `parchment-light.webp` liegt im Paket unter `textures/` (Pergamentzeilen der
@@ -57,3 +61,8 @@ Forenlisten, Phase 5); das Skript bricht ab, wenn ein Textkontrast auf der Textu
 Stilarchiv neben `style.xml` als `coverPhoto.jpg`, nicht in `images.tar`, weil `StyleEditor::import()` es von dort
 liest und nur PNG/JPEG/GIF annimmt (WebP-Fassung erzeugt der Core beim Import selbst). Mindestgröße 500 × 200 px
 (`UserCoverPhoto`), geprüft im Skript und in `scripts/validate.sh`.
+Phase 7: `header-background-md.webp` ist der dekorative Kopf ≤ 1024 px (`.pageHeaderContainer::before`; 1536 px
+decken ein 768-px-Tablet bei 2x ab, bei 1024 px und 2x wird leicht hochskaliert – unter dem Verlauf hingenommen).
+Die Eckornamente (`corner-top-*-160.webp`, 80 CSS-px bei 2x) liegen ab 1600 px auf den Ecken der Inhaltsfläche; die
+unteren Ecken entstehen per `transform: scaleY(-1)` aus denselben Dateien. `chain.webp` und `brazier.webp` werden
+nicht verwendet (bereits im Seitenhintergrund enthalten, `docs/decoration-integration.md`).

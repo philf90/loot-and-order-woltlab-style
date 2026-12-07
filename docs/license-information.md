@@ -23,7 +23,9 @@ Assets und teilen deren Rechtestatus; Liste und Prüfsummen in `docs/asset-manif
 Ableitungen“). Die Phase-5-Ableitung `parchment-light.webp` ist eine farblich aufgehellte Fassung von
 `assets/textures/parchment.webp` und teilt deren Rechtestatus. Das Phase-6-Titelbild `cover-photo.jpg` ist
 `assets/backgrounds/hero-background.webp` in anderem Dateiformat und teilt dessen Rechtestatus (Fan-Art-Prüfung V8
-gilt entsprechend). Das Original-Gildenlogo (`reference/guild-logo-original.webp`) wird nicht verwendet oder verändert.
+gilt entsprechend). Die Phase-7-Ableitungen `header-background-md.webp` (verkleinert) und `corner-top-right-160.webp`/
+`corner-top-left-160.webp` (zugeschnitten, skaliert, gespiegelt) teilen den Rechtestatus ihrer Quellen
+`header-background.webp` bzw. `corner-top-right.webp`. Das Original-Gildenlogo (`reference/guild-logo-original.webp`) wird nicht verwendet oder verändert.
 
 ## Übernommene Farbwerte
 

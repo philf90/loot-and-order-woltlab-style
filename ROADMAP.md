@@ -56,8 +56,16 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Signature opacity 0.8 instead of core 0.6 (link was 3.80 : 1 rendered) — **tested** on the owner instance: text 8.89, link 5.79 : 1
   - [x] Tools: `measure-contrast.cjs` now accounts for opacity (Phase 5 values re-measured: min. 5.36 : 1 unchanged); `validate.sh` SIGPIPE false failure fixed, cover-photo check added; contrast gate 110 pairs, 0 failing
   - [x] Local: clean install 0.4.0 and update path 0.3.0 → 0.4.0 → 0.4.1 — **tested** (cover photo imported both ways, 0 findings); owner instance: update 0.3.0 → 0.4.0 → 0.4.1 — **tested** 2026-12-07: 24/24 pages, Phase 6 pages as guest and logged in, component check 0 violations (`docs/development-environment.md` §5c-5)
-  - [ ] Not rendered/tested: conversation detail and infractions (no data; test conversation/warning needs approval), moderated user groups page (no menu entry for the test account), legal notice content (empty on the owner instance), maintenance page on the owner instance (only tested locally; would need a system option change)
-- [ ] Phase 7 – Responsive design
+  - [x] Addendum (approved 2026-12-07): test conversation 1 and test warning 1 (0 points) created on the owner instance — **tested** rendering at 1440/390 px: min. contrast 5.76 : 1, warnings table 8.27 : 1; warnings table scrolls horizontally at 1440 px (core `.gridView`), not changed (`docs/development-environment.md` §5d)
+  - [ ] Not rendered/tested: moderated user groups page (no menu entry for the test account; would need a moderated group), legal notice content (empty on the owner instance), maintenance page on the owner instance (only tested locally; would need a system option change)
+- [x] Phase 7 – Responsive design (approved 2026-12-07) — completed 2026-12-07 as v0.5.0
+  - [x] Audit of 0.4.1 at 2560/1920/1440/1280/1024/768/390/360 px, locally and on the owner instance: no overflow, no font < 12 px; findings: mobile loaded desktop-size images (514,545 B), body image visible only as a ~40 px strip, 20 px uppercase tabs at 390 px, 12 px box frames on mobile
+  - [x] Corner ornaments from 1600 px (`_decorations.scss`, pseudo-elements, `pointer-events: none`, 80 px, 10 px beyond the frame; opaque pixels ≤ 14 px behind the edges, frame + padding = 36 px) — **tested** locally and on the owner instance
+  - [x] Mobile (≤ 1024 px): no body background image, header derivative 1536 px (64,776 B instead of 212,258 B) — **tested**: home page style images 260,371 B instead of 519,593 B (−50 %)
+  - [x] Sidebar box frames 8 px and tabs 14 px at ≤ 768 px — **tested** (tabs 8.39 : 1)
+  - [x] Tools: new `check-responsive.cjs`; `measure-contrast.cjs` measures only visible text (false alarm 1.59 : 1 from the core scroll arrow fixed), reports sample counts; `LO_STORAGE_STATE` for both
+  - [x] Local: update 0.4.1 → 0.5.0, 32/32 responsive cases, frontend/components 0 findings; owner instance: update 0.4.1 → 0.5.0 — **tested** 2026-12-07: 48/48 responsive cases, frontend/components 0 findings, contrast min. 5.59 : 1 (`docs/development-environment.md` §5c-6)
+  - [ ] Not tested: real iOS/Android devices (Chromium viewport emulation only); 1600 px breakpoint with a classic 15 px scrollbar (calculated margin 72 px)
 - [ ] Phase 8 – Quality control (browser, accessibility, performance, mockup comparison)
 - [ ] Phase 9 – Packaging (build, validation, import/update/uninstall test)
 - [ ] Phase 10 – Release 1.0.0 after approval
@@ -73,5 +81,7 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
 - (approved 2026-12-07: Phase 4 and installation on the test instance)
 - (approved 2026-12-07: Phase 4 accepted, Phase 5 approved; reinstall on the test instance for releases with variable changes is OK — style ID changes each time)
 - (approved 2026-12-07: Phase 5 accepted, Phase 6 approved; synthetic test data for a signature and a reaction on the test instance approved)
-- Phase 6 review: approve or decline a synthetic test conversation and a test warning (infraction) on the test instance to render-test these views; moderated user groups page would need a moderated group (system configuration)
+- (approved 2026-12-07: Phase 6 accepted, Phase 7 approved; synthetic test conversation and test warning approved — created and tested)
+- Moderated user groups page: render test would need a moderated user group on the test instance (system configuration) — not answered yet, not done
+- Phase 7 review: accept Phase 7 / approve Phase 8 (quality control)
 - (decided 2026-12-06: A1 installation package with style PIP + file PIP; E1–E7 accepted)

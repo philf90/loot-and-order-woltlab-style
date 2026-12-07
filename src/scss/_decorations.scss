@@ -1,0 +1,44 @@
+// ---------------------------------------------------------------------------
+// Eckornamente der Inhaltsfläche (Phase 7, docs/decoration-integration.md). Nur breite Viewports
+// (≥ $lo-ornament-min-viewport); rein dekorativ: Pseudo-Elemente, pointer-events: none.
+// Ketten und Feuerschalen entfallen, sie sind im Seitenhintergrund bereits enthalten.
+// Bild: corner-top-*-160.webp (auf die sichtbaren Pixel zugeschnitten, scripts/make-derivatives.py).
+// Lage: Die Ornamentecke steht $lo-ornament-offset über der Außenkante; da das Motiv L-förmig ist, reicht kein
+// deckender Pixel (Alpha > 32) tiefer als 14 px hinter beide Außenkanten – Rahmen 12 px + Innenabstand 24 px
+// bleiben frei, Inhalt wird nicht überdeckt (Rechnung und Messung: scripts/testenv/check-responsive.cjs).
+// ::before trägt die oberen Ecken der ersten Fläche, ::after (vertikal gespiegelt) die unteren der letzten
+// (Profil: zwei .layoutBoundary bilden eine Fläche, _pages.scss).
+// ---------------------------------------------------------------------------
+
+@media (min-width: $lo-ornament-min-viewport) {
+	.main > .layoutBoundary {
+		// Bezug für die Pseudo-Elemente; Core setzt hier keine Position (static, gemessen 1920 px)
+		position: relative;
+	}
+
+	.main > .layoutBoundary:first-child::before,
+	.main > .layoutBoundary:last-child::after {
+		background-image:
+			lo-image("decorations/corner-top-left-160.webp"),
+			lo-image("decorations/corner-top-right-160.webp");
+		background-position: left top, right top;
+		background-repeat: no-repeat;
+		background-size: $lo-ornament-size $lo-ornament-size;
+		content: "";
+		height: $lo-ornament-size;
+		// absolute Werte beziehen sich auf die Innenkante des Rahmens (Padding-Box)
+		left: -($lo-frame-panel + $lo-ornament-offset);
+		pointer-events: none;
+		position: absolute;
+		right: -($lo-frame-panel + $lo-ornament-offset);
+	}
+
+	.main > .layoutBoundary:first-child::before {
+		top: -($lo-frame-panel + $lo-ornament-offset);
+	}
+
+	.main > .layoutBoundary:last-child::after {
+		bottom: -($lo-frame-panel + $lo-ornament-offset);
+		transform: scaleY(-1);
+	}
+}
