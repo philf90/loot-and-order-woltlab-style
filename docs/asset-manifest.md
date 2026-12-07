@@ -29,11 +29,11 @@ Files included in the archive; GitHub upload pending. Original logo and mockup b
 | `reference/hero-background-source-sheet.png` | 1672 × 941 | 1909307 |
 | `reference/texture-atlas-source.png` | 2172 × 724 | 2933754 |
 
-## Technische Ableitungen (Phase 4 und 5, 2026-12-07)
+## Technische Ableitungen (Phase 4 bis 6, 2026-12-07)
 
 Erzeugt mit `python3 -I scripts/make-derivatives.py` (Pillow, LANCZOS; Quellen werden nur gelesen; erneuter Lauf
 liefert byte-identische Dateien, geprüft 2026-12-07). Keine neue Gestaltung, nur Skalierung freigegebener Assets
-bzw. (Phase 5) Aufhellung der freigegebenen Pergamenttextur.
+bzw. (Phase 5) Aufhellung der freigegebenen Pergamenttextur bzw. (Phase 6) Formatwandlung des Hero-Bilds.
 Im Paket landen die Favicon-Dateien im Wurzelverzeichnis des Stil-Bildordners (Abbildung `quelle => ziel` in
 `src/style/images.txt`), weil WoltLab sie dort erwartet (`favicon-template.png` setzt beim Import `hasFavicon`).
 
@@ -48,7 +48,12 @@ Im Paket landen die Favicon-Dateien im Wurzelverzeichnis des Stil-Bildordners (A
 | `assets/favicon/mstile-150x150.png` | `favicon-512.png` | 150 × 150 | 41342 | `484cdf43a6462580ba70fe292c731563ee9411047b51625f0bfdbab75d6c247f` |
 | `assets/favicon/favicon-48x48.png` | `favicon-512.png` | 48 × 48 | 5764 | `b7e05dd1ef9cc3e6be2e256ce81996ae93851bedccb7beb0bcd346d0da53a167` |
 | `assets/textures/parchment-light.webp` | `assets/textures/parchment.webp`, 50 % mit `#ECD9B8` gemischt (`Image.blend`), WebP q80; Mittelwert `#DEBE90` | 512 × 512 | 5048 | `4d0fcc105109d95b63b2354e8f7bb42ca04fdf5312d01882025ce3153448388b` |
+| `assets/backgrounds/cover-photo.jpg` | `assets/backgrounds/hero-background.webp`, unverändert in JPEG q85 (optimize) umgewandelt | 1672 × 351 | 82710 | `cac2d007d00ecd2fe5da25ef9d9945f6b3d3c7a3b70ef12bb0f4cd3e84df4e51` |
 
 `src/style/browserconfig.xml` (Kachel `mstile-150x150.png`, Farbe `#100e0d`) wird vom Build ebenfalls in den
 Wurzelordner von `images.tar` gelegt. `parchment-light.webp` liegt im Paket unter `textures/` (Pergamentzeilen der
 Forenlisten, Phase 5); das Skript bricht ab, wenn ein Textkontrast auf der Textur unter 4,5 : 1 fällt.
+`cover-photo.jpg` (Phase 6) ist das Standard-Titelbild des Stils (`<coverPhoto>` in `style.xml`); es liegt im
+Stilarchiv neben `style.xml` als `coverPhoto.jpg`, nicht in `images.tar`, weil `StyleEditor::import()` es von dort
+liest und nur PNG/JPEG/GIF annimmt (WebP-Fassung erzeugt der Core beim Import selbst). Mindestgröße 500 × 200 px
+(`UserCoverPhoto`), geprüft im Skript und in `scripts/validate.sh`.

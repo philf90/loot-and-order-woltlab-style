@@ -1,0 +1,69 @@
+// ---------------------------------------------------------------------------
+// Schaltflächen (Phase 6). Farben über native Variablen (wcfButton*, wcfButtonPrimary*, wcfButtonDisabled*).
+// Kontur als Innenschatten (keine Größenänderung): Fläche #3A3533 hebt sich nur 1,47 : 1 vom Container ab,
+// die Kontur $lo-border-strong 3,17 : 1.
+// ---------------------------------------------------------------------------
+
+input[type="button"],
+input[type="reset"],
+input[type="submit"],
+.button,
+a.button {
+	background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.12));
+	box-shadow: inset 0 0 0 1px $lo-border-strong;
+}
+
+.button.buttonPrimary,
+a.button.buttonPrimary,
+input[type="submit"].buttonPrimary {
+	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.button.disabled,
+.button[disabled],
+input[type="submit"][disabled],
+input[type="button"][disabled] {
+	background-image: none;
+	box-shadow: inset 0 0 0 1px $lo-border;
+}
+
+// Optionale Varianten für eigene Inhalte (CMS-Seiten, Boxen); der Core liefert nur Standard/Primär/deaktiviert.
+// Verwendung: <a class="button loButton--success" …>
+.button.loButton--success,
+a.button.loButton--success {
+	background-color: $lo-success;
+	color: #ffffff;
+}
+
+.button.loButton--warning,
+a.button.loButton--warning {
+	background-color: $lo-warning;
+	color: $lo-ink;
+}
+
+.button.loButton--danger,
+a.button.loButton--danger {
+	background-color: $lo-danger;
+	box-shadow: inset 0 0 0 1px $lo-red;
+	color: #ffffff;
+}
+
+.button.loButton--success:hover,
+.button.loButton--success:focus-visible {
+	background-color: $lo-success;
+	color: #ffffff;
+	filter: brightness(1.15);
+}
+
+.button.loButton--warning:hover,
+.button.loButton--warning:focus-visible {
+	background-color: $lo-warning;
+	color: $lo-ink;
+	filter: brightness(1.08);
+}
+
+.button.loButton--danger:hover,
+.button.loButton--danger:focus-visible {
+	background-color: $lo-red-active;
+	color: #ffffff;
+}

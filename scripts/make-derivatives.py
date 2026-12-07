@@ -11,6 +11,8 @@ Aufruf: python3 -I scripts/make-derivatives.py
 - assets/textures/parchment-light.webp aus assets/textures/parchment.webp: 50 % mit #ECD9B8 aufgehellt (Pergament-
   zeilen der Forenlisten), WebP q80. Prüft danach WCAG-Kontraste der Textfarben gegen das dunkelste Prozent der
   Pixel, auch mit dem Hover-Overlay (7 % Tinte) – bricht ab, wenn ein Wert < 4,5 : 1 liegt.
+- assets/backgrounds/cover-photo.jpg aus assets/backgrounds/hero-background.webp: Standard-Titelbild des Stils
+  (style.xml <coverPhoto>; StyleEditor::import() übernimmt nur PNG/JPEG/GIF, daher JPEG q85, gleiche Größe)
 Die Quellen werden nur gelesen. Skalierung: Pillow, LANCZOS.
 """
 import shutil
@@ -71,4 +73,9 @@ for label, img in (("normal", check), ("hover", Image.blend(check, Image.new("RG
         r = (dark + 0.05) / (lum(col) + 0.05)
         print(f"parchment {label:6} mean #{mean[0]:02X}{mean[1]:02X}{mean[2]:02X} {name:6} {r:.2f} (darkest 1 %)")
         assert r >= 4.5, (label, name, r)
+
+hero = Image.open(A / "backgrounds/hero-background.webp").convert("RGB")
+assert hero.size[0] >= 500 and hero.size[1] >= 200, hero.size  # UserCoverPhoto::MIN_WIDTH/MIN_HEIGHT
+hero.save(A / "backgrounds/cover-photo.jpg", "JPEG", quality=85, optimize=True)
+print("cover-photo", hero.size)
 print("ok")

@@ -21,7 +21,9 @@ Fan-Art/Marken vor öffentlicher Bereitstellung ist offen (V8, `docs/technical-a
 Die in Phase 4 erzeugten Ableitungen (Mobil-Logo 160 px, Favicon-Größen) sind reine Skalierungen vorhandener
 Assets und teilen deren Rechtestatus; Liste und Prüfsummen in `docs/asset-manifest.md` (Abschnitt „Technische
 Ableitungen“). Die Phase-5-Ableitung `parchment-light.webp` ist eine farblich aufgehellte Fassung von
-`assets/textures/parchment.webp` und teilt deren Rechtestatus. Das Original-Gildenlogo (`reference/guild-logo-original.webp`) wird nicht verwendet oder verändert.
+`assets/textures/parchment.webp` und teilt deren Rechtestatus. Das Phase-6-Titelbild `cover-photo.jpg` ist
+`assets/backgrounds/hero-background.webp` in anderem Dateiformat und teilt dessen Rechtestatus (Fan-Art-Prüfung V8
+gilt entsprechend). Das Original-Gildenlogo (`reference/guild-logo-original.webp`) wird nicht verwendet oder verändert.
 
 ## Übernommene Farbwerte
 

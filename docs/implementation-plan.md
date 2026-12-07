@@ -222,10 +222,37 @@ Verifikation der Forum-Selektoren gefüllt.
   Dialoggestaltung → Phase 6; keine Repository-Screenshots, weil das Forum nur auf der Testinstanz läuft und deren Seiten echte
   Benutzernamen zeigen können (Screenshots dort nur im Arbeitsverzeichnis).
 
-### Phase 6 – Weitere Komponenten · *geplant*
+### Phase 6 – Weitere Komponenten · *erledigt 2026-12-07 (v0.4.1), offene Prüfpunkte siehe unten*
 - Formulare inkl. Validierung, Schaltflächen (Primary/Secondary/Success/Warning/Danger/Disabled), Dialoge,
   Dropdowns, Tooltips, Profile, Mitgliederliste, Login/Registrierung/Passwort, Benachrichtigungen,
   Konversationen, Tabellen, Breadcrumbs, Pagination, Suche, Fehler-/Wartungsseiten, CKEditor 5.
+- **Ergebnis:** neue Partials `_forms.scss` (`color-scheme: dark` und `accent-color` für native Bedienelemente,
+  Ja/Nein-Gruppen `.flexibleButtonGroup` in Schaltflächenfarben mit Fokusring, Passwortstärke-Leiste, Fehler-/
+  Erfolgsfarben `.formError`/`.formSuccess` für dunklen Grund), `_buttons.scss` (Verlauf und Kontur ≥ 3 : 1 für alle
+  Core-Schaltflächen, Primär- und deaktivierter Zustand, Opt-in-Klassen `loButton--success/--warning/--danger` mit
+  Hover/Fokus), `_overlays.scss` (Dialog: dunklerer Hintergrund, Rahmen mit roter Oberkante, Cinzel-Titel;
+  Dropdowns und Kopfmenüs `.userMenu` mit Kontur; Tooltip- und Popover-Kontur; CKEditor-Fokusfarbe Gold),
+  `_pages.scss` (Reitermenüs in Cinzel, Profilkopf und Inhalt als ein Rahmen, Fehlersymbol rot, aktuelle Seite der
+  Seitennavigation in Primärfarben, leere Breadcrumb-Leiste ausgeblendet); Signatur-Deckkraft 0,8 statt 0,6
+  (`_messages.scss`); Standard-Titelbild über `<coverPhoto>` (Ableitung `cover-photo.jpg`, Build und
+  `validate.sh` erweitert). 110 Kontrastpaare im Soll. `measure-contrast.cjs` verrechnet jetzt Deckkraft; Fehler in
+  `validate.sh` (SIGPIPE unter `pipefail`) behoben.
+- **Getestet:** lokal (Core) Neuinstallation 0.4.0 und Update-Pfad 0.3.0 → 0.4.0 → 0.4.1 (Titelbild in beiden
+  Wegen übernommen), Frontend- und Komponentenprüfung je 0 Befunde; angemeldet sichtgeprüft an 1440/390 px:
+  Profil, Mitgliederliste, Einstellungen (Ja/Nein-Gruppe, Selects), Benutzerkonto, Signatur-Editor mit Fokus,
+  Filterdialog, Sortier-Dropdown, Benachrichtigungs-Dropdown, Tooltip, Registrierung mit Fehlerzustand,
+  Wartungsseite; gerendert gemessen: Reiter 8,39, Ja/Nein 5,13, Schaltflächen 8,27 : 1; Screenshots der lokalen
+  Instanz (0.4.1) in `tests/screenshots/phase6-v0.4.1/`. Testinstanz (Forum
+  6.2.9): Update 0.3.0 → 0.4.0 → 0.4.1, 24/24 Seiten ohne Befund, Phase-6-Seiten als Gast und angemeldet
+  (Konversationsliste, Benachrichtigungen, Suche) ohne Befund, Signatur 8,89/5,79 : 1, Seitennavigation 5,93 : 1,
+  Komponentenprüfung 0 Verstöße. Protokoll `development-environment.md` §5c-5.
+- **Abweichungen/Offen:** Konversationsdetail und Verwarnungen (Infractions) nicht gerendert geprüft – keine Daten,
+  Anlage einer Test-Konversation/-Verwarnung braucht Freigabe; Seite der moderierten Benutzergruppen ohne
+  Einstieg im Menü des Testkontos (vermutlich erst mit einer moderierten Gruppe) → nicht geprüft; Impressum auf der
+  Testinstanz ohne Inhalt (nur Rahmen geprüft); Importer ist nur im ACP (Frontend-Stil wirkt dort nicht);
+  Wartungsseite nur lokal geprüft (keine Systemoption der Testinstanz geändert); Tooltip nur an einem Element
+  (Such-Symbol) geprüft; `loButton--*` sind Opt-in-Klassen, der Core nutzt sie nicht. Reitermenü bei 390 px
+  scrollt horizontal (Core-Verhalten, Pfeil sichtbar) – in Phase 7 bewerten.
 
 ### Phase 7 – Responsive · *geplant*
 - Viewports 2560/1920/1440/1280/1024/768/390/360; native mobile Navigation; Dekorationen nur ab ausreichendem

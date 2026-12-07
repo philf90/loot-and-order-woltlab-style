@@ -121,6 +121,20 @@ PAIRS = [
     ("#e6db74", "$lo-code-bg", T, "Code: At-Rule/Attributwert/Funktion/Klassenname"),
     ("#66d9ef", "$lo-code-bg", T, "Code: Schlüsselwort"),
     ("#fd971f", "$lo-code-bg", T, "Code: Regex/important"),
+    # Phase 6: Formularzustände, Schaltflächen, Fehlerseite
+    ("$lo-form-error", "ContentContainerBackground", T, "Formular: Beschriftung im Fehlerzustand"),
+    ("$lo-form-success", "ContentContainerBackground", T, "Formular: Beschriftung im Erfolgszustand"),
+    ("StatusErrorText", "StatusErrorBackground", T, "Formular: Fehlermeldung unter dem Feld (.innerError)"),
+    ("$lo-border-strong", "ContentContainerBackground", U, "Schaltflächenkontur vs. Container"),
+    ("#ffffff", "$lo-success", T, "Schaltfläche loButton--success"),
+    ("$lo-ink", "$lo-warning", T, "Schaltfläche loButton--warning"),
+    ("#ffffff", "$lo-danger", T, "Schaltfläche loButton--danger"),
+    ("#ffffff", "$lo-red-active", T, "Schaltfläche loButton--danger :hover"),
+    ("$lo-red", "ContentContainerBackground", U, "Fehlerseite: Symbol"),
+    ("ButtonPrimaryText", "ButtonPrimaryBackground", T, "Seitennavigation: aktuelle Seite"),
+    # "Name@$token": Vordergrund mit der Deckkraft aus dem SCSS-Token über den Hintergrund gelegt
+    ("ContentText@$lo-signature-opacity", "ContentContainerBackground", T, "Signatur: Text (Deckkraft)"),
+    ("ContentLink@$lo-signature-opacity", "ContentContainerBackground", T, "Signatur: Link (Deckkraft)"),
 ]
 
 
@@ -160,7 +174,7 @@ def hexc(c):
 def scss_tokens():
     text = (ROOT / "src/scss/_variables.scss").read_text(encoding="utf-8")
     tokens = {}
-    for m in re.finditer(r"^(\$lo-[a-z0-9-]+):\s*(#[0-9a-fA-F]{6}|rgba\([^)]*\))\s*;", text, re.M):
+    for m in re.finditer(r"^(\$lo-[a-z0-9-]+):\s*(#[0-9a-fA-F]{6}|rgba\([^)]*\)|0?\.\d+|1)\s*;", text, re.M):
         tokens[m.group(1)] = m.group(2)
     return tokens
 
@@ -194,9 +208,12 @@ def main():
         print("|---|---|---|---:|---:|:-:|")
     for fg_name, bg_name, need, ctx in PAIRS:
         bg = colour(bg_name)
-        fg = colour(fg_name)
-        if parse(raw(fg_name))[3] < 1:
-            fg = over(parse(raw(fg_name)), bg)
+        fg_base, _, opacity_token = fg_name.partition("@")
+        fg = colour(fg_base)
+        if parse(raw(fg_base))[3] < 1:
+            fg = over(parse(raw(fg_base)), bg)
+        if opacity_token:
+            fg = over(fg[:3] + (float(tok[opacity_token]),), bg)
         r = ratio(fg, bg)
         if need is None:
             verdict = "info"

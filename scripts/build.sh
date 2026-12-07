@@ -84,7 +84,9 @@ cp src/style/browserconfig.xml "$STAGE/images/browserconfig.xml"
 (cd "$STAGE/images" && "${TAR[@]}" -cf "$STAGE/style/images.tar" $(find . -type f -printf '%P\n' | sort))
 
 # 5) style.tgz
-(cd "$STAGE/style" && "${TAR[@]}" -cf - style.xml variables.xml images.tar | gzip -n -9 > "$STAGE/package/style.tgz")
+# Standard-Titelbild (style.xml <coverPhoto>; StyleEditor::import() liest es aus dem Stilarchiv, nur PNG/JPEG/GIF)
+cp assets/backgrounds/cover-photo.jpg "$STAGE/style/coverPhoto.jpg"
+(cd "$STAGE/style" && "${TAR[@]}" -cf - style.xml variables.xml images.tar coverPhoto.jpg | gzip -n -9 > "$STAGE/package/style.tgz")
 
 # 6) files.tar (File-PIP, Anwendung wcf → WCF_DIR/font/lootandorder/)
 cp assets/fonts/cinzel-wght.woff2 assets/fonts/LICENSE-Cinzel-OFL.txt "$STAGE/files/font/lootandorder/"

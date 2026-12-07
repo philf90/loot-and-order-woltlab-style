@@ -48,7 +48,15 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Tools: `preview-css.cjs` (inject new CSS into delivered pages, GET only), `measure-contrast.cjs` (contrast against rendered pixels); contrast gate 98 pairs, 0 failing
   - [x] Owner test instance: update 0.2.0 → 0.3.0 (style ID 3 kept) — **tested** 2026-12-07: 6 pages × 4 viewports without findings, component check 0 violations, rendered contrast 41 selectors ≥ 5.36 : 1 (`docs/development-environment.md` §5c-4); local Core instance: update tested, 20/20 pages without findings
   - [ ] Moved to Phase 6: pagination styling (core rendering legible), native moderation checkboxes, dialog styling (thread-list filter dialog opens and is usable at 1440/390 px, visual check only)
-- [ ] Phase 6 – Further WoltLab components
+- [x] Phase 6 – Further WoltLab components (approved 2026-12-07) — completed 2026-12-07 as v0.4.1 (open test points below)
+  - [x] Forms: dark native controls (`color-scheme: dark`, red `accent-color`), yes/no groups in button colours, error/success colours for dark ground — **tested** locally (settings, registration error state, 1440/390 px)
+  - [x] Buttons: gradient + contour ≥ 3 : 1 for all core buttons, primary/disabled states, opt-in classes `loButton--success/--warning/--danger` — contrast gate; rendered 8.27 : 1
+  - [x] Dialogs, dropdowns, header menus (`.userMenu`), tooltips, popovers, CKEditor focus colour — **tested** locally (filter dialog, sort dropdown, notification dropdown, tooltip, editor focus)
+  - [x] Pages: tab menus in Cinzel, profile header + content as one frame, default cover photo via `<coverPhoto>`, red error icon, current pagination page in primary colours, empty breadcrumb band hidden — **tested** locally and on the owner instance
+  - [x] Signature opacity 0.8 instead of core 0.6 (link was 3.80 : 1 rendered) — **tested** on the owner instance: text 8.89, link 5.79 : 1
+  - [x] Tools: `measure-contrast.cjs` now accounts for opacity (Phase 5 values re-measured: min. 5.36 : 1 unchanged); `validate.sh` SIGPIPE false failure fixed, cover-photo check added; contrast gate 110 pairs, 0 failing
+  - [x] Local: clean install 0.4.0 and update path 0.3.0 → 0.4.0 → 0.4.1 — **tested** (cover photo imported both ways, 0 findings); owner instance: update 0.3.0 → 0.4.0 → 0.4.1 — **tested** 2026-12-07: 24/24 pages, Phase 6 pages as guest and logged in, component check 0 violations (`docs/development-environment.md` §5c-5)
+  - [ ] Not rendered/tested: conversation detail and infractions (no data; test conversation/warning needs approval), moderated user groups page (no menu entry for the test account), legal notice content (empty on the owner instance), maintenance page on the owner instance (only tested locally; would need a system option change)
 - [ ] Phase 7 – Responsive design
 - [ ] Phase 8 – Quality control (browser, accessibility, performance, mockup comparison)
 - [ ] Phase 9 – Packaging (build, validation, import/update/uninstall test)
@@ -64,5 +72,6 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
 - Licence/copyright of the style itself (SCSS, build scripts) not yet defined — needed before release
 - (approved 2026-12-07: Phase 4 and installation on the test instance)
 - (approved 2026-12-07: Phase 4 accepted, Phase 5 approved; reinstall on the test instance for releases with variable changes is OK — style ID changes each time)
-- Phase 5 acceptance and approval of Phase 6 pending
+- (approved 2026-12-07: Phase 5 accepted, Phase 6 approved; synthetic test data for a signature and a reaction on the test instance approved)
+- Phase 6 review: approve or decline a synthetic test conversation and a test warning (infraction) on the test instance to render-test these views; moderated user groups page would need a moderated group (system configuration)
 - (decided 2026-12-06: A1 installation package with style PIP + file PIP; E1–E7 accepted)

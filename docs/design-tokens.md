@@ -1,6 +1,6 @@
 # Design-Tokens und native Stilvariablen
 
-Stand: 2026-12-07 (Phase 3, Build v0.1.0). Quellen im Repository:
+Stand: 2026-12-07 (Phase 3, Build v0.1.0; ergänzt bis Phase 6, v0.4.1). Quellen im Repository:
 
 | Datei | Inhalt |
 |---|---|
@@ -65,6 +65,29 @@ selbst prüft `scripts/make-derivatives.py` gegen das dunkelste Prozent ihrer Pi
 Link 5,67; mit Hover-Fläche 8,46 / 4,78 / 4,96). Syntaxhervorhebung in `.codeBox`: Werte des dunklen Core-Schemas
 (Prism), weil die Core-Werte des hellen Schemas für helle Codeflächen gedacht sind (`#905` = 2,34 : 1 und
 `#07a` = 3,97 : 1 auf `#0B0A09`).
+
+Phase-6-Tokens (`_variables.scss`, Formulare, Schaltflächen, Dialoge):
+
+| Token | Wert | Verwendung |
+|---|---|---|
+| `$lo-success` / `$lo-warning` / `$lo-danger` | `#145F3B` / `#E9A52B` / `#7A110D` | Opt-in-Schaltflächen `.button.loButton--success` / `--warning` (Tintentext) / `--danger` |
+| `$lo-form-error` / `$lo-form-success` | `#FF4747` / `#3FB37A` | `.formError` (`--color-error`) / `.formSuccess` (`--color-success`); Core hell `#C00` = 3,03 : 1 bzw. `rgb(46,139,87)` = 4,20 : 1 auf dem Container |
+| `$lo-dialog-backdrop` | `rgba(0,0,0,.66)` | `.dialog::backdrop` (Core `.34`) |
+| `$lo-signature-opacity` | `0.8` | Deckkraft der Signatur ab 769 px (Core `.6`: Link gerendert 3,80 : 1) |
+
+Entscheidungen Phase 6:
+- `html { color-scheme: dark }`: Ohne `hasDarkMode` liefert der Core immer `data-color-scheme="light"` und setzt
+  `color-scheme: dark` nur im dunklen Schema; native Bedienelemente (Checkboxen, Radios, Select-Pfeile,
+  Scrollleisten) erschienen deshalb hell. Zusätzlich `accent-color: $lo-red` für Checkbox, Radio, Range, Progress,
+  Meter.
+- Schaltflächen behalten die nativen Farben (`wcfButton*`); dazu ein dezenter Verlauf und eine 1-px-Kontur
+  `$lo-border-strong` (3,17 : 1 zum Container, behebt das info-Paar „Schaltflächenfläche vs. Container“).
+  Success/Warning/Danger gibt es im Core nicht als Schaltflächenklasse; die Klassen `loButton--*` sind eigene
+  Opt-in-Klassen für eigene Inhalte (z. B. CMS-Boxen), der Core verwendet sie nicht.
+- Kontrollfeld-Gruppen (`.flexibleButtonGroup`, z. B. Ja/Nein) auf Schaltflächenfarben statt Core-Hellgrau
+  (`#CFD8DC`/`#212121`).
+- Titelbild: `<coverPhoto>` in `style.xml` (Ableitung `cover-photo.jpg`, `asset-manifest.md`); Profil- und
+  Mitgliederkarten ohne eigenes Titelbild zeigen es statt des Core-Standardbilds.
 
 ## 2. Kontrastmessung (`python3 -I scripts/check-contrast.py --markdown`)
 
@@ -171,8 +194,20 @@ Elemente sind nach 1.4.3 ausgenommen; die übrigen info-Paare sind unten begrün
 | `#e6db74` #E6DB74 | `$lo-code-bg` #0B0A09 | Code: At-Rule/Attributwert/Funktion/Klassenname | 13.89 | 4.5 | ok |
 | `#66d9ef` #66D9EF | `$lo-code-bg` #0B0A09 | Code: Schlüsselwort | 12.00 | 4.5 | ok |
 | `#fd971f` #FD971F | `$lo-code-bg` #0B0A09 | Code: Regex/important | 9.06 | 4.5 | ok |
+| `$lo-form-error` #FF4747 | `ContentContainerBackground` #1A1716 | Formular: Beschriftung im Fehlerzustand | 5.30 | 4.5 | ok |
+| `$lo-form-success` #3FB37A | `ContentContainerBackground` #1A1716 | Formular: Beschriftung im Erfolgszustand | 6.74 | 4.5 | ok |
+| `StatusErrorText` #F2C9C4 | `StatusErrorBackground` #4A100C | Formular: Fehlermeldung unter dem Feld (.innerError) | 10.16 | 4.5 | ok |
+| `$lo-border-strong` #6E665F | `ContentContainerBackground` #1A1716 | Schaltflächenkontur vs. Container | 3.17 | 3.0 | ok |
+| `#ffffff` #FFFFFF | `$lo-success` #145F3B | Schaltfläche loButton--success | 7.69 | 4.5 | ok |
+| `$lo-ink` #1E0E0A | `$lo-warning` #E9A52B | Schaltfläche loButton--warning | 8.80 | 4.5 | ok |
+| `#ffffff` #FFFFFF | `$lo-danger` #7A110D | Schaltfläche loButton--danger | 10.97 | 4.5 | ok |
+| `#ffffff` #FFFFFF | `$lo-red-active` #A01510 | Schaltfläche loButton--danger :hover | 8.05 | 4.5 | ok |
+| `$lo-red` #C51B14 | `ContentContainerBackground` #1A1716 | Fehlerseite: Symbol | 3.01 | 3.0 | ok |
+| `ButtonPrimaryText` #FFFFFF | `ButtonPrimaryBackground` #C51B14 | Seitennavigation: aktuelle Seite | 5.93 | 4.5 | ok |
+| `ContentText@$lo-signature-opacity` #BDB6AC | `ContentContainerBackground` #1A1716 | Signatur: Text (Deckkraft) | 8.87 | 4.5 | ok |
+| `ContentLink@$lo-signature-opacity` #C08927 | `ContentContainerBackground` #1A1716 | Signatur: Link (Deckkraft) | 5.81 | 4.5 | ok |
 
-98 Paare, 0 unter Soll
+110 Paare, 0 unter Soll
 
 Begründung der info-Paare:
 - Fokusring auf Pergament (Gold, 1,20 : 1): Innerhalb von Pergamentflächen setzt `lo-parchment-surface` die
@@ -181,7 +216,7 @@ Begründung der info-Paare:
   `wcfHeaderMenuBackground` `#242222` (7,45 : 1); die Messung gegen Rot ist eine Obergrenze des Risikos.
   Sichtprüfung im Header folgt in Phase 4.
 - Schaltflächenfläche vs. Container (1,47 : 1): Schaltflächen sind über ihre Beschriftung erkennbar
-  (9,06 : 1). Eine sichtbare Kontur wird mit den Rahmen in Phase 4 bewertet.
+  (9,06 : 1). Seit Phase 6 haben sie zusätzlich eine Kontur `$lo-border-strong` (3,17 : 1, eigenes Paar).
 
 Korrektur während Phase 3: `wcfToggleButtonBackground` von `#5A534D` (2,36 : 1, durchgefallen) auf `#7A7068`
 (3,69 : 1). Die Messung lief vor dem lokalen Test und fand den Fehler.
@@ -193,14 +228,14 @@ Korrektur während Phase 3: `wcfToggleButtonBackground` von `#5A534D` (2,36 : 1,
 - Willkommensbanner (Text über Bild): gemessen an 1920/1440/1024/390 px gegen das hellste Prozent der
   Hintergrundpixel unter jedem Textblock (Text ausgeblendet): min. 6,34 : 1 (Titel), Leitsatz 8,55 : 1, Fließtext
   11,83 : 1. Gilt für das mitgelieferte Hero-Bild; ein im ACP getauschtes Bild muss neu geprüft werden.
-- Leere Breadcrumb-Leiste (`.pageNavigation`, 40 px) erscheint auf Seiten ohne Brotkrumen als dunkles Band unter der
-  Navigation – Core-Verhalten, Gestaltung in Phase 6 (Breadcrumbs).
+- (erledigt Phase 6) Leere Breadcrumb-Leiste: ab 769 px ausgeblendet, wenn ihr `.layoutBoundary` kein Element
+  enthält (`.pageNavigation:not(:has(.layoutBoundary > *))`); Seiten mit Brotkrumen unverändert.
 - Hauptnavigation hat keinen „heavy“-Rahmen (frame-integration.md nennt ihn als Option): 24 px Rand ergäbe eine
   ca. 100 px hohe Leiste und kollidiert mit der Vorgabe 48–56 px; stattdessen Stahlverlauf mit roter Unterkante.
 - Fokusreihenfolge Desktop: Navigation vor Logo (DOM-Reihenfolge des Core), visuell steht das Logo darüber
   (E2 per CSS `order`). Bedienbarkeit unverändert; als bekannte Abweichung von der visuellen Reihenfolge notiert.
-- Native Checkboxen erscheinen weiß (Browser-Standard), Bewertung in Phase 6 (Formulare).
-- Seitennavigation (`woltlab-core-pagination`) und Mini-Seitenlinks bleiben in Core-Darstellung (gemessen 7,26 bzw.
-  9,69 : 1); eigene Gestaltung in Phase 6 (Pagination).
-- Reaktionen und Signaturen sind in den Testdaten nicht vorhanden und daher nicht gerendert geprüft; Gestaltung
-  folgt den Core-Variablen der dunklen Inhaltsfläche.
+- (erledigt Phase 6) Native Checkboxen: dunkel über `color-scheme: dark`, Akzent Rot.
+- (erledigt Phase 6) Seitennavigation: aktuelle Seite in Primärfarben (`.pagination__link[aria-current=page]`,
+  5,93 : 1 gerendert); übrige Links Core-Darstellung.
+- (erledigt Phase 6) Signatur und Reaktion mit synthetischen Testdaten gerendert geprüft: Signaturtext 8,89 : 1,
+  Signaturlink 5,79 : 1 (bei `$lo-signature-opacity`), Reaktionszähler 6,49 : 1.

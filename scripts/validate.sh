@@ -48,10 +48,35 @@ while read -r entry; do
 	case "${ext,,}" in gif|jpg|jpeg|png|svg|xml|json|webp|ico) ;; *) fail "images.tar entry with disallowed extension: $entry" ;; esac
 done < <(tar -tf "$STAGE/style/images.tar")
 
-# jede im SCSS referenzierte Bilddatei muss in images.tar liegen
-grep -oE 'lo-image\("[^"]+"\)' "$STAGE/individual.scss" | sed -E 's/lo-image\("([^"]+)"\)/\1/' | sort -u | while read -r img; do
-	tar -tf "$STAGE/style/images.tar" | grep -qxF "$img" || fail "referenced image missing in images.tar: $img"
-done
+# jede im SCSS referenzierte Bilddatei muss in images.tar liegen. Die Liste wird einmal eingelesen: Mit
+# "tar -tf | grep -q" bricht grep beim ersten Treffer ab, tar erhält SIGPIPE (141) und pipefail meldet
+# zeitabhängig einen Fehler, obwohl die Datei vorhanden ist.
+image_list=$(tar -tf "$STAGE/style/images.tar")
+while read -r img; do
+	grep -qxF "$img" <<<"$image_list" || fail "referenced image missing in images.tar: $img"
+done < <(grep -oE 'lo-image\("[^"]+"\)' "$STAGE/individual.scss" | sed -E 's/lo-image\("([^"]+)"\)/\1/' | sort -u)
+
+# coverPhoto: in style.xml genannte Datei muss neben style.xml liegen und JPEG/PNG/GIF sein
+# (StyleEditor::import() prüft getimagesize(): IMAGETYPE_PNG/JPEG/GIF), mindestens 500 × 200 px (UserCoverPhoto)
+cover=$(sed -n 's:.*<coverPhoto><!\[CDATA\[\(.*\)\]\]></coverPhoto>.*:\1:p' "$STAGE/style/style.xml")
+if [[ -n "$cover" ]]; then
+	[[ -f "$STAGE/style/$cover" ]] || fail "coverPhoto $cover missing"
+	python3 -I -c '
+import sys, struct
+d = open(sys.argv[1], "rb").read()
+if d[:8] == b"\x89PNG\r\n\x1a\n": w, h = struct.unpack(">II", d[16:24])
+elif d[:6] in (b"GIF87a", b"GIF89a"): w, h = struct.unpack("<HH", d[6:10])
+elif d[:2] == b"\xff\xd8":
+    i = 2
+    while True:
+        m, ln = d[i + 1], struct.unpack(">H", d[i + 2:i + 4])[0]
+        if 0xC0 <= m <= 0xCF and m not in (0xC4, 0xC8, 0xCC):
+            h, w = struct.unpack(">HH", d[i + 5:i + 9]); break
+        i += 2 + ln
+else: sys.exit("coverPhoto: not PNG/JPEG/GIF")
+sys.exit(0 if w >= 500 and h >= 200 else "coverPhoto too small: %dx%d" % (w, h))
+' "$STAGE/style/$cover" || fail "coverPhoto check"
+fi
 
 # files.tar: nur unterhalb von font/lootandorder/
 while read -r entry; do

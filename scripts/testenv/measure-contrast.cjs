@@ -1,7 +1,8 @@
 'use strict';
 // Misst den tatsächlichen Textkontrast im Rendering (WCAG 2.x): je Textelement wird die Textfarbe gegen die
 // Hintergrundpixel unter dem Text gemessen (Text vorher transparent geschaltet, Screenshot, 99. Perzentil des
-// ungünstigsten Pixels). Erfasst Texturen, Verläufe und Schatten, die eine reine Farbwertprüfung nicht sieht.
+// ungünstigsten Pixels). Erfasst Texturen, Verläufe und Schatten, die eine reine Farbwertprüfung nicht sieht;
+// Farb-Alpha und die Deckkraft (opacity) des Elements und seiner Vorfahren werden mit dem Pixel darunter verrechnet.
 //   node scripts/testenv/measure-contrast.cjs <baseUrl> <selectors> [css]
 // <selectors> kommagetrennt, z. B. ".wbbBoardNode__title a,.wbbBoardNode__description"; optional [css] wie
 // preview-css.cjs (neu gebautes individualScss vor der Installation). LO_PAGES/LO_VIEWPORTS/LO_LOGIN wie dort.
@@ -65,7 +66,11 @@ function lum([r, g, b]) {
           const b = { left, top, width: Math.min(t.right, eb.right) - left, height: Math.min(t.bottom, eb.bottom) - top };
           if (b.width < 2 || b.height < 2 || getComputedStyle(e).visibility === 'hidden') return;
           const m = getComputedStyle(e).color.match(/\d+(\.\d+)?/g).map(Number);
-          out.push({ sel, color: m.slice(0, 3), alpha: m[3] ?? 1, x: b.left + scrollX, y: b.top + scrollY, w: b.width, h: b.height });
+          // Deckkraft des Elements und aller Vorfahren (z. B. Core: .messageSignature { opacity: .6 }) wirkt auf die
+          // Textfarbe; sie wird unten mit dem gemessenen Hintergrundpixel verrechnet
+          let opacity = 1;
+          for (let n = e; n && n.nodeType === 1; n = n.parentElement) opacity *= Number(getComputedStyle(n).opacity);
+          out.push({ sel, color: m.slice(0, 3), alpha: (m[3] ?? 1) * opacity, x: b.left + scrollX, y: b.top + scrollY, w: b.width, h: b.height });
         }));
         return out;
       }, SELECTORS);
@@ -86,12 +91,16 @@ function lum([r, g, b]) {
         return data;
       })();
       items.forEach((it, i) => {
-        const lt = lum(it.color);
-        const ratios = pix[i].map((p) => { const lb = lum(p); return (Math.max(lt, lb) + 0.05) / (Math.min(lt, lb) + 0.05); }).sort((a, b) => a - b);
+        // effektive Textfarbe bei Transparenz (Farb-Alpha × Deckkraft): Mischung mit dem Pixel darunter
+        const ratios = pix[i].map((p) => {
+          const lt = lum(it.alpha < 1 ? it.color.map((c, k) => it.alpha * c + (1 - it.alpha) * p[k]) : it.color);
+          const lb = lum(p);
+          return (Math.max(lt, lb) + 0.05) / (Math.min(lt, lb) + 0.05);
+        }).sort((a, b) => a - b);
         if (!ratios.length) return;
         const r = ratios[Math.floor(ratios.length * 0.01)];
         const key = it.sel;
-        if (!worst[key] || r < worst[key].ratio) worst[key] = { ratio: Math.round(r * 100) / 100, page: name, viewport: w, color: it.color.join(','), alpha: it.alpha };
+        if (!worst[key] || r < worst[key].ratio) worst[key] = { ratio: Math.round(r * 100) / 100, page: name, viewport: w, color: it.color.join(','), alpha: Math.round(it.alpha * 100) / 100 };
       });
       await page.close();
     }

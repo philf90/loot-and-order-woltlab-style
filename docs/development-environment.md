@@ -358,6 +358,42 @@ Lokal vorher: Update 0.2.0 → 0.3.0 (Paket 11, Stil 10 bleibt Standard), Textur
 (SHA-256 identisch), `check-frontend.cjs` 20/20 ohne Befund, `check-components.cjs` 0 Verstöße. Forenansichten
 sind lokal nicht prüfbar (kein Forum-Paket, lizenzpflichtig).
 
+### 5c-5. Update auf v0.4.0 und v0.4.1 (Phase 6, freigegeben 2026-12-07)
+
+Weg: Paket-Update (keine Änderung nativer Variablen; neu sind SCSS, `<coverPhoto>` – das `StyleEditor::import()`
+auch beim Update übernimmt, Z. 808–836 – und `cover-photo.jpg`). Konto `claude_test`, `LO_POST_GAP_MS=20000`, je
+Lauf eine Anmeldung. Protokoll 2026-12-07:
+- 14:39–14:41 `install-package.cjs dist/com.example.lootandorder.style_v0.4.0.tar.gz` (SHA-256
+  `4fa8cff03c818b9fd34bfec0908ebb0ba5fab7bf38f7f0f43b49b86d78938731`): Anmeldung, Upload, 5 Schritte bis
+  `step=success`, alle POST-Antworten HTTP 200, keine WAF-403; Paketliste: ID 10, Version 0.4.0.
+- Befund danach (gerenderte Kontrastmessung, siehe unten): Signaturlink 3,80 : 1 → Korrektur
+  `$lo-signature-opacity`, Version 0.4.1 (gleiche Version lässt sich nicht erneut installieren).
+- 14:50–14:52 `install-package.cjs dist/com.example.lootandorder.style_v0.4.1.tar.gz` (SHA-256
+  `e33eebb256a119258a41508d9dc873d19c7aaf5c1e3672192e8be9142f423c2a`): wie oben, alle POST HTTP 200; Paketliste:
+  ID 10, Version 0.4.1.
+
+Prüfung (Gast, nur GET, Stand 0.4.1 sofern nicht anders angegeben): Stil-ID 3 unverändert;
+`images/style-3/coverPhoto.jpg` HTTP 200, 82 710 B, `image/jpeg`; Profil `user/5` zeigt das Titelbild (Sichtprüfung
+0.4.0); neue Regeln im ausgelieferten CSS (`style/style-3.css?m=…`). `check-frontend.cjs` 6 Seiten (Dashboard,
+Forenübersicht, Forum 4, Thema 4, Mitgliederliste, Anmeldung) × 4 Viewports (1920/1440/1024/390): 24/24 ohne
+Befund (0.4.0 und 0.4.1). Phase-6-Seiten an 1440/390 px (0.4.0): Registrierung, Passwort vergessen, Suche,
+Profil 5, Impressum, Thema 4 Seite 2 ohne Befund; `user/99999` liefert erwartungsgemäß HTTP 404 (Fehlerseite
+sichtgeprüft). `check-components.cjs`: 0 Verstöße. `measure-contrast.cjs`:
+- Signatur (Themen 4/7, 1440/1024 px): Text 8,89 : 1, Link 5,79 : 1 bei Deckkraft 0,8 (0.4.0 mit Core-Deckkraft
+  0,6: 5,52 bzw. **3,80 : 1**); Reaktionszähler 6,49 : 1; Seitennavigation 5,93 : 1.
+- Nachmessung Phase 5 mit dem korrigierten Werkzeug (Deckkraft, §6 Punkt 7): Forenübersicht, Foren 4/5,
+  Themen 3/4/6/7 an 1440/390 px, 60 Selektoren, kleinster Wert weiterhin 5,36 : 1. Einziger Treffer unter 4,5:
+  `.messageFooter *` mit 2,25 : 1 = Messartefakt: `woltlab-core-reaction-summary` ist ein Custom Element, das
+  Skript misst dessen ganze Box einschließlich des Reaktions-Emojis (Bild); der Text darin (`.reactionCount`)
+  hat 6,49 : 1.
+
+Angemeldeter Lesedurchlauf (eine Anmeldung, danach nur GET, 1440/390 px, 0.4.1): Konversationsliste,
+Benachrichtigungen, Suchergebnisse „Test“ HTTP 200, ohne horizontales Scrollen und Seitenfehler; Treffermarkierung
+ist Core `.highlight` (`#000` auf `#FFD61E`). Das Benutzermenü von `claude_test` enthält keinen Eintrag für
+moderierte Benutzergruppen (Links: ACP, Benutzerkonto verwalten, Einstellungen, Community); die Seite wurde daher
+nicht geprüft und keine URL geraten. Konversationsdetail und Verwarnungen: keine Daten vorhanden (Anlage bräuchte
+Freigabe). Screenshots nur im Arbeitsverzeichnis (können echte Benutzernamen zeigen).
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die
@@ -418,13 +454,21 @@ setzen).
 - Ungelesen für `claude_test`: Alle neuen Themen waren beim Selektor-Abruf ungelesen (`wbbThread new`,
   Forum-Badges); Themenseiten wurden für das Inventar bewusst als `lo_test_officer` bzw. Gast abgerufen.
   Thema 8 wurde von `claude_test` nie geöffnet.
+- **Phase 6 (freigegeben 2026-12-07), Protokoll 14:17:** Signatur für Benutzer 5 (`lo_test_veteran`) über ACP →
+  Benutzer bearbeiten (POST `user-edit/5/` HTTP 200, Erfolgsmeldung; vorher leer):
+  `<p>Für die Horde! – Testsignatur (Test)</p><p><a href="https://example.com/">Gildenseite (Beispiel)</a></p>`.
+  Reaktion von `claude_test` auf Beitrag 8 (Thema 7) mit dem ersten Reaktionstyp (Popover `reactionTypeButton`,
+  AJAX-POST HTTP 200); Gast-HTML zeigt `woltlab-core-reaction-summary data="[[1,1]]"`; Profil von `lo_test_veteran` zeigt
+  „Reaktionen 1“. Vermutlich auch eine Benachrichtigung an `lo_test_veteran` (Core-Standard, nicht geprüft).
 
 ### 5e. Entfernen der Testdaten (Anleitung, noch nicht ausgeführt)
 
 1. Forum-ACP → Foren: Foren 12, 11, 10, 9, 8, 6, 5, 4, 7, 3 löschen (entfernt Themen 1–8, Beiträge 1–26,
    Umfrage 1, Anhang 1 mit den Foren).
 2. ACP → Artikel: Artikel 1 löschen.
-3. ACP → Benutzer: Benutzer 3, 4, 5, 6 löschen.
+3. ACP → Benutzer: Benutzer 3, 4, 5, 6 löschen (entfernt auch die Phase-6-Signatur von Benutzer 5). Die Reaktion
+   von `claude_test` auf Beitrag 8 verschwindet mit Forum 9 (Schritt 1); einzeln: Beitrag 8 → Reaktion erneut
+   anklicken.
 4. ACP → Wartung → Daten aktualisieren (Statistiken, Benutzerzähler) und Cache leeren.
 
 Kontrolle: Paketliste und Stilliste bleiben unverändert (es wurden weder Pakete noch Stile installiert, keine
@@ -470,7 +514,10 @@ Systemoptionen geändert).
    horizontales Scrollen. `node scripts/testenv/measure-contrast.cjs <baseUrl> "<selektor>,…" [css]` misst je
    sichtbarem Element mit eigenem Textknoten die Textfarbe gegen die tatsächlich gerenderten Hintergrundpixel
    (Text transparent, Screenshot, 1. Perzentil der Leuchtdichte, auf den Elementrahmen beschnitten); Ausgabe der
-   schlechteste Wert je Selektor, Exit 1 unter `LO_MIN_RATIO` (Standard 4,5). Beide: `LO_PAGES="name=/pfad,…"`,
+   schlechteste Wert je Selektor, Exit 1 unter `LO_MIN_RATIO` (Standard 4,5). Seit Phase 6 werden Farb-Alpha und
+   die Deckkraft (`opacity`) des Elements und aller Vorfahren mit dem Pixel darunter verrechnet (vorher ignoriert:
+   die Signatur mit Core-Deckkraft 0,6 wurde mit 8,39 statt 3,80 : 1 gemessen). Grenze: Bei Custom Elements wird
+   die ganze Box gemessen; enthält sie Bilder (z. B. Reaktions-Emoji), ist der Wert ein Artefakt. Beide: `LO_PAGES="name=/pfad,…"`,
    `LO_VIEWPORTS="1440x900,390x844"`, `LO_LOGIN=1` (eine Anmeldung je Viewport – auf der Testinstanz sparsam).
    Ohne `css`-Argument misst `measure-contrast.cjs` den installierten Stil.
 
@@ -490,6 +537,22 @@ und 0.2.0 neu installiert (Paket 11, Stil 10 Standard, `pageLogo`/`pageLogoMobil
 `hasFavicon = 1`); Box 17 „Loot & Order – Willkommensbanner (Testinhalt)“ auf dem Dashboard.
 
 Lokale Instanz nach Phase 5 (2026-12-07): Update 0.2.0 → 0.3.0 (Paket 11, Stil 10 Standard, Box 17 unverändert).
+
+Lokale Instanz in Phase 6 (2026-12-07): 0.4.0 deinstalliert und neu installiert (Paket 12, Stil 11,
+`coverPhotoExtension = jpg`, `images/style-11/coverPhoto.jpg` + vom Core erzeugtes `coverPhoto.webp`);
+`check-frontend.cjs` und `check-components.cjs` je 0 Befunde. Danach Update-Pfad: deinstalliert, 0.3.0 (aus Commit
+`5396f97` neu gebaut, SHA-256 identisch mit dem ausgelieferten Paket `bd5ba1ec…`) installiert – Titelbild leer –,
+Update auf 0.4.0 → `coverPhotoExtension = jpg`, Datei SHA-256 identisch mit `assets/backgrounds/cover-photo.jpg`,
+Profil zeigt `images/style-12/coverPhoto.webp`; Update auf 0.4.1 (Paket 13, Stil 12 Standard), danach
+`check-frontend.cjs`/`check-components.cjs` je 0 Befunde. Lokale Testdaten: Signatur für den lokalen Benutzer 1
+(`TestAdmin` der lokalen Instanz, nicht die Testinstanz). Wartungsmodus lokal kurz aktiviert (Seitenprüfung),
+danach zurückgesetzt.
+
+Korrektur `scripts/validate.sh` (Phase 6): Die Prüfung „referenziertes Bild in `images.tar`“ nutzte
+`tar -tf | grep -q` unter `pipefail`; `grep -q` beendet sich beim ersten Treffer, `tar` erhält SIGPIPE (141), und
+die Prüfung schlug zeitabhängig fehl, obwohl die Datei vorhanden war (aufgetreten beim Neubau von 0.3.0). Die Liste
+wird jetzt einmal eingelesen. Neue Prüfung: in `style.xml` genanntes `<coverPhoto>` muss neben `style.xml` liegen,
+PNG/JPEG/GIF sein und ≥ 500 × 200 px messen.
 
 ## 7. Offene Punkte
 

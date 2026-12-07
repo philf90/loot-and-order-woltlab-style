@@ -86,3 +86,13 @@ $lo-category-text: #d8bc94;
 
 // Codeblöcke (dunkle Codefläche; Prism-Tokenfarben aus dem dunklen Core-Schema, siehe _messages.scss)
 $lo-code-bg: #0b0a09;
+
+// Phase 6: Zustandsfarben für optionale Schaltflächenvarianten (eigene Klassen, der Core kennt keine)
+$lo-success: #145f3b; // weißer Text 7,69 : 1
+$lo-warning: #e9a52b; // Tinte 8,80 : 1
+$lo-danger: #7a110d; // weißer Text 10,97 : 1
+$lo-dialog-backdrop: rgba(0, 0, 0, 0.66);
+$lo-form-error: #ff4747; // Core-Wert des dunklen Schemas; 5,30 : 1 auf Container
+$lo-form-success: #3fb37a; // 6,74 : 1 auf Container (Core hell: rgb(46,139,87) = 4,20 : 1)
+// Deckkraft der Signatur ab 769 px (Core: 0.6 → Link in Gold 3,80 : 1 gemessen; 0.8 → ≥ 4,5, check-contrast.py)
+$lo-signature-opacity: 0.8;

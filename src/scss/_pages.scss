@@ -1,0 +1,54 @@
+// ---------------------------------------------------------------------------
+// Seitenkomponenten (Phase 6): Reiter, Profilkopf, Fehlerseite, Seitennavigation.
+// ---------------------------------------------------------------------------
+
+// Reiter (.tabMenu, Profil, Einstellungen): Core 24 px (wcfFontSizeSection) in Inter ab 769 px – wirkt als
+// Überschrift. Hier Cinzel in Versalien wie die Abschnittstitel, aktive Linie rot statt Linkfarbe.
+.tabMenu > ul > li > a {
+	@include lo-heading-font;
+
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+
+	@include screen-md-up {
+		font-size: 16px;
+	}
+}
+
+.tabMenu > ul > li::before {
+	border-top: 2px solid $lo-red;
+}
+
+// Mehrere .layoutBoundary in .main (Profil: Kopf + Inhalt) bilden eine durchgehende Fläche:
+// zusammenstoßende Rahmenkanten entfallen (border-image zeichnet Seiten mit Breite 0 nicht).
+@include screen-lg {
+	.main > .layoutBoundary:not(:last-child) {
+		border-bottom-width: 0;
+		margin-bottom: 0;
+		padding-bottom: 0;
+	}
+
+	.main > .layoutBoundary + .layoutBoundary {
+		border-top-width: 0;
+		margin-top: 0;
+	}
+}
+
+// Fehlerseiten (Seite nicht gefunden, keine Berechtigung): Symbol in Signalrot statt Fließtextfarbe
+.userException > fa-icon {
+	color: $lo-red;
+}
+
+// Seitennavigation: aktuelle Seite als Primärfläche
+.pagination__link[aria-current="page"] {
+	background-color: var(--wcfButtonPrimaryBackground);
+	color: var(--wcfButtonPrimaryText);
+}
+
+// Brotkrumen-Leiste: Core zeigt .pageNavigation ab 769 px immer (min. 40 px), auch ohne Brotkrumen (Startseite,
+// Wartungsseite) – dann ein leeres Band unter der Navigation (Befund Phase 4). Ohne Inhalt ausblenden.
+@include screen-md-up {
+	.pageNavigation:not(:has(.layoutBoundary > *)) {
+		display: none;
+	}
+}
