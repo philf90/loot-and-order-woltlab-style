@@ -49,6 +49,48 @@ Der Fokusdurchlauf endet, sobald der erste Stopp wieder erreicht ist (kurze Seit
 200 px werden nur gezählt und von Hand gesichtet (§Fokusreihenfolge). Core-Schaltflächen mit `.visuallyHidden`
 („Menü anzeigen“, im Fokus 1 × 1 px laut Core `layout/global.scss`) werden als Hinweis statt als Befund gemeldet.
 
+## Browser (Chromium, Firefox, WebKit)
+
+Freigabe 2026-12-08 („zu 2: ja, installieren“). Playwright 1.63.0 (`/opt/node-tools`), Browser in `/opt/pw-browsers`:
+Chromium 158 (vorinstalliert), Firefox 155 (`firefox-1543`) und WebKit 26.6 (`webkit-2359`) mit
+`playwright install firefox webkit` und `playwright install-deps` (100 Systempakete) nachinstalliert. Auswahl mit
+`LO_BROWSER`. Die Engines laufen headless unter Linux; WebKit ist nicht Safari (kein macOS/iOS getestet).
+
+Was für vergleichbare Läufe nötig war (alle Punkte gemessen 2026-12-08):
+
+- **Sprache:** ohne Accept-Language lieferte WoltLab Chromium Deutsch, Firefox und WebKit Englisch. Die Suite setzt
+  `locale` fest auf `de-DE` (`LO_LOCALE`).
+- **Systemschrift Inter** (`fonts-inter` 4.0, statische OTF im Container): Die Core-Regel `@font-face` für Inter nennt
+  zuerst `local("Inter Regular")`/`local("Inter-Regular")` und gilt für Gewicht 100–900. Ist eine statische Inter
+  installiert, nehmen Chromium und Firefox diese eine Regular-Datei für alle Gewichte; WebKit wählt je Gewicht die
+  passende lokale Datei. Messung (Textbreite einer 20-px-Zeile bei 400/600/700, lokal, Skript im Notizbereich):
+
+  | Engine | System-Inter sichtbar | mit `tests/qa/fonts.conf` |
+  |---|---|---|
+  | Chromium | 391 / 391 / 391 px | 381 / 389 / 393 px |
+  | Firefox | 391 / 391 / 391 px | 381 / 389 / 393 px |
+  | WebKit | 391 / 396 / 399 px | 391 / 396 / 399 px |
+
+  `tests/qa/fonts.conf` blendet die Familie Inter für fontconfig aus; die Suite setzt `FONTCONFIG_FILE` darauf, außer
+  bei `LO_SYSTEM_FONTS=1`. Dann laden Chromium und Firefox die Webschrift des Core mit echten Gewichten. WebKit
+  (lokale Schriften laut Messung nicht über fontconfig gefiltert) bleibt bei der System-Inter mit richtigen Gewichten. Folge
+  für frühere Läufe in diesem Container: Chromium-Screenshots und Überlaufprüfungen bis 0.6.34 liefen mit
+  Regular-Inter für alle Gewichte (Farben, Kontrast und axe sind davon unabhängig). Besucher sind nur betroffen, wenn
+  sie selbst eine statische Inter installiert haben – das ist Verhalten der Core-Regel, nicht des Stils.
+- **Firefox und TLS-Proxy:** Firefox nutzt einen eigenen Zertifikatsspeicher, die Proxy-CA des Containers war ihm
+  unbekannt (`SEC_ERROR_UNKNOWN_ISSUER`). Lösung ohne Abschalten der Prüfung: Profilvorlage mit `certutil -N` und
+  `certutil -A -t "C,,"` (CA aus `/root/.ccr/agent-proxy-ca.crt`), Pfad in `LO_FIREFOX_PROFILE`; die Suite kopiert
+  sie je Viewport und startet mit `launchPersistentContext`. Sitzungen (`LO_STORAGE_STATE`) werden dabei als Cookies
+  und `localStorage` übernommen. `policies.json` (Distribution und `/etc`) wirkte nicht und wurde entfernt.
+- **Fokusende in Firefox:** Nach dem letzten Element behält Firefox den Fokus dort (mit `:focus-visible`), statt in
+  die Browserleiste zu wechseln. Die Suite wertete das als 21 Stopps „ohne sichtbare Änderung“; seit 0.6.35 endet der
+  Durchlauf, wenn ein Tab-Schritt auf demselben Element bleibt (`leftDocument`).
+- **WebKit, Filterdialog:** Beim Öffnen des Filterdialogs der Mitgliederliste meldet WebKit
+  `ResizeObserver loop completed with undelivered notifications` als `pageerror`. Gegenprobe mit dem Core-Standardstil
+  (lokal, Stilwechsel über `StyleAction::changeStyle` in der Gastsitzung, abwechselnd Stil 1 und Stil 13): Core-Stil 1
+  3 von 3 und Loot & Order 3 von 3 Ladevorgängen mit derselben Meldung. Sie
+  wird deshalb nur bei WebKit, nur bei der Aktion `filter` und nur mit genau diesem Text als Hinweis `core` gezählt.
+
 ## Einordnung von axe-Verstößen
 
 Der Stil ist vorlagenfrei (nur CSS). Verstöße, die ausschließlich HTML-Attribute oder Core-/Forum-JavaScript betreffen,

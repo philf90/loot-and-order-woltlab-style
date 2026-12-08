@@ -37,7 +37,9 @@ Alle Farbvariablen werden gesetzt, weil beim Import fehlende Variablen den helle
 Fremdpaket „Gamification — Benutzerlevel und Fortschritt“ (v0.6.33/0.6.34, `_gamification.scss`; Freigabe
 2026-12-08 „Plugin kommt auf die Zielseite, an Horde-Palette anpassen“): Stufenfarben ersetzen die Paketfarben (Stufen
 1–9 `#95a5a6` … 90 `#222`, Verläufe ab 100). Stufen 1–90 Verlauf 180° von `-a` nach `-b`, ab 100 Verlauf 90°; Stufe
-≥ 150 nutzt das Aussehen von 140.
+≥ 150 nutzt das Aussehen von 140. Level-Ziffer ab 0.6.35 19 px fett (Paket 18 px/700): fett ist erst ab 14 pt =
+18,67 px „große Schrift“ nach WCAG 1.4.3, erst dann gilt das Ziel 3 : 1 aus §2 (Paare „Level-Ziffer“). Bis 0.6.34 war
+die Ziffer 18 px und damit fälschlich als groß eingestuft; 7 Ziffernpaare lagen dort zwischen 3,36 und 4,45 : 1.
 
 | Stufe ab | `$lo-level-N-a` | `$lo-level-N-b` | Ziffer `$lo-level-N-text` | Kante |
 |---:|---|---|---|---|
