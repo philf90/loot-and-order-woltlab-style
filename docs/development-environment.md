@@ -663,6 +663,54 @@ Prüfung (nur GET, installierte 0.6.20):
 (256 × 256 px, einfarbig mit Rahmen) für `TestAdmin` hochgeladen und danach wieder gelöscht.
 Screenshots: `tests/screenshots/phase8a6-v0.6.20/`, `tests/screenshots/avatars-v0.1.1/` (lokale Instanz).
 
+### 5c-17. Update auf v0.6.21 und Installation des Avatar-Pakets v0.1.2 (2026-12-08)
+
+Freigabe (Projektverantwortlicher, 2026-12-08): „zu 1: ja“ (Avatar-Paket auf der Testinstanz installieren, Volk/Klasse
+für `lo_test_*` setzen), „zu 2: Himmelsgeborenen“, „zu 3: nur Paketbilder eckig“, „zu 4: Pflichtfelder nicht, aber
+gerne auch bei der Registrierung als freiwillige Angabe abfragen“.
+
+- Archive: Stil `dist/com.example.lootandorder.style_v0.6.21.tar.gz` (SHA-256
+  `976a4a15cdf95918ded12c48a2ee14a85cdbb345737aaa5d36edca35db22b2c1`, 2 148 070 Byte); Avatar-Paket
+  `dist/avatars/com.example.lootandorder.avatars_v0.1.2.tar.gz` (4 097 510 Byte, SHA-256
+  `2134a0143ad134cbb31b57709309cc894865b023f05017c59a8896f7c8358b3f`, zweiter Build identisch).
+- Lokal: Avatar-Paket Update 0.1.1 → 0.1.2 (ID 15), Stil Update auf 0.6.21 (ID 13), jeweils `step=success`, keine
+  Seitenfehler. Für die Registrierungsprobe lokal Benutzer `lo_reg_test` (ID 2, nur lokale Instanz, E-Mail
+  `@example.invalid`, zufälliges Passwort nicht gespeichert, E-Mail-Aktivierung offen) über das Registrierungsformular
+  mit Troll/Priester angelegt.
+- Testinstanz (`claude_test`, `LO_POST_GAP_MS=20000`, je Lauf eine Anmeldung): Stil 10:35 UTC Update auf 0.6.21
+  (Paketliste ID 10); Avatar-Paket 10:37 UTC Neuinstallation 0.1.2 (Paketliste **ID 11**), jeweils `step=success`,
+  keine Seitenfehler.
+- Testinstanz, Profilwerte der Testbenutzer: über die eigene Sitzung des jeweiligen Testbenutzers (vorhandene
+  Sitzungen, keine Anmeldung) im Profileditor des Core (`scripts/testenv/check-avatars.cjs`, Abstand 20 s), Details
+  §5d. Konto 1 nicht verändert.
+
+Prüfung:
+- Lokal Datenbank nach dem Update: `lootAndOrderRace`/`lootAndOrderClass` `required` 0, `askDuringRegistration` 1
+  (Update übernimmt die Werte, `UserOptionPackageInstallationPlugin` → `UserOptionEditor::update`); Sprachvariable
+  `…lootAndOrderRace.skyborne` de „Himmelsgeborenen“, en „Skyborne“.
+- Registrierungsformular (Gast; lokal und Testinstanz): beide Auswahlfelder sichtbar, ohne Pflichtkennzeichen
+  (`required` false), Vorgabe „Keine Angabe“, Werte wie im Profil. Lokale Probe-Registrierung: Werte troll/priest in
+  `wcf1_user_option_value` gespeichert, Profil zeigt `troll-priest.png`.
+- `check-avatars.cjs` lokal 4 Fälle (u. a. Himmelsgeborenen/Druide → `skyborne-druid.png`), Seiten Startseite,
+  Mitgliederliste, Team, „Benutzer online“: 0 Initialen. Testinstanz: 4 Testbenutzer (§5d) gesetzt und anschließend
+  nur lesend erneut geprüft, Seiten Startseite (24 Avatare), Mitgliederliste (18), Team (7), „Benutzer online“ (9, davon
+  8 aus dem Paket, 1 Gastbild des Core): 0 Initialen. Korrektur am Skript: Der Reiter „Über mich“ wurde beim ersten Lauf
+  für Benutzer 6 nicht gelesen (Hash-Wechsel ohne Neuladen) – Werte waren gespeichert (nachgeprüft), Skript lädt jetzt
+  vollständig neu.
+- Radius (Messskript im Scratch-Verzeichnis, `getComputedStyle`): jedes Paketbild 0 px – lokal Profil, Mitgliederliste,
+  Startseite, „Benutzer online“; Testinstanz Profil `lo_test_officer`, Mitgliederliste, Thema 7 (Autorenspalte,
+  Zitat, Kopf). Ringe `.userProfileHeader__avatarBorder` und `.userCard__header__avatar` nicht mehr rund; Gastbilder
+  weiter 50 %; Online-Punkt rund.
+- Stil-Regression lokal: `check-decorations.cjs`, `check-frontend.cjs`, `check-components.cjs`,
+  `check-responsive.cjs` je 0, `check-focus-clip.cjs` 30/0. Testinstanz (Gast): `check-decorations.cjs`,
+  `check-frontend.cjs`, `check-components.cjs` je 0. Nicht wiederholt auf der Testinstanz: Responsive und Fokus als
+  Offizier (Änderung betrifft nur `border-radius` von Avatar-Bildern und zwei Ringen; keine Maße, keine Farben).
+- Nebenwirkung des Pakets (erwartet, nur lesend festgestellt): Konten ohne eigenes Bild und ohne Auswahl zeigen statt
+  der Initialen des Core das neutrale `default.png` – auf der Testinstanz auch Konto 1 (Profil öffentlich, Daten des
+  Kontos unverändert).
+
+Screenshots: `tests/screenshots/avatars-v0.1.2/` (lokale Instanz).
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die
@@ -776,6 +824,18 @@ setzen).
   ausgeliefert als `data-box-identifier="com.woltlab.wcf.genericBox25"`; lokal Box-ID 18
   (`com.woltlab.wcf.genericBox18`).
 
+- **Avatar-Paket (freigegeben 2026-12-08: „zu 1: ja“), Profilwerte Volk/Klasse** über den Profileditor des Core, je
+  Testbenutzer mit dessen eigener Sitzung (je Lauf 4 AJAX-POSTs: Editor öffnen, Speichern, zwei Hintergrundanfragen des
+  Core; alle HTTP 200, Abstand 20 s; Benutzer 3 10:38–10:39 UTC, Benutzer 4–6 nacheinander bis 10:49 UTC, Einzelzeiten
+  nicht festgehalten):
+
+  | ID | Name | Volk | Klasse | Avatar (Kette) |
+  |---:|---|---|---|---|
+  | 3 | `lo_test_grunt` | Orc (`orc`) | Krieger (`warrior`) | `orc-warrior.png` (Volk-Klasse) |
+  | 4 | `lo_test_officer` | Troll (`troll`) | Schamane (`shaman`) | `troll-shaman.png` (Volk-Klasse) |
+  | 5 | `lo_test_veteran` | Tauren (`tauren`) | Magier (`mage`) | `mage.png` (Klasse, kein Bild Tauren-Magier) |
+  | 6 | `lo_test_shaman` | Himmelsgeborenen (`skyborne`) | Schamane (`shaman`) | `skyborne-shaman.png` (Volk-Klasse) |
+
 ### 5e. Entfernen der Testdaten (Anleitung, noch nicht ausgeführt)
 
 1. Forum-ACP → Foren: Foren 12, 11, 10, 9, 8, 6, 5, 4, 7, 3 löschen (entfernt Themen 1–8, Beiträge 1–29,
@@ -789,12 +849,16 @@ setzen).
    danach löscht bzw. ob das Löschen der Benutzer sie entfernt, ist nicht geprüft. Verwarnung 1: im Profil von
    `lo_test_grunt` (Reiter „Verwarnungen“) über das Aktionsmenü der Zeile; Verhalten beim Löschen von Benutzer 3
    nicht geprüft.
-4. ACP → Darstellung → Boxen: Box „Loot & Order – Gildenzeile im Footer“ löschen (8a-6; nur falls die Gildenzeile nicht
+4. Avatar-Paket: Profilwerte der Testbenutzer verschwinden mit dem Löschen der Benutzer (Schritt 3); einzeln im
+   Profileditor auf „Keine Angabe“ setzen. Das Paket selbst (Paketliste ID 11) über ACP → Pakete deinstallieren, falls es
+   nicht bleiben soll – das löscht die Auswahl **aller** Benutzer (Spalten der Benutzeroptionen) und stellt die
+   Initialen des Core wieder her.
+5. ACP → Darstellung → Boxen: Box „Loot & Order – Gildenzeile im Footer“ löschen (8a-6; nur falls die Gildenzeile nicht
    bleiben soll – sie ist Inhalt für den Footer nach Mockup).
-5. ACP → Wartung → Daten aktualisieren (Statistiken, Benutzerzähler) und Cache leeren.
+6. ACP → Wartung → Daten aktualisieren (Statistiken, Benutzerzähler) und Cache leeren.
 
-Kontrolle: Paketliste und Stilliste bleiben durch das Entfernen der Testdaten unverändert (das Stilpaket ist davon
-getrennt, §5c-2 ff.; keine Systemoptionen geändert).
+Kontrolle: Paketliste und Stilliste bleiben durch das Entfernen der Testdaten unverändert, sofern Schritt 4 das
+Avatar-Paket nicht deinstalliert (das Stilpaket ist davon getrennt, §5c-2 ff.; keine Systemoptionen geändert).
 
 ## 6. Arbeitsablauf (Build und Test, umgesetzt in Phase 3, getestet 2026-12-07)
 

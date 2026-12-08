@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Volk und Klasse als Auswahlfelder im Profil (Vorlage: Option „gender“ des Core, com.woltlab.wcf/userOption.xml 6.2.9).
-     Freiwillig, nicht bei der Registrierung abgefragt; beides lässt sich im ACP je Option umstellen (Pflichtfeld, bei der
-     Registrierung abfragen). Sichtbar für alle (15), bearbeitbar durch Benutzer und Administration (3), durchsuchbar. -->
+     Freiwillig (required 0), im Registrierungsformular als freiwillige Angabe abgefragt (askduringregistration 1;
+     Rückmeldung 2026-12-08: „Pflichtfelder nicht, aber gerne auch bei der Registrierung als freiwillige Angabe abfragen“).
+     Hinweis: askduringregistration wertet UserOptionPackageInstallationPlugin (6.2.9) bei Installation und Update aus,
+     userOption.xsd 6.2.9 kennt das Element aber nicht – scripts/build-avatars.sh prüft deshalb eine Kopie ohne dieses
+     Element gegen das XSD (bekannte Abweichung, docs/avatar-package.md). Beides im ACP je Option umstellbar.
+     Sichtbar für alle (15), bearbeitbar durch Benutzer und Administration (3), durchsuchbar. -->
 <data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/userOption.xsd">
 	<import>
 		<categories>
@@ -21,6 +25,8 @@ tauren:wcf.user.option.lootAndOrderRace.tauren
 troll:wcf.user.option.lootAndOrderRace.troll
 undead:wcf.user.option.lootAndOrderRace.undead</selectoptions>
 				<outputclass>wcf\system\option\user\SelectOptionsUserOptionOutput</outputclass>
+				<required>0</required>
+				<askduringregistration>1</askduringregistration>
 				<searchable>1</searchable>
 				<visible>15</visible>
 				<editable>3</editable>
@@ -41,6 +47,8 @@ shaman:wcf.user.option.lootAndOrderClass.shaman
 warlock:wcf.user.option.lootAndOrderClass.warlock
 warrior:wcf.user.option.lootAndOrderClass.warrior</selectoptions>
 				<outputclass>wcf\system\option\user\SelectOptionsUserOptionOutput</outputclass>
+				<required>0</required>
+				<askduringregistration>1</askduringregistration>
 				<searchable>1</searchable>
 				<visible>15</visible>
 				<editable>3</editable>

@@ -274,3 +274,7 @@ $lo-frame-ornate-image-width: 42px;
 $lo-frame-ornate-outset: 12px;
 $lo-frame-ornate-width: 12px;
 
+
+// Bilder des Avatar-Pakets (packages/avatars/, Pfad aus LootAndOrderAvatarListener::PATH; StaticAvatar gibt die volle
+// URL aus). Nur diese werden eckig dargestellt (_pages.scss).
+$lo-package-avatar: 'img.userAvatarImage[src*="/images/lootandorder/avatars/"]';

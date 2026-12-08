@@ -4,8 +4,12 @@ Eigenes WoltLab-Paket neben dem Stil (Rückmeldung des Projektverantwortlichen 2
 vermutlich am sinnvollsten“, Konzept „zu 3: ja, freigegeben“). Quelle `packages/avatars/`, Build
 `scripts/build-avatars.sh`, Ausgabe `dist/avatars/`.
 
-Stand: **v0.1.1, lokal installiert und getestet (2026-12-08); auf der Testinstanz noch nicht installiert** (Freigabe für
-Paketinstallation und Profilwerte der Testbenutzer offen).
+Stand: **v0.1.2, lokal und auf der Testinstanz installiert und getestet (2026-12-08)**; Testinstanz Paketliste ID 11,
+Profilwerte der Testbenutzer `lo_test_*` gesetzt (`docs/development-environment.md` §5c-17, §5d).
+
+Rückmeldung zu 0.1.1 (Projektverantwortlicher, 2026-12-08): „zu 1: ja“ (Installation auf der Testinstanz, Werte der
+Testbenutzer), „zu 2: Himmelsgeborenen“, „zu 3: nur Paketbilder eckig“, „zu 4: Pflichtfelder nicht, aber gerne auch bei
+der Registrierung als freiwillige Angabe abfragen“ → 0.1.2 (Paket) und Stil 0.6.21 (Darstellung).
 
 ## Anforderung (Projektverantwortlicher, 2026-12-08)
 
@@ -18,15 +22,17 @@ Paketinstallation und Profilwerte der Testbenutzer offen).
 | Teil | Datei | Inhalt |
 |---|---|---|
 | Paket | `packages/avatars/package.xml.in`, `release.conf` | vorläufige Kennung `com.example.lootandorder.avatars` (wie beim Stil; endgültige Kennung vor der Zielseite), benötigt `com.woltlab.wcf` ≥ 6.2.9, < 7.0.0 Alpha 1; Install- und Update-Anweisungen (Update aus `0.*`) |
-| Benutzeroptionen | `packages/avatars/userOption.xml` | Kategorie `profile.lootAndOrder` („Charakter“) unter „Persönliche Daten“; Auswahlfelder `lootAndOrderRace` („Volk“) und `lootAndOrderClass` („Klasse“), Vorgabe `0` = „Keine Angabe“, sichtbar für alle (15), bearbeitbar durch Benutzer und Administration (3), durchsuchbar; Vorlage: Option `gender` des Core |
+| Benutzeroptionen | `packages/avatars/userOption.xml` | Kategorie `profile.lootAndOrder` („Charakter“) unter „Persönliche Daten“; Auswahlfelder `lootAndOrderRace` („Volk“) und `lootAndOrderClass` („Klasse“), Vorgabe `0` = „Keine Angabe“, freiwillig (`required` 0), im Registrierungsformular abgefragt (`askduringregistration` 1), sichtbar für alle (15), bearbeitbar durch Benutzer und Administration (3), durchsuchbar; Vorlage: Option `gender` des Core |
 | Ereignis-Listener | `packages/avatars/eventListener.xml`, `files/lib/system/event/listener/LootAndOrderAvatarListener.class.php` | `wcf\data\user\UserProfile` / `getAvatar`, Umgebung `all` (Frontend und ACP), `inherit` 1 |
 | Sprache | `packages/avatars/language/de.xml`, `en.xml` | Kategorie, Optionen, Beschreibungen, alle Werte |
 | Bilder | `assets/avatars/256/*.png`, `assets/avatars/horde/*/256/*.png` | 38 Dateien aus Commit `6508ab2` (unverändert, Git-Blob identisch mit `main`), installiert nach `WCF_DIR/images/lootandorder/avatars/` (flach: `default.png`, `<klasse>.png`, `<volk>-<klasse>.png`) |
 
 ### Werte
 
-- Völker: Orc (`orc`), Skyborne (`skyborne`), Tauren (`tauren`), Troll (`troll`), Untote (`undead`). „Skyborne“ ist der
-  Ordnername der gelieferten Bilder und wird unverändert angezeigt – die gewünschte Bezeichnung ist offen.
+- Völker: Orc (`orc`), Himmelsgeborenen (`skyborne`), Tauren (`tauren`), Troll (`troll`), Untote (`undead`). Deutsche
+  Bezeichnung für `skyborne` wie vom Projektverantwortlichen angegeben („Himmelsgeborenen“; als Nominativ ohne Artikel
+  wäre „Himmelsgeborene“ üblich – bei Bedarf nur die Sprachvariable `wcf.user.option.lootAndOrderRace.skyborne` ändern);
+  englisch „Skyborne“ (Ordnername der gelieferten Bilder). Der Schlüssel `skyborne` bleibt (Dateinamen, gespeicherte Werte).
 - Klassen: Druide, Jäger, Magier, Paladin, Priester, Schurke, Schamane, Hexenmeister, Krieger.
 - Bilder je Volk (vorhanden laut Lieferung): Orc 6 (Jäger, Magier, Schurke, Schamane, Hexenmeister, Krieger), Skyborne 5
   (Druide, Jäger, Schurke, Schamane, Krieger), Tauren 4 (Druide, Jäger, Schamane, Krieger), Troll 7 (Jäger, Magier,
@@ -58,12 +64,18 @@ mit jedem Stil. Die beiden lassen sich unabhängig aktualisieren und entfernen.
 
 - XML gegen die WoltLab-XSDs 6.2.9 (Commit `a0c961b…`, SHA-256 gepinnt): `package.xsd`, `eventListener.xsd`,
   `userOption.xsd` (+ `optionTypes.xsd`), `language.xsd`.
+- **Bekannte Abweichung:** `<askduringregistration>` steht nicht in `userOption.xsd` 6.2.9, wird aber von
+  `UserOptionPackageInstallationPlugin` 6.2.9 gelesen (`$data['askDuringRegistration']`, bei Installation und bei Update
+  über `UserOptionEditor::update`; lokal in der Datenbank nach dem Update 0.1.1 → 0.1.2 bestätigt). Der Build prüft eine
+  Kopie ohne genau dieses Element gegen das XSD und bricht ab, wenn das Original noch andere XSD-Fehler hat
+  (Gegenprobe mit einem zusätzlichen unbekannten Element: Abbruch, geprüft).
 - `php -l` und Logiktest `tests/avatars/listener-test.php` (ohne WoltLab, Stub-Klassen): 8 Zuordnungsfälle, Gast,
   geladene Optionen, Rückfall auf den Laufzeit-Cache, vorbelegter Avatar bleibt; Gegenprobe mit absichtlich falscher
   Zuordnung schlägt fehl (geprüft).
 - Zuordnung Listener ↔ Bilder: jedes Bild der Kette vorhanden, jedes ausgelieferte Bild erreichbar, alle 256 × 256 px;
   Werte der Auswahlfelder = Werte im Listener; jede Sprachvariable in jeder Sprachdatei.
-- Reproduzierbar: zwei Läufe ergeben dasselbe Archiv (SHA-256 geprüft für 0.1.0).
+- Reproduzierbar: zwei Läufe ergeben dasselbe Archiv (SHA-256 geprüft für 0.1.0 und 0.1.2). 0.1.2: 4 097 510 Byte,
+  SHA-256 `2134a0143ad134cbb31b57709309cc894865b023f05017c59a8896f7c8358b3f`.
 
 ## Tests (lokale Instanz, WoltLab Suite 6.2.9 Core, 2026-12-08)
 
@@ -86,17 +98,39 @@ mit jedem Stil. Die beiden lassen sich unabhängig aktualisieren und entfernen.
   `inherit` nur Listener der exakten Klasse. Korrektur 0.1.1: `inherit` 1; die Seitenprüfung von `check-avatars.cjs`
   meldet seitdem jeden Initialen-Avatar (0 auf Startseite, Mitgliederliste, Teamseite, „Benutzer online“).
 
+### 0.1.2 (lokal und Testinstanz, 2026-12-08)
+
+- Lokal Update 0.1.1 → 0.1.2: Datenbank `required` 0, `askDuringRegistration` 1 für beide Optionen; Sprachvariable de
+  „Himmelsgeborenen“, en „Skyborne“. Registrierungsformular als Gast: beide Felder ohne Pflichtkennzeichen, Vorgabe
+  „Keine Angabe“. Probe-Registrierung (lokaler Benutzer `lo_reg_test`) mit Troll/Priester: Werte gespeichert, Profil
+  zeigt `troll-priest.png`. `check-avatars.cjs`: 4 Fälle, 4 Seiten, 0 Initialen.
+- Testinstanz: Neuinstallation 0.1.2 (ID 11); Volk/Klasse der Testbenutzer 3–6 über deren eigene Sitzung im
+  Profileditor gesetzt (Orc/Krieger, Troll/Schamane, Tauren/Magier → `mage.png`, Himmelsgeborenen/Schamane), danach
+  nur lesend geprüft: Profilkopf und „Über mich“ korrekt, Startseite, Mitgliederliste, Team, „Benutzer online“ 0
+  Initialen; Registrierungsformular (Gast) wie lokal.
+- Nebenwirkung: Konten ohne eigenes Bild und ohne Auswahl zeigen `default.png` statt der Initialen des Core (auf der
+  Testinstanz auch Konto 1; Kontodaten unverändert).
+
+### Darstellung (Stil 0.6.21)
+
+Nur die Paketbilder sind eckig (Rückmeldung „nur Paketbilder eckig“): `img.userAvatarImage[src*="/images/lootandorder/
+avatars/"]` und die runden Ringe dahinter im Profilkopf (`.userProfileHeader__avatarBorder`) und in der Benutzerkarte
+(`.userCard__header__avatar`, über `:has()`) erhalten `border-radius: 0` (`src/scss/_pages.scss`). Hochgeladene Avatare,
+Initialen und das Gastbild des Core bleiben rund; der Online-Punkt bleibt rund an seiner Core-Position. Ohne das Paket
+greift der Selektor nicht. Gemessen (`getComputedStyle`): jedes Paketbild 0 px auf Profil, Mitgliederliste, Startseite,
+„Benutzer online“, Beitragsansicht; Gastbilder 50 %.
+
 ## Grenzen und offene Punkte
 
 - Gäste und Suchmaschinen in der Liste „Benutzer online“ und im Zitat-Dialog zeigen weiter das Gastbild des Core
   (`images/avatars/avatar-default.svg`, direkt im Template `usersOnlineList.tpl` bzw. `messageQuoteList.tpl`, kein
   Ereignis).
-- Darstellung: Der Core rundet Avatare (`border-radius: 50%`); die gelieferten Bilder haben einen eigenen achteckigen
-  Rahmen auf dunklem Quadrat, dessen Ecken der Kreis anschneidet. Entscheidung offen (rund lassen, alle Avatare eckig,
-  oder nur die Paketbilder eckig über `img.userAvatarImage[src*="/images/lootandorder/avatars/"]` im Stil).
-- Pflichtfeld / Abfrage bei der Registrierung: im Paket aus (freiwillig); im ACP je Option umstellbar (Menü
-  „Profilfelder“, Einstellungen „Das Feld muss zwingend durch den Eigentümer ausgefüllt werden.“ / „Das Feld wird im
-  Registrierungs-Formular angezeigt.“ – Texte aus der Sprachdatenbank der lokalen Instanz).
+- Darstellung eckig nur mit dem Stil ab 0.6.21; mit anderen Stilen rundet der Core auch die Paketbilder.
+- Pflichtfeld / Abfrage bei der Registrierung: freiwillig, bei der Registrierung abgefragt; im ACP je Option umstellbar
+  (Menü „Profilfelder“, Einstellungen „Das Feld muss zwingend durch den Eigentümer ausgefüllt werden.“ / „Das Feld wird
+  im Registrierungs-Formular angezeigt.“ – Texte aus der Sprachdatenbank der lokalen Instanz). Hinweis: Ein Paket-Update
+  setzt beide Einstellungen wieder auf die Werte aus `userOption.xml` (der Core übernimmt sie beim Update).
 - Nicht im Paket: Einschränkung der Klassen je Volk im Formular (alle Klassen wählbar; ohne passendes Bild greift die
   Kette).
-- Endgültige Paketkennung, Bezeichnung „Skyborne“, Installation auf der Testinstanz: Rückmeldung erforderlich.
+- Endgültige Paketkennung (vorläufig `com.example.lootandorder.avatars`): Rückmeldung erforderlich, vor der ersten
+  Installation auf der Zielseite.

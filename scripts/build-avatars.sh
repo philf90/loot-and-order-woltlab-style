@@ -72,7 +72,17 @@ for f in "${!XSD_SHA[@]}"; do
 done
 xmllint --noout --schema "$XSD_DIR/package.xsd" "$STAGE/package/package.xml"
 xmllint --noout --schema "$XSD_DIR/eventListener.xsd" "$STAGE/package/eventListener.xml"
-xmllint --noout --schema "$XSD_DIR/userOption.xsd" "$STAGE/package/userOption.xml"
+# Bekannte Abweichung: <askduringregistration> wertet UserOptionPackageInstallationPlugin 6.2.9 aus (Installation und
+# Update), userOption.xsd 6.2.9 kennt das Element nicht. Geprüft wird eine Kopie ohne genau dieses Element; zusätzlich
+# muss das Original ohne Entfernen ausschließlich an diesem Element scheitern (sonst Abbruch).
+UO_CHECK="$ROOT/build/avatars-userOption-xsdcheck.xml"
+grep -v '^[[:space:]]*<askduringregistration>[01]</askduringregistration>[[:space:]]*$' "$STAGE/package/userOption.xml" > "$UO_CHECK"
+xmllint --noout --schema "$XSD_DIR/userOption.xsd" "$UO_CHECK"
+if UO_ERR=$(xmllint --noout --schema "$XSD_DIR/userOption.xsd" "$STAGE/package/userOption.xml" 2>&1); then
+	: # XSD kennt das Element inzwischen (dann Abweichung entfernen)
+else
+	[[ -z $(grep -v "askduringregistration\|fails to validate" <<< "$UO_ERR") ]] || fail "userOption.xml: unexpected XSD errors: $UO_ERR"
+fi
 for f in "$STAGE"/package/language/*.xml; do xmllint --noout --schema "$XSD_DIR/language.xsd" "$f"; done
 find "$STAGE/files/lib" -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
 php tests/avatars/listener-test.php "$STAGE/files/lib/system/event/listener/LootAndOrderAvatarListener.class.php" | tail -1

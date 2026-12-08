@@ -63,11 +63,15 @@ const PATH = '/images/lootandorder/avatars/';
     const status = (await page.request.get(info.src)).status();
     // Werte im Reiter „Über mich“ (wird erst mit #about nachgeladen; dl: dt Bezeichnung, dd Wert; ohne Eintrag bei
     // „Keine Angabe“, SelectOptionsUserOptionOutput gibt dann nichts aus)
+    // vollständig neu laden: goto(profil#about) von derselben Seite ist nur ein Hash-Wechsel, die Wartebedingung unten
+    // war dann schon durch einen Platzhalter erfüllt (Testinstanz 2026-12-08: Werte gespeichert, aber nicht gelesen)
+    await page.goto('about:blank');
     await page.goto(`${profile}#about`);
+    await page.waitForLoadState('networkidle');
     await page.waitForFunction(() => document.querySelector('#about')?.children.length > 0, null, { timeout: 15000 }).catch(() => {});
     const shown = await page.evaluate(() => {
       const out = {};
-      for (const dt of document.querySelectorAll('#about dl > dt')) {
+      for (const dt of document.querySelectorAll('#about dl dt')) {
         const label = dt.textContent.trim();
         if (/^(Volk|Klasse|Race|Class)$/.test(label)) out[label] = dt.nextElementSibling?.textContent.trim() ?? '';
       }
