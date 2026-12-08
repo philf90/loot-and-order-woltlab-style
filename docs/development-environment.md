@@ -942,6 +942,39 @@ Administrationsoberfläche ist abgeschnitten. Es muss ein kürzerer Begriff verw
 - Abnahme 2026-12-08 (Projektverantwortlicher): „zu 1: ja, zu 2: ja, zu 3: ja“ – Stufenfarben, Box mit Fortschritt und
   „Administration“, Wegfall des Fortschritts bei deaktivierter Paketbox akzeptiert.
 
+### 5c-25. Phase 8: Firefox/WebKit, Level-Ziffer 19 px (0.6.35), Schnelloptionen (0.6.36) (2026-12-08)
+
+Freigabe 2026-12-08: „zu 2: ja, installieren, zu 3: ja“ (Playwright-Firefox/WebKit installieren; Performance-Messung
+nur lesend).
+
+- Browser: `playwright install firefox webkit` (Playwright 1.63.0 unter `/opt/node-tools`, Ablage `/opt/pw-browsers`:
+  `firefox-1543` = Firefox 155, `webkit-2359` = WebKit 26.6) und `playwright install-deps` (100 Systempakete per apt).
+  Chromium 158 war vorinstalliert und blieb unverändert. Einrichtung für vergleichbare Läufe (Sprache, Systemschrift
+  Inter, Firefox-Profil mit Proxy-CA, Fokusende, ResizeObserver): `docs/qa-suite.md` §Browser.
+- Selbst gefundener Fehler: Die Level-Ziffer des Fremdpakets (18 px, fett) war in 0.6.33/0.6.34 als „große Schrift“
+  mit Ziel 3 : 1 eingestuft. Große Schrift beginnt fett erst bei 14 pt = 18,67 px (WCAG 1.4.3); 7 Ziffernpaare lagen
+  zwischen 3,36 und 4,45 : 1. axe meldete sie nicht (Verlaufshintergrund → „incomplete“). Behebung 0.6.35:
+  `font-size: 19px` (`_gamification.scss`), Testinstanz ausgeliefert `html .userLevelContainer .userLevel
+  { color: #f5c463; font-size: 19px }` nach der Paketregel mit 18 px.
+- Neuer Befund aus dem WebKit-Lauf: Schnelloptionen im Beitragskopf (Testinstanz, Officer, Thema 7, 1440 und 1024 px)
+  `target-size` je 2 Knoten („Teilen“ und Markier-Checkbox), sicherer Klickbereich 23,6 statt 24 px. Ursache gemessen:
+  WebKit setzt die native Checkbox 2 px weiter links (x 1336 statt 1338), Core-Abstand 5 px; der Stil setzt dort nichts.
+  Vorab clientseitig eingespielt `column-gap: 8px`: WebKit 2 → 0, Chromium 0 → 0 (1440/1024/768/390 px).
+  Behebung 0.6.36 (`_buttons.scss`, `$lo-btn-gap`). Gegenprobe mit dem Core-Stil nicht gemacht (die Checkbox gibt es nur
+  für Moderatoren in Beiträgen; lokal gibt es kein Forum, auf der Testinstanz hätte das die Stilwahl des Officer-Kontos
+  geändert).
+
+  | Zeit (UTC) | Instanz | Schritt | Ergebnis |
+  |---|---|---|---|
+  | 20:45 | lokal | Stil 0.6.35 (Paket 18) | `step=success`, keine Seitenfehler |
+  | 20:46–20:48 | Testinstanz | Stil 0.6.35 (Paket 14) | `step=success`, keine Seitenfehler |
+  | 20:50–21:25 | beide | QS 0.6.35, drei Browser (nur GET) | `docs/qa-suite.md` §Endlauf 0.6.35/0.6.36 |
+  | 21:27 | lokal | Stil 0.6.36 | `step=success`, keine Seitenfehler |
+  | 21:28–21:30 | Testinstanz | Stil 0.6.36 | `step=success`, keine Seitenfehler |
+
+- Builds: 0.6.35 `718cdc98…` (zweimal gebaut, gleich), 0.6.36 `b99fe6b2…`; Quellunterschied 0.6.35 → 0.6.36 nur die
+  Regel `.messageQuickOptions` und `LO_VERSION`.
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die
