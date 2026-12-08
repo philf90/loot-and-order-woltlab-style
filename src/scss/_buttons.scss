@@ -119,6 +119,14 @@ html:not(.touch) :is(input[type="button"].buttonPrimary, input[type="submit"], .
 	gap: $lo-btn-gap;
 }
 
+// Schnelloptionen im Beitragskopf („Teilen“, Markier-Checkbox für Moderatoren): Core column-gap 5 px. WebKit setzt die
+// native Checkbox 2 px weiter links als Chromium (Testinstanz, Thema 7, 1440 px: x 1336 statt 1338); der sichere
+// Klickbereich lag dort bei 23,6 statt 24 px (axe target-size, WCAG 2.5.8; 1440/1024 px je 2 Knoten). Mit 8 px 0 Knoten
+// in WebKit und Chromium (0.6.36).
+.messageQuickOptions {
+	column-gap: $lo-btn-gap;
+}
+
 // Kopfsuche: Segmentkontur wie vor Phase 8 (Fläche/Farben vom Core: --wcfHeaderMenuLink*)
 .pageHeaderSearchInputContainer .button {
 	box-shadow: inset 0 0 0 1px $lo-border-strong;
