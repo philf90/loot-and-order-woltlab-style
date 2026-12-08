@@ -11,7 +11,8 @@
 // Seitenzuordnung wie „Angemeldet als“ (überall sichtbar ja/nein und die angehakten Seiten werden übernommen).
 //   node scripts/testenv/create-character-box.cjs [baseUrl]           anlegen
 //   node scripts/testenv/create-character-box.cjs [baseUrl] --revert  Box löschen, „Angemeldet als“ aktivieren
-// Anlegen: genau zwei POST-Anfragen (Box anlegen, „Angemeldet als“ deaktivieren) plus Anmeldung; bricht ab, ohne etwas
+// Anlegen: drei POST-Anfragen (Gruppensuche der Zugangsbeschränkung per AJAX, Box anlegen, „Angemeldet als“
+// deaktivieren) plus Anmeldung; bricht ab, ohne etwas
 // zu ändern, wenn es die Box schon gibt oder „Angemeldet als“ nicht eindeutig gefunden wird.
 // Zugangsdaten wie acp-login.cjs; LO_POST_GAP_MS wie install-package.cjs. Auf fremden Instanzen nur mit Freigabe.
 const fs = require('fs');

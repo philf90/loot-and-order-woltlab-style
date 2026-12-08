@@ -62,3 +62,12 @@ Informationsverlust).
   Benutzerleiste (Kontrollzentrum, Benachrichtigungen, Moderation, Konversationen mit Zählern); ersetzt „Angemeldet als“.
   Inhalt im ACP, nicht Teil des Stilpakets; lokal angelegt, auf der Testinstanz nur mit Freigabe.
 - Avatare: Rahmen der Volk-Klasse-Bilder zentriert (Avatar-Paket 0.1.3, `docs/avatar-package.md`).
+
+## Nachtrag 0.6.30 (Rückmeldung 2026-12-08 zu 0.6.28)
+
+- Pergament bis an den Rahmen abgenommen („Pergament Hintergrund ja“).
+- Kappen „nicht sauber integriert“: Titelschild sitzt jetzt wie im Original auf der Rahmenleiste (12 px über der
+  Außenkante, die Leiste läuft in die rechte Spitze, die linke Spitze liegt an der Eckspitze) und trägt oben das rote
+  Glühen des Rahmens (`docs/frame-integration.md`). Größenverhältnis bleibt abweichend: Im Original ist das Schild knapp
+  doppelt so hoch wie die Leiste, hier gut viermal (38 zu 9 px), weil der Titel lesbar bleiben muss (17 px Schrift).
+- Box „Dein Charakter“ und Avatar-Paket 0.1.3 auf der Testinstanz.

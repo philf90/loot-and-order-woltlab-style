@@ -4,8 +4,8 @@ Eigenes WoltLab-Paket neben dem Stil (Rückmeldung des Projektverantwortlichen 2
 vermutlich am sinnvollsten“, Konzept „zu 3: ja, freigegeben“). Quelle `packages/avatars/`, Build
 `scripts/build-avatars.sh`, Ausgabe `dist/avatars/`.
 
-Stand: **v0.1.3 gebaut und lokal installiert (2026-12-08); Testinstanz weiter v0.1.2** (Paketliste ID 11; Update auf
-0.1.3 wartet auf Freigabe, Paketinstallationen dort nur mit Zustimmung). Profilwerte der Testbenutzer `lo_test_*`
+Stand: **v0.1.3 gebaut, lokal und auf der Testinstanz installiert (2026-12-08)** (Testinstanz Paketliste ID 11, Update
+0.1.2 → 0.1.3 nach Freigabe „zu 1: ja“, `docs/development-environment.md` §5c-20). Profilwerte der Testbenutzer `lo_test_*`
 gesetzt (`docs/development-environment.md` §5c-17, §5d). 0.1.3 ändert nur Bilder: 26 Volk-Klasse-Bilder mit
 zentriertem Rahmen (§0.1.3).
 
@@ -114,7 +114,7 @@ mit jedem Stil. Die beiden lassen sich unabhängig aktualisieren und entfernen.
 - Nebenwirkung: Konten ohne eigenes Bild und ohne Auswahl zeigen `default.png` statt der Initialen des Core (auf der
   Testinstanz auch Konto 1; Kontodaten unverändert).
 
-### 0.1.3 (lokal, 2026-12-08): Rahmen zentriert
+### 0.1.3 (lokal und Testinstanz, 2026-12-08): Rahmen zentriert
 
 Rückmeldung zum Dashboard der Testinstanz: „schaue im Bereich Letzte Aktivitäten auf die Avatare. Manche sind korrekt
 zentriert, manche nach links verrutscht. Das muss einheitlich mittig sein“.
@@ -132,6 +132,9 @@ zentriert, manche nach links verrutscht. Das muss einheitlich mittig sein“.
   `undead-mage` lagen schon unter 2 px Abweichung.
 - Nachmessung der ausgelieferten 256-px-Dateien (auf 512 px hochskaliert gemessen): Achse 254,5–256,5, Rahmen senkrecht
   mittig ±1 px. Lokal nach dem Update: ausgeliefertes `orc-rogue.png` byte-identisch mit der Datei im Repository.
+- Testinstanz (Update 0.1.2 → 0.1.3, 15:36 UTC, `development-environment.md` §5c-20): die vier in „Letzte Aktivitäten“
+  ausgelieferten Bilder `troll-shaman`, `skyborne-shaman`, `orc-warrior`, `undead-paladin` SHA-256-gleich mit dem
+  Repository.
 - Hinweis: Die Bild-URLs bleiben gleich (`StaticAvatar` hängt keinen Versionsparameter an); der Server antwortet ohne
   `Cache-Control`, mit `ETag`/`Last-Modified` (Testinstanz, `curl -I`, 2026-12-08). Browser können alte Bilder kurz aus
   dem Cache zeigen, bis sie neu laden.

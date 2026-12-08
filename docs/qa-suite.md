@@ -174,6 +174,31 @@ Box „Dein Charakter“ lokal zusätzlich geprüft: Administrator sieht Profil,
 Moderation (Ziele `account-management/`, `notification-list/`, `moderation-list/&filters[status]=0`), keine
 Konsolenfehler; Gast: Box nicht im HTML (Zugangsbeschränkung). Zähler per DOM simuliert nur für die Layoutprobe.
 
+## Endlauf 0.6.30 (2026-12-08)
+
+Rückmeldung zu 0.6.28 umgesetzt (Titelschild 12 px höher auf der Rahmenleiste, rotes Glühen, Seitenleiste
+`padding-top: 15px`), Avatar-Paket 0.1.3 und Box „Dein Charakter“ jetzt auch auf der Testinstanz. Getestet wurde Build
+`b1334458…` (lokal ID 13, Testinstanz ID 10), gleiche Seitenlisten wie 0.6.28, alle Läufe tatsächlich ausgeführt:
+
+| Instanz / Rolle | Läufe | Befunde | Hinweise (eingeordnet) | Fokusstopps / Rücksprünge |
+|---|---:|---:|---|---|
+| Testinstanz, Gast | 60 | 0 | markup 72, inline 78, core 15 | 507 / 19 |
+| Testinstanz, `lo_test_officer` (jetzt mit „Dein Charakter“) | 18 | 0 | markup 7, inline 8, core 36 | 374 / 10 |
+| lokal, Gast | 40 | **1** | markup 6 | 159 / 10 |
+| lokal, Administrator | 12 | 0 | – | 148 / 6 |
+
+Netzwerk: kein Request an fremde Hosts oder `/reference/`.
+
+Der lokale Befund (dreimal wiederholt, reproduzierbar): `target-size` auf „Benutzerkonto erstellen“
+(`.formSubmit > .buttonPrimary.button`, Box „Registrierung“) in `menu-open` bei 390 × 844 px, also **hinter dem
+geöffneten Mobilmenü**. axe: „partially obscured (smallest space 330px by 3.4px)“, verdeckendes Ziel ein Menülink.
+Gemessen: Der Knopf liegt bei y 809,4–846,4 px, das feste Menü (`.pageMenuContainer`) reicht von 50 bis 844 px (=
+Fensterunterkante); `elementFromPoint` liefert an allen Punkten des Knopfs im Fenster den Menülink. Der von axe
+gezählte freie Streifen liegt damit unterhalb der Fensterkante, der Knopf ist bei offenem Menü nicht erreichbar.
+Ausgelöst durch die 15 px Abstand über der Seitenleiste (Knopf rutscht an die Fensterkante); bis 0.6.28 lag er ganz
+unter einem Menülink. Eingeordnet als Messartefakt, die Suite wurde dafür **nicht** geändert, der Befund bleibt gezählt.
+Auf der Testinstanz tritt er nicht auf (andere Seitenhöhe).
+
 ## Moderierte Benutzergruppe (Render-Test)
 
 Gruppe 6 „Testgruppe Raid (QS)“ (Typ „Moderierte Benutzergruppe“, Gruppenleiter `lo_test_officer`; Anlage siehe

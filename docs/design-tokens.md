@@ -153,6 +153,8 @@ Phase 8a-5 – Seitenleisten-Boxen, Benutzerleiste als Reiter, Footer nach Mocku
 | `$lo-box-plate-height` | `38px` | Titelschild (`frames/sidebar-title-plate.webp`, 3-Slice mit `fill`) |
 | `$lo-box-plate-slice-left/-right`, `$lo-box-plate-cap-left/-right` | `39`/`39`, `19.5px`/`19.5px` | Spitzen des Schilds (Bildpixel / CSS-px bei 2x); seit 0.6.28 symmetrisch (bis 0.6.27 rechts `33`/`16.5px`) |
 | `$lo-box-plate-left` | `12px` | Schild beginnt 12 px innerhalb der Außenkante des Rahmens |
+| `$lo-box-plate-raise` | `12px` | Schild-Oberkante über der Außenkante des Rahmens (seit 0.6.30; bis 0.6.28 `1px`): Leiste läuft wie im Original in die rechte Spitze; Seitenleiste `padding-top` = Wert + 3 px |
+| `$lo-box-plate-glow` | `drop-shadow(0 -1.5px 1.5px rgba(190, 25, 18, 0.8))` | rotes Glühen an der Oberseite des Schilds wie an der Außenkante des Rahmens (seit 0.6.30) |
 | `$lo-box-plate-text` / `-text-hover` | `#F3E9D8` / `$lo-gold-light` | Titel auf dem Schild (Inter 17 px, 700); gerendert 8,66–8,80 : 1 |
 | `$lo-user-tab-padding-x` / `-icon` / `-icon-font` / `-avatar` | `12px` / `24px` / `20px` / `26px` | Benutzerleiste als Reiter (Form und Farben wie Hauptmenü-Reiter) |
 | `$lo-footer-bg-line-ratio` | `6.90608%` | obere Metalllinie der Szene `footer-background.webp` (Zeile 150 von 2172 px), Anteil der Breite |

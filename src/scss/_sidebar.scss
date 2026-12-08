@@ -11,6 +11,12 @@
 	// rotem Glühen, die Zierspitzen der Ecken ragen über border-image-outset nach außen; Innenfläche transparent, darunter
 	// der Steinton des Originals. Core: .box:not(.boxBorderless) (style/layout/box.scss) setzt nur Hintergrund, Rahmen,
 	// Radius und Innenabstand.
+	// Platz für das über die Box hinausragende Titelschild: Die Seitenleiste schneidet ab (Core: aside.sidebar
+	// overflow: hidden, lokal gemessen); ab 1024 px abwärts stehen Boxen im Raster nebeneinander, daher Abstand an der
+	// Seitenleiste statt an der ersten Box; 3 px mehr für das Glühen über dem Schild (1,5 px Versatz + 1,5 px Unschärfe).
+	// Zwischen den Boxen bleiben 30 − 12 = 18 px (Core-Abstand 30 px, gemessen).
+	padding-top: $lo-box-plate-raise + 3px;
+
 	.box:not(.boxBorderless) {
 		@include lo-frame-ornate;
 
@@ -23,9 +29,10 @@
 
 		// Titelschild wie im Original links oben auf der oberen Rahmenleiste: feste Höhe (38 px, Bild ohne senkrechte
 		// Dehnung), Breite nach Text (Mitte gedehnt, Enden fest; Nine-Slice ohne obere/untere Kante). Schrift wie im
-		// Mockup hell, fett, Grotesk (Core-Schrift) statt goldener Cinzel-Versalien. Lage: Oberkante 1 px über der
-		// Außenkante, Spitze links 12 px hinter der Außenkante (neben der Eckspitze); negativer Rand = Innenabstand der
-		// Box (≥ 1025 px 16 px, darunter Core 20 px oben / 10 px seitlich) + Rahmen.
+		// Mockup hell, fett, Grotesk (Core-Schrift) statt goldener Cinzel-Versalien. Lage: Oberkante 12 px über der
+		// Außenkante ($lo-box-plate-raise: die Rahmenleiste läuft in die rechte Spitze, die linke Spitze sitzt an der
+		// Eckspitze), Spitze links 12 px hinter der Außenkante; negativer Rand = Innenabstand der Box (≥ 1025 px 16 px,
+		// darunter Core 20 px oben / 10 px seitlich) + Rahmen + Anhebung. Oben rotes Glühen wie am Rahmen.
 		> .boxTitle {
 			--wcfSidebarHeadlineText: #{$lo-box-plate-text};
 			--wcfSidebarHeadlineLink: #{$lo-box-plate-text};
@@ -41,6 +48,7 @@
 			box-sizing: border-box;
 			// ausdrücklich: Core setzt bei Status-/Info-Boxen color: inherit (box.scss, .box.boxInfo .boxTitle)
 			color: var(--wcfSidebarHeadlineText);
+			filter: $lo-box-plate-glow;
 			font-family: inherit;
 			font-size: 17px;
 			font-weight: 700; // Inter ist im Core eine variable Schrift (100–900, font/families/Inter/font.css)
@@ -56,12 +64,12 @@
 			width: fit-content;
 
 			@include screen-md-down {
-				margin: -(20px + $lo-box-frame-width-y + 1px) 0 0 (-(10px + $lo-box-frame-width-x - $lo-box-plate-left));
+				margin: -(20px + $lo-box-frame-width-y + $lo-box-plate-raise) 0 0 (-(10px + $lo-box-frame-width-x - $lo-box-plate-left));
 				max-width: calc(100% + #{2 * 10px - 2 * ($lo-box-plate-left - $lo-box-frame-width-x)});
 			}
 
 			@include screen-lg {
-				margin: -(16px + $lo-box-frame-width-y + 1px) 0 0 (-(16px + $lo-box-frame-width-x - $lo-box-plate-left));
+				margin: -(16px + $lo-box-frame-width-y + $lo-box-plate-raise) 0 0 (-(16px + $lo-box-frame-width-x - $lo-box-plate-left));
 			}
 		}
 	}

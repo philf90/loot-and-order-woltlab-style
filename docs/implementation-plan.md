@@ -323,7 +323,7 @@ Verifikation der Forum-Selektoren gefüllt.
   und „Hero“ nicht einbezogen (auf den Instanzen nicht belegt). Status-Boxen und Willkommensbanner bleiben bewusst
   ohne Pergament – bitte bestätigen.
 
-### Phase 8 – Qualitätskontrolle · *freigegeben 2026-12-07, begonnen; 8a erledigt und abgenommen (v0.6.3), 8a-2/8a-3 umgesetzt (v0.6.6/v0.6.8), 8a-4 abgenommen (v0.6.11), 8a-5 umgesetzt (v0.6.14), 8a-5/8a-6 abgenommen (v0.6.14/v0.6.19), Nachtrag v0.6.20, Avatar-Paket v0.1.2 und v0.6.21 lokal und Testinstanz (abgenommen), 8b umgesetzt (v0.6.27), Rückmeldung zu 8b umgesetzt (v0.6.28, Avatar-Paket 0.1.3 lokal), 8c abgenommen (v0.6.4/v0.6.5)*
+### Phase 8 – Qualitätskontrolle · *freigegeben 2026-12-07, begonnen; 8a erledigt und abgenommen (v0.6.3), 8a-2/8a-3 umgesetzt (v0.6.6/v0.6.8), 8a-4 abgenommen (v0.6.11), 8a-5 umgesetzt (v0.6.14), 8a-5/8a-6 abgenommen (v0.6.14/v0.6.19), Nachtrag v0.6.20, Avatar-Paket v0.1.2 und v0.6.21 lokal und Testinstanz (abgenommen), 8b umgesetzt (v0.6.27), Rückmeldung zu 8b umgesetzt (v0.6.28, Avatar-Paket 0.1.3), Kappen nachgebessert (v0.6.30), 8c abgenommen (v0.6.4/v0.6.5)*
 Freigaben 2026-12-07: Phase 7 inkl. v0.5.1 abgenommen (Pergament-Boxen und Ausnahmen bestätigt), Phase 8 freigegeben,
 eine moderierte Benutzergruppe auf der Testinstanz und eine lokale axe-core-Installation genehmigt.
 
@@ -658,7 +658,7 @@ User … nahtlos eingebunden … wird“; löst die Phase-5-Entscheidung „Beit
   (Kontrast hängt von der gewählten Farbe ab); nur Chromium. Keine Repository-Screenshots (Forum nur auf der
   Testinstanz).
 
-**8b – QS-Suite** (begonnen 2026-12-08 nach Freigabe „zu 4: ja“; umgesetzt und getestet mit v0.6.27; Rückmeldung umgesetzt mit v0.6.28, Abnahme offen)
+**8b – QS-Suite** (begonnen 2026-12-08 nach Freigabe „zu 4: ja“; umgesetzt und getestet mit v0.6.27; Rückmeldung umgesetzt mit v0.6.28, Kappen mit v0.6.30, Abnahme der Kappen offen)
 - **Plan → Stand:** Playwright-Suite `scripts/testenv/qa-suite.cjs` mit Startseite, Forum, Board, Thema (Beiträge),
   Seitenleisten, Profil, Anmeldung, Registrierung, Dialog (Mitgliederfilter, Fokusfalle), Formular (Registrierung,
   Gruppenbewerbung), Suche (geöffnet), mobiler Navigation (geöffnet), Konversation; 5 Viewports, Screenshots je
@@ -695,6 +695,13 @@ User … nahtlos eingebunden … wird“; löst die Phase-5-Entscheidung „Beit
     Freigabe.
   - A14 geklärt (Forum-ACP: Symbol je Forum und Zustand einstellbar → Inhalt). A12 und Ellipsis bleiben („zu 2: nein“).
   - Endlauf 0.6.28: Testinstanz Gast 60, Offizier 18; lokal Gast 40, Administrator 12 Läufe, alle 0 Befunde.
+- **Rückmeldung 2026-12-08 zu 0.6.28 → v0.6.30** („zu 1: ja / zu 2: ja / zu 3: Pergament Hintergrund ja, Kappen nein“):
+  - Avatar-Paket 0.1.3 und Box „Dein Charakter“ (mit Konversationen) auf der Testinstanz; Pergament abgenommen.
+  - Kappen: Schild 12 px höher auf der Rahmenleiste wie im Original (Leiste läuft in die Spitze), rotes Glühen oben,
+    Seitenleiste `padding-top: 15px` (Core schneidet die Seitenleiste ab); fünf Lagen und drei Glühvarianten lokal
+    verglichen.
+  - Endlauf 0.6.30: Testinstanz Gast 60, Offizier 18 (0 Befunde); lokal Administrator 12 (0), Gast 40 mit 1 Befund
+    (`target-size` hinter dem offenen Mobilmenü, gemessen als Messartefakt eingeordnet, `docs/qa-suite.md`).
 
 ### Phase 9 – Packaging · *geplant*
 - `scripts/build.sh` (Struktur- und Asset-Prüfung, SCSS zusammenführen + testkompilieren, Variablen erzeugen,

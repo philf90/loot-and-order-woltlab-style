@@ -762,6 +762,41 @@ Titelplaketten mit `border-image-slice: 0 39 fill`, `border-image-width: 0 19.5p
 `tests/screenshots/avatars-v0.1.3/recenter-before-after.webp` (aus den Bilddateien, vorher/nachher); Screenshots der
 Testinstanz nur im Arbeitsverzeichnis.
 
+### 5c-20. Avatar-Paket 0.1.3 und Box „Dein Charakter“ auf der Testinstanz, Update auf v0.6.30 (2026-12-08)
+
+Rückmeldung (Projektverantwortlicher, 2026-12-08) zu 0.6.28: „zu 1: ja / zu 2: ja / zu 3: Pergament Hintergrund ja,
+Kappen nein. Die Kappen sehen nicht sauber integriert aus“ (mit Screenshot der Box „Team-Mitglieder online“).
+
+- Avatar-Paket 0.1.3 auf der Testinstanz (Freigabe „zu 1: ja“): 15:34–15:36 UTC `install-package.cjs
+  dist/avatars/com.example.lootandorder.avatars_v0.1.3.tar.gz` (SHA-256 `23371ee4…`), `claude_test`,
+  `LO_POST_GAP_MS=20000`, eine Anmeldung; `step=success`, Paketliste ID 11 Version 0.1.3, keine Seitenfehler.
+- Box „Dein Charakter“ auf der Testinstanz (Freigabe „zu 2: ja“, mit Konversationen): 15:37–15:38 UTC
+  `LO_WITH_CONVERSATIONS=1 create-character-box.cjs https://woltlab.pf90.de`, eine Anmeldung, drei POST-Anfragen im
+  Abstand von ≥ 20 s (Gruppensuche der Zugangsbeschränkung per AJAX, Box anlegen, „Angemeldet als“ deaktivieren).
+  „Angemeldet als“: Box 7, rechte Seitenleiste, Reihenfolge 2, nur Seite 49 (Dashboard) – übernommen; Zugang
+  „Registrierte Benutzer“; Box 7 deaktiviert. Rückbau: `create-character-box.cjs https://woltlab.pf90.de --revert`.
+  Das Paket `com.woltlab.wcf.conversation` ist dort installiert (§2, ID 2).
+- Kappen (Punkt 3): Ursache gemessen – das Schild lag 1 px über der Außenkante, seine Spitzen 19 px darunter auf der
+  Innenfläche; die 9-px-Rahmenleiste traf das rechte Ende an der oberen Schräge statt an der Spitze, die linke Spitze lag
+  auf der Leiste neben der Eckspitze. Im Original (`frames/sidebar-widget-frame.webp`) liegt die Spitze bei 84 % der
+  Leistenhöhe (Leiste y 128–166, Spitze y 160), die Leiste läuft in die Spitze. Lokal fünf Lagen (1, 7, 10, 12, 13 px)
+  und drei Glühvarianten verglichen (nur lokal, CSS-Zusatz, Bilder im Arbeitsverzeichnis); gewählt 12 px
+  (`$lo-box-plate-raise`, Spitze 8 px unter der Außenkante) und rotes Glühen oben (`$lo-box-plate-glow`). Die
+  Seitenleiste schneidet ab (Core `aside.sidebar` `overflow: hidden`, `elementFromPoint` lokal: Oberkante des Schilds
+  verdeckt), daher `padding-top: 15px` an der Seitenleiste. 0.6.29 wurde nur lokal installiert (ohne die 3 px für das
+  Glühen), 0.6.30 ist der Stand.
+- Stil 0.6.30 (Freigabe: Stil-Updates je Phase): Archiv `b1334458892760180fa79d8d3b8d26ce3d8edbdb4aa1ca12b204597a83b2aef8`
+  (zweiter Build identisch); lokal ID 13 `step=success`; Testinstanz ID 10 15:40–15:42 UTC, `claude_test`,
+  `LO_POST_GAP_MS=20000`, `step=success`, keine Seitenfehler.
+
+Prüfung: `docs/qa-suite.md` §Endlauf 0.6.30. Testinstanz als `lo_test_officer` (nur GET, vorhandene Sitzung): Box
+„Dein Charakter“ vorhanden mit Kontrollzentrum, Benachrichtigungen, Moderation (Zähler 1), Konversationen; „Angemeldet
+als“ nicht mehr im HTML; alle vier Titelschilder 12 px über der Box, Filter mit dem roten Glühen, Seitenleiste
+`padding-top: 15px`; vier in „Letzte Aktivitäten“ ausgelieferte Avatare (`troll-shaman`, `skyborne-shaman`,
+`orc-warrior`, `undead-paladin`) SHA-256-gleich mit den Dateien im Repository; keine Anfragen an fremde Hosts.
+Lokal in 1440, 1024, 768 und 375 px: Oberkante aller Titelschilder sichtbar (`elementFromPoint`). Screenshots im
+Repository: `tests/screenshots/phase8b-v0.6.30/` (lokal); Screenshot der Testinstanz nur im Arbeitsverzeichnis.
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die

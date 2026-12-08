@@ -36,6 +36,13 @@ not fit together, the mockup frames have small corner ornaments; new owner asset
   (`border-image-slice: 0 39 0 39 fill` since 0.6.28, both ends mirrored from the left end; before: `0 33 0 39`, the
   source plate is rotated by 180° rather than mirrored) on the `.boxTitle` itself, 38 px high, width follows the text
   (`width: fit-content`, `nowrap` with ellipsis); it sits on the top frame edge like the plate in the mockup.
+- Since 0.6.30 the plate sits 12 px above the outer edge (`$lo-box-plate-raise`; owner feedback on 0.6.28: caps "nicht
+  sauber integriert"). Measured in the source: the plate tip lies at 84 % of the rail height (rail y 128–166, tip y 160),
+  the top rail runs into the right tip. Here the rail is 9 px and the tip 20 px below the plate top → 12 px raise (tip
+  8 px below the outer edge); until 0.6.28 the plate sat 1 px above the edge and both tips lay on the inner surface. The
+  plate gets the frame's red glow on its upper side (`$lo-box-plate-glow`). Core clips the sidebar (`aside.sidebar`
+  `overflow: hidden`, measured), so the sidebar gets `padding-top: 15px` (raise + 3 px for the glow); box spacing stays
+  the Core 30 px (18 px clear above a raised plate).
 - Since 0.6.28 boxes whose content is parchment are parchment up to the frame (no dark band behind the plate; the plate
   casts a light shadow, `_boxes.scss`). Boxes with tables or section headers keep `$lo-box-bg`. Limitation: if the plate
   image failed to load, its light text would sit on parchment instead of `$lo-box-bg` (the image is part of the package).

@@ -14,6 +14,9 @@ Verwendete Core-Bestandteile (WoltLab Suite 6.2.9, lokal im Quelltext geprüft):
 `wcf.user.controlPanel` („Kontrollzentrum“), `wcf.user.notification.notifications`, `wcf.moderation.moderation`,
 Symbole `user-gear`, `bell`, `triangle-exclamation`, `comments` (`lib/system/style/fa-metadata.php`).
 
+Angelegt (2026-12-08): lokal (Box 22) und auf der Testinstanz mit `LO_WITH_CONVERSATIONS=1` (Freigabe des
+Projektverantwortlichen „zu 2: ja“; Protokoll `docs/development-environment.md` §5c-20).
+
 Gäste: Das Skript setzt die Zugangsbeschränkung der Box (Reiter „Zugangsbeschränkung“: nicht für alle sichtbar, Zugang
 für „Registrierte Benutzer“, Gruppentyp 3). Der Core gibt die Box dann Gästen nicht aus (`Box::isAccessible()` über
 `SimpleAclResolver`; lokal geprüft: 0 Treffer für `loCharacterBox` im Gast-HTML). Rückfall, falls die Beschränkung

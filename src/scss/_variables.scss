@@ -244,6 +244,13 @@ $lo-box-plate-slice-right: 39;
 $lo-box-plate-cap-left: 19.5px;
 $lo-box-plate-cap-right: 19.5px;
 $lo-box-plate-left: 12px; // Spitze links hinter der Eckspitze (12 px ab Außenkante)
+// Lage auf der oberen Rahmenleiste wie im Original (Phase 8b, Rückmeldung 2026-12-08 „Kappen … nicht sauber integriert“):
+// Dort liegt die Spitze des Schilds bei 84 % der Leistenhöhe (Leiste y 128–166, Spitze y 160, frames/sidebar-widget-frame.webp),
+// die Leiste läuft in die rechte Spitze. Hier: Leiste 9 px, Spitze 20 px unter der Schild-Oberkante → Schild 12 px über der
+// Außenkante (Spitze 8 px unter der Außenkante). Bis 0.6.28: 1 px, die Spitzen lagen frei auf der Innenfläche.
+$lo-box-plate-raise: 12px;
+// Rotes Glühen an der Oberseite wie an der Außenkante des Rahmens (Ton aus sidebar-frame-9slice.webp, Außenkante ~ 190/25/18)
+$lo-box-plate-glow: drop-shadow(0 -1.5px 1.5px rgba(190, 25, 18, 0.8));
 $lo-box-plate-text: #f3e9d8; // Mockup: helle, fette Grotesk
 $lo-box-plate-text-hover: $lo-gold-light;
 

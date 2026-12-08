@@ -141,7 +141,7 @@
 		background-repeat: repeat;
 
 		> .boxTitle {
-			filter: drop-shadow(0 2px 3px rgba(30, 14, 10, 0.55));
+			filter: $lo-box-plate-glow drop-shadow(0 2px 3px rgba(30, 14, 10, 0.55)); // Glühen wie _sidebar.scss, dazu Schatten
 		}
 
 		> .boxTitle + .boxContent {
