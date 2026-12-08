@@ -8,6 +8,9 @@
 		<date><![CDATA[@@LO_DATE@@]]></date>
 		<version><![CDATA[@@LO_VERSION@@]]></version>
 		<coverPhoto><![CDATA[coverPhoto.jpg]]></coverPhoto>
+		<!-- je ein Textfeld (style.xsd, max. 255 Zeichen); Entscheidung 2026-12-08, Volltext in LICENSE -->
+		<copyright><![CDATA[© 2026 Loot & Order – Horde Edition (pf90.de)]]></copyright>
+		<license><![CDATA[Code: MIT; Grafiken: alle Rechte vorbehalten (nur Loot & Order)]]></license>
 	</general>
 	<author>
 		<authorname><![CDATA[@@LO_AUTHOR@@]]></authorname>

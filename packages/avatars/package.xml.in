@@ -8,6 +8,9 @@
 		<packagedescription language="en"><![CDATA[Default avatar by race and class from the user profile; a neutral avatar otherwise. Uploaded avatars take precedence.]]></packagedescription>
 		<version>@@AV_VERSION@@</version>
 		<date>@@AV_DATE@@</date>
+		<!-- Lizenz: Entscheidung des Projektverantwortlichen 2026-12-08 (LICENSE, docs/license-information.md) -->
+		<license><![CDATA[Code (Ereignis-Listener, Optionen): MIT. Avatarbilder: alle Rechte vorbehalten, Nutzung nur für Loot & Order (Warcraft-Motive von Blizzard Entertainment).]]></license>
+		<license language="en"><![CDATA[Code (event listener, options): MIT. Avatar images: all rights reserved, for use by Loot & Order only (Warcraft motifs of Blizzard Entertainment).]]></license>
 	</packageinformation>
 	<authorinformation>
 		<author><![CDATA[@@AV_AUTHOR@@]]></author>

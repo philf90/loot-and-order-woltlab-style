@@ -23,7 +23,7 @@ der Registrierung als freiwillige Angabe abfragen“ → 0.1.2 (Paket) und Stil 
 
 | Teil | Datei | Inhalt |
 |---|---|---|
-| Paket | `packages/avatars/package.xml.in`, `release.conf` | vorläufige Kennung `com.example.lootandorder.avatars` (wie beim Stil; endgültige Kennung vor der Zielseite), benötigt `com.woltlab.wcf` ≥ 6.2.9, < 7.0.0 Alpha 1; Install- und Update-Anweisungen (Update aus `0.*`) |
+| Paket | `packages/avatars/package.xml.in`, `release.conf` | Kennung `de.pf90.lootandorder.avatars` (ab 0.1.4, entschieden 2026-12-08; bis 0.1.3 vorläufig `com.example.lootandorder.avatars`), benötigt `com.woltlab.wcf` ≥ 6.2.9, < 7.0.0 Alpha 1; Install- und Update-Anweisungen (Update aus `0.*`) |
 | Benutzeroptionen | `packages/avatars/userOption.xml` | Kategorie `profile.lootAndOrder` („Charakter“) unter „Persönliche Daten“; Auswahlfelder `lootAndOrderRace` („Volk“) und `lootAndOrderClass` („Klasse“), Vorgabe `0` = „Keine Angabe“, freiwillig (`required` 0), im Registrierungsformular abgefragt (`askduringregistration` 1), sichtbar für alle (15), bearbeitbar durch Benutzer und Administration (3), durchsuchbar; Vorlage: Option `gender` des Core |
 | Ereignis-Listener | `packages/avatars/eventListener.xml`, `files/lib/system/event/listener/LootAndOrderAvatarListener.class.php` | `wcf\data\user\UserProfile` / `getAvatar`, Umgebung `all` (Frontend und ACP), `inherit` 1 |
 | Sprache | `packages/avatars/language/de.xml`, `en.xml` | Kategorie, Optionen, Beschreibungen, alle Werte |
@@ -160,5 +160,6 @@ greift der Selektor nicht. Gemessen (`getComputedStyle`): jedes Paketbild 0 px a
   setzt beide Einstellungen wieder auf die Werte aus `userOption.xml` (der Core übernimmt sie beim Update).
 - Nicht im Paket: Einschränkung der Klassen je Volk im Formular (alle Klassen wählbar; ohne passendes Bild greift die
   Kette).
-- Endgültige Paketkennung (vorläufig `com.example.lootandorder.avatars`): Rückmeldung erforderlich, vor der ersten
-  Installation auf der Zielseite.
+- Paketkennung: entschieden 2026-12-08 (`de.pf90.lootandorder.avatars`, ab 0.1.4). Wechsel von `com.example.…` nur über
+  Deinstallation und Neuinstallation; dabei gehen die Volk-/Klasse-Werte verloren (lokal gemessen,
+  `development-environment.md` §5c-22). Testinstanz: Umstellung wartet auf Freigabe.

@@ -5,6 +5,9 @@
 		<packagename><![CDATA[@@LO_STYLENAME@@]]></packagename>
 		<version>@@LO_VERSION@@</version>
 		<date>@@LO_DATE@@</date>
+		<!-- Lizenz: Entscheidung des Projektverantwortlichen 2026-12-08 (LICENSE, docs/license-information.md) -->
+		<license><![CDATA[Code (SCSS, Variablen, Skripte): MIT. Grafiken: alle Rechte vorbehalten, Nutzung nur für Loot & Order (enthalten Marken und Motive von Blizzard Entertainment). Schrift Cinzel: SIL Open Font License 1.1.]]></license>
+		<license language="en"><![CDATA[Code (SCSS, variables, scripts): MIT. Graphics: all rights reserved, for use by Loot & Order only (they contain trademarks and motifs of Blizzard Entertainment). Font Cinzel: SIL Open Font License 1.1.]]></license>
 	</packageinformation>
 	<authorinformation>
 		<author><![CDATA[@@LO_AUTHOR@@]]></author>

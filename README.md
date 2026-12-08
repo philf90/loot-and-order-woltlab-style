@@ -2,7 +2,7 @@
 
 Custom style for WoltLab Suite 6.2.9, for the World of Warcraft Forever Horde guild Loot & Order (EU Normal).
 
-Status (2026-12-08): Phase 8 (quality control) in progress, 8b QA suite done with style v0.6.27, owner feedback implemented in v0.6.28–v0.6.31 (acceptance of the title plate pending); style package v0.6.31 and avatar package v0.1.3 installed and tested locally and on the owner's test instance (not on the target site). Two packages:
+Status (2026-12-08): Phase 8 (quality control) in progress, 8b QA suite done with style v0.6.27, owner feedback implemented in v0.6.28–v0.6.31 (accepted). Final package identifiers `de.pf90.lootandorder.style` (v0.6.32) and `de.pf90.lootandorder.avatars` (v0.1.4) tested locally; the owner's test instance still runs the old `com.example.…` packages (v0.6.31 / v0.1.3) until the switch is approved. Not on the target site. Two packages:
 
 - Style: sources in `src/`, build `LO_WCF_DIR=<wcf-dir> bash scripts/build.sh` → `dist/`.
 - Avatar package (default avatar by race and class): sources in `packages/avatars/`, build `bash scripts/build-avatars.sh` → `dist/avatars/`; see docs/avatar-package.md.
@@ -10,4 +10,4 @@ Status (2026-12-08): Phase 8 (quality control) in progress, 8b QA suite done wit
 
 QA suite (Playwright, axe-core locally, focus, network): docs/qa-suite.md (`cd tests/qa && npm ci` once); mockup comparison: docs/mockup-comparison.md.
 
-See ROADMAP.md, DESIGN.md, AGENTS.md, docs/implementation-plan.md and docs/development-environment.md. Package identifiers are provisional (`com.example.…`). Do not deploy to production until import and functional tests pass.
+See ROADMAP.md, DESIGN.md, AGENTS.md, docs/implementation-plan.md and docs/development-environment.md. Licence: see LICENSE (code MIT, graphics all rights reserved, Cinzel OFL 1.1). Do not deploy to production until import and functional tests pass.

@@ -44,10 +44,21 @@ Core-Lizenz: LGPL-2.1-or-later.
 
 ## Eigener Code und Stil
 
-Lizenz des Stils selbst (SCSS, Variablen, Build-Skripte) ist noch nicht festgelegt; `style.xml` enthält deshalb
-kein `license`-/`copyright`-Element. Festlegung durch den Projektverantwortlichen vor Release (Phase 10).
+**Entschieden 2026-12-08** (Projektverantwortlicher: „zu 2: mir gehört pf90.de. Ich gehe mit der Empfehlung. / zu 3:
+ich gehe mit deiner Empfehlung“): Paketkennung Variante A, Lizenz getrennt nach Bestandteil (Tabellen unten).
 
-### Vorschläge zu Lizenz und Paketkennung (2026-12-08, Entscheidung offen)
+Umgesetzt ab Stil 0.6.32 / Avatar-Paket 0.1.4:
+
+| Stelle | Inhalt |
+|---|---|
+| `LICENSE` (Repository) | Teil 1 MIT für Code (`src/`, `scripts/`, `content/`, `packages/avatars/` ohne Bilder, Tests, Doku), Teil 2 Grafiken „alle Rechte vorbehalten“ mit Hinweis auf Blizzard-Marken, Teil 3 Cinzel unter OFL 1.1, Teil 4 Hinweis, dass der WoltLab-Core (LGPL) nicht beiliegt |
+| `src/package/package.xml.in`, `packages/avatars/package.xml.in` | `<license>` (deutsch) und `<license language="en">`; der Core speichert den Text nur (keine Zustimmungsabfrage bei der Installation) |
+| `src/style/style.xml.in` | `<copyright>© 2026 Loot & Order – Horde Edition (pf90.de)</copyright>`, `<license>Code: MIT; Grafiken: alle Rechte vorbehalten (nur Loot & Order)</license>` |
+| `src/release.conf`, `packages/avatars/release.conf` | `LO_PACKAGE=de.pf90.lootandorder.style`, `AV_PACKAGE=de.pf90.lootandorder.avatars` |
+
+Wechsel auf der Testinstanz: Ablauf und lokal gemessene Folgen in `development-environment.md` §5c-22.
+
+### Vorschläge zu Lizenz und Paketkennung (2026-12-08, entschieden: Variante A, Lizenz nach Empfehlung)
 
 Erstellt auf Wunsch des Projektverantwortlichen („erstelle Vorschläge, wie das Paket am besten heißen soll und welche
 Lizenz genutzt werden soll“). Keine Rechtsberatung.

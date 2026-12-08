@@ -813,9 +813,50 @@ soll und welche Lizenz genutzt werden soll“.
   Testinstanz ID 10 18:32–18:34 UTC, `claude_test`, `LO_POST_GAP_MS=20000`, `step=success`, keine Seitenfehler.
 - QS-Suite (Freigabe „zu 2: ja“): Einordnung `covered` für `target-size` hinter dem geöffneten Mobilmenü
   (`docs/qa-suite.md` §Einordnung) mit Gegenprobe.
-- Paketkennung und Lizenz: Vorschläge in `docs/license-information.md` (Entscheidung offen, nichts umgestellt).
+- Paketkennung und Lizenz: Vorschläge in `docs/license-information.md` (entschieden 2026-12-08, umgesetzt in §5c-22).
 
 Prüfung: `docs/qa-suite.md` §Endlauf 0.6.31; Screenshot `tests/screenshots/phase8b-v0.6.31/` (lokal, vorher/nachher).
+
+### 5c-22. Wechsel der Paketkennung auf `de.pf90.*` und Lizenz (lokal getestet, 2026-12-08)
+
+Entscheidung (Projektverantwortlicher, 2026-12-08): „zu 1: ja, das Titelschild und die Kappen passen jetzt / zu 2: mir
+gehört pf90.de. Ich gehe mit der Empfehlung. / zu 3: ich gehe mit deiner Empfehlung“ – 0.6.31 abgenommen, Kennungen
+`de.pf90.lootandorder.style` / `de.pf90.lootandorder.avatars`, Lizenz nach Bestandteil (`docs/license-information.md`).
+
+- Pakete: Stil 0.6.32 (`dist/de.pf90.lootandorder.style_v0.6.32.tar.gz`, `3f62d240f2d9c8ef89d3d6f647e233620c17c3d055a63af5093c251ac86ec5bd`,
+  zweiter Build identisch, XSD gültig), Avatar-Paket 0.1.4 (`dist/avatars/de.pf90.lootandorder.avatars_v0.1.4.tar.gz`,
+  4 119 229 B, `66dbec491656343f93757169dcd093e4a89f6b9cbe60fc1a6544940b74e53f32`, zweiter Build identisch). Inhaltlich
+  gegenüber 0.6.31 / 0.1.3 nur Kennung, `<license>`, `<copyright>` und Versionsnummer geändert.
+- Warum Deinstallation statt Update (Core 6.2.9): Eine andere Kennung ist ein anderes Paket. Ein Paket darf keine Dateien
+  eines anderen Pakets überschreiben (FilePIP) – lokal bestätigt: die Installation des neuen Stils neben dem alten brach mit
+  HTTP 500 ab („A package can't overwrite files from other packages … `font/lootandorder/LICENSE-Cinzel-OFL.txt`“, Besitzer
+  `com.example.lootandorder.style`). Beim Avatar-Paket gilt dasselbe für `images/lootandorder/avatars/`; zudem trägt
+  `wcf1_user_option` einen eindeutigen Schlüssel (optionName, packageID), gleichnamige Optionen zweier Pakete wären mehrdeutig.
+- Reihenfolge (lokal ausgeführt, Protokoll im Scratch-Verzeichnis): (1) altes Avatar-Paket deinstallieren, (2) neues
+  installieren, (3) alten Stil deinstallieren – `StylePackageInstallationPlugin::uninstall` macht den Stil mit der kleinsten
+  ID (Core-Stil 1) zum Standard, (4) neuen Stil installieren (`default="true"` → Standard), (5) Volk/Klasse der Testbenutzer
+  neu setzen, (6) prüfen.
+- Gemessene Folgen (lokal, `wcf1_*` vorher/nachher):
+  - Profilfelder: alte Optionen 25/26 (Paket 15) gelöscht, neue 27/28 (Paket 16). **Werte gehen verloren:** Benutzer 2
+    vorher `troll`/`priest`, nach dem Wechsel `0`/`0`; mit `check-avatars.cjs 2:troll:priest:troll-priest.png` neu gesetzt
+    (ein POST), danach Avatar `troll-priest.png` HTTP 200 256 × 256, Startseite 5/5 und Mitgliederliste 7/7 Avatare aus dem
+    Paket, 0 Fehler. Listener neu (ID 6, Paket 16).
+  - Stil: alte Stil-ID 12 und `images/style-12/` entfernt, neuer Stil 13 Standard, `images/style-13/`. Die Variablenwerte
+    des alten Stils werden mitgelöscht (Fremdschlüssel `wcf1_style_variable_value.styleID`): **im ACP am alten Stil
+    geänderte Variablen gehen verloren.** Benutzer mit fest gewähltem alten Stil fallen auf den Standardstil zurück
+    (`StyleHandler::changeStyle`, Rückfall bei unbekannter ID).
+  - CMS-Boxen („Dein Charakter“ 22, Willkommensbanner 17, Gildenzeile 18) gehören Paket 1 (Core) und bleiben unverändert.
+- Werkzeug: `uninstall-package.cjs` vergleicht den Anzeigenamen jetzt exakt mit der Namensspalte (vorher Teiltreffer, auch
+  in der Autorspalte anderer Pakete → „not found or not uninstallable“) und wählt mit `LO_PACKAGE_VERSION` zwischen
+  gleichnamigen Paketen.
+- Aufgeräumt: Der abgebrochene Installationsversuch hinterließ das teilinstallierte Paket 17 (deinstalliert über das ACP)
+  und den offenen Warteschlangeneintrag 72 (`done = 0`, `packageID NULL`, direkt in der lokalen DB gelöscht). Ein älterer
+  verwaister Eintrag 14 derselben Art (aus einer früheren lokalen Installation) bleibt unverändert.
+- Prüfung nach dem Wechsel (lokal): QS-Suite Gast 40 Läufe / 0 Befunde, Admin 12 Läufe / 0 Befunde; Pixelvergleich
+  gegen den 0.6.31-Lauf: 42 von 52 Screenshots identisch (Schwelle 16), die 10 Mitgliederlisten-Bilder weichen nur im Feld
+  „Letzte Aktivität“/„Aufenthaltsort“ des Administrators ab (Inhalt, nicht Stil).
+- Testinstanz: **noch nicht umgestellt** (Freigabe erforderlich: Deinstallation fremder/alter Pakete, Neuinstallation,
+  Profilwerte der `lo_test_*` neu setzen).
 
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
