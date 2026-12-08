@@ -85,6 +85,10 @@ Was für vergleichbare Läufe nötig war (alle Punkte gemessen 2026-12-08):
 - **Fokusende in Firefox:** Nach dem letzten Element behält Firefox den Fokus dort (mit `:focus-visible`), statt in
   die Browserleiste zu wechseln. Die Suite wertete das als 21 Stopps „ohne sichtbare Änderung“; seit 0.6.35 endet der
   Durchlauf, wenn ein Tab-Schritt auf demselben Element bleibt (`leftDocument`).
+  Folge: Firefox springt nicht an den Seitenanfang zurück. Auf Seiten mit Autofokus des Core (Anmeldung: Feld Benutzername,
+  `wcf\acp\form\LoginForm` `->autoFocus()`; Suche: `#searchQuery autofocus` in `search.tpl`) beginnt der Durchlauf dort und endet im Footer; die Kopfelemente davor erreicht er auf diesen Seiten
+  nicht (lokal 1440 px: Suche 5 statt 18, Anmeldung 6 statt 9 Stopps gegenüber Chromium, Liste mit `LO_FOCUS_LIST=1`).
+  Dieselben Kopfelemente sind auf den übrigen Seiten erfasst (Dashboard 19 = 19 Stopps).
 - **WebKit, Filterdialog:** Beim Öffnen des Filterdialogs der Mitgliederliste meldet WebKit
   `ResizeObserver loop completed with undelivered notifications` als `pageerror`. Gegenprobe mit dem Core-Standardstil
   (lokal, Stilwechsel über `StyleAction::changeStyle` in der Gastsitzung, abwechselnd Stil 1 und Stil 13): Core-Stil 1
