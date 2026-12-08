@@ -1,26 +1,77 @@
 // ---------------------------------------------------------------------------
-// Seitenleisten-Boxen: Rahmen "panel" (12 px), Titel mit Trennlinie.
+// Seitenleisten-Boxen: Rahmen, Eckwinkel und Kopfband nach Mockup (Phase 8a-5).
 // Core: .boxesSidebarLeft/.boxesSidebarRight .box:not(.boxBorderless) (style/layout/box.scss).
 // ---------------------------------------------------------------------------
 
 .boxesSidebarLeft,
 .boxesSidebarRight {
+	// Rahmen und Titelschild aus frames/sidebar-widget-frame.webp (Phase 8a-5, Rückmeldung 2026-12-08: Kopfblock
+	// „leblos“, „nicht sauber ineinanderpassend“, Eckverzierungen fehlen; Elemente laut docs/asset-addendum-step-10.md;
+	// ersetzt den 12-px-Rahmen „panel“ aus Phase 4). Rahmen als Nine-Slice (sidebar-frame-9slice.webp): Metallleiste mit
+	// rotem Glühen, die Zierspitzen der Ecken ragen über border-image-outset nach außen; Innenfläche transparent, darunter
+	// der Steinton des Originals. Core: .box:not(.boxBorderless) (style/layout/box.scss) setzt nur Hintergrund, Rahmen,
+	// Radius und Innenabstand.
 	.box:not(.boxBorderless) {
-		@include lo-frame-panel;
-
-		// schmale Viewports: Rahmen 8 px wie Forenkategorien und Themenlisten (Phase 7)
-		@include screen-sm-down {
-			@include lo-frame-panel(8px);
-		}
+		background-clip: padding-box;
+		background-color: $lo-box-bg;
+		border-color: $lo-box-frame-fallback;
+		border-image-outset: $lo-box-frame-outset;
+		border-image-repeat: stretch;
+		border-image-slice: $lo-box-frame-slice;
+		border-image-source: lo-image("frames/sidebar-frame-9slice.webp");
+		border-image-width: $lo-box-frame-image-width;
+		border-radius: 0;
+		border-style: solid;
+		border-width: $lo-box-frame-width-y $lo-box-frame-width-x;
+		box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
 
 		@include screen-lg {
 			padding: 16px;
 		}
-	}
 
-	.boxTitle {
-		border-bottom: 1px solid $lo-border;
-		padding-bottom: 8px;
+		// Titelschild wie im Original links oben auf der oberen Rahmenleiste: feste Höhe (38 px, Bild ohne senkrechte
+		// Dehnung), Breite nach Text (Mitte gedehnt, Enden fest; Nine-Slice ohne obere/untere Kante). Schrift wie im
+		// Mockup hell, fett, Grotesk (Core-Schrift) statt goldener Cinzel-Versalien. Lage: Oberkante 1 px über der
+		// Außenkante, Spitze links 12 px hinter der Außenkante (neben der Eckspitze); negativer Rand = Innenabstand der
+		// Box (≥ 1025 px 16 px, darunter Core 20 px oben / 10 px seitlich) + Rahmen.
+		> .boxTitle {
+			--wcfSidebarHeadlineText: #{$lo-box-plate-text};
+			--wcfSidebarHeadlineLink: #{$lo-box-plate-text};
+			--wcfSidebarHeadlineLinkActive: #{$lo-box-plate-text-hover};
+
+			border-image-outset: 0;
+			border-image-repeat: stretch;
+			border-image-slice: 0 $lo-box-plate-slice-right 0 $lo-box-plate-slice-left fill;
+			border-image-source: lo-image("frames/sidebar-title-plate.webp");
+			border-image-width: 0 $lo-box-plate-cap-right 0 $lo-box-plate-cap-left;
+			border-style: solid;
+			border-width: 0;
+			box-sizing: border-box;
+			// ausdrücklich: Core setzt bei Status-/Info-Boxen color: inherit (box.scss, .box.boxInfo .boxTitle)
+			color: var(--wcfSidebarHeadlineText);
+			font-family: inherit;
+			font-size: 17px;
+			font-weight: 700; // Inter ist im Core eine variable Schrift (100–900, font/families/Inter/font.css)
+			height: $lo-box-plate-height;
+			letter-spacing: 0.01em;
+			line-height: $lo-box-plate-height;
+			max-width: calc(100% + #{2 * 16px - 2 * ($lo-box-plate-left - $lo-box-frame-width-x)});
+			overflow: hidden;
+			padding: 0 ($lo-box-plate-cap-right + 8px) 0 ($lo-box-plate-cap-left + 6px);
+			text-overflow: ellipsis;
+			text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+			white-space: nowrap;
+			width: fit-content;
+
+			@include screen-md-down {
+				margin: -(20px + $lo-box-frame-width-y + 1px) 0 0 (-(10px + $lo-box-frame-width-x - $lo-box-plate-left));
+				max-width: calc(100% + #{2 * 10px - 2 * ($lo-box-plate-left - $lo-box-frame-width-x)});
+			}
+
+			@include screen-lg {
+				margin: -(16px + $lo-box-frame-width-y + 1px) 0 0 (-(16px + $lo-box-frame-width-x - $lo-box-plate-left));
+			}
+		}
 	}
 
 	// Registrierungs-Box (box.boxInfo) und andere Info-Boxen: in der Seitenleiste Palette statt

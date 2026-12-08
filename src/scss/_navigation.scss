@@ -137,11 +137,47 @@
 		}
 	}
 
+	// Benutzerleiste als Reiter (Phase 8a-5, Rückmeldung 2026-12-08 „ja“ zu Symbolen in Reiterform): dieselbe Form und
+	// dieselben Zustände wie die Reiter des Hauptmenüs (38 px, Nine-Slice), Hover/geöffnetes Menü mit Goldkontur. Symbole
+	// 24 statt 32 px und Avatar 26 px, damit sie im Reiter Luft haben; Zähler (Core .badgeUpdate, absolut an left 35 px)
+	// an die rechte obere Ecke des Reiters. Gast: „Anmelden“/„Registrieren“ als Textreiter.
 	.userPanel > ul > li {
+		> a {
+			border-image-outset: 0;
+			border-image-repeat: stretch;
+			border-image-slice: 10 fill;
+			border-image-width: $lo-btn-chamfer-width;
+			font-weight: 600;
+			height: $lo-nav-height - 2 * $lo-nav-tab-inset-y;
+			margin: $lo-nav-tab-inset-y ($lo-nav-tab-gap * 0.5);
+			padding: 0 $lo-user-tab-padding-x;
+
+			@include lo-button-shape($lo-nav-tab-top, $lo-nav-tab-bottom, $lo-nav-tab-stroke-top, $lo-nav-tab-stroke-bottom, $lo-nav-tab-hl);
+
+			> fa-icon {
+				--font-size: #{$lo-user-tab-icon-font};
+				--icon-size: #{$lo-user-tab-icon};
+			}
+
+			> .userAvatarImage {
+				height: $lo-user-tab-avatar;
+				width: $lo-user-tab-avatar;
+			}
+
+			> .badgeUpdate {
+				left: auto;
+				right: -4px;
+				top: -5px;
+			}
+		}
+
 		&.dropdownOpen > a,
 		&.open > a,
 		&:hover > a {
-			background-color: var(--wcfHeaderMenuLinkBackgroundActive);
+			background-color: transparent;
+			color: var(--wcfHeaderMenuLinkActive);
+
+			@include lo-button-shape($lo-nav-tab-hover-top, $lo-nav-tab-hover-bottom, $lo-nav-tab-hover-stroke-top, $lo-nav-tab-hover-stroke-bottom, $lo-nav-tab-hover-hl);
 		}
 	}
 

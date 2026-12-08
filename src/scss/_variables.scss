@@ -225,3 +225,45 @@ $lo-post-zebra: rgba(30, 14, 10, 0.05); // jede zweite Tabellenzeile
 $lo-post-meter-track: rgba(30, 14, 10, 0.18); // Umfrage: Balkenbahn; Balken $lo-red-dark (4,32 : 1, $lo-red nur 2,34)
 $lo-signature-opacity-parchment: 0.85; // Signatur im Blatt: Link 4,88 : 1 (0.8 ergäbe 4,45)
 $lo-post-sheet-shadow: inset 0 0 18px rgba(60, 35, 15, 0.28), 0 2px 8px rgba(0, 0, 0, 0.45);
+
+// Phase 8a-5: Seitenleisten-Boxen, Benutzerleiste, Footer (Rückmeldung 2026-12-08) mit den Elementen aus
+// docs/asset-addendum-step-10.md; Ableitungen und Messwerte in scripts/make-derivatives.py.
+// Rahmen der Seitenleisten-Boxen (frames/sidebar-frame-9slice.webp, 160 × 160 = 2x, Faktor 0,16 zum Original):
+// Slice 56 px im Bild = 28 CSS-px; das Bild beginnt 8 px vor der Außenkante (Glühen, Zierspitzen); Rahmenleiste
+// oben/unten 9 px, seitlich 8 px (Original 55/54 bzw. 46/47 px bis zur feinen Innenlinie).
+$lo-box-frame-slice: 56;
+$lo-box-frame-image-width: 28px;
+$lo-box-frame-outset: 8px;
+$lo-box-frame-width-y: 9px;
+$lo-box-frame-width-x: 8px;
+$lo-box-frame-fallback: #6e665f;
+$lo-box-bg: #181817; // Steinfläche des Originals (Mittelwert der Innenfläche x 200–1250, y 260–860: 24, 24, 23)
+// Titelschild (frames/sidebar-title-plate.webp, 396 × 76 = 2x): Enden links 39, rechts 33 Bild-px
+$lo-box-plate-height: 38px;
+$lo-box-plate-slice-left: 39;
+$lo-box-plate-slice-right: 33;
+$lo-box-plate-cap-left: 19.5px;
+$lo-box-plate-cap-right: 16.5px;
+$lo-box-plate-left: 12px; // Spitze links hinter der Eckspitze (12 px ab Außenkante)
+$lo-box-plate-text: #f3e9d8; // Mockup: helle, fette Grotesk
+$lo-box-plate-text-hover: $lo-gold-light;
+
+// Benutzerleiste als Reiter (_navigation.scss): Symbole 24 statt 32 px, Avatar 26 px, damit sie in den 38-px-Reiter passen
+$lo-user-tab-padding-x: 12px;
+$lo-user-tab-icon: 24px;
+$lo-user-tab-icon-font: 20px;
+$lo-user-tab-avatar: 26px;
+
+// Footer (_footer.scss): backgrounds/footer-background.webp (2172 × 724) über die volle Breite; seine obere Metalllinie
+// (Mitte Zeile 150) liegt auf der Unterkante der Inhaltsfläche; darauf mittig frames/footer-bar-560.webp (560 × 85,5 CSS-px,
+// Mitte des Bands 32 px unter der Oberkante).
+$lo-footer-bg-line-ratio: 6.90608%; // 150 / 2172 (Zeile der Linienmitte / Bildbreite)
+$lo-footer-bar-width: 560px;
+$lo-footer-bar-height: 85.5px;
+$lo-footer-bar-band-center: 32px;
+$lo-footer-edge-center: 6px; // Mitte des 12-px-Rahmens über der Unterkante des vorangehenden Elements
+$lo-footer-row-gap: 62px; // Abstand Linie → Textzeile (Wappen ragt 53,5 px unter die Linie)
+$lo-footer-link: #e6d9c3; // Mockup: helle Schrift (#e8dcc8)
+$lo-footer-link-hover: $lo-gold-light;
+$lo-footer-text: #b9b2a8;
+$lo-footer-link-gap: 28px;

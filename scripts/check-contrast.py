@@ -193,6 +193,13 @@ PAIRS = [
     ("$lo-search-rim-bottom", "$lo-search-fill-bottom", U, "Kopfsuche: Metallrand (unten) vs. Feld"),
     ("$lo-gold", "$lo-obsidian", U, "Kopfsuche: Goldrand bei Fokus vs. Seitengrund"),
     ("$lo-focus-color-inset", "$lo-search-fill-bottom+$lo-search-segment-hover", U, "Kopfsuche: innerer Fokusrahmen"),
+    # Phase 8a-5: Titelschild der Seitenleisten-Boxen (Bild; Rückfall ohne Bild = Boxfläche, gerendert auf dem Schild
+    # gemessen) und Footer auf der Szene (Rückfall = Grundton, gerendert auf dem Bild gemessen)
+    ("$lo-box-plate-text", "$lo-box-bg", T, "Seitenleiste: Titelschild Text (Rückfall ohne Bild)"),
+    ("$lo-box-plate-text-hover", "$lo-box-bg", T, "Seitenleiste: Titelschild Link :hover (Rückfall ohne Bild)"),
+    ("$lo-footer-link", "$lo-obsidian", T, "Footer: Link (Rückfall ohne Szene)"),
+    ("$lo-footer-link-hover", "$lo-obsidian", T, "Footer: Link :hover (Rückfall ohne Szene)"),
+    ("$lo-footer-text", "$lo-obsidian", T, "Footer: Text (Rückfall ohne Szene)"),
 ]
 
 

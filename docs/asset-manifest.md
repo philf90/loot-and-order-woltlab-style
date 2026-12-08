@@ -66,3 +66,33 @@ decken ein 768-px-Tablet bei 2x ab, bei 1024 px und 2x wird leicht hochskaliert 
 Die Eckornamente (`corner-top-*-160.webp`, 80 CSS-px bei 2x) liegen ab 1600 px auf den Ecken der Inhaltsfläche; die
 unteren Ecken entstehen per `transform: scaleY(-1)` aus denselben Dateien. `chain.webp` und `brazier.webp` werden
 nicht verwendet (bereits im Seitenhintergrund enthalten, `docs/decoration-integration.md`).
+
+## Nachtrag Schritt 10 (Upload des Projektverantwortlichen, `docs/asset-addendum-step-10.md`, übernommen 2026-12-08)
+
+Originale aus dem Commit `b74bd2d` auf `main` unverändert übernommen (nicht bearbeitet, nur gelesen). Nicht übernommen:
+`assets/avatars/**` (Commit `6508ab2`, für 8a-5 nicht benötigt, Entscheidung offen). `SHA256SUMS` deckt weiterhin nur
+die 29 Dateien der Vorbereitung ab; die Prüfsummen der neuen Dateien stehen hier.
+
+| Path | Dimensions | Modus | Bytes | SHA-256 | Verwendung |
+|---|---:|---|---:|---|---|
+| `assets/backgrounds/footer-background.webp` | 2172 × 724 | RGB | 154976 | `52e9f43dc97b441e1387e9c7001405d6169cc76bd9395476464d6abb01ba87fd` | Footer-Szene (unverändert im Paket, ab 1025 px) |
+| `assets/frames/footer-bar.webp` | 2172 × 724 | RGBA | 527294 | `6bb3b6593a64cdbb15b7e606e30aee159e88806fc99a58476ab5627983ac5956` | Quelle von `footer-bar-560.webp` |
+| `assets/frames/sidebar-widget-frame.webp` | 1448 × 1086 | RGBA | 1168158 | `0001b653361d0bfacfcdadd2a9c37e40b7e27b92879c3692c1ec71af1512b6d5` | Quelle von `sidebar-frame-9slice.webp` und `sidebar-title-plate.webp` |
+| `assets/decorations/header-corner-top-left.webp` | 1254 × 1254 | RGBA | 556064 | `96bb081bacd80a93b8ccd767e5a01fcb63ae4c18c10199033062e5fb6ac96d80` | noch nicht verwendet (Entscheidung offen) |
+| `assets/decorations/header-corner-top-right.webp` | 1254 × 1254 | RGBA | 528012 | `151d6a3d42f73ee2900190ddf035fcf4f8b0574796e4d8ee054e77f2e8f51ad0` | noch nicht verwendet (Entscheidung offen) |
+| `reference/footer-background-source.png` | 2172 × 724 | RGB | 1931956 | `63d22f1c97b93e15dcf5fd58b51af5ff7d8ed7a85f3620c453ad024d217c2e48` | Quelle (nicht im Paket) |
+| `reference/footer-bar-source.png` | 2172 × 724 | RGBA | 790175 | `47fe3850d4ab465482a85b6262f1f83125b7d13aaf56fe01723b8037c213c1a7` | Quelle (nicht im Paket) |
+| `reference/header-corner-top-left-source.png` | 1254 × 1254 | RGBA | 804457 | `ff7b3045d4110ced96bd3672884cb37b6eb5441b727abe859822ce6cbf3b74f3` | Quelle (nicht im Paket) |
+| `reference/header-corner-top-right-source.png` | 1254 × 1254 | RGBA | 754905 | `515cf206a386fd8349ef62d35c184a47f9025112426ce9d202c5e376dd9e9df2` | Quelle (nicht im Paket) |
+| `reference/sidebar-widget-frame-source.png` | 1448 × 1086 | RGBA | 1931453 | `d12654254357f0f0072ee9a4153c278539a4b85a8f4405c73078d722f2e1799a` | Quelle (nicht im Paket) |
+
+## Technische Ableitungen Phase 8a-5 (2026-12-08)
+
+Erzeugt mit `python3 -I scripts/make-derivatives.py` (erneuter Lauf byte-identisch, geprüft 2026-12-08). Zuschnitt,
+Spiegelung, Maskierung und Skalierung der gelieferten Elemente, keine neue Gestaltung.
+
+| Path | Quelle | Dimensions | Bytes | SHA-256 |
+|---|---|---:|---:|---|
+| `assets/frames/sidebar-frame-9slice.webp` | `sidebar-widget-frame.webp`: Rahmen (54,75)–(1392,1000) zugeschnitten; Ecke oben links = gespiegelte Ecke oben rechts (oben links trägt die Quelle das Titelschild); Kanten aus sauberen Abschnitten (oben x 850, unten x 700, links/rechts y 300); Ecken 175 px, Kanten 150 px zu 500 × 500 zusammengesetzt; Innenfläche per Achteck-Maske transparent; auf 160 px skaliert | 160 × 160 | 9440 | `3e91d00eacb31bd1ba89cf41cdf5387d83e254b484b3d22a042e4f8121dfb9c8` |
+| `assets/frames/sidebar-title-plate.webp` | `sidebar-widget-frame.webp`: Titelschild (138,116)–(670,218) mit Sechseck-Maske, auf 396 × 76 skaliert | 396 × 76 | 8850 | `4a000a555e7c6e7ac038240ac61b63ce4211c75c74c3958d62bbfb994f5e091d` |
+| `assets/frames/footer-bar-560.webp` | `footer-bar.webp`: auf die Alpha-Hülle (11,232)–(2161,561) zugeschnitten (im Skript per `assert` geprüft), auf 1120 px Breite skaliert (560 CSS-px bei 2x) | 1120 × 171 | 34820 | `a06ec860d2d29e1079ad59d8ace5797953a7e763de8eef0b7b9722da3d0c946d` |

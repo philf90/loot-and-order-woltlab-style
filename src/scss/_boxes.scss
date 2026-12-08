@@ -117,3 +117,13 @@
 	}
 }
 
+// Pergament direkt unter dem Titelschild der Seitenleisten-Boxen (Phase 8a-5, _sidebar.scss): 8 px Abstand statt 0
+// (Regel oben) bzw. Core 20 px; das Schild ragt 28 px unter die obere Rahmenleiste.
+.boxesSidebarLeft,
+.boxesSidebarRight {
+	.box:not(.boxBorderless, .loHero, .boxError, .boxWarning, .boxSuccess)
+		> .boxTitle
+		+ .boxContent:not(:has(> .tabularBox, > .section > .sectionHeader)) {
+		margin-top: 8px;
+	}
+}

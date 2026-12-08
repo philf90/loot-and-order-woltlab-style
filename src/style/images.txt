@@ -10,6 +10,12 @@ decorations/corner-top-right-160.webp
 # Phase 8a-3: Seitenketten ab 1600 px, Textur der Navigationsleiste (Ableitungen, scripts/make-derivatives.py)
 decorations/chain-long.webp
 textures/metal-256.webp
+# Phase 8a-5 (docs/asset-addendum-step-10.md): Rahmen/Titelschild der Seitenleisten-Boxen, Zierleiste (Ableitungen,
+# scripts/make-derivatives.py) und Szene des Footers (Original, nur ab 1025 px geladen)
+frames/sidebar-frame-9slice.webp
+frames/sidebar-title-plate.webp
+frames/footer-bar-560.webp
+backgrounds/footer-background.webp
 backgrounds/hero-background.webp
 frames/frame-panel.png
 frames/frame-heavy.png

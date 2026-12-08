@@ -141,6 +141,27 @@ v0.6.11; `_navigation.scss`/`_decorations.scss`/`_hero.scss`/`_header.scss`/`_la
 | `$lo-chain-center` / `$lo-chain-inset` | `0.45` / `64px` | Mitte der Kette = max(Rand × 0,45, Rand − 64 px) |
 | `$lo-hero-ornament-size` / `-offset` | `64px` / `4px` | Eckornamente des Willkommensbanners (≤ 768 px 40 px) |
 
+Phase 8a-5 – Seitenleisten-Boxen, Benutzerleiste als Reiter, Footer nach Mockup (v0.6.14, `_sidebar.scss`/
+`_boxes.scss`/`_navigation.scss`/`_footer.scss`; Bilder aus `docs/asset-addendum-step-10.md`, Ableitungen in
+`scripts/make-derivatives.py`):
+
+| Token | Wert | Verwendung |
+|---|---|---|
+| `$lo-box-frame-slice` / `-image-width` / `-outset` | `56` / `28px` / `8px` | Nine-Slice `frames/sidebar-frame-9slice.webp` (160 × 160 px, Ecken 56 px) als `border-image`, 2x-Dichte, 8 px nach außen |
+| `$lo-box-frame-width-y` / `-x` | `9px` / `8px` | Rahmenstärke im Layout (Innenlinie des Rahmens) |
+| `$lo-box-frame-fallback` / `$lo-box-bg` | `#6E665F` / `#181817` | Rückfall-Rahmenfarbe ohne Bild / Boxfläche (Innenfläche des gelieferten Rahmens, Mittel RGB 24,24,23) |
+| `$lo-box-plate-height` | `38px` | Titelschild (`frames/sidebar-title-plate.webp`, 3-Slice mit `fill`) |
+| `$lo-box-plate-slice-left/-right`, `$lo-box-plate-cap-left/-right` | `39`/`33`, `19.5px`/`16.5px` | Spitzen des Schilds (Bildpixel / CSS-px bei 2x) |
+| `$lo-box-plate-left` | `12px` | Schild beginnt 12 px innerhalb der Außenkante des Rahmens |
+| `$lo-box-plate-text` / `-text-hover` | `#F3E9D8` / `$lo-gold-light` | Titel auf dem Schild (Inter 17 px, 700); gerendert 8,66–8,80 : 1 |
+| `$lo-user-tab-padding-x` / `-icon` / `-icon-font` / `-avatar` | `12px` / `24px` / `20px` / `26px` | Benutzerleiste als Reiter (Form und Farben wie Hauptmenü-Reiter) |
+| `$lo-footer-bg-line-ratio` | `6.90608%` | obere Metalllinie der Szene `footer-background.webp` (Zeile 150 von 2172 px), Anteil der Breite |
+| `$lo-footer-bar-width` / `-height` / `-band-center` | `560px` / `85.5px` / `32px` | Zierleiste mit Wappen (`footer-bar-560.webp`); Mitte des Bands 32 px unter der Oberkante |
+| `$lo-footer-edge-center` | `6px` | Mitte des 12-px-Rahmens der Inhaltsfläche über deren Unterkante (Linie und Zierleiste liegen dort) |
+| `$lo-footer-row-gap` | `62px` | Abstand Linie → Textzeile des Footers |
+| `$lo-footer-link` / `-link-hover` / `-text` | `#E6D9C3` / `$lo-gold-light` / `#B9B2A8` | Footer-Links / Hover / Text; gerendert auf der Szene Links 12,94–13,23, Copyright 8,14 (fett 5,91) : 1 |
+| `$lo-footer-link-gap` | `28px` | Abstand der Footer-Links |
+
 Phase 8c – Beiträge auf Pergament (v0.6.4, `_messages.scss`; Overlays liegen über der Textur):
 
 | Token | Wert | Verwendung |
@@ -166,7 +187,7 @@ Fläche `#6B2D03` → `#3E2006`, Kontur `#FFC64D` → `#D17501`; Primär Fläche
 `#F43012`) und für die Textkontraste angepasst (Sekundär oben etwas heller/weniger rot, Primär unten etwas heller).
 
 Entscheidungen Phase 7: Rahmen der Seitenleisten-Boxen ≤ 768 px 8 statt 12 px (wie Forenkategorien und
-Themenlisten); Reiter ≤ 768 px 14 px mit 0,03 em Laufweite (Core 20 px; gemessen 8,39 : 1); kein Seitenhintergrund-
+Themenlisten; *abgelöst in 8a-5: Nine-Slice-Rahmen 9/8 px auf allen Breiten*); Reiter ≤ 768 px 14 px mit 0,03 em Laufweite (Core 20 px; gemessen 8,39 : 1); kein Seitenhintergrund-
 bild ≤ 1024 px (nur `$lo-obsidian`); dekorativer Kopf ≤ 1024 px mit verkleinerter Bildableitung.
 Nachtrag v0.5.1: alle Inhaltsboxen mit Pergament-Inhalt (Vorgabe des Projektverantwortlichen, Abweichung vom Mockup);
 Ausnahmen Willkommensbanner, Status-Boxen, Tabellen-Boxen.
@@ -357,8 +378,13 @@ Elemente sind nach 1.4.3 ausgenommen; die übrigen info-Paare sind unten begrün
 | `$lo-search-rim-bottom` #6E6660 | `$lo-search-fill-bottom` #1C1B1B | Kopfsuche: Metallrand (unten) vs. Feld | 3.05 | 3.0 | ok |
 | `$lo-gold` #E9A52B | `$lo-obsidian` #100E0D | Kopfsuche: Goldrand bei Fokus vs. Seitengrund | 9.06 | 3.0 | ok |
 | `$lo-focus-color-inset` #F5C463 | `$lo-search-fill-bottom+$lo-search-segment-hover` #2E2D2D | Kopfsuche: innerer Fokusrahmen | 8.47 | 3.0 | ok |
+| `$lo-box-plate-text` #F3E9D8 | `$lo-box-bg` #181817 | Seitenleiste: Titelschild Text (Rückfall ohne Bild) | 14.77 | 4.5 | ok |
+| `$lo-box-plate-text-hover` #F5C463 | `$lo-box-bg` #181817 | Seitenleiste: Titelschild Link :hover (Rückfall ohne Bild) | 10.96 | 4.5 | ok |
+| `$lo-footer-link` #E6D9C3 | `$lo-obsidian` #100E0D | Footer: Link (Rückfall ohne Szene) | 13.82 | 4.5 | ok |
+| `$lo-footer-link-hover` #F5C463 | `$lo-obsidian` #100E0D | Footer: Link :hover (Rückfall ohne Szene) | 11.88 | 4.5 | ok |
+| `$lo-footer-text` #B9B2A8 | `$lo-obsidian` #100E0D | Footer: Text (Rückfall ohne Szene) | 9.17 | 4.5 | ok |
 
-164 Paare, 0 unter Soll
+169 Paare, 0 unter Soll
 
 Begründung der info-Paare:
 - Fokusring auf Pergament (Gold, 1,20 : 1): Innerhalb von Pergamentflächen setzt `lo-parchment-surface` die

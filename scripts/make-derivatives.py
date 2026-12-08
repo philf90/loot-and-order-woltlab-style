@@ -18,6 +18,8 @@ Aufruf: python3 -I scripts/make-derivatives.py
 - assets/decorations/corner-top-right-160.webp und corner-top-left-160.webp aus
   assets/decorations/corner-top-right.webp: auf die Pixel mit Alpha > 32 zugeschnitten (Box 36,3–653,621), 160 px
   (80 CSS-px bei 2x), links = horizontal gespiegelt; Eckornamente der Inhaltsfläche ab 1600 px, WebP q85
+- assets/frames/sidebar-frame-9slice.webp, sidebar-title-plate.webp aus frames/sidebar-widget-frame.webp und
+  assets/frames/footer-bar-560.webp aus frames/footer-bar.webp (Phase 8a-5, Details unten)
 - assets/decorations/chain-long.webp aus assets/decorations/chain.webp: Glieder 19-mal wiederholt (Periode 129 px,
   Naht Zeile 132) plus Endstück mit Speerspitze, ohne Halterung; 84 px breit (42 CSS-px bei 2x); Seitenketten ab
   1600 px (Phase 8a-4, ersetzt chain-136.webp aus 8a-3), WebP q82
@@ -28,7 +30,7 @@ Die Quellen werden nur gelesen. Skalierung: Pillow, LANCZOS.
 import shutil
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageChops, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 A = ROOT / "assets"
@@ -121,6 +123,57 @@ lw = 84  # 42 CSS-px bei 2x
 chain_l = long.resize((lw, round(long.height * lw / long.width)), Image.LANCZOS)
 chain_l.save(A / "decorations/chain-long.webp", "WEBP", quality=82, method=6)
 print("chain-long", chain_l.size, long.size)
+
+# Phase 8a-5 (Elemente aus docs/asset-addendum-step-10.md, Commit b74bd2d auf main):
+# 1) Rahmen der Seitenleisten-Boxen als Nine-Slice aus frames/sidebar-widget-frame.webp. Das Bild ist ein ganzes Panel
+#    (Rahmen + Titelschild + Steinfläche); als Nine-Slice umgebaut: Ausschnitt 50 px um die deckende Außenkante
+#    (x 104–1345, y 125–950, gemessen), daraus Ecken 175 × 175 px und je 150 px saubere Kantenstücke (ohne die
+#    Zierspitzen in der Mitte der Seiten, y 470–570, und ohne das Titelschild links oben, x 138–670). Links oben ist
+#    die gespiegelte Ecke rechts oben (dort liegt im Original die Spitze des Titelschilds in der Ecke). Innenfläche
+#    innerhalb der feinen Innenlinie (x 148/1299, y 178/898, Schräge 24 px) transparent: Inhalt/Pergament liegt dort.
+#    Ergebnis 500 × 500 → 160 × 160 (2x für Slice 28 CSS-px; Faktor 0,16 zum Original).
+frame = Image.open(A / "frames/sidebar-widget-frame.webp").convert("RGBA")
+assert frame.size == (1448, 1086), frame.size
+R = Image.new("RGBA", (1341, 925), (0, 0, 0, 0))
+R.paste(frame.crop((54, 75, 1392, 1000)), (0, 0))
+C, E = 175, 150
+comp = Image.new("RGBA", (2 * C + E, 2 * C + E), (0, 0, 0, 0))
+tr_c = R.crop((R.width - C, 0, R.width, C))
+comp.paste(tr_c.transpose(Image.FLIP_LEFT_RIGHT), (0, 0))
+comp.paste(tr_c, (C + E, 0))
+comp.paste(R.crop((0, R.height - C, C, R.height)), (0, C + E))
+comp.paste(R.crop((R.width - C, R.height - C, R.width, R.height)), (C + E, C + E))
+comp.paste(R.crop((850 - 54, 0, 850 - 54 + E, C)), (C, 0))
+comp.paste(R.crop((700 - 54, R.height - C, 700 - 54 + E, R.height)), (C, C + E))
+comp.paste(R.crop((0, 300 - 75, C, 300 - 75 + E)), (0, C))
+comp.paste(R.crop((R.width - C, 300 - 75, R.width, 300 - 75 + E)), (C + E, C))
+x0, y0, x1, y1, ch = 95, 103, comp.width - 96, comp.height - 102, 24
+mask = Image.new("L", comp.size, 255)
+ImageDraw.Draw(mask).polygon([(x0 + ch, y0), (x1 - ch, y0), (x1, y0 + ch), (x1, y1 - ch), (x1 - ch, y1), (x0 + ch, y1),
+                              (x0, y1 - ch), (x0, y0 + ch)], fill=0)
+comp.putalpha(ImageChops.multiply(comp.getchannel("A"), mask))
+comp = comp.resize((160, 160), Image.LANCZOS)
+comp.save(A / "frames/sidebar-frame-9slice.webp", "WEBP", quality=88, method=6)
+print("sidebar-frame-9slice", comp.size)
+
+# 2) Titelschild aus demselben Bild (x 138–670, y 116–218): Sechseck mit spitzen Enden, außerhalb transparent
+#    (Rahmen dahinter entfernt). Höhe 76 px (2x für 38 CSS-px); Enden links 52, rechts 44 Original-px → Slice 39/33.
+plate = frame.crop((138, 116, 670, 218))
+pm = Image.new("L", plate.size, 0)
+ImageDraw.Draw(pm).polygon([(1, 54), (46, 1), (495, 1), (531, 44), (487, 101), (33, 101)], fill=255)
+plate.putalpha(ImageChops.multiply(plate.getchannel("A"), pm))
+plate = plate.resize((396, 76), Image.LANCZOS)
+plate.save(A / "frames/sidebar-title-plate.webp", "WEBP", quality=88, method=6)
+print("sidebar-title-plate", plate.size)
+
+# 3) Zierleiste des Footers: frames/footer-bar.webp auf die sichtbaren Pixel (Alpha > 32: x 11–2161, y 232–561)
+#    zugeschnitten, 1120 px breit (2x für 560 CSS-px). Mitte des dunklen Bands: Zeile 355 → 123 px unter der Oberkante.
+bar = Image.open(A / "frames/footer-bar.webp").convert("RGBA")
+bbox = bar.getchannel("A").point(lambda v: 255 if v > 32 else 0).getbbox()
+assert bbox == (11, 232, 2161, 561), bbox
+bar = bar.crop(bbox).resize((1120, round(329 * 1120 / 2150)), Image.LANCZOS)
+bar.save(A / "frames/footer-bar-560.webp", "WEBP", quality=85, method=6)
+print("footer-bar-560", bar.size)
 
 metal = Image.open(A / "textures/metal.webp").convert("RGB")
 metal.resize((256, 256), Image.LANCZOS).save(A / "textures/metal-256.webp", "WEBP", quality=70, method=6)

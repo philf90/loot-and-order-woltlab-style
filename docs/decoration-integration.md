@@ -31,3 +31,20 @@ damit keinerlei Wirkung"; Phase 8a-3/v0.6.8 had a 68 × 245 px chain hanging und
   banner frame; measured against the banner's text lines and buttons at 390–2560 px: no overlap.
 - Brazier: still not used (part of the body background art, visible at the page sides).
 
+Integration status (Phase 8a-5, v0.6.14, 2026-12-08; owner: "der Footer soll exakt wie auf dem Mockup aussehen"; assets
+per `docs/asset-addendum-step-10.md`):
+- Footer scene: `backgrounds/footer-background.webp` (2172 × 724 px, original, no derivative) on `.pageFooter::before`
+  from 1025 px, `100% auto`, `z-index: -1`, `pointer-events: none`, top 4vw faded in by a mask. The footer is pulled up so
+  that the scene's top metal line (row 150) lies on the bottom edge of the element before it (`.main`, or
+  `.boxesFooterBoxes`/`.boxesBottom` where present): the content frame's bottom edge continues as a line across the page,
+  braziers of the scene at the sides. The footer itself keeps no `z-index` (0.6.13 first build: `z-index: -1` on the
+  whole footer put `.pageContainer` above the links — not clickable; found by `check-decorations.cjs`).
+- Footer bar with emblem: derivative `frames/footer-bar-560.webp` (1120 × 171 px, cropped to the alpha bounding box of
+  `frames/footer-bar.webp`) as `::after` of the element before the footer, 560 × 85.5 px, band centred on the frame edge.
+- Measured (installed 0.6.14, local and owner instance, guest and officer, `/` and `/forum/`): line on the frame edge
+  ±0.1 px at 1100–2560 px, bar centred, no text under the bar, footer links hit-testable. ≤ 1024 px plain footer
+  (no frame edge to continue).
+- Header corners (`decorations/header-corner-top-left/right.webp`, delivered with the addendum): not yet integrated —
+  they compete with the long chains from 8a-4; owner decision pending.
+- Brazier asset `decorations/brazier.webp`: still not used (the footer scene and the body art contain braziers).
+

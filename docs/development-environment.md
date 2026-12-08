@@ -558,6 +558,48 @@ Lokal: Responsive 48/48, Frontend 0, Komponenten 0, Fokus 44/0 (Standard) und 49
 8,49, Reiter 8,78, Benutzerleiste 10,96 : 1, Geometrie ohne Befund; Kontrast-Gate 164 Paare, 0 unter Soll.
 Screenshots der lokalen Instanz: `tests/screenshots/phase8a4-v0.6.11/`; die der Testinstanz nur im Arbeitsverzeichnis.
 
+### 5c-14. Update auf v0.6.14 (Phase 8a-5 Seitenleisten-Boxen, Benutzerleiste als Reiter, Footer, 2026-12-08)
+
+Vorab Vorschau ohne Installation (`preview-css.cjs`, nur GET): lokal 390/1100/1920 px, Testinstanz Dashboard und
+Forenübersicht 1280/1920 px (Reste der installierten 0.6.11 dort sichtbar). Lokal 0.6.12 (erster Stand) und 0.6.13 als
+Zwischenstände. **Befund 0.6.13** (`check-decorations.cjs`, neu: Footer-Links per `elementFromPoint` erreichbar): Der ganze
+Footer lag mit `z-index: -1` unter `.pageContainer`, beide Footer-Links waren an allen Desktop-Breiten nicht klickbar
+(Treffer `DIV.pageContainer`). Korrektur 0.6.14: Szene und Maske in `.pageFooter::before` (`z-index: -1`,
+`pointer-events: none`), Footer ohne `z-index`; danach Treffer auf den Links selbst. 0.6.13 wurde nicht auf der
+Testinstanz installiert.
+- Lokal: `dist/com.example.lootandorder.style_v0.6.14.tar.gz` (SHA-256
+  `9e89db938b7df6a7a8184f20534a27a56176bbee70e18dd076cacf90507bc6c0`), Paketliste ID 13, Version 0.6.14, keine
+  Seitenfehler.
+- Testinstanz mit Konto `claude_test` (Passwort nur aus der Umgebungsvariable), `LO_POST_GAP_MS=20000`, eine Anmeldung:
+  dasselbe Archiv, Abschluss 08:14 (`step=success`), Paketliste ID 10, Version 0.6.14, keine Seitenfehler.
+
+Prüfung (nur GET, installierte 0.6.14):
+- `check-decorations.cjs` (390–2560 px) Testinstanz Gast und `lo_test_officer`, je Dashboard und Forenübersicht: 0
+  Befunde; Linie der Szene auf der Unterkante des vorangehenden Elements (Dashboard `.main`, Forenübersicht
+  `.boxesFooterBoxes`) mit höchstens 0,1 px Abweichung, Zierleiste mittig, kein Text unter der Zierleiste, Footer-Links
+  erreichbar, kein Titel der Seitenleiste abgeschnitten (Registrierung, Team-Mitglieder online, Statistiken, Letzte
+  Beiträge, Heiße Themen). Lokal ebenso 0.
+- `check-frontend.cjs` Gast 20 Läufe 0; als Offizier 15 Läufe 0, 5 Läufe mit HTTP 403 auf `index.php?register/`
+  (angemeldete Benutzer dürfen sich nicht registrieren – Verhalten des Core, kein Stilbefund). Lokal 0.
+- `check-components.cjs` 0 (Testinstanz und lokal).
+- `check-responsive.cjs` Testinstanz Gast (Dashboard, Forenübersicht; 1920/1280/1100/768/390 px) 0 Befunde; lokal
+  (Standardseiten, 2560/1920/1440/1280/1100/768/390/360 px) 0 Befunde.
+- `check-focus-clip.cjs` Testinstanz Offizier (Dashboard, Forenübersicht; 1440/1100/390 px) 22 Schaltflächen, 0
+  abgeschnitten (Benutzerleiste als Reiter mit Avatar, Glocke, Verwarnungen mit Zähler, Konversationen); lokal
+  (1440/1100/390 px) 31, 0 abgeschnitten.
+- `measure-contrast.cjs` gerendert: Titelschild 8,80 (lokal) / 8,66 : 1 (Testinstanz), Footer-Links 13,23 / 12,94 : 1,
+  Copyright-Link 8,14 : 1 (fetter Teil 5,91 : 1), Titel der Footer-Boxen 14,44 : 1, Benutzerleiste (Gast, Text) 12,61 : 1;
+  die Benutzerleiste des Offiziers besteht nur aus Symbolen (kein Textknoten, nicht messbar). Kontrast-Gate 169 Paare
+  (5 neue für Titelschild und Footer), 0 unter Soll.
+- **Schrift im Testcontainer:** Die Core-Datei `font/families/Inter/font.css` nennt zuerst `local('Inter Regular')`. Im
+  Container ist Inter statisch installiert (`/usr/share/fonts/opentype/inter`), Chromium nimmt dann die statische
+  Regular für den ganzen Bereich 100–900 (`CSS.getPlatformFontsForNode`: `isCustomFont: false`), alle Schriftstärken
+  erscheinen normal. Mit ausgeblendeter System-Inter (`FONTCONFIG_FILE` mit `rejectfont`) lädt die variable Webschrift
+  (`isCustomFont: true`) und 700/600 erscheinen fett – so sehen es Besucher ohne lokal installierte Inter. Frühere
+  Screenshots im Repository zeigen deshalb zu dünne Schrift. Die Screenshots von 0.6.14 sind mit der Webschrift
+  aufgenommen; die Titelprüfung (`plates`) lief in beiden Varianten ohne Befund.
+Screenshots der lokalen Instanz: `tests/screenshots/phase8a5-v0.6.14/`; die der Testinstanz nur im Arbeitsverzeichnis.
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die

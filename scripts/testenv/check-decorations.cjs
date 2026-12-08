@@ -10,7 +10,8 @@
 // ::after) im Viewport, kein Menülink und kein Suchfeld unter einer Kappe (Fuge 62 px von außen); dauerhaftes Suchfeld
 // (ab 1280 px sichtbar) zwischen den Schienen (6 px) und ohne Überschneidung mit Menü/Benutzerleiste; Eckornamente des
 // Banners (.box.loHero::before/::after, je zwei quadratische Ecken) ohne Überschneidung mit Textzeilen (Range-Rechtecke)
-// und Schaltflächen; kein waagerechtes Scrollen.
+// und Schaltflächen; Footer-Szene (8a-5): Linie auf der Rahmenkante, Zierleiste mittig ohne Textüberschneidung,
+// Footer-Links klickbar; Titelschilder der Seitenleiste nicht abgeschnitten; kein waagerechtes Scrollen.
 // Ausgabe JSON je Viewport, Exit 1 bei Befund.
 const { chromium } = require('playwright');
 const [base, path] = process.argv.slice(2);
@@ -53,6 +54,25 @@ for (const [w, h] of VPS) { const c = await b.newContext({ viewport: { width: w,
     const boxes = [[x.L, x.T, x.L + size, x.B], [x.R - size, x.T, x.R, x.B]];
     for (const [a, t, z, bt] of boxes) for (const q of kids) { const qt = q.top + scrollY, qb = q.bottom + scrollY; if (q.left < z && q.right > a && qt < bt && qb > t) out.issues.push(`hero ornament ${pe} box ${a},${t} overlaps content ${Math.round(q.left)},${Math.round(qt)}`); }
     if (x.L < 0 || x.R > vw) out.issues.push(`hero ornament outside viewport ${x.L}..${x.R}`); } }
+  // Phase 8a-5: Footer-Szene und Zierleiste (ab 1025 px). Linie des Footer-Hintergrunds (Mitte bei 150/2172 der Breite)
+  // muss auf der Mitte des 12-px-Rahmens des vorangehenden Elements liegen (6 px über dessen Unterkante, ±1,5 px); die
+  // Zierleiste (::after des vorangehenden Elements) mittig und ohne Überschneidung mit Text; Footer-Links per
+  // elementFromPoint erreichbar (0.6.13: Footer mit z-index −1 lag unter .pageContainer; die Szene liegt jetzt in ::before).
+  const foot = document.querySelector('.pageFooter'); const prev = foot && foot.previousElementSibling;
+  if (foot && prev && getComputedStyle(foot, '::before').backgroundImage.includes('footer-background')) {
+   const fr2 = foot.getBoundingClientRect(); const lineY = fr2.top + fr2.width * 150 / 2172 + scrollY; const edgeY = prev.getBoundingClientRect().bottom - 6 + scrollY;
+   out.footerLine = { lineY: Math.round(lineY * 10) / 10, edgeY: Math.round(edgeY * 10) / 10, prev: prev.className.split(' ')[0] };
+   if (Math.abs(lineY - edgeY) > 1.5) out.issues.push(`footer line ${lineY.toFixed(1)} not on frame edge ${edgeY.toFixed(1)}`);
+   const bar = pr(prev, '::after');
+   if (bar) { out.footerBar = bar; const mid = (bar.L + bar.R) / 2; if (Math.abs(mid - vw / 2) > 1) out.issues.push(`footer bar not centred: ${mid}`);
+    const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) { if (!n.textContent.trim()) continue; const el = n.parentElement; if (!el || el.closest('script,style,noscript')) continue; const rg = document.createRange(); rg.selectNodeContents(n);
+     for (const q of rg.getClientRects()) { if (!q.width) continue; const t = q.top + scrollY, b2 = q.bottom + scrollY; if (q.left < bar.R && q.right > bar.L && t < bar.B && b2 > bar.T && getComputedStyle(el).visibility !== 'hidden') out.issues.push(`footer bar overlaps text "${n.textContent.trim().slice(0, 20)}"`); } } }
+   for (const a of foot.querySelectorAll('a')) { const q = a.getBoundingClientRect(); if (!q.width) continue; const cx = q.left + q.width / 2, cy = q.top + q.height / 2; if (cy < 0 || cy > innerHeight) { a.scrollIntoView({ block: 'center' }); }
+    const q2 = a.getBoundingClientRect(); const hit = document.elementFromPoint(q2.left + q2.width / 2, q2.top + q2.height / 2); if (!hit || !(hit === a || a.contains(hit))) out.issues.push(`footer link not clickable: ${a.textContent.trim().slice(0, 20)}`); }
+   scrollTo(0, 0); }
+  // Titelschilder der Seitenleisten-Boxen: Text abgeschnitten (Ellipse) als Hinweis
+  out.plates = [...document.querySelectorAll('.boxesSidebarLeft .boxTitle, .boxesSidebarRight .boxTitle')].filter((e) => e.offsetWidth).map((e) => ({ t: e.textContent.trim().slice(0, 24), cut: e.scrollWidth > e.clientWidth }));
+  for (const pl of out.plates) if (pl.cut) out.issues.push(`sidebar title truncated: ${pl.t}`);
   out.sw = document.documentElement.scrollWidth; out.vw = vw; if (out.sw > vw) out.issues.push('horizontal overflow');
   return out; });
  if (r.issues.length) bad++;

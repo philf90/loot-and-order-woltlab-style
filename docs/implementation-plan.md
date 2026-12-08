@@ -323,7 +323,7 @@ Verifikation der Forum-Selektoren gefüllt.
   und „Hero“ nicht einbezogen (auf den Instanzen nicht belegt). Status-Boxen und Willkommensbanner bleiben bewusst
   ohne Pergament – bitte bestätigen.
 
-### Phase 8 – Qualitätskontrolle · *freigegeben 2026-12-07, begonnen; 8a erledigt und abgenommen (v0.6.3), 8a-2/8a-3/8a-4 umgesetzt (v0.6.6/v0.6.8/v0.6.11), 8c abgenommen (v0.6.4/v0.6.5)*
+### Phase 8 – Qualitätskontrolle · *freigegeben 2026-12-07, begonnen; 8a erledigt und abgenommen (v0.6.3), 8a-2/8a-3 umgesetzt (v0.6.6/v0.6.8), 8a-4 abgenommen (v0.6.11), 8a-5 umgesetzt (v0.6.14), 8c abgenommen (v0.6.4/v0.6.5)*
 Freigaben 2026-12-07: Phase 7 inkl. v0.5.1 abgenommen (Pergament-Boxen und Ausnahmen bestätigt), Phase 8 freigegeben,
 eine moderierte Benutzergruppe auf der Testinstanz und eine lokale axe-core-Installation genehmigt.
 
@@ -496,6 +496,39 @@ v0.6.11, 0.6.9/0.6.10 nur lokal)
   Tab-Stopp: Goldring 2 px um das Feld (`:has(:focus-visible)`). 1025–1279 px bleibt das Overlay aus 8a-2, weil das Feld dort
   Menüpunkte verdrängte (Vorschau 1100 px, Gast: Menü bis „Mi…“ mit Blätterpfeil).
 - **Getestet:** siehe `docs/development-environment.md` §5c-13.
+
+**8a-5 – Seitenleisten-Boxen, Benutzerleiste als Reiter, Footer nach Mockup** (Rückmeldung des Projektverantwortlichen
+2026-12-08 zu 0.6.11 mit Screenshot: „zu 1: ja“ (8a-4 abgenommen), „zu 2: ja, der aktuelle Default passt nicht mehr
+wirklich dazu“ (Benutzerleiste als Reiter), „zu 3: der Footer soll exakt wie auf dem Mockup aussehen“, „zu 4: ja“
+(Suchfeld ab 1280 px); „Die Überschriften darin bzw der Block der Überschriften wirkt leblos und nicht sauber
+ineinanderpassend. Zudem sind auf dem Mockup an den Ecken der Rahmen kleinere Verzierungen“; danach: „Für die Aufgabe
+sind neue Elemente im Repo abgelegt. Nutze diese dafür“ → `docs/asset-addendum-step-10.md`, Commit `b74bd2d`; v0.6.14,
+0.6.12/0.6.13 nur lokal)
+- **Seitenleisten-Boxen (`_sidebar.scss`, `_boxes.scss`):** Rahmen aus dem gelieferten `sidebar-widget-frame.webp` als
+  Nine-Slice-Ableitung (Ecken mit den Verzierungen des Mockups, 8 px nach außen, Fläche `$lo-box-bg` = Innenfläche des
+  Bilds). Überschrift als Titelschild aus demselben Bild (3-Slice mit `fill`, 38 px, Inter 17 px/700, Breite nach Text),
+  das auf der oberen Rahmenkante sitzt; ersetzt Unterkante und Abstand der Überschrift aus Phase 4. Inhalt 8 px unter dem
+  Schild (Pergament- und Tabellenboxen mit eigener Kopfzeile ausgenommen). `.boxInfo`: Core setzt `color: inherit` auf
+  den Titel, deshalb Farbe explizit aus `--wcfSidebarHeadlineText`. Einzelheiten `docs/frame-integration.md`.
+- **Benutzerleiste (`_navigation.scss`, ab 1025 px):** jeder Eintrag ein Reiter in Form und Zuständen der Hauptmenü-Reiter
+  (Nine-Slice, 38 px, Hover/geöffnet Goldkontur); Symbole 24 px, Avatar 26 px; Zähler (Core absolut bei left 35 px) an die
+  rechte obere Ecke des Reiters. Gast: „Anmelden“/„Registrieren“/Sprache als Textreiter.
+- **Footer (`_footer.scss`):** ab 1025 px wie im Mockup: Die Unterkante der Inhaltsfläche läuft als Metalllinie der Szene
+  `footer-background.webp` über die Seite, mittig die Zierleiste mit Wappen (`footer-bar-560.webp`), seitlich die
+  Feuerschalen der Szene; darunter eine Zeile in drei Spalten (links weitere Footer-Boxen, Mitte Footer-Menü, rechts
+  Copyright des Core). Ohne Template-Änderung: Die Zwischencontainer des Core werden mit `display: contents` aufgelöst;
+  `.main` wächst nicht mehr bis ans Fensterende (sonst läge die Linie unter dem Rahmen), stattdessen der Footer. Szene in
+  `::before` unter dem Inhalt (`z-index: -1`; der ganze Footer mit `z-index: -1` machte in 0.6.13 die Links unklickbar).
+  ≤ 1024 px schlichter Footer (Grundton, feine Linie, zentriert). Einzelheiten `docs/decoration-integration.md`.
+- **Bewusste Abweichungen vom Mockup:** Gildenzeile links (Mockup: „Loot & Order – World of Warcraft Gilde“) gibt es im Core nicht; sie
+  wäre eine Footer-Text-Box im ACP (Inhalt, nicht Stil – Anlage auf der Testinstanz nicht freigegeben). Rechts steht der
+  Copyright-Text des Core („Community-Software: WoltLab Suite™ 6.2.9“) statt „Powered by WoltLab Suite®“ mit Logo (Template-
+  Text des Core, der Stil bleibt ohne Templates). Die Links der Mitte (Mockup: Impressum, Datenschutz,
+  Nutzungsbedingungen, Kontakt) sind Inhalt des Footer-Menüs im ACP; lokal steht nur „Datenschutzerklärung“, auf der Testinstanz
+  „Datenschutzerklärung“, „Kontakt“, „Impressum“. Mittlere Zacken an den Seiten des gelieferten Rahmens entfallen (Nine-Slice).
+  Inhaltsfläche und Willkommensbanner behalten ihre Rahmen aus Phase 4/8a-3. Auf kurzen Seiten erscheinen die
+  Feuerschalen des Seitenhintergrunds und der Footer-Szene zugleich.
+- **Getestet:** siehe `docs/development-environment.md` §5c-14.
 
 **8c – Forenbeiträge auf Pergament** (Vorgabe des Projektverantwortlichen 2026-12-07: „Auch die eigentlichen
 Forenbeiträge sollen in der Pergament Optik dargestellt werden … Überlege zusätzlich wie die Seitenleiste mit dem
