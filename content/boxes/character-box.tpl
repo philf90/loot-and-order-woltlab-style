@@ -7,11 +7,13 @@
    Gäste: Zugangsbeschränkung der Box auf „Registrierte Benutzer“ (Box::isAccessible()), der Core gibt sie Gästen nicht
    aus. Rückfall ohne Beschränkung: Die Vorlage gibt nichts aus und der Stil blendet die Box aus (_sidebar.scss), weil
    der Core Inhalt nur am Vorlagentext misst (Box::hasContent()).
-   Link zur Administrationsoberfläche unter dem Rang (nur mit admin.general.canUseAcp; Bedingung, Ziel und Text wie im
-   Benutzermenü des Core, pageHeaderUser.tpl 6.2.9). Fortschritt des Fremdpakets „Gamification — Benutzerlevel und
-   Fortschritt“ (Darkwood.Design) zwischen Profil und Links: Inhalt der Paketbox design.darkwood.userlevel.gamification.box,
-   nur wenn der Core sie für diese Seite geladen hat (BoxHandler::getBoxByIdentifier(), null ohne Paket oder bei
-   deaktivierter Box) und sie Inhalt hat; der Stil blendet die eigenständige Box dann aus (_gamification.scss).
+   Link zur Administrationsoberfläche unter dem Rang (nur mit admin.general.canUseAcp; Bedingung und Ziel wie im
+   Benutzermenü des Core, pageHeaderUser.tpl 6.2.9; Text als Kurzform wcf.global.acp.short „Administration“, weil
+   wcf.global.acp „Administrationsoberfläche“ neben dem Avatar nicht in eine Zeile passt – Rückmeldung 2026-12-08).
+   Fortschritt des Fremdpakets „Gamification — Benutzerlevel und Fortschritt“ (Darkwood.Design) zwischen Profil und Links:
+   Inhalt der Paketbox design.darkwood.userlevel.gamification.box, nur wenn der Core sie für diese Seite geladen hat
+   (BoxHandler::getBoxByIdentifier(), null ohne Paket oder bei deaktivierter Box) und sie Inhalt hat;
+   der Stil blendet die eigenständige Box dann aus (_gamification.scss).
    Erstellt mit scripts/testenv/create-character-box.cjs (Aktualisieren: --update); danach im ACP frei bearbeitbar. *}
 {if $__wcf->user->userID}
 <div class="box96 loCharacterBox__profile">
@@ -32,7 +34,7 @@
 				<p class="loCharacterBox__acp">
 					<a href="{link isACP=true}{/link}">
 						{icon name='wrench' type='solid'}
-						<span>{lang}wcf.global.acp{/lang}</span>
+						<span>{lang}wcf.global.acp.short{/lang}</span>
 					</a>
 				</p>
 			{/if}

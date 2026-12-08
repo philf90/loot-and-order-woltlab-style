@@ -889,6 +889,57 @@ Freigabe (Projektverantwortlicher, 2026-12-08): „zu 1: ja, Umstellung auf der 
   „Benutzer-Fortschritt“ (Box des Fremdpakets; roter Balken im Pergament, Text „40 / 6 Aktivitätspunkte bis Level 2“ vom
   Paket).
 
+### 5c-24. Fremdpaket „Gamification“ in Horde-Palette, Box „Dein Charakter“ mit Fortschritt und ACP-Link (2026-12-08)
+
+Rückmeldung (Projektverantwortlicher, 2026-12-08): „Plugin kommt auf die Zielseite, an Horde-Palette anpassen“;
+Fortschritt „direkt in der Box ‚Dein Charakter‘ … zwischen Avatar und Kontrollzentrum … nur wenn das Plugin auch wirklich
+installiert und verfügbar ist“; „Unterhalb des Administrator Badges … direkter Link zur Administrationsoberfläche … nur
+wenn der User auch ein Admin ist und Zugriff auf das Backend hat“. Nachtrag: „Der Text des Links
+Administrationsoberfläche ist abgeschnitten. Es muss ein kürzerer Begriff verwendet werden“.
+
+- Bestandsaufnahme nur lesend (Gast und `lo_test_officer`, GET): Paket „Gamification — Benutzerlevel und Fortschritt“
+  (Darkwood.Design 6.2.1, Paketliste ID 12). Ausgabe an zwei Stellen: Box `design.darkwood.userlevel.gamification.box`
+  (`.boxContent > .gamificationMeter > .meter > span[style=width] + .progress > p`) und Autorenspalte in Beitrag und
+  Konversation (`div.userLevelContainer.level-N > div.userLevel + a.username.userLink > span`; der Core-Name wird mit
+  `display: none` ausgeblendet). Profil, Mitgliederliste, Forenübersicht, geöffnetes Benutzermenü: keine Ausgabe.
+  Ursache der unlesbaren Namen (1,18 : 1): Paketregel `.userLevelContainer .username { color: var(--wcfSidebarText) }`,
+  im Beitragsblatt ist `--wcfSidebarText` Pergament-Tinte (`_messages.scss`).
+- Stil 0.6.33/0.6.34: `src/scss/_gamification.scss` (Stufenfarben, Name auf Stahl in Hellgold, Balken in Horde-Rot,
+  Selektoren `html .userLevelContainer.level-N` mit Spezifität 0-2-1 über den Paketregeln 0-2-0; Tokens und Messwerte
+  `docs/design-tokens.md`). 0.6.34 gegenüber 0.6.33: Ziffer in der Fließtextschrift (die „1“ der Cinzel liest sich wie
+  ein römisches „I“) und Umbruchregel für den ACP-Link. Archiv 0.6.34 `70b910cf…` reproduzierbar (zweiter Build
+  gleicher SHA-256).
+- Box-Vorlage (`content/boxes/character-box.tpl`, `content/README.md`): Fortschritt über
+  `WCF::getBoxHandler()->getBoxByIdentifier()` (Core 6.2.9 `BoxHandler.class.php` Z. 113, `null` wenn die Box für die
+  Seite nicht geladen ist; `loadBoxes()` schließt `isDisabled = 1` aus) – ohne Paket entfällt der Block ohne Fehler; die
+  eigenständige Paketbox blendet der Stil per `:has()` aus. ACP-Link mit `admin.general.canUseAcp` und
+  `{link isACP=true}{/link}` wie `pageHeaderUser.tpl` Z. 57–63; Text `wcf.global.acp.short` („Administration“) statt
+  `wcf.global.acp` (lokal gemessen 88 px Textbreite statt 188 px bei 151 px Spalte; kein Überlauf bei 1440/1024/390 px).
+  `create-character-box.cjs --update` aktualisiert die vorhandene Box (genau ein Treffer, ein POST).
+- Lokal (Paket 18, Box 22): 0.6.33 und 0.6.34 installiert, Box aktualisiert; Administrator sieht „Administration“ mit
+  Ziel `…/acp/`, ohne Gamification-Paket kein Fortschrittsblock, keine Seitenfehler. Gespeicherte Vorlage = Datei im
+  Repository (bis auf den lokal leeren Konversationsblock).
+- Testinstanz (Anmeldung `claude_test`, `LO_POST_GAP_MS=20000`, Konto 1 nicht verändert; Uhrzeiten UTC):
+
+  | Zeit | Schritt | Ergebnis |
+  |---|---|---|
+  | 19:57–19:59 | Stil 0.6.33 (Update Paket 14) | `step=success`, keine Seitenfehler |
+  | 20:00 | Box 26 aktualisiert (`--update`, Text noch `wcf.global.acp`) | POST 200 |
+  | 20:03–20:04 | Stil 0.6.34 (Update Paket 14) | `step=success`, keine Seitenfehler |
+  | 20:12 | Box 26 aktualisiert (Text `wcf.global.acp.short`, nach Ende der QS-Läufe) | POST 200 |
+
+- Prüfung als `lo_test_officer` (Moderator ohne ACP-Zugriff, GET) nach 0.6.33: kein ACP-Link; Reihenfolge Profil →
+  Fortschritt → Links; eigenständige Paketbox `display: none`; Text „40 / 6 Aktivitätspunkte bis Level 2“ mit vollem
+  Balken (Berechnung des Pakets, nicht des Stils); keine Seitenfehler. Nach dem
+  Box-Update 20:12 erneut geprüft: gleiches Ergebnis.
+- Prüfung als `claude_test` (eine ACP-Anmeldung 20:13, danach nur GET der Startseite): Link „Administration“ mit Ziel
+  `https://woltlab.pf90.de/acp/index.php?index/`, Textbreite 88 px bei Spalte 151/164/219 px (1440/1024/390), kein
+  Überlauf; Fortschrittsblock vorhanden; keine Seitenfehler. Die Rückmeldung zeigte „Administrationsober…“ im Konto des
+  Projektverantwortlichen; dieses Konto wurde nicht verwendet.
+- Stufenvorschau (nur lesend: Beitragsseite 7 als Gast geladen, Leiste clientseitig für Level 1, 10 … 140, 150 kopiert):
+  berechnete Hintergründe, Ziffern- und Namensfarben aller 16 Kopien entsprechen den Tokens; Namenspixel `#F5C463`.
+- QS-Suite 0.6.34: `docs/qa-suite.md` §Endlauf 0.6.34.
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die

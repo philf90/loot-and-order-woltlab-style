@@ -715,6 +715,17 @@ User … nahtlos eingebunden … wird“; löst die Phase-5-Entscheidung „Beit
     Stils ebenso, CMS-Boxen bleiben; QS lokal Gast 40, Administrator 12 Läufe, 0 Befunde (`development-environment.md` §5c-22).
   - Testinstanz: umgestellt nach Freigabe (Pakete 13/14, §5c-23); QS dort je 5 Befunde, alle am neu installierten
     Fremdpaket „Gamification — Benutzerlevel und Fortschritt“ (Benutzername in der Autorenspalte 1,18:1) – Umfang offen.
+- **Rückmeldung 2026-12-08 zum Fremdpaket „Gamification“ → v0.6.33/v0.6.34 und Box-Vorlage** („Plugin kommt auf die
+  Zielseite, an Horde-Palette anpassen“; Fortschritt in „Dein Charakter“ zwischen Avatar und Links, nur wenn das Plugin
+  installiert und verfügbar ist; ACP-Link unter dem Rang nur mit Backend-Zugriff; Nachtrag: Linktext abgeschnitten,
+  kürzerer Begriff):
+  - `_gamification.scss`: 15 Stufen in Horde-Farben (Level 1–149, ab 150 Höchststufe), Name auf Stahl in Hellgold,
+    Balken in Horde-Rot; 35 neue Kontrastpaare, gesamt 205, 0 unter Soll (`docs/design-tokens.md`).
+  - Box: Paketbox über `BoxHandler::getBoxByIdentifier()` eingebettet (ohne Paket oder bei deaktivierter Box entfällt der
+    Block), eigenständige Paketbox per CSS ausgeblendet; ACP-Link mit `admin.general.canUseAcp`, Text
+    `wcf.global.acp.short` „Administration“; `create-character-box.cjs --update`.
+  - Lokal (Box 22) und Testinstanz (Paket 14 → 0.6.34, Box 26) aktualisiert; QS Testinstanz Gast 60 und Offizier 18
+    Läufe, je 0 Befunde (vorher je 5 am Fremdpaket); Details `development-environment.md` §5c-24, `qa-suite.md`.
 
 ### Phase 9 – Packaging · *geplant*
 - `scripts/build.sh` (Struktur- und Asset-Prüfung, SCSS zusammenführen + testkompilieren, Variablen erzeugen,

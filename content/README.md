@@ -20,8 +20,10 @@ Administrator Badges … direkter Link zur Administrationsoberfläche … nur we
 das Backend hat“):
 
 - ACP-Link: Bedingung `$__wcf->session->getPermission('admin.general.canUseAcp')`, Ziel `{link isACP=true}{/link}`, Text
-  `wcf.global.acp` („Administrationsoberfläche“) – genau wie der Eintrag im Benutzermenü des Core (`pageHeaderUser.tpl`
-  6.2.9, Z. 57–63). Gilt für jede Gruppe mit ACP-Zugriff, nicht nur für „Administratoren“.
+  `wcf.global.acp.short` („Administration“, Core-Sprachvariable aus Paket 1, `language/1_wcf.global.php`). Bedingung
+  und Ziel wie der Eintrag im Benutzermenü des Core (`pageHeaderUser.tpl` 6.2.9, Z. 57–63); dessen Text
+  `wcf.global.acp` („Administrationsoberfläche“) wurde neben dem Avatar abgeschnitten (Rückmeldung 2026-12-08: „Es
+  muss ein kürzerer Begriff verwendet werden“). Gilt für jede Gruppe mit ACP-Zugriff, nicht nur für „Administratoren“.
 - Fortschritt: `$__wcf->getBoxHandler()->getBoxByIdentifier('design.darkwood.userlevel.gamification.box')` (Kennung aus
   der ausgelieferten Seite der Testinstanz). Der BoxHandler kennt nur Boxen, die für die aktuelle Seite geladen und
   nicht deaktiviert sind (`BoxHandler::loadBoxes()`, `box.isDisabled = 0`); ohne Paket oder bei deaktivierter Box ist

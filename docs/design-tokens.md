@@ -1,6 +1,6 @@
 # Design-Tokens und native Stilvariablen
 
-Stand: 2026-12-07 (Phase 3, Build v0.1.0; ergänzt bis Phase 6, v0.4.1). Quellen im Repository:
+Stand: 2026-12-08 (Phase 3, Build v0.1.0; ergänzt bis v0.6.34 – Gamification-Stufen, Kontrasttabelle neu erzeugt). Quellen im Repository:
 
 | Datei | Inhalt |
 |---|---|
@@ -33,6 +33,34 @@ Alle Farbvariablen werden gesetzt, weil beim Import fehlende Variablen den helle
 | `$lo-parchment` | `#D8BC94` | Feldbeschriftungen; Pergamentflächen (Phase 5) |
 | `$lo-ink` | `#1E0E0A` | Text auf Pergament (Phase 5) |
 | Status Fehler / Hinweis / Erfolg / Warnung | Grund `#4A100C` / `#10303A` / `#0F3A26` / `#4A3208` | `wcfStatus*`; Text jeweils hell, Links weiß |
+
+Fremdpaket „Gamification — Benutzerlevel und Fortschritt“ (v0.6.33/0.6.34, `_gamification.scss`; Freigabe
+2026-12-08 „Plugin kommt auf die Zielseite, an Horde-Palette anpassen“): Stufenfarben ersetzen die Paketfarben (Stufen
+1–9 `#95a5a6` … 90 `#222`, Verläufe ab 100). Stufen 1–90 Verlauf 180° von `-a` nach `-b`, ab 100 Verlauf 90°; Stufe
+≥ 150 nutzt das Aussehen von 140.
+
+| Stufe ab | `$lo-level-N-a` | `$lo-level-N-b` | Ziffer `$lo-level-N-text` | Kante |
+|---:|---|---|---|---|
+| 1 | `#5A4A40` | `#2A221E` | `#E6DED2` | `$lo-level-edge` `#100E0D` |
+| 10 | `#6E665F` | `#3A3533` | `#E6DED2` | `$lo-level-edge` |
+| 20 | `#8A5A14` | `#3D2006` | `#E6DED2` | `$lo-level-edge` |
+| 30 | `#D17501` | `#6B3A08` | `#FFFFFF` | `$lo-level-edge` |
+| 40 | `#C9C1B9` | `#6E6660` | `#100E0D` | `$lo-level-edge` |
+| 50 | `#F5C463` | `#D17501` | `#1E0E0A` | `$lo-level-edge` |
+| 60 | `#C51B14` | `#5E0F0C` | `#E6DED2` | `$lo-level-edge` |
+| 70 | `#AE0D0E` | `#3A0604` | `#E6DED2` | `$lo-level-edge` |
+| 80 | `#2A221E` | `#0E0B0A` | `#F5C463` | `$lo-level-edge-red` `#C51B14` |
+| 90 | `#2A221E` | `#0E0B0A` | `#F5C463` | `$lo-level-edge-gold` `#E9A52B` |
+| 100 | `#C51B14` | `#E9A52B` | `#E6DED2` | `$lo-level-edge` |
+| 110 | `#F5C463` | `#C51B14` | `#1E0E0A` | `$lo-level-edge` |
+| 120 | `#AE0D0E` | `#0E0B0A` | `#E6DED2` | `$lo-level-edge-red` |
+| 130 | `#8A5A14` | `#F5C463` | `#E6DED2` | `$lo-level-edge` |
+| 140 | `#2A221E` | `#E9A52B` | `#F5C463` | `$lo-level-edge-gold` |
+
+Name neben der Stufe: `$lo-steel` mit `$lo-gold-light` (9,77 : 1), :hover/:focus-visible `$lo-gold` (7,45 : 1) – das
+Paket färbt ihn mit `--wcfSidebarText`, das im Beitragsblatt Tinte ist (vorher 1,18 : 1). Fortschrittsbalken: Spur
+`$lo-meter-track` `#242222` mit Kante `$lo-meter-track-edge` `#6E665F`, Füllung `$lo-meter-fill-a` `#F43012` →
+`$lo-meter-fill-b` `#C51B14` mit Innenkante `$lo-meter-fill-edge` `#FC895B`. Messwerte in §2 (35 Paare „Gamification“).
 
 Schriften: Überschriften (`.contentTitle`, `.sectionTitle`, `.boxTitle`) `Cinzel, Georgia, "Times New Roman", serif`,
 Gewicht 600; Fließtext Inter über `wcfFontFamilyGoogle` mit Systemschrift-Fallback. Größen: 15 px Text (Zeilenhöhe
@@ -332,6 +360,7 @@ Elemente sind nach 1.4.3 ausgenommen; die übrigen info-Paare sind unten begrün
 | `#fd971f` #FD971F | `$lo-code-bg` #0B0A09 | Code: Regex/important | 9.06 | 4.5 | ok |
 | `$lo-form-error` #FF4747 | `ContentContainerBackground` #1A1716 | Formular: Beschriftung im Fehlerzustand | 5.30 | 4.5 | ok |
 | `$lo-form-success` #3FB37A | `ContentContainerBackground` #1A1716 | Formular: Beschriftung im Erfolgszustand | 6.74 | 4.5 | ok |
+| `$lo-form-error` #FF4747 | `ContentBackground` #100E0D | Formular: Pflichtfeld-Sternchen auf Seitengrund | 5.73 | 4.5 | ok |
 | `StatusErrorText` #F2C9C4 | `StatusErrorBackground` #4A100C | Formular: Fehlermeldung unter dem Feld (.innerError) | 10.16 | 4.5 | ok |
 | `ButtonText` #E6DED2 | `$lo-btn-top` #6B3A08 | Schaltfläche (Verlauf oben) | 7.05 | 4.5 | ok |
 | `ButtonText` #E6DED2 | `$lo-btn-bottom` #3D2006 | Schaltfläche (Verlauf unten) | 11.18 | 4.5 | ok |
@@ -401,8 +430,42 @@ Elemente sind nach 1.4.3 ausgenommen; die übrigen info-Paare sind unten begrün
 | `$lo-footer-link` #E6D9C3 | `$lo-obsidian` #100E0D | Footer: Link (Rückfall ohne Szene) | 13.82 | 4.5 | ok |
 | `$lo-footer-link-hover` #F5C463 | `$lo-obsidian` #100E0D | Footer: Link :hover (Rückfall ohne Szene) | 11.88 | 4.5 | ok |
 | `$lo-footer-text` #B9B2A8 | `$lo-obsidian` #100E0D | Footer: Text (Rückfall ohne Szene) | 9.17 | 4.5 | ok |
-
-169 Paare, 0 unter Soll
+| `$lo-level-1-text` #E6DED2 | `$lo-level-1-a` #5A4A40 | Gamification: Level-Ziffer Stufe 1 Leder (oben/links) | 6.33 | 3.0 | ok |
+| `$lo-level-1-text` #E6DED2 | `$lo-level-1-b` #2A221E | Gamification: Level-Ziffer Stufe 1 Leder (unten) | 11.70 | 3.0 | ok |
+| `$lo-level-10-text` #E6DED2 | `$lo-level-10-a` #6E665F | Gamification: Level-Ziffer Stufe 10 Eisen (oben/links) | 4.22 | 3.0 | ok |
+| `$lo-level-10-text` #E6DED2 | `$lo-level-10-b` #3A3533 | Gamification: Level-Ziffer Stufe 10 Eisen (unten) | 9.06 | 3.0 | ok |
+| `$lo-level-20-text` #E6DED2 | `$lo-level-20-a` #8A5A14 | Gamification: Level-Ziffer Stufe 20 Bronze (oben/links) | 4.43 | 3.0 | ok |
+| `$lo-level-20-text` #E6DED2 | `$lo-level-20-b` #3D2006 | Gamification: Level-Ziffer Stufe 20 Bronze (unten) | 11.18 | 3.0 | ok |
+| `$lo-level-30-text` #FFFFFF | `$lo-level-30-a` #D17501 | Gamification: Level-Ziffer Stufe 30 Bernstein (oben/links) | 3.36 | 3.0 | ok |
+| `$lo-level-30-text` #FFFFFF | `$lo-level-30-b` #6B3A08 | Gamification: Level-Ziffer Stufe 30 Bernstein (unten) | 9.40 | 3.0 | ok |
+| `$lo-level-40-text` #100E0D | `$lo-level-40-a` #C9C1B9 | Gamification: Level-Ziffer Stufe 40 Silber (oben/links) | 10.83 | 3.0 | ok |
+| `$lo-level-40-text` #100E0D | `$lo-level-40-b` #6E6660 | Gamification: Level-Ziffer Stufe 40 Silber (unten) | 3.42 | 3.0 | ok |
+| `$lo-level-50-text` #1E0E0A | `$lo-level-50-a` #F5C463 | Gamification: Level-Ziffer Stufe 50 Gold (oben/links) | 11.55 | 3.0 | ok |
+| `$lo-level-50-text` #1E0E0A | `$lo-level-50-b` #D17501 | Gamification: Level-Ziffer Stufe 50 Gold (unten) | 5.57 | 3.0 | ok |
+| `$lo-level-60-text` #E6DED2 | `$lo-level-60-a` #C51B14 | Gamification: Level-Ziffer Stufe 60 Rot (oben/links) | 4.45 | 3.0 | ok |
+| `$lo-level-60-text` #E6DED2 | `$lo-level-60-b` #5E0F0C | Gamification: Level-Ziffer Stufe 60 Rot (unten) | 10.16 | 3.0 | ok |
+| `$lo-level-70-text` #E6DED2 | `$lo-level-70-a` #AE0D0E | Gamification: Level-Ziffer Stufe 70 Blutrot (oben/links) | 5.50 | 3.0 | ok |
+| `$lo-level-70-text` #E6DED2 | `$lo-level-70-b` #3A0604 | Gamification: Level-Ziffer Stufe 70 Blutrot (unten) | 13.04 | 3.0 | ok |
+| `$lo-level-80-text` #F5C463 | `$lo-level-80-a` #2A221E | Gamification: Level-Ziffer Stufe 80 Obsidian/Rot (oben/links) | 9.63 | 3.0 | ok |
+| `$lo-level-80-text` #F5C463 | `$lo-level-80-b` #0E0B0A | Gamification: Level-Ziffer Stufe 80 Obsidian/Rot (unten) | 12.10 | 3.0 | ok |
+| `$lo-level-90-text` #F5C463 | `$lo-level-90-a` #2A221E | Gamification: Level-Ziffer Stufe 90 Obsidian/Gold (oben/links) | 9.63 | 3.0 | ok |
+| `$lo-level-90-text` #F5C463 | `$lo-level-90-b` #0E0B0A | Gamification: Level-Ziffer Stufe 90 Obsidian/Gold (unten) | 12.10 | 3.0 | ok |
+| `$lo-level-100-text` #E6DED2 | `$lo-level-100-a` #C51B14 | Gamification: Level-Ziffer Stufe 100 Rot–Gold (oben/links) | 4.45 | 3.0 | ok |
+| `$lo-level-100-text` #E6DED2 | `$lo-level-100-b` #E9A52B | Gamification: Stufe 100 rechtes Ende (Ziffer steht links) | 1.59 | – | info |
+| `$lo-level-110-text` #1E0E0A | `$lo-level-110-a` #F5C463 | Gamification: Level-Ziffer Stufe 110 Gold–Rot (oben/links) | 11.55 | 3.0 | ok |
+| `$lo-level-110-text` #1E0E0A | `$lo-level-110-b` #C51B14 | Gamification: Stufe 110 rechtes Ende (Ziffer steht links) | 3.15 | – | info |
+| `$lo-level-120-text` #E6DED2 | `$lo-level-120-a` #AE0D0E | Gamification: Level-Ziffer Stufe 120 Blutrot–Obsidian (oben/links) | 5.50 | 3.0 | ok |
+| `$lo-level-120-text` #E6DED2 | `$lo-level-120-b` #0E0B0A | Gamification: Stufe 120 rechtes Ende (Ziffer steht links) | 14.70 | – | info |
+| `$lo-level-130-text` #E6DED2 | `$lo-level-130-a` #8A5A14 | Gamification: Level-Ziffer Stufe 130 Bronze–Gold (oben/links) | 4.43 | 3.0 | ok |
+| `$lo-level-130-text` #E6DED2 | `$lo-level-130-b` #F5C463 | Gamification: Stufe 130 rechtes Ende (Ziffer steht links) | 1.21 | – | info |
+| `$lo-level-140-text` #F5C463 | `$lo-level-140-a` #2A221E | Gamification: Level-Ziffer Stufe 140 Obsidian–Gold (oben/links) | 9.63 | 3.0 | ok |
+| `$lo-level-140-text` #F5C463 | `$lo-level-140-b` #E9A52B | Gamification: Stufe 140 rechtes Ende (Ziffer steht links) | 1.31 | – | info |
+| `$lo-gold-light` #F5C463 | `$lo-steel` #242222 | Gamification: Name im Stahlfeld | 9.77 | 4.5 | ok |
+| `$lo-gold` #E9A52B | `$lo-steel` #242222 | Gamification: Name im Stahlfeld :hover | 7.45 | 4.5 | ok |
+| `$lo-meter-fill-edge` #FC895B | `$lo-meter-track` #242222 | Gamification: Balkenkontur vs. Bahn | 6.68 | 3.0 | ok |
+| `$lo-meter-fill-b` #C51B14 | `$lo-meter-track` #242222 | Gamification: Balkenfüllung (unten) vs. Bahn (Kontur trägt) | 2.67 | – | info |
+| `$lo-meter-track` #242222 | `$lo-parchment-bg` #DEBE90 | Gamification: Bahn vs. Pergament | 8.95 | 3.0 | ok |
+205 Paare, 0 unter Soll
 
 Begründung der info-Paare:
 - Fokusring auf Pergament (Gold, 1,20 : 1): Innerhalb von Pergamentflächen setzt `lo-parchment-surface` die
