@@ -36,8 +36,11 @@ html .userLevelContainer {
 	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 2px rgba(0, 0, 0, 0.45);
 
 	.userLevel {
-		// Grundschrift: in Cinzel ist die „1“ vom römischen „I“ kaum zu unterscheiden (Vorschau 0.6.33)
+		// Grundschrift: in Cinzel ist die „1“ vom römischen „I“ kaum zu unterscheiden (Vorschau 0.6.33).
+		// 19 statt 18 px (Paket): fett (Paket: 700) ist erst ab 14 pt = 18,67 px große Schrift nach WCAG 1.4.3 – damit
+		// gilt für die Ziffer 3 : 1 (scripts/check-contrast.py, Klasse U); mit 18 px lagen 7 Stufen unter 4,5 : 1 (0.6.35).
 		color: $lo-level-140-text;
+		font-size: 19px;
 		text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
 	}
 

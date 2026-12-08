@@ -10,6 +10,10 @@
 // (name=/pfad,…), LO_STORAGE_STATE, LO_GAP_MS (Pause zwischen Seitenaufrufen, Vorgabe 2000).
 const playwright = require('playwright');
 const fs = require('fs');
+const path = require('path');
+// wie qa-suite.cjs: Systemschrift „Inter“ ausblenden, sonst lädt der Browser die Inter-Datei nicht (local() in der
+// @font-face des Core) und die Schrift-Bytes fehlen in der Messung
+if (process.env.LO_SYSTEM_FONTS !== '1' && !process.env.FONTCONFIG_FILE) process.env.FONTCONFIG_FILE = path.join(__dirname, '../../tests/qa/fonts.conf');
 
 const BASE = (process.argv[2] || 'http://localhost').replace(/\/$/, '');
 const OUT = process.argv[3] || '';

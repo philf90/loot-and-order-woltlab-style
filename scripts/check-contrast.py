@@ -202,7 +202,8 @@ PAIRS = [
     ("$lo-footer-link", "$lo-obsidian", T, "Footer: Link (Rückfall ohne Szene)"),
     ("$lo-footer-link-hover", "$lo-obsidian", T, "Footer: Link :hover (Rückfall ohne Szene)"),
     ("$lo-footer-text", "$lo-obsidian", T, "Footer: Text (Rückfall ohne Szene)"),
-    # Fremdpaket „Gamification“ (_gamification.scss): Level-Ziffer (18 px fett = große Schrift) gegen beide Enden je Stufe,
+    # Fremdpaket „Gamification“ (_gamification.scss): Level-Ziffer (19 px, fett 700 – ab 14 pt = 18,67 px große Schrift;
+# bis 0.6.34 18 px und damit fälschlich als groß eingestuft) gegen beide Enden je Stufe,
     # Name im Stahlfeld, Fortschrittsbalken (Kontur gegen Bahn, Bahn gegen Pergament)
     ("$lo-level-1-text", "$lo-level-1-a", U, "Gamification: Level-Ziffer Stufe 1 Leder (oben/links)"),
     ("$lo-level-1-text", "$lo-level-1-b", U, "Gamification: Level-Ziffer Stufe 1 Leder (unten)"),

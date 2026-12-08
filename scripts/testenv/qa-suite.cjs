@@ -21,15 +21,19 @@
 // LO_AXE=0 (ohne axe), LO_TAB_STEPS (Vorgabe 40), LO_TAB_WAIT (ms nach jedem Tab, Vorgabe 250), LO_FOCUS_VIEWPORTS (Vorgabe 1440,390), LO_AXE_IGNORE (Komma-Liste von
 // Regeln, die nur gemeldet, aber nicht als Befund gezählt werden – Begründung gehört in docs/qa-suite.md),
 // LO_BROWSER (chromium | firefox | webkit, Vorgabe chromium; Playwright-Browser, siehe docs/qa-suite.md §Browser),
-// LO_LOCALE (Browsersprache, Vorgabe de-DE).
+// LO_LOCALE (Browsersprache, Vorgabe de-DE), LO_SYSTEM_FONTS=1 (Systemschrift „Inter“ nicht ausblenden, siehe
+// tests/qa/fonts.conf), LO_FIREFOX_PROFILE (Profilvorlage mit Zertifikatsspeicher für Firefox hinter einem TLS-Proxy;
+// je Viewport wird eine Kopie mit launchPersistentContext verwendet, TLS-Prüfung bleibt an).
 // Ausgabe: JSON-Zeile je Seite/Viewport, am Ende Zusammenfassung; Exit 1 bei Befunden.
 const playwright = require('playwright');
+const fs = require('fs');
+const path = require('path');
 const BROWSER = process.env.LO_BROWSER || 'chromium';
 if (!['chromium', 'firefox', 'webkit'].includes(BROWSER)) throw new Error(`LO_BROWSER: unbekannter Browser ${BROWSER}`);
 // Sprache fest (Accept-Language): ohne Angabe lieferte WoltLab Chromium Deutsch, Firefox/WebKit Englisch (gemessen 2026-12-08)
 const LOCALE = process.env.LO_LOCALE || 'de-DE';
-const fs = require('fs');
-const path = require('path');
+if (process.env.LO_SYSTEM_FONTS !== '1' && !process.env.FONTCONFIG_FILE) process.env.FONTCONFIG_FILE = path.join(__dirname, '../../tests/qa/fonts.conf');
+const FF_PROFILE = BROWSER === 'firefox' ? process.env.LO_FIREFOX_PROFILE || '' : '';
 
 const BASE = (process.argv[2] || 'http://localhost').replace(/\/$/, '');
 const SHOTS = process.argv[3] || '';
@@ -166,15 +170,35 @@ async function tabWalk(page, steps, within) {
   return stops;
 }
 
+// Kontext je Viewport. Firefox mit LO_FIREFOX_PROFILE: Kopie der Profilvorlage (Zertifikatsspeicher mit der CA eines
+// TLS-Proxys) über launchPersistentContext; die Sitzung aus LO_STORAGE_STATE wird als Cookies und localStorage übernommen.
+async function newContext(browser, w, h) {
+  const opts = { viewport: { width: w, height: h }, deviceScaleFactor: 1, locale: LOCALE };
+  if (!FF_PROFILE) return browser.newContext({ ...opts, ...(process.env.LO_STORAGE_STATE ? { storageState: process.env.LO_STORAGE_STATE } : {}) });
+  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'lo-ff-'));
+  fs.cpSync(FF_PROFILE, dir, { recursive: true });
+  const context = await playwright.firefox.launchPersistentContext(dir, opts);
+  context.__loProfile = dir;
+  // leere Startseite des Profils bleibt offen (ohne offenes Fenster scheitert newPage in Firefox)
+  if (process.env.LO_STORAGE_STATE) {
+    const state = JSON.parse(fs.readFileSync(process.env.LO_STORAGE_STATE, 'utf8'));
+    await context.addCookies(state.cookies || []);
+    for (const o of state.origins || []) {
+      await context.addInitScript(([origin, items]) => { if (location.origin === origin) for (const { name, value } of items) localStorage.setItem(name, value); }, [o.origin, o.localStorage || []]);
+    }
+  }
+  return context;
+}
+
 (async () => {
   const host = new URL(BASE).host;
   if (USE_AXE && !fs.existsSync(AXE)) throw new Error(`axe-core missing: ${AXE} (cd tests/qa && npm ci)`);
-  const browser = await playwright[BROWSER].launch();
-  console.log(`browser: ${BROWSER} ${browser.version()}`);
+  const browser = FF_PROFILE ? null : await playwright[BROWSER].launch();
+  console.log(`browser: ${BROWSER} ${browser ? browser.version() : '(persistent profile ' + FF_PROFILE + ')'}`);
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
   const summary = { runs: 0, findings: 0, axeRules: {}, axeIgnored: {}, axeClassified: {} };
   for (const [w, h] of VIEWPORTS) {
-    const context = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, locale: LOCALE, ...(process.env.LO_STORAGE_STATE ? { storageState: process.env.LO_STORAGE_STATE } : {}) });
+    const context = await newContext(browser, w, h);
     for (const [name, spec] of PAGES) {
       const [url, action] = spec.split('|');
       const page = await context.newPage();
@@ -188,7 +212,12 @@ async function tabWalk(page, steps, within) {
         if (st && EXPECT_HTTP && EXPECT_HTTP.test(`http ${st[1]}: ${m.location().url}`)) { notes.push('expected console ' + m.text().slice(0, 120)); return; }
         issues.push('console: ' + m.text().slice(0, 200));
       });
-      page.on('pageerror', (e) => issues.push('pageerror: ' + e.message.slice(0, 200)));
+      page.on('pageerror', (e) => {
+        // WebKit: Öffnen des Core-Filterdialogs (woltlab-core-dialog) löst die ResizeObserver-Warnung aus – mit dem
+        // Core-Standardstil genauso (lokal 3/3 gegen 3/3, docs/qa-suite.md §Browser); nur genau dieser Fall ist Hinweis
+        if (BROWSER === 'webkit' && action === 'filter' && /^ResizeObserver loop completed with undelivered notifications\.?$/.test(e.message)) { notes.push('core: webkit ResizeObserver loop (filter dialog)'); return; }
+        issues.push('pageerror: ' + e.message.slice(0, 200));
+      });
       page.on('response', (r) => {
         if (r.status() < 400) return;
         const line = `http ${r.status()}: ${r.url()}`;
@@ -291,8 +320,9 @@ async function tabWalk(page, steps, within) {
       await page.close();
     }
     await context.close();
+    if (context.__loProfile) fs.rmSync(context.__loProfile, { recursive: true, force: true });
   }
-  await browser.close();
+  if (browser) await browser.close();
   console.log(`summary: ${JSON.stringify(summary)}`);
   process.exit(summary.findings ? 1 : 0);
 })().catch((e) => { console.error('FAILED:', e.message); process.exit(1); });
