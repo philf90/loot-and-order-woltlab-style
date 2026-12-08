@@ -242,6 +242,25 @@ Aktivität“, Profilbesucher) und die Leiste des Fremdpakets. Mehr Hinweise `ma
 `.userProfileHeader__onlineIndicator` im Profil), weil die Testbenutzer beim Setzen der Profilwerte kurz zuvor angemeldet
 waren (Mitglieder 5 → 25, Mitglieder gefiltert 1 → 5, Profil 0 → 5; übrige Seiten gleich).
 
+## Endlauf 0.6.34 (2026-12-08)
+
+Fremdpaket „Gamification“ in Horde-Palette und Box „Dein Charakter“ mit Fortschritt und ACP-Link
+(`development-environment.md` §5c-24). Getestet wurde Build `70b910cf…` (lokal Paket 18 / Stil-ID 13, Testinstanz
+Paket 14 / Stil-ID 4), gleiche Seitenlisten wie 0.6.32, alle Läufe tatsächlich ausgeführt (Testinstanz 20:04–20:11 UTC,
+also vor dem Box-Update 20:12, das nur den Linktext für Administratoren ändert; lokal 20:13–20:16 UTC mit neuer Vorlage):
+
+| Instanz / Rolle | Läufe | Befunde | Hinweise (eingeordnet) | Fokusstopps / Rücksprünge |
+|---|---:|---:|---|---|
+| Testinstanz, Gast | 60 | 0 | markup 83, inline 78, core 15 | 510 / 19 |
+| Testinstanz, `lo_test_officer` | 18 | 0 | markup 7, inline 8, core 36 | 376 / 10 |
+| lokal, Gast | 40 | 0 | markup 6, covered 1 | nicht gesichert |
+| lokal, Administrator | 12 | 0 | – | nicht gesichert |
+
+Die 10 `color-contrast`-Befunde aus 0.6.32 (Name in der Leiste des Fremdpakets, 1,18 : 1) sind behoben. Alle Seiten
+HTTP 200, keine Konsolen- oder Netzwerkprobleme, kein horizontaler Überlauf. Hinweise `markup` auf der Testinstanz
+83 statt 101: nur Mitgliederliste (25 → 10) und gefilterte Mitgliederliste (5 → 2) verschieden, übrige Seiten gleich – die
+Seiten mit den Online-Anzeigen des Core (`aria-prohibited-attr`, siehe 0.6.32); Inhalt, nicht Stil.
+
 ## Moderierte Benutzergruppe (Render-Test)
 
 Gruppe 6 „Testgruppe Raid (QS)“ (Typ „Moderierte Benutzergruppe“, Gruppenleiter `lo_test_officer`; Anlage siehe
