@@ -19,9 +19,15 @@
 // Weitere Umgebungsvariablen: LO_VIEWPORTS (Vorgabe 1920x1080,1440x900,1024x768,768x1024,390x844), LO_STORAGE_STATE
 // (vorhandene Sitzung, nur gelesen), LO_EXPECT_HTTP (RegExp für erwartete HTTP-Fehler, z. B. „403.*register“),
 // LO_AXE=0 (ohne axe), LO_TAB_STEPS (Vorgabe 40), LO_TAB_WAIT (ms nach jedem Tab, Vorgabe 250), LO_FOCUS_VIEWPORTS (Vorgabe 1440,390), LO_AXE_IGNORE (Komma-Liste von
-// Regeln, die nur gemeldet, aber nicht als Befund gezählt werden – Begründung gehört in docs/qa-suite.md).
+// Regeln, die nur gemeldet, aber nicht als Befund gezählt werden – Begründung gehört in docs/qa-suite.md),
+// LO_BROWSER (chromium | firefox | webkit, Vorgabe chromium; Playwright-Browser, siehe docs/qa-suite.md §Browser),
+// LO_LOCALE (Browsersprache, Vorgabe de-DE).
 // Ausgabe: JSON-Zeile je Seite/Viewport, am Ende Zusammenfassung; Exit 1 bei Befunden.
-const { chromium } = require('playwright');
+const playwright = require('playwright');
+const BROWSER = process.env.LO_BROWSER || 'chromium';
+if (!['chromium', 'firefox', 'webkit'].includes(BROWSER)) throw new Error(`LO_BROWSER: unbekannter Browser ${BROWSER}`);
+// Sprache fest (Accept-Language): ohne Angabe lieferte WoltLab Chromium Deutsch, Firefox/WebKit Englisch (gemessen 2026-12-08)
+const LOCALE = process.env.LO_LOCALE || 'de-DE';
 const fs = require('fs');
 const path = require('path');
 
@@ -115,6 +121,10 @@ async function tabWalk(page, steps, within) {
       const prev = window.__qa[window.__qa.length - 1];
       if (prev) prev.blurred = style(prev.el);
       if (!el || el === document.body) return { body: true };
+      // Firefox (Playwright, headless): am Ende der Tab-Reihenfolge bleibt der Fokus auf dem letzten Element stehen
+      // (:focus-visible bleibt, gemessen 2026-12-08) – Ende des Durchlaufs; sonst würde dasselbe Element erneut gezählt
+      // und mit sich selbst verglichen („keine sichtbare Änderung“). Den Stil ohne Fokus trägt der Nachlauf unten nach.
+      if (prev && prev.el === el) return { leftDocument: true };
       // vollständiger Durchlauf: erster Stopp wieder erreicht (kurze Seiten) – hier aufhören
       if (window.__qa.length > 1 && window.__qa[0].el === el) return { cycle: true };
       const r = el.getBoundingClientRect();
@@ -145,6 +155,7 @@ async function tabWalk(page, steps, within) {
       };
     }, within || null);
     if (s.cycle) { stops.cycled = true; break; }
+    if (s.leftDocument) { stops.cycled = true; stops.leftDocument = true; break; }
     stops.push(s);
   }
   // letzter Stopp: Stil ohne Fokus nachtragen
@@ -158,11 +169,12 @@ async function tabWalk(page, steps, within) {
 (async () => {
   const host = new URL(BASE).host;
   if (USE_AXE && !fs.existsSync(AXE)) throw new Error(`axe-core missing: ${AXE} (cd tests/qa && npm ci)`);
-  const browser = await chromium.launch();
+  const browser = await playwright[BROWSER].launch();
+  console.log(`browser: ${BROWSER} ${browser.version()}`);
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
   const summary = { runs: 0, findings: 0, axeRules: {}, axeIgnored: {}, axeClassified: {} };
   for (const [w, h] of VIEWPORTS) {
-    const context = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, ...(process.env.LO_STORAGE_STATE ? { storageState: process.env.LO_STORAGE_STATE } : {}) });
+    const context = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, locale: LOCALE, ...(process.env.LO_STORAGE_STATE ? { storageState: process.env.LO_STORAGE_STATE } : {}) });
     for (const [name, spec] of PAGES) {
       const [url, action] = spec.split('|');
       const page = await context.newPage();
@@ -263,7 +275,7 @@ async function tabWalk(page, steps, within) {
         if (under.length) notes.push(`focus stops under transparent overlay: ${under.length} (${[...new Set(under.map((s) => s.underTransparent))].join('; ')})`);
         let jumps = 0;
         for (let i = 1; i < real.length; i++) if (real[i].docY < real[i - 1].docY - 200) jumps++;
-        out.focus = { stops: real.length, cycleComplete: !!stops.cycled, bodyStops: stops.length - real.length, upwardJumps: jumps, first: real.slice(0, 3).map((s) => s.desc) };
+        out.focus = { stops: real.length, cycleComplete: !!stops.cycled, ...(stops.leftDocument ? { leftDocument: true } : {}), bodyStops: stops.length - real.length, upwardJumps: jumps, first: real.slice(0, 3).map((s) => s.desc) };
         for (const s of bad) issues.push(`focus ${s.desc}: ${[!s.visible && 'invisible', !s.indicator && 'no visible change', s.obscuredBy && 'obscured by ' + s.obscuredBy, !s.inside && 'left dialog'].filter(Boolean).join(', ')}`);
         if (process.env.LO_FOCUS_LIST) out.focus.list = real.map((s) => `${s.docY} ${s.desc}`);
       }

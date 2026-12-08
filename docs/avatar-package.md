@@ -163,3 +163,5 @@ greift der Selektor nicht. Gemessen (`getComputedStyle`): jedes Paketbild 0 px a
 - Paketkennung: entschieden 2026-12-08 (`de.pf90.lootandorder.avatars`, ab 0.1.4). Wechsel von `com.example.…` nur über
   Deinstallation und Neuinstallation; dabei gehen die Volk-/Klasse-Werte verloren (lokal gemessen,
   `development-environment.md` §5c-22). Testinstanz: umgestellt am 2026-12-08 (Paket 13, Werte der `lo_test_*` neu gesetzt, §5c-23).
+- Überarbeitung nach dem Release geplant (Projektverantwortlicher 2026-12-08: „Das Avatar Paket wird aber zu einem
+  späteren Zeitpunkt nach Release nochmal überarbeitet“); Umfang noch offen. Aktueller Stand: 0.1.4.
