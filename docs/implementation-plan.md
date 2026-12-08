@@ -323,9 +323,19 @@ Verifikation der Forum-Selektoren gefüllt.
   und „Hero“ nicht einbezogen (auf den Instanzen nicht belegt). Status-Boxen und Willkommensbanner bleiben bewusst
   ohne Pergament – bitte bestätigen.
 
-### Phase 8 – Qualitätskontrolle · *freigegeben 2026-12-07, begonnen; 8a erledigt und abgenommen (v0.6.3), 8a-2/8a-3 umgesetzt (v0.6.6/v0.6.8), 8a-4 abgenommen (v0.6.11), 8a-5 umgesetzt (v0.6.14), 8a-5/8a-6 abgenommen (v0.6.14/v0.6.19), Nachtrag v0.6.20, Avatar-Paket v0.1.2 und v0.6.21 lokal und Testinstanz (abgenommen), 8b umgesetzt (v0.6.27), Rückmeldung zu 8b umgesetzt (v0.6.28, Avatar-Paket 0.1.3), Kappen nachgebessert und abgenommen (v0.6.30/v0.6.31), Kennung `de.pf90.*` und Lizenz (v0.6.32, Avatar-Paket 0.1.4, lokal und Testinstanz), Fremdpaket „Gamification“ und Box mit Fortschritt/ACP-Link abgenommen (v0.6.34), 8c abgenommen (v0.6.4/v0.6.5)*
+### Phase 8 – Qualitätskontrolle · *freigegeben 2026-12-07, begonnen; 8a erledigt und abgenommen (v0.6.3), 8a-2/8a-3 umgesetzt (v0.6.6/v0.6.8), 8a-4 abgenommen (v0.6.11), 8a-5 umgesetzt (v0.6.14), 8a-5/8a-6 abgenommen (v0.6.14/v0.6.19), Nachtrag v0.6.20, Avatar-Paket v0.1.2 und v0.6.21 lokal und Testinstanz (abgenommen), 8b umgesetzt (v0.6.27), Rückmeldung zu 8b umgesetzt (v0.6.28, Avatar-Paket 0.1.3), Kappen nachgebessert und abgenommen (v0.6.30/v0.6.31), Kennung `de.pf90.*` und Lizenz (v0.6.32, Avatar-Paket 0.1.4, lokal und Testinstanz), Fremdpaket „Gamification“ und Box mit Fortschritt/ACP-Link abgenommen (v0.6.34), 8c abgenommen (v0.6.4/v0.6.5), QS in Chromium/Firefox/WebKit und Performance-Messung (v0.6.35/v0.6.36, Abnahme offen)*
 Freigaben 2026-12-07: Phase 7 inkl. v0.5.1 abgenommen (Pergament-Boxen und Ausnahmen bestätigt), Phase 8 freigegeben,
 eine moderierte Benutzergruppe auf der Testinstanz und eine lokale axe-core-Installation genehmigt.
+Freigaben 2026-12-08: 8b abgenommen; Playwright-Firefox/WebKit installieren; Performance-Messung nur lesend.
+
+**Browser und Performance (v0.6.35/v0.6.36, 2026-12-08)** – QS-Suite in Chromium 158, Firefox 155 und WebKit 26.6
+(`docs/qa-suite.md` §Browser, §Endlauf 0.6.35/0.6.36): Sprache fest de-DE, `tests/qa/fonts.conf` gegen die
+System-Inter, Firefox-Profilvorlage mit Proxy-CA, Fokusende in Firefox, ResizeObserver-Meldung von WebKit als Core
+eingeordnet. Korrekturen: Level-Ziffer 19 px (0.6.35; 18 px fett war fälschlich „große Schrift“), Schnelloptionen im
+Beitragskopf 8 px Abstand (0.6.36; WebKit `target-size`). Ergebnis 0.6.36: Testinstanz Gast 60 / Officer 18 Läufe je
+Browser 0 Befunde; lokal 0.6.35 Gast 40 / Administrator 12 je Browser 0 Befunde. Performance (`docs/qa-suite.md`
+§Performance): Stil kalt rund 1,0–1,1 MB bei 1920 px, 0,29–0,38 MB bei 390 px; warm 7–14 KB je Seite. Nicht getestet:
+echtes Safari (macOS/iOS), echte Mobilgeräte.
 
 **8a – Schaltflächen nach Mockup** (Anlass: Rückfrage des Projektverantwortlichen, die Mockup-Schaltflächen haben eine
 andere Form und Rahmen; bis 0.5.1 nur Farben/Kontur aus Phase 6 auf dem Core-Rechteck)

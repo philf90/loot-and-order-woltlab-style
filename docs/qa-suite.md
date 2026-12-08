@@ -344,6 +344,52 @@ Mitglieder gefiltert (1 → 2) und Profil 4 (2 → 5); die zusätzlichen Knoten 
 §Browser (kein Rücksprung an den Seitenanfang). In keinem Lauf ein Request an einen fremden Host oder auf `/reference/`,
 kein horizontaler Überlauf, alle Seiten HTTP 200.
 
+## Performance (0.6.36, 2026-12-08)
+
+Freigabe 2026-12-08 („zu 3: ja“, nur lesend). `scripts/testenv/measure-performance.cjs`, je Seite und Viewport ein
+kalter Aufruf (neuer Kontext, leerer Cache) und ein warmer (Neuladen); Bytes = `transferSize` der Resource-Timing-API
+(inkl. Header). „Stil“ = `/images/style-N/`, `/font/lootandorder/` und `/style/style-N.css` – die CSS-Datei enthält
+auch das Core-CSS (63 KB übertragen, 472 KB entpackt). Läufe nacheinander nach den QS-Läufen (21:57–22:05 UTC):
+Testinstanz Chromium, Chromium mit `LO_THROTTLE=4g`, WebKit; lokal Chromium. Rohdaten nur im Notizbereich.
+
+Wichtig für die Einordnung: Die Testinstanz läuft mit `ENABLE_DEBUG_MODE = true` (ausgeliefertes HTML), das JavaScript
+kommt dort einzeln (110–158 Dateien, 440–535 KB). Lokal ist der Debug-Modus aus: 5 gebündelte Dateien, 398 KB. Zahl
+der Requests und Ladezeiten der Testinstanz sind deshalb nicht die der Zielseite; die Stil-Bytes sind davon unabhängig.
+
+Kalt, Chromium, Testinstanz (Gast):
+
+| Seite | 1920 × 1080: Requests / gesamt / Stil | 390 × 844: Requests / gesamt / Stil |
+|---|---|---|
+| Dashboard | 145 / 2 577 KB / 1 105 KB (43 %) | 138 / 1 829 KB / 377 KB (21 %) |
+| Forum | 143 / 2 312 KB / 1 043 KB (45 %) | 138 / 1 584 KB / 315 KB (20 %) |
+| Thema 7 | 184 / 2 878 KB / 1 030 KB (36 %) | 177 / 2 141 KB / 293 KB (14 %) |
+| Mitglieder | 153 / 2 550 KB / 1 086 KB (43 %) | 148 / 1 822 KB / 358 KB (20 %) |
+| Anmeldung | 128 / 1 956 KB / 1 020 KB (52 %) | 122 / 1 223 KB / 287 KB (24 %) |
+
+Lokal (Chromium, Debug aus; Forum und Thema gibt es lokal nicht): Dashboard 27 Requests / 1 986 KB / Stil 1 111 KB
+(1920) und 20 / 1 258 KB / 383 KB (390); Mitglieder 28 / 2 167 KB / 1 092 KB und 22 / 1 439 KB / 364 KB; Anmeldung
+23 / 1 920 KB / 1 026 KB und 17 / 1 187 KB / 293 KB. WebKit (Testinstanz) lädt dieselben Bytes (± 3 KB).
+
+- **Größte Stil-Dateien** (Dashboard 1920, übertragen): `header-background.webp` 208 KB, `header-corner-left-1254.webp`
+  153 KB, `footer-background.webp` 152 KB, `header-corner-right-1254.webp` 131 KB, `body-background.webp` 109 KB,
+  `guild-logo-compact.webp` 97 KB, `hero-background.webp` 66 KB, `style-4.css` 63 KB. Bei 390 px entfallen Kopf-Ecken,
+  Footer-Szene und großes Kopfbild (Media Queries); dort `header-background-md.webp` 64 KB.
+- **Logo doppelt:** Core `pageHeaderLogo.tpl` gibt das große und das mobile Logo als zwei `<img>` aus; der Browser lädt
+  beide (97 KB + 16 KB), auch das per CSS ausgeblendete. Das ist Core-Markup; der Stil ist vorlagenfrei.
+- **Schriften:** Inter variabel 342 KB, auf Beitragsseiten zusätzlich Inter kursiv 377 KB, Font Awesome 117 + 19 KB
+  (alle Core); Cinzel (Stil) 47 KB.
+- **Warm:** 7–14 KB übertragen auf allen Seiten (alles aus dem Cache), in keinem Lauf ein Request an einen fremden
+  Host.
+- **Ladezeiten** (nur Anhaltswerte: Container hinter einem Proxy, Testinstanz mit Debug-Modus). Chromium 4G-Drosselung,
+  kalt: FCP 0,9–1,4 s, LCP 1,3–2,9 s, `load` 4,9–6,5 s; warm FCP 0,26–0,42 s. Ungedrosselt lag der allererste Aufruf
+  der Reihe (Dashboard 1920) mit FCP 2,6 s über dem gedrosselten Wert, Ursache nicht untersucht. WebKit kalt FCP 1,5–2,2 s
+  (Ausreißer Mitglieder 390: 3,9 s). Lokal (ohne Netz) FCP 0,15–0,31 s.
+
+Bewertung: Bei 1920 px stammen rund 1 MB je kaltem Aufruf vom Stil, fast alles Bilder der Dekoration ab 1600 px und der
+Hintergründe; bei 390 px rund 0,3–0,4 MB. Ein zweiter Aufruf lädt sie nicht erneut. Eine weitere Verkleinerung (z. B.
+stärkere WebP-Kompression der Kopf-Ecken und Hintergründe) wäre möglich, ist aber nicht umgesetzt und bräuchte einen
+Sichtvergleich.
+
 ## Moderierte Benutzergruppe (Render-Test)
 
 Gruppe 6 „Testgruppe Raid (QS)“ (Typ „Moderierte Benutzergruppe“, Gruppenleiter `lo_test_officer`; Anlage siehe
