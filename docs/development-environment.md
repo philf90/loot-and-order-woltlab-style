@@ -633,6 +633,36 @@ durchgehend (berechnete `border-image-width`/`-outset` der Nahtkanten 0).
 Screenshots der lokalen Instanz (mit Webschrift, `FONTCONFIG_FILE` wie §5c-14): `tests/screenshots/phase8a6-v0.6.19/`;
 die der Testinstanz nur im Arbeitsverzeichnis.
 
+### 5c-16. Update auf v0.6.20 (Kopf-Ecken in voller Auflösung, Korrektur Footer-Klickfläche, 2026-12-08)
+
+- Lokal: `dist/com.example.lootandorder.style_v0.6.20.tar.gz` (2 147 646 Byte, SHA-256
+  `26c45807d58e711c9a047de523a06bd17f277e4b92b8ee86d04efde13a8b7b8e`), Paketliste ID 13, Version 0.6.20.
+- Testinstanz (`claude_test`, `LO_POST_GAP_MS=20000`, eine Anmeldung): dasselbe Archiv, Abschluss 09:45 UTC, Paketliste
+  ID 10, Version 0.6.20. Das Archiv ist größer als das am Vormittag wegen des Upload-Limits abgelehnte 0.6.18
+  (2 147 426 Byte) – das angehobene Limit (16M, Angabe des Projektverantwortlichen) ist damit praktisch bestätigt; der
+  Wert selbst wurde nicht ausgelesen.
+- **Befund vor der Installation (lokal, 0.6.19):** Beim Avatar-Test fing der Footer den Klick auf „Absenden“ im
+  Profileditor ab („footer#pageFooter intercepts pointer events“). Gemessen: Footer überlappt `.main` um 82/105/139 px
+  (1100/1440/1920 px); neue Stichprobe in `check-decorations.cjs` an 0.6.19: 30 von 30 Punkten im Überlappungsbereich
+  blockiert, an jeder Desktop-Breite (1100–2560 px). Ursache 8a-5 (negativer Außenabstand des Footers), Korrektur
+  0.6.20 `pointer-events` (`docs/decoration-integration.md`).
+
+Prüfung (nur GET, installierte 0.6.20):
+- `check-decorations.cjs` Testinstanz Gast und `lo_test_officer`, `/`, `/forum/`, `/forum/index.php?thread/7/`,
+  390–2560 px: 0 Befunde (inkl. Überlappungsstichprobe, Footer-Links erreichbar). Lokal `/` und Profil: 0.
+- `check-frontend.cjs` Testinstanz Gast 0; Offizier 20 Läufe, Befunde nur die 5 erwarteten HTTP 403 auf
+  `index.php?register/` (je 2 Meldungen). Lokal 0.
+- `check-components.cjs` 0 (Testinstanz, lokal).
+- `check-responsive.cjs` Testinstanz Gast (Dashboard, Forenübersicht, Thema 7, Mitglieder) 0; Offizier (Forenübersicht,
+  Thema 7, Profil `lo_test_officer`; 1920/1440/1100/390 px) 0. Lokal 0.
+- `check-focus-clip.cjs` Testinstanz Offizier 89 Schaltflächen, 0 abgeschnitten; lokal 26/0.
+- Kontrast nicht neu gemessen (keine Farbänderung; Kontrast-Gate 169 Paare, 0 unter Soll).
+
+**Avatar-Paket (nur lokal):** Installation, Update, Deinstallation, Neuinstallation und Funktionstests siehe
+`docs/avatar-package.md` §Tests. Für das Hochladen eines eigenen Bilds wurde lokal eine selbst erzeugte Testgrafik
+(256 × 256 px, einfarbig mit Rahmen) für `TestAdmin` hochgeladen und danach wieder gelöscht.
+Screenshots: `tests/screenshots/phase8a6-v0.6.20/`, `tests/screenshots/avatars-v0.1.1/` (lokale Instanz).
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die

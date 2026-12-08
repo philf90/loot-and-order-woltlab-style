@@ -11,7 +11,7 @@
 // (ab 1280 px sichtbar) zwischen den Schienen (6 px) und ohne Überschneidung mit Menü/Benutzerleiste; Banner und
 // Inhaltsfläche mit dem Rahmen sidebar-frame-9slice (8a-6), Banner-Rahmen inkl. Überstand im Viewport, keine separaten
 // Ornamente mehr; Footer-Szene (8a-5): Linie auf der Rahmenkante, Zierleiste mittig ohne Textüberschneidung,
-// Footer-Links klickbar; Titelschilder der Seitenleiste nicht abgeschnitten; kein waagerechtes Scrollen.
+// Footer-Links klickbar, Footer fängt im Überlappungsbereich keine Klicks ab (8a-6/0.6.20); Titelschilder der Seitenleiste nicht abgeschnitten; kein waagerechtes Scrollen.
 // Ausgabe JSON je Viewport, Exit 1 bei Befund.
 const { chromium } = require('playwright');
 const [base, path] = process.argv.slice(2);
@@ -79,6 +79,15 @@ for (const [w, h] of VPS) { const c = await b.newContext({ viewport: { width: w,
      for (const q of rg.getClientRects()) { if (!q.width) continue; const t = q.top + scrollY, b2 = q.bottom + scrollY; if (q.left < bar.R && q.right > bar.L && t < bar.B && b2 > bar.T && getComputedStyle(el).visibility !== 'hidden') out.issues.push(`footer bar overlaps text "${n.textContent.trim().slice(0, 20)}"`); } } }
    for (const a of foot.querySelectorAll('a')) { const q = a.getBoundingClientRect(); if (!q.width) continue; const cx = q.left + q.width / 2, cy = q.top + q.height / 2; if (cy < 0 || cy > innerHeight) { a.scrollIntoView({ block: 'center' }); }
     const q2 = a.getBoundingClientRect(); const hit = document.elementFromPoint(q2.left + q2.width / 2, q2.top + q2.height / 2); if (!hit || !(hit === a || a.contains(hit))) out.issues.push(`footer link not clickable: ${a.textContent.trim().slice(0, 20)}`); }
+   // 0.6.19 gefunden (Avatar-Test, Profileditor „Absenden“): Der nach oben gezogene Footer überdeckte den unteren Teil
+   // des vorangehenden Elements und fing dort Klicks ab (Überlappung 82/105/139 px bei 1100/1440/1920 px). Stichproben im
+   // Überlappungsbereich: elementFromPoint darf nicht im Footer landen.
+   { const pq = prev.getBoundingClientRect(), fq = foot.getBoundingClientRect(); const top = fq.top + scrollY, bottom = pq.bottom + scrollY;
+    out.footerOverlap = Math.round(bottom - top); let blocked = 0;
+    if (bottom > top) { scrollTo(0, Math.max(0, top - innerHeight / 2));
+     for (let y = top + 2; y < bottom - 1; y += Math.max(4, (bottom - top) / 6)) for (const fx of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+      const h = document.elementFromPoint(pq.left + pq.width * fx, y - scrollY); if (h && (h === foot || foot.contains(h))) blocked++; } }
+    if (blocked) out.issues.push(`footer covers ${blocked} sample points of ${prev.className.split(' ')[0]} (overlap ${out.footerOverlap} px)`); }
    scrollTo(0, 0); }
   // Titelschilder der Seitenleisten-Boxen: Text abgeschnitten (Ellipse) als Hinweis
   out.plates = [...document.querySelectorAll('.boxesSidebarLeft .boxTitle, .boxesSidebarRight .boxTitle')].filter((e) => e.offsetWidth).map((e) => ({ t: e.textContent.trim().slice(0, 24), cut: e.scrollWidth > e.clientWidth }));

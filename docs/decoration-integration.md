@@ -75,3 +75,19 @@ entfernen" for the header corners, "ja" for the new frame style on the content a
   ornaments (`docs/frame-integration.md`); the 160 px files stay in `assets/` but are no longer packaged.
 - Note: the right source image is not an exact mirror of the left one, so the chain positions are measured per side
   (ratios 0.17065 / 0.16268). Brazier asset `decorations/brazier.webp`: still not used.
+
+Addendum v0.6.20 (2026-12-08):
+- Header corners in full resolution: `decorations/header-corner-left-1254.webp` / `-right-1254.webp` (crop 1254 × 1180,
+  no scaling, WebP q85; 1.65x at 760 CSS px), replacing the 1064 px / q80 files of 0.6.19. The owner raised the PHP
+  upload limit to 16M ("ist bereits auf 16M angepasst. wird auch auf dem Zielsystem so sein"); the 0.6.20 package
+  (2 147 646 bytes, larger than the rejected 0.6.18 with 2 147 426 bytes) was accepted by the owner instance. Geometry
+  unchanged (same ratios).
+- **Fix (regression since 8a-5/0.6.14):** the footer is pulled up so that the scene's line lies on the content frame's
+  bottom edge; its box therefore overlaps the bottom of the element before it by line height + 6 px (measured 82 / 105 /
+  116 / 139 / 183 px at 1100 / 1440 / 1600 / 1920 / 2560 px). Frame (12 px) and inner padding (40 px) absorb only 52 px —
+  above that the footer caught clicks on content (found during the avatar test: Playwright "footer#pageFooter intercepts
+  pointer events" on the profile editor's submit button). 0.6.20: `.pageFooter { pointer-events: none }`, the grid items
+  of the footer row (`.boxesFooter .box`, `.pageFooterCopyright`, `.styleChanger`) `pointer-events: auto`.
+  `check-decorations.cjs` now samples the overlap area (5 × 6 points, `elementFromPoint` must not land in the footer):
+  0.6.19 locally 30 of 30 points blocked at every desktop width; 0.6.20 locally and on the owner instance (guest and
+  officer, `/`, `/forum/`, thread 7) 0, footer links still hit-testable.

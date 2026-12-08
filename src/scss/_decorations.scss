@@ -23,8 +23,8 @@
 		$m: "(100% + var(--lo-corner-size) - var(--wcfLayoutMaxWidth)) / 2";
 		$chain: "max(#{$m} * #{$lo-chain-center}, #{$m} - #{$lo-chain-inset})";
 		background-image:
-			lo-image("decorations/header-corner-left-1064.webp"),
-			lo-image("decorations/header-corner-right-1064.webp");
+			lo-image("decorations/header-corner-left-1254.webp"),
+			lo-image("decorations/header-corner-right-1254.webp");
 		background-position:
 			left calc(#{$chain} - var(--lo-corner-size) * #{$lo-corner-chain-left-ratio}) top 0,
 			right calc(#{$chain} - var(--lo-corner-size) * #{$lo-corner-chain-right-ratio}) top 0;

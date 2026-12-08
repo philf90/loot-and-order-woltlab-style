@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Eigenes Paket neben dem Stil (Rückmeldung 2026-12-08 „zu 3: ja, freigegeben“): Benutzeroptionen Volk und Klasse,
+     Ereignis-Listener auf UserProfile::getAvatar() und die Avatarbilder (docs/avatar-package.md). -->
+<package name="@@AV_PACKAGE@@" xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/package.xsd">
+	<packageinformation>
+		<packagename><![CDATA[@@AV_NAME@@]]></packagename>
+		<packagedescription><![CDATA[Standard-Avatar nach Volk und Klasse aus dem Profil; ohne Angabe ein neutraler Avatar. Eigene Avatare haben Vorrang.]]></packagedescription>
+		<packagedescription language="en"><![CDATA[Default avatar by race and class from the user profile; a neutral avatar otherwise. Uploaded avatars take precedence.]]></packagedescription>
+		<version>@@AV_VERSION@@</version>
+		<date>@@AV_DATE@@</date>
+	</packageinformation>
+	<authorinformation>
+		<author><![CDATA[@@AV_AUTHOR@@]]></author>
+	</authorinformation>
+	<requiredpackages>
+		<!-- StaticAvatar gibt es seit 6.2 -->
+		<requiredpackage minversion="6.2.9">com.woltlab.wcf</requiredpackage>
+	</requiredpackages>
+	<excludedpackages>
+		<excludedpackage version="7.0.0 Alpha 1">com.woltlab.wcf</excludedpackage>
+	</excludedpackages>
+	<instructions type="install">
+		<instruction type="file">files.tar</instruction>
+		<instruction type="language">language/*.xml</instruction>
+		<instruction type="userOption">userOption.xml</instruction>
+		<instruction type="eventListener">eventListener.xml</instruction>
+	</instructions>
+	<instructions type="update" fromversion="0.*">
+		<instruction type="file">files.tar</instruction>
+		<instruction type="language">language/*.xml</instruction>
+		<instruction type="userOption">userOption.xml</instruction>
+		<instruction type="eventListener">eventListener.xml</instruction>
+	</instructions>
+</package>

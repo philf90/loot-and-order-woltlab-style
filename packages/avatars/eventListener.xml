@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/eventListener.xsd">
+	<import>
+		<!-- UserProfile::getAvatar() löst das Ereignis nur aus, wenn kein eigenes Bild hinterlegt ist (avatarPathname null),
+		     Avatare nicht gesperrt sind und der Betrachter sie sehen darf; Frontend und ACP. inherit: auch für Unterklassen,
+		     z. B. wcf\data\user\online\UserOnline (Box „Team-Mitglieder online“, Liste „Benutzer online“) – ohne inherit
+		     zeigte 0.1.0 dort weiter den Initialen-Avatar des Core (EventHandler ruft sonst nur Listener der exakten Klasse) -->
+		<eventlistener name="lootAndOrderAvatar">
+			<eventclassname>wcf\data\user\UserProfile</eventclassname>
+			<eventname>getAvatar</eventname>
+			<listenerclassname>wcf\system\event\listener\LootAndOrderAvatarListener</listenerclassname>
+			<environment>all</environment>
+			<inherit>1</inherit>
+		</eventlistener>
+	</import>
+</data>

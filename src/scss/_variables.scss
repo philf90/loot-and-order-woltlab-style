@@ -151,13 +151,13 @@ $lo-search-inline-min-viewport: 1280px; // darunter Overlay wie 8a-2 (Platz für
 $lo-search-inline-width: 320px;
 $lo-search-inline-height: 36px;
 $lo-search-inline-gap: 12px; // Abstand zwischen Benutzerleiste und Suchfeld
-// Kopf-Ecken (Phase 8a-6, _decorations.scss; ersetzen die Seitenketten aus 8a-4): header-corner-*-1064.webp (1,4x,
+// Kopf-Ecken (Phase 8a-6, _decorations.scss; ersetzen die Seitenketten aus 8a-4): header-corner-*-1254.webp (1,65x,
 // scripts/make-derivatives.py) ab 1600 px oben in den Seitenecken; die Kette des Motivs hängt im Seitenrand
 // Größe und Lage aus dem Mockup abgeleitet (design-mockup.png: Kette von y ≈ 95 bis zur Spitze bei y ≈ 585, 490 px; im
 // Motiv bei 627 px Breite 390 px → Faktor 1,26; Arm und Oberkante des Axtblatts liegen oberhalb der Seite)
 // Bei 1600 px Rand 80 px: Speerspitze (117 Original-px) muss zwischen Viewportrand und Rahmenüberstand (68 px) passen →
 // Größe bis 1788 px mit der Viewportbreite: 42,5vw = 680 px bei 1600 px (Spitze 63 px breit)
-$lo-corner-size: unquote("min(760px, 42.5vw)"); // Motiv (Original 1254 px) → Faktor 0,60606 bei 760 px; Datei 1064 px (1,4x)
+$lo-corner-size: unquote("min(760px, 42.5vw)"); // Motiv (Original 1254 px) → Faktor 0,60606 bei 760 px; Datei 1254 px (1,65x)
 $lo-corner-height-ratio: 0.94099; // 1180 / 1254
 $lo-corner-top-ratio: -0.15789; // Oberkante über der Seite: −120 px bei 760 px; Spitze bei (1170/1254 − 0,15789) × Größe = 589 px
 $lo-corner-chain-left-ratio: 0.17065; // Mitte der Kette vom linken Bildrand (Original x 214 / 1254)

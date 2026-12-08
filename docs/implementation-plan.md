@@ -323,7 +323,7 @@ Verifikation der Forum-Selektoren gefüllt.
   und „Hero“ nicht einbezogen (auf den Instanzen nicht belegt). Status-Boxen und Willkommensbanner bleiben bewusst
   ohne Pergament – bitte bestätigen.
 
-### Phase 8 – Qualitätskontrolle · *freigegeben 2026-12-07, begonnen; 8a erledigt und abgenommen (v0.6.3), 8a-2/8a-3 umgesetzt (v0.6.6/v0.6.8), 8a-4 abgenommen (v0.6.11), 8a-5 umgesetzt (v0.6.14), 8a-6 umgesetzt (v0.6.19), 8c abgenommen (v0.6.4/v0.6.5)*
+### Phase 8 – Qualitätskontrolle · *freigegeben 2026-12-07, begonnen; 8a erledigt und abgenommen (v0.6.3), 8a-2/8a-3 umgesetzt (v0.6.6/v0.6.8), 8a-4 abgenommen (v0.6.11), 8a-5 umgesetzt (v0.6.14), 8a-5/8a-6 abgenommen (v0.6.14/v0.6.19), Nachtrag v0.6.20, Avatar-Paket v0.1.1 lokal, 8c abgenommen (v0.6.4/v0.6.5)*
 Freigaben 2026-12-07: Phase 7 inkl. v0.5.1 abgenommen (Pergament-Boxen und Ausnahmen bestätigt), Phase 8 freigegeben,
 eine moderierte Benutzergruppe auf der Testinstanz und eine lokale axe-core-Installation genehmigt.
 
@@ -564,6 +564,19 @@ lokal, 0.6.18 von der Testinstanz wegen Größe abgelehnt)
   Bildern aus Commit `6508ab2` (`assets/avatars/`, file-PIP). Getrennt vom Stil, weil ein Stilpaket keine
   PHP-Klassen und Benutzeroptionen mitbringen soll und der Stil ohne das Paket weiter funktionieren muss.
 - **Getestet:** siehe `docs/development-environment.md` §5c-15.
+- **Abnahme und Nachtrag v0.6.20 / Avatar-Paket** (Rückmeldung 2026-12-08 zu 0.6.19: „zu 1: ja“ (8a-5 und 8a-6
+  abgenommen), „zu 2: ist bereits auf 16M angepasst. wird auch auf dem Zielsystem so sein“ (Upload-Limit), „zu 3: ja,
+  freigegeben“ (Avatar-Paket)):
+  - Kopf-Ecken wieder in voller Auflösung (`header-corner-*-1254.webp`, 1,65x); 0.6.20 = 2 147 646 Byte, von der
+    Testinstanz angenommen.
+  - **Korrektur einer Regression aus 8a-5:** Der nach oben gezogene Footer fing im unteren Bereich der Inhaltsfläche
+    Klicks ab (Überlappung 82–183 px, davon 52 px Rahmen und Innenabstand); gefunden beim Avatar-Test. Footer jetzt
+    `pointer-events: none`, Inhalte der Footer-Zeile wieder `auto`; neue Prüfung in `check-decorations.cjs`. Betroffen
+    waren 0.6.14–0.6.19 auf allen Desktop-Breiten ab 1025 px.
+  - Avatar-Paket v0.1.1 (eigene Kennung, vorläufig `com.example.lootandorder.avatars`): umgesetzt und lokal getestet,
+    Einzelheiten `docs/avatar-package.md`; 0.1.0 griff in der Box „Team-Mitglieder online“ nicht (Unterklasse
+    `UserOnline`), korrigiert mit `inherit`.
+  - Getestet: `docs/development-environment.md` §5c-16.
 
 **8c – Forenbeiträge auf Pergament** (Vorgabe des Projektverantwortlichen 2026-12-07: „Auch die eigentlichen
 Forenbeiträge sollen in der Pergament Optik dargestellt werden … Überlege zusätzlich wie die Seitenleiste mit dem

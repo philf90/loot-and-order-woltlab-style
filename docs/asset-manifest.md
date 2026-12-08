@@ -113,3 +113,20 @@ die Kopf-Ecken); `corner-top-left-160.webp`, `corner-top-right-160.webp` und `fr
 `assets/`, stehen aber nicht mehr in `src/style/images.txt` (Inhaltsfläche und Banner tragen den Rahmen
 `sidebar-frame-9slice.webp`). Geprüft am Archiv `dist/com.example.lootandorder.style_v0.6.19.tar.gz`: unter
 `decorations/` nur die beiden Kopf-Ecken.
+
+## Technische Ableitungen v0.6.20 (2026-12-08)
+
+Kopf-Ecken in voller Breite (Upload-Limit der Testinstanz auf 16M angehoben, Angabe des Projektverantwortlichen; Paket
+0.6.20 angenommen). Ersetzen `header-corner-*-1064.webp` (gelöscht).
+
+| Path | Quelle | Dimensions | Bytes | SHA-256 |
+|---|---|---:|---:|---|
+| `assets/decorations/header-corner-left-1254.webp` | `header-corner-top-left.webp`: unten auf 1254 × 1180 zugeschnitten, nicht skaliert, WebP q85 | 1254 × 1180 | 156078 | `7ec1e0430fcc68a0538a265648518c9bdd11a717cbfda3b895f8f6c9d3b30f42` |
+| `assets/decorations/header-corner-right-1254.webp` | `header-corner-top-right.webp`: wie links | 1254 × 1180 | 134228 | `626452c893644cb2874f0ffc4327712459ba221fa4f0483dc88e47bcacc36f75` |
+
+## Avatare im Avatar-Paket (2026-12-08)
+
+`assets/avatars/256/*.png` (10) und `assets/avatars/horde/*/256/*.png` (28) aus Commit `6508ab2` unverändert in den
+Entwicklungszweig übernommen (`git checkout origin/main -- …`; Git-Blob je Datei identisch mit `main`, geprüft). Nur im
+Avatar-Paket (`docs/avatar-package.md`), nicht im Stilpaket. Die 128- und 512-px-Fassungen bleiben auf `main` und werden
+nicht ausgeliefert.

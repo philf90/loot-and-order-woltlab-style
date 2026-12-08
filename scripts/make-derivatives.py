@@ -20,9 +20,9 @@ Aufruf: python3 -I scripts/make-derivatives.py
   (80 CSS-px bei 2x), links = horizontal gespiegelt; Eckornamente der Inhaltsfläche ab 1600 px, WebP q85
 - assets/frames/sidebar-frame-9slice.webp, sidebar-title-plate.webp aus frames/sidebar-widget-frame.webp und
   assets/frames/footer-bar-560.webp aus frames/footer-bar.webp (Phase 8a-5, Details unten)
-- assets/decorations/header-corner-left-1064.webp und header-corner-right-1064.webp aus
-  assets/decorations/header-corner-top-left/right.webp: unten zugeschnitten (1254 × 1180), auf 1064 px skaliert, WebP
-  q80; Kopf-Ecken ab 1600 px (Phase 8a-6, ersetzen chain-long.webp aus 8a-4)
+- assets/decorations/header-corner-left-1254.webp und header-corner-right-1254.webp aus
+  assets/decorations/header-corner-top-left/right.webp: unten zugeschnitten (1254 × 1180), volle Breite, WebP q85;
+  Kopf-Ecken ab 1600 px (Phase 8a-6, ersetzen chain-long.webp aus 8a-4)
 - assets/textures/metal-256.webp aus assets/textures/metal.webp: 256 px statt 512 px (Navigationsleiste, Phase 8a-3;
   337 KB wären für eine 50-px-Leiste unverhältnismäßig), WebP q70
 Die Quellen werden nur gelesen. Skalierung: Pillow, LANCZOS.
@@ -107,9 +107,10 @@ print("corner", tr.size)
 
 # Phase 8a-6: Kopf-Ecken (decorations/header-corner-top-left/right.webp, Commit b74bd2d) ersetzen die lange Kette aus
 # 8a-4 (Rückmeldung 2026-12-08: „aktuelle Ketten ersetzen bzw vorerst entfernen“). Unten auf die Pixel mit Alpha > 32
-# zugeschnitten (links bis Zeile 1173, rechts bis 1178 → 1180), dann auf 1064 px Breite (1,4x bei höchstens 760 CSS-px
-# Anzeige) und WebP q80: Das Paket muss unter dem Upload-Limit der Testinstanz bleiben (0.6.18 mit 1254 px / q85 =
-# 2 147 426 Byte wurde abgelehnt: „größer als das PHP-Limit upload_max_filesize und/oder post_max_size“).
+# zugeschnitten (links bis Zeile 1173, rechts bis 1178 → 1180), volle Breite 1254 px (1,65x bei höchstens 760 CSS-px
+# Anzeige), WebP q85. 0.6.19 nutzte 1064 px / q80, weil die Testinstanz Pakete über ≈ 2 MiB ablehnte (0.6.18 mit
+# 1254 px / q85 = 2 147 426 Byte: „größer als das PHP-Limit upload_max_filesize und/oder post_max_size“); das Limit ist
+# seit 2026-12-08 auf 16M angehoben, auf der Zielseite ebenso (Angabe des Projektverantwortlichen).
 # Lage der Kette im Original (gemessen, Alpha > 128): links Mitte x 214 (Glieder 189–239), rechts Mitte x 1050
 # (1017–1084); Spitze unten bei y 1170 / 1175. Das rechte Bild ist kein exakter Spiegel des linken.
 for side in ("left", "right"):
@@ -117,9 +118,9 @@ for side in ("left", "right"):
     assert corner.size == (1254, 1254), corner.size
     cb = corner.getchannel("A").point(lambda v: 255 if v > 32 else 0).getbbox()
     assert cb[3] <= 1180, cb
-    out = corner.crop((0, 0, 1254, 1180)).resize((1064, round(1180 * 1064 / 1254)), Image.LANCZOS)
-    out.save(A / f"decorations/header-corner-{side}-1064.webp", "WEBP", quality=80, method=6)
-    print(f"header-corner-{side}-1064", out.size, cb)
+    out = corner.crop((0, 0, 1254, 1180))
+    out.save(A / f"decorations/header-corner-{side}-1254.webp", "WEBP", quality=85, method=6)
+    print(f"header-corner-{side}-1254", out.size, cb)
 
 # Phase 8a-5 (Elemente aus docs/asset-addendum-step-10.md, Commit b74bd2d auf main):
 # 1) Rahmen der Seitenleisten-Boxen als Nine-Slice aus frames/sidebar-widget-frame.webp. Das Bild ist ein ganzes Panel
