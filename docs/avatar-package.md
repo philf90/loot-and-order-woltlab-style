@@ -4,8 +4,10 @@ Eigenes WoltLab-Paket neben dem Stil (Rückmeldung des Projektverantwortlichen 2
 vermutlich am sinnvollsten“, Konzept „zu 3: ja, freigegeben“). Quelle `packages/avatars/`, Build
 `scripts/build-avatars.sh`, Ausgabe `dist/avatars/`.
 
-Stand: **v0.1.2, lokal und auf der Testinstanz installiert und getestet (2026-12-08)**; Testinstanz Paketliste ID 11,
-Profilwerte der Testbenutzer `lo_test_*` gesetzt (`docs/development-environment.md` §5c-17, §5d).
+Stand: **v0.1.3 gebaut und lokal installiert (2026-12-08); Testinstanz weiter v0.1.2** (Paketliste ID 11; Update auf
+0.1.3 wartet auf Freigabe, Paketinstallationen dort nur mit Zustimmung). Profilwerte der Testbenutzer `lo_test_*`
+gesetzt (`docs/development-environment.md` §5c-17, §5d). 0.1.3 ändert nur Bilder: 26 Volk-Klasse-Bilder mit
+zentriertem Rahmen (§0.1.3).
 
 Rückmeldung zu 0.1.1 (Projektverantwortlicher, 2026-12-08): „zu 1: ja“ (Installation auf der Testinstanz, Werte der
 Testbenutzer), „zu 2: Himmelsgeborenen“, „zu 3: nur Paketbilder eckig“, „zu 4: Pflichtfelder nicht, aber gerne auch bei
@@ -74,8 +76,9 @@ mit jedem Stil. Die beiden lassen sich unabhängig aktualisieren und entfernen.
   Zuordnung schlägt fehl (geprüft).
 - Zuordnung Listener ↔ Bilder: jedes Bild der Kette vorhanden, jedes ausgelieferte Bild erreichbar, alle 256 × 256 px;
   Werte der Auswahlfelder = Werte im Listener; jede Sprachvariable in jeder Sprachdatei.
-- Reproduzierbar: zwei Läufe ergeben dasselbe Archiv (SHA-256 geprüft für 0.1.0 und 0.1.2). 0.1.2: 4 097 510 Byte,
-  SHA-256 `2134a0143ad134cbb31b57709309cc894865b023f05017c59a8896f7c8358b3f`.
+- Reproduzierbar: zwei Läufe ergeben dasselbe Archiv (SHA-256 geprüft für 0.1.0, 0.1.2 und 0.1.3). 0.1.2: 4 097 510
+  Byte, SHA-256 `2134a0143ad134cbb31b57709309cc894865b023f05017c59a8896f7c8358b3f`; 0.1.3: 4 119 065 Byte, SHA-256
+  `23371ee4e9f7cd9070102f594d7977b58448703edb00323dcd9791b3b291e537`.
 
 ## Tests (lokale Instanz, WoltLab Suite 6.2.9 Core, 2026-12-08)
 
@@ -110,6 +113,28 @@ mit jedem Stil. Die beiden lassen sich unabhängig aktualisieren und entfernen.
   Initialen; Registrierungsformular (Gast) wie lokal.
 - Nebenwirkung: Konten ohne eigenes Bild und ohne Auswahl zeigen `default.png` statt der Initialen des Core (auf der
   Testinstanz auch Konto 1; Kontodaten unverändert).
+
+### 0.1.3 (lokal, 2026-12-08): Rahmen zentriert
+
+Rückmeldung zum Dashboard der Testinstanz: „schaue im Bereich Letzte Aktivitäten auf die Avatare. Manche sind korrekt
+zentriert, manche nach links verrutscht. Das muss einheitlich mittig sein“.
+
+- Ursache (gemessen, nicht die Darstellung): Alle Bilder liegen im DOM gleich (48 × 48 px an derselben Stelle). Der
+  Versatz steckt in den gelieferten Bildern. Der sechseckige Rahmen sitzt bei 15 Volk-Klasse-Bildern 21–42 px (von 512)
+  links der Mitte, die linke Spitze ist abgeschnitten, rechts steht ein Rest des Nachbarbilds; senkrecht bis 7 px.
+  Messung: Spiegelachse der silbernen Rahmenlinien in der Randzone (`scripts/recenter-avatars.py --check`), Beispiele
+  `orc-rogue` 213,5, `skyborne-shaman` 221,0, `troll-priest` 227,0, `orc-warlock` 233,0 (Soll 255,5). Visuell
+  gegengeprüft (Achse eingezeichnet). Die Klassenbilder (`<klasse>.png`, schmales Schild auf Schwarz) liegen bei
+  255,5–257,5 und bleiben unverändert.
+- Korrektur: `python3 -I scripts/recenter-avatars.py <512-px-Ordner>` (Quelle: 512-px-Fassungen von `main`), verschiebt
+  den Rahmen auf die Bildmitte, füllt frei werdende Ränder mit der gespiegelten Gegenseite (Rahmen ist symmetrisch) und
+  skaliert mit LANCZOS auf 256 px (wie die bisherigen 256-px-Dateien). 26 Dateien geändert; `tauren-warrior` und
+  `undead-mage` lagen schon unter 2 px Abweichung.
+- Nachmessung der ausgelieferten 256-px-Dateien (auf 512 px hochskaliert gemessen): Achse 254,5–256,5, Rahmen senkrecht
+  mittig ±1 px. Lokal nach dem Update: ausgeliefertes `orc-rogue.png` byte-identisch mit der Datei im Repository.
+- Hinweis: Die Bild-URLs bleiben gleich (`StaticAvatar` hängt keinen Versionsparameter an); der Server antwortet ohne
+  `Cache-Control`, mit `ETag`/`Last-Modified` (Testinstanz, `curl -I`, 2026-12-08). Browser können alte Bilder kurz aus
+  dem Cache zeigen, bis sie neu laden.
 
 ### Darstellung (Stil 0.6.21)
 

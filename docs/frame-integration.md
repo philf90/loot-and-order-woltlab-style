@@ -33,8 +33,12 @@ not fit together, the mockup frames have small corner ornaments; new owner asset
   `$lo-box-bg`). `border-image-slice: 56`, `border-image-width: 28px` (2x), `border-image-outset: 8px`, layout border
   9 px / 8 px, fallback colour `#6E665F`.
 - Title plate: derivative `frames/sidebar-title-plate.webp` (396 × 76 px, hexagon mask) as a 3-slice
-  (`border-image-slice: 0 33 0 39 fill`) on the `.boxTitle` itself, 38 px high, width follows the text
+  (`border-image-slice: 0 39 0 39 fill` since 0.6.28, both ends mirrored from the left end; before: `0 33 0 39`, the
+  source plate is rotated by 180° rather than mirrored) on the `.boxTitle` itself, 38 px high, width follows the text
   (`width: fit-content`, `nowrap` with ellipsis); it sits on the top frame edge like the plate in the mockup.
+- Since 0.6.28 boxes whose content is parchment are parchment up to the frame (no dark band behind the plate; the plate
+  casts a light shadow, `_boxes.scss`). Boxes with tables or section headers keep `$lo-box-bg`. Limitation: if the plate
+  image failed to load, its light text would sit on parchment instead of `$lo-box-bg` (the image is part of the package).
 - Known deviation: the mid-side spikes of the source frame (y 470–570) are not part of the nine-slice (a stretched edge
   cannot hold a centred ornament without a fixed box height).
 - Tested in WoltLab 6.2.9 (installed 0.6.14, local Core and owner Core+Forum instance as guest and officer) with

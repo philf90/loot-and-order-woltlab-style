@@ -94,7 +94,7 @@ Spiegelung, Maskierung und Skalierung der gelieferten Elemente, keine neue Gesta
 | Path | Quelle | Dimensions | Bytes | SHA-256 |
 |---|---|---:|---:|---|
 | `assets/frames/sidebar-frame-9slice.webp` | `sidebar-widget-frame.webp`: Rahmen (54,75)–(1392,1000) zugeschnitten; Ecke oben links = gespiegelte Ecke oben rechts (oben links trägt die Quelle das Titelschild); Kanten aus sauberen Abschnitten (oben x 850, unten x 700, links/rechts y 300); Ecken 175 px, Kanten 150 px zu 500 × 500 zusammengesetzt; Innenfläche per Achteck-Maske transparent; auf 160 px skaliert | 160 × 160 | 9440 | `3e91d00eacb31bd1ba89cf41cdf5387d83e254b484b3d22a042e4f8121dfb9c8` |
-| `assets/frames/sidebar-title-plate.webp` | `sidebar-widget-frame.webp`: Titelschild (138,116)–(670,218) mit Sechseck-Maske, auf 396 × 76 skaliert | 396 × 76 | 8850 | `4a000a555e7c6e7ac038240ac61b63ce4211c75c74c3958d62bbfb994f5e091d` |
+| `assets/frames/sidebar-title-plate.webp` | `sidebar-widget-frame.webp`: Titelschild (138,116)–(670,218) mit Sechseck-Maske; seit Stil 0.6.28 spiegelsymmetrisch: linkes Ende (x 0–61) links und gespiegelt rechts, dazwischen die Mitte des Originals (x 62–469); auf 396 × 76 skaliert. Bis 0.6.27 unverändert übernommen (8850 B, `4a000a55…`): Spitze links y 54, rechts y 44, Enden 46/36 px – um 180° gedreht statt gespiegelt (Rückmeldung 2026-12-08) | 396 × 76 | 9006 | `231d5fcf3e1a8295fd6f523f023fd5ff6747c3851157d715d5c5ca532b4c5b2f` |
 | `assets/frames/footer-bar-560.webp` | `footer-bar.webp`: auf die Alpha-Hülle (11,232)–(2161,561) zugeschnitten (im Skript per `assert` geprüft), auf 1120 px Breite skaliert (560 CSS-px bei 2x) | 1120 × 171 | 34820 | `a06ec860d2d29e1079ad59d8ace5797953a7e763de8eef0b7b9722da3d0c946d` |
 
 ## Technische Ableitungen Phase 8a-6 (2026-12-08)
@@ -130,3 +130,14 @@ Kopf-Ecken in voller Breite (Upload-Limit der Testinstanz auf 16M angehoben, Ang
 Entwicklungszweig übernommen (`git checkout origin/main -- …`; Git-Blob je Datei identisch mit `main`, geprüft). Nur im
 Avatar-Paket (`docs/avatar-package.md`), nicht im Stilpaket. Die 128- und 512-px-Fassungen bleiben auf `main` und werden
 nicht ausgeliefert.
+
+**Avatar-Paket 0.1.3 (2026-12-08): 26 der 28 Volk-Klasse-Bilder neu zentriert.** Rückmeldung zum Dashboard der
+Testinstanz („Letzte Aktivitäten“): „Manche sind korrekt zentriert, manche nach links verrutscht.“ Gemessen (Spiegelachse
+der silbernen Rahmenlinien, `scripts/recenter-avatars.py --check`): 15 Bilder mit dem Rahmen 21–42 px (von 512) links der
+Mitte (z. B. `orc-rogue` −42, `skyborne-shaman` −34,5, `troll-priest` −28,5), dazu Versätze bis 7 px senkrecht; bei 48 px
+Anzeige 2–4 px. Neu erzeugt mit `python3 -I scripts/recenter-avatars.py <512-px-Ordner>` aus den 512-px-Fassungen von
+`main` (Verschiebung auf die Mitte, frei werdende Ränder mit der gespiegelten Gegenseite gefüllt, LANCZOS auf 256 px);
+unverändert: `tauren-warrior`, `undead-mage` (Versatz < 2 px) und die 10 Klassenbilder (`assets/avatars/256/`, Schild
+zentriert, Achse ±2 px). Nachmessung der neuen Dateien: Achse 254,5–256,5 (Soll 255,5). Erneuter Lauf byte-identisch
+(geprüft). Die Bilder teilen den Rechtestatus der Quellen (Verschiebung, keine neue Gestaltung). Prüfsummen der
+26 geänderten Dateien: `git ls-files -s assets/avatars` bzw. Paket-`SHA256SUMS`.

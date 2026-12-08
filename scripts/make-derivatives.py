@@ -155,11 +155,21 @@ comp.save(A / "frames/sidebar-frame-9slice.webp", "WEBP", quality=88, method=6)
 print("sidebar-frame-9slice", comp.size)
 
 # 2) Titelschild aus demselben Bild (x 138–670, y 116–218): Sechseck mit spitzen Enden, außerhalb transparent
-#    (Rahmen dahinter entfernt). Höhe 76 px (2x für 38 CSS-px); Enden links 52, rechts 44 Original-px → Slice 39/33.
+#    (Rahmen dahinter entfernt). Höhe 76 px (2x für 38 CSS-px); Enden links 52, rechts 44 Original-px → Slice 39/33 (bis 0.6.27).
+#    Phase 8b (Rückmeldung 2026-12-08: „Kappen … wirken gespiegelt und verdreht und nicht einheitlich links und
+#    rechts“): Das Schild im Original ist nicht spiegelsymmetrisch – Spitze links bei y 54, rechts bei y 44 (von 0–101),
+#    Ende links 46 px, rechts 36 px breit, also um 180° gedreht statt gespiegelt. Seit 0.6.28 daher linkes Ende (x 0–61) links
+#    und gespiegelt rechts, dazwischen die Mitte des Originals (x 62–469): 532 × 102, beide Enden gleich (Slice 39/39 bei 76 px Höhe).
 plate = frame.crop((138, 116, 670, 218))
 pm = Image.new("L", plate.size, 0)
 ImageDraw.Draw(pm).polygon([(1, 54), (46, 1), (495, 1), (531, 44), (487, 101), (33, 101)], fill=255)
 plate.putalpha(ImageChops.multiply(plate.getchannel("A"), pm))
+cap = plate.crop((0, 0, 62, 102))           # linkes Ende samt Übergang (Kanten ab x 46 waagerecht)
+mid = plate.crop((62, 0, 470, 102))         # Mitte des Originals (Kanten oben/unten waagerecht bis x 487)
+plate = Image.new("RGBA", (532, 102), (0, 0, 0, 0))
+plate.paste(cap, (0, 0))
+plate.paste(mid, (62, 0))
+plate.paste(cap.transpose(Image.FLIP_LEFT_RIGHT), (470, 0))
 plate = plate.resize((396, 76), Image.LANCZOS)
 plate.save(A / "frames/sidebar-title-plate.webp", "WEBP", quality=88, method=6)
 print("sidebar-title-plate", plate.size)

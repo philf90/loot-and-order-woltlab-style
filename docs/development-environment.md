@@ -730,6 +730,38 @@ Prüfung: `docs/qa-suite.md` (Endlauf 0.6.27, Kontrast-Gegenprüfung, Render-Tes
 Screenshots im Repository: `tests/screenshots/phase8b-v0.6.27/` (lokale Instanz, Mockup-Vergleich); Screenshots der
 Testinstanz nur im Arbeitsverzeichnis.
 
+### 5c-19. Update auf v0.6.28, Avatar-Paket 0.1.3 lokal, Box „Dein Charakter“ lokal (2026-12-08)
+
+Rückmeldung (Projektverantwortlicher, 2026-12-08) zu 8b: Avatare in „Letzte Aktivitäten“ nicht einheitlich mittig;
+Kappen der Plaketten „gespiegelt und verdreht“; dunkler Grund hinter den Plaketten „sehr abgesetzt“; eigene Benutzerbox
+mit Plakette und den Elementen der Benutzerleiste; „zu 2: nein“ (A12 und Ellipsis bleiben), „zu 3: ja“ (A14 im
+Forum-ACP lesend prüfen), „zu 4: ja, kann bleiben“ (Gruppe 6).
+
+- Stil 0.6.28 (Freigabe: Stil-Updates je Phase): lokal ID 13 und Testinstanz ID 10 (15:03:51 UTC, `claude_test`,
+  `LO_POST_GAP_MS=20000`), `step=success`, keine Seitenfehler. Installiert ist Build `109d4332d08073c19c8cec0cb70009eb
+  4040c1e8cc3ea716c9c77a57fac414b2` (2 149 964 Byte). Danach wurde nur ein SCSS-Kommentar in `_sidebar.scss` geändert;
+  der Commit-Stand baut `0b8496a3d2bfade4ad48efa2bcfcc765167706048a610544444dc5aa0625b9e9` (zweiter Build identisch).
+  Nachweis: Kopie mit dem alten Kommentar ergibt wieder `109d4332…`, kompiliertes CSS beider Stände byte-identisch
+  (`cmp`). Eine erneute Installation derselben Versionsnummer lehnt WoltLab ab („bereits in Version 0.6.28 installiert“).
+- Avatar-Paket 0.1.3 (`docs/avatar-package.md` §0.1.3): lokal Update 0.1.2 → 0.1.3 (ID 15) `step=success`,
+  ausgeliefertes `orc-rogue.png` byte-identisch mit dem Repository. **Testinstanz nicht aktualisiert:** Der Versuch
+  wurde vor dem Absenden von der Rechteprüfung der Sitzung abgelehnt (Paketinstallation braucht eine eigene Freigabe);
+  dort weiter 0.1.2.
+- Box „Dein Charakter“ (`content/README.md`): lokal mit `scripts/testenv/create-character-box.cjs` angelegt (Box 22,
+  Typ Template, rechte Seitenleiste, Reihenfolge 2, Seite Dashboard wie „Angemeldet als“, Zugang „Registrierte
+  Benutzer“), „Angemeldet als“ (Box 7) deaktiviert. Rückbau `--revert` lokal zweimal ausgeführt (Box gelöscht, Box 7
+  wieder aktiv), danach neu angelegt. **Testinstanz: nicht angelegt** (Freigabe offen).
+- A14 (Freigabe „zu 3: ja“): Forum-ACP der Testinstanz nur gelesen (eine Anmeldung, keine Formulare abgeschickt):
+  `/forum/acp/index.php?board-list/` (12 Bearbeiten-Links), Forum 2 bearbeiten: Abschnitt `#boardIconContainer` mit
+  `iconData[default|unread|closed|external][iconName]` (`folder-open;false`, `folder-open;true`, `lock;false`,
+  `globe;false`) und Farbe je Zustand → Symbole je Forum sind Inhalt im ACP.
+
+Prüfung: `docs/qa-suite.md` §Endlauf 0.6.28. Sichtprüfung Testinstanz als `lo_test_officer` (1672 × 941): alle drei
+Titelplaketten mit `border-image-slice: 0 39 fill`, `border-image-width: 0 19.5px`; Boxen mit Titel haben
+`parchment-light.webp` als Hintergrund. Screenshots im Repository: `tests/screenshots/phase8b-v0.6.28/` (lokal),
+`tests/screenshots/avatars-v0.1.3/recenter-before-after.webp` (aus den Bilddateien, vorher/nachher); Screenshots der
+Testinstanz nur im Arbeitsverzeichnis.
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die
@@ -881,9 +913,12 @@ setzen).
    Profileditor auf „Keine Angabe“ setzen. Das Paket selbst (Paketliste ID 11) über ACP → Pakete deinstallieren, falls es
    nicht bleiben soll – das löscht die Auswahl **aller** Benutzer (Spalten der Benutzeroptionen) und stellt die
    Initialen des Core wieder her.
-5. ACP → Benutzer → Benutzergruppen: Gruppe 6 „Testgruppe Raid (QS)“ löschen (Phase 8b).
+5. ACP → Benutzer → Benutzergruppen: Gruppe 6 „Testgruppe Raid (QS)“ löschen (Phase 8b) – laut Rückmeldung 2026-12-08
+   („zu 4: ja, kann bleiben. Es ist nur eine Testinstanz“) nicht nötig.
 6. ACP → Darstellung → Boxen: Box „Loot & Order – Gildenzeile im Footer“ löschen (8a-6; nur falls die Gildenzeile nicht
-   bleiben soll – sie ist Inhalt für den Footer nach Mockup).
+   bleiben soll – sie ist Inhalt für den Footer nach Mockup). Falls auf der Testinstanz angelegt: Box „Loot & Order –
+   Dein Charakter“ mit `node scripts/testenv/create-character-box.cjs <baseUrl> --revert` entfernen (aktiviert „Angemeldet
+   als“ wieder).
 7. ACP → Wartung → Daten aktualisieren (Statistiken, Benutzerzähler) und Cache leeren.
 
 Kontrolle: Paketliste und Stilliste bleiben durch das Entfernen der Testdaten unverändert, sofern Schritt 4 das

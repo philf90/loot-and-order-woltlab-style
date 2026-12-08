@@ -151,7 +151,7 @@ Phase 8a-5 – Seitenleisten-Boxen, Benutzerleiste als Reiter, Footer nach Mocku
 | `$lo-box-frame-width-y` / `-x` | `9px` / `8px` | Rahmenstärke im Layout (Innenlinie des Rahmens) |
 | `$lo-box-frame-fallback` / `$lo-box-bg` | `#6E665F` / `#181817` | Rückfall-Rahmenfarbe ohne Bild / Boxfläche (Innenfläche des gelieferten Rahmens, Mittel RGB 24,24,23) |
 | `$lo-box-plate-height` | `38px` | Titelschild (`frames/sidebar-title-plate.webp`, 3-Slice mit `fill`) |
-| `$lo-box-plate-slice-left/-right`, `$lo-box-plate-cap-left/-right` | `39`/`33`, `19.5px`/`16.5px` | Spitzen des Schilds (Bildpixel / CSS-px bei 2x) |
+| `$lo-box-plate-slice-left/-right`, `$lo-box-plate-cap-left/-right` | `39`/`39`, `19.5px`/`19.5px` | Spitzen des Schilds (Bildpixel / CSS-px bei 2x); seit 0.6.28 symmetrisch (bis 0.6.27 rechts `33`/`16.5px`) |
 | `$lo-box-plate-left` | `12px` | Schild beginnt 12 px innerhalb der Außenkante des Rahmens |
 | `$lo-box-plate-text` / `-text-hover` | `#F3E9D8` / `$lo-gold-light` | Titel auf dem Schild (Inter 17 px, 700); gerendert 8,66–8,80 : 1 |
 | `$lo-user-tab-padding-x` / `-icon` / `-icon-font` / `-avatar` | `12px` / `24px` / `20px` / `26px` | Benutzerleiste als Reiter (Form und Farben wie Hauptmenü-Reiter) |

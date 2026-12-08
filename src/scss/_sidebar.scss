@@ -66,6 +66,31 @@
 		}
 	}
 
+	// Box „Dein Charakter“ (CMS-Box Typ „Template“, CSS-Klasse loCharacterBox; content/boxes/character-box.tpl, ersetzt
+	// „Angemeldet als“; Phase 8b). Gäste: Die Box ist im ACP auf „Registrierte Benutzer“ beschränkt; fehlt die
+	// Beschränkung, gibt die Vorlage nichts aus, der Core zeigt die Box aber mit Titel (Box::hasContent() prüft nur den
+	// Vorlagentext) – ohne Profilteil daher ausblenden (Rückfall). Linkliste darunter mit Symbol
+	// und Zähler wie in der Benutzerleiste, durch eine Trennlinie vom Profil abgesetzt.
+	.box.loCharacterBox:not(:has(.loCharacterBox__profile)) {
+		display: none;
+	}
+
+	.loCharacterBox__links {
+		border-top: 1px solid $lo-parchment-rule;
+		margin-top: 12px;
+		padding-top: 8px;
+
+		.boxMenuLink {
+			align-items: center;
+			column-gap: 8px;
+			display: flex;
+		}
+
+		.boxMenuLinkTitle {
+			flex: 1 1 auto;
+		}
+	}
+
 	// Registrierungs-Box (box.boxInfo) und andere Info-Boxen: in der Seitenleiste Palette statt
 	// Status-Petrol (Befund Phase 3); Kontraste wie Seitenleiste (7,53/7,45 : 1).
 	.box.boxInfo {

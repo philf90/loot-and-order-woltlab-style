@@ -42,12 +42,23 @@ Einordnung jeder Abweichung:
 | A11 | Banner-Kopfzeile | „WORLD OF WARCRAFT GILDE“ über dem Titel | Unterzeile unter dem Titel | Core/Inhalt (Text der Inhaltsbox) |
 | A12 | Titel-Badges in Boxen | – | Zähler-Badge (z. B. „Profil-Besucher 1“) liegt auf der rechten Endkappe der Titelplakette | offen (gefunden in der Kontrast-Gegenprüfung, `qa-suite.md`); kein Kontrastproblem |
 | A13 | Forenzeile | Themen/Beiträge als eigene Spalte zwischen Beschreibung und letztem Beitrag | „Themen: n Beiträge: n“ unter der Beschreibung (`.wbbBoardNode__stats`) | Core: Anordnung der Forenausgabe (WBB); `_forum.scss` setzt nur Fläche, Innenabstand und Trennlinien, keine Positionen |
-| A14 | Forensymbole | je Forum ein eigenes Symbol (Megafon, Sprechblase, Schwerter …) | alle Foren mit `folder-open` (Standardsymbol des Forums) | offen: Ob das Forum je Forum eigene Symbole erlaubt (ACP), ist nicht geprüft; falls ja, wäre es Inhalt |
+| A14 | Forensymbole | je Forum ein eigenes Symbol (Megafon, Sprechblase, Schwerter …) | alle Foren mit `folder-open` (Standardsymbol des Forums) | Core/Inhalt: geprüft 2026-12-08 (Forum-ACP der Testinstanz, nur gelesen, Freigabe „zu 3: ja“): Das Bearbeitungsformular jedes Forums hat einen Abschnitt Symbol (`#boardIconContainer`) mit Symbol und Farbe je Zustand – Standard, Ungelesen, Archiv, Externer Link (`iconData[default][iconName]` = `folder-open;false` usw.). Eigene Symbole je Forum sind Inhalt im ACP |
 
 ## Fazit
 
-Alle Abweichungen außer A12 und A14 sind entweder dokumentierte Entscheidungen oder betreffen Inhalte und Core-Elemente, die
-ein vorlagenfreier Stil nicht erzeugt. A12 ist eine kleine optische Unsauberkeit, A14 eine offene Prüffrage; beide werden als offene Punkte geführt. Außerdem
+Alle Abweichungen außer A12 sind entweder dokumentierte Entscheidungen oder betreffen Inhalte und Core-Elemente, die
+ein vorlagenfreier Stil nicht erzeugt. A12 ist eine kleine optische Unsauberkeit; sie bleibt laut Rückmeldung 2026-12-08
+(„zu 2: nein“) wie sie ist, ebenso die Kürzung langer Boxtitel. A14 ist seit 2026-12-08 geklärt (Inhalt). Außerdem
 beobachtet (kein Mockup-Bezug): Lange Boxtitel werden auf der Titelplakette mit Ellipsis gekürzt, z. B. „Einstellungen
 und Privatsphäre“ in der Kontoseitenleiste (1440 px, 18 px zu breit; gewollt laut `frame-integration.md`, aber
 Informationsverlust).
+
+## Nachtrag 0.6.28 (Rückmeldung 2026-12-08)
+
+- Seitenleisten-Boxen: Titelplakette spiegelsymmetrisch (vorher um 180° gedreht, Spitzen auf unterschiedlicher Höhe);
+  kein dunkles Band mehr hinter der Plakette: Boxen mit Pergamentinhalt sind bis an den Rahmen Pergament (A6 bleibt
+  bewusst abweichend vom dunklen Mockup, jetzt ohne abgesetzten Kopf).
+- Benutzerbox: CMS-Box „Dein Charakter“ (Typ Template, `content/boxes/character-box.tpl`) mit Plakette und den Zielen der
+  Benutzerleiste (Kontrollzentrum, Benachrichtigungen, Moderation, Konversationen mit Zählern); ersetzt „Angemeldet als“.
+  Inhalt im ACP, nicht Teil des Stilpakets; lokal angelegt, auf der Testinstanz nur mit Freigabe.
+- Avatare: Rahmen der Volk-Klasse-Bilder zentriert (Avatar-Paket 0.1.3, `docs/avatar-package.md`).

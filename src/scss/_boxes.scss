@@ -126,6 +126,29 @@
 		+ .boxContent:not(:has(> .tabularBox, > .section > .sectionHeader)) {
 		margin-top: 8px;
 	}
+
+	// Kein dunkles Band hinter dem Titelschild (Rückmeldung 2026-12-08: „sehr abgesetzt und nicht harmonisch“; drei
+	// Varianten lokal verglichen, Phase 8b): Die ganze Box ist Pergament, das Schild sitzt auf der oberen Rahmenleiste
+	// und wirft einen leichten Schatten auf das Pergament. Nur Boxen, deren Inhalt selbst Pergament ist (Ausnahmen wie
+	// oben: Tabellen- und Abschnittsboxen behalten den dunklen Grund). Die Inhaltsfläche wird durchsichtig, damit die
+	// Textur ohne Versatz durchläuft; ihre Farbvariablen (Tinte) bleiben. :has() darf nicht in :has() stehen (sonst
+	// verwirft der Browser die Regel), daher die Ausnahmen als zweites :not(:has()).
+	.box:not(.boxBorderless, .loHero, .boxError, .boxWarning, .boxSuccess):has(> .boxTitle + .boxContent):not(
+			:has(> .boxContent > .tabularBox, > .boxContent > .section > .sectionHeader)
+		) {
+		background-color: $lo-parchment-bg;
+		background-image: lo-image("textures/parchment-light.webp");
+		background-repeat: repeat;
+
+		> .boxTitle {
+			filter: drop-shadow(0 2px 3px rgba(30, 14, 10, 0.55));
+		}
+
+		> .boxTitle + .boxContent {
+			background: none;
+			border-top-width: 0;
+		}
+	}
 }
 
 // Bearbeiten-Schaltfläche der Boxen (nur für Administratoren): Core zeigt sie nur bei Mausberührung (layout/box.scss:

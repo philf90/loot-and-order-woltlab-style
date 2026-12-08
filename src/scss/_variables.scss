@@ -236,12 +236,13 @@ $lo-box-frame-width-y: 9px;
 $lo-box-frame-width-x: 8px;
 $lo-box-frame-fallback: #6e665f;
 $lo-box-bg: #181817; // Steinfläche des Originals (Mittelwert der Innenfläche x 200–1250, y 260–860: 24, 24, 23)
-// Titelschild (frames/sidebar-title-plate.webp, 396 × 76 = 2x): Enden links 39, rechts 33 Bild-px
+// Titelschild (frames/sidebar-title-plate.webp, 396 × 76 = 2x): Enden je 39 Bild-px, spiegelsymmetrisch seit 0.6.28
+// (bis 0.6.27 rechts 33: Original um 180° gedreht statt gespiegelt, scripts/make-derivatives.py)
 $lo-box-plate-height: 38px;
 $lo-box-plate-slice-left: 39;
-$lo-box-plate-slice-right: 33;
+$lo-box-plate-slice-right: 39;
 $lo-box-plate-cap-left: 19.5px;
-$lo-box-plate-cap-right: 16.5px;
+$lo-box-plate-cap-right: 19.5px;
 $lo-box-plate-left: 12px; // Spitze links hinter der Eckspitze (12 px ab Außenkante)
 $lo-box-plate-text: #f3e9d8; // Mockup: helle, fette Grotesk
 $lo-box-plate-text-hover: $lo-gold-light;

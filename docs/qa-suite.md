@@ -154,6 +154,26 @@ Werkzeugkorrektur in diesem Lauf: Der erwartete 403 der Gastseite „Benutzergru
 Konsolenfehler und wurde als Befund gezählt; seither gleicht die Suite diese Meldung mit `LO_EXPECT_HTTP` ab
 (Gegenprobe ohne die Variable: weiterhin 3 Befunde – HTTP 403, Konsole, Seitenstatus).
 
+## Endlauf 0.6.28 (2026-12-08)
+
+Rückmeldung 2026-12-08 umgesetzt (Plakette symmetrisch, Pergament bis an den Rahmen, Box „Dein Charakter“ lokal,
+Avatar-Paket 0.1.3 lokal). Getestet wurde Build `109d4332…` (lokal ID 13, Testinstanz ID 10); er unterscheidet sich vom
+Commit-Stand (`0b8496a3…`) nur in einem SCSS-Kommentar, das kompilierte CSS ist byte-identisch (nachgebaut und mit
+`cmp` verglichen, `development-environment.md` §5c-19). Alle Läufe tatsächlich ausgeführt:
+
+| Instanz / Rolle | Seiten | Viewports | Läufe | Befunde | Hinweise (eingeordnet) | Fokusstopps / Rücksprünge |
+|---|---|---|---:|---:|---|---|
+| Testinstanz, Gast | wie 0.6.27 (12 Seiten) | 5 | 60 | 0 | markup 72, inline 86, core 15 | 507 / 19 |
+| Testinstanz, `lo_test_officer` | wie 0.6.27 (6 Seiten) | 1440, 1024, 390 | 18 | 0 | markup 7, inline 8, core 36 | 370 / 10 |
+| lokal, Gast | Vorgabeseiten (8) | 5 | 40 | 0 | markup 6 (`.userCard__onlineIndicator`, Core: Administrator war angemeldet und erscheint in „Team-Mitglieder online“) | 159 / 10 |
+| lokal, Administrator | Dashboard (mit „Dein Charakter“), Kontoverwaltung, Benachrichtigungen, Moderation | 1440, 1024, 390 | 12 | 0 | – | 148 / 6 |
+
+Netzwerk: kein Request an fremde Hosts oder `/reference/`. Der erste lokale Administrator-Lauf überschnitt sich mit dem
+Neuanlegen der Box (Zugangsbeschränkung ergänzt) und wurde mit dem Endstand wiederholt; gezählt ist nur die Wiederholung.
+Box „Dein Charakter“ lokal zusätzlich geprüft: Administrator sieht Profil, Kontrollzentrum, Benachrichtigungen,
+Moderation (Ziele `account-management/`, `notification-list/`, `moderation-list/&filters[status]=0`), keine
+Konsolenfehler; Gast: Box nicht im HTML (Zugangsbeschränkung). Zähler per DOM simuliert nur für die Layoutprobe.
+
 ## Moderierte Benutzergruppe (Render-Test)
 
 Gruppe 6 „Testgruppe Raid (QS)“ (Typ „Moderierte Benutzergruppe“, Gruppenleiter `lo_test_officer`; Anlage siehe
