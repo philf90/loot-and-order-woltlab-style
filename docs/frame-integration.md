@@ -36,6 +36,11 @@ not fit together, the mockup frames have small corner ornaments; new owner asset
   (`border-image-slice: 0 39 0 39 fill` since 0.6.28, both ends mirrored from the left end; before: `0 33 0 39`, the
   source plate is rotated by 180° rather than mirrored) on the `.boxTitle` itself, 38 px high, width follows the text
   (`width: fit-content`, `nowrap` with ellipsis); it sits on the top frame edge like the plate in the mockup.
+- Since 0.6.31 the stone inside the right end continues the middle (owner feedback on 0.6.30: "auf der rechten Seite
+  passt der Hintergrund bei der Kappe nicht zum Rest des Badges"): the mirrored left end carried the darker stone of the
+  left edge (mean luminance 25.1 next to 50.6 at the end of the middle); `scripts/make-derivatives.py` now replaces, row
+  by row, everything between the seam and the first bright metal column with the middle mirrored at the seam (3 px of
+  the original kept before the metal, 4 px blend) → 50.1.
 - Since 0.6.30 the plate sits 12 px above the outer edge (`$lo-box-plate-raise`; owner feedback on 0.6.28: caps "nicht
   sauber integriert"). Measured in the source: the plate tip lies at 84 % of the rail height (rail y 128–166, tip y 160),
   the top rail runs into the right tip. Here the rail is 9 px and the tip 20 px below the plate top → 12 px raise (tip

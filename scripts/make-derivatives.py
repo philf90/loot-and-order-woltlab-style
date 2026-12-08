@@ -170,6 +170,20 @@ plate = Image.new("RGBA", (532, 102), (0, 0, 0, 0))
 plate.paste(cap, (0, 0))
 plate.paste(mid, (62, 0))
 plate.paste(cap.transpose(Image.FLIP_LEFT_RIGHT), (470, 0))
+#    Phase 8b (Rückmeldung 2026-12-08 zu 0.6.30: „auf der rechten Seite passt der Hintergrund bei der Kappe nicht zum Rest
+#    des Badges“): Das gespiegelte linke Ende trägt den dunklen Steingrund des linken Rands (Helligkeit innen x 470–483,
+#    y 30–71: 25,1) neben dem hellen Grund am rechten Ende der Mitte (x 450–469: 50,6). Seit 0.6.31 wird in jeder Zeile
+#    alles zwischen Naht (x 470) und erster heller Metallspalte (L ≥ 120 oder Alpha 0) durch die an der Naht gespiegelte
+#    Mitte ersetzt – damit an der Naht stetig, auch das dunkle Band unten; 3 px vor dem Metall bleibt das Original
+#    (innere Schattenlinie), Übergang über 4 px. Nachher innen 50,1.
+pp, pl = plate.load(), plate.convert("L")
+for y in range(plate.height):
+    xb = next((x for x in range(470, plate.width) if pp[x, y][3] == 0 or pl.getpixel((x, y)) >= 120), plate.width)
+    stop = xb - 3
+    for x in range(470, stop):
+        src, own = pp[2 * 470 - 1 - x, y], pp[x, y]
+        w = 1.0 if stop - x > 4 else (stop - x) / 5
+        pp[x, y] = tuple(round(src[i] * w + own[i] * (1 - w)) for i in range(3)) + (own[3],)
 plate = plate.resize((396, 76), Image.LANCZOS)
 plate.save(A / "frames/sidebar-title-plate.webp", "WEBP", quality=88, method=6)
 print("sidebar-title-plate", plate.size)

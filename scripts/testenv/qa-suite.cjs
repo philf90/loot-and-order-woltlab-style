@@ -56,6 +56,11 @@ const USE_AXE = process.env.LO_AXE !== '0';
 //   core   – belegte Einzelfälle aus Core-/Forum-Markup oder -JavaScript (Selektor-Muster)
 //   inline – target-size bei Links innerhalb einer Textzeile mit weiterem Text (WCAG 2.5.8 Ausnahme „Inline“: Größe
 //            durch die Zeilenhöhe des umgebenden Texts begrenzt)
+//   covered – target-size eines Ziels hinter dem geöffneten Mobilmenü (Aktion menu): nur wenn das Menü offen ist
+//            (.pageHeaderMenuMobile aria-expanded="true"), das Ziel nicht im Menü liegt und an allen Prüfpunkten
+//            (Raster 8 px) seines sichtbaren Teils im Fenster ein Element des Menüs (.pageMenuContainer) obenauf liegt –
+//            das Ziel ist dann nicht erreichbar, solange das Menü offen ist (Fall 0.6.30: freier Streifen unterhalb der
+//            Fensterkante, docs/qa-suite.md §Endlauf 0.6.30). Freigabe des Projektverantwortlichen 2026-12-08.
 const MARKUP_RULES = ['aria-prohibited-attr'];
 const CORE_PATTERNS = [
   // WoltLabSuite.Core.min.js erzeugt die Scroll-Schaltflächen schmaler Reitermenüs als <button> nur mit Icon
@@ -208,6 +213,18 @@ async function tabWalk(page, steps, within) {
                   const el = document.querySelector(n.target[0]);
                   const box = el && el.closest('ul, ol, p, dd, td');
                   if (box && box.textContent.replace(/\s+/g, ' ').trim().length - el.textContent.trim().length >= 3) return 'inline';
+                  const menu = document.querySelector('.pageMenuContainer');
+                  if (el && menu && !menu.contains(el) && document.querySelector('.pageHeaderMenuMobile[aria-expanded="true"]')) {
+                    const r = el.getBoundingClientRect();
+                    const x0 = Math.max(r.left, 0), x1 = Math.min(r.right, innerWidth), y0 = Math.max(r.top, 0), y1 = Math.min(r.bottom, innerHeight);
+                    let points = 0, covered = 0;
+                    for (let y = y0 + 0.5; y < y1; y += 8) for (let x = x0 + 0.5; x < x1; x += 8) {
+                      points++;
+                      const hit = document.elementFromPoint(x, y);
+                      if (hit && menu.contains(hit)) covered++;
+                    }
+                    if (points === covered) return 'covered';
+                  }
                 }
                 return null;
               }),

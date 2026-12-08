@@ -61,6 +61,7 @@ sind. Ein einziger nicht eingeordneter Knoten macht den ganzen Verstoß zum Befu
 | `core` | `button-name` | `.tabMenuOverlayRight` | `WoltLabSuite.Core.min.js` erzeugt die Scroll-Schaltfläche schmaler Reitermenüs als `<button>` nur mit Icon |
 | `core` | `label-content-name-mismatch` | `.reactionSummary` (sichtbar Zahl, `aria-label` „Reaktionen auflisten“), `.wsShareButton` (sichtbar „#1“, `aria-label` „Teilen“), Menü-/Benutzerleisten-Links mit `.badge` (`a[aria-label="Forum (2 neue Einträge)"]`, `a[data-tooltip="Moderation"]`) | Beschriftung und sichtbarer Text kommen aus Core-/Forum-Templates |
 | `core` | `label` | `.jsClipboardItem` in `label.messageClipboardCheckbox` | Auswahl-Checkbox der Zwischenablage ohne Text (nur für Moderatoren sichtbar) |
+| `covered` | `target-size` | „Benutzerkonto erstellen“ (`.formSubmit > .buttonPrimary.button`, Box „Registrierung“) bei geöffnetem Mobilmenü, lokal 390 × 844 (§Endlauf 0.6.30) | Ziel liegt hinter dem offenen Mobilmenü und ist nicht erreichbar, solange es offen ist. Regel der Suite (Freigabe des Projektverantwortlichen 2026-12-08, „zu 2: ja“): Menü offen (`.pageHeaderMenuMobile[aria-expanded="true"]`), Ziel nicht in `.pageMenuContainer`, und an allen Prüfpunkten (Raster 8 px) seines sichtbaren Teils im Fenster liegt ein Element des Menüs obenauf (`elementFromPoint`). Gegenprobe 2026-12-08 (Klassifizierungscode der Suite auf die Seite angewandt): zwei eingefügte, sichtbare 10-px-Links außerhalb des Menüs bleiben Befunde |
 | `inline` | `target-size` | Autor- und Forenlink in `.messageGroupInfo` (Themenzeile „Autor · Forum · Datum“) | WCAG 2.5.8, Ausnahme „Inline“: Ziel steht in einer Textzeile, Größe durch die Zeilenhöhe begrenzt. Regel der Suite: das nächste `ul/ol/p/dd/td` enthält mindestens 3 Zeichen weiteren Text. Das ist eine Heuristik. Die Suite gibt je Verstoß nur 4 Knoten aus; deshalb wurden alle `target-size`-Knoten einmal vollständig abgeglichen (Testinstanz, 1440 px: Dashboard und Board 5 als Gast, Dashboard als Offizier; 15 Knoten): alle in `ul.inlineList.dotSeparated.small` mit 26–47 Zeichen weiterem Text |
 
 Die Muster stehen in `qa-suite.cjs` (`MARKUP_RULES`, `CORE_PATTERNS`). Neue Muster nur mit Beleg in dieser Tabelle.
@@ -198,6 +199,22 @@ gezählte freie Streifen liegt damit unterhalb der Fensterkante, der Knopf ist b
 Ausgelöst durch die 15 px Abstand über der Seitenleiste (Knopf rutscht an die Fensterkante); bis 0.6.28 lag er ganz
 unter einem Menülink. Eingeordnet als Messartefakt, die Suite wurde dafür **nicht** geändert, der Befund bleibt gezählt.
 Auf der Testinstanz tritt er nicht auf (andere Seitenhöhe).
+
+## Endlauf 0.6.31 (2026-12-08)
+
+Rückmeldung zu 0.6.30 umgesetzt (Steingrund im rechten Ende des Titelschilds wie die Mitte) und Einordnung `covered`
+ergänzt (§Einordnung). Getestet wurde Build `e98ec15b…` (lokal ID 13, Testinstanz ID 10), gleiche Seitenlisten, alle
+Läufe tatsächlich ausgeführt:
+
+| Instanz / Rolle | Läufe | Befunde | Hinweise (eingeordnet) | Fokusstopps / Rücksprünge |
+|---|---:|---:|---|---|
+| Testinstanz, Gast | 60 | 0 | markup 72, inline 78, core 15 | 505 / 19 |
+| Testinstanz, `lo_test_officer` | 18 | 0 | markup 7, inline 8, core 36 | 374 / 10 |
+| lokal, Gast | 40 | 0 | markup 6, covered 1 (der Fall aus §Endlauf 0.6.30) | 159 / 10 |
+| lokal, Administrator | 12 | 0 | – | 148 / 6 |
+
+Netzwerk: kein Request an fremde Hosts oder `/reference/`. Testinstanz: ausgeliefertes
+`images/style-3/frames/sidebar-title-plate.webp` SHA-256-gleich mit dem Repository.
 
 ## Moderierte Benutzergruppe (Render-Test)
 

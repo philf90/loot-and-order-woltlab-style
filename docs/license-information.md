@@ -46,3 +46,35 @@ Core-Lizenz: LGPL-2.1-or-later.
 
 Lizenz des Stils selbst (SCSS, Variablen, Build-Skripte) ist noch nicht festgelegt; `style.xml` enthält deshalb
 kein `license`-/`copyright`-Element. Festlegung durch den Projektverantwortlichen vor Release (Phase 10).
+
+### Vorschläge zu Lizenz und Paketkennung (2026-12-08, Entscheidung offen)
+
+Erstellt auf Wunsch des Projektverantwortlichen („erstelle Vorschläge, wie das Paket am besten heißen soll und welche
+Lizenz genutzt werden soll“). Keine Rechtsberatung.
+
+Paketkennung (Feld `name` in `package.xml`; Core 6.2.9 `Package::isValidPackageName()`: mindestens drei durch Punkte
+getrennte Teile aus `[a-zA-Z0-9_-]`, 3–191 Zeichen; WoltLab selbst nutzt umgekehrte Domains, z. B. `com.woltlab.wcf`):
+
+| Variante | Stil | Avatar-Paket | Voraussetzung |
+|---|---|---|---|
+| A (empfohlen) | `de.pf90.lootandorder.style` | `de.pf90.lootandorder.avatars` | Domain `pf90.de` gehört dem Projektverantwortlichen (bisher nur als Host der Testinstanz belegt) |
+| B | `<gildendomain>.lootandorder.style` | `<gildendomain>.lootandorder.avatars` | eigene Domain der Gilde |
+| C | `com.github.philf90.lootandorder.style` | `com.github.philf90.lootandorder.avatars` | ohne eigene Domain; an das GitHub-Konto gebunden |
+
+Die Kennung ist für WoltLab die Identität des Pakets: Eine geänderte Kennung ist ein neues Paket. Wechsel daher vor
+dem Einsatz auf der Zielseite; auf der Testinstanz alte Pakete deinstallieren und neu installieren (Profilfelder Volk/
+Klasse des Avatar-Pakets vorher lokal auf Datenverlust prüfen). Anzeigenamen können bleiben („Loot & Order – Horde
+Edition“, „Loot & Order – Avatare nach Volk und Klasse“).
+
+Lizenz – Empfehlung: getrennt nach Bestandteil.
+
+| Bestandteil | Vorschlag | Begründung |
+|---|---|---|
+| Eigener Code (SCSS, Variablen, Skripte, `content/`-Vorlagen) | MIT (`SPDX: MIT`) | kurz, erlaubt Weitergabe und Anpassung, nur Hinweis auf Urheber und Lizenz nötig; verträglich mit der LGPL des Core (es wird kein Core-Code gebündelt) |
+| Grafiken (Logo-Ableitungen, Hintergründe, Rahmen, Avatare) | „Alle Rechte vorbehalten – Nutzung nur für Loot & Order“ | enthalten das Horde-Emblem und Warcraft-Motive (Marken bzw. geschützte Gestaltungen von Blizzard, §10 `technical-analysis.md`, V8): dafür kann das Projekt keine offene Lizenz erteilen; KI-erzeugte Bilder sind urheberrechtlich zudem unsicher |
+| Cinzel | SIL OFL 1.1 (bleibt) | Lizenzdatei liegt bei |
+
+Alternative: alles „Alle Rechte vorbehalten“ (einfachste Variante, wenn keine Weitergabe geplant ist). Nicht empfohlen:
+GPL/LGPL (Copyleft ohne Nutzen für einen Gildenstil), CC BY-SA für die Grafiken (Rechte an Blizzard-Motiven nicht
+übertragbar). Umsetzung nach Entscheidung: `<license>` in `package.xml` (Text, mehrfach je Sprache möglich),
+`<license>`/`<copyright>` in `style.xml` (je ein Textfeld), `LICENSE` im Repository.

@@ -2,7 +2,7 @@
 
 Custom style for WoltLab Suite 6.2.9, for the World of Warcraft Forever Horde guild Loot & Order (EU Normal).
 
-Status (2026-12-08): Phase 8 (quality control) in progress, 8b QA suite done with style v0.6.27, owner feedback implemented in v0.6.28/v0.6.30 (acceptance of the plate caps pending); style package v0.6.30 and avatar package v0.1.3 installed and tested locally and on the owner's test instance (not on the target site). Two packages:
+Status (2026-12-08): Phase 8 (quality control) in progress, 8b QA suite done with style v0.6.27, owner feedback implemented in v0.6.28–v0.6.31 (acceptance of the title plate pending); style package v0.6.31 and avatar package v0.1.3 installed and tested locally and on the owner's test instance (not on the target site). Two packages:
 
 - Style: sources in `src/`, build `LO_WCF_DIR=<wcf-dir> bash scripts/build.sh` → `dist/`.
 - Avatar package (default avatar by race and class): sources in `packages/avatars/`, build `bash scripts/build-avatars.sh` → `dist/avatars/`; see docs/avatar-package.md.

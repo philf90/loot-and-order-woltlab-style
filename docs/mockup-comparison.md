@@ -71,3 +71,8 @@ Informationsverlust).
   Glühen des Rahmens (`docs/frame-integration.md`). Größenverhältnis bleibt abweichend: Im Original ist das Schild knapp
   doppelt so hoch wie die Leiste, hier gut viermal (38 zu 9 px), weil der Titel lesbar bleiben muss (17 px Schrift).
 - Box „Dein Charakter“ und Avatar-Paket 0.1.3 auf der Testinstanz.
+
+## Nachtrag 0.6.31 (Rückmeldung 2026-12-08 zu 0.6.30)
+
+- Kappen „synchron und harmonisch“; der dunklere Steingrund im rechten Ende ist ersetzt, der Grund läuft von der Mitte
+  ohne Kante in die Kappe (`docs/frame-integration.md`).

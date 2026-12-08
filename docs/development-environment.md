@@ -797,6 +797,26 @@ als“ nicht mehr im HTML; alle vier Titelschilder 12 px über der Box, Filter m
 Lokal in 1440, 1024, 768 und 375 px: Oberkante aller Titelschilder sichtbar (`elementFromPoint`). Screenshots im
 Repository: `tests/screenshots/phase8b-v0.6.30/` (lokal); Screenshot der Testinstanz nur im Arbeitsverzeichnis.
 
+### 5c-21. Update auf v0.6.31 (Steingrund im rechten Schildende, QS-Einordnung `covered`, 2026-12-08)
+
+Rückmeldung (Projektverantwortlicher, 2026-12-08) zu 0.6.30: „zu 1: nein … Die Kappen sind jetzt synchron und
+harmonisch. Aber auf der rechten Seite passt der Hintergrund bei der Kappe nicht zum Rest des Badges. Das trifft auf
+alle Karten mit dem Badge und den Kappen zu / zu 2: ja / zu 3: erstelle Vorschläge, wie das Paket am besten heißen
+soll und welche Lizenz genutzt werden soll“.
+
+- Ursache (gemessen in der Ableitung, 532 × 102): Das rechte Ende ist das gespiegelte linke Ende und trägt dessen
+  dunklen Steingrund (Helligkeit innen x 470–483, y 30–71: 25,1) direkt neben dem helleren Grund am Ende der Mitte
+  (x 450–469: 50,6). Korrektur in `scripts/make-derivatives.py` (Grund der Mitte an der Naht gespiegelt fortgesetzt),
+  nachher 50,1; im 2x-Bild 50,2 zu 51,0. Nur `sidebar-title-plate.webp` geändert (9010 B, `e7e38d9f…`).
+- Stil 0.6.31 (Freigabe: Stil-Updates je Phase): Archiv `e98ec15b2e8b716cf3b380794e8fd7993c0e49536c0a8585ed357025c61fd5f8`
+  (zweiter Build identisch); lokal ID 13 `step=success` (MariaDB/Apache waren gestoppt und wurden neu gestartet);
+  Testinstanz ID 10 18:32–18:34 UTC, `claude_test`, `LO_POST_GAP_MS=20000`, `step=success`, keine Seitenfehler.
+- QS-Suite (Freigabe „zu 2: ja“): Einordnung `covered` für `target-size` hinter dem geöffneten Mobilmenü
+  (`docs/qa-suite.md` §Einordnung) mit Gegenprobe.
+- Paketkennung und Lizenz: Vorschläge in `docs/license-information.md` (Entscheidung offen, nichts umgestellt).
+
+Prüfung: `docs/qa-suite.md` §Endlauf 0.6.31; Screenshot `tests/screenshots/phase8b-v0.6.31/` (lokal, vorher/nachher).
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die
