@@ -711,6 +711,25 @@ Prüfung:
 
 Screenshots: `tests/screenshots/avatars-v0.1.2/` (lokale Instanz).
 
+### 5c-18. Updates auf v0.6.22 bis v0.6.27 (Phase 8b QS-Suite, 2026-12-08)
+
+Freigabe: Phase 8b (Projektverantwortlicher 2026-12-08: „zu 4: ja“); Stil-Updates je Phase auf der Testinstanz sind
+freigegeben. Je Update eine Anmeldung `claude_test`, `LO_POST_GAP_MS=20000`, Ergebnis `step=success`, keine
+Seitenfehler; das Paket bleibt ID 10 (Testinstanz) bzw. 13 (lokal).
+
+| Version | Inhalt | SHA-256 (Anfang) | Testinstanz |
+|---|---|---|---|
+| 0.6.22 | Unterstreichung von Links im Fließtext (Teil 1) | nicht festgehalten | nur lokal |
+| 0.6.23 | `.boxEditButton` im Fokus sichtbar | `177f7e10…` | 11:32 UTC |
+| 0.6.24 | Linkunterstreichung (Teil 2), Editor-Reiter ≤ 768 px mit zugänglichem Namen | `512532cd…` | Uhrzeit nicht festgehalten |
+| 0.6.25 | Abstand `dl.dataList` ≥ 24 px | `045c6931…` | Uhrzeit nicht festgehalten |
+| 0.6.26 | Pflichtfeld-Sternchen 5,30 : 1 statt 3,03 : 1 | `8e2b2e3000bc7c250b6038889735d3dbbc75c15d1ced89e62cc0541bb149d152` | 12:10–12:12 UTC |
+| 0.6.27 | Reaktionszahl in Themenlisten 5,65 : 1 statt 3,45 : 1 | `d5925844eba7069bf3e4e34d650f186552fc4cc33c627a18fb6e2c93e4202e58` | 12:17–12:20 UTC |
+
+Prüfung: `docs/qa-suite.md` (Endlauf 0.6.27, Kontrast-Gegenprüfung, Render-Test der moderierten Gruppe).
+Screenshots im Repository: `tests/screenshots/phase8b-v0.6.27/` (lokale Instanz, Mockup-Vergleich); Screenshots der
+Testinstanz nur im Arbeitsverzeichnis.
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die
@@ -836,6 +855,15 @@ setzen).
   | 5 | `lo_test_veteran` | Tauren (`tauren`) | Magier (`mage`) | `mage.png` (Klasse, kein Bild Tauren-Magier) |
   | 6 | `lo_test_shaman` | Himmelsgeborenen (`skyborne`) | Schamane (`shaman`) | `skyborne-shaman.png` (Volk-Klasse) |
 
+- **Phase 8b (freigegeben 2026-12-07: „eine moderierte Benutzergruppe auf der Testinstanz“), moderierte Gruppe:**
+  `scripts/testenv/create-moderated-group.cjs` über das ACP-Formular `user-group-add` (Felder vorher nur lesend
+  ausgelesen): Name „Testgruppe Raid (QS)“, Beschreibung „Testgruppe für die Stilprüfung Loot & Order (Phase 8b). Kann
+  nach der Abnahme gelöscht werden.“, Typ „Moderierte Benutzergruppe“ (`groupType` 6), Gruppenleiter
+  `lo_test_officer`, alle übrigen Felder und Rechte auf den Vorgaben des Formulars. Testinstanz 2026-12-08, eine
+  Anmeldung `claude_test`, `LO_POST_GAP_MS=20000`: 12:34:00 Anmeldung, 12:34:19 AJAX-POST (vermutlich
+  Namensvorschläge des Leiterfelds), 12:34:39 POST `user-group-add` HTTP 200, Meldung „Der Eintrag wurde gespeichert.“
+  → **Gruppe ID 6**. Keine Mitglieder hinzugefügt, keine Bewerbung abgeschickt.
+
 ### 5e. Entfernen der Testdaten (Anleitung, noch nicht ausgeführt)
 
 1. Forum-ACP → Foren: Foren 12, 11, 10, 9, 8, 6, 5, 4, 7, 3 löschen (entfernt Themen 1–8, Beiträge 1–29,
@@ -853,9 +881,10 @@ setzen).
    Profileditor auf „Keine Angabe“ setzen. Das Paket selbst (Paketliste ID 11) über ACP → Pakete deinstallieren, falls es
    nicht bleiben soll – das löscht die Auswahl **aller** Benutzer (Spalten der Benutzeroptionen) und stellt die
    Initialen des Core wieder her.
-5. ACP → Darstellung → Boxen: Box „Loot & Order – Gildenzeile im Footer“ löschen (8a-6; nur falls die Gildenzeile nicht
+5. ACP → Benutzer → Benutzergruppen: Gruppe 6 „Testgruppe Raid (QS)“ löschen (Phase 8b).
+6. ACP → Darstellung → Boxen: Box „Loot & Order – Gildenzeile im Footer“ löschen (8a-6; nur falls die Gildenzeile nicht
    bleiben soll – sie ist Inhalt für den Footer nach Mockup).
-6. ACP → Wartung → Daten aktualisieren (Statistiken, Benutzerzähler) und Cache leeren.
+7. ACP → Wartung → Daten aktualisieren (Statistiken, Benutzerzähler) und Cache leeren.
 
 Kontrolle: Paketliste und Stilliste bleiben durch das Entfernen der Testdaten unverändert, sofern Schritt 4 das
 Avatar-Paket nicht deinstalliert (das Stilpaket ist davon getrennt, §5c-2 ff.; keine Systemoptionen geändert).
@@ -941,6 +970,12 @@ Avatar-Paket nicht deinstalliert (das Stilpaket ist davon getrennt, §5c-2 ff.; 
    Dialoge/Dropdowns). Anlass v0.6.0: Mit programmatischem `focus()` setzt Chromium bei Links kein `:focus-visible`;
    ein Screenshot zeigte deshalb fälschlich keinen Rahmen – erst die Tab-Taste und dieses Werkzeug zeigten die
    tatsächliche Ursache (Core-Container schneiden den Rahmen ab, `implementation-plan.md` Phase 8a).
+10. QS-Suite (Phase 8b, nur GET): `node scripts/testenv/qa-suite.cjs <baseUrl> [screenshotDir]` – Seiten ×
+   Viewports mit HTTP, Konsole, Netzwerk, Überlauf, axe-core (lokal aus `tests/qa`, einmalig `cd tests/qa && npm ci`)
+   und Tastaturfokus; Kontrast-Gegenprüfung mit `axe-incomplete-selectors.cjs` + `measure-contrast.cjs`. Aufruf,
+   Umgebungsvariablen, Einordnung und Ergebnisse: `docs/qa-suite.md`.
+11. Moderierte Testgruppe (nur mit Freigabe, ein POST): `node scripts/testenv/create-moderated-group.cjs <baseUrl>
+   <Name> <Leiter[,…]> [groupType]` – Plugin `com.woltlab.wcf.moderatedUserGroup` (lokal nicht installiert).
 
 Bekannte Abweichung vom Schema: `<instruction type="style" default="true">` – der Style-PIP wertet `default` aus
 (`StylePackageInstallationPlugin.class.php` Z. 42, `isset`), `package.xsd` 6.2.9 erlaubt das Attribut nicht.

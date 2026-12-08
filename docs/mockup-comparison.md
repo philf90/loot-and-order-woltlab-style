@@ -1,6 +1,6 @@
 # Mockup-Vergleich (Phase 8b)
 
-Vergleich des Entwurfs `reference/design-mockup.png` (1672 × 941 px) mit dem installierten Stil 0.6.27 bei gleicher
+Vergleich (2026-12-08) des Entwurfs `reference/design-mockup.png` (1672 × 941 px) mit dem installierten Stil 0.6.27 bei gleicher
 Viewportgröße (1672 × 941, deviceScaleFactor 1) und bei 1920 × 1080. Bilder im Repository nur von der lokalen
 Instanz: `tests/screenshots/phase8b-v0.6.27/` (Dashboard). Die Forenübersicht gibt es nur auf der Testinstanz
 (Forum lizenzpflichtig, lokal nicht installiert). Diese Screenshots bleiben im Arbeitsverzeichnis, weil sie echte
@@ -22,8 +22,8 @@ Einordnung jeder Abweichung:
   zwei abgeschrägten Schaltflächen (rot primär, gold sekundär).
 - Seitenleisten-Boxen mit Kopfband und Eckverzierungen.
 - Footer: Metalllinie mit Mittelemblem über der Szene, dreispaltig (Gildenzeile, Menü, Copyright).
-- Forenübersicht (Testinstanz): Kategoriekopf auf dunklem Band, Foren auf Pergament mit Symbolen, Statistik- und
-  Letzter-Beitrag-Spalte (Phase 5).
+- Forenübersicht (Testinstanz, 1672 × 941): Kategoriekopf in Kapitälchen auf dunklem Band, Foren auf Pergament mit
+  Symbolkachel, letzte Beiträge mit Avatar rechts (Phase 5).
 
 ## Abweichungen
 
@@ -35,14 +35,19 @@ Einordnung jeder Abweichung:
 | A4 | Suche | einfaches Feld „Forum durchsuchen …“ | Core-Suchfeld mit Bereichsauswahl („Alles“) | Core: Die Bereichsauswahl gehört zum Core-Suchfeld; Entscheidung E3 (dauerhaftes Feld ab 1280 px) |
 | A5 | Seitentitel | Startseite ohne Titel, nur Brotkrumen | Dashboard mit Seitentitel (Seitenname aus dem ACP) | Core/Inhalt |
 | A6 | Seitenleiste | dunkle Boxen: Anmeldeformular, Gildentermine, „Aktuell online“ mit Avataren, Gilden-/Serverinfos | Boxen auf Pergament; Inhalt je Instanz (lokal: Registrierung, Statistiken) | Entscheidung 2026-12-07 (Phase 7 Nachtrag: Pergament für alle Boxen, bewusst abweichend); Anmeldebox und Termine gibt es im Core nicht (Kalender nicht installiert); „Aktuell online“ ohne Avatare: Entscheidung E6 |
-| A7 | Statistikleiste unter dem Forum | Leiste mit Gildenmitgliedern, Themen, Beiträgen, Events, neuestem Mitglied | Statistik als Box in der Seitenleiste bzw. unter der Forenliste (Core-Ausgabe des Forums) | Core/Inhalt: eigenes Element des Mockups ohne Core-Gegenstück |
+| A7 | Statistikleiste unter dem Forum | Leiste mit Gildenmitgliedern, Themen, Beiträgen, Events, neuestem Mitglied | Box „Statistik“ in der Seitenleiste (Forenübersicht der Testinstanz) | Core/Inhalt: eigenes Element des Mockups ohne Core-Gegenstück |
 | A8 | Footer rechts | „Powered by WoltLab Suite®“ mit Logo | Copyright-Text des Core | Entscheidung 8a-5 (Template-Text des Core) |
 | A9 | Footer Mitte | Impressum, Datenschutz, Nutzungsbedingungen, Kontakt | Footer-Menü der Instanz | Core/Inhalt (ACP-Menü) |
 | A10 | Schaltflächen im Banner | Symbol vor dem Text | ohne Symbol | Core/Inhalt: Banner ist eine Inhaltsbox (HTML im ACP); Symbole wären Inhalt |
 | A11 | Banner-Kopfzeile | „WORLD OF WARCRAFT GILDE“ über dem Titel | Unterzeile unter dem Titel | Core/Inhalt (Text der Inhaltsbox) |
 | A12 | Titel-Badges in Boxen | – | Zähler-Badge (z. B. „Profil-Besucher 1“) liegt auf der rechten Endkappe der Titelplakette | offen (gefunden in der Kontrast-Gegenprüfung, `qa-suite.md`); kein Kontrastproblem |
+| A13 | Forenzeile | Themen/Beiträge als eigene Spalte zwischen Beschreibung und letztem Beitrag | „Themen: n Beiträge: n“ unter der Beschreibung (`.wbbBoardNode__stats`) | Core: Anordnung der Forenausgabe (WBB); `_forum.scss` setzt nur Fläche, Innenabstand und Trennlinien, keine Positionen |
+| A14 | Forensymbole | je Forum ein eigenes Symbol (Megafon, Sprechblase, Schwerter …) | alle Foren mit `folder-open` (Standardsymbol des Forums) | offen: Ob das Forum je Forum eigene Symbole erlaubt (ACP), ist nicht geprüft; falls ja, wäre es Inhalt |
 
 ## Fazit
 
-Alle Abweichungen außer A12 sind entweder dokumentierte Entscheidungen oder betreffen Inhalte und Core-Elemente, die
-ein vorlagenfreier Stil nicht erzeugt. A12 ist eine kleine optische Unsauberkeit und wird als offener Punkt geführt.
+Alle Abweichungen außer A12 und A14 sind entweder dokumentierte Entscheidungen oder betreffen Inhalte und Core-Elemente, die
+ein vorlagenfreier Stil nicht erzeugt. A12 ist eine kleine optische Unsauberkeit, A14 eine offene Prüffrage; beide werden als offene Punkte geführt. Außerdem
+beobachtet (kein Mockup-Bezug): Lange Boxtitel werden auf der Titelplakette mit Ellipsis gekürzt, z. B. „Einstellungen
+und Privatsphäre“ in der Kontoseitenleiste (1440 px, 18 px zu breit; gewollt laut `frame-integration.md`, aber
+Informationsverlust).

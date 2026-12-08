@@ -164,7 +164,13 @@ async function tabWalk(page, steps, within) {
       page.setDefaultTimeout(30000);
       const issues = [];
       const notes = [];
-      page.on('console', (m) => { if (m.type() === 'error') issues.push('console: ' + m.text().slice(0, 200)); });
+      page.on('console', (m) => {
+        if (m.type() !== 'error') return;
+        // Chromium meldet jede Antwort ≥ 400 zusätzlich als Konsolenfehler; erwartete (LO_EXPECT_HTTP) gelten als Hinweis
+        const st = /^Failed to load resource: the server responded with a status of (\d+)/.exec(m.text());
+        if (st && EXPECT_HTTP && EXPECT_HTTP.test(`http ${st[1]}: ${m.location().url}`)) { notes.push('expected console ' + m.text().slice(0, 120)); return; }
+        issues.push('console: ' + m.text().slice(0, 200));
+      });
       page.on('pageerror', (e) => issues.push('pageerror: ' + e.message.slice(0, 200)));
       page.on('response', (r) => {
         if (r.status() < 400) return;

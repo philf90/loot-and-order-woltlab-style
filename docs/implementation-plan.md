@@ -323,7 +323,7 @@ Verifikation der Forum-Selektoren gefüllt.
   und „Hero“ nicht einbezogen (auf den Instanzen nicht belegt). Status-Boxen und Willkommensbanner bleiben bewusst
   ohne Pergament – bitte bestätigen.
 
-### Phase 8 – Qualitätskontrolle · *freigegeben 2026-12-07, begonnen; 8a erledigt und abgenommen (v0.6.3), 8a-2/8a-3 umgesetzt (v0.6.6/v0.6.8), 8a-4 abgenommen (v0.6.11), 8a-5 umgesetzt (v0.6.14), 8a-5/8a-6 abgenommen (v0.6.14/v0.6.19), Nachtrag v0.6.20, Avatar-Paket v0.1.2 und v0.6.21 lokal und Testinstanz, 8c abgenommen (v0.6.4/v0.6.5)*
+### Phase 8 – Qualitätskontrolle · *freigegeben 2026-12-07, begonnen; 8a erledigt und abgenommen (v0.6.3), 8a-2/8a-3 umgesetzt (v0.6.6/v0.6.8), 8a-4 abgenommen (v0.6.11), 8a-5 umgesetzt (v0.6.14), 8a-5/8a-6 abgenommen (v0.6.14/v0.6.19), Nachtrag v0.6.20, Avatar-Paket v0.1.2 und v0.6.21 lokal und Testinstanz (abgenommen), 8b umgesetzt (v0.6.27), 8c abgenommen (v0.6.4/v0.6.5)*
 Freigaben 2026-12-07: Phase 7 inkl. v0.5.1 abgenommen (Pergament-Boxen und Ausnahmen bestätigt), Phase 8 freigegeben,
 eine moderierte Benutzergruppe auf der Testinstanz und eine lokale axe-core-Installation genehmigt.
 
@@ -658,12 +658,29 @@ User … nahtlos eingebunden … wird“; löst die Phase-5-Entscheidung „Beit
   (Kontrast hängt von der gewählten Farbe ab); nur Chromium. Keine Repository-Screenshots (Forum nur auf der
   Testinstanz).
 
-**8b – QS-Suite** (offen)
-- Playwright-Suite (Startseite, Header, Navigation, Forum, Thema, Beitrag, Sidebar, Profil, Login,
-  Registrierung, Dialog, Formular, Suche, mobile Navigation), Screenshots je Viewport, Prüfung auf horizontales
-  Scrollen (`scrollWidth ≤ clientWidth`), Konsolenfehler, Fokus-Sichtbarkeit, axe-core-Kontrastprüfung,
-  Netzwerkprüfung (keine externen Requests, `reference/` wird nie geladen), Mockup-Vergleich mit dokumentierten
-  Abweichungen.
+**8b – QS-Suite** (begonnen 2026-12-08 nach Freigabe „zu 4: ja“; umgesetzt und getestet mit v0.6.27, Abnahme offen)
+- **Plan → Stand:** Playwright-Suite `scripts/testenv/qa-suite.cjs` mit Startseite, Forum, Board, Thema (Beiträge),
+  Seitenleisten, Profil, Anmeldung, Registrierung, Dialog (Mitgliederfilter, Fokusfalle), Formular (Registrierung,
+  Gruppenbewerbung), Suche (geöffnet), mobiler Navigation (geöffnet), Konversation; 5 Viewports, Screenshots je
+  Seite/Viewport (Arbeitsverzeichnis), horizontales Scrollen, Konsole/Seitenfehler, HTTP, Netzwerk (fremde Hosts,
+  `/reference/`), axe-core 4.14.1 lokal (WCAG 2.0–2.2 A/AA), Tastaturfokus (sichtbar, Indikator, Verdeckung,
+  Reihenfolge). Einzelheiten, Einordnung mit Belegen und Ergebnisse: `docs/qa-suite.md`.
+- **Kontrast über axe hinaus:** Die als „incomplete“ gemeldeten Textknoten (Pseudo-Elemente des Stils) wurden per
+  Pixelmessung nachgeprüft (`axe-incomplete-selectors.cjs` + `measure-contrast.cjs`). Zwei echte Befunde behoben:
+  Pflichtfeld-Sternchen 3,03 → 5,30 : 1 (0.6.26), Reaktionszahl in Themenlisten 3,45 → 5,65 : 1 (0.6.27). Ein
+  Messfehler des Werkzeugs (Core-`!important` schlug die Transparenzregel) wurde korrigiert.
+- **Durch den Stil behobene Core-Lücken (0.6.22–0.6.25):** Linkunterstreichung im Fließtext, `.boxEditButton` im
+  Fokus, Editor-Reiter mobil mit Namen, Abstand `dl.dataList` ≥ 24 px.
+- **Moderierte Benutzergruppe:** Gruppe 6 „Testgruppe Raid (QS)“ auf der Testinstanz (Leiter `lo_test_officer`),
+  Gruppenliste und Bewerbungsformular als `lo_test_grunt`/`lo_test_officer` je 10 Läufe 0 Befunde, Gast HTTP 403
+  (erwartet) 0 Befunde.
+- **Endlauf 0.6.27:** alle Läufe 0 Befunde (Testinstanz Gast 60, Offizier 18, Gruppenseiten 22; lokal Gast 40,
+  Administrator 12), 0 Netzwerkbefunde.
+- **Mockup-Vergleich:** `docs/mockup-comparison.md` (A1–A14; offen A12 Badge auf der Titelplakette, A14 Forensymbole).
+- **Bewusste Abweichung:** Fokusreihenfolge im Kopf Navigation → Benutzerleiste → Logo (E2).
+- **Nicht behebbar im Stil (Core/Forum-Markup):** siehe `docs/qa-suite.md` §Core-Lücken.
+- **Nicht getestet:** andere Browser als Chromium; Bildschirmleser (nur axe-/Fokusprüfung); Seiten mit Bewerbungen
+  oder Gruppenmitgliedern (keine Bewerbung angelegt).
 
 ### Phase 9 – Packaging · *geplant*
 - `scripts/build.sh` (Struktur- und Asset-Prüfung, SCSS zusammenführen + testkompilieren, Variablen erzeugen,

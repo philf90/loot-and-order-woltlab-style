@@ -32,7 +32,7 @@ Je Seite und Viewport wird die Seite frisch geladen (`networkidle`) und geprüft
 | Prüfung | Befund, wenn … |
 |---|---|
 | HTTP | Seitenstatus ≥ 400 oder eine Antwort ≥ 400 (außer `LO_EXPECT_HTTP`) |
-| Konsole | `console.error` oder `pageerror` |
+| Konsole | `console.error` oder `pageerror` (Chromiums Meldung „Failed to load resource … status of N“ zu einer in `LO_EXPECT_HTTP` erwarteten Antwort gilt als Hinweis) |
 | Netzwerk | Request an einen fremden Host oder auf einen Pfad mit `/reference/` (Entwurfsvorlagen) |
 | Überlauf | `scrollWidth > clientWidth` |
 | axe-core | Verstoß gegen WCAG 2.0/2.1/2.2 A/AA (Tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`), der nicht vollständig eingeordnet ist (§Einordnung) |
@@ -61,7 +61,7 @@ sind. Ein einziger nicht eingeordneter Knoten macht den ganzen Verstoß zum Befu
 | `core` | `button-name` | `.tabMenuOverlayRight` | `WoltLabSuite.Core.min.js` erzeugt die Scroll-Schaltfläche schmaler Reitermenüs als `<button>` nur mit Icon |
 | `core` | `label-content-name-mismatch` | `.reactionSummary` (sichtbar Zahl, `aria-label` „Reaktionen auflisten“), `.wsShareButton` (sichtbar „#1“, `aria-label` „Teilen“), Menü-/Benutzerleisten-Links mit `.badge` (`a[aria-label="Forum (2 neue Einträge)"]`, `a[data-tooltip="Moderation"]`) | Beschriftung und sichtbarer Text kommen aus Core-/Forum-Templates |
 | `core` | `label` | `.jsClipboardItem` in `label.messageClipboardCheckbox` | Auswahl-Checkbox der Zwischenablage ohne Text (nur für Moderatoren sichtbar) |
-| `inline` | `target-size` | Autor- und Forenlink in `.messageGroupInfo` (Themenzeile „Autor · Forum · Datum“) | WCAG 2.5.8, Ausnahme „Inline“: Ziel steht in einer Textzeile, Größe durch die Zeilenhöhe begrenzt. Regel der Suite: das nächste `ul/ol/p/dd/td` enthält mindestens 3 Zeichen weiteren Text. Das ist eine Heuristik; alle eingeordneten Knoten der Endläufe wurden gesichtet (nur diese Metazeilen) |
+| `inline` | `target-size` | Autor- und Forenlink in `.messageGroupInfo` (Themenzeile „Autor · Forum · Datum“) | WCAG 2.5.8, Ausnahme „Inline“: Ziel steht in einer Textzeile, Größe durch die Zeilenhöhe begrenzt. Regel der Suite: das nächste `ul/ol/p/dd/td` enthält mindestens 3 Zeichen weiteren Text. Das ist eine Heuristik. Die Suite gibt je Verstoß nur 4 Knoten aus; deshalb wurden alle `target-size`-Knoten einmal vollständig abgeglichen (Testinstanz, 1440 px: Dashboard und Board 5 als Gast, Dashboard als Offizier; 15 Knoten): alle in `ul.inlineList.dotSeparated.small` mit 26–47 Zeichen weiterem Text |
 
 Die Muster stehen in `qa-suite.cjs` (`MARKUP_RULES`, `CORE_PATTERNS`). Neue Muster nur mit Beleg in dieser Tabelle.
 
@@ -131,6 +131,36 @@ Nur über Templates/JavaScript lösbar (außerhalb des vorlagenfreien Stils, kei
 - Links innerhalb von Zeilen mit „gestrecktem Link“ (`.mobileLinkShadow`, `.userCard__link::before`) sind per Tastatur
   erreichbar, mit der Maus aber nicht direkt anklickbar, weil die transparente Ebene darüber liegt.
 
-## Ergebnisse der Endläufe
+## Endlauf 0.6.27 (2026-12-08)
 
-Siehe §Endlauf 0.6.27 unten (wird mit jeder Version neu erhoben).
+Stil 0.6.27 lokal (Paket-ID 13) und auf der Testinstanz (ID 10), Schriften wie in den Screenshot-Läufen
+(`fonts-noint.conf`, siehe `development-environment.md` §6). Alle Läufe tatsächlich ausgeführt:
+
+| Instanz / Rolle | Seiten | Viewports | Läufe | Befunde | Hinweise (eingeordnet) | Fokusstopps / Rücksprünge |
+|---|---|---|---:|---:|---|---|
+| Testinstanz, Gast | Dashboard, Forum, Board 5, Thema 7, Profil 4, Mitglieder, Mitglieder-Filter (Dialog), Suche, Suche geöffnet, Menü geöffnet, Anmeldung, Registrierung | 5 | 60 | 0 | markup 83, inline 86, core 15 | 506 / 18 |
+| Testinstanz, `lo_test_officer` | Dashboard, Forum, Thema 7, Profil 4, Konversation 1, Mitglieder-Filter | 1440, 1024, 390 | 18 | 0 | markup 7, inline 8, core 36 | 370 / 10 |
+| Testinstanz, `lo_test_grunt` | Benutzergruppen, Bewerbung Gruppe 6 (§moderierte Gruppe) | 5 | 10 | 0 | core 16 | 83 / 4 |
+| Testinstanz, `lo_test_officer` | Benutzergruppen, Bewerbung Gruppe 6 | 5 | 10 | 0 | core 8 | 85 / 4 |
+| Testinstanz, Gast | Benutzergruppen (HTTP 403 erwartet) | 1440, 390 | 2 | 0 | – | 28 / 1 |
+| lokal, Gast | Vorgabeseiten (8) | 5 | 40 | 0 | – | 157 / 10 |
+| lokal, Administrator | Dashboard, Profil 2, Mitglieder-Filter, Kontoverwaltung | 1440, 1024, 390 | 12 | 0 | markup 1, core 1 | 144 / 6 |
+
+Netzwerk: in keinem Lauf ein Request an einen fremden Host oder auf `/reference/`. Einzelprüfungen 0.6.27: lokal
+`check-decorations`, `check-frontend`, `check-components`, `check-responsive` je 0; Testinstanz (Gast)
+`check-decorations`, `check-components` je 0. Kontrast-Gegenprüfung siehe §Kontrast.
+
+Werkzeugkorrektur in diesem Lauf: Der erwartete 403 der Gastseite „Benutzergruppen“ erschien zusätzlich als
+Konsolenfehler und wurde als Befund gezählt; seither gleicht die Suite diese Meldung mit `LO_EXPECT_HTTP` ab
+(Gegenprobe ohne die Variable: weiterhin 3 Befunde – HTTP 403, Konsole, Seitenstatus).
+
+## Moderierte Benutzergruppe (Render-Test)
+
+Gruppe 6 „Testgruppe Raid (QS)“ (Typ „Moderierte Benutzergruppe“, Gruppenleiter `lo_test_officer`; Anlage siehe
+`development-environment.md` §5d). Die Seite wurde über den Link „Benutzergruppen“ in der Kontoseitenleiste gefunden
+(`/index.php?user-group-list/`, nur für angemeldete Benutzer verlinkt), die Bewerbungsseite über den Link „Für
+Gruppenbeitritt bewerben“ (`/index.php?user-group-apply/6/`), keine URL geraten. Das Bewerbungsformular wurde nur
+geladen (GET), keine Bewerbung abgeschickt. Ergebnis siehe Tabelle oben; Sichtprüfung der Screenshots (1440 px):
+Gruppenkarte auf dunkler Fläche mit Typ-Badge (#100e0d auf #e6ded2), Leiter-Link in Gold, Schaltfläche im
+Sekundärstil; Bewerbungsformular mit Abschnitten „Gruppen-Informationen“ und „Begründung“, Editor und primärer
+Schaltfläche „Absenden“. Gast: Fehlerseite „Zugriff verweigert“ im Stil.
