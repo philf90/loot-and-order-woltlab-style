@@ -2,7 +2,7 @@
 
 Custom style for WoltLab Suite 6.2.9, for the World of Warcraft Forever Horde guild Loot & Order (EU Normal).
 
-Status (2026-12-08): Phase 8 (quality control) in progress, 8b QA suite done with style v0.6.27, owner feedback implemented in v0.6.28–v0.6.31 (accepted). Final package identifiers `de.pf90.lootandorder.style` (v0.6.32) and `de.pf90.lootandorder.avatars` (v0.1.4) installed and tested locally and on the owner's test instance (switch done 2026-12-08); style v0.6.34 adds the Horde look for the third-party Gamification plugin and the box "Dein Charakter" embeds its progress bar and an ACP link (installed on both instances, acceptance pending). Not on the target site. Two packages:
+Status (2026-12-08): Phase 8 (quality control) in progress, 8b QA suite done with style v0.6.27, owner feedback implemented in v0.6.28–v0.6.31 (accepted). Final package identifiers `de.pf90.lootandorder.style` (v0.6.32) and `de.pf90.lootandorder.avatars` (v0.1.4) installed and tested locally and on the owner's test instance (switch done 2026-12-08); style v0.6.34 adds the Horde look for the third-party Gamification plugin and the box "Dein Charakter" embeds its progress bar and an ACP link (installed on both instances, accepted 2026-12-08). Not on the target site. Two packages:
 
 - Style: sources in `src/`, build `LO_WCF_DIR=<wcf-dir> bash scripts/build.sh` → `dist/`.
 - Avatar package (default avatar by race and class): sources in `packages/avatars/`, build `bash scripts/build-avatars.sh` → `dist/avatars/`; see docs/avatar-package.md.

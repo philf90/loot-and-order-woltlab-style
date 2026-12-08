@@ -939,6 +939,8 @@ Administrationsoberfläche ist abgeschnitten. Es muss ein kürzerer Begriff verw
 - Stufenvorschau (nur lesend: Beitragsseite 7 als Gast geladen, Leiste clientseitig für Level 1, 10 … 140, 150 kopiert):
   berechnete Hintergründe, Ziffern- und Namensfarben aller 16 Kopien entsprechen den Tokens; Namenspixel `#F5C463`.
 - QS-Suite 0.6.34: `docs/qa-suite.md` §Endlauf 0.6.34.
+- Abnahme 2026-12-08 (Projektverantwortlicher): „zu 1: ja, zu 2: ja, zu 3: ja“ – Stufenfarben, Box mit Fortschritt und
+  „Administration“, Wegfall des Fortschritts bei deaktivierter Paketbox akzeptiert.
 
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 

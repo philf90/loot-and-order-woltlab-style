@@ -323,7 +323,7 @@ Verifikation der Forum-Selektoren gefüllt.
   und „Hero“ nicht einbezogen (auf den Instanzen nicht belegt). Status-Boxen und Willkommensbanner bleiben bewusst
   ohne Pergament – bitte bestätigen.
 
-### Phase 8 – Qualitätskontrolle · *freigegeben 2026-12-07, begonnen; 8a erledigt und abgenommen (v0.6.3), 8a-2/8a-3 umgesetzt (v0.6.6/v0.6.8), 8a-4 abgenommen (v0.6.11), 8a-5 umgesetzt (v0.6.14), 8a-5/8a-6 abgenommen (v0.6.14/v0.6.19), Nachtrag v0.6.20, Avatar-Paket v0.1.2 und v0.6.21 lokal und Testinstanz (abgenommen), 8b umgesetzt (v0.6.27), Rückmeldung zu 8b umgesetzt (v0.6.28, Avatar-Paket 0.1.3), Kappen nachgebessert und abgenommen (v0.6.30/v0.6.31), Kennung `de.pf90.*` und Lizenz (v0.6.32, Avatar-Paket 0.1.4, lokal und Testinstanz), 8c abgenommen (v0.6.4/v0.6.5)*
+### Phase 8 – Qualitätskontrolle · *freigegeben 2026-12-07, begonnen; 8a erledigt und abgenommen (v0.6.3), 8a-2/8a-3 umgesetzt (v0.6.6/v0.6.8), 8a-4 abgenommen (v0.6.11), 8a-5 umgesetzt (v0.6.14), 8a-5/8a-6 abgenommen (v0.6.14/v0.6.19), Nachtrag v0.6.20, Avatar-Paket v0.1.2 und v0.6.21 lokal und Testinstanz (abgenommen), 8b umgesetzt (v0.6.27), Rückmeldung zu 8b umgesetzt (v0.6.28, Avatar-Paket 0.1.3), Kappen nachgebessert und abgenommen (v0.6.30/v0.6.31), Kennung `de.pf90.*` und Lizenz (v0.6.32, Avatar-Paket 0.1.4, lokal und Testinstanz), Fremdpaket „Gamification“ und Box mit Fortschritt/ACP-Link abgenommen (v0.6.34), 8c abgenommen (v0.6.4/v0.6.5)*
 Freigaben 2026-12-07: Phase 7 inkl. v0.5.1 abgenommen (Pergament-Boxen und Ausnahmen bestätigt), Phase 8 freigegeben,
 eine moderierte Benutzergruppe auf der Testinstanz und eine lokale axe-core-Installation genehmigt.
 
@@ -726,6 +726,8 @@ User … nahtlos eingebunden … wird“; löst die Phase-5-Entscheidung „Beit
     `wcf.global.acp.short` „Administration“; `create-character-box.cjs --update`.
   - Lokal (Box 22) und Testinstanz (Paket 14 → 0.6.34, Box 26) aktualisiert; QS Testinstanz Gast 60 und Offizier 18
     Läufe, je 0 Befunde (vorher je 5 am Fremdpaket); Details `development-environment.md` §5c-24, `qa-suite.md`.
+  - **Abgenommen 2026-12-08** („zu 1: ja, zu 2: ja, zu 3: ja“: Stufenfarben, Box mit Fortschritt und Link
+    „Administration“, Wegfall des Fortschritts bei deaktivierter Paketbox).
 
 ### Phase 9 – Packaging · *geplant*
 - `scripts/build.sh` (Struktur- und Asset-Prüfung, SCSS zusammenführen + testkompilieren, Variablen erzeugen,
