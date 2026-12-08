@@ -855,8 +855,39 @@ gehört pf90.de. Ich gehe mit der Empfehlung. / zu 3: ich gehe mit deiner Empfeh
 - Prüfung nach dem Wechsel (lokal): QS-Suite Gast 40 Läufe / 0 Befunde, Admin 12 Läufe / 0 Befunde; Pixelvergleich
   gegen den 0.6.31-Lauf: 42 von 52 Screenshots identisch (Schwelle 16), die 10 Mitgliederlisten-Bilder weichen nur im Feld
   „Letzte Aktivität“/„Aufenthaltsort“ des Administrators ab (Inhalt, nicht Stil).
-- Testinstanz: **noch nicht umgestellt** (Freigabe erforderlich: Deinstallation fremder/alter Pakete, Neuinstallation,
-  Profilwerte der `lo_test_*` neu setzen).
+- Testinstanz: umgestellt am 2026-12-08 nach Freigabe, siehe §5c-23.
+
+### 5c-23. Kennungswechsel auf der Testinstanz (freigegeben und ausgeführt 2026-12-08)
+
+Freigabe (Projektverantwortlicher, 2026-12-08): „zu 1: ja, Umstellung auf der Testinstanz freigegeben“. Anmeldung
+`claude_test`, `LO_POST_GAP_MS=20000`, je Lauf eine Anmeldung; Konto 1 nicht verändert.
+
+- Vorab nur lesend: Profilwerte der Testbenutzer (`check-avatars.cjs` mit `-`, keine Profiländerung) wie in §5d (3 Orc/
+  Krieger, 4 Troll/Schamane, 5 Tauren/Magier, 6 Himmelsgeborenen/Schamane). Stil 3 über das ACP-Exportformular exportiert
+  (`export-style.cjs`) und gegen einen lokalen Export desselben Pakets verglichen: `individualScss` nur in `$lo-version`
+  verschieden; sechs zusätzliche Werte der Testinstanz (`individualScssDarkMode` und `overrideScss` leer,
+  `messageSidebarOrientation` `left`, `wcfLayoutFixedWidth` `1200px`, `wcfLayoutMinWidth` `1000px`, `wcfPageThemeColor`
+  = `wcfHeaderBackground`) entsprechen den Core-Vorgaben bzw. dem abgeleiteten Wert (`StyleCompiler`, Rückfall auf
+  `wcfHeaderBackground`) – es ging keine eigene Anpassung verloren.
+- Umstellung (Ablaufskript im Scratch-Verzeichnis, Abbruch beim ersten Fehler), jeweils `step=success`, keine Seitenfehler:
+
+  | Zeit (UTC) | Schritt | Ergebnis |
+  |---|---|---|
+  | 19:17–19:18 | `com.example.lootandorder.avatars` 0.1.3 (Paket 11) deinstalliert | aus der Paketliste entfernt |
+  | 19:18–19:21 | `de.pf90.lootandorder.avatars` 0.1.4 installiert | Paket 13 |
+  | 19:21–19:22 | `com.example.lootandorder.style` 0.6.31 (Paket 10) deinstalliert | aus der Paketliste entfernt |
+  | 19:22–19:25 | `de.pf90.lootandorder.style` 0.6.32 installiert | Paket 14, Stil-ID 4 Standard (Gast-Startseite lädt `images/style-4/`, `images/style-3/…` HTTP 404) |
+
+- Profilwerte neu gesetzt (19:25–19:32, je Testbenutzer eigene Sitzung, ein Lauf je Benutzer, ≥ 25 s Abstand):
+  alle vier wie vorher; Avatare `orc-warrior.png`, `troll-shaman.png`, `mage.png`, `skyborne-shaman.png` HTTP 200
+  256 × 256; Startseite 25–31 und Mitgliederliste 18 Avatare, alle aus dem Paket, 0 Initialen.
+- QS-Suite: `docs/qa-suite.md` §Endlauf 0.6.32 – je 5 Befunde `color-contrast`, alle am Fremdpaket „Gamification —
+  Benutzerlevel und Fortschritt“ (Darkwood.Design 6.2.1, Paketliste ID 12), das zwischen 18:39 und 19:20 UTC auf der
+  Testinstanz hinzukam (nicht durch diese Umstellung). Paketliste nur lesend über das ACP ausgelesen.
+- CMS-Boxen (Paket 1) unverändert: Startseite als `lo_test_officer` (nur GET, 19:4x UTC) zeigt rechts „Dein Charakter“
+  (Avatar, Rang, Beiträge 6, Punkte 40, Links), „Team-Mitglieder online“, „Statistiken“, „Letzte Beiträge“ und neu
+  „Benutzer-Fortschritt“ (Box des Fremdpakets; roter Balken im Pergament, Text „40 / 6 Aktivitätspunkte bis Level 2“ vom
+  Paket).
 
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 

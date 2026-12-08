@@ -216,6 +216,32 @@ Läufe tatsächlich ausgeführt:
 Netzwerk: kein Request an fremde Hosts oder `/reference/`. Testinstanz: ausgeliefertes
 `images/style-3/frames/sidebar-title-plate.webp` SHA-256-gleich mit dem Repository.
 
+## Endlauf 0.6.32 (2026-12-08)
+
+Kennungswechsel auf `de.pf90.*` (Stil inhaltlich gleich 0.6.31, nur Kennung, Lizenz, Version; `development-environment.md`
+§5c-22/§5c-23). Getestet wurde Build `3f62d240…` (lokal ID 13, Testinstanz ID 4), gleiche Seitenlisten, alle Läufe
+tatsächlich ausgeführt:
+
+| Instanz / Rolle | Läufe | Befunde | Hinweise (eingeordnet) | Fokusstopps / Rücksprünge |
+|---|---:|---:|---|---|
+| Testinstanz, Gast | 60 | **5** (`color-contrast`, 15 Knoten) | markup 101, inline 80, core 15 | 511 / 19 |
+| Testinstanz, `lo_test_officer` | 18 | **5** (`color-contrast`, 16 Knoten) | markup 9, inline 10, core 36 | 376 / 10 |
+| lokal, Gast | 40 | 0 | markup 6, covered 1 | nicht gesichert |
+| lokal, Administrator | 12 | 0 | – | nicht gesichert |
+
+Alle 10 Befunde der Testinstanz liegen in Beitrag (`thread`) und Konversation an `.userLevelContainer.level-1 > .username
+> span` (1,18:1, `#1e0e0a` auf `#242222`). Das Markup stammt vom Fremdpaket „Gamification — Benutzerlevel und Fortschritt“
+(Darkwood.Design 6.2.1, Paketliste ID 12), das zwischen dem 0.6.31-Lauf (18:39 UTC, Leiste im Screenshot nicht vorhanden)
+und der Umstellung (Pakete 13/14 ab 19:20 UTC) auf der Testinstanz installiert wurde. Es blendet den Core-Namen in der
+Autorenspalte aus (`display: none`) und setzt eine eigene Leiste ein; dessen Regel `.userLevelContainer .username { color:
+var(--wcfSidebarText) }` wird von der spezifischeren Pergament-Regel des Stils für Namen in der Autorenspalte
+überschrieben. Kein Fehler des Kennungswechsels; Stilanpassung offen (Rückmeldung zum Umfang erforderlich). Pixelvergleich
+gegen 0.6.31: Login, Registrierung, Suche, Board identisch; übrige Abweichungen sind Inhalte (Online-Status, „Letzte
+Aktivität“, Profilbesucher) und die Leiste des Fremdpakets. Mehr Hinweise `markup` (101 statt 72): zusätzliche
+`aria-prohibited-attr`-Treffer an Online-Anzeigen des Core (`span[data-tooltip="… ist online"]` in der Mitgliederliste,
+`.userProfileHeader__onlineIndicator` im Profil), weil die Testbenutzer beim Setzen der Profilwerte kurz zuvor angemeldet
+waren (Mitglieder 5 → 25, Mitglieder gefiltert 1 → 5, Profil 0 → 5; übrige Seiten gleich).
+
 ## Moderierte Benutzergruppe (Render-Test)
 
 Gruppe 6 „Testgruppe Raid (QS)“ (Typ „Moderierte Benutzergruppe“, Gruppenleiter `lo_test_officer`; Anlage siehe

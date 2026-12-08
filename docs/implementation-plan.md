@@ -323,7 +323,7 @@ Verifikation der Forum-Selektoren gefüllt.
   und „Hero“ nicht einbezogen (auf den Instanzen nicht belegt). Status-Boxen und Willkommensbanner bleiben bewusst
   ohne Pergament – bitte bestätigen.
 
-### Phase 8 – Qualitätskontrolle · *freigegeben 2026-12-07, begonnen; 8a erledigt und abgenommen (v0.6.3), 8a-2/8a-3 umgesetzt (v0.6.6/v0.6.8), 8a-4 abgenommen (v0.6.11), 8a-5 umgesetzt (v0.6.14), 8a-5/8a-6 abgenommen (v0.6.14/v0.6.19), Nachtrag v0.6.20, Avatar-Paket v0.1.2 und v0.6.21 lokal und Testinstanz (abgenommen), 8b umgesetzt (v0.6.27), Rückmeldung zu 8b umgesetzt (v0.6.28, Avatar-Paket 0.1.3), Kappen nachgebessert und abgenommen (v0.6.30/v0.6.31), Kennung `de.pf90.*` und Lizenz (v0.6.32, Avatar-Paket 0.1.4, lokal), 8c abgenommen (v0.6.4/v0.6.5)*
+### Phase 8 – Qualitätskontrolle · *freigegeben 2026-12-07, begonnen; 8a erledigt und abgenommen (v0.6.3), 8a-2/8a-3 umgesetzt (v0.6.6/v0.6.8), 8a-4 abgenommen (v0.6.11), 8a-5 umgesetzt (v0.6.14), 8a-5/8a-6 abgenommen (v0.6.14/v0.6.19), Nachtrag v0.6.20, Avatar-Paket v0.1.2 und v0.6.21 lokal und Testinstanz (abgenommen), 8b umgesetzt (v0.6.27), Rückmeldung zu 8b umgesetzt (v0.6.28, Avatar-Paket 0.1.3), Kappen nachgebessert und abgenommen (v0.6.30/v0.6.31), Kennung `de.pf90.*` und Lizenz (v0.6.32, Avatar-Paket 0.1.4, lokal und Testinstanz), 8c abgenommen (v0.6.4/v0.6.5)*
 Freigaben 2026-12-07: Phase 7 inkl. v0.5.1 abgenommen (Pergament-Boxen und Ausnahmen bestätigt), Phase 8 freigegeben,
 eine moderierte Benutzergruppe auf der Testinstanz und eine lokale axe-core-Installation genehmigt.
 
@@ -658,7 +658,7 @@ User … nahtlos eingebunden … wird“; löst die Phase-5-Entscheidung „Beit
   (Kontrast hängt von der gewählten Farbe ab); nur Chromium. Keine Repository-Screenshots (Forum nur auf der
   Testinstanz).
 
-**8b – QS-Suite** (begonnen 2026-12-08 nach Freigabe „zu 4: ja“; umgesetzt und getestet mit v0.6.27; Rückmeldung umgesetzt mit v0.6.28, Kappen mit v0.6.30/v0.6.31, abgenommen 2026-12-08; Kennungswechsel v0.6.32 lokal getestet)
+**8b – QS-Suite** (begonnen 2026-12-08 nach Freigabe „zu 4: ja“; umgesetzt und getestet mit v0.6.27; Rückmeldung umgesetzt mit v0.6.28, Kappen mit v0.6.30/v0.6.31, abgenommen 2026-12-08; Kennungswechsel v0.6.32 lokal und auf der Testinstanz)
 - **Plan → Stand:** Playwright-Suite `scripts/testenv/qa-suite.cjs` mit Startseite, Forum, Board, Thema (Beiträge),
   Seitenleisten, Profil, Anmeldung, Registrierung, Dialog (Mitgliederfilter, Fokusfalle), Formular (Registrierung,
   Gruppenbewerbung), Suche (geöffnet), mobiler Navigation (geöffnet), Konversation; 5 Viewports, Screenshots je
@@ -713,7 +713,8 @@ User … nahtlos eingebunden … wird“; löst die Phase-5-Entscheidung „Beit
   - Kennung, `<license>`, `<copyright>`, `LICENSE` umgesetzt; sonst keine inhaltliche Änderung.
   - Wechsel lokal getestet (Deinstallation alt, Installation neu): Volk-/Klasse-Werte gehen verloren, Variablen des alten
     Stils ebenso, CMS-Boxen bleiben; QS lokal Gast 40, Administrator 12 Läufe, 0 Befunde (`development-environment.md` §5c-22).
-  - Testinstanz: Umstellung wartet auf Freigabe.
+  - Testinstanz: umgestellt nach Freigabe (Pakete 13/14, §5c-23); QS dort je 5 Befunde, alle am neu installierten
+    Fremdpaket „Gamification — Benutzerlevel und Fortschritt“ (Benutzername in der Autorenspalte 1,18:1) – Umfang offen.
 
 ### Phase 9 – Packaging · *geplant*
 - `scripts/build.sh` (Struktur- und Asset-Prüfung, SCSS zusammenführen + testkompilieren, Variablen erzeugen,
