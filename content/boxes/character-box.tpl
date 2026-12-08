@@ -7,7 +7,12 @@
    Gäste: Zugangsbeschränkung der Box auf „Registrierte Benutzer“ (Box::isAccessible()), der Core gibt sie Gästen nicht
    aus. Rückfall ohne Beschränkung: Die Vorlage gibt nichts aus und der Stil blendet die Box aus (_sidebar.scss), weil
    der Core Inhalt nur am Vorlagentext misst (Box::hasContent()).
-   Erstellt mit scripts/testenv/create-character-box.cjs; danach im ACP frei bearbeitbar. *}
+   Link zur Administrationsoberfläche unter dem Rang (nur mit admin.general.canUseAcp; Bedingung, Ziel und Text wie im
+   Benutzermenü des Core, pageHeaderUser.tpl 6.2.9). Fortschritt des Fremdpakets „Gamification — Benutzerlevel und
+   Fortschritt“ (Darkwood.Design) zwischen Profil und Links: Inhalt der Paketbox design.darkwood.userlevel.gamification.box,
+   nur wenn der Core sie für diese Seite geladen hat (BoxHandler::getBoxByIdentifier(), null ohne Paket oder bei
+   deaktivierter Box) und sie Inhalt hat; der Stil blendet die eigenständige Box dann aus (_gamification.scss).
+   Erstellt mit scripts/testenv/create-character-box.cjs (Aktualisieren: --update); danach im ACP frei bearbeitbar. *}
 {if $__wcf->user->userID}
 <div class="box96 loCharacterBox__profile">
 	{unsafe:$__wcf->getUserProfileHandler()->getAvatar()->getImageTag(96)}
@@ -23,6 +28,14 @@
 					<p><span class="userRankImage">{unsafe:$__wcf->getUserProfileHandler()->getRank()->getImage()}</span></p>
 				{/if}
 			{/if}
+			{if $__wcf->session->getPermission('admin.general.canUseAcp')}
+				<p class="loCharacterBox__acp">
+					<a href="{link isACP=true}{/link}">
+						{icon name='wrench' type='solid'}
+						<span>{lang}wcf.global.acp{/lang}</span>
+					</a>
+				</p>
+			{/if}
 		</div>
 
 		<dl class="plain dataList containerContent small">
@@ -30,6 +43,13 @@
 		</dl>
 	</div>
 </div>
+
+{assign var=loGamificationBox value=$__wcf->getBoxHandler()->getBoxByIdentifier('design.darkwood.userlevel.gamification.box')}
+{if $loGamificationBox !== null && $loGamificationBox->hasContent()}
+<div class="loCharacterBox__progress">
+	{unsafe:$loGamificationBox->getContent()}
+</div>
+{/if}
 
 <nav class="loCharacterBox__links" aria-label="{lang}wcf.user.controlPanel{/lang}">
 	<ol class="boxMenu">

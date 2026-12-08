@@ -83,6 +83,26 @@
 		display: none;
 	}
 
+	// Link zur Administrationsoberfläche unter dem Rang (nur mit ACP-Berechtigung ausgegeben): klein, mit Symbol,
+	// Linkfarbe der Box. „Administrationsoberfläche“ (wcf.global.acp) ist ein Wort und breiter als die Spalte neben dem
+	// Avatar (gemessen 188 zu 151 px bei 1440 px): Silbentrennung (lang="de"), sonst Umbruch an beliebiger Stelle.
+	.loCharacterBox__acp {
+		font-size: var(--wcfFontSizeSmall);
+		margin-top: 4px;
+
+		a {
+			align-items: flex-start;
+			column-gap: 6px;
+			display: flex;
+		}
+
+		span {
+			hyphens: auto;
+			min-width: 0;
+			overflow-wrap: anywhere;
+		}
+	}
+
 	.loCharacterBox__links {
 		border-top: 1px solid $lo-parchment-rule;
 		margin-top: 12px;

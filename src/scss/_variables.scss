@@ -286,3 +286,65 @@ $lo-frame-ornate-width: 12px;
 // Bilder des Avatar-Pakets (packages/avatars/, Pfad aus LootAndOrderAvatarListener::PATH; StaticAvatar gibt die volle
 // URL aus). Nur diese werden eckig dargestellt (_pages.scss).
 $lo-package-avatar: 'img.userAvatarImage[src*="/images/lootandorder/avatars/"]';
+
+// Fremdpaket „Gamification — Benutzerlevel und Fortschritt“ (Darkwood.Design 6.2.1; Rückmeldung 2026-12-08: „Plugin kommt
+// auf die Zielseite, an Horde-Palette anpassen“). Das Paket färbt .userLevelContainer.level-N in 15 Stufen zu je zehn
+// Leveln (1–9, 10–19 … 140–149; Werte aus dem kompilierten CSS der Testinstanz). Hier dieselben Stufen als Materialleiter
+// der Palette: Leder, Eisen, Bronze, Bernstein, Silber, Gold, Rot, Blutrot, Obsidian (rote/goldene Kante), ab 100 zweifarbig
+// (Verlauf von links). -a = oben bzw. links (dort steht die Ziffer), -b = unten bzw. rechts, -text = Ziffer (18 px fett,
+// große Schrift, Soll 3 : 1 gegen beide Enden; check-contrast.py).
+$lo-level-1-a: #5a4a40;
+$lo-level-1-b: #2a221e;
+$lo-level-1-text: #e6ded2;
+$lo-level-10-a: #6e665f;
+$lo-level-10-b: #3a3533;
+$lo-level-10-text: #e6ded2;
+$lo-level-20-a: #8a5a14;
+$lo-level-20-b: #3d2006;
+$lo-level-20-text: #e6ded2;
+$lo-level-30-a: #d17501;
+$lo-level-30-b: #6b3a08;
+$lo-level-30-text: #ffffff;
+$lo-level-40-a: #c9c1b9;
+$lo-level-40-b: #6e6660;
+$lo-level-40-text: #100e0d;
+$lo-level-50-a: #f5c463;
+$lo-level-50-b: #d17501;
+$lo-level-50-text: #1e0e0a;
+$lo-level-60-a: #c51b14;
+$lo-level-60-b: #5e0f0c;
+$lo-level-60-text: #e6ded2;
+$lo-level-70-a: #ae0d0e;
+$lo-level-70-b: #3a0604;
+$lo-level-70-text: #e6ded2;
+$lo-level-80-a: #2a221e;
+$lo-level-80-b: #0e0b0a;
+$lo-level-80-text: #f5c463;
+$lo-level-90-a: #2a221e;
+$lo-level-90-b: #0e0b0a;
+$lo-level-90-text: #f5c463;
+$lo-level-100-a: #c51b14;
+$lo-level-100-b: #e9a52b;
+$lo-level-100-text: #e6ded2;
+$lo-level-110-a: #f5c463;
+$lo-level-110-b: #c51b14;
+$lo-level-110-text: #1e0e0a;
+$lo-level-120-a: #ae0d0e;
+$lo-level-120-b: #0e0b0a;
+$lo-level-120-text: #e6ded2;
+$lo-level-130-a: #8a5a14;
+$lo-level-130-b: #f5c463;
+$lo-level-130-text: #e6ded2;
+$lo-level-140-a: #2a221e;
+$lo-level-140-b: #e9a52b;
+$lo-level-140-text: #f5c463;
+$lo-level-edge: #100e0d; // Außenkante der Leiste
+$lo-level-edge-red: #c51b14; // Kante Stufe 80 und 120
+$lo-level-edge-gold: #e9a52b; // Kante Stufe 90 und 140 (Höchststufe)
+// Fortschrittsbalken (.gamificationMeter): Stahlbahn, Füllung rot mit hellroter Kontur (Grafik 3 : 1 gegen die Bahn
+// über die Kontur; Rot allein 2,7 : 1). Die Zahl darunter nennt den Wert ohnehin als Text.
+$lo-meter-track: #242222;
+$lo-meter-track-edge: #6e665f;
+$lo-meter-fill-a: #f43012;
+$lo-meter-fill-b: #c51b14;
+$lo-meter-fill-edge: #fc895b;

@@ -6,16 +6,32 @@ enthalten: Der Stil bleibt ohne Templates und funktioniert ohne diese Inhalte. A
 
 | Datei | Inhalt | Anlage | Darstellung |
 |---|---|---|---|
-| `boxes/character-box.tpl` | Box „Dein Charakter“ (CMS-Box Typ „Template“, CSS-Klasse `loCharacterBox`): Profilteil wie die Core-Box „Angemeldet als“ (`boxSignedInAs.tpl` 6.2.9) plus Kontrollzentrum, Benachrichtigungen, Moderation mit Zählern wie in der Benutzerleiste (`pageHeaderUser.tpl`) | `scripts/testenv/create-character-box.cjs` (übernimmt Position, Reihenfolge und Seitenzuordnung von „Angemeldet als“, beschränkt den Zugang auf „Registrierte Benutzer“, deaktiviert „Angemeldet als“; `--revert` löscht die Box und aktiviert „Angemeldet als“) | `src/scss/_sidebar.scss` (Gäste ausblenden, Linkliste) |
+| `boxes/character-box.tpl` | Box „Dein Charakter“ (CMS-Box Typ „Template“, CSS-Klasse `loCharacterBox`): Profilteil wie die Core-Box „Angemeldet als“ (`boxSignedInAs.tpl` 6.2.9) plus Kontrollzentrum, Benachrichtigungen, Moderation mit Zählern wie in der Benutzerleiste (`pageHeaderUser.tpl`); seit 2026-12-08 Link zur Administrationsoberfläche unter dem Rang (nur mit `admin.general.canUseAcp`) und Fortschritt des Fremdpakets „Gamification“ zwischen Profil und Links (nur wenn dessen Box geladen ist) | `scripts/testenv/create-character-box.cjs` (übernimmt Position, Reihenfolge und Seitenzuordnung von „Angemeldet als“, beschränkt den Zugang auf „Registrierte Benutzer“, deaktiviert „Angemeldet als“; `--revert` löscht die Box und aktiviert „Angemeldet als“; `--update` ersetzt nur den Vorlagentext) | `src/scss/_sidebar.scss` (Gäste ausblenden, Linkliste, ACP-Link), `src/scss/_gamification.scss` (Fortschritt, eigenständige Box ausblenden) |
 | `boxes/character-box-conversations.tpl` | Eintrag Konversationen; wird mit `LO_WITH_CONVERSATIONS=1` an der Stelle `{*@CONVERSATIONS@*}` eingesetzt. Nur mit installiertem Paket `com.woltlab.wcf.conversation` (nutzt `MODULE_CONVERSATION` und `$__wcf->getConversationHandler()`; geprüft gegen `__userPanelConversationDropdown.tpl` und `ConversationHandler.class.php` des Pakets, GitHub `WoltLab/com.woltlab.wcf.conversation`, Zweig `6.2`) | wie oben | wie oben |
 
 Verwendete Core-Bestandteile (WoltLab Suite 6.2.9, lokal im Quelltext geprüft): Boxtyp `tpl`
 (`Box::$availableBoxTypes`), Controller `AccountManagement`, `NotificationList`, `ModerationList`, Sprachvariablen
 `wcf.user.controlPanel` („Kontrollzentrum“), `wcf.user.notification.notifications`, `wcf.moderation.moderation`,
-Symbole `user-gear`, `bell`, `triangle-exclamation`, `comments` (`lib/system/style/fa-metadata.php`).
+Symbole `user-gear`, `bell`, `triangle-exclamation`, `comments`, `wrench` (`lib/system/style/fa-metadata.php`).
+
+Ergänzung 2026-12-08 (Rückmeldung des Projektverantwortlichen: Fortschritt „direkt in der Box ‚Dein Charakter‘ …
+zwischen Avatar und Kontrollzentrum … nur wenn das Plugin auch wirklich installiert und verfügbar ist“; „Unterhalb des
+Administrator Badges … direkter Link zur Administrationsoberfläche … nur wenn der User auch ein Admin ist und Zugriff auf
+das Backend hat“):
+
+- ACP-Link: Bedingung `$__wcf->session->getPermission('admin.general.canUseAcp')`, Ziel `{link isACP=true}{/link}`, Text
+  `wcf.global.acp` („Administrationsoberfläche“) – genau wie der Eintrag im Benutzermenü des Core (`pageHeaderUser.tpl`
+  6.2.9, Z. 57–63). Gilt für jede Gruppe mit ACP-Zugriff, nicht nur für „Administratoren“.
+- Fortschritt: `$__wcf->getBoxHandler()->getBoxByIdentifier('design.darkwood.userlevel.gamification.box')` (Kennung aus
+  der ausgelieferten Seite der Testinstanz). Der BoxHandler kennt nur Boxen, die für die aktuelle Seite geladen und
+  nicht deaktiviert sind (`BoxHandler::loadBoxes()`, `box.isDisabled = 0`); ohne Paket oder bei deaktivierter Box ist
+  das Ergebnis `null` und der Block entfällt. Inhalt über `Box::getContent()`; der Controller berechnet ihn nur einmal
+  (`AbstractBoxController::getContent()`), die eigenständige Box blendet der Stil aus, sobald der Block ausgegeben ist.
+  Folge: Wer die Paketbox im ACP deaktiviert, entfernt den Fortschritt auch aus „Dein Charakter“.
 
 Angelegt (2026-12-08): lokal (Box 22) und auf der Testinstanz mit `LO_WITH_CONVERSATIONS=1` (Freigabe des
-Projektverantwortlichen „zu 2: ja“; Protokoll `docs/development-environment.md` §5c-20).
+Projektverantwortlichen „zu 2: ja“; Protokoll `docs/development-environment.md` §5c-20). Aktualisiert mit `--update`
+(2026-12-08): lokal Box 22, Testinstanz Box 26 (§5c-24).
 
 Gäste: Das Skript setzt die Zugangsbeschränkung der Box (Reiter „Zugangsbeschränkung“: nicht für alle sichtbar, Zugang
 für „Registrierte Benutzer“, Gruppentyp 3). Der Core gibt die Box dann Gästen nicht aus (`Box::isAccessible()` über

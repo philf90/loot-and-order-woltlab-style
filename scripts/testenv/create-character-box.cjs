@@ -11,6 +11,8 @@
 // Seitenzuordnung wie „Angemeldet als“ (überall sichtbar ja/nein und die angehakten Seiten werden übernommen).
 //   node scripts/testenv/create-character-box.cjs [baseUrl]           anlegen
 //   node scripts/testenv/create-character-box.cjs [baseUrl] --revert  Box löschen, „Angemeldet als“ aktivieren
+//   node scripts/testenv/create-character-box.cjs [baseUrl] --update  nur den Vorlagentext der vorhandenen Box ersetzen
+//                                                                     (ein POST; Position, Seiten, Zugang bleiben)
 // Anlegen: drei POST-Anfragen (Gruppensuche der Zugangsbeschränkung per AJAX, Box anlegen, „Angemeldet als“
 // deaktivieren) plus Anmeldung; bricht ab, ohne etwas
 // zu ändern, wenn es die Box schon gibt oder „Angemeldet als“ nicht eindeutig gefunden wird.
@@ -21,8 +23,9 @@ const { chromium } = require('playwright');
 const { acpLogin } = require('./acp-login.cjs');
 const { throttlePosts } = require('./acp-helpers.cjs');
 
-const ARGS = process.argv.slice(2).filter((a) => a !== '--revert');
+const ARGS = process.argv.slice(2).filter((a) => a !== '--revert' && a !== '--update');
 const REVERT = process.argv.includes('--revert');
+const UPDATE = process.argv.includes('--update');
 const BASE = (ARGS[0] || 'http://localhost').replace(/\/$/, '');
 const GAP = Number(process.env.LO_POST_GAP_MS || 0);
 const DIR = path.resolve(__dirname, '../../content/boxes');
@@ -74,6 +77,22 @@ async function submit(page) {
       await page.waitForTimeout(1500);
       console.log('box deleted:', r.id);
     }
+  } else if (UPDATE) {
+    if (own.length !== 1) throw new Error(`"${NAME}" not found exactly once: ${JSON.stringify(own)}`);
+    await page.goto(`${BASE}/acp/index.php?box-edit/${own[0].id}/`);
+    await page.waitForLoadState('networkidle');
+    if ((await page.inputValue('#name')) !== NAME) throw new Error('unexpected box name');
+    const ok = await page.evaluate((tpl) => {
+      const cm = document.querySelector('.CodeMirror');
+      if (cm && cm.CodeMirror) cm.CodeMirror.setValue(tpl);
+      document.getElementById('content0').value = tpl;
+      return document.getElementById('content0').value === tpl;
+    }, TPL);
+    if (!ok) throw new Error('template content could not be set');
+    await submit(page);
+    console.log('box template updated:', NAME, '(boxID ' + own[0].id + ')');
+    await browser.close();
+    return;
   } else if (own.length) {
     console.log('box already exists, nothing changed:', NAME);
     await browser.close();
