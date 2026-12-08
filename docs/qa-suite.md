@@ -307,6 +307,43 @@ HTTP 200, keine Konsolen- oder Netzwerkprobleme, kein horizontaler Überlauf. Hi
 83 statt 101: nur Mitgliederliste (25 → 10) und gefilterte Mitgliederliste (5 → 2) verschieden, übrige Seiten gleich – die
 Seiten mit den Online-Anzeigen des Core (`aria-prohibited-attr`, siehe 0.6.32); Inhalt, nicht Stil.
 
+## Endlauf 0.6.35/0.6.36 in Chromium, Firefox und WebKit (2026-12-08)
+
+Erster Endlauf in drei Engines (§Browser). Chromium 158.0.8127.88, Firefox 155.0 (Testinstanz mit Profilvorlage,
+TLS-Prüfung an), WebKit 26.6; alle mit `tests/qa/fonts.conf`, `locale` de-DE; gleiche Seitenlisten wie 0.6.34. Alle
+Läufe tatsächlich ausgeführt, nacheinander, nur GET.
+
+**0.6.35** (Build `718cdc98…`, Level-Ziffer 19 px), 20:50–21:25 UTC:
+
+| Instanz / Rolle | Läufe je Browser | Chromium | Firefox | WebKit |
+|---|---:|---|---|---|
+| lokal, Gast | 40 | 0 Befunde; markup 6, covered 1; Fokus 159 / 10 | 0; markup 6, covered 1; 130 / 3 | 0; markup 6, covered 1, core 5 (ResizeObserver); 159 / 9 |
+| lokal, Administrator | 12 | 0; –; 150 / 6 | 0; –; 150 / 6 | 0; –; 150 / 6 |
+| Testinstanz, Gast | 60 | 0; markup 75, inline 86, core 15; 509 / 19 | 0; markup 83, inline 86, core 15; 481 / 14 | 0; markup 81, inline 78, core 15 (+5 ResizeObserver); 508 / 20 |
+| Testinstanz, `lo_test_officer` | 18 | 0; markup 7, inline 8, core 36; 376 / 10 | 0; markup 7, inline 8, core 36; 375 / 9 | **2**: `target-size` auf Thema 7 (1440, 1024 px) |
+
+Befund WebKit: Schnelloptionen im Beitragskopf („Teilen“, Markier-Checkbox), sicherer Klickbereich 23,6 statt 24 px;
+Ursache und Behebung `development-environment.md` §5c-25.
+
+**0.6.36** (Build `b99fe6b2…`, Schnelloptionen `column-gap: 8px`), Testinstanz 21:30–21:57 UTC:
+
+| Instanz / Rolle | Läufe je Browser | Chromium | Firefox | WebKit |
+|---|---:|---|---|---|
+| Testinstanz, Gast | 60 | 0 Befunde; markup 83, inline 86, core 15; Fokus 511 / 19 | 0; markup 83, inline 86, core 15; 481 / 14 | 0; markup 83, inline 78, core 15 (+5 ResizeObserver); 508 / 20 |
+| Testinstanz, `lo_test_officer` | 18 | 0; markup 7, inline 8, core 36; 376 / 10 | 0; markup 7, inline 8, core 36; 375 / 9 | 0; markup 7, inline 8, core 36 (+3 ResizeObserver); 378 / 10 |
+
+Lokal wurde 0.6.36 nicht erneut durchlaufen: Der Quellunterschied zu 0.6.35 ist nur die Regel `.messageQuickOptions`,
+und das Element kommt auf keiner lokal geprüften Seite vor (`grep -c messageQuickOptions` im ausgelieferten HTML von
+Dashboard, Mitglieder, Suche, Anmeldung, Kontoverwaltung je 0).
+
+Einordnung der Unterschiede zwischen den Engines: `inline` (`target-size` an Links im Fließtext, Ausnahme „inline“ der
+WCAG 2.5.8) zählt WebKit 78 statt 86 – axe misst die Zielgrößen je nach Textumbruch der Engine. `markup` schwankt
+zwischen Läufen derselben Engine (Chromium 75 in 0.6.35, 83 in 0.6.36): verschieden sind nur Mitglieder (6 → 10),
+Mitglieder gefiltert (1 → 2) und Profil 4 (2 → 5); die zusätzlichen Knoten sind Online-Anzeigen des Core
+(`span[data-tooltip="… ist online"]`, `aria-prohibited-attr`, §0.6.32) – ihre Zahl hängt davon ab, wer gerade online ist. Weniger Fokusstopps in Firefox:
+§Browser (kein Rücksprung an den Seitenanfang). In keinem Lauf ein Request an einen fremden Host oder auf `/reference/`,
+kein horizontaler Überlauf, alle Seiten HTTP 200.
+
 ## Moderierte Benutzergruppe (Render-Test)
 
 Gruppe 6 „Testgruppe Raid (QS)“ (Typ „Moderierte Benutzergruppe“, Gruppenleiter `lo_test_officer`; Anlage siehe
