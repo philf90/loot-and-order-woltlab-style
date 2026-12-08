@@ -27,17 +27,29 @@
 }
 
 // Mehrere .layoutBoundary in .main (Profil: Kopf + Inhalt) bilden eine durchgehende Fläche:
-// zusammenstoßende Rahmenkanten entfallen (border-image zeichnet Seiten mit Breite 0 nicht).
+// zusammenstoßende Rahmenkanten entfallen. Seit 8a-6 ist border-image-width eine Länge (lo-frame-ornate) und gilt
+// unabhängig von border-width; deshalb auch Bildbreite und Überstand an der Fuge 0 (die Seitenkanten laufen dann bis zur
+// Fuge durch, die Ecken entfallen dort).
 @include screen-lg {
 	.main > .layoutBoundary:not(:last-child) {
 		border-bottom-width: 0;
+		border-image-outset: $lo-frame-ornate-outset $lo-frame-ornate-outset 0;
+		border-image-width: $lo-frame-ornate-image-width $lo-frame-ornate-image-width 0;
 		margin-bottom: 0;
 		padding-bottom: 0;
 	}
 
 	.main > .layoutBoundary + .layoutBoundary {
+		border-image-outset: 0 $lo-frame-ornate-outset $lo-frame-ornate-outset;
+		border-image-width: 0 $lo-frame-ornate-image-width $lo-frame-ornate-image-width;
 		border-top-width: 0;
 		margin-top: 0;
+	}
+
+	// mittlere Teile (mehr als zwei Flächen): oben und unten offen
+	.main > .layoutBoundary + .layoutBoundary:not(:last-child) {
+		border-image-outset: 0 $lo-frame-ornate-outset;
+		border-image-width: 0 $lo-frame-ornate-image-width;
 	}
 }
 

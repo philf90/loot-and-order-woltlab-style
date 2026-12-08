@@ -12,17 +12,9 @@
 	// der Steinton des Originals. Core: .box:not(.boxBorderless) (style/layout/box.scss) setzt nur Hintergrund, Rahmen,
 	// Radius und Innenabstand.
 	.box:not(.boxBorderless) {
-		background-clip: padding-box;
+		@include lo-frame-ornate;
+
 		background-color: $lo-box-bg;
-		border-color: $lo-box-frame-fallback;
-		border-image-outset: $lo-box-frame-outset;
-		border-image-repeat: stretch;
-		border-image-slice: $lo-box-frame-slice;
-		border-image-source: lo-image("frames/sidebar-frame-9slice.webp");
-		border-image-width: $lo-box-frame-image-width;
-		border-radius: 0;
-		border-style: solid;
-		border-width: $lo-box-frame-width-y $lo-box-frame-width-x;
 		box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
 
 		@include screen-lg {

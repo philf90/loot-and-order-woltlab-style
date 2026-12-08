@@ -78,8 +78,8 @@ die 29 Dateien der Vorbereitung ab; die Prüfsummen der neuen Dateien stehen hie
 | `assets/backgrounds/footer-background.webp` | 2172 × 724 | RGB | 154976 | `52e9f43dc97b441e1387e9c7001405d6169cc76bd9395476464d6abb01ba87fd` | Footer-Szene (unverändert im Paket, ab 1025 px) |
 | `assets/frames/footer-bar.webp` | 2172 × 724 | RGBA | 527294 | `6bb3b6593a64cdbb15b7e606e30aee159e88806fc99a58476ab5627983ac5956` | Quelle von `footer-bar-560.webp` |
 | `assets/frames/sidebar-widget-frame.webp` | 1448 × 1086 | RGBA | 1168158 | `0001b653361d0bfacfcdadd2a9c37e40b7e27b92879c3692c1ec71af1512b6d5` | Quelle von `sidebar-frame-9slice.webp` und `sidebar-title-plate.webp` |
-| `assets/decorations/header-corner-top-left.webp` | 1254 × 1254 | RGBA | 556064 | `96bb081bacd80a93b8ccd767e5a01fcb63ae4c18c10199033062e5fb6ac96d80` | noch nicht verwendet (Entscheidung offen) |
-| `assets/decorations/header-corner-top-right.webp` | 1254 × 1254 | RGBA | 528012 | `151d6a3d42f73ee2900190ddf035fcf4f8b0574796e4d8ee054e77f2e8f51ad0` | noch nicht verwendet (Entscheidung offen) |
+| `assets/decorations/header-corner-top-left.webp` | 1254 × 1254 | RGBA | 556064 | `96bb081bacd80a93b8ccd767e5a01fcb63ae4c18c10199033062e5fb6ac96d80` | Quelle von `header-corner-left-1064.webp` (8a-6) |
+| `assets/decorations/header-corner-top-right.webp` | 1254 × 1254 | RGBA | 528012 | `151d6a3d42f73ee2900190ddf035fcf4f8b0574796e4d8ee054e77f2e8f51ad0` | Quelle von `header-corner-right-1064.webp` (8a-6) |
 | `reference/footer-background-source.png` | 2172 × 724 | RGB | 1931956 | `63d22f1c97b93e15dcf5fd58b51af5ff7d8ed7a85f3620c453ad024d217c2e48` | Quelle (nicht im Paket) |
 | `reference/footer-bar-source.png` | 2172 × 724 | RGBA | 790175 | `47fe3850d4ab465482a85b6262f1f83125b7d13aaf56fe01723b8037c213c1a7` | Quelle (nicht im Paket) |
 | `reference/header-corner-top-left-source.png` | 1254 × 1254 | RGBA | 804457 | `ff7b3045d4110ced96bd3672884cb37b6eb5441b727abe859822ce6cbf3b74f3` | Quelle (nicht im Paket) |
@@ -96,3 +96,20 @@ Spiegelung, Maskierung und Skalierung der gelieferten Elemente, keine neue Gesta
 | `assets/frames/sidebar-frame-9slice.webp` | `sidebar-widget-frame.webp`: Rahmen (54,75)–(1392,1000) zugeschnitten; Ecke oben links = gespiegelte Ecke oben rechts (oben links trägt die Quelle das Titelschild); Kanten aus sauberen Abschnitten (oben x 850, unten x 700, links/rechts y 300); Ecken 175 px, Kanten 150 px zu 500 × 500 zusammengesetzt; Innenfläche per Achteck-Maske transparent; auf 160 px skaliert | 160 × 160 | 9440 | `3e91d00eacb31bd1ba89cf41cdf5387d83e254b484b3d22a042e4f8121dfb9c8` |
 | `assets/frames/sidebar-title-plate.webp` | `sidebar-widget-frame.webp`: Titelschild (138,116)–(670,218) mit Sechseck-Maske, auf 396 × 76 skaliert | 396 × 76 | 8850 | `4a000a555e7c6e7ac038240ac61b63ce4211c75c74c3958d62bbfb994f5e091d` |
 | `assets/frames/footer-bar-560.webp` | `footer-bar.webp`: auf die Alpha-Hülle (11,232)–(2161,561) zugeschnitten (im Skript per `assert` geprüft), auf 1120 px Breite skaliert (560 CSS-px bei 2x) | 1120 × 171 | 34820 | `a06ec860d2d29e1079ad59d8ace5797953a7e763de8eef0b7b9722da3d0c946d` |
+
+## Technische Ableitungen Phase 8a-6 (2026-12-08)
+
+Erzeugt mit `python3 -I scripts/make-derivatives.py`. Zuschnitt und Skalierung der gelieferten Kopf-Ecken, keine neue
+Gestaltung. Dichte 1,4x (Anzeige höchstens 760 CSS-px): Das Paket muss unter dem Upload-Limit der Testinstanz bleiben
+(Paket 0.6.18 mit 1254 px / q85: 2 147 426 Byte, abgelehnt; 0.6.19: 2 063 422 Byte, angenommen).
+
+| Path | Quelle | Dimensions | Bytes | SHA-256 |
+|---|---|---:|---:|---|
+| `assets/decorations/header-corner-left-1064.webp` | `header-corner-top-left.webp`: unten auf 1254 × 1180 zugeschnitten (Alpha > 32 endet bei Zeile 1173, per `assert` geprüft), auf 1064 px Breite skaliert (LANCZOS), WebP q80 | 1064 × 1001 | 110842 | `f178cc52acc1b60c951b6f5d32d011ef2b82c0bf5f16eba75525d14e304fe857` |
+| `assets/decorations/header-corner-right-1064.webp` | `header-corner-top-right.webp`: wie links (Alpha > 32 endet bei Zeile 1178) | 1064 × 1001 | 94630 | `9295e3b37be137de44e08b2656ea7650acb13436cbbbd5e5c6f565761fb2ae17` |
+
+Entfernt bzw. nicht mehr im Paket (8a-6): `assets/decorations/chain-long.webp` (Ableitung aus 8a-4, gelöscht; ersetzt durch
+die Kopf-Ecken); `corner-top-left-160.webp`, `corner-top-right-160.webp` und `frames/frame-heavy.png` bleiben in
+`assets/`, stehen aber nicht mehr in `src/style/images.txt` (Inhaltsfläche und Banner tragen den Rahmen
+`sidebar-frame-9slice.webp`). Geprüft am Archiv `dist/com.example.lootandorder.style_v0.6.19.tar.gz`: unter
+`decorations/` nur die beiden Kopf-Ecken.

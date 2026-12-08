@@ -1,16 +1,16 @@
 'use strict';
-// Geometrie der Dekorationen aus Phase 8a-3/8a-4 gegen Viewport und Inhalt (nur GET):
+// Geometrie der Dekorationen aus Phase 8a-3 bis 8a-6 gegen Viewport und Inhalt (nur GET):
 //   node scripts/testenv/check-decorations.cjs <baseUrl> [pfad]
 // LO_VIEWPORTS (Standard 1100x800,1440x900,1600x900,1920x1080,2560x1300,390x844), LO_STORAGE_STATE wie die übrigen
 // Werkzeuge. Liest die Boxen der Pseudo-Elemente aus den berechneten Werten (left/top/right/bottom/width/height,
-// relativ zur Padding-Box) und prüft: Seitenketten (seit 8a-4 .pageHeader::after über die volle Breite mit zwei
-// Hintergrundebenen; die waagerechte Lage wird aus der Formel in _decorations.scss mit den berechneten Werten
-// background-size und --wcfLayoutMaxWidth nachgerechnet: Mitte = max(Rand × 0,45, Rand − 64 px)) im Viewport und
-// außerhalb der Inhaltsfläche inkl. 10 px Ornament-Überstand; Endkappen der Leiste (.pageHeaderPanel > .layoutBoundary
+// relativ zur Padding-Box) und prüft: Kopf-Ecken (8a-6; bis 8a-5 Seitenketten; .pageHeader::after über die volle Breite
+// mit zwei Hintergrundebenen; die Lage der Kette wird aus der Formel in _decorations.scss mit den berechneten Werten
+// background-size und --wcfLayoutMaxWidth nachgerechnet: Mitte = max(Rand × 0,45, Rand − 64 px)): Speerspitze im
+// Viewport und außerhalb der Inhaltsfläche inkl. 12 px Rahmenüberstand, Bild erreicht das Logo nicht; Endkappen der Leiste (.pageHeaderPanel > .layoutBoundary
 // ::after) im Viewport, kein Menülink und kein Suchfeld unter einer Kappe (Fuge 62 px von außen); dauerhaftes Suchfeld
-// (ab 1280 px sichtbar) zwischen den Schienen (6 px) und ohne Überschneidung mit Menü/Benutzerleiste; Eckornamente des
-// Banners (.box.loHero::before/::after, je zwei quadratische Ecken) ohne Überschneidung mit Textzeilen (Range-Rechtecke)
-// und Schaltflächen; Footer-Szene (8a-5): Linie auf der Rahmenkante, Zierleiste mittig ohne Textüberschneidung,
+// (ab 1280 px sichtbar) zwischen den Schienen (6 px) und ohne Überschneidung mit Menü/Benutzerleiste; Banner und
+// Inhaltsfläche mit dem Rahmen sidebar-frame-9slice (8a-6), Banner-Rahmen inkl. Überstand im Viewport, keine separaten
+// Ornamente mehr; Footer-Szene (8a-5): Linie auf der Rahmenkante, Zierleiste mittig ohne Textüberschneidung,
 // Footer-Links klickbar; Titelschilder der Seitenleiste nicht abgeschnitten; kein waagerechtes Scrollen.
 // Ausgabe JSON je Viewport, Exit 1 bei Befund.
 const { chromium } = require('playwright');
@@ -29,15 +29,23 @@ for (const [w, h] of VPS) { const c = await b.newContext({ viewport: { width: w,
   const out = { issues: [] }; const vw = document.documentElement.clientWidth;
   const header = document.querySelector('.pageHeader'); const frame = document.querySelector('.main > .layoutBoundary');
   const fr = frame.getBoundingClientRect();
+  // Kopf-Ecken (8a-6, ersetzen die Seitenketten aus 8a-4): .pageHeader::after über die volle Breite, zwei
+  // Hintergrundebenen; Lage der Kette aus der Formel in _decorations.scss mit den berechneten Werten nachgerechnet
+  // (Mitte = max(Rand × 0,45, Rand − 64 px)); Maße des Motivs (Original 1254 px): Kette links x 214 / rechts 1050,
+  // Speerspitze 117 px breit, unten bei y 1170 / 1175.
   const ch = header && pr(header, '::after');
-  if (ch) { const cs = getComputedStyle(header, '::after'); const [cw] = cs.backgroundSize.split(',')[0].trim().split(' ').map(parseFloat);
+  if (ch) { const cs = getComputedStyle(header, '::after'); const [cw] = cs.backgroundSize.split(',')[0].trim().split(' ').map(parseFloat); const k = cw / 1254;
    const maxW = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--wcfLayoutMaxWidth')); const m = (vw - maxW) / 2; const mid = Math.max(m * 0.45, m - 64);
-   const boxes = { left: [mid - cw / 2, mid + cw / 2], right: [vw - mid - cw / 2, vw - mid + cw / 2] };
-   out.chain = { T: ch.T, B: ch.B, endBelowHeader: Math.round(ch.B - (header.getBoundingClientRect().bottom + scrollY)), left: boxes.left.map(Math.round), right: boxes.right.map(Math.round) };
-   if (ch.T > 0) out.issues.push(`chain top visible at ${ch.T} (should start above the page)`);
-   for (const [k, [L, R]] of Object.entries(boxes)) {
-    if (L < 0 || R > vw) out.issues.push(`chain ${k} outside viewport ${Math.round(L)}..${Math.round(R)}`);
-    if (R > fr.left - 10 && L < fr.right + 10) out.issues.push(`chain ${k} overlaps frame/ornament zone ${Math.round(L)}..${Math.round(R)} vs ${Math.round(fr.left)}..${Math.round(fr.right)}`); } }
+   const spear = 117 * k / 2; const boxes = { left: [mid - spear, mid + spear], right: [vw - mid - spear, vw - mid + spear] };
+   const imgs = { left: [mid - 214 * k, mid - 214 * k + cw], right: [vw - mid + 204 * k - cw, vw - mid + 204 * k] };
+   out.corners = { T: ch.T, tip: Math.round(ch.T + 1175 * k), spearL: boxes.left.map(Math.round), spearR: boxes.right.map(Math.round), imgL: imgs.left.map(Math.round), imgR: imgs.right.map(Math.round) };
+   if (ch.T > 0) out.issues.push(`corner top visible at ${ch.T} (should start above the page)`);
+   for (const [k2, [L, R]] of Object.entries(boxes)) {
+    if (L < 0 || R > vw) out.issues.push(`corner spear ${k2} outside viewport ${Math.round(L)}..${Math.round(R)}`);
+    if (R > fr.left - 12 && L < fr.right + 12) out.issues.push(`corner spear ${k2} overlaps frame incl. 12-px outset ${Math.round(L)}..${Math.round(R)} vs ${Math.round(fr.left)}..${Math.round(fr.right)}`); }
+   const logo = document.querySelector('.pageHeaderLogo .pageHeaderLogoLarge, .pageHeaderLogo img');
+   if (logo) { const q = logo.getBoundingClientRect(); out.corners.logo = [q.left, q.right].map(Math.round);
+    if (imgs.left[1] > q.left || imgs.right[0] < q.right) out.issues.push(`corner image reaches logo ${Math.round(imgs.left[1])}/${Math.round(imgs.right[0])} vs ${Math.round(q.left)}..${Math.round(q.right)}`); } }
   const bnd = document.querySelector('.pageHeaderPanel > .layoutBoundary'); const cap = bnd && pr(bnd, '::after'); if (cap) { out.caps = cap; if (cap.L < 0 || cap.R > vw) out.issues.push(`caps outside viewport ${cap.L}..${cap.R}`); }
   // Kappen vs. Menülinks/Suchfeld: alles zwischen den Fugen (62 px von außen)
   const SEAM = 62; const vis = (e) => e && e.getBoundingClientRect().width > 0 && getComputedStyle(e).display !== 'none';
@@ -47,13 +55,15 @@ for (const [w, h] of VPS) { const c = await b.newContext({ viewport: { width: w,
   if (searchInline) { const q = search.getBoundingClientRect(); const pb = document.querySelector('.pageHeaderPanel').getBoundingClientRect(); out.search = [q.left, q.top + scrollY, q.width, q.height].map(Math.round);
    if (q.top < pb.top + 6 || q.bottom > pb.bottom - 6) out.issues.push(`search field over rails ${Math.round(q.top)}..${Math.round(q.bottom)} vs bar ${Math.round(pb.top)}..${Math.round(pb.bottom)}`);
    for (const e of items) { const r2 = e.getBoundingClientRect(); if (r2.left < q.right && r2.right > q.left && r2.top < q.bottom && r2.bottom > q.top) out.issues.push(`search overlaps ${(e.innerText || '').trim().slice(0, 12)}`); } }
+  // Banner (8a-6): Rahmen mit Eckverzierungen statt separater Ornamente – Pseudo-Elemente dürfen keine Ornamente mehr
+  // tragen; Rahmen inkl. Überstand (border-image-outset) im Viewport
   const hero = document.querySelector('.box.loHero');
-  if (hero) { const kids = []; const tw = document.createTreeWalker(hero, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) { if (!n.textContent.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(n); kids.push(...[...rg.getClientRects()].filter((q) => q.width > 0)); }
-   kids.push(...[...hero.querySelectorAll('.button')].map((e) => e.getBoundingClientRect()));
-   for (const pe of ['::before', '::after']) { const x = pr(hero, pe); if (!x) continue; out['hero' + pe] = x; const size = x.B - x.T;
-    const boxes = [[x.L, x.T, x.L + size, x.B], [x.R - size, x.T, x.R, x.B]];
-    for (const [a, t, z, bt] of boxes) for (const q of kids) { const qt = q.top + scrollY, qb = q.bottom + scrollY; if (q.left < z && q.right > a && qt < bt && qb > t) out.issues.push(`hero ornament ${pe} box ${a},${t} overlaps content ${Math.round(q.left)},${Math.round(qt)}`); }
-    if (x.L < 0 || x.R > vw) out.issues.push(`hero ornament outside viewport ${x.L}..${x.R}`); } }
+  if (hero) { const hs = getComputedStyle(hero); const o = parseFloat(hs.borderImageOutset) || 0; const q = hero.getBoundingClientRect();
+   out.hero = { L: Math.round(q.left - o), R: Math.round(q.right + o), outset: o, source: /sidebar-frame-9slice/.test(hs.borderImageSource) };
+   if (!out.hero.source) out.issues.push('hero frame is not sidebar-frame-9slice');
+   if (q.left - o < 0 || q.right + o > vw) out.issues.push(`hero frame outside viewport ${out.hero.L}..${out.hero.R}`);
+   for (const pe of ['::before', '::after']) { const ps = getComputedStyle(hero, pe); if (ps.content !== 'none' && ps.backgroundImage !== 'none') out.issues.push(`hero ${pe} still carries an image`); } }
+  { const fs = getComputedStyle(frame); out.frame = { source: /sidebar-frame-9slice/.test(fs.borderImageSource), outset: fs.borderImageOutset, clippedX: fr.left - (parseFloat(fs.borderImageOutset) || 0) < 0 }; }
   // Phase 8a-5: Footer-Szene und Zierleiste (ab 1025 px). Linie des Footer-Hintergrunds (Mitte bei 150/2172 der Breite)
   // muss auf der Mitte des 12-px-Rahmens des vorangehenden Elements liegen (6 px über dessen Unterkante, ±1,5 px); die
   // Zierleiste (::after des vorangehenden Elements) mittig und ohne Überschneidung mit Text; Footer-Links per

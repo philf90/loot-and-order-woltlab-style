@@ -45,6 +45,33 @@ per `docs/asset-addendum-step-10.md`):
   ±0.1 px at 1100–2560 px, bar centred, no text under the bar, footer links hit-testable. ≤ 1024 px plain footer
   (no frame edge to continue).
 - Header corners (`decorations/header-corner-top-left/right.webp`, delivered with the addendum): not yet integrated —
-  they compete with the long chains from 8a-4; owner decision pending.
+  they compete with the long chains from 8a-4; owner decision pending. *(Integrated in 8a-6, see below.)*
 - Brazier asset `decorations/brazier.webp`: still not used (the footer scene and the body art contain braziers).
 
+Integration status (Phase 8a-6, v0.6.19, 2026-12-08; owner: "ja, einbauen. aktuelle Ketten ersetzen bzw vorerst
+entfernen" for the header corners, "ja" for the new frame style on the content area and the welcome banner):
+- Header corners replace the long chains of 8a-4: derivatives `decorations/header-corner-left-1064.webp` /
+  `-right-1064.webp` (from `header-corner-top-left/right.webp`, 1254 × 1254 px: cropped at the bottom to 1254 × 1180 —
+  alpha > 32 ends at row 1173 left / 1178 right —, scaled to 1064 × 1001 px, WebP q80; `scripts/make-derivatives.py`).
+  1064 px = 1.4x density at the largest display size of 760 CSS px; the full-size 1254 px / q85 version (0.6.18,
+  2 147 426 bytes package) was rejected by the owner instance's upload limit ("größer als das PHP-Limit
+  upload_max_filesize und/oder post_max_size"); 0.6.19 is 2 063 422 bytes.
+- Placement: one pseudo-element `.pageHeader::after` across the full width, two background layers, from 1600 px,
+  `pointer-events: none`, `z-index: 1` in the `.pageHeader` stacking context (above the header art, below the bar and its
+  caps). Size `min(760px, 42.5vw)`; top `size × −0.15789` (−120 px at 760 px): as in the mockup the arm and the upper
+  part of the axe blade lie above the page, visible are blade and chain. Size and offset derived from the mockup
+  (`reference/design-mockup.png`, 1672 × 941: chain from y ≈ 95 to the spearhead at y ≈ 585). The chain of the motif
+  (measured in the original, alpha > 128: centre x 214 left / 1050 right, links 189–239 / 1017–1084) is placed at the
+  chain position of 8a-4: centre = max(margin × 0.45, margin − 64 px) from the viewport edge. Below 1789 px the motif
+  scales with the viewport so that the spearhead (117 original px) fits between the viewport edge and the content
+  frame incl. its 12 px outset.
+- Measured (`scripts/testenv/check-decorations.cjs`, new corner check: spearhead inside the viewport, clear of the frame
+  incl. outset, image not reaching the logo): 1600 px size 680, tip at y 530, spearhead x 4–68, right image edge 600
+  vs. logo 690; 1920 px 760 / 592 / 141–211 / 806 vs. 850; 2560 px 760 / 592 / 461–531 / 1126 vs. 1170. No horizontal
+  overflow. Owner instance (installed 0.6.19) guest and officer, `/`, `/forum/`, thread 7: 0 findings; local `/` and
+  profile: 0.
+- Removed: `chain-long.webp` (deleted from `assets/`), chain tokens; the corner ornaments of the content frame
+  (`corner-top-*-160.webp`, Phase 7) and of the welcome banner (8a-3) — both surfaces now carry the frame with corner
+  ornaments (`docs/frame-integration.md`); the 160 px files stay in `assets/` but are no longer packaged.
+- Note: the right source image is not an exact mirror of the left one, so the chain positions are measured per side
+  (ratios 0.17065 / 0.16268). Brazier asset `decorations/brazier.webp`: still not used.

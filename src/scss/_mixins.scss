@@ -31,8 +31,20 @@
 	@include lo-frame("frames/frame-panel.png", $lo-frame-panel-slice, $width);
 }
 
-@mixin lo-frame-heavy($width: $lo-frame-heavy) {
-	@include lo-frame("frames/frame-heavy.png", $lo-frame-heavy-slice, $width);
+// Rahmen mit Eckverzierungen (Phase 8a-5/8a-6): Nine-Slice frames/sidebar-frame-9slice.webp (160 px, Ecken 56 px, innen
+// transparent – die Fläche bleibt der Hintergrund des Elements). $image-width = Breite des Bildbereichs (28 px = 2x),
+// $outset = Überstand nach außen, $width = Rahmenstärke im Layout (Lage des Metallbands).
+@mixin lo-frame-ornate($image-width: $lo-box-frame-image-width, $outset: $lo-box-frame-outset, $width: $lo-box-frame-width-y $lo-box-frame-width-x) {
+	background-clip: padding-box;
+	border-color: $lo-box-frame-fallback;
+	border-image-outset: $outset;
+	border-image-repeat: stretch;
+	border-image-slice: $lo-box-frame-slice;
+	border-image-source: lo-image("frames/sidebar-frame-9slice.webp");
+	border-image-width: $image-width;
+	border-radius: 0;
+	border-style: solid;
+	border-width: $width;
 }
 
 // Pergamentfläche: Textur + lokal umdefinierte Core-Farbvariablen, damit alle Core-Regeln innerhalb der Fläche

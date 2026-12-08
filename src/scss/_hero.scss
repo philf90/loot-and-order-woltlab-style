@@ -3,8 +3,12 @@
 // Klasse und empfohlener Inhalt: docs/components.md. Live-Text, keine eingebrannten Bildtexte.
 // ---------------------------------------------------------------------------
 
+// Rahmen seit Phase 8a-6 wie Inhaltsfläche und Seitenleisten-Boxen (Nine-Slice mit Eckverzierungen, _mixins.scss
+// lo-frame-ornate; Rückmeldung 2026-12-08 „ja“). Bis 8a-5: frame-heavy.png (24 px) mit separaten Eckornamenten
+// (corner-top-*-160.webp, 8a-3) – entfallen, weil der Rahmen die Ecken selbst trägt. Innenabstand um die schmalere
+// Rahmenstärke (12 statt 24 px) erhöht: Inhaltsbereich unverändert.
 .box.loHero {
-	@include lo-frame-heavy;
+	@include lo-frame-ornate($lo-frame-ornate-image-width, $lo-frame-ornate-outset, $lo-frame-ornate-width);
 
 	align-items: center;
 	background-color: $lo-obsidian;
@@ -19,38 +23,9 @@
 	flex-direction: column;
 	justify-content: center;
 	min-height: $lo-hero-min-height;
-	padding: 20px 32px;
+	padding: 32px 44px; // bis 8a-5: 20/32 px innerhalb eines 24-px-Rahmens
 	position: relative;
 	text-align: center;
-
-	// Eckornamente (Phase 8a-3, Rückmeldung 2026-12-07: „braucht in den Ecken auch zusätzliche dekorative Elemente“):
-	// dieselben Ornamente wie die Inhaltsfläche, 64 px, 4 px über die Rahmenaußenkante; ::before oben, ::after unten
-	// (gespiegelt). Das L-förmige Motiv liegt auf dem 24-px-Rahmen und reicht nur in der Ecke hinein, der zentrierte
-	// Inhalt (Innenabstand 20/32 px + Rahmen) wird nicht überdeckt. Ohne Interaktion.
-	&::before,
-	&::after {
-		background-image:
-			lo-image("decorations/corner-top-left-160.webp"),
-			lo-image("decorations/corner-top-right-160.webp");
-		background-position: left top, right top;
-		background-repeat: no-repeat;
-		background-size: $lo-hero-ornament-size $lo-hero-ornament-size;
-		content: "";
-		height: $lo-hero-ornament-size;
-		left: -($lo-frame-heavy + $lo-hero-ornament-offset);
-		pointer-events: none;
-		position: absolute;
-		right: -($lo-frame-heavy + $lo-hero-ornament-offset);
-	}
-
-	&::before {
-		top: -($lo-frame-heavy + $lo-hero-ornament-offset);
-	}
-
-	&::after {
-		bottom: -($lo-frame-heavy + $lo-hero-ornament-offset);
-		transform: scaleY(-1);
-	}
 
 	.boxTitle {
 		color: $lo-bone;
@@ -91,26 +66,10 @@
 		margin-top: 16px;
 	}
 
+	// ≤ 544 px wie die Seitenleisten-Boxen (28 px Bildbreite, Rahmen 9/8 px); Innenabstand wie bisher 16 px + 12-px-Rahmen
 	@include screen-sm-down {
-		@include lo-frame-heavy(12px);
+		@include lo-frame-ornate;
 
-		padding: 16px;
-
-		// schmaler Rahmen: kleinere Ornamente, Bezug ist die Innenkante des 12-px-Rahmens
-		&::before,
-		&::after {
-			background-size: ($lo-hero-ornament-size * 0.625) ($lo-hero-ornament-size * 0.625);
-			height: $lo-hero-ornament-size * 0.625;
-			left: -(12px + $lo-hero-ornament-offset);
-			right: -(12px + $lo-hero-ornament-offset);
-		}
-
-		&::before {
-			top: -(12px + $lo-hero-ornament-offset);
-		}
-
-		&::after {
-			bottom: -(12px + $lo-hero-ornament-offset);
-		}
+		padding: (16px + 12px - $lo-box-frame-width-y) (16px + 12px - $lo-box-frame-width-x);
 	}
 }

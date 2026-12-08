@@ -39,3 +39,26 @@ not fit together, the mockup frames have small corner ornaments; new owner asset
   cannot hold a centred ornament without a fixed box height).
 - Tested in WoltLab 6.2.9 (installed 0.6.14, local Core and owner Core+Forum instance as guest and officer) with
   `scripts/testenv/check-decorations.cjs`: no truncated sidebar title at 390–2560 px.
+
+Integration status (Phase 8a-6, v0.6.19, 2026-12-08; owner: "ja" to the new frame style with corner ornaments for the
+content area and the welcome banner):
+- Mixin `lo-frame-ornate` (`_mixins.scss`) replaces `lo-frame-heavy`; it sets the nine-slice
+  `frames/sidebar-frame-9slice.webp` (`border-image-slice: 56`, stretch, `background-clip: padding-box`, fallback colour
+  `#6E665F`) with configurable image width, outset and layout border. Used by the sidebar boxes (defaults 28 px / 8 px /
+  9 px 8 px, values unchanged from 8a-5), the content area and the welcome banner.
+- Content area (`.main > .layoutBoundary`, from 1025 px, `_frames.scss`) and welcome banner (`.box.loHero`, `_hero.scss`):
+  the same image at 1.5x — `border-image-width: 42px`, `border-image-outset: 12px`, layout border 12 px. The metal band
+  of the graphic (rows 24–39 of 56) then lies 0–11 px inside the outer edge, i.e. inside the former 12 px frame
+  (`$lo-frame-panel`): layout, paddings and the footer line (centre 6 px above the bottom edge) are unchanged.
+  Up to 1440 px viewport width the 12 px outset of the content area is clipped at the viewport edge (the layout reaches
+  the edge; no horizontal overflow, measured).
+- Welcome banner: padding 32 px 44 px; ≤ 768 px the sidebar values (28 px / 8 px) and padding so that the text keeps
+  16 px from the visible inner line; the separate corner ornaments (`::before/::after`, 8a-3) are removed.
+- Profile page (`_pages.scss`): the content area consists of several `.layoutBoundary` parts there; the seams between
+  them set `border-image-width`/`-outset` to 0 on the inner edges (a length in `border-image-width` draws regardless of
+  `border-width`), so the frame runs continuously around all parts (verified locally, `/index.php?user/1/`).
+- `frames/frame-heavy.png` is no longer packaged (still in `assets/`); `frame-panel.png` stays as before for the
+  remaining panel frames.
+- Tested (installed 0.6.19, owner instance guest and officer, local): `check-decorations.cjs` hero frame check (source
+  `sidebar-frame-9slice`, frame + outset inside the viewport, no images on the banner pseudo-elements) 0 findings;
+  rendered hero title 6.86 and text 8.57 : 1 (owner).

@@ -42,8 +42,6 @@ $lo-sidebar-width: 310px; // Core-Standard, innerhalb 300–320 px
 $lo-sidebar-gap: 16px; // layout-specification.md (Phase 3 hatte versehentlich 24 px)
 
 // Rahmen (docs/frame-integration.md): Slice in Quellpixeln, Breite in CSS-Pixeln
-$lo-frame-heavy: 24px;
-$lo-frame-heavy-slice: 32;
 $lo-frame-panel: 12px;
 $lo-frame-panel-slice: 20;
 $lo-frame-fallback: #827970; // Volltonrahmen, falls border-image nicht greift
@@ -59,13 +57,11 @@ $lo-header-height-mobile: 140px; // 120–180 px
 $lo-body-art-height: calc(100vw * 941 / 1672);
 $lo-header-art-mask: radial-gradient(ellipse 40% 115% at 50% 0%, #000 55%, transparent 100%);
 
-// Eckornamente der Inhaltsfläche (Phase 7, _decorations.scss). Erst ab $lo-ornament-min-viewport: Die Fläche ist
-// 1440 px breit (wcfLayoutMaxWidth); darunter fehlt seitlich der Platz (bei 1440 px reicht sie bis an den Rand).
+// Ab dieser Breite liegt neben der Layoutbreite (wcfLayoutMaxWidth 1440 px) ein Seitenrand für Dekorationen (Kappen,
+// Kopf-Ecken); darunter reicht die Inhaltsfläche bis an den Viewportrand.
 $lo-ornament-min-viewport: 1600px;
 // Seitenrand neben der Layoutbreite (≥ 0) als CSS-Ausdruck; als Zeichenkette, damit scssphp max() nicht selbst auswertet
 $lo-layout-margin: unquote("max(0px, (100% - var(--wcfLayoutMaxWidth)) / 2)");
-$lo-ornament-size: 80px;
-$lo-ornament-offset: 10px; // Überstand über die Außenkante der Fläche
 
 // Boxen auf Pergament (_boxes.scss): Innenabstand der Pergamentfläche
 $lo-box-parchment-padding: 12px;
@@ -155,17 +151,19 @@ $lo-search-inline-min-viewport: 1280px; // darunter Overlay wie 8a-2 (Platz für
 $lo-search-inline-width: 320px;
 $lo-search-inline-height: 36px;
 $lo-search-inline-gap: 12px; // Abstand zwischen Benutzerleiste und Suchfeld
-// Seitenketten (Phase 8a-4, _decorations.scss): chain-long.webp (2x, scripts/make-derivatives.py) hängt ab 1600 px im
-// Seitenrand vom oberen Seitenrand herab und endet mit der Speerspitze neben der Inhaltsfläche (Mockup: dünne, lange
-// Kette, Spitze ≈ 250 px unter der Leiste)
-$lo-chain-width: 42px;
-$lo-chain-height: 623px; // 1246 / 2; Oberkante 23 px oberhalb der Seite (Kopf 310 px + 290 − 623)
-$lo-chain-end: 290px; // Unterkante der Speerspitze unter der Unterkante des Kopfbereichs (= Unterkante der Leiste)
-$lo-chain-center: 0.45; // Mitte der Kette mindestens bei diesem Anteil des Seitenrands, von außen gemessen
-$lo-chain-inset: 64px; // sonst Mitte so weit vor der Layoutkante
-// Eckornamente des Willkommensbanners (Phase 8a-3, _hero.scss): corner-top-*-160.webp
-$lo-hero-ornament-size: 64px;
-$lo-hero-ornament-offset: 4px; // über die Außenkante des Bannerrahmens
+// Kopf-Ecken (Phase 8a-6, _decorations.scss; ersetzen die Seitenketten aus 8a-4): header-corner-*-1064.webp (1,4x,
+// scripts/make-derivatives.py) ab 1600 px oben in den Seitenecken; die Kette des Motivs hängt im Seitenrand
+// Größe und Lage aus dem Mockup abgeleitet (design-mockup.png: Kette von y ≈ 95 bis zur Spitze bei y ≈ 585, 490 px; im
+// Motiv bei 627 px Breite 390 px → Faktor 1,26; Arm und Oberkante des Axtblatts liegen oberhalb der Seite)
+// Bei 1600 px Rand 80 px: Speerspitze (117 Original-px) muss zwischen Viewportrand und Rahmenüberstand (68 px) passen →
+// Größe bis 1788 px mit der Viewportbreite: 42,5vw = 680 px bei 1600 px (Spitze 63 px breit)
+$lo-corner-size: unquote("min(760px, 42.5vw)"); // Motiv (Original 1254 px) → Faktor 0,60606 bei 760 px; Datei 1064 px (1,4x)
+$lo-corner-height-ratio: 0.94099; // 1180 / 1254
+$lo-corner-top-ratio: -0.15789; // Oberkante über der Seite: −120 px bei 760 px; Spitze bei (1170/1254 − 0,15789) × Größe = 589 px
+$lo-corner-chain-left-ratio: 0.17065; // Mitte der Kette vom linken Bildrand (Original x 214 / 1254)
+$lo-corner-chain-right-ratio: 0.16268; // Mitte der Kette vom rechten Bildrand (Original (1254 − 1050) / 1254)
+$lo-chain-center: 0.45; // Mitte der Kette mindestens bei diesem Anteil des Seitenrands, von außen gemessen (wie 8a-4)
+$lo-chain-inset: 64px; // sonst Mitte so weit vor der Layoutkante (wie 8a-4)
 // Kopfsuche als ein abgerundetes Feld mit Metallrand (Phase 8a-2, _header.scss; Mockup: Radius ≈ 8 px, Rand oben
 // #8A8179, seitlich #4C4541, Fläche #040404 → #1C1B1B). Rand für ≥ 3 : 1 gegen den Seitengrund aufgehellt.
 $lo-search-radius: 8px;
@@ -267,3 +265,12 @@ $lo-footer-link: #e6d9c3; // Mockup: helle Schrift (#e8dcc8)
 $lo-footer-link-hover: $lo-gold-light;
 $lo-footer-text: #b9b2a8;
 $lo-footer-link-gap: 28px;
+
+// Phase 8a-6: Inhaltsfläche und Willkommensbanner im Rahmen der Seitenleisten-Boxen (Rückmeldung 2026-12-08 „ja“ zum
+// neuen Rahmenstil mit Eckverzierungen). Dieselbe Nine-Slice-Grafik 1,5-fach: Metallband (Grafik-Zeilen 24–39 von 56)
+// liegt dann 0–11 px innerhalb der Außenkante, also in der bisherigen Rahmenstärke 12 px ($lo-frame-panel) – Layout,
+// Innenabstände und Footer-Linie (Mitte 6 px) bleiben unverändert.
+$lo-frame-ornate-image-width: 42px;
+$lo-frame-ornate-outset: 12px;
+$lo-frame-ornate-width: 12px;
+

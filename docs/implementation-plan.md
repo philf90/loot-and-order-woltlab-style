@@ -323,7 +323,7 @@ Verifikation der Forum-Selektoren gefüllt.
   und „Hero“ nicht einbezogen (auf den Instanzen nicht belegt). Status-Boxen und Willkommensbanner bleiben bewusst
   ohne Pergament – bitte bestätigen.
 
-### Phase 8 – Qualitätskontrolle · *freigegeben 2026-12-07, begonnen; 8a erledigt und abgenommen (v0.6.3), 8a-2/8a-3 umgesetzt (v0.6.6/v0.6.8), 8a-4 abgenommen (v0.6.11), 8a-5 umgesetzt (v0.6.14), 8c abgenommen (v0.6.4/v0.6.5)*
+### Phase 8 – Qualitätskontrolle · *freigegeben 2026-12-07, begonnen; 8a erledigt und abgenommen (v0.6.3), 8a-2/8a-3 umgesetzt (v0.6.6/v0.6.8), 8a-4 abgenommen (v0.6.11), 8a-5 umgesetzt (v0.6.14), 8a-6 umgesetzt (v0.6.19), 8c abgenommen (v0.6.4/v0.6.5)*
 Freigaben 2026-12-07: Phase 7 inkl. v0.5.1 abgenommen (Pergament-Boxen und Ausnahmen bestätigt), Phase 8 freigegeben,
 eine moderierte Benutzergruppe auf der Testinstanz und eine lokale axe-core-Installation genehmigt.
 
@@ -521,7 +521,7 @@ sind neue Elemente im Repo abgelegt. Nutze diese dafür“ → `docs/asset-adden
   `::before` unter dem Inhalt (`z-index: -1`; der ganze Footer mit `z-index: -1` machte in 0.6.13 die Links unklickbar).
   ≤ 1024 px schlichter Footer (Grundton, feine Linie, zentriert). Einzelheiten `docs/decoration-integration.md`.
 - **Bewusste Abweichungen vom Mockup:** Gildenzeile links (Mockup: „Loot & Order – World of Warcraft Gilde“) gibt es im Core nicht; sie
-  wäre eine Footer-Text-Box im ACP (Inhalt, nicht Stil – Anlage auf der Testinstanz nicht freigegeben). Rechts steht der
+  wäre eine Footer-Text-Box im ACP (Inhalt, nicht Stil – Anlage auf der Testinstanz nicht freigegeben; *in 8a-6 freigegeben und angelegt*). Rechts steht der
   Copyright-Text des Core („Community-Software: WoltLab Suite™ 6.2.9“) statt „Powered by WoltLab Suite®“ mit Logo (Template-
   Text des Core, der Stil bleibt ohne Templates). Die Links der Mitte (Mockup: Impressum, Datenschutz,
   Nutzungsbedingungen, Kontakt) sind Inhalt des Footer-Menüs im ACP; lokal steht nur „Datenschutzerklärung“, auf der Testinstanz
@@ -529,6 +529,41 @@ sind neue Elemente im Repo abgelegt. Nutze diese dafür“ → `docs/asset-adden
   Inhaltsfläche und Willkommensbanner behalten ihre Rahmen aus Phase 4/8a-3. Auf kurzen Seiten erscheinen die
   Feuerschalen des Seitenhintergrunds und der Footer-Szene zugleich.
 - **Getestet:** siehe `docs/development-environment.md` §5c-14.
+
+**8a-6 – Kopf-Ecken statt Ketten, Rahmen mit Eckverzierungen für Inhaltsfläche und Banner, Gildenzeile** (Rückmeldung
+des Projektverantwortlichen 2026-12-08 zu 0.6.14: „zu 1: ja“ (Footer-Text-Box mit Gildenzeile im ACP der Testinstanz),
+„zu 2: ja, einbauen. aktuelle Ketten ersetzen bzw vorerst entfernen“ (Kopf-Ecken), „zu 3: ja“ (neuer Rahmenstil auch für
+Inhaltsfläche und Willkommensbanner), zu 4 (Avatare): eigenes Paket – Konzept siehe unten; v0.6.19, 0.6.15–0.6.17 nur
+lokal, 0.6.18 von der Testinstanz wegen Größe abgelehnt)
+- **Kopf-Ecken (`_decorations.scss`):** `header-corner-*-1064.webp` ab 1600 px oben in den Seitenecken, wie im Mockup
+  nach oben über die Seite versetzt (Arm weitgehend oberhalb, sichtbar Axtblatt und Kette); die Kette des Motivs hängt
+  an der Stelle der Kette aus 8a-4 im Seitenrand, Speerspitze 589 px unter der Seitenoberkante. Ersetzt die langen Ketten
+  (`chain-long.webp` gelöscht). Einzelheiten und Messwerte `docs/decoration-integration.md`.
+- **Rahmen (`_frames.scss`, `_hero.scss`, `_pages.scss`, `_sidebar.scss`, Mixin `lo-frame-ornate`):** Inhaltsfläche und
+  Willkommensbanner im Rahmen der Seitenleisten-Boxen (gleiche Nine-Slice-Grafik 1,5-fach, Metallband in der bisherigen
+  Rahmenstärke 12 px – Layout und Footer-Linie unverändert); Eckornamente aus Phase 7/8a-3 entfernt; Profilseite mit
+  durchgehendem Rahmen über mehrere Teilflächen. Einzelheiten `docs/frame-integration.md`.
+- **Gildenzeile (Inhalt, nicht Stil):** HTML-Box „Loot & Order – Gildenzeile im Footer“ an Position „footer“, CSS-Klasse
+  `loFooterGuild`, ohne Titelzeile, überall sichtbar, Inhalt `<p>Loot &amp; Order – World of Warcraft Gilde</p>`; angelegt
+  mit `scripts/testenv/create-footer-box.cjs` (ACP-Formular, bricht ab, wenn die Box existiert) lokal und auf der
+  Testinstanz (Protokoll `docs/development-environment.md` §5d). `_footer.scss` setzt im Raster den Core-Abstand
+  `margin-top: 20px` (box.scss, `.boxesFooter .box:not(:first-child)`) zurück – sonst lag die Zeile 10 px unter den
+  Links. Für die Zielseite muss die Box dort im ACP angelegt werden (Skript oder von Hand).
+- **Paketgröße:** Die Testinstanz lehnte 0.6.18 (2 147 426 Byte, Kopf-Ecken in 1254 px / q85) ab: „größer als das
+  PHP-Limit upload_max_filesize und/oder post_max_size“; 0.6.14 (rund 1,91 MB) war angenommen worden. Mit 1064 px / q80
+  ist 0.6.19 2 063 422 Byte groß. Das Limit selbst ist nicht ausgelesen (Systemoption, nicht eingesehen); aus den beiden
+  Werten folgt nur, dass es zwischen 2 063 422 und 2 147 426 Byte liegt – vermutlich 2 MiB (2 097 152 Byte), dann
+  bleiben 33 730 Byte Reserve.
+- **Avatare (Rückmeldung „zu 4“), Konzept für ein eigenes Paket – nicht umgesetzt, Freigabe und Paketkennung offen:**
+  geprüft im Core 6.2.9: `UserProfile::getAvatar()` (`lib/data/user/UserProfile.class.php`) löst das Ereignis
+  `getAvatar` mit `['avatar' => null]` aus, wenn der Benutzer kein eigenes Bild hat (`avatarPathname === null`), Avatare
+  nicht gesperrt sind und der Betrachter sie sehen darf; ein Ergebnis, das `IUserAvatar` implementiert, ersetzt den
+  `DefaultAvatar`. Paket mit (1) zwei Benutzeroptionen (userOption-PIP) „Volk“ und „Klasse“ als Auswahlfelder im Profil,
+  (2) einem Ereignis-Listener (eventListener-PIP) auf `wcf\data\user\UserProfile`/`getAvatar`, der aus
+  `getUserOption()` den Pfad wählt (Volk-Klasse → Klasse → neutraler Standard) und ein `StaticAvatar` liefert, (3) den
+  Bildern aus Commit `6508ab2` (`assets/avatars/`, file-PIP). Getrennt vom Stil, weil ein Stilpaket keine
+  PHP-Klassen und Benutzeroptionen mitbringen soll und der Stil ohne das Paket weiter funktionieren muss.
+- **Getestet:** siehe `docs/development-environment.md` §5c-15.
 
 **8c – Forenbeiträge auf Pergament** (Vorgabe des Projektverantwortlichen 2026-12-07: „Auch die eigentlichen
 Forenbeiträge sollen in der Pergament Optik dargestellt werden … Überlege zusätzlich wie die Seitenleiste mit dem

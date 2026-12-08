@@ -1,74 +1,42 @@
 // ---------------------------------------------------------------------------
-// Eckornamente der Inhaltsfläche (Phase 7, docs/decoration-integration.md). Nur breite Viewports
-// (≥ $lo-ornament-min-viewport); rein dekorativ: Pseudo-Elemente, pointer-events: none.
-// Feuerschalen entfallen (im Seitenhintergrund enthalten). Ketten: seit Phase 8a-3 auf Wunsch des Projektverantwortlichen
-// (Rückmeldung 2026-12-07: „fehlen mir … die Ketten an den Seiten“), seit 8a-4 lang wie im Mockup, siehe unten.
-// Bild: corner-top-*-160.webp (auf die sichtbaren Pixel zugeschnitten, scripts/make-derivatives.py).
-// Lage: Die Ornamentecke steht $lo-ornament-offset über der Außenkante; da das Motiv L-förmig ist, reicht kein
-// deckender Pixel (Alpha > 32) tiefer als 14 px hinter beide Außenkanten – Rahmen 12 px + Innenabstand 24 px
-// bleiben frei, Inhalt wird nicht überdeckt (Rechnung und Messung: scripts/testenv/check-responsive.cjs).
-// ::before trägt die oberen Ecken der ersten Fläche, ::after (vertikal gespiegelt) die unteren der letzten
-// (Profil: zwei .layoutBoundary bilden eine Fläche, _pages.scss).
+// Kopf-Ecken (Phase 8a-6, docs/decoration-integration.md; Rückmeldung 2026-12-08: „ja, einbauen. aktuelle Ketten ersetzen
+// bzw vorerst entfernen“). Ersetzen die langen Seitenketten aus 8a-4 (chain-long.webp) und die Eckornamente der
+// Inhaltsfläche aus Phase 7 (corner-top-*-160.webp; die Inhaltsfläche trägt seit 8a-6 den Rahmen mit Eckverzierungen,
+// _frames.scss). Nur breite Viewports (≥ $lo-ornament-min-viewport), rein dekorativ: pointer-events: none.
+// Wie im Mockup oben in den Seitenecken, nach oben über die Seite hinaus versetzt ($lo-corner-top): sichtbar sind vor allem
+// Axtblatt und Kette, der Arm liegt weitgehend oberhalb; die Kette hängt im Seitenrand und endet mit der Speerspitze
+// 589 px unter der Seitenoberkante (8a-4: Kette bis 290 px unter die Leiste = 600 px); unter 1789 px skaliert das Motiv
+// mit der Viewportbreite (1600 px: 680 px, Spitze bei 527 px), damit die Speerspitze in den Seitenrand passt.
+// Waagerechte Lage über die Kette: Mitte wie die Kette aus 8a-4 bei max(Rand × $lo-chain-center, Rand − $lo-chain-inset)
+// vom Viewportrand (1600 px: 36 px, 1920 px: 176 px, 2560 px: 496 px); dafür wird das Bild um die Lage der Kette im Motiv
+// verschoben, bei 1600 px liegt das Axtblatt deshalb teils außerhalb (wie im Mockup angeschnitten, kein Scrollen: Ebene
+// innerhalb der Breite, Hintergrund wird an ihr abgeschnitten).
+// Ein Pseudo-Element über die volle Breite mit zwei Hintergrundebenen; Bezug .pageHeader (position: relative,
+// Stapelkontext, _header.scss; beginnt an der Seitenoberkante): über dem Kopfbild, unter der Leiste und ihren Kappen
+// (z-index 300).
 // ---------------------------------------------------------------------------
 
 @media (min-width: $lo-ornament-min-viewport) {
-	.main > .layoutBoundary {
-		// Bezug für die Pseudo-Elemente; Core setzt hier keine Position (static, gemessen 1920 px)
-		position: relative;
-	}
-
-	.main > .layoutBoundary:first-child::before,
-	.main > .layoutBoundary:last-child::after {
-		background-image:
-			lo-image("decorations/corner-top-left-160.webp"),
-			lo-image("decorations/corner-top-right-160.webp");
-		background-position: left top, right top;
-		background-repeat: no-repeat;
-		background-size: $lo-ornament-size $lo-ornament-size;
-		content: "";
-		height: $lo-ornament-size;
-		// absolute Werte beziehen sich auf die Innenkante des Rahmens (Padding-Box)
-		left: -($lo-frame-panel + $lo-ornament-offset);
-		pointer-events: none;
-		position: absolute;
-		right: -($lo-frame-panel + $lo-ornament-offset);
-	}
-
-	.main > .layoutBoundary:first-child::before {
-		top: -($lo-frame-panel + $lo-ornament-offset);
-	}
-
-	.main > .layoutBoundary:last-child::after {
-		bottom: -($lo-frame-panel + $lo-ornament-offset);
-		transform: scaleY(-1);
-	}
-}
-
-// Seitenketten (Phase 8a-4; 8a-3: kurze Kette unter den Kappen, Rückmeldung 2026-12-07 „zu kurz, keine Wirkung“): wie im
-// Mockup je eine dünne, lange Kette links und rechts im Seitenrand. Sie kommt vom oberen Seitenrand (Oberkante liegt
-// oberhalb der Seite) und endet mit der Speerspitze $lo-chain-end unter der Leiste neben der Inhaltsfläche. Ein
-// Pseudo-Element über die volle Breite mit zwei Hintergrundebenen; Bezug .pageHeader (position: relative, Stapelkontext,
-// _header.scss): über dem Kopfbild, unter der Leiste und ihren Kappen (z-index 300). Mitte $lo-chain-inset vor der
-// Layoutkante (wie im Mockup nahe der Inhaltsfläche, über dem dunklen Felsgrund statt über den Bannern des
-// Seitenhintergrunds), mindestens bei $lo-chain-center des Seitenrands: bei 1600 px (Rand 80 px) 36 px vom Viewportrand,
-// Spitze (33 px breit) endet vor der Eckornamentik der Inhaltsfläche (10 px Überstand); bei 1920 px 176 px vom Rand.
-// Kein waagerechtes Scrollen (Ebene innerhalb der Breite). pointer-events: none.
-@media (min-width: $lo-ornament-min-viewport) {
 	.pageHeader::after {
+		--lo-corner-size: #{$lo-corner-size};
 		// Prozentwerte in background-position beziehen sich auf (Breite − Bildbreite): 100% + Bildbreite = Viewportbreite
-		$m: "(100% + #{$lo-chain-width} - var(--wcfLayoutMaxWidth)) / 2";
-		$x: "max(#{$m} * #{$lo-chain-center}, #{$m} - #{$lo-chain-inset}) - #{$lo-chain-width * 0.5}";
-		background-image: lo-image("decorations/chain-long.webp"), lo-image("decorations/chain-long.webp");
-		background-position: left calc(#{$x}) top 0, right calc(#{$x}) top 0;
+		$m: "(100% + var(--lo-corner-size) - var(--wcfLayoutMaxWidth)) / 2";
+		$chain: "max(#{$m} * #{$lo-chain-center}, #{$m} - #{$lo-chain-inset})";
+		background-image:
+			lo-image("decorations/header-corner-left-1064.webp"),
+			lo-image("decorations/header-corner-right-1064.webp");
+		background-position:
+			left calc(#{$chain} - var(--lo-corner-size) * #{$lo-corner-chain-left-ratio}) top 0,
+			right calc(#{$chain} - var(--lo-corner-size) * #{$lo-corner-chain-right-ratio}) top 0;
 		background-repeat: no-repeat;
-		background-size: $lo-chain-width $lo-chain-height;
+		background-size: var(--lo-corner-size) auto;
 		content: "";
-		height: $lo-chain-height;
+		height: calc(var(--lo-corner-size) * #{$lo-corner-height-ratio});
 		left: 0;
 		pointer-events: none;
 		position: absolute;
 		right: 0;
-		top: calc(100% + #{$lo-chain-end - $lo-chain-height});
+		top: calc(var(--lo-corner-size) * #{$lo-corner-top-ratio});
 		z-index: 1;
 	}
 }

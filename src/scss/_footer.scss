@@ -9,8 +9,8 @@
 // .pageFooterCopyright > .layoutBoundary > .copyright. Das Footer-Menü ist die Box
 // data-box-identifier="com.woltlab.wcf.FooterMenu"; Texte und Reihenfolge der Links kommen aus dem ACP (Inhalt).
 // Ohne Template-Änderung (Stil bleibt ohne Templates, docs/technical-analysis.md §6.7): Die linke Spalte nimmt weitere
-// Footer-Boxen auf (z. B. eine Text-Box mit der Gildenzeile, im ACP anzulegen); das Copyright des Core bleibt
-// unverändert rechts.
+// Footer-Boxen auf – die Gildenzeile ist eine HTML-Box an Position „footer“ (CSS-Klasse loFooterGuild,
+// scripts/testenv/create-footer-box.cjs, Phase 8a-6); das Copyright des Core bleibt unverändert rechts.
 // ---------------------------------------------------------------------------
 
 .pageFooter {
@@ -155,7 +155,10 @@
 		display: contents;
 	}
 
-	.boxesFooter .box {
+	// Core (box.scss): .boxesFooter .box:not(:first-child) { margin-top: 20px } – im Raster stehen die Boxen
+	// nebeneinander; ohne Rücksetzen lag die Gildenzeile (Footer-Box, 8a-6) 10 px unter der Linkzeile
+	.boxesFooter .box,
+	.boxesFooter .box:not(:first-child) {
 		grid-column: 1;
 		margin: 0;
 		text-align: left;

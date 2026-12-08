@@ -79,9 +79,9 @@ Phase-7-Tokens (`_variables.scss`, Responsive):
 
 | Token | Wert | Verwendung |
 |---|---|---|
-| `$lo-ornament-min-viewport` | `1600px` | Eckornamente erst ab dieser Viewportbreite (Fläche 1440 px; bei 1440 px reicht sie bis an den Rand) |
-| `$lo-ornament-size` | `80px` | Kantenlänge der Eckornamente (Datei 160 px für 2x) |
-| `$lo-ornament-offset` | `10px` | Überstand über die Außenkante der Fläche; Motivtiefe dahinter 14 px < Rahmen 12 + Innenabstand 24 px |
+| `$lo-ornament-min-viewport` | `1600px` | Dekorationen im Seitenrand erst ab dieser Viewportbreite (Fläche 1440 px; bei 1440 px reicht sie bis an den Rand); seit 8a-6 für Kappen und Kopf-Ecken |
+| `$lo-ornament-size` | `80px` | *entfernt in 8a-6* (Eckornamente der Inhaltsfläche ersetzt durch den Rahmen mit Eckverzierungen) |
+| `$lo-ornament-offset` | `10px` | *entfernt in 8a-6* |
 | `$lo-box-parchment-padding` | `12px` | Innenabstand der Pergamentfläche in Boxen (v0.5.1, `_boxes.scss`); in der Seitenleiste seitlich/unten der Box-Innenabstand (16 bzw. 10/20 px) |
 | `$lo-user-title-badge-plain` | Selektor | Rang-Plakette ohne Core-Farbklasse; Pergament auf dunklem Grund (`_messages.scss`), Stahl `#242222` mit Pergamentschrift auf Pergament (`_boxes.scss`, 8,70 : 1) |
 
@@ -136,10 +136,10 @@ v0.6.11; `_navigation.scss`/`_decorations.scss`/`_hero.scss`/`_header.scss`/`_la
 | `$lo-header-art-mask` | `radial-gradient(ellipse 40% 115% at 50% 0%, #000 55%, transparent 100%)` | Maske des Kopfbilds: blendet dessen Säulen/Banner und Unterkante aus |
 | `$lo-search-inline-min-viewport` | `1280px` | ab hier Suchfeld dauerhaft in der Leiste; darunter Overlay wie 8a-2 |
 | `$lo-search-inline-width` / `-height` / `-gap` | `320px` / `36px` / `12px` | dauerhaftes Suchfeld (zwischen den Schienen) / Abstand zur Benutzerleiste |
-| `$lo-chain-width` / `$lo-chain-height` | `42px` / `623px` | lange Seitenkette ab 1600 px (`chain-long.webp`, 2x) |
-| `$lo-chain-end` | `290px` | Spitze endet so weit unter der Leiste |
-| `$lo-chain-center` / `$lo-chain-inset` | `0.45` / `64px` | Mitte der Kette = max(Rand × 0,45, Rand − 64 px) |
-| `$lo-hero-ornament-size` / `-offset` | `64px` / `4px` | Eckornamente des Willkommensbanners (≤ 768 px 40 px) |
+| `$lo-chain-width` / `$lo-chain-height` | `42px` / `623px` | *entfernt in 8a-6* (lange Seitenkette `chain-long.webp`, ersetzt durch die Kopf-Ecken) |
+| `$lo-chain-end` | `290px` | *entfernt in 8a-6* |
+| `$lo-chain-center` / `$lo-chain-inset` | `0.45` / `64px` | Mitte der Kette = max(Rand × 0,45, Rand − 64 px); seit 8a-6 für die Kette der Kopf-Ecken |
+| `$lo-hero-ornament-size` / `-offset` | `64px` / `4px` | *entfernt in 8a-6* (Banner trägt den Rahmen mit Eckverzierungen) |
 
 Phase 8a-5 – Seitenleisten-Boxen, Benutzerleiste als Reiter, Footer nach Mockup (v0.6.14, `_sidebar.scss`/
 `_boxes.scss`/`_navigation.scss`/`_footer.scss`; Bilder aus `docs/asset-addendum-step-10.md`, Ableitungen in
@@ -161,6 +161,22 @@ Phase 8a-5 – Seitenleisten-Boxen, Benutzerleiste als Reiter, Footer nach Mocku
 | `$lo-footer-row-gap` | `62px` | Abstand Linie → Textzeile des Footers |
 | `$lo-footer-link` / `-link-hover` / `-text` | `#E6D9C3` / `$lo-gold-light` / `#B9B2A8` | Footer-Links / Hover / Text; gerendert auf der Szene Links 12,94–13,23, Copyright 8,14 (fett 5,91) : 1 |
 | `$lo-footer-link-gap` | `28px` | Abstand der Footer-Links |
+
+Phase 8a-6 – Kopf-Ecken, Rahmen mit Eckverzierungen für Inhaltsfläche und Banner (v0.6.19, `_decorations.scss`/
+`_frames.scss`/`_hero.scss`/`_pages.scss`; entfernt: `$lo-frame-heavy`/`$lo-frame-heavy-slice`, Ketten- und
+Ornament-Tokens, siehe oben):
+
+| Token | Wert | Verwendung |
+|---|---|---|
+| `$lo-corner-size` | `min(760px, 42.5vw)` | Breite der Kopf-Ecken (`header-corner-*-1064.webp`, 1,4x); unter 1789 px mit der Viewportbreite, damit die Speerspitze in den Seitenrand passt (1600 px: 680 px) |
+| `$lo-corner-height-ratio` | `0.94099` | Höhe : Breite der Ableitung (1180 / 1254) |
+| `$lo-corner-top-ratio` | `-0.15789` | Oberkante über der Seite (−120 px bei 760 px); Spitze 589 px unter der Seitenoberkante |
+| `$lo-corner-chain-left-ratio` / `-right-ratio` | `0.17065` / `0.16268` | Mitte der Kette vom linken bzw. rechten Bildrand (Original x 214 bzw. 1254 − 1050, gemessen) |
+| `$lo-frame-ornate-image-width` / `-outset` / `-width` | `42px` / `12px` / `12px` | Rahmen `sidebar-frame-9slice.webp` 1,5-fach auf Inhaltsfläche und Banner; Metallband 0–11 px innerhalb der Außenkante = bisherige Rahmenstärke 12 px |
+
+Mixin `lo-frame-ornate($image-width, $outset, $width)` (`_mixins.scss`, ersetzt `lo-frame-heavy`): Nine-Slice
+`frames/sidebar-frame-9slice.webp` (Slice 56, stretch, `background-clip: padding-box`, Rückfallfarbe
+`$lo-box-frame-fallback`, `border-radius: 0`); Standardwerte = Seitenleisten-Boxen (28 px / 8 px / 9 px 8 px).
 
 Phase 8c – Beiträge auf Pergament (v0.6.4, `_messages.scss`; Overlays liegen über der Textur):
 

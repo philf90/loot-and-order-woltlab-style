@@ -600,6 +600,39 @@ Prüfung (nur GET, installierte 0.6.14):
   aufgenommen; die Titelprüfung (`plates`) lief in beiden Varianten ohne Befund.
 Screenshots der lokalen Instanz: `tests/screenshots/phase8a5-v0.6.14/`; die der Testinstanz nur im Arbeitsverzeichnis.
 
+### 5c-15. Update auf v0.6.19 (Phase 8a-6 Kopf-Ecken, Rahmen mit Eckverzierungen, Gildenzeile, 2026-12-08)
+
+Zwischenstände 0.6.15–0.6.17 nur lokal (Geometrie der Kopf-Ecken: 627 px ohne Versatz ließ den Arm den Kopf
+beherrschen; 760 px passte bei 1600 px nicht in den Seitenrand – Speerspitze 71 px bei 68 px Platz → Größe
+`min(760px, 42.5vw)`). Lokal 0.6.18 vollständig geprüft.
+- **0.6.18 auf der Testinstanz abgelehnt:** Upload von `dist/com.example.lootandorder.style_v0.6.18.tar.gz` (2 147 426
+  Byte, SHA-256 beginnt mit `bcf8cb8c`) mit der Meldung „größer als das PHP-Limit upload_max_filesize und/oder
+  post_max_size“; nichts installiert. Korrektur 0.6.19: Kopf-Ecken als 1064-px-Ableitung, WebP q80.
+- Lokal: `dist/com.example.lootandorder.style_v0.6.19.tar.gz` (2 063 422 Byte, SHA-256
+  `99b2b0d5541c1b2b59f84e74076e68b00ebc53d989e4204f41c3f01defb750a1`), Paketliste ID 13, Version 0.6.19.
+- Testinstanz mit Konto `claude_test` (Passwort nur aus der Umgebungsvariable), `LO_POST_GAP_MS=20000`, eine Anmeldung:
+  dasselbe Archiv, Abschluss 08:57 UTC, Paketliste ID 10, Version 0.6.19.
+
+Prüfung (nur GET, installierte 0.6.19, Testinstanz):
+- `check-decorations.cjs` (390–2560 px) Gast und `lo_test_officer`, je `/`, `/forum/`, `/forum/index.php?thread/7/`:
+  0 Befunde (neu: Kopf-Ecken – Speerspitze im Viewport, nicht über Rahmen + 12 px Überstand, Bild nicht am Logo;
+  Bannerrahmen – Quelle `sidebar-frame-9slice`, Rahmen + Überstand im Viewport). Lage der Ecken siehe
+  `docs/decoration-integration.md`. Footer-Zeile 1025–1920 px: Spalten ohne Überlappung (Copyright bricht bei 1025 px um).
+- `check-frontend.cjs` Gast 0; Offizier 15 Läufe 0 plus 5 Läufe HTTP 403 auf `index.php?register/` (Core-Verhalten).
+- `check-components.cjs` 0.
+- `check-responsive.cjs` Gast (Dashboard, Forenübersicht, Thema 7, Mitglieder; 8 Viewports) 0; Offizier (Forenübersicht,
+  Thema 7, Profil Benutzer 1; 4 Viewports) 0.
+- `check-focus-clip.cjs` Offizier 89 Schaltflächen, 0 abgeschnitten.
+- `measure-contrast.cjs` gerendert: Gildenzeile 6,76, Footer-Links 12,94, Copyright 8,14, Bannertitel 6,86,
+  Bannertext 8,57, Titelschild 8,66 : 1. Kontrast-Gate 169 Paare, 0 unter Soll (keine neuen Farbpaare).
+
+Lokal: 0.6.18 – `check-decorations.cjs` (`/` und Profil) 0, Frontend 0, Komponenten 0, Responsive (9 Viewports) 0,
+Fokus 31/0; gerendert Gildenzeile 6,76, Links 13,23, Copyright 8,14, Banner 6,86/8,56, Titelschild 8,80 : 1. 0.6.19
+(Unterschied nur die Bilddichte der Kopf-Ecken): `check-decorations.cjs` 0; Profilseite: Rahmen über die Teilflächen
+durchgehend (berechnete `border-image-width`/`-outset` der Nahtkanten 0).
+Screenshots der lokalen Instanz (mit Webschrift, `FONTCONFIG_FILE` wie §5c-14): `tests/screenshots/phase8a6-v0.6.19/`;
+die der Testinstanz nur im Arbeitsverzeichnis.
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die
@@ -706,6 +739,13 @@ setzen).
   - Je Seitenaufruf sendet der Core zusätzlich einen AJAX-POST (`ajax-proxy`), beim Öffnen des Bearbeiten-Menüs
     einen weiteren; alle HTTP 200, keine WAF-403.
 
+- **Phase 8a-6 (freigegeben 2026-12-08: „zu 1: ja“), Footer-Box Gildenzeile:** `scripts/testenv/create-footer-box.cjs`
+  über das ACP-Formular `box-add` (Typ HTML): Name „Loot & Order – Gildenzeile im Footer“, Titel „Gildenzeile“ (nicht
+  angezeigt), Inhalt `<p>Loot &amp; Order – World of Warcraft Gilde</p>`, Position `footer`, CSS-Klasse `loFooterGuild`,
+  ohne Titelzeile, überall sichtbar. Testinstanz 08:52 UTC (POST HTTP 200, eine Anmeldung, `LO_POST_GAP_MS=20000`),
+  ausgeliefert als `data-box-identifier="com.woltlab.wcf.genericBox25"`; lokal Box-ID 18
+  (`com.woltlab.wcf.genericBox18`).
+
 ### 5e. Entfernen der Testdaten (Anleitung, noch nicht ausgeführt)
 
 1. Forum-ACP → Foren: Foren 12, 11, 10, 9, 8, 6, 5, 4, 7, 3 löschen (entfernt Themen 1–8, Beiträge 1–29,
@@ -719,10 +759,12 @@ setzen).
    danach löscht bzw. ob das Löschen der Benutzer sie entfernt, ist nicht geprüft. Verwarnung 1: im Profil von
    `lo_test_grunt` (Reiter „Verwarnungen“) über das Aktionsmenü der Zeile; Verhalten beim Löschen von Benutzer 3
    nicht geprüft.
-4. ACP → Wartung → Daten aktualisieren (Statistiken, Benutzerzähler) und Cache leeren.
+4. ACP → Darstellung → Boxen: Box „Loot & Order – Gildenzeile im Footer“ löschen (8a-6; nur falls die Gildenzeile nicht
+   bleiben soll – sie ist Inhalt für den Footer nach Mockup).
+5. ACP → Wartung → Daten aktualisieren (Statistiken, Benutzerzähler) und Cache leeren.
 
-Kontrolle: Paketliste und Stilliste bleiben unverändert (es wurden weder Pakete noch Stile installiert, keine
-Systemoptionen geändert).
+Kontrolle: Paketliste und Stilliste bleiben durch das Entfernen der Testdaten unverändert (das Stilpaket ist davon
+getrennt, §5c-2 ff.; keine Systemoptionen geändert).
 
 ## 6. Arbeitsablauf (Build und Test, umgesetzt in Phase 3, getestet 2026-12-07)
 
