@@ -45,3 +45,29 @@ meter {
 .formSuccess {
 	--color-success: #{$lo-form-success};
 }
+
+// Pflichtfeld-Sternchen: Core layout/form.scss setzt .formFieldRequired, .customOptionRequired { color: rgba(204, 0, 1)
+// !important } (für helle Flächen; #ff4444 nur unter html[data-color-scheme=dark]). Gemessen auf der Registrierung
+// 3,03 : 1 (measure-contrast.cjs, 2026-12-08). Höhere Spezifität nötig, weil der Core !important verwendet.
+html :is(.formFieldRequired, .customOptionRequired) {
+	color: $lo-form-error !important;
+}
+
+// Reiter unter dem Editor (Dateianhänge, Einstellungen, Umfrage …): Core blendet die Beschriftung bis 768 px mit
+// display: none aus (ui/tabMenuMessage.scss) – dann haben die Schaltflächen keinen zugänglichen Namen (axe
+// button-name, QS-Suite 8b, Testinstanz 390 px). Optisch unverändert nur das Symbol, die Beschriftung bleibt für
+// Screenreader erhalten (gleiche Selektoren wie der Core, der Stil steht danach).
+@include screen-sm-down {
+	.messageTabMenu > nav.tabMenu > ul > li > a > span:not(.badgeUpdate),
+	.messageTabMenu > nav.tabMenu > ul > li > button > span:not(.badgeUpdate),
+	.messageTabMenuNavigation > ul > li > a > span:not(.badgeUpdate),
+	.messageTabMenuNavigation > ul > li > button > span:not(.badgeUpdate) {
+		clip-path: inset(50%);
+		display: block;
+		height: 1px;
+		overflow: hidden;
+		position: absolute;
+		white-space: nowrap;
+		width: 1px;
+	}
+}

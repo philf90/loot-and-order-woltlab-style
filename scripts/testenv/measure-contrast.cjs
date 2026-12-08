@@ -117,7 +117,9 @@ function lum([r, g, b]) {
         }));
         return out;
       }, SELECTORS);
-      await page.addStyleTag({ content: SELECTORS.map((s) => `${s}, ${s} *`).join(',') + '{ color: transparent !important; text-shadow: none !important; text-decoration-color: transparent !important; }' });
+      // :not(#lo-mc) hebt die Spezifität um (1,0,0): Core-Regeln mit !important (z. B. .formFieldRequired { color: …
+      // !important }) blieben sonst sichtbar und ihre Pixel zählten als Hintergrund (2026-12-08: 4,48 statt 8,40 : 1)
+      await page.addStyleTag({ content: SELECTORS.map((s) => `${s}:not(#lo-mc), ${s} :not(#lo-mc)`).join(',') + '{ color: transparent !important; text-shadow: none !important; text-decoration-color: transparent !important; }' });
       await page.waitForTimeout(200);
       const png = await page.screenshot({ fullPage: true, type: 'png' });
       // PNG über Playwright selbst dekodieren: Bild in eine Canvas-Seite laden

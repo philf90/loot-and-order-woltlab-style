@@ -40,6 +40,7 @@ Core-Lizenz: LGPL-2.1-or-later.
 |---|---|---|
 | WoltLab-XSDs `types.xsd`, `style.xsd`, `styleVariables.xsd`, `package.xsd` aus `github.com/WoltLab/WCF`, Commit `a0c961b3c1613fa115f10e6560cf8e457e707b78` (Tag 6.2.9) | XML-Validierung in `scripts/validate.sh` (SHA-256 gepinnt, Cache in `build/xsd/`) | LGPL-2.1-or-later (WoltLab Suite Core) |
 | scssphp 2.1.0 und Core-Mixins einer lokalen WoltLab-Suite-6.2.9-Installation | SCSS-Testkompilat in `scripts/compile-scss.php` (nur lesend) | scssphp: MIT; Core: LGPL-2.1-or-later |
+| axe-core 4.14.1 (© 2015–2026 Deque Systems, Inc.), npm-Paket `axe-core`; im Repository nur `tests/qa/package.json` und `package-lock.json` (Version und Integritätsprüfsumme gepinnt), die Bibliothek selbst liegt nach `npm ci` in `tests/qa/node_modules/` (per `.gitignore` ausgeschlossen) | QS-Suite (`docs/qa-suite.md`): wird zur Testzeit lokal in die geprüften Seiten eingespielt, nicht verteilt | MPL-2.0 (Lizenztext im npm-Paket, `LICENSE`) |
 
 ## Eigener Code und Stil
 

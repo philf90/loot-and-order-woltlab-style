@@ -124,6 +124,8 @@ PAIRS = [
     # Phase 6: Formularzustände, Schaltflächen, Fehlerseite
     ("$lo-form-error", "ContentContainerBackground", T, "Formular: Beschriftung im Fehlerzustand"),
     ("$lo-form-success", "ContentContainerBackground", T, "Formular: Beschriftung im Erfolgszustand"),
+    # Phase 8b: Pflichtfeld-Sternchen (.formFieldRequired; Core hell #cc0001 = 3,03 : 1 gemessen)
+    ("$lo-form-error", "ContentBackground", T, "Formular: Pflichtfeld-Sternchen auf Seitengrund"),
     ("StatusErrorText", "StatusErrorBackground", T, "Formular: Fehlermeldung unter dem Feld (.innerError)"),
     # Phase 8: Schaltflächen nach Mockup (Verlaufsfläche als SVG): Text gegen beide Verlaufsenden
     ("ButtonText", "$lo-btn-top", T, "Schaltfläche (Verlauf oben)"),

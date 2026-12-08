@@ -1,0 +1,9 @@
+{
+  "name": "loot-and-order-qa",
+  "private": true,
+  "description": "Entwicklungswerkzeuge der QS-Suite (Phase 8b); nicht Teil der Pakete. axe-core wird lokal in die geprüften Seiten eingespielt (kein CDN).",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "axe-core": "4.14.1"
+  }
+}

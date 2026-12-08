@@ -1,0 +1,136 @@
+# QS-Suite (Phase 8b)
+
+Automatisierte Prüfung des installierten Stils im Browser (Playwright/Chromium), nur lesend. Ergänzt die
+Einzelprüfungen aus `docs/development-environment.md` §6 (`check-frontend`, `check-decorations`, `check-components`,
+`check-responsive`, `check-focus-clip`, `measure-contrast`). Kein Bestandteil der Pakete.
+
+## Werkzeuge
+
+| Datei | Zweck |
+|---|---|
+| `scripts/testenv/qa-suite.cjs` | Seiten × Viewports: HTTP, Konsole, Netzwerk, Überlauf, axe-core, Tastaturfokus, Screenshots |
+| `scripts/testenv/axe-incomplete-selectors.cjs` | sammelt die Textknoten, deren Kontrast axe nicht berechnen kann (Gegenprüfung §Kontrast) |
+| `scripts/testenv/measure-contrast.cjs` | Pixelmessung des Textkontrasts im Rendering (seit Phase 3) |
+| `tests/qa/package.json`, `package-lock.json` | Entwicklungsabhängigkeit axe-core 4.14.1 (gepinnt, Integritätsprüfsumme im Lockfile) |
+
+axe-core wird **lokal** aus `tests/qa/node_modules/axe-core/axe.min.js` in die geprüfte Seite eingespielt
+(`page.addScriptTag({ path })`), es gibt keinen CDN-Abruf. `node_modules/` ist per `.gitignore` ausgeschlossen.
+Einrichtung einmalig:
+
+```bash
+cd tests/qa && npm ci
+```
+
+## Aufruf
+
+```bash
+node scripts/testenv/qa-suite.cjs <baseUrl> [screenshotDir]
+```
+
+Je Seite und Viewport wird die Seite frisch geladen (`networkidle`) und geprüft:
+
+| Prüfung | Befund, wenn … |
+|---|---|
+| HTTP | Seitenstatus ≥ 400 oder eine Antwort ≥ 400 (außer `LO_EXPECT_HTTP`) |
+| Konsole | `console.error` oder `pageerror` |
+| Netzwerk | Request an einen fremden Host oder auf einen Pfad mit `/reference/` (Entwurfsvorlagen) |
+| Überlauf | `scrollWidth > clientWidth` |
+| axe-core | Verstoß gegen WCAG 2.0/2.1/2.2 A/AA (Tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`), der nicht vollständig eingeordnet ist (§Einordnung) |
+| Fokus | Stopp unsichtbar, ohne sichtbare Änderung gegenüber dem unfokussierten Zustand, in der Mitte von einer gemalten Ebene verdeckt oder (Filterdialog) außerhalb des Dialogs |
+
+Umgebungsvariablen: `LO_PAGES="name=/pfad[|aktion],…"`, `LO_VIEWPORTS` (Vorgabe `1920x1080,1440x900,1024x768,768x1024,390x844`),
+`LO_STORAGE_STATE` (vorhandene Sitzung, nur gelesen), `LO_EXPECT_HTTP` (RegExp), `LO_AXE=0`, `LO_AXE_IGNORE`
+(nur melden; in den Endläufen nicht verwendet), `LO_TAB_STEPS` (40), `LO_TAB_WAIT` (250 ms), `LO_FOCUS_VIEWPORTS`
+(`1440,390`), `LO_FOCUS_LIST=1` (alle Fokusstopps ausgeben). Aktionen: `menu` (mobiles Hauptmenü, ≤ 1024 px),
+`search` (Suche öffnen, Feld muss den Fokus haben), `filter` (Filterdialog der Listenansicht; Fokusfalle: 15 Tab-Schritte
+müssen im Dialog bleiben, `woltlab-core-dialog dialog[open]`).
+
+Der Fokusdurchlauf endet, sobald der erste Stopp wieder erreicht ist (kurze Seiten). Rücksprünge nach oben um mehr als
+200 px werden nur gezählt und von Hand gesichtet (§Fokusreihenfolge). Core-Schaltflächen mit `.visuallyHidden`
+(„Menü anzeigen“, im Fokus 1 × 1 px laut Core `layout/global.scss`) werden als Hinweis statt als Befund gemeldet.
+
+## Einordnung von axe-Verstößen
+
+Der Stil ist vorlagenfrei (nur CSS). Verstöße, die ausschließlich HTML-Attribute oder Core-/Forum-JavaScript betreffen,
+kann er nicht beheben. Sie werden als **Hinweis** gezählt, aber nur, wenn **alle** Knoten eines Verstoßes eingeordnet
+sind. Ein einziger nicht eingeordneter Knoten macht den ganzen Verstoß zum Befund. Belege aus den Endläufen:
+
+| Klasse | Regel | Knoten (Beispiele aus den Endläufen) | Begründung |
+|---|---|---|---|
+| `markup` | `aria-prohibited-attr` | `span[aria-label="Antworten"]` in `.messageGroupListStatsSimple` (Forum), `.wbbStickyIcon` (Forum), `.userProfileHeader__onlineIndicator`, `span[data-tooltip="… ist online"]` (Core) | `aria-label` an `<span>` ohne Rolle ist nach ARIA 1.2 unzulässig; reine Attributfrage |
+| `core` | `button-name` | `.tabMenuOverlayRight` | `WoltLabSuite.Core.min.js` erzeugt die Scroll-Schaltfläche schmaler Reitermenüs als `<button>` nur mit Icon |
+| `core` | `label-content-name-mismatch` | `.reactionSummary` (sichtbar Zahl, `aria-label` „Reaktionen auflisten“), `.wsShareButton` (sichtbar „#1“, `aria-label` „Teilen“), Menü-/Benutzerleisten-Links mit `.badge` (`a[aria-label="Forum (2 neue Einträge)"]`, `a[data-tooltip="Moderation"]`) | Beschriftung und sichtbarer Text kommen aus Core-/Forum-Templates |
+| `core` | `label` | `.jsClipboardItem` in `label.messageClipboardCheckbox` | Auswahl-Checkbox der Zwischenablage ohne Text (nur für Moderatoren sichtbar) |
+| `inline` | `target-size` | Autor- und Forenlink in `.messageGroupInfo` (Themenzeile „Autor · Forum · Datum“) | WCAG 2.5.8, Ausnahme „Inline“: Ziel steht in einer Textzeile, Größe durch die Zeilenhöhe begrenzt. Regel der Suite: das nächste `ul/ol/p/dd/td` enthält mindestens 3 Zeichen weiteren Text. Das ist eine Heuristik; alle eingeordneten Knoten der Endläufe wurden gesichtet (nur diese Metazeilen) |
+
+Die Muster stehen in `qa-suite.cjs` (`MARKUP_RULES`, `CORE_PATTERNS`). Neue Muster nur mit Beleg in dieser Tabelle.
+
+## Kontrast: Gegenprüfung der „incomplete“-Knoten
+
+axe meldet in den Endläufen viele `color-contrast`-Knoten als **incomplete** (nicht berechenbar). Gründe laut
+axe (`messageKey`, lokal und auf der Testinstanz ausgelesen):
+
+- `pseudoContent`: Text über Pseudo-Elementen (Rahmen, Ecken, Plaketten des Stils). Gemessen bei 1440 und 1920 px;
+  bei 390 px lokal 0 Knoten.
+- `nonBmp`: ausschließlich `fa-icon`-Elemente (Symbole, kein Text; Nicht-Text-Kontrast 3 : 1, nicht Teil dieser Messung).
+
+Die `pseudoContent`-Knoten wurden per Pixelmessung nachgeprüft:
+
+```bash
+node scripts/testenv/axe-incomplete-selectors.cjs <baseUrl> 1440x900 <outDir> register=/index.php?register/
+LO_PAGES="register=/index.php?register/" LO_VIEWPORTS=1440x900 node scripts/testenv/measure-contrast.cjs <baseUrl> "$(cat <outDir>/register-1440.txt)"
+```
+
+Ergebnis (2026-12-08):
+
+| Fund | Ursache | Maßnahme | Nachher |
+|---|---|---|---|
+| `.formFieldRequired` (Pflichtfeld-Sternchen) 3,03 : 1 | Core `layout/form.scss`: `rgba(204, 0, 1) !important` für helle Schemata; der Stil läuft als `data-color-scheme="light"` (kein Dunkelschema, A5) | 0.6.26: `html :is(.formFieldRequired, .customOptionRequired) { color: $lo-form-error !important }` (`_forms.scss`), Paar in `check-contrast.py` ergänzt | 5,30 : 1 (lokal, 1920–390 px) |
+| `.reactionCount` in Themenlisten 3,45 : 1 | Core `ui/messageGroup.scss`: `.columnSubject > .statusDisplay { opacity: 0.75 }` auf dem gedimmten Pergament-Braun | 0.6.27: `.wbbThreadList .columnSubject > .statusDisplay { opacity: 1 }` (`_threads.scss`) | 5,65 : 1 (Testinstanz) |
+| `dd > label` (Registrierung) 4,48 : 1 | **Messfehler des Werkzeugs**: `measure-contrast.cjs` schaltete Text mit `sel *` transparent, die Core-Regel `.formFieldRequired { color … !important }` war spezifischer, die roten Sternchen-Pixel zählten als Hintergrund | Werkzeug: Transparenzregel mit `:not(#lo-mc)` (Spezifität +1,0,0) | 8,40 : 1 |
+| `h2.boxTitle` „Profil-Besucher“ 1,11 : 1 | **Messartefakt**: Die Textbox umfasst die `.badge`, die über der hellen Endkappe der Titelplakette liegt | ohne Badge gemessen: Titel 8,80 : 1; Badge selbst 14,44 : 1 | kein Kontrastbefund; optische Beobachtung siehe §Offene Punkte |
+
+Nach 0.6.27 wurden geprüft: Testinstanz als Gast (Dashboard, Forum, Board, Thema, Profil, Mitglieder, Registrierung,
+Anmeldung, Suche; 1440 px, zusätzlich Dashboard/Forum/Thema/Registrierung bei 1920 px) und als Offizier (Dashboard,
+Forum, Thema, Konversation; 1440 px), lokal Dashboard, Mitglieder, Anmeldung, Registrierung (1440 px). Außer dem
+belegten Artefakt `h2.boxTitle` lag kein Wert unter 4,5 : 1.
+
+Grenzen: `measure-contrast.cjs` misst nur Elemente mit eigenem Textknoten. Eingabefelder (`input`, `select`) werden
+übersprungen; ihre Farbpaare prüft `scripts/check-contrast.py` statisch (Eingabefeld, Platzhalter, Beschriftung).
+
+## Fokusreihenfolge
+
+Gezählte Rücksprünge nach oben (> 200 px) wurden in den Fokuslisten (`LO_FOCUS_LIST=1`) gesichtet:
+
+- Kopfbereich: Hauptmenü → Benutzerleiste → Logo. Das ist die dokumentierte Entscheidung E2 (2026-12-06,
+  `docs/implementation-plan.md`): Das Logo steht per CSS `order` über der Navigation, im DOM des Core danach.
+  Abweichung von „visuelle = Fokusreihenfolge“ akzeptiert.
+- Inhalt → Seitenleiste, Autorenspalte → Beitragskopf, Benutzerkarten-Raster, umbrechender Footer,
+  Schließen-Schaltfläche des Dialogs: entsprechen der DOM-Reihenfolge des Core, nicht durch den Stil verursacht.
+
+## Durch den Stil behobene Core-Lücken (Phase 8b)
+
+| Version | Lücke | Maßnahme |
+|---|---|---|
+| 0.6.22/0.6.24 | Links im Fließtext nur farblich unterschieden (1,29 : 1 bzw. 1,59 : 1 gegen den Text) | Unterstreichung in `.contentHeaderDescription`, `label`, Profil-Metadaten (`_typography.scss`) |
+| 0.6.23 | `.boxEditButton` im Fokus unsichtbar (Core: `opacity: 0`, nur bei Hover) | `:focus-visible { opacity: 1 }` (`_boxes.scss`) |
+| 0.6.24 | Editor-Reiter ≤ 768 px ohne zugänglichen Namen (Core: Beschriftung `display: none`) | Beschriftung visuell verborgen statt entfernt (`_forms.scss`) |
+| 0.6.25 | Abstand in `dl.dataList` 23 px (< 24 px, WCAG 2.5.8) | `margin-bottom: 5px` (`_boxes.scss`) |
+| 0.6.26 | Pflichtfeld-Sternchen 3,03 : 1 | siehe §Kontrast |
+| 0.6.27 | Reaktionszahl in Themenlisten 3,45 : 1 | siehe §Kontrast |
+
+## Core-Lücken, die der Stil nicht beheben kann
+
+Nur über Templates/JavaScript lösbar (außerhalb des vorlagenfreien Stils, keine Core-Änderungen):
+
+- Untermenü-Schaltfläche „Menü anzeigen“ (`.visuallyHidden`) bleibt im Fokus unsichtbar.
+- Icon-Schaltfläche `.tabMenuOverlayRight` ohne Namen.
+- `aria-label` an `<span>` ohne Rolle (Forum-Statistik, angepinnt-Symbol, Online-Anzeige).
+- Teilen-Knopf „#1“ und Zähler in Badges weichen vom `aria-label` ab.
+- Zwischenablage-Checkbox ohne Beschriftung (nur Moderatoren).
+- Links innerhalb von Zeilen mit „gestrecktem Link“ (`.mobileLinkShadow`, `.userCard__link::before`) sind per Tastatur
+  erreichbar, mit der Maus aber nicht direkt anklickbar, weil die transparente Ebene darüber liegt.
+
+## Ergebnisse der Endläufe
+
+Siehe §Endlauf 0.6.27 unten (wird mit jeder Version neu erhoben).

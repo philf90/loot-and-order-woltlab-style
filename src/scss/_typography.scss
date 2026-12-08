@@ -21,3 +21,16 @@ woltlab-suite-preload:root {
 .boxTitle {
 	@include lo-heading-font;
 }
+
+// Links im Fließtext außerhalb der Beiträge (Phase 8b, axe link-in-text-block): Beschreibung im Seitenkopf
+// (z. B. „Registrieren“ auf der Anmeldeseite) und Links in Formular-Labels („Nutzungsbedingungen“ bei der
+// Registrierung), Profilkopf („Aufenthaltsort: Benutzerprofil von …“, Testinstanz als Offizier). Linkfarbe gegen
+// umgebenden Text nur 1,29 : 1 bzw. 1,59 : 1 (gemessen von axe-core 4.14.1); WCAG 1.4.1 verlangt dann ein zweites
+// Merkmal – wie bei den Beitragslinks (_messages.scss) unterstrichen.
+.contentHeaderDescription a:not(.button),
+label a:not(.button),
+.userProfileHeader__meta__dataList dd a:not(.button) {
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 2px;
+}

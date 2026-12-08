@@ -75,6 +75,13 @@
 	color: $lo-parchment-dimmed;
 }
 
+// Core ui/messageGroup.scss: .columnSubject > .statusDisplay { opacity: 0.75 } – auf Pergament ergab das für die
+// Reaktionszahl (.reactionCount, Text 13 px) 3,45 : 1 (measure-contrast.cjs, Testinstanz 2026-12-08); die Symbole sind
+// durch die gedimmte Farbe bereits zurückgenommen
+.wbbThreadList .columnSubject > .statusDisplay {
+	opacity: 1;
+}
+
 // Avatar-Rand der Zusatzsymbole passt zur Fläche (Core: ContentBackground, hier lokal Pergament)
 .wbbThreadList .columnAvatar .myAvatar > img {
 	border-color: $lo-parchment-bg;
