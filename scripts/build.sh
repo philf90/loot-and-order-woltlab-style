@@ -9,6 +9,7 @@
 #
 # Ausgabe:
 #   dist/<paket>_v<version>.tar.gz   Paket: package.xml, files.tar (Cinzel + OFL), style.tgz
+#   dist/<paket>_v<version>_import.tgz  eigenständiges Stilarchiv (ACP-Import, ohne Cinzel; Schritt 9)
 #   dist/SHA256SUMS
 # Zwischenstände in build/stage/ (nicht versioniert).
 set -euo pipefail
@@ -106,5 +107,40 @@ fi
 OUT="${LO_PACKAGE}_v${LO_VERSION}.tar.gz"
 rm -f dist/*.tar.gz dist/SHA256SUMS
 (cd "$STAGE/package" && "${TAR[@]}" -cf - package.xml files.tar style.tgz | gzip -n -9 > "$ROOT/dist/$OUT")
-(cd dist && sha256sum "$OUT" > SHA256SUMS)
+
+# 9) Eigenständiges Stilarchiv für ACP → Stile → Importieren (A1-Zusatz): gleicher Stil ohne Paket, daher ohne
+#    Cinzel (der File-PIP fehlt, die Datei gäbe 404). Entfernt werden genau der @font-face-Block und der
+#    Preload-Block; Überschriften fallen auf den Stapel von $lo-font-heading zurück (Georgia, Times New Roman,
+#    serif). Das Paket aus 8) bleibt davon unberührt.
+IMP="$STAGE/import"
+mkdir -p "$IMP/style"
+python3 -I -c '
+import re, sys
+s = open(sys.argv[1], encoding="utf-8").read()
+blocks = [r"@font-face \{[^{}]*\$lo-font-file-cinzel[^{}]*\}\n", r"woltlab-suite-preload:root \{\n[^\n]*\$lo-font-file-cinzel[^\n]*\n\}\n"]
+for b in blocks:
+    s, n = re.subn(b, "", s)
+    assert n == 1, "expected exactly one block: " + b
+rest = [l for l in s.splitlines() if "lo-font-file-cinzel" in l and not l.lstrip().startswith("$lo-font-file-cinzel:")]
+assert not rest, rest
+open(sys.argv[2], "w", encoding="utf-8").write(s)
+' "$STAGE/individual.scss" "$IMP/individual.scss"
+python3 -I -c '
+import sys
+base = open(sys.argv[1], encoding="utf-8").read()
+scss = open(sys.argv[2], encoding="utf-8").read()
+entry = "\t<variable name=\"individualScss\"><![CDATA[" + scss + "]]></variable>\n"
+open(sys.argv[3], "w", encoding="utf-8").write(base.replace("</variables>", entry + "</variables>"))
+' src/style/variables.base.xml "$IMP/individual.scss" "$IMP/style/variables.xml"
+cp "$STAGE/style/style.xml" "$STAGE/style/images.tar" "$STAGE/style/coverPhoto.jpg" "$IMP/style/"
+xmllint --noout --schema "$ROOT/build/xsd/styleVariables.xsd" "$IMP/style/variables.xml"
+if [[ -n "$WCF_DIR" ]]; then
+	php scripts/compile-scss.php "$WCF_DIR" "$IMP/individual.scss" "$IMP/style/variables.xml" "$IMP/individual.css" >/dev/null
+	! grep -qi 'cinzel-wght\|font/lootandorder' "$IMP/individual.css" || { echo "import archive still references Cinzel" >&2; exit 1; }
+fi
+IMPOUT="${LO_PACKAGE}_v${LO_VERSION}_import.tgz"
+rm -f dist/*.tgz
+(cd "$IMP/style" && "${TAR[@]}" -cf - style.xml variables.xml images.tar coverPhoto.jpg | gzip -n -9 > "$ROOT/dist/$IMPOUT")
+
+(cd dist && sha256sum "$OUT" "$IMPOUT" > SHA256SUMS)
 cat dist/SHA256SUMS
