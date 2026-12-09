@@ -1058,6 +1058,93 @@ Testinstanz installieren). Zielseite: nicht berührt.
 - Core-Nachweis zur Update-Anweisung (für künftige Releases, `installation.md` §4): ohne passende `fromversion` lehnt
   `PackageValidationArchive` das Update mit `NO_UPDATE_PATH` ab; `fromversion="*"` allein wird übergangen.
 
+### 5c-28. Avatar-Paket 1.0.0 und Stil 1.0.1 (2026-12-09, lokal und Testinstanz)
+
+Auftrag „Avatar-Paket überarbeiten“; Umfang: nur die 10 Medaillons, Klassen je Volk wie die Bildliste, Version 1.0.0
+mit Versionshinweisen. Rückmeldung danach: „Zu 1: ja / Zu 2: bleibt / Zu 3: kürzer“ (Testinstanz aktualisieren,
+Paketname bleibt, Fehlermeldung ohne Liste). Zielseite nicht berührt.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| (früher, vor den Browsertests) | `build-avatars.sh` (zweimal), Update Avatar-Paket 16: 0.1.4 → 1.0.0 | Archiv byte-gleich `82e951aa…` (1 348 646 Byte); `step=success`; 10 Bilder (= Repository), Dateiprotokoll 13, 3 Listener |
+| bis 08:49 | `check-avatars.cjs` (Profileditor, Benutzer 1), `forms.cjs` (Notizbereich: Registrierung als Gast, ACP Benutzer 2) | 5 + 4 Fälle ohne Befund, darunter Ablehnung Orc/Druide (HTTP 400, Werte unverändert) und Tauren/Magier (Feldfehler); kein Konto angelegt |
+| 08:49 | Sichtprüfung Profilkopf/Mitgliederkarten mit Stil 1.0.0 | **Befund:** weißes Quadrat hinter den Medaillons (Core `background-color: #fff`, Stil `border-radius: 0`) |
+| 08:51 | Stil 1.0.1 gebaut (`5727fbaa…`), Update Paket 18: 1.0.0 → 1.0.1 | `step=success`, keine Seitenfehler (neuer Update-Weg `fromversion="1.*"` belegt); Medaillons rund, Hintergrund transparent (gemessen und gesehen, 1440/390 px) |
+| 08:51–08:54 | QS-Suite Chromium, Gast | 40 Läufe, 0 Befunde (klassifiziert wie bisher: `aria-prohibited-attr` Core-Markup 6, `target-size` verdeckt 1) |
+| 08:54 | Deinstallation Avatar-Paket 16 | Paket, Listener, Optionen, 40 Sprachvariablen, Dateiprotokoll, 10 Bilder, `lib/system/lootandorder/` entfernt |
+| 08:55 | Neuinstallation 1.0.0 (Paket 19), danach `check-avatars.cjs` (3 Fälle, Benutzer 2 wieder Troll/Priester) und `forms.cjs` | `step=success`; Optionen 29/30; alle Fälle ohne Befund |
+
+Kurze Meldung (Neubau 1.0.0 `17c6f681…`, 1 348 642 Byte, zweimal gebaut, gleich): lokal 09:06 deinstalliert und neu
+installiert (Paket 20), `check-avatars.cjs` 3 Fälle und `forms.cjs` 4 Fälle ohne Befund.
+
+Testinstanz (`claude_test`, `LO_POST_GAP_MS=20000`, eine Anmeldung je Lauf, Konto 1 nicht verändert):
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 09:07–09:09 | Avatar-Paket 13: 0.1.4 → 1.0.0 | `step=success`, keine Seitenfehler |
+| 09:10–09:12 | Stil 14: 1.0.0 → 1.0.1 | `step=success`, keine Seitenfehler |
+| 09:12–09:13 | Bilder per GET | 10 Medaillons SHA-256 = Repository; 5 alte Volk-Klasse-Bilder (Stichprobe) HTTP 404 |
+| 09:13–09:15 | `check-avatars.cjs` nur lesend (Benutzer 3–6) | `warrior`, `shaman`, `mage`, `shaman`; 30 + 18 Avatare aus dem Paket, 0 Initialen |
+| 09:15–09:18, 09:19–09:22 | Ablehnungsfall Benutzer 5 Orc/Druide (zwei Läufe) | Speicher-POST je viermal Apache-403 „You don't have permission“ (WAF, auch nach 3 Wiederholungen à 20 s), kein Dialog, Werte unverändert |
+| 09:18 | Beitragsansicht Thema 7 (Gast, GET) | Medaillons rund, transparent, Kontur folgt dem Kreis (1440/390 px) |
+| 09:22–09:24 | Gültiges Speichern Benutzer 3 (Orc/Krieger unverändert) | HTTP 200, `warrior.png` – der Profileditor ist nicht allgemein gesperrt |
+| 09:25–09:32 | QS Chromium nur GET: Gast 12 Seiten × 5 Breiten, Officer 6 × 3 | Gast 60 / Officer 18 Läufe, 0 Befunde (Officer-Sitzung aktiv: Konversation 3× HTTP 200) |
+
+Debug-Modus-Test (Freigabe „Zu 1: b“: kurz aus, Ablehnungsfall, wieder an; Skript `debug-toggle.cjs` im Notizbereich,
+ändert nur `values[enable_debug_mode]`, prüft vorher alle 21 Formularfelder):
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 09:38 | Debug-Modus aus | **vorgefunden: schon aus** (`enable_debug_mode=0`, `enable_production_debug_mode=1`, `enable_developer_tools=0`) – nichts geändert. Laut §5c-25 am 2026-12-08 noch an; ausgeschaltet außerhalb dieses Projekts (keines der Projektskripte hat die Option seit 2026-12-07 berührt), Zeitpunkt unbekannt |
+| 09:39–09:42 | Ablehnungsfall Benutzer 5 Orc/Druide | wieder viermal WAF-403, Werte unverändert → Vermutung „Stacktrace im Debug-Modus“ widerlegt |
+| 09:42:40 | „Wieder an“ laut Ablauf | **Fehler:** schaltete den Debug-Modus ein, obwohl der Ausgangszustand „aus“ war |
+| 09:43:54 | Ausgangszustand wiederhergestellt | `enable_debug_mode=0`, übrige Felder unverändert; Frontend `ENABLE_DEBUG_MODE = false` (GET). Debug-Modus war ca. 74 s ungewollt an |
+
+Ursache der WAF-403 offen (Regel auf Anfrage oder Antwort); nur über das WAF-/Serverprotokoll klärbar.
+
+Lokaler Stand danach: Stil 1.0.1 (Paket 18), Avatar-Paket 1.0.0 (Paket 20); Benutzer 1 ohne Angabe, Benutzer 2
+Troll/Priester. Testinstanz: Stil 1.0.1 (Paket 14, Stil-ID 4), Avatar-Paket 1.0.0 (Paket 13). Einzelheiten: `docs/avatar-package.md` Abschnitt „1.0.0“.
+
+### 5c-29. Avatar-Paket 1.1.0: Klasse nach Volk gefiltert (2026-12-09, lokal und Testinstanz)
+
+Auftrag (Rückmeldung mit Bildschirmfoto der WAF-Fehlerseite): „Zuerst Volk auswählen, danach erscheint die Klasse mit
+ausschließlich den dafür verfügbaren Klassen.“ Testinstanz und Zielseite nicht berührt (Update der Testinstanz braucht
+Freigabe; erteilt danach: „Zu 1: ja / Zu 2: Tauren/Schamane“, Tabelle „Testinstanz“ unten).
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| bis 09:57 | Optionstyp `lootAndOrderClass` (Entwicklungsstand 1.1.0), Update lokal, `ui.cjs`, `check-avatars.cjs` | Filter in Registrierung, Profileditor, ACP ohne Befund |
+| 09:59:48 | `acp-pages.cjs`: ACP „Profilfeld bearbeiten“ (Klasse) | **Befund:** HTTP 500 „Unknown value 'lootAndOrderClass' for field 'optionType'“ (Core kennt nur feste Optionstypen) |
+| bis 10:02 | Listener `LootAndOrderUserOptionEditListener` ergänzt, Neubau | `cbcc5f8f…`, 1 350 418 Byte; Logiktest 26 Prüfungen |
+| 10:02–10:03:28 | Entwicklungsstand deinstalliert, 1.0.0 (`17c6f681…`) installiert (Paket 21), Update auf 1.1.0 | `step=success`; Optionstyp Klasse `lootAndOrderClass`, 4 Listener, Werte unverändert |
+| 10:03:46–10:03:57 | `acp-edit.cjs` (Profilfeld bearbeiten Klasse/Volk, hinzufügen, Liste, Benutzersuche; Speichern Klasse ohne Änderung) | alle HTTP 200; Typ nur im Bearbeiten-Formular; Datenbankzeile vorher/nachher gleich |
+| bis 10:05:56 | `ui.cjs` | erster Lauf 2 Fehlschläge durch **meine falschen Testdaten** (Benutzer 1 und 2 vertauscht befüllt; Verhalten selbst korrekt); mit richtigen Voraussetzungen 29/29 |
+| bis 10:06:19 | `check-avatars.cjs` (5 Fälle) | 0 Fehler |
+| 10:06:51–10:08:10 | Deinstallation 1.1.0, Neuinstallation 1.1.0 (Paket 22), dann `acp-edit.cjs`, `ui.cjs`, `check-avatars.cjs` | Reste 0; 29/29, 5/5, ACP ohne Befund |
+| bis 10:09:06 | QS-Suite Chromium (Startseite, Registrierung, Mitglieder, Profil; 1440/390 px) | 8 Läufe, 0 Befunde |
+
+WSC-Fehlerprotokoll: letzter Eintrag 09:59:48 (der Befund oben), danach keiner. Lokaler Stand danach: Stil 1.0.1
+(Paket 18), Avatar-Paket 1.1.0 (Paket 22, Optionen 35/36); Benutzer 1 ohne Angabe, Benutzer 2
+Troll/Priester (Datenbank 10:11). Einzelheiten: `docs/avatar-package.md` Abschnitt „1.1.0 (lokal)“.
+
+Vor dem Lauf auf der Testinstanz: Prüfskript `ti-check.cjs` (Notizbereich; Registrierung als Gast ohne Absenden,
+ACP-Profilfelder nur GET, Profileditor öffnen und abbrechen) lokal gegen Benutzer 2 erprobt: 0 Fehler, Werte
+unverändert. Dafür nach einem Neustart des Containers MariaDB und Apache neu gestartet.
+
+Testinstanz (`claude_test`, `LO_POST_GAP_MS=20000`, eine Anmeldung je Skript, Konto 1 nicht verändert; Skript
+`run-ti110.sh` im Notizbereich):
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 10:28:36–10:30:40 | Avatar-Paket 13: 1.0.0 → 1.1.0 (Archiv `cbcc5f8f…`) | `step=success`, keine Seitenfehler, Paketliste 1.1.0 |
+| 10:31:08 | 10 Medaillons per GET | SHA-256 = Repository |
+| 10:31:26–10:32:35 | `ti-check.cjs` (Registrierung Gast, ACP-Profilfelder 31/32 und „hinzufügen“, Profileditor Benutzer 3 abgebrochen) | 0 Fehler; Typ Klasse `lootAndOrderClass`, im Hinzufügen-Formular nicht angeboten; POSTs 10:31:36, 10:31:54, 10:32:14 je HTTP 200 |
+| 10:32:35–10:37:39 | `check-avatars.cjs`: Benutzer 5 → Tauren/Schamane (Freigabe „Zu 2“), Benutzer 3 Orc/Druide `reject`, 3/4/6 nur lesend | 5/5 ok: 5 `shaman.png`, Druide bei Orc nicht angeboten, 3 `warrior.png`, 4/6 `shaman.png`; Startseite 30, Mitglieder 18 Paket-Avatare, 0 Initialen; 15 POSTs (inkl. 3 × `background-queue-perform` des Core) im 20-s-Takt, alle HTTP 200 |
+| 10:37:39–10:44:08 | QS Chromium nur GET: Gast 12 Seiten × 5 Breiten, Officer 6 × 3 | Gast 60 / Officer 18 Läufe, 0 Befunde |
+
+Keine WAF-403. Stand Testinstanz danach: Stil 1.0.1 (Paket 14, Stil-ID 4), Avatar-Paket 1.1.0 (Paket 13); Testbenutzer
+3 Orc/Krieger, 4 Troll/Schamane, 5 Tauren/Schamane, 6 Himmelsgeborenen/Schamane.
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die

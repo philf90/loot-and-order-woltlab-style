@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Eigenes Paket neben dem Stil (Rückmeldung 2026-12-08 „zu 3: ja, freigegeben“): Benutzeroptionen Volk und Klasse,
-     Ereignis-Listener auf UserProfile::getAvatar() und die Avatarbilder (docs/avatar-package.md). -->
+     Ereignis-Listener auf UserProfile::getAvatar(), Prüfung der Kombination Volk/Klasse und die Avatarbilder
+     (docs/avatar-package.md). -->
 <package name="@@AV_PACKAGE@@" xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/package.xsd">
 	<packageinformation>
 		<packagename><![CDATA[@@AV_NAME@@]]></packagename>
-		<packagedescription><![CDATA[Standard-Avatar nach Volk und Klasse aus dem Profil; ohne Angabe ein neutraler Avatar. Eigene Avatare haben Vorrang.]]></packagedescription>
-		<packagedescription language="en"><![CDATA[Default avatar by race and class from the user profile; a neutral avatar otherwise. Uploaded avatars take precedence.]]></packagedescription>
+		<packagedescription><![CDATA[Profilfelder Volk und Klasse (nur erlaubte Kombinationen) und Standard-Avatar nach Klasse; ohne Klasse ein neutraler Avatar. Eigene Avatare haben Vorrang.]]></packagedescription>
+		<packagedescription language="en"><![CDATA[Profile fields race and class (allowed combinations only) and a default avatar by class; a neutral avatar without a class. Uploaded avatars take precedence.]]></packagedescription>
 		<version>@@AV_VERSION@@</version>
 		<date>@@AV_DATE@@</date>
 		<!-- Lizenz: Entscheidung des Projektverantwortlichen 2026-12-08 (LICENSE, docs/license-information.md) -->
@@ -28,7 +29,17 @@
 		<instruction type="userOption">userOption.xml</instruction>
 		<instruction type="eventListener">eventListener.xml</instruction>
 	</instructions>
+	<!-- Update aus 0.x: zusätzlich die 28 Volk-Klasse-Bilder entfernen (fileDelete.xml) -->
 	<instructions type="update" fromversion="0.*">
+		<instruction type="fileDelete">fileDelete.xml</instruction>
+		<instruction type="file">files.tar</instruction>
+		<instruction type="language">language/*.xml</instruction>
+		<instruction type="userOption">userOption.xml</instruction>
+		<instruction type="eventListener">eventListener.xml</instruction>
+	</instructions>
+	<!-- Update aus 1.x (ab 1.1.0). Ohne passendes fromversion lehnt der Core das Update ab (NO_UPDATE_PATH);
+	     die Volk-Klasse-Bilder sind dort schon entfernt, daher ohne fileDelete. -->
+	<instructions type="update" fromversion="1.*">
 		<instruction type="file">files.tar</instruction>
 		<instruction type="language">language/*.xml</instruction>
 		<instruction type="userOption">userOption.xml</instruction>

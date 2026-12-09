@@ -1,15 +1,16 @@
 # Installation, Update und Deinstallation
 
-Stand: 2026-12-09, Stil **1.0.0** (Release; Versionshinweise `docs/release-notes.md`). Alle Angaben unten sind in einer
+Stand: 2026-12-09, Stil **1.0.1** (Versionshinweise `docs/release-notes.md`; gegenüber 1.0.0 nur die Darstellung der
+Paket-Avatare und der Update-Weg aus 1.x). Alle Angaben unten sind in einer
 frisch installierten WoltLab Suite 6.2.9 getestet (lokal; 0.6.36 in `development-environment.md` §5c-26, 1.0.0 in
-§5c-27), sofern nicht ausdrücklich „nicht getestet“ dasteht. Menünamen sind die
+§5c-27, 1.0.1 als Update lokal in §5c-28), sofern nicht ausdrücklich „nicht getestet“ dasteht. Menünamen sind die
 deutschen Bezeichnungen des Core (`language/1_wcf.acp.menu.php`), dazu die ACP-Adresse.
 
 ## 1. Voraussetzungen
 
 - WoltLab Suite Core **6.2.9** oder neuer innerhalb von 6.x (`package.xml`: `requiredpackage minversion="6.2.9"`,
   ausgeschlossen ab `7.0.0 Alpha 1`). Weitere Pakete sind nicht nötig.
-- PHP-Uploadgrenze größer als das Archiv: Das Paket 1.0.0 hat 2 154 225 Byte. Eine Grenze von 2 MB reicht **nicht**
+- PHP-Uploadgrenze größer als das Archiv: Das Paket 1.0.1 hat 2 154 243 Byte (1.0.0: 2 154 225). Eine Grenze von 2 MB reicht **nicht**
   (Testinstanz 2026-12-07: Ablehnung „größer als das PHP-Limit upload_max_filesize und/oder post_max_size“ schon bei
   2 147 426 Byte). Die Testinstanz und laut Projektverantwortlichem auch die Zielseite haben 16M.
 - Benutzer mit dem Recht, Pakete zu installieren.
@@ -20,10 +21,12 @@ deutschen Bezeichnungen des Core (`language/1_wcf.acp.menu.php`), dazu die ACP-A
 
 | Datei | Inhalt | Verwendung |
 |---|---|---|
-| `de.pf90.lootandorder.style_v1.0.0.tar.gz` | Paket: `package.xml`, `files.tar` (Cinzel + OFL-Lizenz → `font/lootandorder/`), `style.tgz` | **empfohlen** – Installation und Update |
-| `de.pf90.lootandorder.style_v1.0.0_import.tgz` | nur Stilarchiv (`style.xml`, `variables.xml`, `images.tar`, `coverPhoto.jpg`), **ohne Cinzel** | Notlösung ohne Paketverwaltung (§6) |
+| `de.pf90.lootandorder.style_v1.0.1.tar.gz` | Paket: `package.xml`, `files.tar` (Cinzel + OFL-Lizenz → `font/lootandorder/`), `style.tgz` | **empfohlen** – Installation und Update |
+| `de.pf90.lootandorder.style_v1.0.1_import.tgz` | nur Stilarchiv (`style.xml`, `variables.xml`, `images.tar`, `coverPhoto.jpg`), **ohne Cinzel** | Notlösung ohne Paketverwaltung (§6) |
 | `SHA256SUMS` | Prüfsummen beider Dateien | `sha256sum -c SHA256SUMS` |
 
+Prüfsummen 1.0.1: Paket `5727fbaa927b5d0265549018ae76843c4228a66d49bf196ee140a515d46b90d3` (2 154 243 Byte),
+Importarchiv `d03ba7115adbd57e56cd67e86d45f258bf8b6cd8cbfb6fedd75240d9c4ec19d9` (2 102 201 Byte).
 Prüfsummen 1.0.0: Paket `76cb157307fa75774bbcdf3cda8079be664a2b28209378a4d68cde07a5ca9aac` (2 154 225 Byte),
 Importarchiv `fca230a154ee9d161d837f49b8b32c86a0ba7633430c40ee024bc6cc2f4b8484` (2 102 277 Byte).
 
@@ -42,12 +45,21 @@ Nicht im Paket (bewusst, der Stil kommt ohne Templates aus und funktioniert ohne
 Box „Dein Charakter“, Gildenzeile im Footer. Vorlagen und Anlage: `content/README.md` und die Skripte
 `scripts/testenv/create-hero-box.cjs`, `create-character-box.cjs`, `create-footer-box.cjs`; danach im ACP unter
 **Boxen** frei bearbeitbar. Das Avatar-Paket (`de.pf90.lootandorder.avatars`, `docs/avatar-package.md`) ist ein
-eigenes Paket und wird nach dem Release überarbeitet.
+eigenes Paket; ab Avatar-Paket 1.0.0 gehört Stil 1.0.1 dazu (beide zusammen aktualisieren).
+
+**Nach der Installation des Avatar-Pakets auf der Zielseite einmal prüfen** (Entscheidung 2026-12-09: „Belassen, auf
+der Zielseite prüfen“; ab Avatar-Paket 1.1.0 angepasst): Im eigenen Profil „Profil bearbeiten“ öffnen. Erwartet: ohne
+Volk ist „Klasse“ ausgeblendet; nach Wahl eines Volks enthält „Klasse“ nur „Keine Angabe“ und die Klassen dieses Volks
+(z. B. Orc: Jäger, Magier, Schurke, Schamane, Hexenmeister, Krieger – kein Druide); Speichern einer angebotenen
+Kombination geht durch. Mit Avatar-Paket 1.0.0 kam auf der Testinstanz beim Speichern einer unerlaubten Kombination
+eine Fehlerseite der Server-Firewall (HTTP 403, Plesk-WAF; Ursache nicht geklärt, `docs/avatar-package.md`); ab 1.1.0
+ist diese Kombination über das Formular nicht mehr wählbar. Erscheint die Fehlerseite trotzdem, zeigt das
+WAF-Protokoll in Plesk die auslösende Regel.
 
 ## 4. Update (Paket)
 
 1. Neue Paketdatei wie in §3 hochladen; der Core zeigt die Aktualisierung von der installierten Version an
-   (`instructions type="update" fromversion="0.*"`).
+   (`instructions type="update" fromversion="0.*"` und ab 1.0.1 `fromversion="1.*"`).
 2. Stil-ID, Standardstil-Wahl und Benutzerzuordnungen bleiben erhalten.
 3. **Wichtig – Core-Verhalten:** Beim Update übernimmt `StyleEditor::import()` nur `individualScss`,
    `individualScssDarkMode`, `overrideScss` und die Bilder; **alle anderen Stilvariablen behalten ihren bisherigen
@@ -62,12 +74,17 @@ eigenes Paket und wird nach dem Release überarbeitet.
    Stil-ID und Standard unverändert, Cinzel mit `?v=1.0.0` HTTP 200. Inhaltlich unterscheidet sich 1.0.0 von 0.6.36 nur
    in Version und Datum (`package.xml`, `style.xml`, `$lo-version` als Cache-Parameter der Schrift); Bilder, Schrift
    und alle Variablen sind gleich. Ein Update von 0.6.32–0.6.36 auf 1.0.0 entspricht daher einer Neuinstallation.
-6. Die Update-Anweisung gilt für `fromversion="0.*"`. Für ein späteres 1.x-Release muss `src/package/package.xml.in`
-   eine weitere Anweisung (z. B. `fromversion="1.*"`) erhalten; ohne passende Anweisung lehnt der Core das Update mit
+6. Bis 1.0.0 gab es nur die Anweisung für `fromversion="0.*"`; 1.0.1 ergänzt `fromversion="1.*"` (Core:
+   `Package::checkFromversion()` wandelt `*` in einen regulären Ausdruck, `1.*` trifft 1.0.0; mehrere Update-Anweisungen
+   je `fromversion` sind zulässig, `PackageArchive::getUpdateInstructionsFor()`). Getestet 2026-12-09: 1.0.0 → 1.0.1
+   lokal (Paket 18), `step=success`, keine Seitenfehler, QS-Suite 40 Läufe 0 Befunde. Ohne passende Anweisung lehnt der Core das Update mit
    `NO_UPDATE_PATH` ab (`PackageValidationArchive.class.php` Z. 240–246). `fromversion="*"` allein ist nicht zulässig
    (wird übergangen, im Debug-Modus `FROMVERSION_CONTAINS_ONLY_WILDCARD`, `PackageArchive.class.php` Z. 529–535).
-7. Versionen bis 0.6.31 trugen die vorläufige Kennung `com.example.lootandorder.style` und werden **nicht** per
-   Update übernommen (andere Paketkennung): alte Kennung deinstallieren, dann 1.0.0 installieren
+7. **Avatar-Paket** (`de.pf90.lootandorder.avatars`, eigenes Paket): Update aus `0.*` und ab 1.1.0 aus `1.*`.
+   Getestet 2026-12-09 lokal: 1.0.0 → 1.1.0 (`step=success`, Optionstyp der Klasse danach `lootAndOrderClass`, Werte
+   unverändert); Einzelheiten `docs/avatar-package.md`, Abschnitt „1.1.0 (lokal)“.
+8. Versionen bis 0.6.31 trugen die vorläufige Kennung `com.example.lootandorder.style` und werden **nicht** per
+   Update übernommen (andere Paketkennung): alte Kennung deinstallieren, dann die aktuelle Version installieren
    (`development-environment.md` §5c-22).
 
 ## 5. Deinstallation (Paket)

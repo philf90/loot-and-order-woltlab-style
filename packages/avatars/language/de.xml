@@ -4,14 +4,14 @@
 		<category name="wcf.user.option">
 			<item name="wcf.user.option.category.profile.lootAndOrder"><![CDATA[Charakter]]></item>
 			<item name="wcf.user.option.lootAndOrderRace"><![CDATA[Volk]]></item>
-			<item name="wcf.user.option.lootAndOrderRace.description"><![CDATA[Bestimmt zusammen mit der Klasse den Standard-Avatar, solange kein eigenes Bild hochgeladen ist.]]></item>
+			<item name="wcf.user.option.lootAndOrderRace.description"><![CDATA[Zuerst das Volk wählen; danach erscheint die Klasse mit den für dieses Volk verfügbaren Klassen.]]></item>
 			<item name="wcf.user.option.lootAndOrderRace.orc"><![CDATA[Orc]]></item>
 			<item name="wcf.user.option.lootAndOrderRace.skyborne"><![CDATA[Himmelsgeborenen]]></item>
 			<item name="wcf.user.option.lootAndOrderRace.tauren"><![CDATA[Tauren]]></item>
 			<item name="wcf.user.option.lootAndOrderRace.troll"><![CDATA[Troll]]></item>
 			<item name="wcf.user.option.lootAndOrderRace.undead"><![CDATA[Untote]]></item>
 			<item name="wcf.user.option.lootAndOrderClass"><![CDATA[Klasse]]></item>
-			<item name="wcf.user.option.lootAndOrderClass.description"><![CDATA[Ohne passendes Bild für Volk und Klasse wird das Bild der Klasse verwendet, ohne Angabe ein neutraler Avatar.]]></item>
+			<item name="wcf.user.option.lootAndOrderClass.description"><![CDATA[Es werden nur die Klassen des gewählten Volks angeboten. Bestimmt den Standard-Avatar, solange kein eigenes Bild hochgeladen ist; ohne Angabe ein neutraler Avatar.]]></item>
 			<item name="wcf.user.option.lootAndOrderClass.druid"><![CDATA[Druide]]></item>
 			<item name="wcf.user.option.lootAndOrderClass.hunter"><![CDATA[Jäger]]></item>
 			<item name="wcf.user.option.lootAndOrderClass.mage"><![CDATA[Magier]]></item>
@@ -21,6 +21,7 @@
 			<item name="wcf.user.option.lootAndOrderClass.shaman"><![CDATA[Schamane]]></item>
 			<item name="wcf.user.option.lootAndOrderClass.warlock"><![CDATA[Hexenmeister]]></item>
 			<item name="wcf.user.option.lootAndOrderClass.warrior"><![CDATA[Krieger]]></item>
+			<item name="wcf.user.option.error.lootAndOrderClassNotForRace"><![CDATA[Diese Klasse ist für das gewählte Volk nicht wählbar.]]></item>
 		</category>
 	</import>
 </language>

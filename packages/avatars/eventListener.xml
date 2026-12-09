@@ -12,5 +12,30 @@
 			<environment>all</environment>
 			<inherit>1</inherit>
 		</eventlistener>
+		<!-- Erlaubte Kombinationen von Volk und Klasse (ab 1.0.0, LootAndOrderCharacterValidationListener):
+		     Registrierung und ACP „Benutzer hinzufügen/bearbeiten“ erben von UserAddForm (inherit) – Ereignis „validate“
+		     von AbstractForm; Profil-Editor über UserProfileAction::save – Ereignis „validateAction“. -->
+		<eventlistener name="lootAndOrderCharacterForm">
+			<eventclassname>wcf\acp\form\UserAddForm</eventclassname>
+			<eventname>validate</eventname>
+			<listenerclassname>wcf\system\event\listener\LootAndOrderCharacterValidationListener</listenerclassname>
+			<environment>all</environment>
+			<inherit>1</inherit>
+		</eventlistener>
+		<eventlistener name="lootAndOrderCharacterProfile">
+			<eventclassname>wcf\data\user\UserProfileAction</eventclassname>
+			<eventname>validateAction</eventname>
+			<listenerclassname>wcf\system\event\listener\LootAndOrderCharacterValidationListener</listenerclassname>
+			<environment>user</environment>
+		</eventlistener>
+		<!-- ab 1.1.0: Optionstyp „lootAndOrderClass“ im ACP-Formular „Profilfeld bearbeiten“ zulassen
+		     (LootAndOrderUserOptionEditListener); ohne ihn bricht die Seite mit „Unknown value“ ab. Ohne inherit,
+		     damit „Profilfeld hinzufügen“ (UserOptionAddForm) den Typ nicht anbietet. -->
+		<eventlistener name="lootAndOrderUserOptionEdit">
+			<eventclassname>wcf\acp\form\UserOptionEditForm</eventclassname>
+			<eventname>readParameters</eventname>
+			<listenerclassname>wcf\system\event\listener\LootAndOrderUserOptionEditListener</listenerclassname>
+			<environment>admin</environment>
+		</eventlistener>
 	</import>
 </data>
