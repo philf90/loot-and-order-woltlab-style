@@ -108,10 +108,13 @@ Befunde:
 1. **`surname` ist ein eigenes Feld** (string). Die zweiteiligen Namen aller 6 Charaktere in „Meine Charaktere“ kommen
    aus `name` und `surname`.
 2. **Kein Feld `slug`.** Der Parser nimmt den Slug aus `character.href` (`CharacterData::slugFromHref`, Muster
-   `/profile/wow/character/{slug}`). Da 6/6 übernommen wurden, passte jeder Link auf dieses Muster. Den genauen Wert
-   hält der Aufbau nicht fest; ob der Slug wie im Roster `lowercase(name-surname)` ist, ist für die 6 Charaktere
-   **nicht belegt**. Für Gildenmitglieder überschreibt der stündliche Gildenabgleich den Slug mit dem Roster-Wert.
-   Für die übrigen Charaktere ist es erst für spätere Profilabrufe wichtig.
+   `/profile/wow/character/{slug}`). Da 6/6 übernommen wurden, passte jeder Link auf dieses Muster.
+   **Slug-Prüfung mit Paket 0.1.2 (neu eingelesen 2026-12-09 13:37:40 UTC, nur Zahlen):** 6 von 6 Slugs folgen der
+   Regel `lowercase(name-surname)` (0 nur Name, 0 anders, 0 ohne Nachnamen). Beim einzigen Charakter mit Slug aus
+   dem Gildenabgleich (dem Gildenmeister; die übrigen 5 sind nicht in der Gilde) ist der Slug gleich (1 von 1).
+   Damit ist belegt: Der Slug aus `character.href` hat dieselbe Form wie der Roster-Slug und taugt für spätere
+   Profilabrufe. Für Namen mit Umlauten oder Apostrophen ist die Regel weiterhin **nicht geprüft** (keine im
+   Bestand), deshalb bildet das Plugin Slugs nie selbst.
 3. **Kein Realm-Feld** (WoW Forever ist realmlos, wie Roster und Profil in §2).
 4. **`ruleset`** (Regelwerk) steht in jedem Charaktereintrag, aufgebaut wie im Charakterprofil (`id`, `key.href`,
    `name`; dort Fixture `character-profile-m01.json`: ID 2 „Normal“, wie bei der Gilde in §2). Das Plugin nutzt es

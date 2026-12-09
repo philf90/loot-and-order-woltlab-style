@@ -68,8 +68,20 @@ keine Skriptfehler. Danach nur lesend geprüft (ACP-Übersicht, Cronjob-Protokol
 | **Cronjob** „Gleicht die Gildenzugehörigkeit mit dem Gilden-Roster der Blizzard-API ab“ | Cronjob-Protokoll: Lauf um 13:26:24 UTC, „Erfolgreich“. Der Eintrag im Cronjob-Protokoll belegt einen Lauf durch den Cronjob, nicht durch den Knopf oder eine Verknüpfung. Die bekannten manuellen Auslöser lagen früher (Knopf 13:04 UTC, Neu-Einlesen 13:15:47 UTC). Die ACP-Übersicht zeigt denselben Zeitpunkt als letzten Abruf: erfolgreich, 8 Mitglieder |
 | Fehlerprotokoll | weiterhin nur die 2 Einträge des abgebrochenen ersten Installationsversuchs von 0.1.0 |
 
-Offen: Einmal „Charaktere neu einlesen“ (Projektverantwortlicher). Danach stehen in der ACP-Übersicht die Zeilen
-„Slug-Regel“ und „Slug laut Gildenabgleich“.
+Neu einlesen durch den Projektverantwortlichen (13:37:40 UTC), danach nur lesend geprüft:
+
+| Prüfung | Ergebnis |
+|---|---|
+| Inhalt | „1 Spielkonto, 6 Charaktere, davon 6 übernommen“ |
+| **Slug-Regel** | „6 geprüft: 6 folgen der Regel „Name-Nachname“ in Kleinbuchstaben, 0 nur Name, 0 anders, 0 ohne Nachnamen“ |
+| **Slug laut Gildenabgleich** | „1 von 1 gleich“. Nur der Gildenmeister hat einen Slug aus dem Gildenabgleich; die übrigen 5 verknüpften Charaktere sind nicht in der Gilde (wie bei 0.1.1 gesehen) |
+| Aufbau der Antwort | zeilengleich mit `tests/fixtures/blizzard-forever/account-profile-shape.txt` |
+| Gildenabgleich | 13:37:40 UTC erfolgreich, 8 Mitglieder (ausgelöst durch das Neu-Einlesen; das Cronjob-Protokoll zeigt als letzten Cronjob-Lauf weiterhin 13:26:24 UTC) |
+| Fehlerprotokoll | weiterhin 2 Einträge (die alten von 0.1.0) |
+
+Ergebnis: Der Slug aus der Kontoantwort folgt bei allen 6 Charakteren der Roster-Regel und gleicht beim Gildenmeister
+dem Roster-Slug. Befund 2 in `docs/blizzard-api-forever.md` §4 ist damit belegt. Für Umlaute und Apostrophe bleibt
+die Regel ungeprüft (keine solchen Namen im Bestand).
 
 ## Versionshinweise 0.1.1 (2026-12-09)
 
