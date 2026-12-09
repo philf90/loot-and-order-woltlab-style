@@ -5,7 +5,8 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.1.0 gebaut und lokal getestet (2026-12-09)**. 0.1.0 ist der erste Schritt von Phase 3, die
+Stand: **0.1.0 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-09, Paket 18)**; die Verknüpfung
+durch den Projektverantwortlichen steht aus (Abschnitt „0.1.0 auf der Testinstanz“). 0.1.0 ist der erste Schritt von Phase 3, die
 Battle.net-Verknüpfung. Damit lässt sich offene Prüfung 5 aus Phase 2 nachholen (`/profile/user/wow` mit
 Benutzer-Token). Der Gildenabgleich (Cronjob), die Roster-Seite, Main/Twink, die Profil-Sidebar und die
 ACP-Zuordnung folgen in späteren Versionen.
@@ -48,7 +49,7 @@ ACP-Zuordnung folgen in späteren Versionen.
   - Ein Charakter ohne Gildenrang und ohne Zuordnung wird gelöscht.
 - Voraussetzung: WoltLab Suite Core 6.2.9; 7.0.0 Alpha 1 ist ausgeschlossen. Keine Abhängigkeit von Forum, Kalender oder
   den anderen Loot-&-Order-Paketen.
-- Paket 15 829 Byte, SHA-256 `bc8941838d918cb4475c357aeaa0bd1e843b575a4e3bbefdae66e36f557510c5` (zwei Builds
+- Paket 15 826 Byte, SHA-256 `392f7b7ad6f6483c567bfaaf8e80fc2bf97f8fa7105a5fdeda2de2cea74c3339` (zwei Builds
   byte-gleich).
 
 ## Einrichtung (Projektverantwortlicher)
@@ -91,6 +92,9 @@ Hinweis zum Test „falscher `state`“: Wie die Core-Basisklasse prüft die Act
 (der Code wird so verbraucht). Dabei ging eine Token-Anfrage mit den Platzhalter-Zugangsdaten an `oauth.battle.net`.
 Es wurden keine echten Zugangsdaten verwendet.
 
+CI-Lauf auf `634fc52` (Workflow „CI“, Jobs `lint` und `build` grün) baute dasselbe Archiv: 15 826 Byte, SHA-256
+`392f7b7ad6f6483c567bfaaf8e80fc2bf97f8fa7105a5fdeda2de2cea74c3339`.
+
 Nicht lokal prüfbar, offen für die Testinstanz:
 
 - echter Token-Tausch;
@@ -101,3 +105,41 @@ Der Parser (`CharacterData::fromAccountProfile`) erwartet die Struktur der WoW-P
 mit `id`, `name`, `level`, `playable_class.id`, `playable_race.id`, `faction.type`, Slug aus `character.href`). Für
 Forever ist diese Struktur nicht dokumentiert. Liefert die echte Antwort eine andere Struktur, zeigt die Seite
 „0 Charaktere übernommen“, und der Parser wird mit der bereinigten Antwort als Fixture angepasst.
+
+## 0.1.0 auf der Testinstanz (2026-12-09)
+
+Installiert als `claude_test` mit `scripts/testenv/install-package.cjs`, POST-Abstand 20 s (`LO_POST_GAP_MS=20000`).
+
+1. **Erster Versuch abgebrochen:**
+   - Ablauf: 12:31:08 und 12:31:28 POST 200 (Fortschritt 20 % und 36 %). Um 12:31:48 antwortete der Server auf den
+     nächsten Schritt mit **HTTP 503**.
+   - Kurz danach antworteten ACP-Seiten mit 502. Die Startseite lieferte um 12:32:15 keine Antwort (Verbindung
+     abgebrochen), ab 12:32:51 wieder 200.
+   - Zustand danach, nur lesend geprüft: Paket 17 stand in der Paketliste, ohne Installationsdatum. Die Dateien waren
+     da, die Tabellen nicht. „Meine Charaktere“ antwortete direkt aufgerufen mit 500 (Abfrage auf
+     `wcf1_lootandorder_character` scheiterte). Optionen und Benutzermenüpunkt fehlten. Das übrige Forum lief
+     (Startseite 200), und nichts verlinkte auf die Seite.
+   - Ursache nicht feststellbar, kein Zugriff auf die Serverprotokolle. Derselbe Schritt lief beim zweiten Versuch mit
+     200 durch. Das spricht gegen einen Fehler im Paket und für eine vorübergehende Störung des Servers.
+2. **Aufgeräumt:** Paket 17 über das ACP deinstalliert (12:35–12:36, alle Schritte 200). Danach antwortete
+   `index.php?loot-and-order-character-list/` mit 404, die Dateien waren also entfernt.
+3. **Zweiter Versuch:** 12:37–12:39, alle Schritte 200 bis `step=success`, **Paket 18**, 0.1.0, keine Skriptfehler.
+
+Prüfung danach (als `claude_test`; nur Login-POST, sonst GET; Anfragen an Battle.net/Blizzard im Browser blockiert):
+
+| Prüfung | Ergebnis |
+|---|---|
+| ACP „Loot & Order“ (Option-Kategorie 101) | 6 Felder; Client-ID und Client-Secret leer |
+| Redirect-URL in der Beschreibung der Client-ID | `https://woltlab.pf90.de/index.php?loot-and-order-battle-net/` |
+| „Meine Charaktere“ | 200; Hinweise „noch nicht eingerichtet“ und „noch keine Charaktere“; Menüpunkt in der Seitenleiste |
+| Verknüpfung ohne Zugangsdaten | 404 |
+| Gast: Verknüpfung / „Meine Charaktere“ | 403 / 403 |
+
+Offen (Projektverantwortlicher):
+
+- Redirect-URL im Blizzard-API-Client eintragen.
+- Client-ID und Client-Secret im ACP eintragen.
+- Einmal „Mit Battle.net verknüpfen“.
+
+Danach wird die Antwort von `/profile/user/wow` ausgewertet (Phase-2-Prüfung 5): Zahl der übernommenen Charaktere
+und Struktur, bereinigt als Fixture.

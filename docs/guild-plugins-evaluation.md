@@ -161,8 +161,8 @@ kommen. Vorher entscheiden, welche Quelle gilt (manuelles Profilfeld oder API).
    Fertig, wenn das Roster ohne Handpflege aktuell bleibt und Charaktere nachweisbar verknüpft sind.
    **Stand 2026-12-09 (freigegeben: „Ja, Phase 3 ist freigegeben, so vorgehen“):** Paket
    `de.pf90.lootandorder.roster` 0.1.0 mit Datenmodell, eigenem API-Client, Battle.net-Verknüpfung und Seite
-   „Meine Charaktere“, lokal getestet (`docs/roster-package.md`). Offen: Installation auf der Testinstanz und
-   Verknüpfung durch den Inhaber (Phase-2-Prüfung 5), danach Cronjob-Sync, Roster-Seite, ACP-Zuordnung,
+   „Meine Charaktere“, lokal getestet und auf der Testinstanz installiert (Paket 18, `docs/roster-package.md`).
+   Offen: Verknüpfung durch den Inhaber (Phase-2-Prüfung 5), danach Cronjob-Sync, Roster-Seite, ACP-Zuordnung,
    Main/Twink, Profil-Sidebar.
 4. **Bewerbung:** Charakter-Check und Live-Anzeige zum Themenformular. Vorher prüfen, ob das Themenformular eine
    serverseitige Prüfung erlaubt. Fertig, wenn Offiziere ohne Rückfragen bewerten können.
