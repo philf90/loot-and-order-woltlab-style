@@ -299,6 +299,46 @@ final class CharacterStore
     }
 
     /**
+     * Legt den Main-Charakter eines Benutzers fest (höchstens einer je Benutzer); 0 entfernt ihn.
+     * Nur Charaktere, die dem Benutzer zugeordnet sind; sonst ändert sich nichts.
+     *
+     * @return bool false, wenn der Charakter dem Benutzer nicht zugeordnet ist
+     */
+    public static function setMainCharacter(int $userID, int $characterID): bool
+    {
+        WCF::getDB()->beginTransaction();
+        try {
+            if ($characterID !== 0) {
+                $sql = "SELECT  COUNT(*)
+                        FROM    wcf1_lootandorder_character_to_user
+                        WHERE   userID = ?
+                            AND characterID = ?";
+                $statement = WCF::getDB()->prepare($sql);
+                $statement->execute([$userID, $characterID]);
+                if (!$statement->fetchSingleColumn()) {
+                    WCF::getDB()->commitTransaction();
+
+                    return false;
+                }
+            }
+
+            $sql = "UPDATE  wcf1_lootandorder_character_to_user
+                    SET     isMain = IF(characterID = ?, 1, 0)
+                    WHERE   userID = ?";
+            $statement = WCF::getDB()->prepare($sql);
+            $statement->execute([$characterID, $userID]);
+
+            WCF::getDB()->commitTransaction();
+        } catch (\Throwable $e) {
+            WCF::getDB()->rollBackTransaction();
+
+            throw $e;
+        }
+
+        return true;
+    }
+
+    /**
      * Trennt das Battle.net-Konto: entfernt Konto und alle per Battle.net nachgewiesenen Zuordnungen des Benutzers.
      */
     public static function unlinkBattleNetAccount(int $userID): void

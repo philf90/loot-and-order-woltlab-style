@@ -21,6 +21,15 @@ if ($wscDir === '' || !is_file($wscDir . '/global.php')) {
 }
 $fixtures = __DIR__ . '/../fixtures/blizzard-forever/';
 chdir($wscDir);
+// Fehler beim Laden von WoltLab (z. B. keine Datenbank) beendet der Fehlerhandler des Core mit Exit-Code 0:
+// ohne erreichte Zusammenfassung als Fehlschlag werten
+$completed = false;
+register_shutdown_function(static function () use (&$completed): void {
+    if (!$completed) {
+        fwrite(STDERR, "character-store-test: aborted before the summary\n");
+        exit(1);
+    }
+});
 require $wscDir . '/global.php';
 
 $load = static fn (string $f): array => json_decode(file_get_contents($fixtures . $f), true, 512, JSON_THROW_ON_ERROR);
@@ -39,6 +48,12 @@ $scalar = static function (string $sql, array $params = []) use ($db) {
     $statement->execute($params);
 
     return $statement->fetchSingleColumn();
+};
+$fetchAll = static function (string $sql, array $params = []) use ($db): array {
+    $statement = $db->prepare($sql);
+    $statement->execute($params);
+
+    return $statement->fetchAll(\PDO::FETCH_ASSOC);
 };
 $exec = static function (string $sql, array $params = []) use ($db): void {
     $db->prepare($sql)->execute($params);
@@ -81,6 +96,7 @@ $present = (int)$scalar(
 );
 if ($present > 0) {
     fwrite(STDERR, "precondition failed: {$present} fixture characters already stored on this instance\n");
+    $completed = true; // eigener Exit-Code 2, nicht vom Abbruch-Wächter überschreiben
     exit(2);
 }
 
@@ -104,8 +120,24 @@ try {
     $check((int)$owner($c1['id']) === $userA && (int)$owner($c3['id']) === $userA, 'link A: owner of c1, c3');
     $check($scalar("SELECT name FROM wcf1_lootandorder_character WHERE blizzardCharacterID = ?", [$c1['id']]) === $c1['name'], 'link A: name stored');
 
+    // Main-Auswahl (0.3.0): höchstens ein Main je Benutzer, nur eigene Charaktere, 0 entfernt
+    $characterID = static fn (int $blizzardID): int => (int)$scalar(
+        "SELECT characterID FROM wcf1_lootandorder_character WHERE region = 'eu' AND blizzardCharacterID = ?",
+        [$blizzardID]
+    );
+    $mains = static fn (int $userID): array => array_map('intval', array_column(
+        $fetchAll("SELECT c.blizzardCharacterID FROM wcf1_lootandorder_character_to_user ctu JOIN wcf1_lootandorder_character c USING (characterID) WHERE ctu.userID = ? AND ctu.isMain = 1", [$userID]),
+        'blizzardCharacterID'
+    ));
+    $check(CharacterStore::setMainCharacter($userA, $characterID($c3['id'])) && $mains($userA) === [$c3['id']], 'main: c3 set');
+    $check(CharacterStore::setMainCharacter($userA, $characterID($c2['id'])) && $mains($userA) === [$c2['id']], 'main: switch to c2, only one main');
+    $check(!CharacterStore::setMainCharacter($userB, $characterID($c2['id'])) && $mains($userA) === [$c2['id']] && $mains($userB) === [], 'main: foreign character rejected, nothing changed');
+    $check(!CharacterStore::setMainCharacter($userA, 999999999) && $mains($userA) === [$c2['id']], 'main: unknown character rejected');
+    $check(CharacterStore::setMainCharacter($userA, 0) && $mains($userA) === [], 'main: removed with 0');
+    $check(CharacterStore::setMainCharacter($userB, 0) && $mains($userB) === [], 'main: removing without characters is harmless');
+
     // 2) Main-Kennzeichen bleibt beim erneuten Einlesen desselben Benutzers erhalten
-    $exec("UPDATE wcf1_lootandorder_character_to_user SET isMain = 1 WHERE characterID = (SELECT characterID FROM wcf1_lootandorder_character WHERE blizzardCharacterID = ?)", [$c3['id']]);
+    CharacterStore::setMainCharacter($userA, $characterID($c3['id']));
     CharacterStore::linkBattleNetAccount($userA, 'eu', 'acct-a', $accountA, 2000);
     $check((int)$scalar("SELECT ctu.isMain FROM wcf1_lootandorder_character_to_user ctu JOIN wcf1_lootandorder_character c USING (characterID) WHERE c.blizzardCharacterID = ?", [$c3['id']]) === 1, 'refresh A: isMain kept');
     $check((int)$scalar("SELECT ctu.time FROM wcf1_lootandorder_character_to_user ctu JOIN wcf1_lootandorder_character c USING (characterID) WHERE c.blizzardCharacterID = ?", [$c3['id']]) === 1000, 'refresh A: link time kept');
@@ -236,5 +268,6 @@ try {
 }
 $check(CharacterStore::getUserIDByAccount('eu', 'acct-a') === null && !$exists($c2['id']), 'rollback: instance unchanged');
 
+$completed = true;
 echo "character-store-test: {$checks} checks, {$failed} failed\n";
 exit($failed === 0 ? 0 : 1);

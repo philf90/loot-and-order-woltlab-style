@@ -5,7 +5,7 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.2.0 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-09, Update von Paket 18)**.
+Stand: **0.3.0 gebaut und lokal getestet (2026-12-09); auf der Testinstanz läuft 0.2.0.**
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
 Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
 (Abschnitt „Auswertung der Verknüpfung“).
@@ -14,8 +14,53 @@ Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 C
 - 0.1.1: Gildenabgleich, ACP-Übersicht und Korrektur der Gildenspalte (Rückmeldung des Projektverantwortlichen).
 - 0.1.2: Slug-Prüfung der Kontoantwort in der ACP-Übersicht (nur Zahlen).
 - 0.2.0: Seite „Gilden-Roster“ (Grid View) mit Gruppenrecht und Menüeintrag.
-- Folgen später: Main/Twink-Auswahl, Profil-Sidebar, ACP-Zuordnung durch Offiziere und die
+- 0.3.0: Main-Auswahl in „Meine Charaktere“.
+- Folgen später: Profil-Sidebar, ACP-Zuordnung durch Offiziere und die
   30-Tage-Aktualisierung der Profildaten.
+
+## Versionshinweise 0.3.0 (2026-12-09)
+
+Anlass (Projektverantwortlicher, 2026-12-09): „Ja, mit der Main-Auswahl weitermachen“.
+
+- **Main-Auswahl** in „Meine Charaktere“: neue Spalte „Main“ mit dem Knopf „Als Main festlegen“ je Charakter. Beim
+  aktuellen Main stehen der Hinweis „Main“ am Namen und der Knopf „Main entfernen“. Der Main steht oben in der
+  Liste; ein Erklärsatz unter der Überschrift sagt, wo er erscheint (Gilden-Roster). Alle anderen Charaktere gelten als
+  Twinks. Erfolgsmeldung nach dem Speichern bzw. Entfernen.
+- **Speichern** (`LootAndOrderCharacterMainAction`, `CharacterStore::setMainCharacter`):
+  - nur per POST mit Sicherheitstoken und nur angemeldet;
+  - nur für Charaktere, die dem Benutzer zugeordnet sind; sonst Fehler 404 und keine Änderung;
+  - höchstens ein Main je Benutzer: Ein Aufruf setzt den gewählten Charakter und nimmt allen anderen des Benutzers
+    das Kennzeichen (eine Anweisung in einer Transaktion);
+  - `characterID=0` entfernt den Main.
+- Bestehende Regeln bleiben: Beim erneuten Einlesen desselben Benutzers bleibt der Main erhalten. Wechselt ein
+  Charakter den Besitzer, verliert er das Kennzeichen. Fällt der Main aus dem Konto, hat der Benutzer keinen Main mehr.
+- Barrierefreiheit: Jeder Knopf trägt den Charakternamen im `aria-label` („M03 Surname als Main festlegen“), weil
+  der sichtbare Text in jeder Zeile gleich ist.
+- 7 neue Sprachvariablen je Sprache (113 statt 106). Die Phrasenprüfung im Build liest die beiden Ergebniswerte
+  (`saved`, `removed`) aus der Aktion.
+- Integrationstest: Bricht das Laden von WoltLab ab (z. B. Datenbank nicht erreichbar), endet der Test jetzt mit
+  Exit-Code 1. Bisher war es 0, weil der Fehlerhandler des Core mit 0 beendet.
+- Keine Tabellenänderung, kein neues PIP.
+- Paket 30 253 Byte, SHA-256 `d980a5177bb6178602f9d03d79f8cfcff5b70e691fe2199ed481e0af2ca4dfba`.
+
+## Tests 0.3.0 (lokal, 2026-12-09)
+
+Lokale Instanz wie bei 0.2.0; Testdaten wie dort (`M02`, `M03` mit `TestAdmin` verknüpft), diesmal **ohne** Main.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `scripts/build-roster.sh` | gültig; 108 Sprachvariablen verwendet, je 113 vorhanden |
+| Logiktests `character-data-test`, `response-shape-test`, `slug-check-test` | 33, 20 und 12 Prüfungen, 0 Fehler |
+| `tests/roster/character-store-test.php` (neu: Main setzen, wechseln mit nur einem Main, fremder und unbekannter Charakter abgelehnt ohne Änderung, Entfernen mit 0, Entfernen ohne Charaktere; Schritt 2 nutzt jetzt `setMainCharacter`) | 49 Prüfungen, 0 Fehler |
+| Abbruch-Wächter des Integrationstests | Datenbank gestoppt: Exit-Code 1 („aborted before the summary“); vorhandene Fixture-Daten: weiterhin Exit-Code 2 |
+| Update 0.2.0 → 0.3.0 | `step=success` |
+| „Meine Charaktere“: Main setzen (`M03`), wechseln (`M02`), entfernen | jeweils Erfolgsmeldung; Hinweis „Main“ und Knopf „Main entfernen“ nur beim Main, Main zuerst; nach dem Entfernen kein Main |
+| Gilden-Roster nach dem Wechsel | „TestAdmin Main“ bei `M02`, „TestAdmin“ bei `M03` |
+| `aria-label` der Knöpfe | „M03 Surname als Main festlegen“, „M02 Surname als Main festlegen“ |
+| Aufruf per GET | 404 |
+| POST ohne Sicherheitstoken | 400 |
+| POST mit Token: unbekannte ID, negative ID, fremder Charakter (`M01`, ohne Besitzer) | je 404; danach weiterhin kein Main in der Datenbank (`isMain = 1`: 0 Zeilen) |
+| Skriptfehler | keine |
 
 ## Versionshinweise 0.2.0 (2026-12-09)
 

@@ -134,6 +134,11 @@ sync = (stage / "files/lib/system/lootandorder/GuildRosterSync.class.php").read_
 results = re.findall(r"const RESULT_[A-Z_]+ = '([A-Za-z]+)'", sync)
 assert len(results) == 6, results
 needed |= {"wcf.acp.lootandorder.guildSync.result." + r for r in results}
+# Ergebnis der Main-Auswahl ("wcf.lootandorder.character.main.{$mainResult}"), Werte aus der Aktion
+main = (stage / "files/lib/action/LootAndOrderCharacterMainAction.class.php").read_text()
+mainResults = re.findall(r"\? '([a-z]+)' : '([a-z]+)'", main)
+assert mainResults == [("saved", "removed")], mainResults
+needed |= {"wcf.lootandorder.character.main." + r for r in mainResults[0]}
 classes = [c["id"] for c in json.load(open(fixtures / "classes.json"))["classes"]]
 races = [r["id"] for r in json.load(open(fixtures / "races.json"))["races"]]
 needed |= {f"wcf.lootandorder.class.{i}" for i in classes} | {f"wcf.lootandorder.race.{i}" for i in races}

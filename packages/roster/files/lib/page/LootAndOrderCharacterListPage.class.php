@@ -4,6 +4,7 @@ namespace wcf\page;
 
 use wcf\action\LootAndOrderBattleNetAction;
 use wcf\action\LootAndOrderBattleNetDisconnectAction;
+use wcf\action\LootAndOrderCharacterMainAction;
 use wcf\data\lootandorder\character\UserCharacterList;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterStore;
@@ -35,6 +36,11 @@ class LootAndOrderCharacterListPage extends AbstractPage
 
     public bool $unlinked = false;
 
+    /**
+     * Ergebnis der Main-Auswahl: 'saved', 'removed' oder null.
+     */
+    public ?string $mainResult = null;
+
     #[\Override]
     public function readData()
     {
@@ -54,6 +60,11 @@ class LootAndOrderCharacterListPage extends AbstractPage
             $this->unlinked = true;
             WCF::getSession()->unregister(LootAndOrderBattleNetDisconnectAction::SESSION_RESULT);
         }
+        $mainResult = WCF::getSession()->getVar(LootAndOrderCharacterMainAction::SESSION_RESULT);
+        if ($mainResult === 'saved' || $mainResult === 'removed') {
+            $this->mainResult = $mainResult;
+            WCF::getSession()->unregister(LootAndOrderCharacterMainAction::SESSION_RESULT);
+        }
     }
 
     #[\Override]
@@ -69,6 +80,8 @@ class LootAndOrderCharacterListPage extends AbstractPage
             'guildSynced' => GuildRosterSync::hasSucceeded(),
             'linkResult' => $this->linkResult,
             'unlinked' => $this->unlinked,
+            'mainResult' => $this->mainResult,
+            'mainLink' => LinkHandler::getInstance()->getControllerLink(LootAndOrderCharacterMainAction::class),
             'connectLink' => LinkHandler::getInstance()->getControllerLink(LootAndOrderBattleNetAction::class),
             'disconnectLink' => LinkHandler::getInstance()->getControllerLink(
                 LootAndOrderBattleNetDisconnectAction::class
