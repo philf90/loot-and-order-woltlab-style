@@ -1058,10 +1058,11 @@ Testinstanz installieren). Zielseite: nicht berührt.
 - Core-Nachweis zur Update-Anweisung (für künftige Releases, `installation.md` §4): ohne passende `fromversion` lehnt
   `PackageValidationArchive` das Update mit `NO_UPDATE_PATH` ab; `fromversion="*"` allein wird übergangen.
 
-### 5c-28. Avatar-Paket 1.0.0 und Stil 1.0.1 (2026-12-09, nur lokal)
+### 5c-28. Avatar-Paket 1.0.0 und Stil 1.0.1 (2026-12-09, lokal und Testinstanz)
 
 Auftrag „Avatar-Paket überarbeiten“; Umfang: nur die 10 Medaillons, Klassen je Volk wie die Bildliste, Version 1.0.0
-mit Versionshinweisen. Testinstanz und Zielseite nicht berührt (Update der Testinstanz wartet auf Freigabe).
+mit Versionshinweisen. Rückmeldung danach: „Zu 1: ja / Zu 2: bleibt / Zu 3: kürzer“ (Testinstanz aktualisieren,
+Paketname bleibt, Fehlermeldung ohne Liste). Zielseite nicht berührt.
 
 | Zeit (UTC) | Schritt | Ergebnis |
 |---|---|---|
@@ -1073,8 +1074,27 @@ mit Versionshinweisen. Testinstanz und Zielseite nicht berührt (Update der Test
 | 08:54 | Deinstallation Avatar-Paket 16 | Paket, Listener, Optionen, 40 Sprachvariablen, Dateiprotokoll, 10 Bilder, `lib/system/lootandorder/` entfernt |
 | 08:55 | Neuinstallation 1.0.0 (Paket 19), danach `check-avatars.cjs` (3 Fälle, Benutzer 2 wieder Troll/Priester) und `forms.cjs` | `step=success`; Optionen 29/30; alle Fälle ohne Befund |
 
-Lokaler Stand danach: Stil 1.0.1 (Paket 18), Avatar-Paket 1.0.0 (Paket 19, Optionen 29 Volk / 30 Klasse);
-Benutzer 1 ohne Angabe, Benutzer 2 Troll/Priester. Einzelheiten: `docs/avatar-package.md` Abschnitt „1.0.0“.
+Kurze Meldung (Neubau 1.0.0 `17c6f681…`, 1 348 642 Byte, zweimal gebaut, gleich): lokal 09:06 deinstalliert und neu
+installiert (Paket 20), `check-avatars.cjs` 3 Fälle und `forms.cjs` 4 Fälle ohne Befund.
+
+Testinstanz (`claude_test`, `LO_POST_GAP_MS=20000`, eine Anmeldung je Lauf, Konto 1 nicht verändert):
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 09:07–09:09 | Avatar-Paket 13: 0.1.4 → 1.0.0 | `step=success`, keine Seitenfehler |
+| 09:10–09:12 | Stil 14: 1.0.0 → 1.0.1 | `step=success`, keine Seitenfehler |
+| 09:12–09:13 | Bilder per GET | 10 Medaillons SHA-256 = Repository; 5 alte Volk-Klasse-Bilder (Stichprobe) HTTP 404 |
+| 09:13–09:15 | `check-avatars.cjs` nur lesend (Benutzer 3–6) | `warrior`, `shaman`, `mage`, `shaman`; 30 + 18 Avatare aus dem Paket, 0 Initialen |
+| 09:15–09:18, 09:19–09:22 | Ablehnungsfall Benutzer 5 Orc/Druide (zwei Läufe) | Speicher-POST je viermal Apache-403 „You don't have permission“ (WAF, auch nach 3 Wiederholungen à 20 s), kein Dialog, Werte unverändert |
+| 09:18 | Beitragsansicht Thema 7 (Gast, GET) | Medaillons rund, transparent, Kontur folgt dem Kreis (1440/390 px) |
+| 09:22–09:24 | Gültiges Speichern Benutzer 3 (Orc/Krieger unverändert) | HTTP 200, `warrior.png` – der Profileditor ist nicht allgemein gesperrt |
+| 09:25–09:32 | QS Chromium nur GET: Gast 12 Seiten × 5 Breiten, Officer 6 × 3 | Gast 60 / Officer 18 Läufe, 0 Befunde (Officer-Sitzung aktiv: Konversation 3× HTTP 200) |
+
+Ursache der WAF-403 im Ablehnungsfall nicht verifiziert (Vermutung: Stacktrace in der Fehlerantwort bei Debug-Modus,
+`docs/avatar-package.md` „1.0.0 auf der Testinstanz“).
+
+Lokaler Stand danach: Stil 1.0.1 (Paket 18), Avatar-Paket 1.0.0 (Paket 20); Benutzer 1 ohne Angabe, Benutzer 2
+Troll/Priester. Testinstanz: Stil 1.0.1 (Paket 14, Stil-ID 4), Avatar-Paket 1.0.0 (Paket 13). Einzelheiten: `docs/avatar-package.md` Abschnitt „1.0.0“.
 
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 

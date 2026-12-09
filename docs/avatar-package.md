@@ -5,8 +5,9 @@ vermutlich am sinnvollsten“, Konzept „zu 3: ja, freigegeben“). Quelle `pac
 `scripts/build-avatars.sh`, Ausgabe `dist/avatars/`.
 
 Stand: **1.0.0 gebaut und lokal getestet (2026-12-09)** – Update 0.1.4 → 1.0.0, Deinstallation, Neuinstallation,
-Kombinationsprüfung in Registrierung, ACP und Profileditor (Abschnitt „1.0.0“). Testinstanz noch 0.1.4 (Paket 13); das
-Update dort wartet auf Freigabe. Für die Darstellung der runden Medaillons gehört Stil **1.0.1** dazu. Die Abschnitte
+Kombinationsprüfung in Registrierung, ACP und Profileditor (Abschnitt „1.0.0“). Testinstanz aktualisiert 2026-12-09
+(Paket 13: 0.1.4 → 1.0.0, Freigabe „Zu 1: ja“), dort Darstellung und Bilder geprüft; der Ablehnungsfall im Profileditor
+wird dort von der WAF abgefangen (Abschnitt „1.0.0 auf der Testinstanz“). Für die Darstellung der runden Medaillons gehört Stil **1.0.1** dazu. Die Abschnitte
 ab „Tests“ beschreiben frühere Versionen und bleiben als Nachweis stehen.
 
 ## Versionshinweise 1.0.0 (2026-12-09)
@@ -18,13 +19,15 @@ Nur diese verwenden.“ → „Ja, nur die 10 Medaillons“; Kombinationen: „W
 - **Neue Bilder:** nur noch die 10 runden Medaillons `assets/avatars/256/*.png` (neutral + 9 Klassen, RGBA, Upload
   `892e054`). Der Avatar hängt nur noch von der **Klasse** ab; das Volk wählt keine Bilder mehr. Die 28 sechseckigen
   Volk-Klasse-Bilder werden nicht mehr ausgeliefert und beim Update aus 0.x gelöscht (`fileDelete.xml`; der Core löscht
-  nur Dateien, die das Dateiprotokoll diesem Paket zuordnet). Paket 1 348 646 statt 4 097 209 Byte.
+  nur Dateien, die das Dateiprotokoll diesem Paket zuordnet). Paket 1 348 642 statt 4 097 209 Byte.
 - **Klassen je Volk begrenzt** (28 Kombinationen, wie die frühere Bildliste): Orc – Jäger, Magier, Schurke, Schamane,
   Hexenmeister, Krieger; Himmelsgeborenen – Druide, Jäger, Schurke, Schamane, Krieger; Tauren – Druide, Jäger, Schamane,
   Krieger; Troll – Jäger, Magier, Priester, Schurke, Schamane, Hexenmeister, Krieger; Untote – Magier, Paladin, Priester,
   Schurke, Hexenmeister, Krieger. Eine andere Kombination wird beim Speichern abgelehnt: in Registrierung und
   ACP-Benutzerformularen als Fehler am Feld „Klasse“, im Profileditor als Fehlerdialog (nichts wird gespeichert).
-  Nur eines der Felder gewählt („Keine Angabe“ beim anderen) bleibt erlaubt.
+  Nur eines der Felder gewählt („Keine Angabe“ beim anderen) bleibt erlaubt. Meldung kurz: „Diese Klasse ist für das
+  gewählte Volk nicht wählbar.“ (Rückmeldung 2026-12-09 „Zu 3: kürzer“; die Liste je Volk steht in der Beschreibung
+  des Felds „Klasse“).
 - **Bestehende Werte:** Bereits gespeicherte, jetzt unerlaubte Kombinationen bleiben unverändert stehen (keine
   Datenänderung beim Update); der Avatar folgt der Klasse. Erst beim nächsten Speichern des Profils muss die
   Kombination passen. Testinstanz: `lo_test_*` mit Tauren/Magier betroffen (Stand 0.1.4, §5c-23).
@@ -34,7 +37,7 @@ Nur diese verwenden.“ → „Ja, nur die 10 Medaillons“; Kombinationen: „W
   1.0.1)“). Mit Stil 1.0.0 erscheinen die Medaillons auf einem weißen Quadrat.
 - **Update-Weg:** aus `0.*` (0.1.0–0.1.4). Für ein späteres 1.x-Release braucht `package.xml.in` eine weitere
   Anweisung (z. B. `fromversion="1.*"`), siehe `docs/installation.md` §4.
-- Paketname unverändert („… nach Volk und Klasse“).
+- Paketname bleibt („… nach Volk und Klasse“, Rückmeldung 2026-12-09 „Zu 2: bleibt“).
 
 Rückmeldung zu 0.1.1 (Projektverantwortlicher, 2026-12-08): „zu 1: ja“ (Installation auf der Testinstanz, Werte der
 Testbenutzer), „zu 2: Himmelsgeborenen“, „zu 3: nur Paketbilder eckig“, „zu 4: Pflichtfelder nicht, aber gerne auch bei
@@ -138,7 +141,8 @@ Build (`scripts/build-avatars.sh`, zusätzlich zu den Prüfungen oben): `fileDel
 Sprachdatei. Logiktest 21 Prüfungen (Zuordnung, Gast, Volk ohne Einfluss, Cache-Rückfall, vorbelegter Avatar; 28
 erlaubte / 17 abgelehnte Kombinationen; Formular und Profileditor je mit gültiger, ungültiger und unvollständiger
 Eingabe). Gegenprobe: Tauren/Magier zusätzlich erlaubt → Build bricht ab (3 Fehler). Zwei Läufe byte-gleich:
-1 348 646 Byte, SHA-256 `82e951aae3ef581f99d173cafa5a404cc2f5ef5737a2f796d0af373e7b37f861`.
+1 348 642 Byte, SHA-256 `17c6f681a1b38ccbf8f1a3d2276e96e1f34a8cc50238c57c9753a88ca71e6057` (mit der kurzen Meldung; der erste Stand mit der Liste in der
+Meldung, `82e951aa…`, war nur lokal installiert und wurde nie verteilt – Version deshalb unverändert 1.0.0).
 
 Lokale Instanz (WoltLab Suite 6.2.9 Core):
 - **Update 0.1.4 → 1.0.0** (Paket 16): `step=success`, keine Seitenfehler; `images/lootandorder/avatars/` danach genau
@@ -155,7 +159,34 @@ Lokale Instanz (WoltLab Suite 6.2.9 Core):
 - **Deinstallation:** Paket, 3 Listener, 2 Optionen, 40 Sprachvariablen, 13 Dateiprotokoll-Einträge, 10 Bilder und
   `lib/system/lootandorder/` entfernt (je 0). **Neuinstallation 1.0.0** (Paket 19): 3 Listener, Optionen 29/30,
   40 Sprachvariablen, 10 Bilder; danach Profileditor, Registrierung und ACP wie oben, ohne Befund.
-- Nicht lokal prüfbar: Beitragsansicht (lokal kein Forum installiert) – auf der Testinstanz nach dem Update.
+- Kurze Meldung (09:06): lokal deinstalliert und neu installiert (Paket 20; gleiche Versionsnummer, daher kein Update
+  möglich); Sprachvariable de/en kurz; Profileditor (Orc/Druide abgelehnt, Dialog mit kurzer Meldung, Werte gleich),
+  Registrierung und ACP wie oben ohne Befund.
+- Nicht lokal prüfbar: Beitragsansicht (lokal kein Forum installiert) – auf der Testinstanz geprüft (unten).
+
+### 1.0.0 auf der Testinstanz (2026-12-09, Freigabe „Zu 1: ja“)
+
+`claude_test`, `LO_POST_GAP_MS=20000`, eine Anmeldung je Lauf; Konto 1 nicht verändert (`development-environment.md`
+§5c-28).
+- Update Avatar-Paket 13: 0.1.4 → 1.0.0 (09:07–09:09 UTC) und Stil 14: 1.0.0 → 1.0.1 (09:10–09:12): jeweils
+  `step=success`, keine Seitenfehler.
+- Bilder (GET): alle 10 Medaillons SHA-256-gleich mit dem Repository; Stichprobe von 5 alten Volk-Klasse-Bildern
+  (`orc-warrior`, `troll-shaman`, `tauren-druid`, `undead-paladin`, `skyborne-shaman`) HTTP 404 – gelöscht.
+- Testbenutzer (nur lesend): 3 Orc/Krieger → `warrior.png`, 4 Troll/Schamane → `shaman.png`, 5 Tauren/Magier →
+  `mage.png` (jetzt unerlaubte Altkombination, bleibt bis zum nächsten Speichern), 6 Himmelsgeborenen/Schamane →
+  `shaman.png`; Startseite 30 und Mitgliederliste 18 Avatare aus dem Paket, 0 Initialen.
+- Beitragsansicht Thema 7 (Gast, 1440/390 px): Medaillons rund (50 %), Hintergrund transparent, 1-px-Kontur folgt dem
+  Kreis; Sichtprüfung auf Pergament ohne Befund.
+- Gültiges Speichern im Profileditor (Benutzer 3, Orc/Krieger unverändert): HTTP 200, `warrior.png`.
+- **Ablehnungsfall im Profileditor (Benutzer 5, Orc/Druide), zwei Läufe:** Die Speicher-Anfrage wurde jedes Mal mit
+  der Apache-Fehlerseite „You don't have permission“ (HTTP 403, keine WoltLab-Antwort) abgewiesen, auch nach drei
+  Wiederholungen im Abstand von 20 s; der Browser zeigt keinen Dialog. Gespeichert wurde nichts (Werte vorher/nachher
+  gleich). Die Anfrage hat WoltLab also nicht erreicht oder die Antwort wurde ersetzt. **Vermutung, nicht
+  verifiziert:** Die WAF (Plesk-Standardregeln) prüft auch Antworten; im Debug-Modus enthält eine AJAX-Fehlerantwort
+  des Core Dateipfad, Zeile und Stacktrace (`AJAXException.class.php` Z. 80–128), lokal (Debug-Modus aus) nur die
+  Meldung (`file`/`line` null, gemessen). Belegbar nur mit dem WAF-/Serverprotokoll oder einem Test mit
+  ausgeschaltetem Debug-Modus. Paketlogik lokal vollständig geprüft; Registrierung und ACP auf der Testinstanz nicht
+  geprüft (Registrierung legt bei Erfolg ein Konto an, ACP-Speichern ändert Testdaten).
 
 ### 0.1.2 (lokal und Testinstanz, 2026-12-08)
 
@@ -232,8 +263,8 @@ greift der Selektor nicht. Gemessen (`getComputedStyle`): jedes Paketbild 0 px a
 - Die Kombinationsprüfung greift in Registrierung, ACP „Benutzer hinzufügen/bearbeiten“ und Profileditor (geprüft).
   Andere Wege, die Profilfelder schreiben (z. B. Fremdpakete), prüft sie nicht. Gespeicherte Altwerte bleiben bis zum
   nächsten Speichern stehen.
-- Die Fehlermeldung wiederholt die Liste je Volk, die auch in der Feldbeschreibung steht (der Fehlerdialog des
-  Profileditors zeigt nur die Meldung, gesehen im Test).
+- Testinstanz: Ablehnung im Profileditor endet mit einer WAF-403 statt der Paketmeldung (siehe „1.0.0 auf der
+  Testinstanz“); vor Nutzung auf der Zielseite dort mit ausgeschaltetem Debug-Modus prüfen.
 - Pflichtfeld / Abfrage bei der Registrierung: freiwillig, bei der Registrierung abgefragt; im ACP je Option umstellbar
   (Menü „Profilfelder“, Einstellungen „Das Feld muss zwingend durch den Eigentümer ausgefüllt werden.“ / „Das Feld wird
   im Registrierungs-Formular angezeigt.“ – Texte aus der Sprachdatenbank der lokalen Instanz). Hinweis: Ein Paket-Update

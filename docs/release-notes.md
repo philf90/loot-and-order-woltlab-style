@@ -2,13 +2,13 @@
 
 ## 1.0.1 (2026-12-09) – mit Avatar-Paket 1.0.0
 
-Stand: gebaut und lokal getestet; Testinstanz noch 1.0.0 (Update wartet auf Freigabe), Zielseite: Projektverantwortlicher.
+Stand: gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-09, Freigabe „Zu 1: ja“); Zielseite: Projektverantwortlicher.
 
 | Datei | Größe | SHA-256 |
 |---|---|---|
 | `de.pf90.lootandorder.style_v1.0.1.tar.gz` (Paket, empfohlen) | 2 154 243 Byte | `5727fbaa927b5d0265549018ae76843c4228a66d49bf196ee140a515d46b90d3` |
 | `de.pf90.lootandorder.style_v1.0.1_import.tgz` (nur Stil, ohne Cinzel) | 2 102 201 Byte | `d03ba7115adbd57e56cd67e86d45f258bf8b6cd8cbfb6fedd75240d9c4ec19d9` |
-| `de.pf90.lootandorder.avatars_v1.0.0.tar.gz` (Avatar-Paket, eigenes Paket) | 1 348 646 Byte | `82e951aae3ef581f99d173cafa5a404cc2f5ef5737a2f796d0af373e7b37f861` |
+| `de.pf90.lootandorder.avatars_v1.0.0.tar.gz` (Avatar-Paket, eigenes Paket) | 1 348 642 Byte | `17c6f681a1b38ccbf8f1a3d2276e96e1f34a8cc50238c57c9753a88ca71e6057` |
 
 - **Avatare (Stil):** Paketbilder wieder rund, ohne weißen Bildhintergrund des Core – passend zu den runden
   Medaillons des Avatar-Pakets 1.0.0 (`src/scss/_pages.scss`; Befund und Messung in `docs/avatar-package.md`,
@@ -20,8 +20,12 @@ Stand: gebaut und lokal getestet; Testinstanz noch 1.0.0 (Update wartet auf Frei
 - **Zusammen aktualisieren:** Stil 1.0.1 mit Avatar-Paket 0.1.x beschneidet die alten Quadratbilder rund; Stil 1.0.0
   mit Avatar-Paket 1.0.0 zeigt die Medaillons auf weißem Quadrat.
 - Getestet (lokal): Build beider Pakete reproduzierbar; QS-Suite Chromium 40 Läufe, 0 Befunde; Avatar-Paket Update,
-  Deinstallation, Neuinstallation, Kombinationsprüfung (Registrierung, ACP, Profileditor). Nicht getestet: Testinstanz,
-  Beitragsansicht mit Medaillons (lokal kein Forum).
+  Deinstallation, Neuinstallation, Kombinationsprüfung (Registrierung, ACP, Profileditor). Testinstanz: beide Updates
+  `step=success`, QS Gast 60 / Officer 18 Läufe, 0 Befunde; Beitragsansicht mit Medaillons ohne Befund.
+- **Bekannt (Testinstanz):** Eine abgelehnte Kombination im Profileditor endet dort mit HTTP 403 der WAF statt der
+  Paketmeldung (nichts gespeichert). Vermutete Ursache: Debug-Modus (Stacktrace in der Fehlerantwort) zusammen mit den
+  WAF-Regeln – nicht verifiziert (`docs/avatar-package.md`). Auf der Zielseite Debug-Modus aus lassen und den Fall dort
+  einmal prüfen.
 
 ## 1.0.0
 

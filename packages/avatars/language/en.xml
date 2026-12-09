@@ -21,7 +21,7 @@
 			<item name="wcf.user.option.lootAndOrderClass.shaman"><![CDATA[Shaman]]></item>
 			<item name="wcf.user.option.lootAndOrderClass.warlock"><![CDATA[Warlock]]></item>
 			<item name="wcf.user.option.lootAndOrderClass.warrior"><![CDATA[Warrior]]></item>
-			<item name="wcf.user.option.error.lootAndOrderClassNotForRace"><![CDATA[This class is not available for the selected race. Available per race: Orc: Hunter, Mage, Rogue, Shaman, Warlock, Warrior; Skyborne: Druid, Hunter, Rogue, Shaman, Warrior; Tauren: Druid, Hunter, Shaman, Warrior; Troll: Hunter, Mage, Priest, Rogue, Shaman, Warlock, Warrior; Undead: Mage, Paladin, Priest, Rogue, Warlock, Warrior.]]></item>
+			<item name="wcf.user.option.error.lootAndOrderClassNotForRace"><![CDATA[This class is not available for the selected race.]]></item>
 		</category>
 	</import>
 </language>

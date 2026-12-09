@@ -21,7 +21,7 @@
 			<item name="wcf.user.option.lootAndOrderClass.shaman"><![CDATA[Schamane]]></item>
 			<item name="wcf.user.option.lootAndOrderClass.warlock"><![CDATA[Hexenmeister]]></item>
 			<item name="wcf.user.option.lootAndOrderClass.warrior"><![CDATA[Krieger]]></item>
-			<item name="wcf.user.option.error.lootAndOrderClassNotForRace"><![CDATA[Diese Klasse ist für das gewählte Volk nicht wählbar. Wählbar je Volk: Orc: Jäger, Magier, Schurke, Schamane, Hexenmeister, Krieger; Himmelsgeborenen: Druide, Jäger, Schurke, Schamane, Krieger; Tauren: Druide, Jäger, Schamane, Krieger; Troll: Jäger, Magier, Priester, Schurke, Schamane, Hexenmeister, Krieger; Untote: Magier, Paladin, Priester, Schurke, Hexenmeister, Krieger.]]></item>
+			<item name="wcf.user.option.error.lootAndOrderClassNotForRace"><![CDATA[Diese Klasse ist für das gewählte Volk nicht wählbar.]]></item>
 		</category>
 	</import>
 </language>
