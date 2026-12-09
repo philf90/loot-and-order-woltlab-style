@@ -5,7 +5,7 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.2.0 gebaut und lokal getestet (2026-12-09); auf der Testinstanz läuft 0.1.2.**
+Stand: **0.2.0 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-09, Update von Paket 18)**.
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
 Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
 (Abschnitt „Auswertung der Verknüpfung“).
@@ -70,6 +70,21 @@ Main markiert (eine Auswahl gibt es noch nicht).
 | ACP: Benutzergruppe „Benutzer“ | Reiter „Loot & Order“ mit „Kann das Gilden-Roster sehen“, Wert „Ja“, Beschreibung angezeigt |
 | Deinstallation | Tabellen, Recht samt Kategorie, Menüeintrag, Seiten und Phrasen entfernt (je 0) |
 | Neuinstallation 0.2.0 | 3 Tabellen, Recht, Kategorie, Menüeintrag, 2 Seiten, 16 neue Phrasen; Integrationstest erneut 43/43; Seitentest wie oben |
+
+## 0.2.0 auf der Testinstanz (2026-12-09)
+
+Update von 0.1.2 (Paket 18) als `claude_test`, POST-Abstand 20 s, 13:55–13:57 UTC: alle Schritte bis `step=success`,
+keine Skriptfehler. Danach nur lesend geprüft. Ausgegeben wurden nur Zählwerte und nicht personenbezogene Spalten;
+die Namen stehen nicht im Repository.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Seite als Gast | HTTP 403, kein Menüeintrag; Zeilen-Schnittstelle 403 |
+| Seite als `claude_test` | 200; Stand „letzter Gildenabgleich“ 13:37:40 UTC; Spalten Name, Stufe, Klasse, Volk, Rang, Spieler |
+| Inhalt | 8 Zeilen: 1 × „Gildenmeister“ (erste Zeile), 7 × „Rang 3“. Stufen 49, 17, 35, 24, 25, 25, 10, 10; Klassen Paladin 1, Jäger 1, Priester 3, Magier 1, Druide 2. Das stimmt mit dem Roster aus Phase 2 überein (Fixture `guild-roster.json`) |
+| Spieler | 1 Zeile mit Spieler (der Gildenmeister, verknüpft durch den Projektverantwortlichen), kein Main-Hinweis (noch keine Auswahl) |
+| Menüeintrag „Gilden-Roster“ | vorhanden |
+| Fehlerprotokoll | weiterhin 2 Einträge (die alten von 0.1.0) |
 
 ## Versionshinweise 0.1.2 (2026-12-09)
 
