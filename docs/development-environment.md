@@ -1145,7 +1145,22 @@ Testinstanz (`claude_test`, `LO_POST_GAP_MS=20000`, eine Anmeldung je Skript, Ko
 Keine WAF-403. Stand Testinstanz danach: Stil 1.0.1 (Paket 14, Stil-ID 4), Avatar-Paket 1.1.0 (Paket 13); Testbenutzer
 3 Orc/Krieger, 4 Troll/Schamane, 5 Tauren/Schamane, 6 Himmelsgeborenen/Schamane.
 
-### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
+### 5c-30. Build im Repository: CI, Release-Workflow, `releases/` (2026-12-09)
+
+Auftrag: „Ich möchte den Build der Pakete nicht selbst ausführen. Das muss im Repo passieren für die aktuellen Versionen
+und alle folgenden Versionen. Die Pakete müssen entsprechend durchversioniert in den passenden Ordner liegen. Vermutlich
+ist es sinnhaft im gleichem Zuge auch entsprechende CI Regeln und Prüfungen für die PRs anzulegen und zu etablieren.“
+Umsetzung und Regeln: `docs/ci.md`. Testinstanz und Zielseite nicht berührt.
+
+| Schritt | Ergebnis |
+|---|---|
+| Abhängigkeiten der Builds erhoben | `tar`, `gzip`, `python3` (+ Pillow), `php` (Logiktest, SCSS-Testkompilat mit scssphp 2.1.0 aus dem Core), `xmllint`, `curl` (XSDs von `raw.githubusercontent.com`, Commit und SHA-256 gepinnt) |
+| Core-Teile ohne lokale Installation | `github.com/WoltLab/WCF` Commit `a0c961b3…` (Tag 6.2.9) enthält `wcfsetup/install/files/lib/system/api/` (scssphp, Autoloader) und `style/bootstrap/` (HTTP 200); Sparse-Checkout 26 MB (`scripts/ci/setup-wcf.sh`) |
+| Frischer Klon, `LC_ALL=C`, Core aus GitHub | Stil 1.0.1 `5727fbaa…`, Import `d03ba711…`, Avatar-Paket 1.1.0 `cbcc5f8f…` – identisch mit den getesteten Archiven; `LC_ALL=C` danach fest in beide Build-Skripte |
+| `scripts/ci/releases.sh` im Sandkasten (Bare-Repository als `origin`) | 10 Fälle wie erwartet: neu → ok; `publish` legt beide Versionen mit `SHA256SUMS` ab; zweiter Lauf ändert nichts; `check` gegen veröffentlichten Stand ok; Inhalt geändert ohne Version → Fehler; 1.2.0 ohne Versionshinweise → Fehler, mit → ok; 1.0.5 < 1.1.0 → Fehler; Branch ändert `releases/` → Fehler; „1.2.0 Beta 1“ → Fehler. Ein Ausgabefehler (zusätzliche Zeile „build identical“ nach dem Fehler) gefunden und behoben |
+| `scripts/ci/lint.sh` | 42 Dateien ohne Befund |
+
+ (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die
 Standardforen 1/2 wurden nicht verändert. Werkzeug: Playwright über die regulären ACP-/Frontend-Formulare

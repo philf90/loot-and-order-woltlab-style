@@ -13,6 +13,8 @@
 #   dist/SHA256SUMS
 # Zwischenstände in build/stage/ (nicht versioniert).
 set -euo pipefail
+# feste Sortierung (find | sort, tar --sort) unabhängig von der Umgebung; Archive byte-gleich lokal und in der CI
+export LC_ALL=C
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"

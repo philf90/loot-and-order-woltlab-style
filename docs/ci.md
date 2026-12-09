@@ -1,0 +1,78 @@
+# Build, CI und Releases
+
+Die beiden Pakete werden im Repository gebaut, nicht von Hand: Der Projektverantwortliche führt keinen Build aus
+(Auftrag 2026-12-09: „Ich möchte den Build der Pakete nicht selbst ausführen. Das muss im Repo passieren für die
+aktuellen Versionen und alle folgenden Versionen. Die Pakete müssen entsprechend durchversioniert in den passenden
+Ordner liegen.“). GitHub Actions baut, prüft und legt jede neue Version ab.
+
+## Wo die Pakete liegen
+
+```
+releases/
+  style/<version>/de.pf90.lootandorder.style_v<version>.tar.gz          Paket (empfohlen)
+  style/<version>/de.pf90.lootandorder.style_v<version>_import.tgz      nur Stilarchiv, ohne Cinzel (Notlösung)
+  style/<version>/SHA256SUMS
+  avatars/<version>/de.pf90.lootandorder.avatars_v<version>.tar.gz      Avatar-Paket
+  avatars/<version>/SHA256SUMS
+```
+
+Eine Version liegt dort, sobald ihr Stand in `main` ist (Workflow „Release“). Zusätzlich setzt der Workflow die Tags
+`style-v<version>` und `avatars-v<version>`. Eine veröffentlichte Version wird nie geändert oder gelöscht.
+
+## Ablauf für eine neue Version
+
+1. Änderung auf einem Branch; bei Änderungen am Paketinhalt die Version erhöhen (`src/release.conf` `LO_VERSION`,
+   `LO_DATE` bzw. `packages/avatars/release.conf` `AV_VERSION`, `AV_DATE`) und Versionshinweise schreiben
+   (Stil: Überschrift `## <version>` in `docs/release-notes.md`; Avatar-Paket: `## Versionshinweise <version>` in
+   `docs/avatar-package.md`). Bei Paketen mit Update-Weg die `fromversion`-Anweisung in `package.xml.in` prüfen.
+2. Push → Workflow „CI“ prüft (unten); die gebauten Archive stehen 30 Tage als Artefakt `pakete-<commit>` am Lauf
+   (für Tests auf der Testinstanz vor dem Merge).
+3. Pull Request nach `main`, Merge nur bei grüner CI.
+4. Nach dem Merge baut der Workflow „Release“ beide Pakete erneut, legt jede noch nicht veröffentlichte Version unter
+   `releases/` ab und committet sie als `github-actions[bot]` direkt nach `main` („Release: … (automatisch, Quelle
+   <commit>)“). Wer danach weiterarbeitet, holt diesen Commit zuerst (`git pull` bzw. `main` in den Branch mergen).
+
+## Prüfungen
+
+| Workflow | Auslöser | Job | Prüft |
+|---|---|---|---|
+| CI (`.github/workflows/ci.yml`) | Push auf jeden Branch außer `main`; Pull Requests (aus Forks; für Branches dieses Repositorys zählt der Push-Lauf auf demselben Commit) | `lint` | `scripts/ci/lint.sh`: `bash -n`, `php -l`, `node --check`, Python-Syntax, JSON; keine `.env`-Dateien |
+| | | `build` | beide Builds mit allen eingebauten Prüfungen (XSD 6.2.9, SCSS-Testkompilat mit scssphp 2.1.0 des Core, Archivregeln, Avatar-Logiktest, Bildregeln); `SHA256SUMS` im Wurzelverzeichnis; Release-Regeln (`scripts/ci/releases.sh check`) |
+| Release (`.github/workflows/release.yml`) | Push auf `main`, manuell | `release` | wie oben, dann `releases.sh publish`, Commit, Tags |
+
+Release-Regeln (`scripts/ci/releases.sh`), geprüft gegen den veröffentlichten Stand auf `origin/main`:
+- Eine veröffentlichte Version muss byte-gleich gebaut werden. Ändert ein Branch den Paketinhalt, ohne die Version zu
+  erhöhen, schlägt `build` fehl („sources changed without a version bump“).
+- Eine neue Version hat die Form `x.y.z`, ist größer als jede veröffentlichte Version des Pakets und hat
+  Versionshinweise (Überschriften oben).
+- `releases/` schreibt nur der Release-Workflow; ändert ein Branch dort etwas, schlägt `build` fehl.
+- Jede veröffentlichte Version hat eine `SHA256SUMS`, die genau zu ihren Dateien passt.
+
+Lokal dieselben Prüfungen (nach den beiden Builds): `bash scripts/ci/lint.sh`, `git fetch origin main`,
+`bash scripts/ci/releases.sh check`.
+
+## Reproduzierbarkeit
+
+Die Archive sind byte-gleich, egal wo gebaut wird: feste Zeitstempel aus `LO_DATE`/`AV_DATE`, sortierte Einträge,
+Eigentümer 0, normierte Rechte, `gzip -n`, `LC_ALL=C` in beiden Build-Skripten. Für das SCSS-Testkompilat holt
+`scripts/ci/setup-wcf.sh` scssphp und die Core-Mixins aus `github.com/WoltLab/WCF` am selben gepinnten Commit wie die
+XSDs (Tag 6.2.9, `a0c961b3…`; nur lesend, nach `build/wcf/`, nicht versioniert). `update.woltlab.com` wird nicht
+angesprochen.
+
+Nachweis 2026-12-09 (frischer Klon, `LC_ALL=C`, Core aus GitHub statt der lokalen Installation): Stil 1.0.1
+`5727fbaa…`, Importarchiv `d03ba711…`, Avatar-Paket 1.1.0 `cbcc5f8f…` – identisch mit den lokal gebauten, auf der
+Testinstanz getesteten und abgenommenen Archiven. Die Regeln oben wurden in einem Sandkasten-Repository mit zehn Fällen
+geprüft (neu, Veröffentlichung, erneuter Lauf ohne Änderung, Prüfung gegen veröffentlichten Stand; Inhalt geändert ohne
+Version, neue Version ohne Versionshinweise, mit Versionshinweisen, niedrigere Version, Änderung an `releases/`,
+Version mit Leerzeichen) – Ergebnis jeweils wie erwartet (`docs/development-environment.md` §5c-30).
+
+## Grenzen
+
+- Die Workflows nutzen nur `actions/checkout` und `actions/upload-artifact` (offizielle Actions, auf Commit gepinnt)
+  und Pakete aus den Ubuntu-Quellen des Runners.
+- `main` ist nicht geschützt: Die CI verhindert einen Merge nicht technisch. Eine Regel „CI muss grün sein“ würde in
+  der klassischen Form auch den Release-Commit des Workflows blockieren (er hat beim Push noch keine Prüfungen);
+  Entscheidung offen (ROADMAP).
+- Ältere Versionen (Stil bis 1.0.0, Avatar-Paket bis 1.0.0) liegen nicht unter `releases/`; sie sind aus ihren Commits
+  reproduzierbar (Prüfsummen in `docs/release-notes.md` und `docs/avatar-package.md`).
+- Größe: je Release etwa 2,1 MB (Stil-Paket) + 2,1 MB (Importarchiv) bzw. 1,4 MB (Avatar-Paket) im Repository.

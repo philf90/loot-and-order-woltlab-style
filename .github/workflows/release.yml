@@ -1,0 +1,67 @@
+# Veröffentlicht neue Paketversionen nach dem Merge in main (docs/ci.md): baut beide Pakete, legt jede noch nicht
+# veröffentlichte Version unter releases/<paket>/<version>/ ab, committet sie als github-actions[bot] nach main und
+# setzt die Tags style-v<version> / avatars-v<version>. Bereits veröffentlichte Versionen müssen byte-gleich gebaut
+# werden, sonst schlägt der Lauf fehl.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Werkzeuge
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libxml2-utils python3-pil php-cli php-xml php-mbstring
+      - name: Syntax
+        run: bash scripts/ci/lint.sh
+      - name: WoltLab Suite Core 6.2.9 (scssphp, Mixins; gepinnter Commit)
+        run: echo "LO_WCF_DIR=$(bash scripts/ci/setup-wcf.sh)" >> "$GITHUB_ENV"
+      - name: Stil bauen
+        run: bash scripts/build.sh
+      - name: Avatar-Paket bauen
+        run: bash scripts/build-avatars.sh
+      - name: Prüfsummen (SHA256SUMS)
+        run: sha256sum -c --quiet SHA256SUMS
+      - name: Neue Versionen ablegen
+        id: publish
+        run: bash scripts/ci/releases.sh publish
+      - name: Commit, Push und Tags
+        if: steps.publish.outputs.new != ''
+        env:
+          NEW: ${{ steps.publish.outputs.new }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add releases
+          git commit -q -m "Release: ${NEW//,/, } (automatisch, Quelle ${GITHUB_SHA:0:7})"
+          for i in 1 2 3 4; do
+            git push origin HEAD:main && break
+            [ "$i" -eq 4 ] && exit 1
+            sleep $((i * 5)); git pull -q --rebase origin main
+          done
+          IFS=, read -ra items <<< "$NEW"
+          for item in "${items[@]}"; do
+            tag="${item% *}-v${item#* }"
+            git tag -a "$tag" -m "Release $item"
+            git push origin "refs/tags/$tag"
+          done
+          {
+            echo "### Veröffentlicht"
+            for item in "${items[@]}"; do echo "- \`releases/${item% *}/${item#* }/\` (Tag \`${item% *}-v${item#* }\`)"; done
+          } >> "$GITHUB_STEP_SUMMARY"

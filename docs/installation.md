@@ -17,6 +17,10 @@ deutschen Bezeichnungen des Core (`language/1_wcf.acp.menu.php`), dazu die ACP-A
 
 ## 2. Artefakte und Prüfsummen
 
+**Fertige Pakete liegen im Repository** unter `releases/style/<version>/` und `releases/avatars/<version>/`, jeweils
+mit `SHA256SUMS`; GitHub Actions baut und legt sie nach jedem Merge in `main` ab (`docs/ci.md`), ein eigener Build ist
+nicht nötig. Prüfen nach dem Herunterladen: im Versionsordner `sha256sum -c SHA256SUMS`.
+
 `scripts/build.sh` erzeugt reproduzierbar (feste Zeitstempel, sortierte Einträge, `gzip -n`; zweimal gebaut, gleich):
 
 | Datei | Inhalt | Verwendung |

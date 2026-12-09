@@ -61,7 +61,8 @@ Release: 2026-12-09 (Phase 10, freigegeben 2026-12-09: „Zu 2: ja“; abgenomme
 | `de.pf90.lootandorder.style_v1.0.0_import.tgz` (nur Stil, ohne Cinzel) | 2 102 277 Byte | `fca230a154ee9d161d837f49b8b32c86a0ba7633430c40ee024bc6cc2f4b8484` |
 
 Erzeugt mit `LO_WCF_DIR=<WoltLab-Verzeichnis> bash scripts/build.sh` (zweimal gebaut, gleiche Prüfsummen). Die Archive
-liegen nicht im Repository (`dist/` ist ausgeschlossen) und entstehen aus dem Commit dieses Releases neu.
+liegen nicht im Repository (`dist/` ist ausgeschlossen) und entstehen aus dem Commit dieses Releases neu. Ab Stil 1.0.1 und
+Avatar-Paket 1.1.0 legt GitHub Actions jede Version unter `releases/<paket>/<version>/` ab (`docs/ci.md`).
 
 - Paketkennung `de.pf90.lootandorder.style`, benötigt `com.woltlab.wcf` ≥ 6.2.9, ausgeschlossen ab 7.0.0 Alpha 1.
 - Inhalt gegenüber 0.6.36 nur Version und Datum (`package.xml`, `style.xml`, `$lo-version` als Cache-Parameter der
