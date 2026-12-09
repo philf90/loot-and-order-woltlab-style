@@ -76,7 +76,7 @@ Benutzereinstellungen bleibt sichtbar, ohne Wirkung (`development-environment.md
   gegen Core-Bootstrap und Mixins aus dem öffentlichen Tag `6.2.9` (nur zur Build-Zeit, nicht im Repository).
 - XML-Validierung gegen `style.xsd`, `styleVariables.xsd`, `package.xsd` mit `xmllint`.
 - Reproduzierbare Archive: sortierte Einträge, feste Zeitstempel, `gzip -n`, SHA-256 in `dist/SHA256SUMS`.
-- Abgleich der erzeugten Struktur mit einem echten ACP-Export der Testinstanz (Phase 9).
+- Abgleich der erzeugten Struktur mit einem echten ACP-Export (Phase 9, erledigt 2026-12-09 mit dem Export der lokalen Instanz, `development-environment.md` §5c-26).
 
 ---
 
@@ -170,7 +170,7 @@ Verifikation der Forum-Selektoren gefüllt.
   ohne horizontales Scrollen; 76 Kontrastpaare im Soll; Deinstallation sauber.
 - **Abweichungen/Offen:** „erster Import in die Testinstanz“ nur lokal (Core ohne Forum) – Installation auf der
   Testinstanz des Projektverantwortlichen braucht Freigabe; Paketkennung `com.example.lootandorder.style` war
-  vorläufig (entschieden 2026-12-08: `de.pf90.lootandorder.style` ab 0.6.32); das eigenständige `style.tgz` ohne Paket (A1-Zusatz, ohne Cinzel) ist noch nicht gebaut (Phase 9);
+  vorläufig (entschieden 2026-12-08: `de.pf90.lootandorder.style` ab 0.6.32); das eigenständige Stilarchiv ohne Paket (A1-Zusatz, ohne Cinzel) baut `build.sh` seit Phase 9 (`…_import.tgz`);
   `default`-Attribut am Style-PIP nicht im XSD (siehe `development-environment.md` §6).
 
 ### Phase 4 – Zentrale Komponenten · *erledigt 2026-12-07 (v0.2.0)*
@@ -739,11 +739,18 @@ User … nahtlos eingebunden … wird“; löst die Phase-5-Entscheidung „Beit
   - **Abgenommen 2026-12-08** („zu 1: ja, zu 2: ja, zu 3: ja“: Stufenfarben, Box mit Fortschritt und Link
     „Administration“, Wegfall des Fortschritts bei deaktivierter Paketbox).
 
-### Phase 9 – Packaging · *freigegeben 2026-12-09, begonnen*
+### Phase 9 – Packaging · *freigegeben 2026-12-09, umgesetzt und getestet 2026-12-09 (Abnahme offen)*
 - `scripts/build.sh` (Struktur- und Asset-Prüfung, SCSS zusammenführen + testkompilieren, Variablen erzeugen,
   `images.tar`, `style.tgz`, Paket, SHA-256), `scripts/validate.sh` (XSD, Archivinhalt, Dateiendungen,
   Pfade, Größen), Strukturvergleich mit ACP-Export, Installation **und** Update-Test in frischer Instanz,
   Deinstallationstest, `docs/installation.md`.
+- **Ergebnis:** `build.sh` erzeugt zusätzlich das eigenständige Importarchiv ohne Cinzel (A1-Zusatz) und
+  `SHA256SUMS` für beide Artefakte; Paket 0.6.36 dabei unverändert. Strukturvergleich mit dem ACP-Export: keine
+  fehlende Variable, Unterschiede nur Core-Vorgaben/abgeleitete Werte und vom Core erzeugte Dateien. In frischer
+  Instanz getestet: Neuinstallation, Deinstallation, Update 0.6.32 → 0.6.36, Deinstallation nach Update, Import und
+  Löschen des Importarchivs – je QS 40 Läufe 0 Befunde, Aufräumen vollständig (`development-environment.md` §5c-26).
+  Anleitung `docs/installation.md`. Nicht getestet: erneuter Import desselben Importarchivs, Deinstallation bei
+  Benutzern mit eigener Stilwahl.
 
 ### Phase 10 – Release · *geplant*
 - Release Notes, bekannte Einschränkungen, Lizenzinformationen, Version 1.0.0, finale Abnahme gegen

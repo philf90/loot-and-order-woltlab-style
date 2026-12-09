@@ -975,6 +975,43 @@ nur lesend).
 - Builds: 0.6.35 `718cdc98…` (zweimal gebaut, gleich), 0.6.36 `b99fe6b2…`; Quellunterschied 0.6.35 → 0.6.36 nur die
   Regel `.messageQuickOptions` und `LO_VERSION`.
 
+### 5c-26. Phase 9: Strukturvergleich, frische Instanz, Installation/Update/Deinstallation/Import (2026-12-09)
+
+Freigabe 2026-12-09 („Zu 2: ja“). Alles lokal; die Testinstanz wurde nicht verändert.
+
+- **Build:** neuer Schritt 9 in `scripts/build.sh` – eigenständiges Importarchiv `…_v0.6.36_import.tgz` ohne Cinzel
+  (genau der `@font-face`- und der Preload-Block werden entfernt, Assertion je ein Treffer; Testkompilat ohne
+  Verweis auf `font/lootandorder`). Paket unverändert `b99fe6b2…`, Importarchiv `c201cbde…`, zweimal gebaut gleich.
+  Gegenprobe Reproduzierbarkeit über Zeit: 0.6.32 aus Commit `d19b898` neu gebaut = dokumentierte Prüfsumme
+  `3f62d240…`.
+- **Strukturvergleich mit ACP-Export** (`export-style.cjs 13`, als Stil und als Paket, lokaler Stil 13 = 0.6.36):
+  gleiche Archivteile (`style.xml`, `variables.xml`, `images.tar`, `coverPhoto.jpg`); alle 156 eigenen Variablen mit
+  gleichem Wert im Export. Nur im Export: `individualScssDarkMode`, `overrideScss` (leer), `messageSidebarOrientation`,
+  `wcfLayoutFixedWidth`, `wcfLayoutMinWidth` (Core-Vorgaben) und `wcfPageThemeColor` (vom Core aus
+  `wcfHeaderBackground` abgeleitet, `Style.class.php` Z. 231); im Export-`images.tar` zusätzlich vom Core erzeugte
+  `coverPhoto.webp`, `manifest-1.json`, `manifest-2.json`; `style.xml` des Exports mit `images path="images/style-13/"`.
+  Das exportierte Paket hat weder File-PIP (Cinzel) noch Update-Anweisung – beides ergänzt unser Paket. Der Core-Export
+  schreibt tar-Archive mit „lone zero block“ (GNU tar warnt, entpackt vollständig).
+- **Frische Instanz:** lokale Instanz gesichert (`mysqldump`, Dokumentverzeichnis, Statusverzeichnis; SHA-256 vor dem
+  Zurückspielen geprüft), `reset.sh`, `setup-native.sh` (zwischengespeichertes Core-Archiv, SHA-256 geprüft),
+  `install-wsc.cjs`, `first-time-setup.cjs`; danach Sicherung zurückgespielt und verglichen (Dateizahl und Paketliste
+  identisch, QS Gast 40 Läufe 0 Befunde, ACP-Anmeldung).
+
+  | Zeit (UTC) | Test | Ergebnis |
+  |---|---|---|
+  | 06:02 | A: Neuinstallation 0.6.36 | Stil-ID 2, Standard; 156 Variablen + `individualScss` = Paket; 25 Dateien in `images/style-2/`; Cinzel HTTP 200; QS 40 Läufe 0 Befunde |
+  | 06:05 | B: Deinstallation | Stil, 0 Variablenwerte, `images/style-2/`, `font/lootandorder/` entfernt; Dateiprotokoll 0; Core-Stil Standard; Cinzel 404; Frontend 200 |
+  | 06:05 | C: Installation 0.6.32, Update auf 0.6.36 | Stil-ID 3 und Standard bleiben; `individualScss` = 0.6.36; Bilder byte-gleich; native Variablen 0.6.32 = 0.6.36; QS 40 Läufe 0 Befunde |
+  | 06:08 | D0: Deinstallation nach Update | wie B |
+  | 06:08 | D: Import `…_import.tgz` (ACP „Stil importieren“) | Stil 4, nicht Standard; als Standard gesetzt: Überschriften `Cinzel, Georgia, …` ohne geladenes Cinzel, 0 Requests auf `font/lootandorder/`; QS 40 Läufe 0 Befunde; Löschen als Standard abgelehnt (`assertion_failed`), nach Umstellung gelöscht (Variablen und Bilder entfernt) |
+  | 06:09 | Paketdatei über „Stil importieren“ | Weiterleitung zur Paketinstallation (`package-installation-confirm`, Queue 7), nicht abgeschlossen |
+
+- Neues Werkzeug `scripts/testenv/import-style.cjs` (Import über das ACP-Formular, `--delete`/`--set-default` über
+  die RPC-Endpunkte `core/styles/{id}` und `core/styles/{id}/set-as-default` des Core 6.2.9).
+- Anleitung: `docs/installation.md`.
+- Nebenbefund: Der Container war zwischenzeitlich neu gestartet worden; MariaDB und Apache liefen nicht und wurden mit
+  `service mariadb start` / `service apache2 start` gestartet (Daten unverändert vorhanden).
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die
