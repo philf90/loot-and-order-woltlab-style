@@ -65,7 +65,7 @@ keine Skriptfehler. Danach nur lesend geprüft (ACP-Übersicht, Cronjob-Protokol
 |---|---|
 | Version in der Paketliste | 0.1.2 (Paket 18) |
 | Abschnitt „Letzte Battle.net-Kontoantwort“ | „1 Spielkonto, 6 Charaktere, davon 6 übernommen“; „Slug-Regel: nicht erfasst (Antwort vor Version 0.1.2 eingelesen)“, wie erwartet, weil die Antwort noch mit 0.1.1 eingelesen wurde |
-| **Cronjob** „Gleicht die Gildenzugehörigkeit mit dem Gilden-Roster der Blizzard-API ab“ | Cronjob-Protokoll: Lauf um 13:26:24 UTC, „Erfolgreich“. Zu diesem Zeitpunkt gab es weder einen Klick auf „Gilde jetzt abgleichen“ (13:04 UTC) noch ein Neu-Einlesen (13:15:47 UTC). Die ACP-Übersicht zeigt denselben Zeitpunkt als letzten Abruf: erfolgreich, 8 Mitglieder. Damit ist belegt, dass der stündliche Abgleich von selbst läuft |
+| **Cronjob** „Gleicht die Gildenzugehörigkeit mit dem Gilden-Roster der Blizzard-API ab“ | Cronjob-Protokoll: Lauf um 13:26:24 UTC, „Erfolgreich“. Der Eintrag im Cronjob-Protokoll belegt einen Lauf durch den Cronjob, nicht durch den Knopf oder eine Verknüpfung. Die bekannten manuellen Auslöser lagen früher (Knopf 13:04 UTC, Neu-Einlesen 13:15:47 UTC). Die ACP-Übersicht zeigt denselben Zeitpunkt als letzten Abruf: erfolgreich, 8 Mitglieder |
 | Fehlerprotokoll | weiterhin nur die 2 Einträge des abgebrochenen ersten Installationsversuchs von 0.1.0 |
 
 Offen: Einmal „Charaktere neu einlesen“ (Projektverantwortlicher). Danach stehen in der ACP-Übersicht die Zeilen
