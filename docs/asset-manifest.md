@@ -141,3 +141,12 @@ unverändert: `tauren-warrior`, `undead-mage` (Versatz < 2 px) und die 10 Klasse
 zentriert, Achse ±2 px). Nachmessung der neuen Dateien: Achse 254,5–256,5 (Soll 255,5). Erneuter Lauf byte-identisch
 (geprüft). Die Bilder teilen den Rechtestatus der Quellen (Verschiebung, keine neue Gestaltung). Prüfsummen der
 26 geänderten Dateien: `git ls-files -s assets/avatars` bzw. Paket-`SHA256SUMS`.
+
+**Zusammenführung mit `main` (2026-12-09, vor dem PR für Release 1.0.0):** Auf `main` lagen acht Uploads des
+Projektverantwortlichen, die der Entwicklungszweig nicht enthielt. Konflikte nur bei den 36 Avatarbildern in 256 px,
+aufgelöst wie ein Drei-Wege-Merge: die 26 in 0.1.3 neu zentrierten Volk-Klasse-Bilder (und die 2 unveränderten) aus dem
+Entwicklungszweig; die 10 Klassenbilder `assets/avatars/256/*.png` von `main` (Upload `892e054`, 2026-12-08 15:43,
+RGBA statt RGB; im Entwicklungszweig unverändert seit `9564077`). Dazu kommen die 128- und 512-px-Fassungen von `main`
+(`cd754bb` aktualisierte die 128-px-Klassenbilder). Das installierte Avatar-Paket 0.1.4 wurde noch mit den alten
+Klassenbildern gebaut; ein Neubau übernimmt die neuen (vorgesehen bei der Überarbeitung nach dem Release). Das Stilpaket
+ist nicht betroffen (nach dem Merge gebaut: Prüfsummen von 1.0.0 unverändert).

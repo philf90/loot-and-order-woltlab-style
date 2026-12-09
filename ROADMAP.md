@@ -130,7 +130,7 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
 - (accepted 2026-12-08: Gamification tier colours, integrated progress block and "Administration" link; disabling the plugin box in the ACP also removes the embedded progress — accepted as is)
 - (approved 2026-12-08: 8b QA suite accepted; avatar package to be reworked after release; Playwright Firefox/WebKit installed in the dev container for browser tests; read-only performance measurement approved)
 - **Open (2026-12-09):** rights check V8 for the graphics before public deployment (owner); installation on the target site by the owner
-- (decided 2026-12-09: release 1.0.0 accepted; the owner installs on the target site; root `SHA256SUMS` recalculated — the 3 documentation entries were stale, now 29/29 OK)
+- (decided 2026-12-09: release 1.0.0 accepted; the owner installs on the target site; root `SHA256SUMS` recalculated — the 3 documentation entries were stale, now 29/29 OK; `main` merged into the development branch for the PR: avatar conflicts resolved (re-centred race-class images kept, owner class images from `main` taken, see `docs/asset-manifest.md`))
 - (decided 2026-12-09: Phase 9 accepted, Phase 10 approved, 1.0.0 on the test instance approved — "Zu 1: ja / Zu 2: ja / Zu 3: ja")
 - (decided 2026-12-09: browser tests, fixes v0.6.35/v0.6.36 and performance result accepted, Phase 8 closed; Phase 9 approved; no further image compression — "bleibt beim Stand jetzt")
 - (approved 2026-12-07: mockup buttons incl. the two exceptions accepted; main-navigation tabs and header search field to get the mockup shape too; package identifier and licence to be decided before release)

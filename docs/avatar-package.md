@@ -114,6 +114,12 @@ mit jedem Stil. Die beiden lassen sich unabhängig aktualisieren und entfernen.
 - Nebenwirkung: Konten ohne eigenes Bild und ohne Auswahl zeigen `default.png` statt der Initialen des Core (auf der
   Testinstanz auch Konto 1; Kontodaten unverändert).
 
+### Zusammenführung mit `main` (2026-12-09)
+
+Klassenbilder `assets/avatars/256/*.png` jetzt in der Fassung des Uploads `892e054` von `main` (2026-12-08); die
+neu zentrierten Volk-Klasse-Bilder aus 0.1.3 bleiben. Das installierte Paket 0.1.4 enthält noch die alten Klassenbilder;
+wirksam erst mit einem Neubau (Überarbeitung nach dem Release). Einzelheiten: `docs/asset-manifest.md`.
+
 ### 0.1.3 (lokal und Testinstanz, 2026-12-08): Rahmen zentriert
 
 Rückmeldung zum Dashboard der Testinstanz: „schaue im Bereich Letzte Aktivitäten auf die Avatare. Manche sind korrekt
