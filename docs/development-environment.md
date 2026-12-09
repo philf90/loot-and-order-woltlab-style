@@ -1175,6 +1175,19 @@ Paket `de.pf90.lootandorder.roster` 0.1.0, 15 826 Byte, SHA-256 `392f7b7a…` (l
 - Bei einem erneuten Abbruch einer Installation: erst lesend prüfen (Paketliste, Installationsdatum, betroffene
   Seiten), dann das eigene Teilpaket deinstallieren und neu installieren. Nicht mehrfach blind wiederholen.
 
+### 5c-32. Schritt 1 „Basis“: Gruppe „Offizier“, Gildenforen, Bewerbungsformular, Guide-Kategorien (2026-12-09)
+
+Freigabe: „Ja, mit Schritt 1 Basis auf der Testinstanz weitermachen. Lege zudem eine Benutzergruppe "Offizier" an …
+Lege zudem eine generelle sinnvolle Struktur im Forum an für eine WoW-Gilde, die primär eine Feierabendgilde ist.“
+Angelegt über die regulären ACP-Formulare (Skripte unter `scripts/testenv/`), `LO_POST_GAP_MS=20000`:
+
+- Gruppe 7 „Offizier“ (Kopie der Moderatoren ohne Mitglieder, plus ACP-Zugang, „Charaktere zuordnen“, Roster sehen).
+- Foren 13–31 (4 öffentliche Kategorien, Bewerbungen mit privatem Forum, Offiziersbereich), Themenformular 1
+  „Bewerbung“ für Forum 18, Artikel-Kategorien 3–7.
+- Prüfung als Gast: alle 19 Foren wie vorgesehen; Prüfung als registrierter Benutzer und als Offizier steht aus
+  (keine Testkonten angelegt).
+- Einzelheiten, Zeiten und Prüfergebnisse: `docs/guild-forum-structure.md`, Abschnitt „Testinstanz“.
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die
@@ -1332,7 +1345,10 @@ setzen).
    bleiben soll – sie ist Inhalt für den Footer nach Mockup). Falls auf der Testinstanz angelegt: Box „Loot & Order –
    Dein Charakter“ mit `node scripts/testenv/create-character-box.cjs <baseUrl> --revert` entfernen (aktiviert „Angemeldet
    als“ wieder).
-7. ACP → Wartung → Daten aktualisieren (Statistiken, Benutzerzähler) und Cache leeren.
+7. Schritt 1 „Basis“ (§5c-32), nur falls die Struktur nicht bleiben soll: Forum-ACP → Themenformulare: Formular 1
+   löschen; Forum-ACP → Foren: Foren 30, 31, 29, 18, 17, 24, 20–23, 19, 26–28, 25, 14–16, 13 löschen (Unterforen
+   zuerst); ACP → Artikel → Kategorien: 4–7, dann 3 löschen; ACP → Benutzergruppen: Gruppe 7 „Offizier“ löschen.
+8. ACP → Wartung → Daten aktualisieren (Statistiken, Benutzerzähler) und Cache leeren.
 
 Kontrolle: Paketliste und Stilliste bleiben durch das Entfernen der Testdaten unverändert, sofern Schritt 4 das
 Avatar-Paket nicht deinstalliert (das Stilpaket ist davon getrennt, §5c-2 ff.; keine Systemoptionen geändert).

@@ -1,6 +1,6 @@
 # Bewertung: Roster-/Charakter-Plugin, Ideen-Backlog und Fahrplan (Stand 2026-12-09)
 
-Status: **Vorschlag; Entscheidungen §6 am 2026-12-09 getroffen, Phasen noch nicht freigegeben.** Bewertet werden die Ideen aus einer anderen Sitzung
+Status: **Entscheidungen §6 am 2026-12-09 getroffen; Phasen einzeln freigegeben (Phase 2, Phase 3, Schritt 1).** Bewertet werden die Ideen aus einer anderen Sitzung
 (Roster-Plugin, Backlog mit Prioritäten 1–3, Fahrplan in vier Phasen). Jede Aussage ist gekennzeichnet als
 **geprüft** (eigene Prüfung in dieser Sitzung), **Community** (nicht von Blizzard dokumentiert, von Dritten ermittelt)
 oder **offen** (nicht geprüft, vor der Umsetzung klären).
@@ -151,6 +151,11 @@ kommen. Vorher entscheiden, welche Quelle gilt (manuelles Profilfeld oder API).
 1. **Basis (Bordmittel, keine Entwicklung):** Auf der Testinstanz vorhanden: Core, Forum, Kalender, Artikel. Offen:
    Artikel-Kategorien für Guides, Bewerbungsforum mit Themenformular, Offiziersforum, Gruppen und Rechte; danach auf der
    Zielseite durch den Inhaber. Fertig, wenn Bewerbungen **per Themenformular** laufen (statt Freitext).
+   **Stand 2026-12-09 (freigegeben: „Ja, mit Schritt 1 Basis auf der testinstanz weitermachen“):** auf der
+   Testinstanz angelegt: Gruppe „Offizier“ (Kopie der Moderatoren mit Roster-Rechten), Gildenforen mit privatem
+   Bewerbungsforum und Offiziersbereich, Themenformular „Bewerbung“ (10 Felder), Artikel-Kategorien für Guides.
+   Vorlage für die Zielseite: `docs/guild-forum-structure.md`. Als Gast geprüft; Prüfung als Mitglied und Offizier
+   sowie eine echte Bewerbung stehen aus.
 2. **API-Prüfung (kurz):** Voraussetzungen: eigener Blizzard-API-Client (Inhaber), Redirect-URI für die spätere
    Verknüpfung. Echte Abrufe dokumentieren und als bereinigte Testdaten ablegen: Gildenslug, Roster-Inhalt (Level,
    Klasse, Rang als Nummer oder Name), Charakterprofil, `/status`, `/profile/user/wow` mit Benutzer-Token.
