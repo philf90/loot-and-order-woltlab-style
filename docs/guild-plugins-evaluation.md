@@ -30,10 +30,9 @@ oder **offen** (nicht geprüft, vor der Umsetzung klären).
 - 404 ist im Normalbetrieb häufig (Community): Charakter unter Level 10, noch nie ausgeloggt, Profil 20–40 min hinter
   der Kontoübersicht, Medien teils > 12 h verzögert, falsche Schreibweise (Großbuchstaben, nur Vorname). Laut
   Blizzard-FAQ außerdem, wenn der Spieler „Spieldaten teilen“ deaktiviert hat.
-- **Offen:** Slug der Gilde „Loot & Order“ (Behandlung von `&` unbekannt) → Slug als ACP-Option speichern, nicht
-  ableiten. Ob der Forever-Roster je Mitglied Level/Klasse/Volk liefert und ob Ränge nur als Nummer kommen (bei
-  Retail nur Nummer, Rangnamen nicht in der API) – entscheidet, wie viele Profilabrufe nötig sind und wie
-  Rang → Gruppe konfiguriert wird.
+- **Geprüft in Phase 2 (2026-12-09, `docs/blizzard-api-forever.md`):** Gildenslug `loot-and-order` (API-Name „Loot and
+  Order“); Roster liefert je Mitglied ID, Level, Klasse, Volk, Slug und Rang **nur als Zahl**; Profil und `/status` für
+  8/8 Mitglieder 200 mit identischer ID; Gilden-Erfolge/-Aktivität ohne Einträge. Offen: `/profile/user/wow`.
 
 ### 2.2 Vieles aus Phase 1 und 2 ist bereits erledigt oder Bordmittel
 - Testinstanz (geprüft): Core, Forum **und Kalender 6.2.9** (Pakete 15/16 inkl. „Diskussionsthemen für Termine“),
@@ -143,7 +142,7 @@ kommen. Vorher entscheiden, welche Quelle gilt (manuelles Profilfeld oder API).
 | Gilden-Design | 2 | **erledigt** | Stil 1.0.1 |
 | Level-Fortschritt | 3 | **3** (billig) | Level kommt mit dem Sync, nur eine Anzeige |
 | Berufe-Verzeichnis | 3 | **3** | Endpunkt liefert Daten (HA-Entitäten zeigen 5 Berufe mit Stufen); 1 Abruf je Charakter zusätzlich |
-| Gilden-Erfolge/Aktivität | 3 | **3** | Endpunkte laut Community funktionsfähig |
+| Gilden-Erfolge/Aktivität | 3 | **3, zurückstellen** | Endpunkte antworten 200, liefern für die Gilde aber keine Einträge (Phase 2) |
 | Discord-Anbindung | 3 | **3, kaufen** | Discord-Sync 1.4.2 für 6.2 vorhanden |
 
 ## 5. Fahrplan – Vorschlag
@@ -155,6 +154,8 @@ kommen. Vorher entscheiden, welche Quelle gilt (manuelles Profilfeld oder API).
    Verknüpfung. Echte Abrufe dokumentieren und als bereinigte Testdaten ablegen: Gildenslug, Roster-Inhalt (Level,
    Klasse, Rang als Nummer oder Name), Charakterprofil, `/status`, `/profile/user/wow` mit Benutzer-Token.
    Fertig, wenn diese fünf Antworten belegt sind.
+   **Stand 2026-12-09:** 4 von 5 belegt (`docs/blizzard-api-forever.md`, `tests/fixtures/blizzard-forever/`);
+   `/profile/user/wow` offen (braucht Battle.net-Anmeldung, Vorschlag: mit der Verknüpfung in Phase 3 prüfen).
 3. **Roster-Plugin:** Datenmodell (ID-Schlüssel), Cronjob-Sync mit Löschregeln 2.6, Roster-Seite (List View),
    Battle.net-Verknüpfung, manuelle Zuordnung im ACP, Main/Twink, Main in der Profil-Sidebar.
    Fertig, wenn das Roster ohne Handpflege aktuell bleibt und Charaktere nachweisbar verknüpft sind.
