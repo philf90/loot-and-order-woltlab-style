@@ -74,7 +74,7 @@ Charakternamen stehen nicht im Repository.
 | Parser liest die Kontoantwort | 6 Charaktere mit zweiteiligem Namen, Stufe (1–49), Klasse und Volk; alle Klassen und Völker übersetzt, also IDs aus dem statischen Index |
 | Rang 0 = Gildenmeister | Angabe des Projektverantwortlichen; Stufe 49, Paladin, Untoter stimmen mit dem Roster-Mitglied Rang 0 aus Phase 2 überein (Fixture `M01`). Von den 6 Charakteren stand in der Phase-2-Abfrage nur dieser im Roster |
 | Gildenspalte falsch | Alle 6 zeigten „nicht in der Gilde“, weil 0.1.0 keinen Gildenabgleich hatte; behoben in 0.1.1 |
-| Feldaufbau der Antwort | offen; 0.1.0 speichert die Antwort nicht. Mit 0.1.1 einmal „Charaktere neu einlesen“, danach in der ACP-Übersicht |
+| Feldaufbau der Antwort | belegt nach „Charaktere neu einlesen“ mit 0.1.1 (13:15:47 UTC): eigenes Feld `surname`, Slug nur im Link `character.href`, kein Realm, zusätzlich `ruleset`, `gender`, `protected_character`; alle vom Parser gelesenen Felder vorhanden, 6/6 übernommen. Einzelheiten: `docs/blizzard-api-forever.md` §4 |
 
 ## Tests 0.1.1 (lokal, 2026-12-09)
 
@@ -118,10 +118,21 @@ Repository):
 Damit zeigt die Seite „Meine Charaktere“ des Projektverantwortlichen den Gildenmeister richtig an: Sie nutzt
 dieselbe Spalte wie die ACP-Übersicht.
 
+Neu einlesen durch den Projektverantwortlichen (13:15:47 UTC): Die ACP-Übersicht zeigt „1 Spielkonto, 6 Charaktere,
+davon 6 übernommen“ und den Feldaufbau. Damit ist Phase-2-Prüfung 5 vollständig belegt (Auswertung in
+`docs/blizzard-api-forever.md` §4). Nachtest der Logik ohne Paketänderung (Archiv unverändert, byte-gleich
+`8231c1bd…`):
+
+| Prüfung | Ergebnis |
+|---|---|
+| `php tests/roster/character-data-test.php` (neu: synthetische Kontoantwort im festgehaltenen Aufbau) | 33 Prüfungen, 0 Fehler |
+| Gegenprobe: Parser liest `surname` nicht (Kopie in einem Testverzeichnis) | 2 Prüfungen schlagen fehl, wie erwartet |
+
 Offen:
 
-- Einmal „Charaktere neu einlesen“ (Projektverantwortlicher). Danach zeigt die ACP-Übersicht den Feldaufbau der
-  Kontoantwort, der letzte Teil von Phase-2-Prüfung 5.
+- Slug der Charaktere aus der Kontoantwort: Wert nicht festgehalten (s. Befund 2 in §4 des Prüfprotokolls).
+  Vorschlag für die nächste Paketversion: Die ACP-Übersicht zählt ohne Werte, bei wie vielen Charakteren
+  Slug = `lowercase(name-surname)` gilt.
 - Ob der stündliche Cronjob läuft, zeigt der Zeitpunkt „Letzter Abruf“ in den folgenden Stunden. WoltLab führt
   Cronjobs nur bei Seitenaufrufen aus.
 

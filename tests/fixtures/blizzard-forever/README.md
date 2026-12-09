@@ -14,3 +14,10 @@ sind unverändert. Protokoll und Abrufe: `docs/blizzard-api-forever.md`.
 | `character-status-mNN.json` | `/profile/wow/character/{slug}/status` |
 | `character-not-found.json` | 404-Antwort |
 | `classes.json`, `races.json` | `/data/wow/playable-class/index`, `/data/wow/playable-race/index` |
+
+Kontoübersicht `/profile/user/wow` (Benutzer-Token, Phase 3):
+
+| Datei | Inhalt |
+|---|---|
+| `account-profile-shape.txt` | Aufbau der echten Antwort **ohne Werte** (Feldnamen, Typen, Anzahl), aus der ACP-Übersicht des Roster-Pakets 0.1.1 auf der Testinstanz, 2026-12-09 |
+| `account-profile-synthetic.json` | **erfundene** Antwort mit genau diesem Aufbau (`M01` wie im Roster, `X02 … X06`, Links im Muster der übrigen Fixtures); keine echten Werte |

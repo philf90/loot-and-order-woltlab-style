@@ -11,7 +11,7 @@ oder **offen** (nicht geprüft, vor der Umsetzung klären).
 |---|---|---|
 | Testinstanz `woltlab.pf90.de`, ACP als `claude_test`, nur GET nach dem Login (2026-12-09) | Paketliste, Themenformulare, Kalender-Teilnahme, Kalender-Eingabefelder | geprüft |
 | WoltLab Suite Core 6.2.9 Quelltext, Commit `a0c961b3` (wie `scripts/validate.sh`) | OAuth2-Basisklassen, Cronjobs, automatische Gruppenzuordnung, Bedingungen | geprüft |
-| Home-Assistant-Integration `wow_character` 0.35.0 (`philf90/HA-WOW`), Eintrag „Battle.net API“ | Charakter „Knochen Werner – Normal“ im Namespace `profile-forever-eu` liefert Live-Daten (letzter Login 2026-12-09 10:59 UTC, Level-Ereignis 2026-12-09 11:07 UTC, Berufe, Ausrüstung, Quests) | geprüft (nur Entitäten, Quellcode nicht gelesen) |
+| Home-Assistant-Integration `wow_character` 0.35.0 (`philf90/HA-WOW`), Eintrag „Battle.net API“ | Charakter des Gildenmeisters (Fixture `M01`, Name maskiert) mit Regelwerk „Normal“ im Namespace `profile-forever-eu` liefert Live-Daten (letzter Login 2026-12-09 10:59 UTC, Level-Ereignis 2026-12-09 11:07 UTC, Berufe, Ausrüstung, Quests) | geprüft (nur Entitäten, Quellcode nicht gelesen) |
 | docs.woltlab.com 6.2 (List Views, Grid Views, Interactions, RPC-API, Cronjobs) | Entwickler-APIs | geprüft (Doku gelesen) |
 | Blizzard-Forum, wowdb.dev, GitHub `christofferbraun/wow-forever-tracker` (Beiträge 2026-09-29 bis 2026-12-01) | Forever-API | Community |
 | WoltLab-Plugin-Store | Battle.net-Login, Discord-Sync, Formular-Plugins | Herstellerangaben |
@@ -32,7 +32,8 @@ oder **offen** (nicht geprüft, vor der Umsetzung klären).
   Blizzard-FAQ außerdem, wenn der Spieler „Spieldaten teilen“ deaktiviert hat.
 - **Geprüft in Phase 2 (2026-12-09, `docs/blizzard-api-forever.md`):** Gildenslug `loot-and-order` (API-Name „Loot and
   Order“); Roster liefert je Mitglied ID, Level, Klasse, Volk, Slug und Rang **nur als Zahl**; Profil und `/status` für
-  8/8 Mitglieder 200 mit identischer ID; Gilden-Erfolge/-Aktivität ohne Einträge. Offen: `/profile/user/wow`.
+  8/8 Mitglieder 200 mit identischer ID; Gilden-Erfolge/-Aktivität ohne Einträge. `/profile/user/wow` in Phase 3 belegt (eigenes Feld `surname`, Slug nur
+  im Link, kein Realm).
 
 ### 2.2 Vieles aus Phase 1 und 2 ist bereits erledigt oder Bordmittel
 - Testinstanz (geprüft): Core, Forum **und Kalender 6.2.9** (Pakete 15/16 inkl. „Diskussionsthemen für Termine“),
@@ -154,9 +155,9 @@ kommen. Vorher entscheiden, welche Quelle gilt (manuelles Profilfeld oder API).
    Verknüpfung. Echte Abrufe dokumentieren und als bereinigte Testdaten ablegen: Gildenslug, Roster-Inhalt (Level,
    Klasse, Rang als Nummer oder Name), Charakterprofil, `/status`, `/profile/user/wow` mit Benutzer-Token.
    Fertig, wenn diese fünf Antworten belegt sind.
-   **Stand 2026-12-09:** 4 von 5 belegt (`docs/blizzard-api-forever.md`, `tests/fixtures/blizzard-forever/`);
-   `/profile/user/wow` teilweise belegt: Die Verknüpfung des Inhabers in Phase 3 hat 6 Charaktere aus 1 Spielkonto
-   übernommen. Der Feldaufbau folgt mit der ACP-Übersicht von 0.1.1.
+   **Stand 2026-12-09:** 5 von 5 belegt (`docs/blizzard-api-forever.md`, `tests/fixtures/blizzard-forever/`).
+   `/profile/user/wow` über die Verknüpfung des Inhabers in Phase 3: 6 Charaktere aus 1 Spielkonto, Feldaufbau aus der
+   ACP-Übersicht von 0.1.1 (eigenes Feld `surname`, Slug nur im Link, kein Realm, zusätzlich `ruleset`).
 3. **Roster-Plugin:** Datenmodell (ID-Schlüssel), Cronjob-Sync mit Löschregeln 2.6, Roster-Seite (List View),
    Battle.net-Verknüpfung, manuelle Zuordnung im ACP, Main/Twink, Main in der Profil-Sidebar.
    Fertig, wenn das Roster ohne Handpflege aktuell bleibt und Charaktere nachweisbar verknüpft sind.

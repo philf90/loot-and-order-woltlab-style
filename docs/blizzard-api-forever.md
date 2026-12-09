@@ -22,14 +22,14 @@ Bereinigte Antworten: `tests/fixtures/blizzard-forever/` (Namen, Slugs, Charakte
 | 2 | Roster-Inhalt | `GET /data/wow/guild/loot-and-order/roster?namespace=profile-forever-eu` | 200, 8 Mitglieder. Je Mitglied: `character.id`, `name`, `surname`, `slug`, `level`, `playable_class.id`, `playable_race.id`, `faction.type` und **`rank` nur als Zahl** (gesehen: 0 ×1, 3 ×7). **Keine Rangnamen** in Roster oder Gildenobjekt |
 | 3 | Charakterprofil | `GET /profile/wow/character/{slug}?namespace=profile-forever-eu` | 8/8 Mitglieder 200 (Level 10–49). Level und Klasse identisch mit dem Roster; enthält `guild.slug`, `last_login_timestamp`, `surname`, `ruleset`, Links zu Unterseiten (u. a. `professions` – 200, 14 342 B für einen Charakter) |
 | 4 | Status | `GET /profile/wow/character/{slug}/status?namespace=profile-forever-eu` | 8/8 200 mit `id` und `is_valid: true`; **ID aus Status = ID aus Roster = ID aus Profil** bei 8/8 |
-| 5 | Kontoübersicht mit Benutzer-Token | `GET /profile/user/wow?namespace=profile-forever-eu` | **teilweise belegt** 2026-12-09: Verknüpfung des Inhabers mit Roster-Paket 0.1.0 auf der Testinstanz → 200, „6 Charaktere aus 1 Spielkonto übernommen“; Feldaufbau steht noch aus (s. 4.) |
+| 5 | Kontoübersicht mit Benutzer-Token | `GET /profile/user/wow?namespace=profile-forever-eu` | **belegt** 2026-12-09: Verknüpfung des Inhabers auf der Testinstanz → 200, 1 Spielkonto, 6 Charaktere, 6/6 übernommen. Je Charakter `id`, `name`, **`surname`**, `level`, `playable_class`, `playable_race`, `faction`, `gender`, `ruleset`, `character.href`, `protected_character.href`; **kein `slug`, kein Realm** (s. 4.) |
 
 Weitere Befunde:
 - Gilden-Erfolge und Gilden-Aktivität: beide 200, enthalten aber **nur den Gildenverweis**, keine Einträge
   (`guild-achievements.json`, `guild-activity.json`; Gilde hat 0 Erfolgspunkte). Backlog-Idee „Gilden-Erfolge und
   Aktivität“ hat derzeit keine Daten.
 - 404-Format: `{"code":404,"type":"BLZWEBAPI00000404","detail":"Not Found"}` (Profil und Status gleich).
-  404 auch für Großschreibung (`Knochen-Werner`) und nur Vorname (`knochen`) – Community-Angabe bestätigt.
+  404 auch für Großschreibung (Slug des Gildenmeisters mit großen Anfangsbuchstaben, maskiert `M01-Surname`) und nur Vorname (maskiert `m01`) – Community-Angabe bestätigt.
 - Slug-Regel: bei 8/8 Mitgliedern `slug == lowercase(name + "-" + surname)`; keine Sonderzeichen im Bestand, daher für
   Umlaute/Apostrophe **nicht geprüft** → Slug immer aus dem Roster übernehmen, nicht selbst bilden.
 - Statische Daten: `static-forever-eu` (ohne Versionsnummer) liefert 200 für `playable-class/index` (9 Klassen:
@@ -70,5 +70,58 @@ Inhabers:
 - Ein Charakter ist der Gildenmeister. Stufe, Klasse und Volk stimmen mit dem Roster-Mitglied mit Rang 0 überein
   (Fixture `M01`). Damit ist belegt: **Rang 0 = Gildenmeister** (Angabe des Inhabers, die API liefert keine
   Rangnamen).
-- Noch offen: der Feldaufbau der Antwort. 0.1.0 speichert die Antwort bewusst nicht. Ab 0.1.1 hält die ACP-Übersicht
-  den Aufbau ohne Werte fest (Feldnamen, Typen, Anzahl). Dafür muss der Inhaber einmal „Charaktere neu einlesen“.
+- Feldaufbau: 0.1.0 speichert die Antwort bewusst nicht. Ab 0.1.1 hält die ACP-Übersicht den Aufbau ohne Werte fest
+  (Feldnamen, Typen, Anzahl; `ResponseShape`). Ergebnis siehe unten.
+
+### Feldaufbau (neu eingelesen 2026-12-09 13:15:47 UTC, Paket 0.1.1)
+Quelle: ACP-Übersicht der Testinstanz, Abschnitt „Letzte Battle.net-Kontoantwort“, abgerufen mit einer reinen
+Leseanfrage. Inhalt: „1 Spielkonto, 6 Charaktere, davon 6 übernommen“. Der Aufbau steht wortgleich in
+`tests/fixtures/blizzard-forever/account-profile-shape.txt` (102 Zeilen, keine Werte). Gekürzt:
+
+```
+(Antwort): object
+  _links: object            profile.href, self.href, user.href (string)
+  collections: object       href (string)
+  id: int
+  wow_accounts: list (1)
+    []: object
+      id: int
+      characters: list (6)
+        []: object
+          character: object            href: string
+          faction: object              type: string, name: object (12 Sprachen)
+          gender: object               type: string, name: object (12 Sprachen)
+          id: int
+          level: int
+          name: string
+          playable_class: object       id: int, key.href: string, name: object (11 Sprachen)
+          playable_race: object        id: int, key.href: string, name: object (11 Sprachen)
+          protected_character: object  href: string
+          ruleset: object              id: int, key.href: string, name: object (11 Sprachen)
+          surname: string
+```
+
+Lesart: `ResponseShape` vereinigt die Felder aller Listeneinträge. Ein Feld im Aufbau steht also in **mindestens
+einem** der 6 Einträge. Abweichende Typen würden als `int|null` o. ä. erscheinen; es gibt keine.
+
+Befunde:
+1. **`surname` ist ein eigenes Feld** (string). Die zweiteiligen Namen aller 6 Charaktere in „Meine Charaktere“ kommen
+   aus `name` und `surname`.
+2. **Kein Feld `slug`.** Der Parser nimmt den Slug aus `character.href` (`CharacterData::slugFromHref`, Muster
+   `/profile/wow/character/{slug}`). Da 6/6 übernommen wurden, passte jeder Link auf dieses Muster. Den genauen Wert
+   hält der Aufbau nicht fest; ob der Slug wie im Roster `lowercase(name-surname)` ist, ist für die 6 Charaktere
+   **nicht belegt**. Für Gildenmitglieder überschreibt der stündliche Gildenabgleich den Slug mit dem Roster-Wert.
+   Für die übrigen Charaktere ist es erst für spätere Profilabrufe wichtig.
+3. **Kein Realm-Feld** (WoW Forever ist realmlos, wie Roster und Profil in §2).
+4. **`ruleset`** (Regelwerk) steht in jedem Charaktereintrag, aufgebaut wie im Charakterprofil (`id`, `key.href`,
+   `name`; dort Fixture `character-profile-m01.json`: ID 2 „Normal“, wie bei der Gilde in §2). Das Plugin nutzt es
+   derzeit nicht.
+5. Übersetzte Namen: `faction.name` und `gender.name` haben 12 Sprachen (mit `it_IT`), `playable_class.name`,
+   `playable_race.name` und `ruleset.name` nur 11 (ohne `it_IT`). Das Plugin verwendet nur die IDs bzw. `faction.type`
+   und übersetzt selbst, ist also nicht betroffen.
+6. Alle Felder, die der Parser liest (`id`, `name`, `surname`, `level`, `playable_class.id`, `playable_race.id`,
+   `faction.type`, `character.href`), sind vorhanden. **Keine Änderung am Parser nötig.**
+
+Test: `tests/fixtures/blizzard-forever/account-profile-synthetic.json` ist eine erfundene Antwort mit genau diesem
+Aufbau (6 Charaktere, `M01` wie im Roster, übrige `X02 … X06`). `tests/roster/character-data-test.php` prüft, dass
+ihr Aufbau zeilengleich dem festgehaltenen entspricht, und liest sie mit `CharacterData::fromAccountProfile` ein.

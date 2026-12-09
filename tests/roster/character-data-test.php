@@ -6,8 +6,10 @@ declare(strict_types=1);
 
 $lib = $argv[1] ?? __DIR__ . '/../../packages/roster/files/lib';
 require $lib . '/system/lootandorder/CharacterData.class.php';
+require $lib . '/system/lootandorder/ResponseShape.class.php';
 
 use wcf\system\lootandorder\CharacterData;
+use wcf\system\lootandorder\ResponseShape;
 
 $fixtures = __DIR__ . '/../fixtures/blizzard-forever/';
 $load = static fn (string $f): array => json_decode(file_get_contents($fixtures . $f), true, 512, JSON_THROW_ON_ERROR);
@@ -50,7 +52,7 @@ $check(CharacterData::slugFromHref('https://eu.api.blizzard.com/profile/wow/char
 $check(CharacterData::slugFromHref('https://eu.api.blizzard.com/profile/wow/character/a%2Fb') === null, 'encoded slash rejected');
 $check(CharacterData::slugFromHref('https://example.com/other') === null, 'unrelated href');
 
-// Kontoübersicht (Form wie Retail, Forever noch nicht belegt): Slug aus character.href, fehlerhafte Einträge übersprungen
+// Kontoübersicht, vereinfachte Form: Slug aus character.href, fehlerhafte Einträge übersprungen
 $account = [
     'wow_accounts' => [[
         'id' => 1,
@@ -67,6 +69,19 @@ $account = [
 $fromAccount = CharacterData::fromAccountProfile($account);
 $check(count($fromAccount) === 1 && $fromAccount[0]['slug'] === 'm01-surname' && $fromAccount[0]['surname'] === '', 'account profile parsed');
 $check(CharacterData::fromAccountProfile([]) === [], 'empty account profile');
+
+// Kontoübersicht im echten Forever-Aufbau: account-profile-shape.txt ist der Aufbau (ohne Werte), den 0.1.1 auf der
+// Testinstanz festgehalten hat (2026-12-09); account-profile-synthetic.json hat genau diesen Aufbau mit erfundenen Werten
+$shape = explode("\n", rtrim(file_get_contents($fixtures . 'account-profile-shape.txt'), "\n"));
+$synthetic = $load('account-profile-synthetic.json');
+$check(ResponseShape::toLines(ResponseShape::describe($synthetic)) === $shape, 'synthetic account profile has the recorded shape');
+$fromSynthetic = CharacterData::fromAccountProfile($synthetic);
+$check(count($fromSynthetic) === 6, 'synthetic account profile: 6 characters');
+$expectedM01 = $roster[0];
+unset($expectedM01['guildRank']);
+$check(($fromSynthetic[0] ?? null) === $expectedM01, 'synthetic account profile: M01 equals roster data incl. surname');
+$check(array_column($fromSynthetic, 'slug') === ['m01-surname', 'x02-surname', 'x03-surname', 'x04-surname', 'x05-surname', 'x06-surname'], 'synthetic account profile: slugs from character.href');
+$check(array_unique(array_column($fromSynthetic, 'surname')) === ['Surname'], 'synthetic account profile: surname field read');
 
 // Robustheit: fehlender Rang, falsche Typen
 $check(CharacterData::fromRosterMember(['character' => ['id' => 1, 'name' => 'A', 'slug' => 'a-b']]) === null, 'member without rank');
