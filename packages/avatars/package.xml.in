@@ -37,4 +37,12 @@
 		<instruction type="userOption">userOption.xml</instruction>
 		<instruction type="eventListener">eventListener.xml</instruction>
 	</instructions>
+	<!-- Update aus 1.x (ab 1.1.0). Ohne passendes fromversion lehnt der Core das Update ab (NO_UPDATE_PATH);
+	     die Volk-Klasse-Bilder sind dort schon entfernt, daher ohne fileDelete. -->
+	<instructions type="update" fromversion="1.*">
+		<instruction type="file">files.tar</instruction>
+		<instruction type="language">language/*.xml</instruction>
+		<instruction type="userOption">userOption.xml</instruction>
+		<instruction type="eventListener">eventListener.xml</instruction>
+	</instructions>
 </package>

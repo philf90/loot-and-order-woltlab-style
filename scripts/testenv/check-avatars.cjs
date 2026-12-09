@@ -3,9 +3,10 @@
 //   node scripts/testenv/check-avatars.cjs <baseUrl> <fall> [<fall> …]
 //   <fall> = <userID>:<volk>:<klasse>:<erwartete Datei>   z. B. 1:troll:priest:troll-priest.png, 1:0:0:default.png
 //            Volk/Klasse „-“ = nicht setzen, nur prüfen. Erwartete Datei „!“ = eigenes (hochgeladenes) Bild erwartet, also
-//            kein Bild des Pakets (Vorrang des eigenen Avatars). Erwartete Datei „reject“ = das Speichern muss abgelehnt
-//            werden (ab Paket 1.0.0: unerlaubte Kombination Volk/Klasse): Antwort ≠ 200, Fehlermeldung des Pakets im
-//            Dialog, gespeicherte Werte unverändert (Vergleich „Über mich“ vorher/nachher).
+//            kein Bild des Pakets (Vorrang des eigenen Avatars). Erwartete Datei „reject“ = unerlaubte Kombination: ab Paket
+//            1.1.0 bietet das Klassenfeld nach Wahl des Volks diese Klasse nicht an; geprüft wird das, gespeichert wird
+//            nichts (kein POST), Werte unverändert (Vergleich „Über mich“ vorher/nachher). Ohne Volk ist das
+//            Klassenfeld ausgeblendet; dann ist nur Klasse „0“ oder „-“ möglich.
 // Je Fall: optional Volk und Klasse über den Profileditor des Core setzen (Profil → „Profil bearbeiten“, Inline-Editor,
 // UserProfileAction::save – derselbe Weg wie für Benutzer), danach das Profil neu laden und prüfen:
 //   - Avatar im Profilkopf zeigt images/lootandorder/avatars/<erwartete Datei> (HTTP 200, 256 × 256 px geladen)
@@ -69,26 +70,26 @@ async function readAbout(page, profile) {
       // der Editor bindet „Absenden“ erst nach dem Einfügen der Vorlage (WCF.User.js); vorher bleibt ein Klick wirkungslos
       await page.waitForLoadState('networkidle');
       if (race !== '-') await page.selectOption('#lootAndOrderRace', race);
-      if (cls !== '-') await page.selectOption('#lootAndOrderClass', cls);
-      const saved = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes('ajax-proxy'));
-      await page.locator('.formSubmit > button[data-type=save]:visible').click();
-      const res = await saved;
+      // ab Paket 1.1.0 zeigt das Klassenfeld nur die Klassen des gewählten Volks (ohne Volk ausgeblendet)
+      const offered = await page.evaluate(() => [...document.querySelectorAll('#lootAndOrderClass option')].map((o) => o.value));
+      const classVisible = await page.locator('#lootAndOrderClass').isVisible();
       if (expectReject) {
-        const body = await res.json().catch(() => ({}));
-        const dialog = page.locator('.dialog__document, .dialogContainer, [role=alertdialog], [role=dialog]').filter({ hasText: /nicht wählbar|not available/ });
-        const dialogShown = await dialog.first().waitFor({ timeout: 10000 }).then(() => true).catch(() => false);
-        const dialogText = dialogShown ? (await dialog.first().innerText()).replace(/\s+/g, ' ').slice(0, 140) : '';
-        const after = await readAbout(page, profile);
+        // erwartet: Klasse wird nicht angeboten → kein Speichern (kein POST), Werte unverändert
         const problems = [];
-        if (res.status() === 200) problems.push('save returned HTTP 200');
-        if (!/nicht wählbar|not available/.test(body.message || '')) problems.push(`response message ${JSON.stringify((body.message || '').slice(0, 80))}`);
-        if (!dialogShown) problems.push('no error dialog');
+        if (offered.includes(cls)) problems.push(`class ${cls} offered (${offered.join(',')})`);
+        const after = await readAbout(page, profile);
         if (JSON.stringify(before) !== JSON.stringify(after)) problems.push(`values changed ${JSON.stringify(before)} → ${JSON.stringify(after)}`);
-        console.log(`${problems.length ? 'FAIL' : 'ok  '} user ${userID} race=${race} class=${cls} → rejected (HTTP ${res.status()}), dialog: ${dialogText || '–'}${problems.length ? ' – ' + problems.join('; ') : ''}`);
-        console.log(`     Über mich vorher/nachher: ${JSON.stringify(before)} / ${JSON.stringify(after)}`);
+        console.log(`${problems.length ? 'FAIL' : 'ok  '} user ${userID} race=${race} class=${cls} → not offered (options ${offered.join(',')}, field ${classVisible ? 'visible' : 'hidden'})${problems.length ? ' – ' + problems.join('; ') : ''}`);
         failures += problems.length ? 1 : 0;
         continue;
       }
+      if (cls !== '-') {
+        if (classVisible) await page.selectOption('#lootAndOrderClass', cls);
+        else if (cls !== '0') throw new Error(`class field hidden (race ${race}), cannot select ${cls}`);
+      }
+      const saved = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes('ajax-proxy'));
+      await page.locator('.formSubmit > button[data-type=save]:visible').click();
+      const res = await saved;
       if (res.status() !== 200) throw new Error(`save returned HTTP ${res.status()}`);
       await page.waitForSelector('#lootAndOrderRace', { state: 'detached' });
     }

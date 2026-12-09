@@ -1,5 +1,25 @@
 # Versionshinweise – Loot & Order – Horde Edition
 
+## Avatar-Paket 1.1.0 (2026-12-09) – Stil bleibt 1.0.1
+
+Stand: gebaut und lokal getestet; Testinstanz noch auf Avatar-Paket 1.0.0 (Update braucht Freigabe). Anlass:
+Rückmeldung des Projektverantwortlichen 2026-12-09 („Zuerst Volk auswählen, danach erscheint die Klasse mit
+ausschließlich den dafür verfügbaren Klassen.“).
+
+| Datei | Größe | SHA-256 |
+|---|---|---|
+| `de.pf90.lootandorder.avatars_v1.1.0.tar.gz` (Avatar-Paket) | 1 350 418 Byte | `cbcc5f8fd634807d2d9f527b9bbbe94840a5a1443b88ba25ac2d122544eeaefd` |
+
+- **Klasse nach Volk gefiltert:** ohne Volk ausgeblendet, mit Volk nur dessen Klassen (Registrierung, Profileditor,
+  ACP „Benutzer hinzufügen/bearbeiten“). Eine unerlaubte Kombination ist über die Formulare nicht mehr wählbar; die
+  Prüfung beim Speichern bleibt als zweite Sicherung.
+- **ACP „Profilfeld bearbeiten“** für „Klasse“ funktioniert mit dem neuen Optionstyp (eigener Listener; ohne ihn
+  HTTP 500, lokal gefunden und behoben).
+- **Update-Weg** aus `1.*` neu; aus `0.*` bleibt. Stil 1.0.1 unverändert (Stil-Artefakte unten gelten weiter).
+- Getestet (lokal): Update 1.0.0 → 1.1.0, Deinstallation, Neuinstallation; Formularfilter je 29/29 Prüfungen;
+  `check-avatars.cjs` 5/5; ACP-Profilfeld bearbeiten und speichern ohne Datenänderung; QS 8 Läufe 0 Befunde.
+  Einzelheiten `docs/avatar-package.md`.
+
 ## 1.0.1 (2026-12-09) – mit Avatar-Paket 1.0.0
 
 Stand: abgenommen 2026-12-09 („Zu 2: ja“); gebaut, lokal getestet und auf der Testinstanz installiert; Zielseite: Projektverantwortlicher.

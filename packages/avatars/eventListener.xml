@@ -28,5 +28,14 @@
 			<listenerclassname>wcf\system\event\listener\LootAndOrderCharacterValidationListener</listenerclassname>
 			<environment>user</environment>
 		</eventlistener>
+		<!-- ab 1.1.0: Optionstyp „lootAndOrderClass“ im ACP-Formular „Profilfeld bearbeiten“ zulassen
+		     (LootAndOrderUserOptionEditListener); ohne ihn bricht die Seite mit „Unknown value“ ab. Ohne inherit,
+		     damit „Profilfeld hinzufügen“ (UserOptionAddForm) den Typ nicht anbietet. -->
+		<eventlistener name="lootAndOrderUserOptionEdit">
+			<eventclassname>wcf\acp\form\UserOptionEditForm</eventclassname>
+			<eventname>readParameters</eventname>
+			<listenerclassname>wcf\system\event\listener\LootAndOrderUserOptionEditListener</listenerclassname>
+			<environment>admin</environment>
+		</eventlistener>
 	</import>
 </data>

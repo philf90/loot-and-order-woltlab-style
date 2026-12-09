@@ -1105,6 +1105,28 @@ Ursache der WAF-403 offen (Regel auf Anfrage oder Antwort); nur über das WAF-/S
 Lokaler Stand danach: Stil 1.0.1 (Paket 18), Avatar-Paket 1.0.0 (Paket 20); Benutzer 1 ohne Angabe, Benutzer 2
 Troll/Priester. Testinstanz: Stil 1.0.1 (Paket 14, Stil-ID 4), Avatar-Paket 1.0.0 (Paket 13). Einzelheiten: `docs/avatar-package.md` Abschnitt „1.0.0“.
 
+### 5c-29. Avatar-Paket 1.1.0: Klasse nach Volk gefiltert (2026-12-09, nur lokal)
+
+Auftrag (Rückmeldung mit Bildschirmfoto der WAF-Fehlerseite): „Zuerst Volk auswählen, danach erscheint die Klasse mit
+ausschließlich den dafür verfügbaren Klassen.“ Testinstanz und Zielseite nicht berührt (Update der Testinstanz braucht
+Freigabe).
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| bis 09:57 | Optionstyp `lootAndOrderClass` (Entwicklungsstand 1.1.0), Update lokal, `ui.cjs`, `check-avatars.cjs` | Filter in Registrierung, Profileditor, ACP ohne Befund |
+| 09:59:48 | `acp-pages.cjs`: ACP „Profilfeld bearbeiten“ (Klasse) | **Befund:** HTTP 500 „Unknown value 'lootAndOrderClass' for field 'optionType'“ (Core kennt nur feste Optionstypen) |
+| bis 10:02 | Listener `LootAndOrderUserOptionEditListener` ergänzt, Neubau | `cbcc5f8f…`, 1 350 418 Byte; Logiktest 26 Prüfungen |
+| 10:02–10:03:28 | Entwicklungsstand deinstalliert, 1.0.0 (`17c6f681…`) installiert (Paket 21), Update auf 1.1.0 | `step=success`; Optionstyp Klasse `lootAndOrderClass`, 4 Listener, Werte unverändert |
+| 10:03:46–10:03:57 | `acp-edit.cjs` (Profilfeld bearbeiten Klasse/Volk, hinzufügen, Liste, Benutzersuche; Speichern Klasse ohne Änderung) | alle HTTP 200; Typ nur im Bearbeiten-Formular; Datenbankzeile vorher/nachher gleich |
+| bis 10:05:56 | `ui.cjs` | erster Lauf 2 Fehlschläge durch **meine falschen Testdaten** (Benutzer 1 und 2 vertauscht befüllt; Verhalten selbst korrekt); mit richtigen Voraussetzungen 29/29 |
+| bis 10:06:19 | `check-avatars.cjs` (5 Fälle) | 0 Fehler |
+| 10:06:51–10:08:10 | Deinstallation 1.1.0, Neuinstallation 1.1.0 (Paket 22), dann `acp-edit.cjs`, `ui.cjs`, `check-avatars.cjs` | Reste 0; 29/29, 5/5, ACP ohne Befund |
+| bis 10:09:06 | QS-Suite Chromium (Startseite, Registrierung, Mitglieder, Profil; 1440/390 px) | 8 Läufe, 0 Befunde |
+
+WSC-Fehlerprotokoll: letzter Eintrag 09:59:48 (der Befund oben), danach keiner. Lokaler Stand danach: Stil 1.0.1
+(Paket 18), Avatar-Paket 1.1.0 (Paket 22, Optionen 35/36); Benutzer 1 ohne Angabe, Benutzer 2
+Troll/Priester (Datenbank 10:11). Einzelheiten: `docs/avatar-package.md` Abschnitt „1.1.0 (lokal)“.
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die

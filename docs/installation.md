@@ -48,10 +48,12 @@ Box „Dein Charakter“, Gildenzeile im Footer. Vorlagen und Anlage: `content/R
 eigenes Paket; ab Avatar-Paket 1.0.0 gehört Stil 1.0.1 dazu (beide zusammen aktualisieren).
 
 **Nach der Installation des Avatar-Pakets auf der Zielseite einmal prüfen** (Entscheidung 2026-12-09: „Belassen, auf
-der Zielseite prüfen“): Im eigenen Profil „Profil bearbeiten“ eine unerlaubte Kombination wählen (z. B. Orc + Druide)
-und speichern. Erwartet: Dialog „Diese Klasse ist für das gewählte Volk nicht wählbar.“, nichts gespeichert. Auf der
-Testinstanz kam stattdessen eine Fehlerseite der Server-Firewall (HTTP 403, Plesk-WAF; nichts gespeichert, gültige
-Werte speicherbar; Ursache nicht geklärt, `docs/avatar-package.md`). Tritt das auf der Zielseite auch auf, zeigt das
+der Zielseite prüfen“; ab Avatar-Paket 1.1.0 angepasst): Im eigenen Profil „Profil bearbeiten“ öffnen. Erwartet: ohne
+Volk ist „Klasse“ ausgeblendet; nach Wahl eines Volks enthält „Klasse“ nur „Keine Angabe“ und die Klassen dieses Volks
+(z. B. Orc: Jäger, Magier, Schurke, Schamane, Hexenmeister, Krieger – kein Druide); Speichern einer angebotenen
+Kombination geht durch. Mit Avatar-Paket 1.0.0 kam auf der Testinstanz beim Speichern einer unerlaubten Kombination
+eine Fehlerseite der Server-Firewall (HTTP 403, Plesk-WAF; Ursache nicht geklärt, `docs/avatar-package.md`); ab 1.1.0
+ist diese Kombination über das Formular nicht mehr wählbar. Erscheint die Fehlerseite trotzdem, zeigt das
 WAF-Protokoll in Plesk die auslösende Regel.
 
 ## 4. Update (Paket)
@@ -78,7 +80,10 @@ WAF-Protokoll in Plesk die auslösende Regel.
    lokal (Paket 18), `step=success`, keine Seitenfehler, QS-Suite 40 Läufe 0 Befunde. Ohne passende Anweisung lehnt der Core das Update mit
    `NO_UPDATE_PATH` ab (`PackageValidationArchive.class.php` Z. 240–246). `fromversion="*"` allein ist nicht zulässig
    (wird übergangen, im Debug-Modus `FROMVERSION_CONTAINS_ONLY_WILDCARD`, `PackageArchive.class.php` Z. 529–535).
-7. Versionen bis 0.6.31 trugen die vorläufige Kennung `com.example.lootandorder.style` und werden **nicht** per
+7. **Avatar-Paket** (`de.pf90.lootandorder.avatars`, eigenes Paket): Update aus `0.*` und ab 1.1.0 aus `1.*`.
+   Getestet 2026-12-09 lokal: 1.0.0 → 1.1.0 (`step=success`, Optionstyp der Klasse danach `lootAndOrderClass`, Werte
+   unverändert); Einzelheiten `docs/avatar-package.md`, Abschnitt „1.1.0 (lokal)“.
+8. Versionen bis 0.6.31 trugen die vorläufige Kennung `com.example.lootandorder.style` und werden **nicht** per
    Update übernommen (andere Paketkennung): alte Kennung deinstallieren, dann die aktuelle Version installieren
    (`development-environment.md` §5c-22).
 
