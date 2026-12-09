@@ -5,7 +5,7 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.4.0 gebaut und lokal getestet (2026-12-09); Installation auf der Testinstanz folgt**.
+Stand: **0.4.0 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-09, Update von Paket 18)**.
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
 Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
 (Abschnitt „Auswertung der Verknüpfung“).
@@ -64,6 +64,33 @@ Lokale Instanz wie bei 0.3.0; Testdaten wie dort (`M02`, `M03` mit `TestAdmin` v
 Nicht lokal geprüft: ein geschütztes Profil und ein zweiter angemeldeter Benutzer ohne Admin-Rechte. Für den
 geschützten Fall sorgen zwei Stellen: Die Box liegt im Core-Template innerhalb von `{if !$user->isProtected()}`, und
 der Listener fragt dann nicht ab. Das Gruppenrecht ist dasselbe wie beim Gilden-Roster (dort mit Gast 403 geprüft).
+
+## 0.4.0 auf der Testinstanz (2026-12-09)
+
+Update von 0.3.0 (Paket 18) als `claude_test`, POST-Abstand 20 s, 14:35–14:37 UTC: alle Schritte bis `step=success`,
+keine Skriptfehler. CI-Build (Lauf 48325471966) gleich dem lokalen Build: 31 265 Byte, SHA-256 `dec25a67…c7e247`.
+Danach nur lesend geprüft; es wurden nur Zahlen und Vergleichsergebnisse ausgegeben, keine Namen.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Gilden-Roster | 8 Zeilen, 1 mit Spieler, 1 mit „Main“: Der Projektverantwortliche hat inzwischen einen Main gewählt |
+| Profil des verknüpften Spielers (als `claude_test`) | 200, 1 Box „Main-Charakter“ mit 5 Angaben |
+| Box gegen Roster-Zeile mit „Main“ | Name, Stufe, Klasse, Volk und Rang jeweils gleich; Knopf führt zum Gilden-Roster |
+| eigenes Profil `claude_test` (keine Charaktere) | 200, keine Box |
+| Profil des verknüpften Spielers als Gast | 200, **Box sichtbar** (siehe Befund) |
+| Fehlerprotokoll | weiterhin 2 Einträge (die alten von 0.1.0) |
+
+**Befund Gastzugriff:** Gäste sehen auf der Testinstanz inzwischen auch das Gilden-Roster (200, 8 Zeilen; bei 0.2.0
+war es 403). Ursache ist der Wert des Gruppenrechts `user.lootandorder.canViewRoster`: Gruppe 1 („Jeder“) steht auf
+„ja“, Gruppe 2 („Gäste“) auf „nein“. Gäste gehören beiden Gruppen an, und bei Ja/Nein-Rechten gilt „ja“, wenn eine
+der Gruppen es hat. Die Box folgt damit dem Recht wie vorgesehen.
+Das Paket-Update hat den Wert nicht gesetzt:
+- Der Core-PIP (`UserGroupOptionPackageInstallationPlugin::saveOption`) schreibt Gruppenwerte nur beim Anlegen einer
+  neuen Option. Bei einer bestehenden Option aktualisiert er nur die Optionszeile.
+- Lokal steht nach demselben Update 0.3.0 → 0.4.0 weiterhin „Jeder“ = 0 und „Gäste“ = 0.
+
+Wer den Wert wann geändert hat, ist nicht festgestellt. Ob Gäste Roster und Main sehen sollen, entscheidet der
+Projektverantwortliche; nicht geändert.
 
 ## Versionshinweise 0.3.0 (2026-12-09)
 
