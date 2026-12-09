@@ -1012,6 +1012,52 @@ Freigabe 2026-12-09 („Zu 2: ja“). Alles lokal; die Testinstanz wurde nicht v
 - Nebenbefund: Der Container war zwischenzeitlich neu gestartet worden; MariaDB und Apache liefen nicht und wurden mit
   `service mariadb start` / `service apache2 start` gestartet (Daten unverändert vorhanden).
 
+### 5c-27. Phase 10: Release 1.0.0 (2026-12-09)
+
+Freigabe 2026-12-09: „Zu 1: ja / Zu 2: ja / Zu 3: ja“ (Phase 9 abgenommen, Phase 10 freigegeben, 1.0.0 auf der
+Testinstanz installieren). Zielseite: nicht berührt.
+
+- **Build:** `src/release.conf` `LO_VERSION=1.0.0`, `LO_DATE=2026-12-09` (Datum auch Zeitstempel der Archiveinträge).
+  Paket `76cb1573…` (2 154 225 Byte), Importarchiv `fca230a1…` (2 102 277 Byte); zweimal gebaut, gleich. XSD-Prüfung,
+  Kontrastprüfung (205 Paare, 0 Fehler) und Testkompilat (96 407 Byte CSS) im Build bestanden. Entpackt mit 0.6.36
+  verglichen: Unterschiede nur `<version>`/`<date>` in `package.xml` und `style.xml` und `$lo-version` in
+  `individualScss` (Cache-Parameter der Cinzel-Adresse); `files.tar`- und `images.tar`-Inhalte gleich.
+- **Update 0.6.36 → 1.0.0:**
+
+  | Zeit (UTC) | Instanz | Schritt | Ergebnis |
+  |---|---|---|---|
+  | 07:34 | lokal | `install-package.cjs` (Paket 18) | `step=success`, keine Seitenfehler; Stil 13 Standard, Version 1.0.0; CSS lädt `cinzel-wght.woff2?v=1.0.0` |
+  | 07:34–07:35 | lokal | QS Gast, Chromium | 40 Läufe, 0 Befunde; Screenshots `tests/screenshots/release-v1.0.0/` (Auswahl, übrige im Notizbereich) |
+  | 07:36–07:38 | Testinstanz | `install-package.cjs` (Paket 14), `LO_POST_GAP_MS=20000`, eine Anmeldung | 5 Schritte bis `step=success`, alle POST HTTP 200, keine WAF-403, keine Seitenfehler; ausgeliefert `style-4.css`, Cinzel `?v=1.0.0` HTTP 200 `font/woff2` 47 888 Byte |
+  | 07:38–07:46 | Testinstanz | QS Chromium (nur GET): Gast 12 Seiten × 5 Breiten, Officer 6 Seiten × 3 Breiten | Gast 60 Läufe 0 Befunde, Officer 18 Läufe 0 Befunde |
+  | 07:47 | Testinstanz | ACP-Paketliste lesen (eine Anmeldung, sonst nur GET) | s. u. |
+
+  Gegen den 0.6.36-Lauf (Chromium): Officer identisch; Gast `aria-prohibited-attr` (Core-Markup) 83 → 72 nur an den
+  Online-Anzeigen des Core in Mitgliederliste und Profil (weniger Benutzer online), Fokushalte 511 → 507 (je einer
+  weniger auf Profil 1440/390, Forum 390, Thema 390; Ursache nicht einzeln belegt, das Stil-CSS unterscheidet sich nur
+  im Cache-Parameter der Schrift).
+- **Frische Instanz mit dem Release-Archiv** (lokal; vorher gesichert, danach zurückgespielt): 07:48 `reset.sh`,
+  `setup-native.sh` (zwischengespeichertes Archiv, SHA-256 geprüft), `install-wsc.cjs`, `first-time-setup.cjs`
+  (Frontend HTTP 200); installiert nur WoltLab Suite Core 6.2.9.
+
+  | Zeit (UTC) | Test | Ergebnis |
+  |---|---|---|
+  | 07:49 | Neuinstallation 1.0.0 | Stil-ID 2, Standard; 156 Variablen gleich dem Paket (`individualScss` byte-gleich, 121 112 Byte); 25 Dateien in `images/style-2/`; Cinzel HTTP 200; QS 40 Läufe 0 Befunde |
+  | 07:51 | Deinstallation | Stil, Variablenwerte, `images/style-2/`, `font/lootandorder/` entfernt; Dateiprotokoll 0; Core-Stil Standard; Cinzel 404; Frontend 200 |
+  | 07:51 | Import `…_import.tgz` | Stil 3, nicht Standard; als Standard gesetzt QS 40 Läufe 0 Befunde (kein fehlgeschlagener Request; das Archiv enthält nur noch die unbenutzte Variable `$lo-font-file-cinzel` und einen Kommentar); Löschen als Standard abgelehnt (`assertion_failed`), nach Umstellung gelöscht (0 Variablenwerte, Bilder entfernt) |
+
+  Zurückgespielt: Prüfsummen der Sicherung vor dem Einspielen geprüft; Dateizahl (9 298) und Paketliste identisch mit
+  dem Stand davor; Stil 13 (1.0.0) Standard; QS 40 Läufe 0 Befunde.
+- **Installierte Anwendungen** (Endabnahme):
+  - Frische lokale Instanz: WoltLab Suite Core 6.2.9, dazu nur das getestete Paket.
+  - Lokale Entwicklungsinstanz: Core 6.2.9, Avatar-Paket 0.1.4 (ID 16), Stil 1.0.0 (ID 18).
+  - Testinstanz (ACP-Paketliste 2026-12-09): WoltLab Suite Core 6.2.9 (1), Konversationen 6.2.7 (2), Verwarnungen
+    6.2.9 (3), Forum 6.2.9 (4), Importer 6.2.9 (5), Impressum 6.2.0 (6), Moderierte Benutzergruppen 6.2.8 (7),
+    Gamification — Benutzerlevel und Fortschritt 6.2.1, Darkwood.Design (12), Loot & Order – Avatare 0.1.4 (13),
+    Loot & Order – Horde Edition 1.0.0 (14).
+- Core-Nachweis zur Update-Anweisung (für künftige Releases, `installation.md` §4): ohne passende `fromversion` lehnt
+  `PackageValidationArchive` das Update mit `NO_UPDATE_PATH` ab; `fromversion="*"` allein wird übergangen.
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die

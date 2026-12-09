@@ -739,7 +739,7 @@ User … nahtlos eingebunden … wird“; löst die Phase-5-Entscheidung „Beit
   - **Abgenommen 2026-12-08** („zu 1: ja, zu 2: ja, zu 3: ja“: Stufenfarben, Box mit Fortschritt und Link
     „Administration“, Wegfall des Fortschritts bei deaktivierter Paketbox).
 
-### Phase 9 – Packaging · *freigegeben 2026-12-09, umgesetzt und getestet 2026-12-09 (Abnahme offen)*
+### Phase 9 – Packaging · *freigegeben 2026-12-09, umgesetzt und getestet, abgenommen 2026-12-09*
 - `scripts/build.sh` (Struktur- und Asset-Prüfung, SCSS zusammenführen + testkompilieren, Variablen erzeugen,
   `images.tar`, `style.tgz`, Paket, SHA-256), `scripts/validate.sh` (XSD, Archivinhalt, Dateiendungen,
   Pfade, Größen), Strukturvergleich mit ACP-Export, Installation **und** Update-Test in frischer Instanz,
@@ -752,9 +752,14 @@ User … nahtlos eingebunden … wird“; löst die Phase-5-Entscheidung „Beit
   Anleitung `docs/installation.md`. Nicht getestet: erneuter Import desselben Importarchivs, Deinstallation bei
   Benutzern mit eigener Stilwahl.
 
-### Phase 10 – Release · *geplant*
+### Phase 10 – Release · *freigegeben 2026-12-09, umgesetzt und getestet 2026-12-09 (Abnahme offen)*
 - Release Notes, bekannte Einschränkungen, Lizenzinformationen, Version 1.0.0, finale Abnahme gegen
   `docs/acceptance-criteria.md`; Bereitstellung erst nach Freigabe.
+- **Ergebnis:** Version 1.0.0 (Inhalt = 0.6.36 bis auf Version/Datum), `docs/release-notes.md` mit Umfang, bekannten
+  Einschränkungen, nicht Getestetem und Endabnahme (6 Kriterien erfüllt, 1 mit Einschränkung: Impressum ohne Inhalt
+  nicht prüfbar). Update 0.6.36 → 1.0.0 lokal und auf der Testinstanz, Neuinstallation/Deinstallation/Import mit dem
+  Release-Archiv in frischer Instanz – QS jeweils 0 Befunde (`development-environment.md` §5c-27). Lizenzinformationen
+  unverändert gültig (`license-information.md`). Zielseite: noch nicht installiert (eigene Freigabe).
 
 ---
 

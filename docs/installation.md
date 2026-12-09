@@ -1,14 +1,15 @@
-# Installation, Update und Deinstallation (Phase 9)
+# Installation, Update und Deinstallation
 
-Stand: 2026-12-09, Stil **0.6.36**. Alle Angaben unten sind in einer frisch installierten WoltLab Suite 6.2.9 getestet
-(lokal, `development-environment.md` §5c-26), sofern nicht ausdrücklich „nicht getestet“ dasteht. Menünamen sind die
+Stand: 2026-12-09, Stil **1.0.0** (Release; Versionshinweise `docs/release-notes.md`). Alle Angaben unten sind in einer
+frisch installierten WoltLab Suite 6.2.9 getestet (lokal; 0.6.36 in `development-environment.md` §5c-26, 1.0.0 in
+§5c-27), sofern nicht ausdrücklich „nicht getestet“ dasteht. Menünamen sind die
 deutschen Bezeichnungen des Core (`language/1_wcf.acp.menu.php`), dazu die ACP-Adresse.
 
 ## 1. Voraussetzungen
 
 - WoltLab Suite Core **6.2.9** oder neuer innerhalb von 6.x (`package.xml`: `requiredpackage minversion="6.2.9"`,
   ausgeschlossen ab `7.0.0 Alpha 1`). Weitere Pakete sind nicht nötig.
-- PHP-Uploadgrenze größer als das Archiv: Das Paket hat 2 154 247 Byte. Eine Grenze von 2 MB reicht **nicht**
+- PHP-Uploadgrenze größer als das Archiv: Das Paket 1.0.0 hat 2 154 225 Byte. Eine Grenze von 2 MB reicht **nicht**
   (Testinstanz 2026-12-07: Ablehnung „größer als das PHP-Limit upload_max_filesize und/oder post_max_size“ schon bei
   2 147 426 Byte). Die Testinstanz und laut Projektverantwortlichem auch die Zielseite haben 16M.
 - Benutzer mit dem Recht, Pakete zu installieren.
@@ -19,12 +20,12 @@ deutschen Bezeichnungen des Core (`language/1_wcf.acp.menu.php`), dazu die ACP-A
 
 | Datei | Inhalt | Verwendung |
 |---|---|---|
-| `de.pf90.lootandorder.style_v0.6.36.tar.gz` | Paket: `package.xml`, `files.tar` (Cinzel + OFL-Lizenz → `font/lootandorder/`), `style.tgz` | **empfohlen** – Installation und Update |
-| `de.pf90.lootandorder.style_v0.6.36_import.tgz` | nur Stilarchiv (`style.xml`, `variables.xml`, `images.tar`, `coverPhoto.jpg`), **ohne Cinzel** | Notlösung ohne Paketverwaltung (§6) |
+| `de.pf90.lootandorder.style_v1.0.0.tar.gz` | Paket: `package.xml`, `files.tar` (Cinzel + OFL-Lizenz → `font/lootandorder/`), `style.tgz` | **empfohlen** – Installation und Update |
+| `de.pf90.lootandorder.style_v1.0.0_import.tgz` | nur Stilarchiv (`style.xml`, `variables.xml`, `images.tar`, `coverPhoto.jpg`), **ohne Cinzel** | Notlösung ohne Paketverwaltung (§6) |
 | `SHA256SUMS` | Prüfsummen beider Dateien | `sha256sum -c SHA256SUMS` |
 
-Prüfsummen 0.6.36: Paket `b99fe6b2a67e1c8b8e7f964e3cdc26cddb2e21d8e67b3931da7d1bc02f8500e9`, Importarchiv
-`c201cbde4e0dbea70b6b320aa588771175fba57fda0260a69eca6bacc4b24ff7`.
+Prüfsummen 1.0.0: Paket `76cb157307fa75774bbcdf3cda8079be664a2b28209378a4d68cde07a5ca9aac` (2 154 225 Byte),
+Importarchiv `fca230a154ee9d161d837f49b8b32c86a0ba7633430c40ee024bc6cc2f4b8484` (2 102 277 Byte).
 
 ## 3. Installation (Paket)
 
@@ -57,6 +58,17 @@ eigenes Paket und wird nach dem Release überarbeitet.
    byte-gleich, Stil-ID und Standard unverändert, QS-Suite 40 Läufe 0 Befunde. Zwischen 0.6.32 und 0.6.36 hat sich
    keine native Variable geändert (Vergleich der `variables.xml`: nur `individualScss` verschieden); ein per Update
    gepflegter Stand ab 0.6.32 entspricht daher einer Neuinstallation von 0.6.36.
+5. Getestet 2026-12-09: 0.6.36 → 1.0.0 lokal (Paket 18) und auf der Testinstanz (Paket 14, Stil-ID 4) – `step=success`,
+   Stil-ID und Standard unverändert, Cinzel mit `?v=1.0.0` HTTP 200. Inhaltlich unterscheidet sich 1.0.0 von 0.6.36 nur
+   in Version und Datum (`package.xml`, `style.xml`, `$lo-version` als Cache-Parameter der Schrift); Bilder, Schrift
+   und alle Variablen sind gleich. Ein Update von 0.6.32–0.6.36 auf 1.0.0 entspricht daher einer Neuinstallation.
+6. Die Update-Anweisung gilt für `fromversion="0.*"`. Für ein späteres 1.x-Release muss `src/package/package.xml.in`
+   eine weitere Anweisung (z. B. `fromversion="1.*"`) erhalten; ohne passende Anweisung lehnt der Core das Update mit
+   `NO_UPDATE_PATH` ab (`PackageValidationArchive.class.php` Z. 240–246). `fromversion="*"` allein ist nicht zulässig
+   (wird übergangen, im Debug-Modus `FROMVERSION_CONTAINS_ONLY_WILDCARD`, `PackageArchive.class.php` Z. 529–535).
+7. Versionen bis 0.6.31 trugen die vorläufige Kennung `com.example.lootandorder.style` und werden **nicht** per
+   Update übernommen (andere Paketkennung): alte Kennung deinstallieren, dann 1.0.0 installieren
+   (`development-environment.md` §5c-22).
 
 ## 5. Deinstallation (Paket)
 

@@ -390,6 +390,23 @@ Hintergründe; bei 390 px rund 0,3–0,4 MB. Ein zweiter Aufruf lädt sie nicht 
 stärkere WebP-Kompression der Kopf-Ecken und Hintergründe) wäre möglich, ist aber nicht umgesetzt und bräuchte einen
 Sichtvergleich.
 
+## Endlauf 1.0.0 (2026-12-09)
+
+Chromium 158, nur GET, Seitenlisten wie §Endlauf 0.6.35/0.6.36. Ablauf und Vergleich: `development-environment.md`
+§5c-27.
+
+| Lauf | Läufe | Befunde | Einordnung |
+|---|---|---|---|
+| lokal, Gast (nach Update) | 40 | 0 | covered 1 |
+| lokal, frische Instanz: Neuinstallation 1.0.0 | 40 | 0 | markup 6 |
+| lokal, frische Instanz: Importarchiv als Standard | 40 | 0 | markup 6 |
+| lokal, nach dem Zurückspielen | 40 | 0 | covered 1 |
+| Testinstanz, Gast | 60 | 0 | markup 72, inline 86, core 15 |
+| Testinstanz, Officer | 18 | 0 | markup 7, core 36, inline 8 |
+
+Firefox und WebKit wurden für 1.0.0 nicht erneut ausgeführt: Das CSS unterscheidet sich von 0.6.36 (dort in allen drei
+Engines 0 Befunde) nur im Cache-Parameter der Cinzel-Adresse.
+
 ## Moderierte Benutzergruppe (Render-Test)
 
 Gruppe 6 „Testgruppe Raid (QS)“ (Typ „Moderierte Benutzergruppe“, Gruppenleiter `lo_test_officer`; Anlage siehe
