@@ -1,0 +1,642 @@
+{
+  "_links": {
+    "self": {
+      "href": "https://eu.api.blizzard.com/profile/user/wow?namespace=profile-forever-eu"
+    },
+    "user": {
+      "href": "https://eu.api.blizzard.com/profile/user/wow?namespace=profile-forever-eu"
+    },
+    "profile": {
+      "href": "https://eu.api.blizzard.com/profile/user/wow?namespace=profile-forever-eu"
+    }
+  },
+  "id": 1,
+  "wow_accounts": [
+    {
+      "id": 1,
+      "characters": [
+        {
+          "character": {
+            "href": "https://eu.api.blizzard.com/profile/wow/character/m01-surname?namespace=profile-forever-eu"
+          },
+          "protected_character": {
+            "href": "https://eu.api.blizzard.com/profile/user/wow/protected-character/900001?namespace=profile-forever-eu"
+          },
+          "name": "M01",
+          "surname": "Surname",
+          "id": 900001,
+          "playable_class": {
+            "key": {
+              "href": "https://eu.api.blizzard.com/data/wow/playable-class/2?namespace=static-forever-eu"
+            },
+            "name": {
+              "de_DE": "Paladin",
+              "en_GB": "Paladin",
+              "en_US": "Paladin",
+              "es_ES": "Paladin",
+              "es_MX": "Paladin",
+              "fr_FR": "Paladin",
+              "ko_KR": "Paladin",
+              "pt_BR": "Paladin",
+              "ru_RU": "Paladin",
+              "zh_CN": "Paladin",
+              "zh_TW": "Paladin"
+            },
+            "id": 2
+          },
+          "playable_race": {
+            "key": {
+              "href": "https://eu.api.blizzard.com/data/wow/playable-race/5?namespace=static-forever-eu"
+            },
+            "name": {
+              "de_DE": "Untoter",
+              "en_GB": "Untoter",
+              "en_US": "Untoter",
+              "es_ES": "Untoter",
+              "es_MX": "Untoter",
+              "fr_FR": "Untoter",
+              "ko_KR": "Untoter",
+              "pt_BR": "Untoter",
+              "ru_RU": "Untoter",
+              "zh_CN": "Untoter",
+              "zh_TW": "Untoter"
+            },
+            "id": 5
+          },
+          "gender": {
+            "type": "MALE",
+            "name": {
+              "de_DE": "Männlich",
+              "en_GB": "Männlich",
+              "en_US": "Männlich",
+              "es_ES": "Männlich",
+              "es_MX": "Männlich",
+              "fr_FR": "Männlich",
+              "it_IT": "Männlich",
+              "ko_KR": "Männlich",
+              "pt_BR": "Männlich",
+              "ru_RU": "Männlich",
+              "zh_CN": "Männlich",
+              "zh_TW": "Männlich"
+            }
+          },
+          "faction": {
+            "type": "HORDE",
+            "name": {
+              "de_DE": "Horde",
+              "en_GB": "Horde",
+              "en_US": "Horde",
+              "es_ES": "Horde",
+              "es_MX": "Horde",
+              "fr_FR": "Horde",
+              "it_IT": "Horde",
+              "ko_KR": "Horde",
+              "pt_BR": "Horde",
+              "ru_RU": "Horde",
+              "zh_CN": "Horde",
+              "zh_TW": "Horde"
+            }
+          },
+          "level": 49,
+          "ruleset": {
+            "key": {
+              "href": "https://eu.api.blizzard.com/data/wow/ruleset/2?namespace=dynamic-forever-eu"
+            },
+            "name": {
+              "de_DE": "Normal",
+              "en_GB": "Normal",
+              "en_US": "Normal",
+              "es_ES": "Normal",
+              "es_MX": "Normal",
+              "fr_FR": "Normal",
+              "ko_KR": "Normal",
+              "pt_BR": "Normal",
+              "ru_RU": "Normal",
+              "zh_CN": "Normal",
+              "zh_TW": "Normal"
+            },
+            "id": 2
+          }
+        },
+        {
+          "character": {
+            "href": "https://eu.api.blizzard.com/profile/wow/character/x02-surname?namespace=profile-forever-eu"
+          },
+          "protected_character": {
+            "href": "https://eu.api.blizzard.com/profile/user/wow/protected-character/910002?namespace=profile-forever-eu"
+          },
+          "name": "X02",
+          "surname": "Surname",
+          "id": 910002,
+          "playable_class": {
+            "key": {
+              "href": "https://eu.api.blizzard.com/data/wow/playable-class/5?namespace=static-forever-eu"
+            },
+            "name": {
+              "de_DE": "Priester",
+              "en_GB": "Priester",
+              "en_US": "Priester",
+              "es_ES": "Priester",
+              "es_MX": "Priester",
+              "fr_FR": "Priester",
+              "ko_KR": "Priester",
+              "pt_BR": "Priester",
+              "ru_RU": "Priester",
+              "zh_CN": "Priester",
+              "zh_TW": "Priester"
+            },
+            "id": 5
+          },
+          "playable_race": {
+            "key": {
+              "href": "https://eu.api.blizzard.com/data/wow/playable-race/8?namespace=static-forever-eu"
+            },
+            "name": {
+              "de_DE": "Troll",
+              "en_GB": "Troll",
+              "en_US": "Troll",
+              "es_ES": "Troll",
+              "es_MX": "Troll",
+              "fr_FR": "Troll",
+              "ko_KR": "Troll",
+              "pt_BR": "Troll",
+              "ru_RU": "Troll",
+              "zh_CN": "Troll",
+              "zh_TW": "Troll"
+            },
+            "id": 8
+          },
+          "gender": {
+            "type": "MALE",
+            "name": {
+              "de_DE": "Männlich",
+              "en_GB": "Männlich",
+              "en_US": "Männlich",
+              "es_ES": "Männlich",
+              "es_MX": "Männlich",
+              "fr_FR": "Männlich",
+              "it_IT": "Männlich",
+              "ko_KR": "Männlich",
+              "pt_BR": "Männlich",
+              "ru_RU": "Männlich",
+              "zh_CN": "Männlich",
+              "zh_TW": "Männlich"
+            }
+          },
+          "faction": {
+            "type": "HORDE",
+            "name": {
+              "de_DE": "Horde",
+              "en_GB": "Horde",
+              "en_US": "Horde",
+              "es_ES": "Horde",
+              "es_MX": "Horde",
+              "fr_FR": "Horde",
+              "it_IT": "Horde",
+              "ko_KR": "Horde",
+              "pt_BR": "Horde",
+              "ru_RU": "Horde",
+              "zh_CN": "Horde",
+              "zh_TW": "Horde"
+            }
+          },
+          "level": 30,
+          "ruleset": {
+            "key": {
+              "href": "https://eu.api.blizzard.com/data/wow/ruleset/2?namespace=dynamic-forever-eu"
+            },
+            "name": {
+              "de_DE": "Normal",
+              "en_GB": "Normal",
+              "en_US": "Normal",
+              "es_ES": "Normal",
+              "es_MX": "Normal",
+              "fr_FR": "Normal",
+              "ko_KR": "Normal",
+              "pt_BR": "Normal",
+              "ru_RU": "Normal",
+              "zh_CN": "Normal",
+              "zh_TW": "Normal"
+            },
+            "id": 2
+          }
+        },
+        {
+          "character": {
+            "href": "https://eu.api.blizzard.com/profile/wow/character/x03-surname?namespace=profile-forever-eu"
+          },
+          "protected_character": {
+            "href": "https://eu.api.blizzard.com/profile/user/wow/protected-character/910003?namespace=profile-forever-eu"
+          },
+          "name": "X03",
+          "surname": "Surname",
+          "id": 910003,
+          "playable_class": {
+            "key": {
+              "href": "https://eu.api.blizzard.com/data/wow/playable-class/8?namespace=static-forever-eu"
+            },
+            "name": {
+              "de_DE": "Magier",
+              "en_GB": "Magier",
+              "en_US": "Magier",
+              "es_ES": "Magier",
+              "es_MX": "Magier",
+              "fr_FR": "Magier",
+              "ko_KR": "Magier",
+              "pt_BR": "Magier",
+              "ru_RU": "Magier",
+              "zh_CN": "Magier",
+              "zh_TW": "Magier"
+            },
+            "id": 8
+          },
+          "playable_race": {
+            "key": {
+              "href": "https://eu.api.blizzard.com/data/wow/playable-race/2?namespace=static-forever-eu"
+            },
+            "name": {
+              "de_DE": "Orc",
+              "en_GB": "Orc",
+              "en_US": "Orc",
+              "es_ES": "Orc",
+              "es_MX": "Orc",
+              "fr_FR": "Orc",
+              "ko_KR": "Orc",
+              "pt_BR": "Orc",
+              "ru_RU": "Orc",
+              "zh_CN": "Orc",
+              "zh_TW": "Orc"
+            },
+            "id": 2
+          },
+          "gender": {
+            "type": "MALE",
+            "name": {
+              "de_DE": "Männlich",
+              "en_GB": "Männlich",
+              "en_US": "Männlich",
+              "es_ES": "Männlich",
+              "es_MX": "Männlich",
+              "fr_FR": "Männlich",
+              "it_IT": "Männlich",
+              "ko_KR": "Männlich",
+              "pt_BR": "Männlich",
+              "ru_RU": "Männlich",
+              "zh_CN": "Männlich",
+              "zh_TW": "Männlich"
+            }
+          },
+          "faction": {
+            "type": "HORDE",
+            "name": {
+              "de_DE": "Horde",
+              "en_GB": "Horde",
+              "en_US": "Horde",
+              "es_ES": "Horde",
+              "es_MX": "Horde",
+              "fr_FR": "Horde",
+              "it_IT": "Horde",
+              "ko_KR": "Horde",
+              "pt_BR": "Horde",
+              "ru_RU": "Horde",
+              "zh_CN": "Horde",
+              "zh_TW": "Horde"
+            }
+          },
+          "level": 20,
+          "ruleset": {
+            "key": {
+              "href": "https://eu.api.blizzard.com/data/wow/ruleset/2?namespace=dynamic-forever-eu"
+            },
+            "name": {
+              "de_DE": "Normal",
+              "en_GB": "Normal",
+              "en_US": "Normal",
+              "es_ES": "Normal",
+              "es_MX": "Normal",
+              "fr_FR": "Normal",
+              "ko_KR": "Normal",
+              "pt_BR": "Normal",
+              "ru_RU": "Normal",
+              "zh_CN": "Normal",
+              "zh_TW": "Normal"
+            },
+            "id": 2
+          }
+        },
+        {
+          "character": {
+            "href": "https://eu.api.blizzard.com/profile/wow/character/x04-surname?namespace=profile-forever-eu"
+          },
+          "protected_character": {
+            "href": "https://eu.api.blizzard.com/profile/user/wow/protected-character/910004?namespace=profile-forever-eu"
+          },
+          "name": "X04",
+          "surname": "Surname",
+          "id": 910004,
+          "playable_class": {
+            "key": {
+              "href": "https://eu.api.blizzard.com/data/wow/playable-class/3?namespace=static-forever-eu"
+            },
+            "name": {
+              "de_DE": "Jäger",
+              "en_GB": "Jäger",
+              "en_US": "Jäger",
+              "es_ES": "Jäger",
+              "es_MX": "Jäger",
+              "fr_FR": "Jäger",
+              "ko_KR": "Jäger",
+              "pt_BR": "Jäger",
+              "ru_RU": "Jäger",
+              "zh_CN": "Jäger",
+              "zh_TW": "Jäger"
+            },
+            "id": 3
+          },
+          "playable_race": {
+            "key": {
+              "href": "https://eu.api.blizzard.com/data/wow/playable-race/6?namespace=static-forever-eu"
+            },
+            "name": {
+              "de_DE": "Tauren",
+              "en_GB": "Tauren",
+              "en_US": "Tauren",
+              "es_ES": "Tauren",
+              "es_MX": "Tauren",
+              "fr_FR": "Tauren",
+              "ko_KR": "Tauren",
+              "pt_BR": "Tauren",
+              "ru_RU": "Tauren",
+              "zh_CN": "Tauren",
+              "zh_TW": "Tauren"
+            },
+            "id": 6
+          },
+          "gender": {
+            "type": "MALE",
+            "name": {
+              "de_DE": "Männlich",
+              "en_GB": "Männlich",
+              "en_US": "Männlich",
+              "es_ES": "Männlich",
+              "es_MX": "Männlich",
+              "fr_FR": "Männlich",
+              "it_IT": "Männlich",
+              "ko_KR": "Männlich",
+              "pt_BR": "Männlich",
+              "ru_RU": "Männlich",
+              "zh_CN": "Männlich",
+              "zh_TW": "Männlich"
+            }
+          },
+          "faction": {
+            "type": "HORDE",
+            "name": {
+              "de_DE": "Horde",
+              "en_GB": "Horde",
+              "en_US": "Horde",
+              "es_ES": "Horde",
+              "es_MX": "Horde",
+              "fr_FR": "Horde",
+              "it_IT": "Horde",
+              "ko_KR": "Horde",
+              "pt_BR": "Horde",
+              "ru_RU": "Horde",
+              "zh_CN": "Horde",
+              "zh_TW": "Horde"
+            }
+          },
+          "level": 15,
+          "ruleset": {
+            "key": {
+              "href": "https://eu.api.blizzard.com/data/wow/ruleset/2?namespace=dynamic-forever-eu"
+            },
+            "name": {
+              "de_DE": "Normal",
+              "en_GB": "Normal",
+              "en_US": "Normal",
+              "es_ES": "Normal",
+              "es_MX": "Normal",
+              "fr_FR": "Normal",
+              "ko_KR": "Normal",
+              "pt_BR": "Normal",
+              "ru_RU": "Normal",
+              "zh_CN": "Normal",
+              "zh_TW": "Normal"
+            },
+            "id": 2
+          }
+        },
+        {
+          "character": {
+            "href": "https://eu.api.blizzard.com/profile/wow/character/x05-surname?namespace=profile-forever-eu"
+          },
+          "protected_character": {
+            "href": "https://eu.api.blizzard.com/profile/user/wow/protected-character/910005?namespace=profile-forever-eu"
+          },
+          "name": "X05",
+          "surname": "Surname",
+          "id": 910005,
+          "playable_class": {
+            "key": {
+              "href": "https://eu.api.blizzard.com/data/wow/playable-class/11?namespace=static-forever-eu"
+            },
+            "name": {
+              "de_DE": "Druide",
+              "en_GB": "Druide",
+              "en_US": "Druide",
+              "es_ES": "Druide",
+              "es_MX": "Druide",
+              "fr_FR": "Druide",
+              "ko_KR": "Druide",
+              "pt_BR": "Druide",
+              "ru_RU": "Druide",
+              "zh_CN": "Druide",
+              "zh_TW": "Druide"
+            },
+            "id": 11
+          },
+          "playable_race": {
+            "key": {
+              "href": "https://eu.api.blizzard.com/data/wow/playable-race/6?namespace=static-forever-eu"
+            },
+            "name": {
+              "de_DE": "Tauren",
+              "en_GB": "Tauren",
+              "en_US": "Tauren",
+              "es_ES": "Tauren",
+              "es_MX": "Tauren",
+              "fr_FR": "Tauren",
+              "ko_KR": "Tauren",
+              "pt_BR": "Tauren",
+              "ru_RU": "Tauren",
+              "zh_CN": "Tauren",
+              "zh_TW": "Tauren"
+            },
+            "id": 6
+          },
+          "gender": {
+            "type": "MALE",
+            "name": {
+              "de_DE": "Männlich",
+              "en_GB": "Männlich",
+              "en_US": "Männlich",
+              "es_ES": "Männlich",
+              "es_MX": "Männlich",
+              "fr_FR": "Männlich",
+              "it_IT": "Männlich",
+              "ko_KR": "Männlich",
+              "pt_BR": "Männlich",
+              "ru_RU": "Männlich",
+              "zh_CN": "Männlich",
+              "zh_TW": "Männlich"
+            }
+          },
+          "faction": {
+            "type": "HORDE",
+            "name": {
+              "de_DE": "Horde",
+              "en_GB": "Horde",
+              "en_US": "Horde",
+              "es_ES": "Horde",
+              "es_MX": "Horde",
+              "fr_FR": "Horde",
+              "it_IT": "Horde",
+              "ko_KR": "Horde",
+              "pt_BR": "Horde",
+              "ru_RU": "Horde",
+              "zh_CN": "Horde",
+              "zh_TW": "Horde"
+            }
+          },
+          "level": 12,
+          "ruleset": {
+            "key": {
+              "href": "https://eu.api.blizzard.com/data/wow/ruleset/2?namespace=dynamic-forever-eu"
+            },
+            "name": {
+              "de_DE": "Normal",
+              "en_GB": "Normal",
+              "en_US": "Normal",
+              "es_ES": "Normal",
+              "es_MX": "Normal",
+              "fr_FR": "Normal",
+              "ko_KR": "Normal",
+              "pt_BR": "Normal",
+              "ru_RU": "Normal",
+              "zh_CN": "Normal",
+              "zh_TW": "Normal"
+            },
+            "id": 2
+          }
+        },
+        {
+          "character": {
+            "href": "https://eu.api.blizzard.com/profile/wow/character/x06-surname?namespace=profile-forever-eu"
+          },
+          "protected_character": {
+            "href": "https://eu.api.blizzard.com/profile/user/wow/protected-character/910006?namespace=profile-forever-eu"
+          },
+          "name": "X06",
+          "surname": "Surname",
+          "id": 910006,
+          "playable_class": {
+            "key": {
+              "href": "https://eu.api.blizzard.com/data/wow/playable-class/1?namespace=static-forever-eu"
+            },
+            "name": {
+              "de_DE": "Krieger",
+              "en_GB": "Krieger",
+              "en_US": "Krieger",
+              "es_ES": "Krieger",
+              "es_MX": "Krieger",
+              "fr_FR": "Krieger",
+              "ko_KR": "Krieger",
+              "pt_BR": "Krieger",
+              "ru_RU": "Krieger",
+              "zh_CN": "Krieger",
+              "zh_TW": "Krieger"
+            },
+            "id": 1
+          },
+          "playable_race": {
+            "key": {
+              "href": "https://eu.api.blizzard.com/data/wow/playable-race/2?namespace=static-forever-eu"
+            },
+            "name": {
+              "de_DE": "Orc",
+              "en_GB": "Orc",
+              "en_US": "Orc",
+              "es_ES": "Orc",
+              "es_MX": "Orc",
+              "fr_FR": "Orc",
+              "ko_KR": "Orc",
+              "pt_BR": "Orc",
+              "ru_RU": "Orc",
+              "zh_CN": "Orc",
+              "zh_TW": "Orc"
+            },
+            "id": 2
+          },
+          "gender": {
+            "type": "MALE",
+            "name": {
+              "de_DE": "Männlich",
+              "en_GB": "Männlich",
+              "en_US": "Männlich",
+              "es_ES": "Männlich",
+              "es_MX": "Männlich",
+              "fr_FR": "Männlich",
+              "it_IT": "Männlich",
+              "ko_KR": "Männlich",
+              "pt_BR": "Männlich",
+              "ru_RU": "Männlich",
+              "zh_CN": "Männlich",
+              "zh_TW": "Männlich"
+            }
+          },
+          "faction": {
+            "type": "HORDE",
+            "name": {
+              "de_DE": "Horde",
+              "en_GB": "Horde",
+              "en_US": "Horde",
+              "es_ES": "Horde",
+              "es_MX": "Horde",
+              "fr_FR": "Horde",
+              "it_IT": "Horde",
+              "ko_KR": "Horde",
+              "pt_BR": "Horde",
+              "ru_RU": "Horde",
+              "zh_CN": "Horde",
+              "zh_TW": "Horde"
+            }
+          },
+          "level": 10,
+          "ruleset": {
+            "key": {
+              "href": "https://eu.api.blizzard.com/data/wow/ruleset/2?namespace=dynamic-forever-eu"
+            },
+            "name": {
+              "de_DE": "Normal",
+              "en_GB": "Normal",
+              "en_US": "Normal",
+              "es_ES": "Normal",
+              "es_MX": "Normal",
+              "fr_FR": "Normal",
+              "ko_KR": "Normal",
+              "pt_BR": "Normal",
+              "ru_RU": "Normal",
+              "zh_CN": "Normal",
+              "zh_TW": "Normal"
+            },
+            "id": 2
+          }
+        }
+      ]
+    }
+  ],
+  "collections": {
+    "href": "https://eu.api.blizzard.com/profile/user/wow/collections?namespace=profile-forever-eu"
+  }
+}

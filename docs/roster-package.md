@@ -1,0 +1,816 @@
+# Roster-Paket „Loot & Order – Roster und Charaktere“
+
+Drittes WoltLab-Paket neben Stil und Avatar-Paket. Phase 3 der Gilden-Plugins, freigegeben vom Projektverantwortlichen
+am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewertung und Entscheidungen in
+`docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
+Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
+
+Stand: **0.6.1 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-09, Update von Paket 18)**.
+Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
+Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
+(Abschnitt „Auswertung der Verknüpfung“).
+
+- 0.1.0: Battle.net-Verknüpfung und Seite „Meine Charaktere“.
+- 0.1.1: Gildenabgleich, ACP-Übersicht und Korrektur der Gildenspalte (Rückmeldung des Projektverantwortlichen).
+- 0.1.2: Slug-Prüfung der Kontoantwort in der ACP-Übersicht (nur Zahlen).
+- 0.2.0: Seite „Gilden-Roster“ (Grid View) mit Gruppenrecht und Menüeintrag.
+- 0.3.0: Main-Auswahl in „Meine Charaktere“.
+- 0.4.0: Box „Main-Charakter“ in der Profil-Sidebar.
+- 0.5.0: ACP-Zuordnung durch Offiziere (Rückfallweg ohne Battle.net-Verknüpfung).
+- 0.6.0: 30-Tage-Aktualisierung der Charakterdaten (gestaffelte Profilabrufe, Löschung nach 30 Tagen).
+- 0.6.1: Tests für den API-Client; zwei Korrekturen der Fehlerbehandlung, die der Test gefunden hat.
+
+Entscheidungen des Projektverantwortlichen vom 2026-12-09 zu den offenen Punkten:
+- Gastzugriff: „Es ist richtig, dass jeder das Roster sehen kann“. Der Wert „ja“ für die Gruppe „Jeder“ auf der
+  Testinstanz ist gewollt (Befund im Abschnitt „0.4.0 auf der Testinstanz“). Der Standard des Pakets bleibt
+  unverändert (Gäste nein); die Freigabe erfolgt im ACP über das Gruppenrecht.
+- Offiziersrechte: „Offiziere werden später im Zielsystem korrekt eingerichtet“. Auf der Testinstanz werden sie
+  nicht vergeben.
+
+## 0.5.0 auf der Testinstanz (2026-12-09)
+
+Update von 0.4.0 (Paket 18) als `claude_test`, POST-Abstand 20 s, 15:16–15:20 UTC: alle Schritte bis `step=success`,
+keine Skriptfehler. CI-Build (Lauf 48334069774) gleich dem lokalen Build: 35 663 Byte, SHA-256 `91fde6fa…53cfde`.
+Danach nur lesend geprüft. Es wurde **keine** Zuordnung angelegt, weil das Daten auf der Instanz des
+Projektverantwortlichen ändern würde. Der einzige POST außerhalb der Anmeldung war die
+Hintergrund-Warteschlange des Core (`background-queue-perform`), die das Core-Skript bei Seitenaufrufen selbst sendet.
+
+| Prüfung | Ergebnis |
+|---|---|
+| ACP-Menü als `claude_test` | „Charaktere (Loot & Order)“ und „Charaktere zuordnen (Loot & Order)“ |
+| Formular „Charaktere zuordnen“ | 200; 7 Charaktere zur Auswahl (8 Gildenmitglieder ohne den 1 Battle.net-Charakter), keine Offiziers-Zuordnung, Hinweis „keine Zuordnungen“ |
+| Entfernen-Aktion per GET | 404 |
+| neues Recht je Gruppe | Gruppe 4 (Administratoren) „ja“, Gruppen 1, 2, 3, 5, 6 „nein“ |
+| Gilden-Roster und Profil-Box (Regression) | 8 Zeilen, 1 mit Spieler; Box „Main-Charakter“ weiterhin auf dessen Profil |
+| Fehlerprotokoll | weiterhin 2 Einträge (die alten von 0.1.0) |
+
+Für den Einsatz durch Offiziere muss der Projektverantwortliche deren Gruppe zwei Rechte geben: „Kann die
+Administrationsoberfläche aufrufen“ und „Kann Charaktere Benutzern zuordnen“ (laut Entscheidung vom 2026-12-09 später
+im Zielsystem).
+
+## 0.6.0 auf der Testinstanz (2026-12-09)
+
+Update von 0.5.0 (Paket 18) als `claude_test`, POST-Abstand 20 s, 15:31–15:34 UTC: alle Schritte bis `step=success`,
+keine Skriptfehler. CI-Build (Lauf 48337122756) gleich dem lokalen Build: 39 384 Byte, SHA-256 `e3346c7d…d8e64fa`.
+Danach nur lesend geprüft.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Cronjob-Liste | neuer Cronjob „Frischt Charakterdaten …“, Ausdruck `55 * * * *`, erster Termin 15:55 UTC |
+| ACP-Übersicht direkt nach dem Update | „noch nie“; Offen: 0 Charaktere mit Daten älter als 7 Tage, davon 0 bald fällig |
+| erster Lauf | 15:58:05 UTC, Ergebnis „erfolgreich“ (Zugangsdaten erkannt, nicht `notConfigured`), 0 abgefragt, 0 gelöscht; nächster Termin 16:55 UTC. Der Core startet fällige Cronjobs bei Seitenaufrufen; hier löste der lesende Prüfaufruf den Lauf aus |
+| Gildenabgleich (Regression) | weiterhin erfolgreich, 8 Mitglieder |
+| „Meine Charaktere“ | Beschreibung mit 30-Tage-Hinweis |
+| Fehlerprotokoll | weiterhin 2 Einträge (die alten von 0.1.0) |
+
+Erwartung: Die 5 verknüpften Charaktere des Projektverantwortlichen außerhalb der Gilde wurden zuletzt beim erneuten
+Einlesen (2026-12-09 13:37 UTC) aktualisiert. Sie werden ab 2026-12-16 fällig, dann gibt es die ersten echten
+Profilabrufe. Ob sie 200 liefern, zeigt die ACP-Übersicht („aktualisiert“ bzw. „nicht gefunden“). Bis dahin ist der
+echte Abruf auf dieser Instanz nicht belegt.
+
+## 0.6.1 auf der Testinstanz (2026-12-09)
+
+Update von 0.6.0 (Paket 18) als `claude_test`, POST-Abstand 20 s, 16:50–16:52 UTC: alle Schritte bis `step=success`,
+keine Skriptfehler. CI-Build (Lauf 48353807520) gleich dem lokalen Build: 39 508 Byte, SHA-256 `9d008b93…8b802785`.
+Danach nur lesend geprüft.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Paketliste | Paket 18 in Version 0.6.1 |
+| Gildenabgleich mit dem neuen Client | 16:52:42 UTC (27 s nach dem Update, ausgelöst durch Seitenaufrufe), „Abgleich erfolgreich“, 8 Mitglieder: echter Abruf bei Blizzard (Token und Roster) mit 0.6.1 belegt |
+| Profilaktualisierung | letzter Lauf weiterhin 15:58:05 UTC (vor dem Update), nächster Termin 16:55 UTC; 0 fällig |
+| „Meine Charaktere“ | Beschreibung mit 30-Tage-Hinweis (Regression) |
+| Fehlerprotokoll | weiterhin 2 Einträge (die alten von 0.1.0) |
+
+Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
+aufgetreten, sie sind nur lokal belegt.
+
+## Versionshinweise 0.6.1 (2026-12-09)
+
+Anlass: Tests für den API-Client (eigene Aufgabe aus Phase 3, vom Projektverantwortlichen am 2026-12-09 bestätigt:
+„Ja als nächstes angehen“). Der neue Test hat zwei Schwächen in `BlizzardApiClient` gefunden, die 0.6.1 behebt:
+
+- **HTTP-Fehler 5xx:** Bisher fing der Client nur `ClientException` (4xx) mit eigenem Text ab. Ein 500 oder 503 lief
+  in den allgemeinen Zweig, und die Meldung enthielt den ganzen Text von Guzzle samt Antwort des Servers (z. B. eine
+  HTML-Fehlerseite) und der URL mit Query. Diese Meldung landet im Status von Gildenabgleich und Profilaktualisierung
+  in der ACP-Übersicht. Jetzt gilt für 4xx und 5xx dasselbe Format `HTTP 503 for GET https://…/pfad`
+  (`BadResponseException`, gemeinsame Basisklasse beider Fälle in Guzzle 7). Die ursprüngliche Exception bleibt als
+  Vorgänger erhalten.
+- **Kaputter Registry-Eintrag des App-Tokens:** `JSON::decode()` des Core wirft bei ungültigem JSON eine
+  `SystemException`. Die Aufrufer fangen nur `BlizzardApiException`, also wäre jeder Abruf bis zum Löschen des
+  Eintrags fehlgeschlagen, auch im Cronjob. Jetzt gilt ein unlesbarer Eintrag wie kein Eintrag, und es wird ein neues
+  Token geholt. Der Eintrag wird nur vom Paket selbst geschrieben; ein solcher Fall ist bisher nicht aufgetreten.
+- **Neuer Test** `tests/roster/api-client-test.php` (Integrationstest gegen eine lokale Instanz, siehe „Tests 0.6.1“).
+  Der Build prüft seine PHP-Syntax und die von `character-store-test.php`. Ausführen kann ihn die CI nicht, weil er
+  eine installierte Instanz mit Datenbank braucht.
+- Sonst keine Änderungen (keine Sprachvariablen, keine Datenbank).
+
+## Tests 0.6.1 (lokal, 2026-12-09)
+
+`tests/roster/api-client-test.php`, als `www-data` gegen die lokale Instanz:
+
+- Es setzt eigene, erfundene Zugangsdaten und die Region `us` als Konstanten vor dem Laden von WoltLab;
+  `options.inc.php` definiert nur fehlende Konstanten. Die ACP-Werte der Instanz bleiben unberührt.
+- HTTP-Antworten kommen aus Guzzles `MockHandler`, eingesetzt in die private Eigenschaft des Clients. Keine Anfrage
+  geht an Blizzard.
+- Registry und Core-Klassen (`JSON`, `StringUtil`) sind echt. Eine neue PHP-Anfrage wird nachgestellt, indem die
+  Registry geschrieben und ihr Cache geleert wird.
+- Der Teil ohne Zugangsdaten läuft als eigener Prozess.
+- Der Registry-Eintrag `appToken` wird am Ende wiederhergestellt; lokal gab es vorher keinen.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `scripts/build-roster.sh` | gültig; Logiktests 33, 20 und 12 Prüfungen, 0 Fehler; 39 508 Byte, SHA-256 `9d008b93c63ce3eec939b4e2700fe6e6160e04ee4d1b102b6eb825df8b802785` |
+| `tests/roster/api-client-test.php` gegen den Client von 0.6.0 | 94 Prüfungen, **3 Fehler**: Meldung bei 500 und bei 503 (Guzzle-Text mit Antwort des Servers statt `HTTP <Status> for …`), kaputter Registry-Eintrag |
+| `tests/roster/api-client-test.php` gegen 0.6.1 (installiert per Update 0.6.0 → 0.6.1, `step=success`) | 94 Prüfungen, 0 Fehler (davon 5 im Teil ohne Zugangsdaten) |
+| – Token-Anfrage | POST an `https://oauth.battle.net/token`, Basic-Auth aus getrimmter Client-ID und Secret, `grant_type=client_credentials` |
+| – Abruf | `https://us.api.blizzard.com/profile/wow/character/m01?namespace=profile-forever-us`, Bearer-Token, Secret nicht gesendet; Slug kodiert (`../a b` → `..%2Fa%20b`) |
+| – zweiter Abruf in derselben Anfrage | kein zweites Token, auch wenn die Registry das neue Token noch nicht liefert (Verhalten von `RegistryHandler::set()`, siehe 0.1.1) |
+| – Registry | Schlüssel `token`, `expires` (= jetzt + `expires_in`), `clientId` als SHA-256; weder Secret noch Client-ID im Klartext; neue Anfrage nutzt das gespeicherte Token |
+| – Ablauf | 301 s Rest: weiterverwenden; 300 s Rest: erneuern |
+| – erneuern statt verwenden | andere Client-ID, fehlende Schlüssel, Liste, kein JSON |
+| – `expires_in` fehlt / als Text | 3600 s |
+| – fehlerhafte Token-Antwort (ohne, leeres, nicht-Text-`access_token`, 404) | `Token response without access_token`, kein Abruf, nichts gespeichert |
+| – Token 401 | `HTTP 401 for POST https://oauth.battle.net/token`, keine Zugangsdaten in der Meldungskette |
+| – 404 bei Profil, Status, Gilde, Roster, Kontoübersicht | je `null`; Kontoübersicht mit dem Benutzer-Token |
+| – 401, 403, 429, 500, 503 | `HTTP <Status> for GET <URL ohne Query>`, Vorgänger erhalten, kein Token in der Meldungskette |
+| – Verbindungsfehler | `Request failed for GET <URL>: cURL error 28 …` |
+| – 200 ohne JSON-Objekt (abgeschnitten, HTML, leer, `null`, Text, Zahl) | `Invalid JSON from <URL>`, also Fehler und nicht „nicht gefunden“ |
+| – `userinfo` | 200 → Daten; 404 → `userinfo returned 404`; keine Token-Anfrage |
+| – ohne Zugangsdaten (eigener Prozess) | `isConfigured()` falsch; ungültige Region → `eu`; ein gespeichertes Token wird nicht verwendet (Hash passt nicht); `Blizzard API client is not configured`, keine Anfrage |
+| Gegenprobe (je ein Fehler eingebaut, danach zurückgesetzt) | alle 10 gemeldet: Ablaufpuffer 299 s, ohne Client-ID-Vergleich, ohne Token-Kopie der Anfrage, 404 nicht als `null`, Registry nicht geschrieben, Secret in der Registry, Query in Meldungen, ohne Konfigurationsprüfung, nur `ClientException` (Stand 0.6.0), kaputter Eintrag wirft; danach Client identisch mit dem Paket |
+| `tests/roster/character-store-test.php` (Regression, Fixture-Daten vorher entfernt und danach wieder eingespielt) | 92 Prüfungen, 0 Fehler |
+| Fehlerprotokoll | ein sauberer Testlauf erzeugt keinen Eintrag (vorher und nachher 19 lokale Einträge des Tages; 6 davon aus den Gegenproben dieses Tests, die übrigen aus früheren lokalen Tests) |
+| Registry danach | wie vorher: nur `guildSync` und `profileRefresh` |
+
+Nicht geprüft (bewusst nicht im Client, nur festgehalten): Lehnt Blizzard ein gespeichertes, noch nicht abgelaufenes
+App-Token mit 401 ab, verwirft der Client es nicht. Abrufe schlagen dann bis zum Ablauf fehl (höchstens etwa 24
+Stunden laut `expires_in` aus Phase 2). Ein Wechsel der Client-ID verwirft das Token bereits. Ob ein solcher Fall bei
+Blizzard vorkommt, ist nicht belegt; deshalb kein Code auf Verdacht.
+
+## Versionshinweise 0.6.0 (2026-12-09)
+
+Anlass (Projektverantwortlicher, 2026-12-09): „Ja, mit der 30-Tage-Aktualisierung weitermachen“. Grundlage:
+`docs/guild-plugins-evaluation.md` §2.6 und §6 Entscheidung 2 (Blizzard: Daten innerhalb von 30 Tagen aktualisieren
+oder löschen; 404 ist auf Forever im Normalbetrieb häufig und löscht nicht sofort).
+
+- **Neuer Cronjob** „Frischt Charakterdaten älter als 7 Tage gestaffelt auf …“ (stündlich, zufällige Minute;
+  `ProfileRefresh`):
+  - **Fällig** ist ein Charakter der eingestellten Region, dessen letzte erfolgreiche Aktualisierung (`lastUpdate`,
+    aus Gildenabgleich, Kontoübersicht oder Profil) älter als 7 Tage ist. Nach einem erfolglosen Versuch folgt der
+    nächste frühestens nach 24 Stunden. Die ältesten kommen zuerst, höchstens 10 je Lauf.
+  - Gildenmitglieder frischt normalerweise schon der stündliche Gildenabgleich auf. Fällig werden in der Praxis
+    verknüpfte Charaktere außerhalb der Gilde, Gildenmitglieder nur bei längerem Ausfall des Gildenabgleichs.
+  - **Abruf** `/profile/wow/character/{slug}` mit dem App-Token:
+    - 200 mit derselben Blizzard-ID: Name, Nachname, Stufe, Klasse, Volk und Fraktion übernehmen. Rang und Zuordnung
+      bleiben unberührt.
+    - 200 mit anderer ID (Name inzwischen an einen anderen Charakter vergeben): nichts übernehmen (Blizzard-FAQ:
+      ID-Vergleich).
+    - 404: Daten behalten, später erneut versuchen.
+    - Unlesbare Antwort: wie 404.
+    - Fehler der API (z. B. 503): Lauf abbrechen, Text im Status.
+  - **Löschen:** Charaktere, deren letzte erfolgreiche Aktualisierung älter als 30 Tage ist, werden samt Zuordnung
+    gelöscht. Das läuft in jedem Lauf, auch ohne API-Zugangsdaten und nach API-Fehlern, damit die Frist immer gilt.
+- **Umsetzung der Entscheidung 2:** Das Paket speichert keine „Profildetails“ getrennt von den Basisdaten (§2.6
+  meinte Zusatzdaten wie letzter Login und Berufe, die das Paket nicht abruft). Die gespeicherten Charakterdaten
+  selbst sind die Blizzard-Daten, für die die 30-Tage-Vorgabe gilt. Deshalb wird nach 30 Tagen ohne erfolgreiche
+  Aktualisierung der Charakter gelöscht. Folgen:
+  - Ein verknüpfter Charakter außerhalb der Gilde, dessen Profil dauerhaft 404 liefert, verschwindet nach 30 Tagen
+    aus „Meine Charaktere“. Laut Community betrifft das Stufe unter 10 und deaktiviertes „Spieldaten teilen“.
+    „Charaktere neu einlesen“ übernimmt ihn jederzeit wieder, weil die Kontoübersicht ihn trotzdem liefert.
+  - Fällt der Gildenabgleich 30 Tage lang aus, werden auch Gildenmitglieder gelöscht, die nicht per Profil
+    aufgefrischt werden konnten. Der nächste erfolgreiche Abgleich legt sie ohne Zuordnung neu an.
+  - Die Konto-ID des Battle.net-Kontos bleibt gespeichert (keine Charakterdaten). Sie wird für die Regel „ein
+    Konto, ein Benutzer“ gebraucht.
+- **Datenbank:** neue Spalten `lastProfileAttempt` und `profileStatus` (`ok`, `notFound`, `idMismatch`, `invalid`) in
+  `wcf1_lootandorder_character`, Index auf `lastUpdate`.
+- **ACP-Übersicht:** neuer Abschnitt „Aktualisierung der Charakterdaten (30-Tage-Regel)“. Er zeigt den letzten Lauf
+  mit Ergebnis und Anzahlen sowie „Offen“: Charaktere mit Daten älter als 7 Tage, davon in höchstens 7 Tagen zur
+  Löschung fällig. Die Zahlen im Text kommen aus den Konstanten von `ProfileRefresh`.
+- **„Meine Charaktere“:** Die Beschreibung nennt die 30-Tage-Regel und den Weg „Charaktere neu einlesen“.
+- 8 neue Sprachvariablen je Sprache (141 statt 133), eine erweitert. Die Phrasenprüfung im Build liest die
+  Laufergebnisse aus `ProfileRefresh`.
+- Paket 39 384 Byte, SHA-256 `e3346c7db985c727c1141157299e3d9ab87b984ea37e4532dc7cd4bd7d8e64fa`.
+
+## Tests 0.6.0 (lokal, 2026-12-09)
+
+Lokale Instanz wie bei 0.5.0, ohne API-Zugangsdaten. Profilabrufe im Test kommen aus den Phase-2-Fixtures
+(`character-profile-m01…m08.json`) über einen eingesetzten Abruf, nicht von Blizzard.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `scripts/build-roster.sh` | gültig; 136 Sprachvariablen verwendet, je 141 vorhanden |
+| Logiktests `character-data-test`, `response-shape-test`, `slug-check-test` | 33, 20 und 12 Prüfungen, 0 Fehler |
+| `tests/roster/character-store-test.php` (neu, 19 Prüfungen) | 92 Prüfungen, 0 Fehler |
+| – fällig nach 7 Tagen, Begrenzung je Lauf | 8 Fixture-Charaktere fällig; Abfrage mit Grenze 3 liefert 3 |
+| – erster Lauf (geänderte Stufe, 404, fremde ID, unlesbar) | 8 abgefragt: 5 aktualisiert (Stufe und `lastUpdate` neu, Rang und Besitzer unverändert), je 1 `notFound`, `idMismatch` (Name unverändert), `invalid`; 0 gelöscht |
+| – eine Stunde später / einen Tag später | 0 abgefragt / die 3 erfolglosen erneut |
+| – API-Fehler 503 | Ergebnis `error`, Text gespeichert, Charakter unverändert |
+| – ohne Zugangsdaten | Ergebnis `notConfigured`, 0 abgefragt |
+| – 30 Tage ohne Erfolg | die 3 erfolglosen gelöscht, die Offiziers-Zuordnung von `m5` mit; aufgefrischte bleiben; „Offen“ zählte sie vorher als bald fällig |
+| Gegenprobe (Fehler absichtlich eingebaut, danach zurückgesetzt): Löschung abgeschaltet / ID-Vergleich entfernt | je 3 Fehlschläge im Test; danach Dateien identisch mit dem Paket, Test wieder 92/0 |
+| Update 0.5.0 → 0.6.0 | `step=success`; zweiter Cronjob eingetragen (stündlich, Minute 46, aktiv) |
+| Cronjob-Klasse lokal ausgeführt | Ergebnis `notConfigured`, 0 abgefragt, 0 gelöscht (Testdaten jünger als 30 Tage) |
+| ACP-Übersicht | neuer Abschnitt mit Regeln (10 / 7 Tage / 24 Stunden / 30 Tage), letztem Lauf und „Offen: 0 … davon 0“ |
+| „Meine Charaktere“ | Beschreibung mit 30-Tage-Hinweis |
+| Skriptfehler | keine |
+
+Nicht lokal prüfbar: der echte Profilabruf bei Blizzard (lokal keine Zugangsdaten). `getCharacterProfile()` gibt es
+seit 0.1.0; der Endpunkt lieferte in Phase 2 für 8/8 Mitglieder 200 mit identischer ID.
+
+## Versionshinweise 0.5.0 (2026-12-09)
+
+Anlass (Projektverantwortlicher, 2026-12-09): „Ja, mit der ACP-Zuordnung weitermachen“. Grundlage:
+`docs/guild-plugins-evaluation.md` §3 Punkt 4 und §6 Entscheidung 1 („Battle.net zuerst; manuelle Zuordnung im ACP
+bleibt Rückfallweg“).
+
+- **ACP-Seite „Charaktere zuordnen (Loot & Order)“** unter Benutzer › Benutzerverwaltung
+  (`LootAndOrderCharacterAssignForm`, Form Builder des Core):
+  - Auswahl eines Gildenmitglieds mit Filterfeld. Angeboten werden nur Charaktere aus dem Gilden-Roster der
+    eingestellten Region ohne Battle.net-Nachweis, jeweils mit Stufe, Klasse, Rang und gegebenenfalls dem bisher
+    zugeordneten Benutzer.
+  - Benutzerfeld des Core (Eingabe des Benutzernamens).
+  - Darunter die Liste „Zuordnungen durch Offiziere“ mit Benutzer, „Zugeordnet von“, „Zugeordnet am“ und dem Knopf
+    „Entfernen“ (POST mit Token, `aria-label` mit Charakternamen).
+- **Neues Gruppenrecht** `admin.lootandorder.canAssignCharacters` („Kann Charaktere Benutzern zuordnen“; Gruppe
+  bearbeiten › Reiter „Administrative Rechte“ › Bereich „Benutzer“ › Abschnitt „Loot & Order“).
+  - Standard: nur Administratorgruppen (`admindefaultvalue`, laut Core `UserGroup::isAdminGroup`).
+  - Für Offiziere: Recht in deren Gruppe auf „Ja“ setzen, zusammen mit „Kann die Administrationsoberfläche aufrufen“.
+  - Die bisherige ACP-Übersicht bleibt beim Recht für Optionen; ein Offizier ohne dieses Recht sieht nur „Charaktere
+    zuordnen“.
+- **Regeln** (`CharacterStore::isAssignableByOfficer`, `assignCharacterByOfficer`, `removeOfficerAssignment`):
+  - Zuordenbar: im Gilden-Roster und nicht per Battle.net nachgewiesen. Eine bestehende Offiziers-Zuordnung wird
+    ersetzt. Beim Wechsel des Benutzers gehen Main-Kennzeichen, Zeitpunkt und „Zugeordnet von“ auf den neuen Stand;
+    beim selben Benutzer bleibt alles.
+  - Prüfung und Schreiben in einer Transaktion mit Zeilensperre (`SELECT … FOR UPDATE`), damit ein gleichzeitiger
+    Battle.net-Nachweis nicht überschrieben wird. Ein Charakter, der zwischen Anzeige und Speichern nicht mehr
+    zuordenbar ist, wird mit Fehlermeldung abgelehnt.
+  - Battle.net-Nachweis hat weiterhin Vorrang: Verknüpft der Besitzer später, ersetzt der Nachweis die Zuordnung
+    („Zugeordnet von“ wird geleert).
+  - Entfernen wirkt nur auf Offiziers-Zuordnungen. Battle.net-Zuordnungen und unbekannte IDs liefern 404.
+  - Der Benutzer sieht den Charakter in „Meine Charaktere“ mit Nachweis „Offizier“ und kann ihn als Main wählen.
+- **Neue Löschregel** (Entscheidung zur Umsetzung, nicht vorab abgestimmt): Verlässt ein Charakter laut Gildenabgleich
+  die Gilde (zweimal in Folge nicht im Roster, §2.6), endet die Offiziers-Zuordnung. Danach löscht die
+  Datensparsamkeitsregel den Datensatz. Begründung: Ohne Gildenzugehörigkeit und ohne Battle.net-Nachweis werden die
+  Daten nie wieder aktualisiert, die 30-Tage-Vorgabe (§2.6) wäre nicht einzuhalten. Battle.net-Zuordnungen bleiben
+  unverändert bestehen.
+- **Datenbank:** neue Spalte `assignedBy` in `wcf1_lootandorder_character_to_user` (Fremdschlüssel auf `wcf1_user`,
+  `ON DELETE SET NULL`, mit Index). Wird ein Offizier gelöscht, bleibt die Zuordnung bestehen, „Zugeordnet von“
+  zeigt dann „–“.
+- **Korrektur während der Entwicklung:** Die Auswahl-Labels waren zunächst doppelt kodiert. Der Form Builder gibt
+  Labels als HTML aus, die dynamische Sprachvariable kodiert die Werte aber bereits selbst. Gefunden mit einem
+  präparierten Namen (`X<b>` / `<img …>`); siehe Tests.
+- 18 neue Sprachvariablen je Sprache (133 statt 115). Die Phrasenprüfung im Build liest den Ergebniswert von
+  „Entfernen“ (`removed`) aus der Aktion.
+- Paket 35 663 Byte, SHA-256 `91fde6fa9931996257696b986d6ee71db1ba5326c91fb57ec966e8844153cfde`.
+
+## Tests 0.5.0 (lokal, 2026-12-09)
+
+Lokale Instanz wie bei 0.4.0; Testdaten wie dort (`M02`, `M03` per Battle.net mit `TestAdmin` verknüpft). Zusätzlich
+eine lokale Testgruppe „Offiziere“ (nur ACP-Zugang und das neue Recht) mit dem Benutzer `lo-officer`.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `scripts/build-roster.sh` | gültig; 128 Sprachvariablen verwendet, je 133 vorhanden |
+| Logiktests `character-data-test`, `response-shape-test`, `slug-check-test` | 33, 20 und 12 Prüfungen, 0 Fehler |
+| `tests/roster/character-store-test.php` (neu, 20 Prüfungen: zuordenbar nur ohne Battle.net-Nachweis, in der Region und in der Gilde; Zuordnen, erneut zum selben Benutzer, Main wählbar, Neuzuordnung setzt Main/Zeit/„Zugeordnet von“ zurück; Battle.net-Charakter und unbekannter Benutzer abgelehnt ohne Änderung; Entfernen nur für Offiziers-Zuordnungen; Gilde verlassen beendet die Offiziers-Zuordnung, Battle.net-Zuordnung bleibt; Battle.net-Nachweis leert „Zugeordnet von“; gelöschter Offizier → `NULL`) | 73 Prüfungen, 0 Fehler |
+| Update 0.4.0 → 0.5.0 | `step=success`; Spalte `assignedBy` mit Fremdschlüssel `SET NULL` angelegt |
+| Werte des neuen Rechts nach der Installation | Administratorgruppe 1, alle anderen Gruppen 0 |
+| Deinstallation und Neuinstallation 0.5.0 | danach 0 Tabellen und 0 Gruppenrechte des Pakets; Neuinstallation `step=success`, Integrationstest erneut 73/0 |
+| ACP-Menü als `TestAdmin` | „Charaktere (Loot & Order)“ und „Charaktere zuordnen (Loot & Order)“ |
+| Auswahl | 6 Charaktere (8 Gildenmitglieder ohne die 2 Battle.net-Charaktere) |
+| leeres Absenden | Pflichtfeld-Fehler an beiden Feldern, nichts gespeichert |
+| unbekannter Benutzername | Fehler am Benutzerfeld, nichts gespeichert. Der Core meldet „Bitte füllen Sie dieses Eingabefeld aus“: `UserFormField::readValue()` übernimmt nur vorhandene Benutzer |
+| Battle.net-Charakter per direktem POST | Fehlermeldung, nichts gespeichert (weiterhin 2 Battle.net-Zuordnungen) |
+| `M04` → `TestAdmin` | „Der Eintrag wurde gespeichert.“; Liste: „M04 Surname, 24, Magier, Rang 3, TestAdmin, TestAdmin, Vor einem Moment“; Auswahl zeigt „(zugeordnet: TestAdmin)“; „Meine Charaktere“ zeigt `M04` mit „Offizier“ |
+| Entfernen | „Die Zuordnung wurde entfernt.“, Liste leer |
+| Entfernen-Aktion: GET / POST ohne Token / POST mit Token und ID 0, −1, unbekannt, Battle.net-Charakter | 404 / 400 / je 404 |
+| als `lo-officer` | Menü nur „Charaktere zuordnen“; ACP-Übersicht 403; `M05` zugeordnet („Zugeordnet von lo-officer“) und wieder entfernt |
+| HTML in Charakternamen (Test-Datensatz `X<b>` / `<img src=x onerror=…>`, danach gelöscht) | erster Lauf: doppelt kodiert angezeigt (behoben); nach der Korrektur einfach kodiert, als Text sichtbar, kein Element im Label, kein Dialog |
+| Skriptfehler | keine |
+
+## Versionshinweise 0.4.0 (2026-12-09)
+
+Anlass (Projektverantwortlicher, 2026-12-09): „Ja, mit der Profil-Sidebar weitermachen“.
+
+- **Box „Main-Charakter“** in der Seitenleiste des Benutzerprofils. Sie zeigt den Main des Profilinhabers: Name,
+  Stufe, Klasse, Volk und Gilde. Die Gilde zeigt den Rang, „nicht in der Gilde“ oder „noch nicht abgeglichen“, mit
+  derselben Regel wie „Meine Charaktere“. Dazu kommt der Knopf „Zum Gilden-Roster“. Die Box nutzt das Core-Markup
+  der Profil-Boxen (`section.box`, `dl.plain.dataList` wie die Statistik-Box) und keine eigenen Styles.
+- **Wann die Box erscheint** – nur wenn alle Bedingungen gelten:
+  - der Betrachter hat das Gruppenrecht `user.lootandorder.canViewRoster`. Ohne das Recht (z. B. Gäste) sieht er
+    weder die Box noch, ob ein Main existiert;
+  - das Profil ist nicht geschützt (`isProtected()`). Die Core-Sidebar blendet ihre Boxen in diesem Fall ebenfalls aus;
+  - der Profilinhaber hat einen Main gewählt.
+- **Umsetzung** nach den Erweiterungspunkten des Core 6.2.9, ohne Core-Dateien zu ändern:
+  - Event-Listener `LootAndOrderUserPageMainCharacterListener` auf `wcf\page\UserPage`, Ereignis `assignVariables`
+    (neues PIP `eventListener.xml`). Er lädt den Main über `CharacterStore::getMainCharacter()` (eine Abfrage, nur bei
+    erfülltem Recht und ungeschütztem Profil).
+  - Template-Listener auf `userSidebar`, Ereignis `boxes` (neues PIP `templateListener.xml`). Er bindet
+    `__lootAndOrderUserSidebarMainCharacter.tpl` ein.
+- Build: Die XSDs `eventListener.xsd` und `templateListener.xsd` sind auf 6.2.9 festgelegt (SHA-256). Neue Prüfung:
+  Die Listener-Klasse und das eingebundene Template müssen im Paket liegen. Gegenprobe: Ein falscher Template-Name
+  bricht den Build ab.
+- 2 neue Sprachvariablen je Sprache (115 statt 113).
+- Keine Tabellenänderung.
+- Paket 31 265 Byte, SHA-256 `dec25a67e7268ff9323232c94ea3157ea84e532b318a8ddd2a3feee093c7e247`.
+
+## Tests 0.4.0 (lokal, 2026-12-09)
+
+Lokale Instanz wie bei 0.3.0; Testdaten wie dort (`M02`, `M03` mit `TestAdmin` verknüpft, ohne Main).
+
+| Prüfung | Ergebnis |
+|---|---|
+| `scripts/build-roster.sh` | gültig (inkl. `eventListener.xml`, `templateListener.xml`); 110 Sprachvariablen verwendet, je 115 vorhanden |
+| Logiktests `character-data-test`, `response-shape-test`, `slug-check-test` | 33, 20 und 12 Prüfungen, 0 Fehler |
+| `tests/roster/character-store-test.php` (neu: `getMainCharacter` liefert den Main, keinen ohne Main, für Benutzer 0, nach dem Entfernen und nach Besitzerwechsel) | 53 Prüfungen, 0 Fehler |
+| Update 0.3.0 → 0.4.0 | `step=success` |
+| Profil `TestAdmin` ohne Main | keine Box |
+| Main `M03` in „Meine Charaktere“ gesetzt, danach Profil | 1 Box: „Name M03 Surname, Stufe 35, Klasse Priester, Volk Untoter, Gilde Rang 3“; Knopf führt zum Gilden-Roster (200) |
+| dasselbe Profil als Gast | keine Box |
+| dasselbe Profil mobil (iPhone 13) | Box unter dem Profilinhalt, lesbar |
+| Main wieder entfernt | keine Box (Ausgangszustand) |
+| Skriptfehler | keine |
+
+Nicht lokal geprüft: ein geschütztes Profil und ein zweiter angemeldeter Benutzer ohne Admin-Rechte. Für den
+geschützten Fall sorgen zwei Stellen: Die Box liegt im Core-Template innerhalb von `{if !$user->isProtected()}`, und
+der Listener fragt dann nicht ab. Das Gruppenrecht ist dasselbe wie beim Gilden-Roster (dort mit Gast 403 geprüft).
+
+## 0.4.0 auf der Testinstanz (2026-12-09)
+
+Update von 0.3.0 (Paket 18) als `claude_test`, POST-Abstand 20 s, 14:35–14:37 UTC: alle Schritte bis `step=success`,
+keine Skriptfehler. CI-Build (Lauf 48325471966) gleich dem lokalen Build: 31 265 Byte, SHA-256 `dec25a67…c7e247`.
+Danach nur lesend geprüft; es wurden nur Zahlen und Vergleichsergebnisse ausgegeben, keine Namen.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Gilden-Roster | 8 Zeilen, 1 mit Spieler, 1 mit „Main“: Der Projektverantwortliche hat inzwischen einen Main gewählt |
+| Profil des verknüpften Spielers (als `claude_test`) | 200, 1 Box „Main-Charakter“ mit 5 Angaben |
+| Box gegen Roster-Zeile mit „Main“ | Name, Stufe, Klasse, Volk und Rang jeweils gleich; Knopf führt zum Gilden-Roster |
+| eigenes Profil `claude_test` (keine Charaktere) | 200, keine Box |
+| Profil des verknüpften Spielers als Gast | 200, **Box sichtbar** (siehe Befund) |
+| Fehlerprotokoll | weiterhin 2 Einträge (die alten von 0.1.0) |
+
+**Befund Gastzugriff:** Gäste sehen auf der Testinstanz inzwischen auch das Gilden-Roster (200, 8 Zeilen; bei 0.2.0
+war es 403). Ursache ist der Wert des Gruppenrechts `user.lootandorder.canViewRoster`: Gruppe 1 („Jeder“) steht auf
+„ja“, Gruppe 2 („Gäste“) auf „nein“. Gäste gehören beiden Gruppen an, und bei Ja/Nein-Rechten gilt „ja“, wenn eine
+der Gruppen es hat. Die Box folgt damit dem Recht wie vorgesehen.
+Das Paket-Update hat den Wert nicht gesetzt:
+- Der Core-PIP (`UserGroupOptionPackageInstallationPlugin::saveOption`) schreibt Gruppenwerte nur beim Anlegen einer
+  neuen Option. Bei einer bestehenden Option aktualisiert er nur die Optionszeile.
+- Lokal steht nach demselben Update 0.3.0 → 0.4.0 weiterhin „Jeder“ = 0 und „Gäste“ = 0.
+
+Wer den Wert wann geändert hat, ist nicht festgestellt. Ob Gäste Roster und Main sehen sollen, entscheidet der
+Projektverantwortliche; nicht geändert. **Entschieden 2026-12-09:** „Es ist richtig, dass jeder das Roster sehen
+kann“.
+
+## Versionshinweise 0.3.0 (2026-12-09)
+
+Anlass (Projektverantwortlicher, 2026-12-09): „Ja, mit der Main-Auswahl weitermachen“.
+
+- **Main-Auswahl** in „Meine Charaktere“: neue Spalte „Main“ mit dem Knopf „Als Main festlegen“ je Charakter. Beim
+  aktuellen Main stehen der Hinweis „Main“ am Namen und der Knopf „Main entfernen“. Der Main steht oben in der
+  Liste; ein Erklärsatz unter der Überschrift sagt, wo er erscheint (Gilden-Roster). Alle anderen Charaktere gelten als
+  Twinks. Erfolgsmeldung nach dem Speichern bzw. Entfernen.
+- **Speichern** (`LootAndOrderCharacterMainAction`, `CharacterStore::setMainCharacter`):
+  - nur per POST mit Sicherheitstoken und nur angemeldet;
+  - nur für Charaktere, die dem Benutzer zugeordnet sind; sonst Fehler 404 und keine Änderung;
+  - höchstens ein Main je Benutzer: Ein Aufruf setzt den gewählten Charakter und nimmt allen anderen des Benutzers
+    das Kennzeichen (eine Anweisung in einer Transaktion);
+  - `characterID=0` entfernt den Main.
+- Bestehende Regeln bleiben: Beim erneuten Einlesen desselben Benutzers bleibt der Main erhalten. Wechselt ein
+  Charakter den Besitzer, verliert er das Kennzeichen. Fällt der Main aus dem Konto, hat der Benutzer keinen Main mehr.
+- Barrierefreiheit: Jeder Knopf trägt den Charakternamen im `aria-label` („M03 Surname als Main festlegen“), weil
+  der sichtbare Text in jeder Zeile gleich ist.
+- 7 neue Sprachvariablen je Sprache (113 statt 106). Die Phrasenprüfung im Build liest die beiden Ergebniswerte
+  (`saved`, `removed`) aus der Aktion.
+- Integrationstest: Bricht das Laden von WoltLab ab (z. B. Datenbank nicht erreichbar), endet der Test jetzt mit
+  Exit-Code 1. Bisher war es 0, weil der Fehlerhandler des Core mit 0 beendet.
+- Keine Tabellenänderung, kein neues PIP.
+- Paket 30 253 Byte, SHA-256 `d980a5177bb6178602f9d03d79f8cfcff5b70e691fe2199ed481e0af2ca4dfba`.
+
+## Tests 0.3.0 (lokal, 2026-12-09)
+
+Lokale Instanz wie bei 0.2.0; Testdaten wie dort (`M02`, `M03` mit `TestAdmin` verknüpft), diesmal **ohne** Main.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `scripts/build-roster.sh` | gültig; 108 Sprachvariablen verwendet, je 113 vorhanden |
+| Logiktests `character-data-test`, `response-shape-test`, `slug-check-test` | 33, 20 und 12 Prüfungen, 0 Fehler |
+| `tests/roster/character-store-test.php` (neu: Main setzen, wechseln mit nur einem Main, fremder und unbekannter Charakter abgelehnt ohne Änderung, Entfernen mit 0, Entfernen ohne Charaktere; Schritt 2 nutzt jetzt `setMainCharacter`) | 49 Prüfungen, 0 Fehler |
+| Abbruch-Wächter des Integrationstests | Datenbank gestoppt: Exit-Code 1 („aborted before the summary“); vorhandene Fixture-Daten: weiterhin Exit-Code 2 |
+| Update 0.2.0 → 0.3.0 | `step=success` |
+| „Meine Charaktere“: Main setzen (`M03`), wechseln (`M02`), entfernen | jeweils Erfolgsmeldung; Hinweis „Main“ und Knopf „Main entfernen“ nur beim Main, Main zuerst; nach dem Entfernen kein Main |
+| Gilden-Roster nach dem Wechsel | „TestAdmin Main“ bei `M02`, „TestAdmin“ bei `M03` |
+| `aria-label` der Knöpfe | „M03 Surname als Main festlegen“, „M02 Surname als Main festlegen“ |
+| Aufruf per GET | 404 |
+| POST ohne Sicherheitstoken | 400 |
+| POST mit Token: unbekannte ID, negative ID, fremder Charakter (`M01`, ohne Besitzer) | je 404; danach weiterhin kein Main in der Datenbank (`isMain = 1`: 0 Zeilen) |
+| Skriptfehler | keine |
+
+## 0.3.0 auf der Testinstanz (2026-12-09)
+
+Update von 0.2.0 (Paket 18) als `claude_test`, POST-Abstand 20 s, 14:19–14:21 UTC: alle Schritte bis `step=success`,
+keine Skriptfehler. Danach nur lesend geprüft. Ein Main wurde **nicht** gesetzt: Das ist die Wahl des
+Projektverantwortlichen, und `claude_test` hat keine Charaktere.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Gilden-Roster | 8 Zeilen, 1 mit Spieler, 0 mit „Main“ (noch keiner gewählt) |
+| Main-Aktion per GET | 404 |
+| „Meine Charaktere“ als `claude_test` | 200, keine Charaktere, keine Main-Knöpfe |
+| Cronjob-Protokoll, Gildenabgleich | letzter Lauf 14:22:30 UTC „Erfolgreich“, gut eine Stunde nach dem Lauf um 13:26:24 UTC: Der stündliche Abgleich läuft weiter von selbst |
+| Fehlerprotokoll | weiterhin 2 Einträge (die alten von 0.1.0) |
+
+Offen: Der Projektverantwortliche wählt in „Meine Charaktere“ einen Main; danach steht „Main“ im Gilden-Roster.
+
+## Versionshinweise 0.2.0 (2026-12-09)
+
+Anlass (Projektverantwortlicher, 2026-12-09): „Ja, mit der Roster-Seite weitermachen“. Phase 3 sieht eine
+Roster-Seite als List View vor (`docs/guild-plugins-evaluation.md` §2.3, §3 Nr. 5). Umgesetzt ist sie als **Grid View**
+des Core (6.2, wie die Moderationsliste `ModerationQueueGridView`): Ein Roster ist eine Tabelle mit festen Spalten, und
+die Grid View bringt Sortierung per Spaltenkopf, Filterdialog und Seitenblättern ohne eigenes JavaScript mit.
+
+- **Seite „Gilden-Roster“** (`LootAndOrderRosterPage`, `LootAndOrderRosterGridView`, `RosterCharacterList`):
+  - Zeigt alle Charaktere mit Rang aus dem letzten Gildenabgleich in der eingestellten Region.
+  - Spalten: Name (Vor- und Nachname), Stufe, Klasse, Volk, Rang, Spieler. Der Spieler steht nur bei verknüpften
+    Charakteren, als Link aufs Profil. Hat er den Charakter als Main markiert, steht ein Hinweis „Main“ daneben.
+  - Sortierbar nach Name, Stufe, Rang und Spieler; Standard: Rang aufsteigend (Gildenmeister zuerst).
+  - Filter: Name (Teiltext), Stufe (von–bis), Klasse, Volk und Rang (nur Werte, die im Roster vorkommen), Spieler
+    (mit/ohne).
+  - 50 Zeilen je Seite. Über der Tabelle steht der Zeitpunkt des letzten erfolgreichen Gildenabgleichs bzw. „noch
+    nicht abgeglichen“.
+- **Gruppenrecht** `user.lootandorder.canViewRoster` („Kann das Gilden-Roster sehen“, ACP: Benutzergruppe → Benutzer →
+  Loot & Order). Standard: **Gäste nein, alle registrierten Gruppen ja** (Core-PIP: `userdefaultvalue` gilt für alle
+  Gruppen außer „Jeder“ und „Gäste“). Geprüft wird es von der Seite und zusätzlich in `isAccessible()` der Grid View,
+  weil der Core die Zeilen beim Sortieren und Filtern über eine eigene Schnittstelle (`core/grid-views/rows`)
+  nachlädt.
+- **Menüeintrag** „Gilden-Roster“ unter „Mitglieder“ im Hauptmenü. Er ist nur mit dem Recht sichtbar (Seitenrecht in
+  `page.xml`) und lässt sich im ACP unter Darstellung → Menüs verschieben oder abschalten.
+- `Character::getGuildRankLabel()`; 13 neue Sprachvariablen je Sprache (106 statt 95).
+- **Update-Weg:** Die Anweisungen für `0.*` kommen um `userGroupOption` und `menuItem` erweitert. Keine
+  Tabellenänderung.
+- Noch **ohne** Main-Auswahl: Die Spalte zeigt „Main“, sobald ein Main gesetzt ist; die Auswahl in „Meine Charaktere“
+  folgt als Nächstes.
+- Paket 29 085 Byte, SHA-256 `6fa91a632afdff4d0b79469852f5bc9ace8ed57b5facaaf906187bc1254b4bcb`.
+
+## Tests 0.2.0 (lokal, 2026-12-09)
+
+Lokale Instanz wie bei 0.1.2 (Core 6.2.9, PHP 8.3.6, MariaDB 10.11.14). Testdaten: Gildenabgleich mit dem bereinigten
+Roster-Fixture (8 Mitglieder `M01 … M08`), zwei Charaktere (`M02`, `M03`) mit `TestAdmin` verknüpft, `M02` per SQL als
+Main markiert (eine Auswahl gibt es noch nicht).
+
+| Prüfung | Ergebnis |
+|---|---|
+| `scripts/build-roster.sh`: XSD 6.2.9 (zusätzlich `menuItem.xsd`, `userGroupOption.xsd`, SHA-256 gepinnt), PHP-Syntax, Sprachvariablen (zusätzlich Gruppenrecht mit Beschreibung) | gültig; 101 verwendet, je 106 vorhanden |
+| Logiktests `character-data-test`, `response-shape-test`, `slug-check-test` | 33, 20 und 12 Prüfungen, 0 Fehler |
+| `tests/roster/character-store-test.php` (neu: `RosterCharacterList` mit 8 Mitgliedern, Besitzer bei verknüpftem Charakter, Ranglabel Gildenmeister, andere Region ausgeschlossen) | 43 Prüfungen, 0 Fehler; Instanz danach unverändert |
+| Update 0.1.2 → 0.2.0 | `step=success`; Recht (Werte je Gruppentyp: Jeder 0, Gäste 0, Benutzer 1, übrige 1), Menüeintrag unter `com.woltlab.wcf.MembersList`, Seite mit Recht angelegt |
+| Seite als Gast | HTTP 403, kein Menüeintrag |
+| Seite als `TestAdmin` | 200; Spalten Name, Stufe, Klasse, Volk, Rang, Spieler; 8 Zeilen, `M01` „Gildenmeister“ zuerst; `M02` „TestAdmin Main“, `M03` „TestAdmin“; keine Skriptfehler |
+| Sortierung per Klick auf „Stufe“ | 10, 10, 17, 24, 25, 25, 35, 49 |
+| Filter per URL: Spieler „mit“, Rang 0, Name „m0“ | 2, 1 und 8 Zeilen |
+| Filterdialog: Felder; Klasse „Priester“ | Name, Stufe, Klasse, Volk, Rang, Spieler; Klassen-Auswahl nur mit vorkommenden Klassen; 3 Zeilen, Filterknopf „Klasse: Priester“ |
+| Ungültige Filterwerte (`player=x`, `classID=999`) | 200, Filter ignoriert, 8 Zeilen |
+| Zeilen-Schnittstelle `core/grid-views/rows` | als Gast 403 `permission_denied`, als `TestAdmin` 200 mit 8 Zeilen |
+| Handy (iPhone 13) | Seite ohne horizontalen Überlauf; die Tabelle scrollt waagerecht im Container des Core (`gridView__tableContainer`, `overflow-x: auto`) |
+| ACP: Benutzergruppe „Benutzer“ | Reiter „Loot & Order“ mit „Kann das Gilden-Roster sehen“, Wert „Ja“, Beschreibung angezeigt |
+| Deinstallation | Tabellen, Recht samt Kategorie, Menüeintrag, Seiten und Phrasen entfernt (je 0) |
+| Neuinstallation 0.2.0 | 3 Tabellen, Recht, Kategorie, Menüeintrag, 2 Seiten, 16 neue Phrasen; Integrationstest erneut 43/43; Seitentest wie oben |
+
+## 0.2.0 auf der Testinstanz (2026-12-09)
+
+Update von 0.1.2 (Paket 18) als `claude_test`, POST-Abstand 20 s, 13:55–13:57 UTC: alle Schritte bis `step=success`,
+keine Skriptfehler. Danach nur lesend geprüft. Ausgegeben wurden nur Zählwerte und nicht personenbezogene Spalten;
+die Namen stehen nicht im Repository.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Seite als Gast | HTTP 403, kein Menüeintrag; Zeilen-Schnittstelle 403 |
+| Seite als `claude_test` | 200; Stand „letzter Gildenabgleich“ 13:37:40 UTC; Spalten Name, Stufe, Klasse, Volk, Rang, Spieler |
+| Inhalt | 8 Zeilen: 1 × „Gildenmeister“ (erste Zeile), 7 × „Rang 3“. Stufen 49, 17, 35, 24, 25, 25, 10, 10; Klassen Paladin 1, Jäger 1, Priester 3, Magier 1, Druide 2. Das stimmt mit dem Roster aus Phase 2 überein (Fixture `guild-roster.json`) |
+| Spieler | 1 Zeile mit Spieler (der Gildenmeister, verknüpft durch den Projektverantwortlichen), kein Main-Hinweis (noch keine Auswahl) |
+| Menüeintrag „Gilden-Roster“ | vorhanden |
+| Fehlerprotokoll | weiterhin 2 Einträge (die alten von 0.1.0) |
+
+## Versionshinweise 0.1.2 (2026-12-09)
+
+Anlass (Projektverantwortlicher, 2026-12-09): „Ja, 0.1.2 mit Slug-Prüfung bauen“. Die Kontoantwort
+`/profile/user/wow` enthält kein Feld `slug`. Der Parser nimmt den Slug aus `character.href`, und ob er dem
+Roster-Slug entspricht, war nicht belegt (Befund 2 in `docs/blizzard-api-forever.md` §4).
+
+- **Slug-Prüfung** (`AccountProfileReport::checkSlugs`): Bei jeder Verknüpfung bzw. jedem Neu-Einlesen zählt das
+  Paket **ohne Werte**:
+  - wie viele übernommene Charaktere der Regel `lowercase(name-surname)` folgen (Phase 2: 8/8 im Roster), wie viele
+    nur `lowercase(name)` haben, wie viele anders gebildet sind und wie viele keinen Nachnamen haben;
+  - bei wie vielen der Slug dem Wert gleicht, den der Gildenabgleich für denselben Charakter gespeichert hat.
+    Verglichen wird nur, wo der Gildenabgleich als letzte Quelle geschrieben hat (`lastRosterSeen >= lastUpdate`,
+    neue Methode `CharacterStore::getRosterSlugs`), und zwar **vor** dem Speichern der Kontodaten.
+- **ACP-Übersicht**, Abschnitt „Letzte Battle.net-Kontoantwort“: neue Zeilen „Slug-Regel“ und „Slug laut
+  Gildenabgleich“. Eine noch mit 0.1.1 eingelesene Antwort zeigt „nicht erfasst (Antwort vor Version 0.1.2
+  eingelesen)“; bei HTTP 404 entfallen die Zeilen.
+- 5 neue Sprachvariablen je Sprache (95 statt 90). Keine Tabellenänderung, kein neues PIP; Update-Weg `0.*` wie bisher.
+- Paket 25 841 Byte, SHA-256 `59675c7abc91faef0d555ef3c9515f901069f72f60cb1db1d47f45dc4abf5064`.
+
+Nach dem Update auf der Testinstanz muss der Projektverantwortliche einmal „Charaktere neu einlesen“; erst dann
+stehen die Zahlen in der ACP-Übersicht.
+
+## Tests 0.1.2 (lokal, 2026-12-09)
+
+Lokale Instanz wie bei 0.1.1 (Core 6.2.9, PHP 8.3.6, MariaDB 10.11.14).
+
+| Prüfung | Ergebnis |
+|---|---|
+| `scripts/build-roster.sh`: XSD 6.2.9, PHP-Syntax, Sprachvariablen | gültig; 90 verwendet, je 95 vorhanden |
+| `php tests/roster/character-data-test.php` | 33 Prüfungen, 0 Fehler |
+| `php tests/roster/response-shape-test.php` | 20 Prüfungen, 0 Fehler |
+| `php tests/roster/slug-check-test.php` (neu: synthetische Kontoantwort, Roster-Vergleich, Einordnung je Fall, Umlaute, nur Zahlen im Ergebnis) | 12 Prüfungen, 0 Fehler. Der erste Lauf hatte 3 Fehler im Test selbst (Array-Vergleich mit `===` prüft die Schlüsselreihenfolge), korrigiert. Gegenprobe mit `strtolower` statt `mb_strtolower`: Umlaut-Fall schlägt fehl, wie erwartet |
+| `tests/roster/character-store-test.php` (neu: `getRosterSlugs` vor dem ersten Abgleich leer, danach 7 Roster-Slugs; ein später aus anderer Quelle geschriebener Charakter zählt nicht; unbekannte ID und andere Region) | 39 Prüfungen, 0 Fehler; Instanz danach unverändert |
+| Update 0.1.1 → 0.1.2 über das ACP | `step=success`, keine Skriptfehler |
+| ACP-Übersicht mit Bericht aus der synthetischen Antwort (Roster-Slugs: M01 gleich, X02 absichtlich anders) | „6 geprüft: 6 folgen der Regel …, 0 nur Name, 0 anders, 0 ohne Nachnamen“, „1 von 2 gleich“; keine Skriptfehler |
+| ACP-Übersicht mit Bericht im Format von 0.1.1 | „nicht erfasst (Antwort vor Version 0.1.2 eingelesen)“ |
+| Registry-Eintrag `accountProfileShape` nach den Darstellungstests | auf den vorherigen Wert zurückgesetzt, gleich geprüft |
+
+Nicht lokal prüfbar: die Zahlen für die echte Kontoantwort. Sie folgen auf der Testinstanz nach Update und Neu-Einlesen.
+
+## 0.1.2 auf der Testinstanz (2026-12-09)
+
+Update von 0.1.1 (Paket 18) als `claude_test`, POST-Abstand 20 s, 13:32–13:34 UTC: alle Schritte bis `step=success`,
+keine Skriptfehler. Danach nur lesend geprüft (ACP-Übersicht, Cronjob-Protokoll, Fehlerprotokoll):
+
+| Prüfung | Ergebnis |
+|---|---|
+| Version in der Paketliste | 0.1.2 (Paket 18) |
+| Abschnitt „Letzte Battle.net-Kontoantwort“ | „1 Spielkonto, 6 Charaktere, davon 6 übernommen“; „Slug-Regel: nicht erfasst (Antwort vor Version 0.1.2 eingelesen)“, wie erwartet, weil die Antwort noch mit 0.1.1 eingelesen wurde |
+| **Cronjob** „Gleicht die Gildenzugehörigkeit mit dem Gilden-Roster der Blizzard-API ab“ | Cronjob-Protokoll: Lauf um 13:26:24 UTC, „Erfolgreich“. Der Eintrag im Cronjob-Protokoll belegt einen Lauf durch den Cronjob, nicht durch den Knopf oder eine Verknüpfung. Die bekannten manuellen Auslöser lagen früher (Knopf 13:04 UTC, Neu-Einlesen 13:15:47 UTC). Die ACP-Übersicht zeigt denselben Zeitpunkt als letzten Abruf: erfolgreich, 8 Mitglieder |
+| Fehlerprotokoll | weiterhin nur die 2 Einträge des abgebrochenen ersten Installationsversuchs von 0.1.0 |
+
+Neu einlesen durch den Projektverantwortlichen (13:37:40 UTC), danach nur lesend geprüft:
+
+| Prüfung | Ergebnis |
+|---|---|
+| Inhalt | „1 Spielkonto, 6 Charaktere, davon 6 übernommen“ |
+| **Slug-Regel** | „6 geprüft: 6 folgen der Regel „Name-Nachname“ in Kleinbuchstaben, 0 nur Name, 0 anders, 0 ohne Nachnamen“ |
+| **Slug laut Gildenabgleich** | „1 von 1 gleich“. Nur der Gildenmeister hat einen Slug aus dem Gildenabgleich; die übrigen 5 verknüpften Charaktere sind nicht in der Gilde (wie bei 0.1.1 gesehen) |
+| Aufbau der Antwort | zeilengleich mit `tests/fixtures/blizzard-forever/account-profile-shape.txt` |
+| Gildenabgleich | 13:37:40 UTC erfolgreich, 8 Mitglieder (ausgelöst durch das Neu-Einlesen; das Cronjob-Protokoll zeigt als letzten Cronjob-Lauf weiterhin 13:26:24 UTC) |
+| Fehlerprotokoll | weiterhin 2 Einträge (die alten von 0.1.0) |
+
+Ergebnis: Der Slug aus der Kontoantwort folgt bei allen 6 Charakteren der Roster-Regel und gleicht beim Gildenmeister
+dem Roster-Slug. Befund 2 in `docs/blizzard-api-forever.md` §4 ist damit belegt. Für Umlaute und Apostrophe bleibt
+die Regel ungeprüft (keine solchen Namen im Bestand).
+
+## Versionshinweise 0.1.1 (2026-12-09)
+
+Anlass (Projektverantwortlicher, 2026-12-09, mit Bildschirmfoto von „Meine Charaktere“): „Ja, 0.1.1 mit
+ACP-Übersicht bauen. Auf dem Bild stimmt die Darstellung beim Charakter [Name] nicht. Er ist der Gildenmeister der
+Gilde.“ Ursache: 0.1.0 kannte das Gilden-Roster noch nicht. Jeder Charakter hatte keinen Rang, und die Seite zeigte
+das als „nicht in der Gilde“. Diese Aussage war falsch, denn die Gildenzugehörigkeit war schlicht unbekannt.
+
+- **Gildenabgleich** (`GuildRosterSync`, `CharacterStore::applyGuildRoster`) nach den Löschregeln aus §2.6:
+  - Ein Abruf von `/data/wow/guild/<slug>/roster` setzt Rang, Stufe, Klasse, Volk und Namen aller Mitglieder.
+  - Ein Mitglied, das fehlt, verliert den Rang erst beim **zweiten Fehlen in Folge**.
+  - Ohne Zuordnung zu einem Benutzer wird ein Charakter danach gelöscht; ein verknüpfter Charakter bleibt mit
+    „nicht in der Gilde“.
+  - Ein fehlgeschlagener, leerer oder unlesbarer Abruf (HTTP-Fehler, 404, keine lesbaren Mitglieder) **ändert
+    nichts** und zählt nicht als Fehlen.
+  - Der Status steht in der Registry: Zeit, Ergebnis, Mitgliederzahl, letzter Erfolg, Fehlermeldung ohne
+    Zugangsdaten.
+  - Wann abgeglichen wird:
+    - stündlich per Cronjob `de.pf90.lootandorder.roster.guildRoster` (zufällige Minute, `@hourly`; WoltLab führt
+      Cronjobs bei Seitenaufrufen aus);
+    - nach jeder Battle.net-Verknüpfung;
+    - über den Knopf „Gilde jetzt abgleichen“ in der ACP-Übersicht.
+- **Gildenspalte:**
+  - Rang 0 heißt „Gildenmeister“ (vom Projektverantwortlichen bestätigt, die API liefert keine Rangnamen), andere
+    Ränge weiterhin „Rang <n>“.
+  - Vor dem ersten erfolgreichen Abgleich steht „noch nicht abgeglichen“ statt „nicht in der Gilde“.
+- **ACP-Übersicht** „Benutzer › Charaktere (Loot & Order)“, nur lesend, für Administratoren mit
+  `admin.configuration.canEditOption` (dieselben, die die Zugangsdaten verwalten). Inhalt:
+  - Status des Gildenabgleichs mit Knopf „Gilde jetzt abgleichen“ (POST mit CSRF-Token);
+  - Aufbau der letzten Antwort von `/profile/user/wow`: nur Feldnamen, Typen und Anzahl, keine Werte und kein Bezug
+    zu einem Benutzer (`ResponseShape`, `AccountProfileReport`; Feldnamen, die keine Bezeichner sind, erscheinen
+    als `?`);
+  - verknüpfte Battle.net-Konten mit Benutzer, Region, Zahl der Charaktere und Zeitpunkten, ohne Konto-ID;
+  - alle gespeicherten Charaktere mit Gilde, Benutzer, Nachweis und Main-Kennzeichen.
+
+  Das ACP-Menü entsteht in WoltLab 6.2 über das Ereignis `ItemCollecting` (`AcpMenuItemCollectingListener` des Core).
+  Das Paket hängt sich über `lib/bootstrap/de.pf90.lootandorder.roster.php` dort ein, nicht über `acpMenu.xml`.
+- **Korrekturen:**
+  - Ein Registry-Wert, der erst in derselben Anfrage geschrieben wurde, war beim erneuten Lesen noch `null`. Das
+    betraf den Status des Gildenabgleichs und das App-Token: Beim allerersten Abruf hätte das Paket in derselben
+    Anfrage ein zweites Token geholt. Ursache im Core 6.2.9: `RegistryHandler::set()` aktualisiert den eigenen Cache
+    nicht, solange für das Paket noch kein Eintrag geladen war, und schreibt erst beim Ende der Anfrage. Beide
+    Klassen halten den Wert jetzt zusätzlich im Speicher.
+  - Eine Quelle ohne Nachnamen überschreibt einen bekannten Nachnamen nicht mehr mit einem Leerwert.
+- **Update-Weg:** Die Anweisungen für `0.*` kommen um `acpTemplate` und `cronjob` erweitert. Keine Änderung an den
+  Tabellen; vorhandene Konten und Zuordnungen bleiben erhalten (geprüft).
+- Paket 24 358 Byte, SHA-256 `8231c1bdfec87979314256d2d30c8cf5dbac1dee52e26cfc0d1da448c1da9c14` (zwei Builds
+  byte-gleich).
+
+## Auswertung der Verknüpfung (Testinstanz, 0.1.0, 2026-12-09)
+
+Quelle: Rückmeldung und Bildschirmfoto des Projektverantwortlichen sowie das Fehlerprotokoll der Instanz. Die
+Charakternamen stehen nicht im Repository.
+
+| Befund | Beleg |
+|---|---|
+| Token-Tausch, `https://oauth.battle.net/userinfo` und `/profile/user/wow` (`profile-forever-eu`) funktionieren | Meldung „Battle.net-Konto verknüpft: 6 Charaktere aus 1 Spielkonto übernommen.“; Fehlerprotokoll: nur die zwei Einträge des abgebrochenen ersten Installationsversuchs (12:34 UTC), keiner danach |
+| Parser liest die Kontoantwort | 6 Charaktere mit zweiteiligem Namen, Stufe (1–49), Klasse und Volk; alle Klassen und Völker übersetzt, also IDs aus dem statischen Index |
+| Rang 0 = Gildenmeister | Angabe des Projektverantwortlichen; Stufe 49, Paladin, Untoter stimmen mit dem Roster-Mitglied Rang 0 aus Phase 2 überein (Fixture `M01`). Von den 6 Charakteren stand in der Phase-2-Abfrage nur dieser im Roster |
+| Gildenspalte falsch | Alle 6 zeigten „nicht in der Gilde“, weil 0.1.0 keinen Gildenabgleich hatte; behoben in 0.1.1 |
+| Feldaufbau der Antwort | belegt nach „Charaktere neu einlesen“ mit 0.1.1 (13:15:47 UTC): eigenes Feld `surname`, Slug nur im Link `character.href`, kein Realm, zusätzlich `ruleset`, `gender`, `protected_character`; alle vom Parser gelesenen Felder vorhanden, 6/6 übernommen. Einzelheiten: `docs/blizzard-api-forever.md` §4 |
+
+## Tests 0.1.1 (lokal, 2026-12-09)
+
+Lokale Instanz wie bei 0.1.0 (Core 6.2.9, PHP 8.3.6, MariaDB 10.11.14).
+
+| Prüfung | Ergebnis |
+|---|---|
+| `scripts/build-roster.sh`: XSD 6.2.9 (zusätzlich `cronjob.xsd`), PHP-Syntax | gültig, ohne Fehler |
+| `php tests/roster/character-data-test.php` | 28 Prüfungen, 0 Fehler |
+| `php tests/roster/response-shape-test.php` (neu: Zusammenführen von Listen, gemischte Typen, keine Werte in der Beschreibung, Schlüssel ohne Bezeichnerform als `?`, Tiefenbegrenzung, Textdarstellung) | 20 Prüfungen, 0 Fehler (eine falsch erwartete Einrückung im Test selbst korrigiert) |
+| Sprachvariablen de/en (zusätzlich ACP-Templates und Ergebnisse des Abgleichs) | 85 verwendet, je 90 vorhanden |
+| `tests/roster/character-store-test.php` (neu: Gildenabgleich mit Roster-Fixture, zweimaliges Fehlen, unlesbare Antworten, Rückkehr, Nachname; Vorbedingung „keine Fixture-IDs auf der Instanz“) | 36 Prüfungen, 0 Fehler; Datenbank und Registry danach unverändert. Der erste Lauf fand den Registry-Fehler (siehe Korrekturen) |
+| Update 0.1.0 → 0.1.1 (0.1.0 aus Commit `1f06469` neu gebaut, byte-gleich `392f7b7a…`) mit vorhandenem Konto und Main-Charakter | ohne Fehler; Konto, Zuordnung und Main erhalten; Cronjob und ACP-Template angelegt; Bootstrap in `lib/bootstrap.php` eingetragen |
+| Deinstallation 0.1.1 | Tabellen, Cronjob, ACP-Template, Registry-Einträge und Bootstrap entfernt |
+| Darstellung ohne Abgleich (Konto mit 3 Fixture-Charakteren) | Gildenspalte „noch nicht abgeglichen“ (Frontend und ACP); ACP-Übersicht mit Feldaufbau, Konto und Charakteren; keine Skriptfehler |
+| Darstellung nach Abgleich mit dem Roster-Fixture | `M01` „Gildenmeister“, übrige „Rang 3“; ACP: 8 Mitglieder, „Abgleich erfolgreich“ |
+| ACP-Menü | „Charaktere (Loot & Order)“ unter „Benutzer“, aktiv markiert |
+| Knopf „Gilde jetzt abgleichen“ mit Platzhalter-Zugangsdaten | Meldung „Abruf fehlgeschlagen; nichts geändert.“, Status „HTTP 401 for POST https://oauth.battle.net/token“ (Anfrage mit Platzhalterwerten an Blizzard, keine echten Zugangsdaten); GET 404, POST ohne Token 400 |
+| Cronjob-Klasse direkt ausgeführt | Status „error“ (Platzhalter), Mitgliederzahl und letzter Erfolg des vorigen Abgleichs bleiben erhalten |
+
+Nicht lokal prüfbar: echter Roster-Abruf über den Cronjob bzw. den Knopf und der Feldaufbau der echten Kontoantwort.
+Beides folgt auf der Testinstanz.
+
+CI-Lauf auf `ae6622d` grün und byte-gleich: 24 358 Byte, SHA-256 `8231c1bd…`.
+
+## 0.1.1 auf der Testinstanz (2026-12-09)
+
+Update von 0.1.0 (Paket 18) als `claude_test`, POST-Abstand 20 s, 13:01–13:03 UTC: alle Schritte 200 bis
+`step=success`, keine Skriptfehler.
+
+ACP-Übersicht vor und nach einem Klick auf „Gilde jetzt abgleichen“ (Namen bei der Auswertung maskiert, nicht im
+Repository):
+
+| | vorher | nachher |
+|---|---|---|
+| Gildenabgleich | „noch nie“ | „Abgleich erfolgreich“, 8 Mitglieder (wie in Phase 2), 13:04 UTC |
+| Verknüpfte Konten | 1 (6 Charaktere) | unverändert |
+| Charaktere | 6, alle „noch nicht abgeglichen“ | 13. Der Charakter mit Stufe 49, Paladin, Untoter: **„Gildenmeister“**. Die übrigen 5 verknüpften: „nicht in der Gilde“, wie im Roster. Dazu 7 Gildenmitglieder ohne Benutzer mit „Rang 3“ |
+| Letzte Kontoantwort | „noch kein Konto verknüpft oder neu eingelesen“ | unverändert |
+
+Damit zeigt die Seite „Meine Charaktere“ des Projektverantwortlichen den Gildenmeister richtig an: Sie nutzt
+dieselbe Spalte wie die ACP-Übersicht.
+
+Neu einlesen durch den Projektverantwortlichen (13:15:47 UTC): Die ACP-Übersicht zeigt „1 Spielkonto, 6 Charaktere,
+davon 6 übernommen“ und den Feldaufbau. Damit ist Phase-2-Prüfung 5 vollständig belegt (Auswertung in
+`docs/blizzard-api-forever.md` §4). Nachtest der Logik ohne Paketänderung (Archiv unverändert, byte-gleich
+`8231c1bd…`):
+
+| Prüfung | Ergebnis |
+|---|---|
+| `php tests/roster/character-data-test.php` (neu: synthetische Kontoantwort im festgehaltenen Aufbau) | 33 Prüfungen, 0 Fehler |
+| Gegenprobe: Parser liest `surname` nicht (Kopie in einem Testverzeichnis) | 2 Prüfungen schlagen fehl, wie erwartet |
+
+Offen:
+
+- Slug der Charaktere aus der Kontoantwort: Wert nicht festgehalten (s. Befund 2 in §4 des Prüfprotokolls).
+  Vorschlag für die nächste Paketversion: Die ACP-Übersicht zählt ohne Werte, bei wie vielen Charakteren
+  Slug = `lowercase(name-surname)` gilt.
+- Ob der stündliche Cronjob läuft, zeigt der Zeitpunkt „Letzter Abruf“ in den folgenden Stunden. WoltLab führt
+  Cronjobs nur bei Seitenaufrufen aus.
+  **Erledigt** (2026-12-09, siehe „0.1.2 auf der Testinstanz“): Der Cronjob lief um 13:26:24 UTC von selbst.
+
+## Versionshinweise 0.1.0 (2026-12-09)
+
+- **Einstellungen** im ACP unter „Konfiguration › Optionen › Loot & Order“:
+  - Tab „Blizzard-API“: Client-ID, Client-Secret, Region (EU/US/KR/TW, Standard EU), Namespace Profil-API (Standard
+    `profile-forever-eu`) und Namespace statische Daten (Standard `static-forever-eu`).
+  - Tab „Gilde“: Gilden-Slug (Standard `loot-and-order`).
+  - Die Beschreibung der Client-ID zeigt die Redirect-URL, die im Blizzard-API-Client eingetragen werden muss.
+  - Zugangsdaten kommen nur ins ACP, nicht ins Repository (AGENTS.md).
+- **Battle.net-Verknüpfung** (`wcf\action\LootAndOrderBattleNetAction`, URL `index.php?loot-and-order-battle-net/`):
+  - Nur für angemeldete Benutzer, kein Login-Ersatz. Ohne Zugangsdaten antwortet die Seite mit 404, wie es die
+    Core-Basisklasse vorsieht.
+  - Ablauf über die Core-Basisklasse `AbstractOauth2AuthAction` (6.2.9) mit `state`-Prüfung. Scope `openid wow.profile`.
+    Die Client-Authentifizierung beim Token-Tausch läuft per HTTP-Basic, wie in Blizzards Dokumentation gezeigt.
+  - Gelesen werden die Konto-ID (`https://oauth.battle.net/userinfo`, Feld `sub`) und die Charaktere des Kontos (`/profile/user/wow` im
+    eingestellten Profil-Namespace).
+  - Gespeichert werden nur die Konto-ID und die Charakterdaten. BattleTag und Benutzer-Token werden nicht gespeichert.
+  - Ein Battle.net-Konto gehört höchstens einem Benutzer. Ist es schon mit einem anderen Benutzer verknüpft, erscheint
+    die Meldung „bereits mit einem anderen Benutzerkonto verknüpft“.
+- **Seite „Meine Charaktere“** im Benutzermenü unter „Benutzerkonto verwalten“
+  (`index.php?loot-and-order-character-list/`):
+  - Knöpfe „Mit Battle.net verknüpfen“, „Charaktere neu einlesen“ und „Verknüpfung aufheben“. Aufheben geht nur per
+    POST mit CSRF-Token.
+  - Tabelle mit Name, Stufe, Klasse, Volk, Gilde (Rang) und Nachweis (Battle.net/Offizier).
+  - Klassen- und Volksnamen sind Sprachvariablen nach Blizzard-ID (9 Klassen, 10 Völker aus dem statischen Index).
+    Unbekannte IDs erscheinen als Zahl.
+- **Datenbank** (Database-PIP, `acp/database/install_de.pf90.lootandorder.roster.php`; bei der Deinstallation entfernt):
+  - `wcf1_lootandorder_character`: Schlüssel (Region, Blizzard-Charakter-ID).
+  - `wcf1_lootandorder_character_to_user`: ein Benutzer je Charakter, Nachweisart, Main-Kennzeichen.
+  - `wcf1_lootandorder_battlenet_account`: ein Konto je Benutzer, Konto eindeutig je Region.
+  - Fremdschlüssel mit `ON DELETE CASCADE` auf `wcf1_user`: Wird ein Benutzer gelöscht, verschwinden sein Konto und
+    seine Zuordnungen.
+- **Regeln beim Speichern** (`CharacterStore`, §2.6/§6):
+  - Ein Battle.net-Nachweis hat Vorrang vor einer Zuordnung durch Offiziere.
+  - Wechselt der Besitzer, wird das Main-Kennzeichen zurückgesetzt.
+  - Ein Charakter, der nicht mehr im Konto ist, verliert die Zuordnung.
+  - Ein Charakter ohne Gildenrang und ohne Zuordnung wird gelöscht.
+- Voraussetzung: WoltLab Suite Core 6.2.9; 7.0.0 Alpha 1 ist ausgeschlossen. Keine Abhängigkeit von Forum, Kalender oder
+  den anderen Loot-&-Order-Paketen.
+- Paket 15 826 Byte, SHA-256 `392f7b7ad6f6483c567bfaaf8e80fc2bf97f8fa7105a5fdeda2de2cea74c3339` (zwei Builds
+  byte-gleich).
+
+## Einrichtung (Projektverantwortlicher)
+
+1. Paket installieren (CI-Artefakt `pakete-<commit>` oder nach dem Merge `releases/roster/<version>/`).
+2. Im Blizzard Developer Portal beim API-Client die Redirect-URL aus der Beschreibung der Option „Client-ID“
+   eintragen. Für die Testinstanz ist das `https://woltlab.pf90.de/index.php?loot-and-order-battle-net/`.
+3. Client-ID und Client-Secret im ACP eintragen (Konfiguration › Optionen › Loot & Order).
+4. „Meine Charaktere“ → „Mit Battle.net verknüpfen“.
+
+## Tests 0.1.0 (lokal, 2026-12-09)
+
+Lokale Instanz: WoltLab Suite Core 6.2.9, PHP 8.3.6, MariaDB 10.11.14.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `scripts/build-roster.sh`: XSD 6.2.9 (package, option, page, userMenu, language de/en) | gültig |
+| PHP-Syntax aller Paketdateien | ohne Fehler |
+| `php tests/roster/character-data-test.php` (Umwandlung der API-Antworten, bereinigte Fixtures) | 28 Prüfungen, 0 Fehler |
+| Sprachvariablen: jede in PHP/Templates/XML verwendete Variable in de und en, gleiche Menge in beiden | 54 verwendet, je 59 vorhanden (5 Optionsbeschreibungen zusätzlich) |
+| Reproduzierbarkeit: zwei Builds | byte-gleich |
+| Installation über das ACP | ohne Fehler; 3 Tabellen, 6 Optionen, Seite, Benutzermenüpunkt angelegt |
+| Deinstallation | Tabellen, Optionen und Sprachvariablen entfernt; Neuinstallation ohne Fehler |
+| `tests/roster/character-store-test.php /var/www/wsc` (als `www-data`; Integrationstest in einer Transaktion, die zurückgerollt wird) | 21 Prüfungen, 0 Fehler; Instanz danach unverändert |
+| ACP-Seite „Loot & Order“ | 2 Tabs, 6 Felder, Region mit 4 Werten, Redirect-URL in der Beschreibung der Client-ID |
+| Gast ruft Verknüpfung bzw. „Meine Charaktere“ auf | 403 |
+| Angemeldet, ohne Zugangsdaten: Verknüpfung | 404 (`isEnabled()` der Core-Basisklasse) |
+| Angemeldet, mit Platzhalter-Zugangsdaten: Verknüpfung | 302 auf `https://oauth.battle.net/authorize` mit `response_type=code`, `scope=openid wow.profile`, `redirect_uri`, `state` (32 Hex-Zeichen) |
+| Rückkehr mit falschem `state` | Core-Meldung „Die Anfrage konnte nicht zugeordnet werden …“ |
+| Rückkehr mit `error=access_denied` | Core-Meldung „Da Sie die Berechtigungen verweigert haben …“ |
+| „Verknüpfung aufheben“ über das Formular | Konto und Battle.net-Zuordnungen entfernt, Charakter außerhalb der Gilde gelöscht, Gildencharaktere und Offiziers-Zuordnung bleiben |
+| POST auf das Aufheben ohne CSRF-Token / GET | 400 / 404 |
+| Darstellung „Meine Charaktere“ mit 3 Testcharakteren | Main zuerst, Klassen/Völker übersetzt, unbekannte IDs als Zahl, keine Skriptfehler |
+
+Der Integrationstest zeigt auch, dass MariaDB die Zuweisungen in `INSERT … ON DUPLICATE KEY UPDATE` von links nach
+rechts auswertet. Davon hängt das Zurücksetzen von `isMain` und `time` beim Besitzerwechsel ab. Ohne diese Reihenfolge
+schlüge die Prüfung „isMain reset on owner change“ fehl.
+
+Hinweis zum Test „falscher `state`“: Wie die Core-Basisklasse prüft die Action den `state` erst nach dem Token-Tausch
+(der Code wird so verbraucht). Dabei ging eine Token-Anfrage mit den Platzhalter-Zugangsdaten an `oauth.battle.net`.
+Es wurden keine echten Zugangsdaten verwendet.
+
+CI-Lauf auf `634fc52` (Workflow „CI“, Jobs `lint` und `build` grün) baute dasselbe Archiv: 15 826 Byte, SHA-256
+`392f7b7ad6f6483c567bfaaf8e80fc2bf97f8fa7105a5fdeda2de2cea74c3339`.
+
+Nicht lokal prüfbar, offen für die Testinstanz:
+
+- echter Token-Tausch;
+- Antwort von `https://oauth.battle.net/userinfo`;
+- Struktur von `/profile/user/wow` im Namespace `profile-forever-eu` (Phase-2-Prüfung 5).
+
+Der Parser (`CharacterData::fromAccountProfile`) erwartet die Struktur der WoW-Profil-API (`wow_accounts[].characters[]`
+mit `id`, `name`, `level`, `playable_class.id`, `playable_race.id`, `faction.type`, Slug aus `character.href`). Für
+Forever ist diese Struktur nicht dokumentiert. Liefert die echte Antwort eine andere Struktur, zeigt die Seite
+„0 Charaktere übernommen“, und der Parser wird mit der bereinigten Antwort als Fixture angepasst.
+
+## 0.1.0 auf der Testinstanz (2026-12-09)
+
+Installiert als `claude_test` mit `scripts/testenv/install-package.cjs`, POST-Abstand 20 s (`LO_POST_GAP_MS=20000`).
+
+1. **Erster Versuch abgebrochen:**
+   - Ablauf: 12:31:08 und 12:31:28 POST 200 (Fortschritt 20 % und 36 %). Um 12:31:48 antwortete der Server auf den
+     nächsten Schritt mit **HTTP 503**.
+   - Kurz danach antworteten ACP-Seiten mit 502. Die Startseite lieferte um 12:32:15 keine Antwort (Verbindung
+     abgebrochen), ab 12:32:51 wieder 200.
+   - Zustand danach, nur lesend geprüft: Paket 17 stand in der Paketliste, ohne Installationsdatum. Die Dateien waren
+     da, die Tabellen nicht. „Meine Charaktere“ antwortete direkt aufgerufen mit 500 (Abfrage auf
+     `wcf1_lootandorder_character` scheiterte). Optionen und Benutzermenüpunkt fehlten. Das übrige Forum lief
+     (Startseite 200), und nichts verlinkte auf die Seite.
+   - Ursache nicht feststellbar, kein Zugriff auf die Serverprotokolle. Derselbe Schritt lief beim zweiten Versuch mit
+     200 durch. Das spricht gegen einen Fehler im Paket und für eine vorübergehende Störung des Servers.
+2. **Aufgeräumt:** Paket 17 über das ACP deinstalliert (12:35–12:36, alle Schritte 200). Danach antwortete
+   `index.php?loot-and-order-character-list/` mit 404, die Dateien waren also entfernt.
+3. **Zweiter Versuch:** 12:37–12:39, alle Schritte 200 bis `step=success`, **Paket 18**, 0.1.0, keine Skriptfehler.
+
+Prüfung danach (als `claude_test`; nur Login-POST, sonst GET; Anfragen an Battle.net/Blizzard im Browser blockiert):
+
+| Prüfung | Ergebnis |
+|---|---|
+| ACP „Loot & Order“ (Option-Kategorie 101) | 6 Felder; Client-ID und Client-Secret leer |
+| Redirect-URL in der Beschreibung der Client-ID | `https://woltlab.pf90.de/index.php?loot-and-order-battle-net/` |
+| „Meine Charaktere“ | 200; Hinweise „noch nicht eingerichtet“ und „noch keine Charaktere“; Menüpunkt in der Seitenleiste |
+| Verknüpfung ohne Zugangsdaten | 404 |
+| Gast: Verknüpfung / „Meine Charaktere“ | 403 / 403 |
+
+Offen (Projektverantwortlicher):
+
+- Redirect-URL im Blizzard-API-Client eintragen.
+- Client-ID und Client-Secret im ACP eintragen.
+- Einmal „Mit Battle.net verknüpfen“.
+
+Danach wird die Antwort von `/profile/user/wow` ausgewertet (Phase-2-Prüfung 5): Zahl der übernommenen Charaktere
+und Struktur, bereinigt als Fixture.

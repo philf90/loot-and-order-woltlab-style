@@ -1,0 +1,173 @@
+{include file='header' pageTitle='wcf.acp.menu.link.lootandorder.characters'}
+
+<header class="contentHeader">
+	<div class="contentHeaderTitle">
+		<h1 class="contentTitle">{lang}wcf.acp.menu.link.lootandorder.characters{/lang}</h1>
+		<p class="contentHeaderDescription">{lang}wcf.acp.lootandorder.overview.description{/lang}</p>
+	</div>
+</header>
+
+{if $guildSyncResult !== null}
+	<woltlab-core-notice type="{if $guildSyncResult === 'ok'}success{else}error{/if}">{lang}wcf.acp.lootandorder.guildSync.result.{$guildSyncResult}{/lang}</woltlab-core-notice>
+{/if}
+
+<section class="section">
+	<header class="sectionHeader">
+		<h2 class="sectionTitle">{lang}wcf.acp.lootandorder.guildSync{/lang}</h2>
+		<p class="sectionDescription">{lang}wcf.acp.lootandorder.guildSync.description{/lang}</p>
+	</header>
+
+	<dl>
+		<dt>{lang}wcf.acp.option.lootandorder_guild_slug{/lang}</dt>
+		<dd>{if $guildSlug !== ''}<kbd>{$guildSlug}</kbd>{else}–{/if}</dd>
+	</dl>
+	<dl>
+		<dt>{lang}wcf.acp.lootandorder.guildSync.lastRun{/lang}</dt>
+		<dd>{if $guildSync === null}{lang}wcf.acp.lootandorder.guildSync.never{/lang}{else}{time time=$guildSync[time]} – {lang}wcf.acp.lootandorder.guildSync.result.{$guildSync[result]}{/lang}{if $guildSync[message] !== ''} <small>({$guildSync[message]})</small>{/if}{/if}</dd>
+	</dl>
+	<dl>
+		<dt>{lang}wcf.acp.lootandorder.guildSync.lastSuccess{/lang}</dt>
+		<dd>{if $guildSync === null || $guildSync[lastSuccess] == 0}{lang}wcf.acp.lootandorder.guildSync.never{/lang}{else}{time time=$guildSync[lastSuccess]} – {lang members=$guildSync[members]}wcf.acp.lootandorder.guildSync.members{/lang}{/if}</dd>
+	</dl>
+
+	{if $isConfigured && $guildSlug !== ''}
+		<form method="post" action="{$syncLink}">
+			<div class="formSubmit">
+				<button type="submit" class="button buttonPrimary">{lang}wcf.acp.lootandorder.guildSync.button{/lang}</button>
+				{csrfToken}
+			</div>
+		</form>
+	{/if}
+</section>
+
+<section class="section">
+	<header class="sectionHeader">
+		<h2 class="sectionTitle">{lang}wcf.acp.lootandorder.profileRefresh{/lang}</h2>
+		<p class="sectionDescription">{lang batch=$profileRefreshRules[batch] refreshDays=$profileRefreshRules[refreshDays] retryHours=$profileRefreshRules[retryHours] expireDays=$profileRefreshRules[expireDays]}wcf.acp.lootandorder.profileRefresh.description{/lang}</p>
+	</header>
+
+	<dl>
+		<dt>{lang}wcf.acp.lootandorder.guildSync.lastRun{/lang}</dt>
+		<dd>{if $profileRefresh === null}{lang}wcf.acp.lootandorder.guildSync.never{/lang}{else}{time time=$profileRefresh[time]} – {lang}wcf.acp.lootandorder.profileRefresh.result.{$profileRefresh[result]}{/lang}{if $profileRefresh[message] !== ''} <small>({$profileRefresh[message]})</small>{/if}<br>{lang checked=$profileRefresh[checked] updated=$profileRefresh[updated] notFound=$profileRefresh[notFound] idMismatch=$profileRefresh[idMismatch] invalid=$profileRefresh[invalid] expired=$profileRefresh[expired]}wcf.acp.lootandorder.profileRefresh.counts{/lang}{/if}</dd>
+	</dl>
+	<dl>
+		<dt>{lang}wcf.acp.lootandorder.profileRefresh.backlog{/lang}</dt>
+		<dd>{lang due=$profileBacklog[due] expiringSoon=$profileBacklog[expiringSoon] refreshDays=$profileRefreshRules[refreshDays] warningDays=$profileRefreshRules[warningDays]}wcf.acp.lootandorder.profileRefresh.backlogValue{/lang}</dd>
+	</dl>
+</section>
+
+<section class="section">
+	<header class="sectionHeader">
+		<h2 class="sectionTitle">{lang}wcf.acp.lootandorder.profileReport{/lang}</h2>
+		<p class="sectionDescription">{lang}wcf.acp.lootandorder.profileReport.description{/lang}</p>
+	</header>
+
+	{if $profileReport === null}
+		<woltlab-core-notice type="info">{lang}wcf.acp.lootandorder.profileReport.none{/lang}</woltlab-core-notice>
+	{else}
+		<dl>
+			<dt>{lang}wcf.acp.lootandorder.profileReport.time{/lang}</dt>
+			<dd>{time time=$profileReport[time]}</dd>
+		</dl>
+		<dl>
+			<dt>{lang}wcf.acp.lootandorder.profileReport.counts{/lang}</dt>
+			<dd>{if $profileReport[notFound]}{lang}wcf.acp.lootandorder.profileReport.notFound{/lang}{else}{lang accounts=$profileReport[accounts] characters=$profileReport[characters] accepted=$profileReport[accepted]}wcf.acp.lootandorder.profileReport.countsValue{/lang}{/if}</dd>
+		</dl>
+		{if !$profileReport[notFound]}
+			<dl>
+				<dt>{lang}wcf.acp.lootandorder.profileReport.slugRule{/lang}</dt>
+				<dd>{if $slugCheck !== null}{lang checked=$slugCheck[checked] rule=$slugCheck[rule] nameOnly=$slugCheck[nameOnly] other=$slugCheck[other] withoutSurname=$slugCheck[withoutSurname]}wcf.acp.lootandorder.profileReport.slugRuleValue{/lang}{else}{lang}wcf.acp.lootandorder.profileReport.slugCheckMissing{/lang}{/if}</dd>
+			</dl>
+			{if $slugCheck !== null}
+				<dl>
+					<dt>{lang}wcf.acp.lootandorder.profileReport.slugRoster{/lang}</dt>
+					<dd>{lang compared=$slugCheck[rosterCompared] matches=$slugCheck[rosterMatches]}wcf.acp.lootandorder.profileReport.slugRosterValue{/lang}</dd>
+				</dl>
+			{/if}
+		{/if}
+		{if $profileShape !== ''}
+			<dl>
+				<dt>{lang}wcf.acp.lootandorder.profileReport.shape{/lang}</dt>
+				<dd><pre class="lootAndOrderShape">{$profileShape}</pre></dd>
+			</dl>
+		{/if}
+	{/if}
+</section>
+
+<section class="section">
+	<header class="sectionHeader">
+		<h2 class="sectionTitle">{lang}wcf.acp.lootandorder.accounts{/lang} <span class="badge badgeInverse">{#$accounts|count}</span></h2>
+	</header>
+
+	{if $accounts|count}
+		<div class="tabularBox">
+			<table class="table">
+				<thead>
+					<tr>
+						<th>{lang}wcf.user.username{/lang}</th>
+						<th>{lang}wcf.acp.option.lootandorder_region{/lang}</th>
+						<th class="columnDigits">{lang}wcf.lootandorder.characters{/lang}</th>
+						<th>{lang}wcf.acp.lootandorder.accounts.linked{/lang}</th>
+						<th>{lang}wcf.acp.lootandorder.accounts.lastUpdate{/lang}</th>
+					</tr>
+				</thead>
+				<tbody>
+					{foreach from=$accounts item=account}
+						<tr>
+							<td><a href="{link controller='UserEdit' id=$account[userID]}{/link}">{$account[username]}</a></td>
+							<td>{$account[region]}</td>
+							<td class="columnDigits">{#$account[characters]}</td>
+							<td>{time time=$account[time]}</td>
+							<td>{time time=$account[lastUpdate]}</td>
+						</tr>
+					{/foreach}
+				</tbody>
+			</table>
+		</div>
+	{else}
+		<woltlab-core-notice type="info">{lang}wcf.acp.lootandorder.accounts.none{/lang}</woltlab-core-notice>
+	{/if}
+</section>
+
+<section class="section">
+	<header class="sectionHeader">
+		<h2 class="sectionTitle">{lang}wcf.lootandorder.characters{/lang} <span class="badge badgeInverse">{#$characters|count}</span></h2>
+	</header>
+
+	{if $characters|count}
+		<div class="tabularBox">
+			<table class="table">
+				<thead>
+					<tr>
+						<th>{lang}wcf.lootandorder.character.name{/lang}</th>
+						<th class="columnDigits">{lang}wcf.lootandorder.character.level{/lang}</th>
+						<th>{lang}wcf.lootandorder.character.class{/lang}</th>
+						<th>{lang}wcf.lootandorder.character.race{/lang}</th>
+						<th>{lang}wcf.lootandorder.character.guild{/lang}</th>
+						<th>{lang}wcf.user.username{/lang}</th>
+						<th>{lang}wcf.lootandorder.character.verification{/lang}</th>
+						<th>{lang}wcf.acp.lootandorder.character.lastUpdate{/lang}</th>
+					</tr>
+				</thead>
+				<tbody>
+					{foreach from=$characters item=row}
+						<tr>
+							<td>{$row[character]->getTitle()}{if $row[isMain]} <span class="badge">{lang}wcf.acp.lootandorder.character.main{/lang}</span>{/if}</td>
+							<td class="columnDigits">{#$row[character]->level}</td>
+							<td>{$row[character]->getClassName()}</td>
+							<td>{$row[character]->getRaceName()}</td>
+							<td>{if $row[character]->isInGuild()}{lang rank=$row[character]->guildRank}wcf.lootandorder.character.guildRank{/lang}{elseif $guildSync === null || $guildSync[lastSuccess] == 0}{lang}wcf.lootandorder.character.guildUnknown{/lang}{else}{lang}wcf.lootandorder.character.notInGuild{/lang}{/if}</td>
+							<td>{if $row[userID] !== null}<a href="{link controller='UserEdit' id=$row[userID]}{/link}">{$row[username]}</a>{else}–{/if}</td>
+							<td>{if $row[verification] !== null}{lang}wcf.lootandorder.character.verification.{$row[verification]}{/lang}{else}–{/if}</td>
+							<td>{time time=$row[character]->lastUpdate}</td>
+						</tr>
+					{/foreach}
+				</tbody>
+			</table>
+		</div>
+	{else}
+		<woltlab-core-notice type="info">{lang}wcf.acp.lootandorder.characters.none{/lang}</woltlab-core-notice>
+	{/if}
+</section>
+
+{include file='footer'}

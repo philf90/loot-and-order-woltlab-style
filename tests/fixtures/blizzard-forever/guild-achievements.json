@@ -1,0 +1,19 @@
+{
+ "_links": {
+  "self": {
+   "href": "https://eu.api.blizzard.com/data/wow/guild/loot-and-order/achievements?namespace=profile-forever-eu"
+  }
+ },
+ "guild": {
+  "faction": {
+   "name": "Horde",
+   "type": "HORDE"
+  },
+  "id": 3296162,
+  "key": {
+   "href": "https://eu.api.blizzard.com/data/wow/guild/loot-and-order?namespace=profile-forever-eu"
+  },
+  "name": "Loot and Order",
+  "slug": "loot-and-order"
+ }
+}

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ACP-Optionen (Phase 3): Region, Namespaces, Gildenslug und eigener Blizzard-API-Client (Entscheidung 2026-12-09
+     „ja, eigener API Client“). Werte aus der Phase-2-Prüfung (docs/blizzard-api-forever.md). Client-ID und -Secret
+     trägt der Inhaber im ACP ein; sie stehen nie im Repository. Optionstyp „text“ wie bei den OAuth-Schlüsseln des Core. -->
+<data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/option.xsd">
+	<import>
+		<categories>
+			<category name="lootandorder">
+				<showorder>90</showorder>
+			</category>
+			<category name="lootandorder.api">
+				<parent>lootandorder</parent>
+				<showorder>1</showorder>
+			</category>
+			<category name="lootandorder.guild">
+				<parent>lootandorder</parent>
+				<showorder>2</showorder>
+			</category>
+		</categories>
+		<options>
+			<option name="lootandorder_client_id">
+				<categoryname>lootandorder.api</categoryname>
+				<optiontype>text</optiontype>
+				<showorder>1</showorder>
+			</option>
+			<option name="lootandorder_client_secret">
+				<categoryname>lootandorder.api</categoryname>
+				<optiontype>text</optiontype>
+				<showorder>2</showorder>
+			</option>
+			<option name="lootandorder_region">
+				<categoryname>lootandorder.api</categoryname>
+				<optiontype>select</optiontype>
+				<defaultvalue>eu</defaultvalue>
+				<selectoptions><![CDATA[eu:wcf.acp.option.lootandorder_region.eu
+us:wcf.acp.option.lootandorder_region.us
+kr:wcf.acp.option.lootandorder_region.kr
+tw:wcf.acp.option.lootandorder_region.tw]]></selectoptions>
+				<showorder>3</showorder>
+			</option>
+			<option name="lootandorder_namespace_profile">
+				<categoryname>lootandorder.api</categoryname>
+				<optiontype>text</optiontype>
+				<defaultvalue>profile-forever-eu</defaultvalue>
+				<validationpattern>^[a-z0-9._-]+$</validationpattern>
+				<showorder>4</showorder>
+			</option>
+			<option name="lootandorder_namespace_static">
+				<categoryname>lootandorder.api</categoryname>
+				<optiontype>text</optiontype>
+				<defaultvalue>static-forever-eu</defaultvalue>
+				<validationpattern>^[a-z0-9._-]+$</validationpattern>
+				<showorder>5</showorder>
+			</option>
+			<option name="lootandorder_guild_slug">
+				<categoryname>lootandorder.guild</categoryname>
+				<optiontype>text</optiontype>
+				<defaultvalue>loot-and-order</defaultvalue>
+				<validationpattern>^[a-z0-9-]*$</validationpattern>
+				<showorder>1</showorder>
+			</option>
+		</options>
+	</import>
+</data>

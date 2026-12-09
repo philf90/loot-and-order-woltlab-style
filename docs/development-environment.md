@@ -1160,7 +1160,22 @@ Umsetzung und Regeln: `docs/ci.md`. Testinstanz und Zielseite nicht berührt.
 | `scripts/ci/releases.sh` im Sandkasten (Bare-Repository als `origin`) | 10 Fälle wie erwartet: neu → ok; `publish` legt beide Versionen mit `SHA256SUMS` ab; zweiter Lauf ändert nichts; `check` gegen veröffentlichten Stand ok; Inhalt geändert ohne Version → Fehler; 1.2.0 ohne Versionshinweise → Fehler, mit → ok; 1.0.5 < 1.1.0 → Fehler; Branch ändert `releases/` → Fehler; „1.2.0 Beta 1“ → Fehler. Ein Ausgabefehler (zusätzliche Zeile „build identical“ nach dem Fehler) gefunden und behoben |
 | `scripts/ci/lint.sh` | 42 Dateien ohne Befund |
 
- (angelegt 2026-12-07, Protokoll zum Entfernen)
+### 5c-31. Roster-Paket 0.1.0 auf der Testinstanz (Phase 3 der Gilden-Plugins, 2026-12-09)
+
+Freigabe: „Ja, Phase 3 ist freigegeben, so vorgehen“ (Testversion der Battle.net-Verknüpfung auf der Testinstanz).
+Paket `de.pf90.lootandorder.roster` 0.1.0, 15 826 Byte, SHA-256 `392f7b7a…` (lokal und CI byte-gleich).
+
+- Erster Installationsversuch: Bei Schritt 36 % antwortete der Server mit HTTP 503. Kurz danach lieferten ACP-Seiten
+  502, und die Startseite gab um 12:32:15 keine Antwort, ab 12:32:51 wieder 200.
+- Zurück blieb Paket 17 ohne Installationsdatum: Dateien vorhanden, Tabellen fehlten. Das Paket wurde deinstalliert.
+- Zweiter Versuch vollständig: Paket 18.
+- Die Ursache des 503 ist ohne Serverprotokolle nicht feststellbar. Derselbe Schritt lief beim zweiten Versuch mit
+  200 durch.
+- Einzelheiten und Prüfungen: `docs/roster-package.md`, Abschnitt „0.1.0 auf der Testinstanz“.
+- Bei einem erneuten Abbruch einer Installation: erst lesend prüfen (Paketliste, Installationsdatum, betroffene
+  Seiten), dann das eigene Teilpaket deinstallieren und neu installieren. Nicht mehrfach blind wiederholen.
+
+### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die
 Standardforen 1/2 wurden nicht verändert. Werkzeug: Playwright über die regulären ACP-/Frontend-Formulare

@@ -1,0 +1,175 @@
+{
+ "_links": {
+  "self": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m06-surname?namespace=profile-forever-eu"
+  }
+ },
+ "achievement_points": 0,
+ "achievements": {
+  "href": "https://eu.api.blizzard.com/profile/wow/character/m06-surname/achievements?namespace=profile-forever-eu"
+ },
+ "achievements_statistics": {
+  "href": "https://eu.api.blizzard.com/profile/wow/character/m06-surname/achievements/statistics?namespace=profile-forever-eu"
+ },
+ "appearance": {
+  "href": "https://eu.api.blizzard.com/profile/wow/character/m06-surname/appearance?namespace=profile-forever-eu"
+ },
+ "character_class": {
+  "id": 5,
+  "key": {
+   "href": "https://eu.api.blizzard.com/data/wow/playable-class/5?namespace=static-1.60.1_70399-forever-eu"
+  },
+  "name": {
+   "de_DE": "Priester",
+   "en_GB": "Priest",
+   "en_US": "Priest",
+   "es_ES": "Sacerdote",
+   "es_MX": "Sacerdote",
+   "fr_FR": "Prêtre",
+   "ko_KR": "사제",
+   "pt_BR": "Sacerdote",
+   "ru_RU": "Жрец",
+   "zh_CN": "牧师",
+   "zh_TW": "牧師"
+  }
+ },
+ "collections": {
+  "href": "https://eu.api.blizzard.com/profile/wow/character/m06-surname/collections?namespace=profile-forever-eu"
+ },
+ "encounters": {
+  "href": "https://eu.api.blizzard.com/profile/wow/character/m06-surname/encounters?namespace=profile-forever-eu"
+ },
+ "equipment": {
+  "href": "https://eu.api.blizzard.com/profile/wow/character/m06-surname/equipment?namespace=profile-forever-eu"
+ },
+ "faction": {
+  "name": {
+   "de_DE": "Horde",
+   "en_GB": "Horde",
+   "en_US": "Horde",
+   "es_ES": "Horda",
+   "es_MX": "Horda",
+   "fr_FR": "Horde",
+   "it_IT": "Orda",
+   "ko_KR": "호드",
+   "pt_BR": "Horda",
+   "ru_RU": "Орда",
+   "zh_CN": "部落",
+   "zh_TW": "部落"
+  },
+  "type": "HORDE"
+ },
+ "gender": {
+  "name": {
+   "de_DE": "Weiblich",
+   "en_GB": "Female",
+   "en_US": "Female",
+   "es_ES": "Femenino",
+   "es_MX": "Femenino",
+   "fr_FR": "Femme",
+   "it_IT": "Femmina",
+   "ko_KR": "여성",
+   "pt_BR": "Feminino",
+   "ru_RU": "Жен.",
+   "zh_CN": "女性",
+   "zh_TW": "女性"
+  },
+  "type": "FEMALE"
+ },
+ "guild": {
+  "faction": {
+   "name": {
+    "de_DE": "Horde",
+    "en_GB": "Horde",
+    "en_US": "Horde",
+    "es_ES": "Horda",
+    "es_MX": "Horda",
+    "fr_FR": "Horde",
+    "it_IT": "Orda",
+    "ko_KR": "호드",
+    "pt_BR": "Horda",
+    "ru_RU": "Орда",
+    "zh_CN": "部落",
+    "zh_TW": "部落"
+   },
+   "type": "HORDE"
+  },
+  "id": 3296162,
+  "key": {
+   "href": "https://eu.api.blizzard.com/data/wow/guild/loot-and-order?namespace=profile-forever-eu"
+  },
+  "name": "Loot and Order",
+  "slug": "loot-and-order"
+ },
+ "id": 900006,
+ "is_remix": false,
+ "level": 25,
+ "media": {
+  "href": "https://eu.api.blizzard.com/profile/wow/character/m06-surname/character-media?namespace=profile-forever-eu"
+ },
+ "mythic_keystone_profile": {
+  "href": "https://eu.api.blizzard.com/profile/wow/character/m06-surname/mythic-keystone-profile?namespace=profile-forever-eu"
+ },
+ "name": "M06",
+ "name_search": "M06 Surname",
+ "professions": {
+  "href": "https://eu.api.blizzard.com/profile/wow/character/m06-surname/professions?namespace=profile-forever-eu"
+ },
+ "pvp_summary": {
+  "href": "https://eu.api.blizzard.com/profile/wow/character/m06-surname/pvp-summary?namespace=profile-forever-eu"
+ },
+ "quests": {
+  "href": "https://eu.api.blizzard.com/profile/wow/character/m06-surname/quests?namespace=profile-forever-eu"
+ },
+ "race": {
+  "id": 5,
+  "key": {
+   "href": "https://eu.api.blizzard.com/data/wow/playable-race/5?namespace=static-1.60.1_70399-forever-eu"
+  },
+  "name": {
+   "de_DE": "Untoter",
+   "en_GB": "Undead",
+   "en_US": "Undead",
+   "es_ES": "No-muerto",
+   "es_MX": "No-muerto",
+   "fr_FR": "Mort-vivant",
+   "ko_KR": "언데드",
+   "pt_BR": "Morto-vivo",
+   "ru_RU": "Нежить",
+   "zh_CN": "亡灵",
+   "zh_TW": "不死族"
+  }
+ },
+ "reputations": {
+  "href": "https://eu.api.blizzard.com/profile/wow/character/m06-surname/reputations?namespace=profile-forever-eu"
+ },
+ "ruleset": {
+  "id": 2,
+  "key": {
+   "href": "https://eu.api.blizzard.com/data/wow/ruleset/2?namespace=dynamic-forever-eu"
+  },
+  "name": {
+   "de_DE": "Normal",
+   "en_GB": "Normal",
+   "en_US": "Normal",
+   "es_ES": "Normal",
+   "es_MX": "Normal",
+   "fr_FR": "Normal",
+   "ko_KR": "일반",
+   "pt_BR": "Normal",
+   "ru_RU": "Обычный",
+   "zh_CN": "普通",
+   "zh_TW": "普通"
+  }
+ },
+ "specializations": {
+  "href": "https://eu.api.blizzard.com/profile/wow/character/m06-surname/specializations?namespace=profile-forever-eu"
+ },
+ "statistics": {
+  "href": "https://eu.api.blizzard.com/profile/wow/character/m06-surname/statistics?namespace=profile-forever-eu"
+ },
+ "surname": "Surname",
+ "titles": {
+  "href": "https://eu.api.blizzard.com/profile/wow/character/m06-surname/titles?namespace=profile-forever-eu"
+ }
+}

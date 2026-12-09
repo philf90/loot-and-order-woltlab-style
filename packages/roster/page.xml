@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/page.xsd">
+	<import>
+		<page identifier="de.pf90.lootandorder.roster.CharacterList">
+			<pageType>system</pageType>
+			<controller>wcf\page\LootAndOrderCharacterListPage</controller>
+			<name language="de">Meine Charaktere</name>
+			<name language="en">My Characters</name>
+			<excludeFromLandingPage>1</excludeFromLandingPage>
+			<content language="de">
+				<title>Meine Charaktere</title>
+			</content>
+			<content language="en">
+				<title>My Characters</title>
+			</content>
+		</page>
+		<page identifier="de.pf90.lootandorder.roster.Roster">
+			<pageType>system</pageType>
+			<controller>wcf\page\LootAndOrderRosterPage</controller>
+			<name language="de">Gilden-Roster</name>
+			<name language="en">Guild Roster</name>
+			<permissions>user.lootandorder.canViewRoster</permissions>
+			<content language="de">
+				<title>Gilden-Roster</title>
+			</content>
+			<content language="en">
+				<title>Guild Roster</title>
+			</content>
+		</page>
+	</import>
+</data>

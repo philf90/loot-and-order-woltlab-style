@@ -1,0 +1,590 @@
+<?php
+
+namespace wcf\system\lootandorder;
+
+use wcf\data\lootandorder\character\Character;
+use wcf\data\lootandorder\character\UserCharacterList;
+use wcf\system\database\util\PreparedStatementConditionBuilder;
+use wcf\system\WCF;
+
+/**
+ * Schreibt Charakterdaten und Zuordnungen (Tabellen aus acp/database/install_de.pf90.lootandorder.roster.php).
+ *
+ * Regeln (docs/guild-plugins-evaluation.md §2.6/§6, docs/roster-package.md):
+ * - Schlüssel eines Charakters ist (Region, Blizzard-Charakter-ID), nicht der Name.
+ * - Ein Charakter gehört höchstens einem Benutzer. Ein Battle.net-Besitznachweis hat Vorrang vor einer manuellen
+ *   Zuordnung durch Offiziere.
+ * - Ein Battle.net-Konto ist höchstens mit einem Benutzer verknüpft.
+ * - Charaktere ohne Gildenzugehörigkeit und ohne Zuordnung werden nicht aufbewahrt.
+ *
+ * @license MIT
+ */
+final class CharacterStore
+{
+    public const VERIFICATION_BATTLENET = 'battlenet';
+
+    public const VERIFICATION_OFFICER = 'officer';
+
+    /**
+     * Benutzer, mit dem dieses Battle.net-Konto verknüpft ist, oder null.
+     */
+    public static function getUserIDByAccount(string $region, string $accountID): ?int
+    {
+        $sql = "SELECT  userID
+                FROM    wcf1_lootandorder_battlenet_account
+                WHERE   region = ?
+                    AND accountID = ?";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute([$region, $accountID]);
+        $userID = $statement->fetchSingleColumn();
+
+        return $userID !== false ? (int)$userID : null;
+    }
+
+    public static function hasAccount(int $userID): bool
+    {
+        $sql = "SELECT  COUNT(*)
+                FROM    wcf1_lootandorder_battlenet_account
+                WHERE   userID = ?";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute([$userID]);
+
+        return (int)$statement->fetchSingleColumn() > 0;
+    }
+
+    /**
+     * Legt Charaktere an oder aktualisiert sie (ohne Gildenrang). Gibt die lokalen IDs zurück
+     * (blizzardCharacterID => characterID).
+     *
+     * @param list<array> $characters Datensätze aus CharacterData
+     * @return array<int, int>
+     */
+    public static function upsertCharacters(string $region, array $characters, int $time): array
+    {
+        if ($characters === []) {
+            return [];
+        }
+
+        $sql = "INSERT INTO wcf1_lootandorder_character
+                            (region, blizzardCharacterID, slug, name, surname, level, classID, raceID, faction,
+                             lastUpdate, time)
+                VALUES      (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON DUPLICATE KEY UPDATE
+                            slug = VALUES(slug),
+                            name = VALUES(name),
+                            -- eine Quelle ohne Nachnamen (leer) überschreibt keinen bekannten Nachnamen
+                            surname = IF(VALUES(surname) = '', surname, VALUES(surname)),
+                            level = VALUES(level),
+                            classID = VALUES(classID),
+                            raceID = VALUES(raceID),
+                            faction = VALUES(faction),
+                            lastUpdate = VALUES(lastUpdate)";
+        $statement = WCF::getDB()->prepare($sql);
+        foreach ($characters as $character) {
+            $statement->execute([
+                $region,
+                $character['blizzardCharacterID'],
+                $character['slug'],
+                $character['name'],
+                $character['surname'],
+                $character['level'],
+                $character['classID'],
+                $character['raceID'],
+                $character['faction'],
+                $time,
+                $time,
+            ]);
+        }
+
+        return self::getCharacterIDs($region, \array_column($characters, 'blizzardCharacterID'));
+    }
+
+    /**
+     * Übernimmt ein erfolgreich gelesenes Gilden-Roster (GuildRosterSync):
+     * - Mitglieder anlegen bzw. aktualisieren, Rang setzen, Fehlzähler zurücksetzen.
+     * - Bisherige Mitglieder, die fehlen: Fehlzähler + 1; beim zweiten Fehlen in Folge Rang entfernen.
+     * - Danach Charaktere ohne Rang und ohne Zuordnung löschen.
+     *
+     * @param list<array> $members Datensätze aus CharacterData::fromRoster() (mit guildRank)
+     * @return int Anzahl der Charaktere, die die Gildenzugehörigkeit verloren haben
+     */
+    public static function applyGuildRoster(string $region, array $members, int $time): int
+    {
+        WCF::getDB()->beginTransaction();
+        try {
+            $sql = "INSERT INTO wcf1_lootandorder_character
+                                (region, blizzardCharacterID, slug, name, surname, level, classID, raceID, faction,
+                                 guildRank, lastRosterSeen, rosterMissingCount, lastUpdate, time)
+                    VALUES      (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
+                    ON DUPLICATE KEY UPDATE
+                                slug = VALUES(slug),
+                                name = VALUES(name),
+                                surname = VALUES(surname),
+                                level = VALUES(level),
+                                classID = VALUES(classID),
+                                raceID = VALUES(raceID),
+                                faction = VALUES(faction),
+                                guildRank = VALUES(guildRank),
+                                lastRosterSeen = VALUES(lastRosterSeen),
+                                rosterMissingCount = 0,
+                                lastUpdate = VALUES(lastUpdate)";
+            $statement = WCF::getDB()->prepare($sql);
+            foreach ($members as $member) {
+                $statement->execute([
+                    $region,
+                    $member['blizzardCharacterID'],
+                    $member['slug'],
+                    $member['name'],
+                    $member['surname'],
+                    $member['level'],
+                    $member['classID'],
+                    $member['raceID'],
+                    $member['faction'],
+                    $member['guildRank'],
+                    $time,
+                    $time,
+                    $time,
+                ]);
+            }
+
+            $conditions = new PreparedStatementConditionBuilder();
+            $conditions->add('region = ?', [$region]);
+            $conditions->add('guildRank IS NOT NULL');
+            $conditions->add('blizzardCharacterID NOT IN (?)', [\array_column($members, 'blizzardCharacterID')]);
+            $sql = "UPDATE  wcf1_lootandorder_character
+                    SET     rosterMissingCount = rosterMissingCount + 1
+                    {$conditions}";
+            $statement = WCF::getDB()->prepare($sql);
+            $statement->execute($conditions->getParameters());
+
+            $sql = "UPDATE  wcf1_lootandorder_character
+                    SET     guildRank = NULL,
+                            rosterMissingCount = 0
+                    WHERE   region = ?
+                        AND guildRank IS NOT NULL
+                        AND rosterMissingCount >= 2";
+            $statement = WCF::getDB()->prepare($sql);
+            $statement->execute([$region]);
+            $removed = $statement->getAffectedRows();
+
+            // ohne Gildenzugehörigkeit kein Rückfallweg: Offiziers-Zuordnungen enden (Battle.net-Nachweis bleibt)
+            $sql = "DELETE      character_to_user
+                    FROM        wcf1_lootandorder_character_to_user character_to_user
+                    INNER JOIN  wcf1_lootandorder_character c
+                    ON          c.characterID = character_to_user.characterID
+                    WHERE       c.region = ?
+                            AND c.guildRank IS NULL
+                            AND character_to_user.verification = ?";
+            $statement = WCF::getDB()->prepare($sql);
+            $statement->execute([$region, self::VERIFICATION_OFFICER]);
+
+            self::deleteOrphans();
+
+            WCF::getDB()->commitTransaction();
+        } catch (\Throwable $e) {
+            WCF::getDB()->rollBackTransaction();
+
+            throw $e;
+        }
+
+        return $removed;
+    }
+
+    /**
+     * Slugs, die zuletzt der Gildenabgleich geschrieben hat (applyGuildRoster() setzt lastRosterSeen und lastUpdate
+     * gleich; jede spätere andere Quelle erhöht nur lastUpdate). Für die Slug-Prüfung in AccountProfileReport.
+     *
+     * @param list<int> $blizzardCharacterIDs
+     * @return array<int, string> blizzardCharacterID => slug
+     */
+    public static function getRosterSlugs(string $region, array $blizzardCharacterIDs): array
+    {
+        if ($blizzardCharacterIDs === []) {
+            return [];
+        }
+
+        $conditions = new PreparedStatementConditionBuilder();
+        $conditions->add('region = ?', [$region]);
+        $conditions->add('blizzardCharacterID IN (?)', [$blizzardCharacterIDs]);
+        $conditions->add('lastRosterSeen > 0');
+        $conditions->add('lastRosterSeen >= lastUpdate');
+        $sql = "SELECT  blizzardCharacterID, slug
+                FROM    wcf1_lootandorder_character
+                {$conditions}";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute($conditions->getParameters());
+
+        $slugs = [];
+        foreach ($statement->fetchMap('blizzardCharacterID', 'slug') as $id => $slug) {
+            $slugs[(int)$id] = $slug;
+        }
+
+        return $slugs;
+    }
+
+    /**
+     * @param list<int> $blizzardCharacterIDs
+     * @return array<int, int> blizzardCharacterID => characterID
+     */
+    public static function getCharacterIDs(string $region, array $blizzardCharacterIDs): array
+    {
+        if ($blizzardCharacterIDs === []) {
+            return [];
+        }
+
+        $conditions = new PreparedStatementConditionBuilder();
+        $conditions->add('region = ?', [$region]);
+        $conditions->add('blizzardCharacterID IN (?)', [$blizzardCharacterIDs]);
+        $sql = "SELECT  blizzardCharacterID, characterID
+                FROM    wcf1_lootandorder_character
+                {$conditions}";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute($conditions->getParameters());
+
+        return \array_map('intval', $statement->fetchMap('blizzardCharacterID', 'characterID'));
+    }
+
+    /**
+     * Verknüpft ein Battle.net-Konto mit dem Benutzer und übernimmt dessen Charaktere als nachgewiesen. Charaktere,
+     * die der Benutzer zuvor per Battle.net besaß und die nicht mehr im Konto sind, verlieren die Zuordnung.
+     *
+     * @param list<array> $characters Datensätze aus CharacterData::fromAccountProfile()
+     * @return int Anzahl der zugeordneten Charaktere
+     */
+    public static function linkBattleNetAccount(
+        int $userID,
+        string $region,
+        string $accountID,
+        array $characters,
+        int $time
+    ): int {
+        WCF::getDB()->beginTransaction();
+        try {
+            $sql = "INSERT INTO wcf1_lootandorder_battlenet_account
+                                (userID, region, accountID, time, lastUpdate)
+                    VALUES      (?, ?, ?, ?, ?)
+                    ON DUPLICATE KEY UPDATE
+                                region = VALUES(region),
+                                accountID = VALUES(accountID),
+                                lastUpdate = VALUES(lastUpdate)";
+            $statement = WCF::getDB()->prepare($sql);
+            $statement->execute([$userID, $region, $accountID, $time, $time]);
+
+            $characterIDs = \array_values(self::upsertCharacters($region, $characters, $time));
+
+            // nicht mehr im Konto: Battle.net-Zuordnung dieses Benutzers entfernen
+            $conditions = new PreparedStatementConditionBuilder();
+            $conditions->add('userID = ?', [$userID]);
+            $conditions->add('verification = ?', [self::VERIFICATION_BATTLENET]);
+            if ($characterIDs !== []) {
+                $conditions->add('characterID NOT IN (?)', [$characterIDs]);
+            }
+            $sql = "DELETE FROM wcf1_lootandorder_character_to_user
+                    {$conditions}";
+            $statement = WCF::getDB()->prepare($sql);
+            $statement->execute($conditions->getParameters());
+
+            // Besitznachweis hat Vorrang: Zuordnung übernehmen; Main-Kennzeichen nur beim selben Benutzer behalten.
+            // Reihenfolge der Zuweisungen ist wichtig (isMain/time vergleichen noch den alten userID-Wert).
+            $sql = "INSERT INTO wcf1_lootandorder_character_to_user
+                                (characterID, userID, verification, isMain, time)
+                    VALUES      (?, ?, ?, 0, ?)
+                    ON DUPLICATE KEY UPDATE
+                                isMain = IF(userID = VALUES(userID), isMain, 0),
+                                time = IF(userID = VALUES(userID), time, VALUES(time)),
+                                userID = VALUES(userID),
+                                verification = VALUES(verification),
+                                assignedBy = NULL";
+            $statement = WCF::getDB()->prepare($sql);
+            foreach ($characterIDs as $characterID) {
+                $statement->execute([$characterID, $userID, self::VERIFICATION_BATTLENET, $time]);
+            }
+
+            self::deleteOrphans();
+
+            WCF::getDB()->commitTransaction();
+        } catch (\Throwable $e) {
+            WCF::getDB()->rollBackTransaction();
+
+            throw $e;
+        }
+
+        return \count($characterIDs);
+    }
+
+    /**
+     * Legt den Main-Charakter eines Benutzers fest (höchstens einer je Benutzer); 0 entfernt ihn.
+     * Nur Charaktere, die dem Benutzer zugeordnet sind; sonst ändert sich nichts.
+     *
+     * @return bool false, wenn der Charakter dem Benutzer nicht zugeordnet ist
+     */
+    public static function setMainCharacter(int $userID, int $characterID): bool
+    {
+        WCF::getDB()->beginTransaction();
+        try {
+            if ($characterID !== 0) {
+                $sql = "SELECT  COUNT(*)
+                        FROM    wcf1_lootandorder_character_to_user
+                        WHERE   userID = ?
+                            AND characterID = ?";
+                $statement = WCF::getDB()->prepare($sql);
+                $statement->execute([$userID, $characterID]);
+                if (!$statement->fetchSingleColumn()) {
+                    WCF::getDB()->commitTransaction();
+
+                    return false;
+                }
+            }
+
+            $sql = "UPDATE  wcf1_lootandorder_character_to_user
+                    SET     isMain = IF(characterID = ?, 1, 0)
+                    WHERE   userID = ?";
+            $statement = WCF::getDB()->prepare($sql);
+            $statement->execute([$characterID, $userID]);
+
+            WCF::getDB()->commitTransaction();
+        } catch (\Throwable $e) {
+            WCF::getDB()->rollBackTransaction();
+
+            throw $e;
+        }
+
+        return true;
+    }
+
+    /**
+     * Main-Charakter eines Benutzers (höchstens einer, siehe setMainCharacter); null ohne Main.
+     */
+    public static function getMainCharacter(int $userID): ?Character
+    {
+        if ($userID <= 0) {
+            return null;
+        }
+
+        $list = new UserCharacterList($userID);
+        $list->getConditionBuilder()->add('character_to_user.isMain = ?', [1]);
+        $list->sqlLimit = 1;
+        $list->readObjects();
+
+        return $list->getSingleObject();
+    }
+
+    /**
+     * Ob Offiziere den Charakter zuordnen dürfen: im Gilden-Roster der Region und nicht per Battle.net nachgewiesen
+     * (frei oder bereits von einem Offizier zugeordnet).
+     */
+    public static function isAssignableByOfficer(string $region, int $characterID): bool
+    {
+        $sql = "SELECT      COUNT(*)
+                FROM        wcf1_lootandorder_character c
+                LEFT JOIN   wcf1_lootandorder_character_to_user character_to_user
+                ON          character_to_user.characterID = c.characterID
+                WHERE       c.characterID = ?
+                        AND c.region = ?
+                        AND c.guildRank IS NOT NULL
+                        AND (character_to_user.verification IS NULL OR character_to_user.verification = ?)";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute([$characterID, $region, self::VERIFICATION_OFFICER]);
+
+        return (int)$statement->fetchSingleColumn() > 0;
+    }
+
+    /**
+     * Manuelle Zuordnung durch einen Offizier (Rückfallweg ohne Battle.net-Verknüpfung). Ersetzt eine bestehende
+     * Offiziers-Zuordnung; beim Wechsel des Benutzers gehen Main-Kennzeichen und Zeitpunkt auf den neuen Stand.
+     *
+     * @return bool false, wenn der Charakter nicht zuordenbar ist (isAssignableByOfficer) oder der Benutzer fehlt
+     */
+    public static function assignCharacterByOfficer(
+        string $region,
+        int $characterID,
+        int $userID,
+        int $assignedBy,
+        int $time
+    ): bool {
+        WCF::getDB()->beginTransaction();
+        try {
+            // Sperre auf Charakter und Zuordnung, damit ein gleichzeitiger Battle.net-Nachweis nicht überschrieben wird
+            $sql = "SELECT      c.characterID
+                    FROM        wcf1_lootandorder_character c
+                    LEFT JOIN   wcf1_lootandorder_character_to_user character_to_user
+                    ON          character_to_user.characterID = c.characterID
+                    WHERE       c.characterID = ?
+                            AND c.region = ?
+                            AND c.guildRank IS NOT NULL
+                            AND (character_to_user.verification IS NULL OR character_to_user.verification = ?)
+                    FOR UPDATE";
+            $statement = WCF::getDB()->prepare($sql);
+            $statement->execute([$characterID, $region, self::VERIFICATION_OFFICER]);
+            $assignable = $statement->fetchSingleColumn() !== false;
+
+            $sql = "SELECT  COUNT(*)
+                    FROM    wcf1_user
+                    WHERE   userID = ?";
+            $statement = WCF::getDB()->prepare($sql);
+            $statement->execute([$userID]);
+            $userExists = (int)$statement->fetchSingleColumn() > 0;
+
+            if (!$assignable || !$userExists) {
+                WCF::getDB()->commitTransaction();
+
+                return false;
+            }
+
+            // Reihenfolge der Zuweisungen ist wichtig (isMain/time/assignedBy vergleichen noch den alten userID-Wert)
+            $sql = "INSERT INTO wcf1_lootandorder_character_to_user
+                                (characterID, userID, verification, isMain, time, assignedBy)
+                    VALUES      (?, ?, ?, 0, ?, ?)
+                    ON DUPLICATE KEY UPDATE
+                                isMain = IF(userID = VALUES(userID), isMain, 0),
+                                time = IF(userID = VALUES(userID), time, VALUES(time)),
+                                assignedBy = IF(userID = VALUES(userID), assignedBy, VALUES(assignedBy)),
+                                userID = VALUES(userID)";
+            $statement = WCF::getDB()->prepare($sql);
+            $statement->execute([
+                $characterID,
+                $userID,
+                self::VERIFICATION_OFFICER,
+                $time,
+                $assignedBy > 0 ? $assignedBy : null,
+            ]);
+
+            WCF::getDB()->commitTransaction();
+        } catch (\Throwable $e) {
+            WCF::getDB()->rollBackTransaction();
+
+            throw $e;
+        }
+
+        return true;
+    }
+
+    /**
+     * Entfernt eine Zuordnung durch Offiziere; per Battle.net nachgewiesene Zuordnungen bleiben unberührt.
+     *
+     * @return bool false, wenn der Charakter keine Offiziers-Zuordnung hat
+     */
+    public static function removeOfficerAssignment(int $characterID): bool
+    {
+        WCF::getDB()->beginTransaction();
+        try {
+            $sql = "DELETE FROM wcf1_lootandorder_character_to_user
+                    WHERE       characterID = ?
+                            AND verification = ?";
+            $statement = WCF::getDB()->prepare($sql);
+            $statement->execute([$characterID, self::VERIFICATION_OFFICER]);
+            $removed = $statement->getAffectedRows() > 0;
+
+            self::deleteOrphans();
+
+            WCF::getDB()->commitTransaction();
+        } catch (\Throwable $e) {
+            WCF::getDB()->rollBackTransaction();
+
+            throw $e;
+        }
+
+        return $removed;
+    }
+
+    /**
+     * Charaktere der Region, deren Daten aufgefrischt werden sollen (ProfileRefresh): letzte erfolgreiche
+     * Aktualisierung älter als ProfileRefresh::REFRESH_AGE, letzter Versuch älter als ProfileRefresh::RETRY_AFTER;
+     * die ältesten zuerst.
+     *
+     * @return list<array{characterID: int, blizzardCharacterID: int, slug: string}>
+     */
+    public static function getRefreshCandidates(string $region, int $time, int $limit): array
+    {
+        $sql = "SELECT      characterID, blizzardCharacterID, slug
+                FROM        wcf1_lootandorder_character
+                WHERE       region = ?
+                        AND lastUpdate < ?
+                        AND lastProfileAttempt < ?
+                ORDER BY    lastUpdate, characterID";
+        $statement = WCF::getDB()->prepare($sql, $limit);
+        $statement->execute([$region, $time - ProfileRefresh::REFRESH_AGE, $time - ProfileRefresh::RETRY_AFTER]);
+
+        $candidates = [];
+        while ($row = $statement->fetchArray()) {
+            $candidates[] = [
+                'characterID' => (int)$row['characterID'],
+                'blizzardCharacterID' => (int)$row['blizzardCharacterID'],
+                'slug' => $row['slug'],
+            ];
+        }
+
+        return $candidates;
+    }
+
+    /**
+     * Ergebnis und Zeitpunkt des letzten Profilabrufs (ProfileRefresh::STATUS_*).
+     */
+    public static function setProfileAttempt(int $characterID, string $status, int $time): void
+    {
+        $sql = "UPDATE  wcf1_lootandorder_character
+                SET     lastProfileAttempt = ?,
+                        profileStatus = ?
+                WHERE   characterID = ?";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute([$time, $status, $characterID]);
+    }
+
+    /**
+     * Löscht Charaktere, deren letzte erfolgreiche Aktualisierung vor $before liegt (30-Tage-Regel); Zuordnungen
+     * entfernt der Fremdschlüssel mit.
+     *
+     * @return int Anzahl gelöschter Charaktere
+     */
+    public static function deleteExpired(int $before): int
+    {
+        $sql = "DELETE FROM wcf1_lootandorder_character
+                WHERE       lastUpdate < ?";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute([$before]);
+
+        return $statement->getAffectedRows();
+    }
+
+    /**
+     * Trennt das Battle.net-Konto: entfernt Konto und alle per Battle.net nachgewiesenen Zuordnungen des Benutzers.
+     */
+    public static function unlinkBattleNetAccount(int $userID): void
+    {
+        WCF::getDB()->beginTransaction();
+        try {
+            $sql = "DELETE FROM wcf1_lootandorder_battlenet_account
+                    WHERE       userID = ?";
+            $statement = WCF::getDB()->prepare($sql);
+            $statement->execute([$userID]);
+
+            $sql = "DELETE FROM wcf1_lootandorder_character_to_user
+                    WHERE       userID = ?
+                            AND verification = ?";
+            $statement = WCF::getDB()->prepare($sql);
+            $statement->execute([$userID, self::VERIFICATION_BATTLENET]);
+
+            self::deleteOrphans();
+
+            WCF::getDB()->commitTransaction();
+        } catch (\Throwable $e) {
+            WCF::getDB()->rollBackTransaction();
+
+            throw $e;
+        }
+    }
+
+    /**
+     * Entfernt Charaktere, die weder im Gilden-Roster stehen noch einem Benutzer zugeordnet sind (Datensparsamkeit).
+     */
+    public static function deleteOrphans(): void
+    {
+        $sql = "DELETE FROM wcf1_lootandorder_character
+                WHERE       guildRank IS NULL
+                        AND characterID NOT IN (
+                                SELECT  characterID
+                                FROM    wcf1_lootandorder_character_to_user
+                            )";
+        WCF::getDB()->prepare($sql)->execute();
+    }
+}

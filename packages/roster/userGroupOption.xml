@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/userGroupOption.xsd">
+	<import>
+		<categories>
+			<category name="user.lootandorder">
+				<parent>user</parent>
+			</category>
+			<category name="admin.user.lootandorder">
+				<parent>admin.user</parent>
+			</category>
+		</categories>
+		<options>
+			<!-- Gäste: nein; alle registrierten Gruppen: ja (Core-PIP: userdefaultvalue gilt für alle außer Jeder/Gäste) -->
+			<option name="user.lootandorder.canViewRoster">
+				<categoryname>user.lootandorder</categoryname>
+				<optiontype>boolean</optiontype>
+				<defaultvalue>0</defaultvalue>
+				<userdefaultvalue>1</userdefaultvalue>
+			</option>
+			<!-- nur Administratorgruppen (admindefaultvalue, UserGroup::isAdminGroup); Offiziersgruppe im ACP
+			     freischalten, zusammen mit admin.general.canUseAcp -->
+			<option name="admin.lootandorder.canAssignCharacters">
+				<categoryname>admin.user.lootandorder</categoryname>
+				<optiontype>boolean</optiontype>
+				<defaultvalue>0</defaultvalue>
+				<admindefaultvalue>1</admindefaultvalue>
+			</option>
+		</options>
+	</import>
+</data>

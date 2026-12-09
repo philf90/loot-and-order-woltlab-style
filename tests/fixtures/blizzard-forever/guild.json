@@ -1,0 +1,34 @@
+{
+ "_links": {
+  "self": {
+   "href": "https://eu.api.blizzard.com/data/wow/guild/loot-and-order?namespace=profile-forever-eu"
+  }
+ },
+ "achievement_points": 0,
+ "achievements": {
+  "href": "https://eu.api.blizzard.com/data/wow/guild/loot-and-order/achievements?namespace=profile-forever-eu"
+ },
+ "activity": {
+  "href": "https://eu.api.blizzard.com/data/wow/guild/loot-and-order/activity?namespace=profile-forever-eu"
+ },
+ "created_timestamp": 1796641800000,
+ "faction": {
+  "name": "Horde",
+  "type": "HORDE"
+ },
+ "id": 3296162,
+ "member_count": 8,
+ "name": "Loot and Order",
+ "name_search": "Loot and Order",
+ "roster": {
+  "href": "https://eu.api.blizzard.com/data/wow/guild/loot-and-order/roster?namespace=profile-forever-eu"
+ },
+ "ruleset": {
+  "id": 2,
+  "key": {
+   "href": "https://eu.api.blizzard.com/data/wow/ruleset/2?namespace=dynamic-forever-eu"
+  },
+  "name": "Normal"
+ },
+ "slug": "loot-and-order"
+}

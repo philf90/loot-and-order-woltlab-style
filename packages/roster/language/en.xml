@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<language xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/language.xsd" languagecode="en" languagename="English">
+	<import>
+		<category name="wcf.acp.option">
+			<item name="wcf.acp.option.category.lootandorder"><![CDATA[Loot & Order]]></item>
+			<item name="wcf.acp.option.category.lootandorder.api"><![CDATA[Blizzard API]]></item>
+			<item name="wcf.acp.option.category.lootandorder.guild"><![CDATA[Guild]]></item>
+			<item name="wcf.acp.option.lootandorder_client_id"><![CDATA[Client ID]]></item>
+			<item name="wcf.acp.option.lootandorder_client_id.description"><![CDATA[From the API client in the Blizzard Developer Portal. Register this redirect URL there: <kbd>{link controller='LootAndOrderBattleNet' forceFrontend=true}{/link}</kbd>]]></item>
+			<item name="wcf.acp.option.lootandorder_client_secret"><![CDATA[Client Secret]]></item>
+			<item name="wcf.acp.option.lootandorder_region"><![CDATA[Region]]></item>
+			<item name="wcf.acp.option.lootandorder_region.description"><![CDATA[Selects the API host and the OAuth region. World of Warcraft: Forever has only been tested for EU so far.]]></item>
+			<item name="wcf.acp.option.lootandorder_region.eu"><![CDATA[Europe (EU)]]></item>
+			<item name="wcf.acp.option.lootandorder_region.us"><![CDATA[Americas (US)]]></item>
+			<item name="wcf.acp.option.lootandorder_region.kr"><![CDATA[Korea (KR)]]></item>
+			<item name="wcf.acp.option.lootandorder_region.tw"><![CDATA[Taiwan (TW)]]></item>
+			<item name="wcf.acp.option.lootandorder_namespace_profile"><![CDATA[Profile API namespace]]></item>
+			<item name="wcf.acp.option.lootandorder_namespace_profile.description"><![CDATA[For World of Warcraft: Forever (EU): <kbd>profile-forever-eu</kbd>.]]></item>
+			<item name="wcf.acp.option.lootandorder_namespace_static"><![CDATA[Static data namespace]]></item>
+			<item name="wcf.acp.option.lootandorder_namespace_static.description"><![CDATA[For World of Warcraft: Forever (EU): <kbd>static-forever-eu</kbd>.]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_slug"><![CDATA[Guild slug]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_slug.description"><![CDATA[Lowercase guild name with hyphens, e.g. <kbd>loot-and-order</kbd>. Leave empty to disable the guild sync.]]></item>
+		</category>
+		<category name="wcf.acp.menu">
+			<item name="wcf.acp.menu.link.lootandorder.characters"><![CDATA[Characters (Loot & Order)]]></item>
+			<item name="wcf.acp.menu.link.lootandorder.assign"><![CDATA[Assign characters (Loot & Order)]]></item>
+		</category>
+		<category name="wcf.acp.group">
+			<item name="wcf.acp.group.option.category.user.lootandorder"><![CDATA[Loot & Order]]></item>
+			<item name="wcf.acp.group.option.user.lootandorder.canViewRoster"><![CDATA[Can view the guild roster]]></item>
+			<item name="wcf.acp.group.option.user.lootandorder.canViewRoster.description"><![CDATA[Page “Guild Roster”: all guild members with level, class, race and rank, and the username for linked characters.]]></item>
+			<item name="wcf.acp.group.option.category.admin.user.lootandorder"><![CDATA[Loot & Order]]></item>
+			<item name="wcf.acp.group.option.admin.lootandorder.canAssignCharacters"><![CDATA[Can assign characters to users]]></item>
+			<item name="wcf.acp.group.option.admin.lootandorder.canAssignCharacters.description"><![CDATA[Fallback for members without a Battle.net link: ACP page “Assign characters (Loot & Order)”. Requires access to the administration panel.]]></item>
+		</category>
+		<category name="wcf.acp.lootandorder">
+			<item name="wcf.acp.lootandorder.overview.description"><![CDATA[Read only: guild sync, structure of the last Battle.net account response, linked accounts and all stored characters.]]></item>
+			<item name="wcf.acp.lootandorder.guildSync"><![CDATA[Guild Sync]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.description"><![CDATA[Synchronises guild membership hourly with the guild roster of the Blizzard API, and after every Battle.net link. A character loses membership only after it is missing from two consecutive fetches.]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.lastRun"><![CDATA[Last fetch]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.lastSuccess"><![CDATA[Last successful sync]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.never"><![CDATA[never]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.members"><![CDATA[{#$members} member{if $members != 1}s{/if}]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.button"><![CDATA[Sync guild now]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.result.ok"><![CDATA[Sync successful.]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.result.error"><![CDATA[Fetch failed; nothing changed.]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.result.notFound"><![CDATA[Guild not found (HTTP 404); check the guild slug. Nothing changed.]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.result.invalidResponse"><![CDATA[Response without readable members; nothing changed.]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.result.disabled"><![CDATA[No guild slug set; sync disabled.]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.result.notConfigured"><![CDATA[Client ID and client secret are missing.]]></item>
+			<item name="wcf.acp.lootandorder.profileReport"><![CDATA[Last Battle.net Account Response]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.description"><![CDATA[Structure of the last <kbd>/profile/user/wow</kbd> response when linking: field names, types and counts only, no values and no reference to a user.]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.none"><![CDATA[No account has been linked or reloaded since version 0.1.1.]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.time"><![CDATA[Time]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.counts"><![CDATA[Content]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.countsValue"><![CDATA[{#$accounts} game account{if $accounts != 1}s{/if}, {#$characters} character{if $characters != 1}s{/if}, {#$accepted} of them imported]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.notFound"><![CDATA[HTTP 404: no game accounts in the configured namespace]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.shape"><![CDATA[Structure]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.slugRule"><![CDATA[Slug Rule]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.slugRuleValue"><![CDATA[{#$checked} checked: {#$rule} follow the rule “name-surname” in lower case, {#$nameOnly} name only, {#$other} different, {#$withoutSurname} without surname]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.slugRoster"><![CDATA[Slug from Guild Sync]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.slugRosterValue"><![CDATA[{if $compared == 0}No imported character has a slug from the guild sync.{else}{#$matches} of {#$compared} equal{/if}]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.slugCheckMissing"><![CDATA[not recorded (response read before version 0.1.2)]]></item>
+			<item name="wcf.acp.lootandorder.accounts"><![CDATA[Linked Battle.net Accounts]]></item>
+			<item name="wcf.acp.lootandorder.accounts.linked"><![CDATA[Linked since]]></item>
+			<item name="wcf.acp.lootandorder.accounts.lastUpdate"><![CDATA[Last reloaded]]></item>
+			<item name="wcf.acp.lootandorder.accounts.none"><![CDATA[No Battle.net account linked yet.]]></item>
+			<item name="wcf.acp.lootandorder.character.lastUpdate"><![CDATA[Updated]]></item>
+			<item name="wcf.acp.lootandorder.character.main"><![CDATA[Main]]></item>
+			<item name="wcf.acp.lootandorder.characters.none"><![CDATA[No characters stored yet.]]></item>
+			<item name="wcf.acp.lootandorder.assign.description"><![CDATA[Fallback for members without a Battle.net link: assign a character from the guild roster to a user. Characters proven via Battle.net cannot be selected; if the owner links their Battle.net account later, the proof replaces the assignment. If a character leaves the guild, the assignment ends.]]></item>
+			<item name="wcf.acp.lootandorder.assign.character"><![CDATA[Character]]></item>
+			<item name="wcf.acp.lootandorder.assign.character.description"><![CDATA[Guild members without Battle.net proof. An existing assignment by officers is replaced.]]></item>
+			<item name="wcf.acp.lootandorder.assign.character.option"><![CDATA[{$title} – level {#$level} {$className}, {$rank}{if $username !== ''} (assigned: {$username}){/if}]]></item>
+			<item name="wcf.acp.lootandorder.assign.user"><![CDATA[User]]></item>
+			<item name="wcf.acp.lootandorder.assign.error.notAssignable"><![CDATA[This character cannot be assigned: it is no longer in the guild or has been proven via Battle.net in the meantime.]]></item>
+			<item name="wcf.acp.lootandorder.assign.noCharacters"><![CDATA[There are no assignable characters: no guild sync yet, or all guild members are proven via Battle.net.]]></item>
+			<item name="wcf.acp.lootandorder.assign.list"><![CDATA[Assignments by officers]]></item>
+			<item name="wcf.acp.lootandorder.assign.list.empty"><![CDATA[There are no assignments by officers.]]></item>
+			<item name="wcf.acp.lootandorder.assign.assignedBy"><![CDATA[Assigned by]]></item>
+			<item name="wcf.acp.lootandorder.assign.time"><![CDATA[Assigned on]]></item>
+			<item name="wcf.acp.lootandorder.assign.remove"><![CDATA[Remove]]></item>
+			<item name="wcf.acp.lootandorder.assign.remove.label"><![CDATA[Remove assignment of {$name}]]></item>
+			<item name="wcf.acp.lootandorder.assign.removed"><![CDATA[The assignment has been removed.]]></item>
+			<item name="wcf.acp.lootandorder.profileRefresh"><![CDATA[Refresh of character data (30-day rule)]]></item>
+			<item name="wcf.acp.lootandorder.profileRefresh.description"><![CDATA[Every hour, up to {#$batch} characters whose data is older than {#$refreshDays} days are refreshed from their Blizzard profile; guild members are already refreshed by the guild sync. A profile only counts if the Blizzard ID matches. After an unsuccessful attempt, the next one follows after {#$retryHours} hours at the earliest. Data that could not be refreshed for {#$expireDays} days is deleted together with its assignment.]]></item>
+			<item name="wcf.acp.lootandorder.profileRefresh.result.ok"><![CDATA[successful]]></item>
+			<item name="wcf.acp.lootandorder.profileRefresh.result.error"><![CDATA[Blizzard API error, run aborted (the deletion deadline was checked anyway)]]></item>
+			<item name="wcf.acp.lootandorder.profileRefresh.result.notConfigured"><![CDATA[API credentials missing (only the deletion deadline was checked)]]></item>
+			<item name="wcf.acp.lootandorder.profileRefresh.counts"><![CDATA[{#$checked} queried: {#$updated} refreshed, {#$notFound} not found, {#$idMismatch} with a different ID, {#$invalid} unreadable; {#$expired} deleted]]></item>
+			<item name="wcf.acp.lootandorder.profileRefresh.backlog"><![CDATA[Pending]]></item>
+			<item name="wcf.acp.lootandorder.profileRefresh.backlogValue"><![CDATA[{#$due} characters with data older than {#$refreshDays} days, {#$expiringSoon} of them due for deletion within {#$warningDays} days]]></item>
+		</category>
+		<category name="wcf.user.menu">
+			<item name="wcf.user.menu.profile.lootAndOrderCharacters"><![CDATA[My Characters]]></item>
+		</category>
+		<category name="wcf.lootandorder">
+			<item name="wcf.lootandorder.battlenet"><![CDATA[Battle.net Account]]></item>
+			<item name="wcf.lootandorder.battlenet.description"><![CDATA[Linking proves that the characters belong to you. Only the account ID and the character data are stored, neither the BattleTag nor an access token. Character data is refreshed from Blizzard regularly; anything that cannot be refreshed for {#$expireDays} days is deleted. “Reload characters” imports your characters again at any time.]]></item>
+			<item name="wcf.lootandorder.battlenet.notConfigured"><![CDATA[Battle.net linking has not been set up yet.]]></item>
+			<item name="wcf.lootandorder.battlenet.connect"><![CDATA[Link with Battle.net]]></item>
+			<item name="wcf.lootandorder.battlenet.refresh"><![CDATA[Reload characters]]></item>
+			<item name="wcf.lootandorder.battlenet.disconnect"><![CDATA[Unlink]]></item>
+			<item name="wcf.lootandorder.battlenet.linked"><![CDATA[Battle.net account linked: {#$characters} character{if $characters != 1}s{/if} from {#$wowAccounts} game account{if $wowAccounts != 1}s{/if} imported.]]></item>
+			<item name="wcf.lootandorder.battlenet.unlinked"><![CDATA[The link has been removed. Characters outside the guild have been deleted.]]></item>
+			<item name="wcf.lootandorder.battlenet.error.inUse"><![CDATA[This Battle.net account is already linked to another user account.]]></item>
+			<item name="wcf.lootandorder.characters"><![CDATA[Characters]]></item>
+			<item name="wcf.lootandorder.characters.empty"><![CDATA[No characters have been assigned to you yet.]]></item>
+			<item name="wcf.lootandorder.character.name"><![CDATA[Name]]></item>
+			<item name="wcf.lootandorder.character.level"><![CDATA[Level]]></item>
+			<item name="wcf.lootandorder.character.class"><![CDATA[Class]]></item>
+			<item name="wcf.lootandorder.character.race"><![CDATA[Race]]></item>
+			<item name="wcf.lootandorder.character.guild"><![CDATA[Guild]]></item>
+			<item name="wcf.lootandorder.character.rank"><![CDATA[Rank]]></item>
+			<item name="wcf.lootandorder.character.player"><![CDATA[Player]]></item>
+			<item name="wcf.lootandorder.character.main"><![CDATA[Main]]></item>
+			<item name="wcf.lootandorder.character.main.description"><![CDATA[Your main is your primary character. It is shown with the note “Main” next to your username in the guild roster; all others count as alts.]]></item>
+			<item name="wcf.lootandorder.character.main.saved"><![CDATA[Your main character has been saved.]]></item>
+			<item name="wcf.lootandorder.character.main.removed"><![CDATA[You no longer have a main character.]]></item>
+			<item name="wcf.lootandorder.character.main.sidebar"><![CDATA[Main character]]></item>
+			<item name="wcf.lootandorder.character.setMain"><![CDATA[Set as main]]></item>
+			<item name="wcf.lootandorder.character.setMain.label"><![CDATA[Set {$name} as main]]></item>
+			<item name="wcf.lootandorder.character.unsetMain"><![CDATA[Remove main]]></item>
+			<item name="wcf.lootandorder.character.unsetMain.label"><![CDATA[No longer use {$name} as main]]></item>
+			<item name="wcf.lootandorder.roster.lastSync"><![CDATA[As of the last guild sync]]></item>
+			<item name="wcf.lootandorder.roster.neverSynced"><![CDATA[The guild has not been synchronized yet.]]></item>
+			<item name="wcf.lootandorder.roster.description"><![CDATA[All guild members according to Battle.net. A player is shown only for characters that a member of this forum has linked with their Battle.net account.]]></item>
+			<item name="wcf.lootandorder.roster.show"><![CDATA[Show guild roster]]></item>
+			<item name="wcf.lootandorder.roster.player.linked"><![CDATA[with player]]></item>
+			<item name="wcf.lootandorder.roster.player.notLinked"><![CDATA[without player]]></item>
+			<item name="wcf.lootandorder.character.guildRank"><![CDATA[{if $rank == 0}Guild Master{else}Rank {#$rank}{/if}]]></item>
+			<item name="wcf.lootandorder.character.guildUnknown"><![CDATA[not synced yet]]></item>
+			<item name="wcf.lootandorder.character.notInGuild"><![CDATA[not in the guild]]></item>
+			<item name="wcf.lootandorder.character.verification"><![CDATA[Proof]]></item>
+			<item name="wcf.lootandorder.character.verification.battlenet"><![CDATA[Battle.net]]></item>
+			<item name="wcf.lootandorder.character.verification.officer"><![CDATA[Officer]]></item>
+			<item name="wcf.lootandorder.class.1"><![CDATA[Warrior]]></item>
+			<item name="wcf.lootandorder.class.2"><![CDATA[Paladin]]></item>
+			<item name="wcf.lootandorder.class.3"><![CDATA[Hunter]]></item>
+			<item name="wcf.lootandorder.class.4"><![CDATA[Rogue]]></item>
+			<item name="wcf.lootandorder.class.5"><![CDATA[Priest]]></item>
+			<item name="wcf.lootandorder.class.7"><![CDATA[Shaman]]></item>
+			<item name="wcf.lootandorder.class.8"><![CDATA[Mage]]></item>
+			<item name="wcf.lootandorder.class.9"><![CDATA[Warlock]]></item>
+			<item name="wcf.lootandorder.class.11"><![CDATA[Druid]]></item>
+			<item name="wcf.lootandorder.race.1"><![CDATA[Human]]></item>
+			<item name="wcf.lootandorder.race.2"><![CDATA[Orc]]></item>
+			<item name="wcf.lootandorder.race.3"><![CDATA[Dwarf]]></item>
+			<item name="wcf.lootandorder.race.4"><![CDATA[Night Elf]]></item>
+			<item name="wcf.lootandorder.race.5"><![CDATA[Undead]]></item>
+			<item name="wcf.lootandorder.race.6"><![CDATA[Tauren]]></item>
+			<item name="wcf.lootandorder.race.7"><![CDATA[Gnome]]></item>
+			<item name="wcf.lootandorder.race.8"><![CDATA[Troll]]></item>
+			<item name="wcf.lootandorder.race.95"><![CDATA[High Order Skyborne]]></item>
+			<item name="wcf.lootandorder.race.96"><![CDATA[Windshaper Skyborne]]></item>
+		</category>
+	</import>
+</language>

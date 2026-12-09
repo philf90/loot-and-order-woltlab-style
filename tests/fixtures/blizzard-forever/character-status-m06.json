@@ -1,0 +1,9 @@
+{
+ "_links": {
+  "self": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m06-surname/status?namespace=profile-forever-eu"
+  }
+ },
+ "id": 900006,
+ "is_valid": true
+}
