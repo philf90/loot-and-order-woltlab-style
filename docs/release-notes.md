@@ -2,7 +2,7 @@
 
 ## Avatar-Paket 1.1.0 (2026-12-09) – Stil bleibt 1.0.1
 
-Stand: gebaut und lokal getestet; Testinstanz noch auf Avatar-Paket 1.0.0 (Update braucht Freigabe). Anlass:
+Stand: gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-09, Paket 13: 1.0.0 → 1.1.0); Abnahme steht aus. Anlass:
 Rückmeldung des Projektverantwortlichen 2026-12-09 („Zuerst Volk auswählen, danach erscheint die Klasse mit
 ausschließlich den dafür verfügbaren Klassen.“).
 
@@ -18,6 +18,8 @@ ausschließlich den dafür verfügbaren Klassen.“).
 - **Update-Weg** aus `1.*` neu; aus `0.*` bleibt. Stil 1.0.1 unverändert (Stil-Artefakte unten gelten weiter).
 - Getestet (lokal): Update 1.0.0 → 1.1.0, Deinstallation, Neuinstallation; Formularfilter je 29/29 Prüfungen;
   `check-avatars.cjs` 5/5; ACP-Profilfeld bearbeiten und speichern ohne Datenänderung; QS 8 Läufe 0 Befunde.
+  Testinstanz: Update `step=success`, Filter in Registrierung und Profileditor bestätigt, ACP-Profilfelder HTTP 200,
+  Benutzer 5 auf Tauren/Schamane gesetzt (`shaman.png`), QS Gast 60 / Officer 18 Läufe, 0 Befunde, keine WAF-403.
   Einzelheiten `docs/avatar-package.md`.
 
 ## 1.0.1 (2026-12-09) – mit Avatar-Paket 1.0.0

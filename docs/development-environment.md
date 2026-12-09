@@ -1105,11 +1105,11 @@ Ursache der WAF-403 offen (Regel auf Anfrage oder Antwort); nur über das WAF-/S
 Lokaler Stand danach: Stil 1.0.1 (Paket 18), Avatar-Paket 1.0.0 (Paket 20); Benutzer 1 ohne Angabe, Benutzer 2
 Troll/Priester. Testinstanz: Stil 1.0.1 (Paket 14, Stil-ID 4), Avatar-Paket 1.0.0 (Paket 13). Einzelheiten: `docs/avatar-package.md` Abschnitt „1.0.0“.
 
-### 5c-29. Avatar-Paket 1.1.0: Klasse nach Volk gefiltert (2026-12-09, nur lokal)
+### 5c-29. Avatar-Paket 1.1.0: Klasse nach Volk gefiltert (2026-12-09, lokal und Testinstanz)
 
 Auftrag (Rückmeldung mit Bildschirmfoto der WAF-Fehlerseite): „Zuerst Volk auswählen, danach erscheint die Klasse mit
 ausschließlich den dafür verfügbaren Klassen.“ Testinstanz und Zielseite nicht berührt (Update der Testinstanz braucht
-Freigabe).
+Freigabe; erteilt danach: „Zu 1: ja / Zu 2: Tauren/Schamane“, Tabelle „Testinstanz“ unten).
 
 | Zeit (UTC) | Schritt | Ergebnis |
 |---|---|---|
@@ -1126,6 +1126,24 @@ Freigabe).
 WSC-Fehlerprotokoll: letzter Eintrag 09:59:48 (der Befund oben), danach keiner. Lokaler Stand danach: Stil 1.0.1
 (Paket 18), Avatar-Paket 1.1.0 (Paket 22, Optionen 35/36); Benutzer 1 ohne Angabe, Benutzer 2
 Troll/Priester (Datenbank 10:11). Einzelheiten: `docs/avatar-package.md` Abschnitt „1.1.0 (lokal)“.
+
+Vor dem Lauf auf der Testinstanz: Prüfskript `ti-check.cjs` (Notizbereich; Registrierung als Gast ohne Absenden,
+ACP-Profilfelder nur GET, Profileditor öffnen und abbrechen) lokal gegen Benutzer 2 erprobt: 0 Fehler, Werte
+unverändert. Dafür nach einem Neustart des Containers MariaDB und Apache neu gestartet.
+
+Testinstanz (`claude_test`, `LO_POST_GAP_MS=20000`, eine Anmeldung je Skript, Konto 1 nicht verändert; Skript
+`run-ti110.sh` im Notizbereich):
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 10:28:36–10:30:40 | Avatar-Paket 13: 1.0.0 → 1.1.0 (Archiv `cbcc5f8f…`) | `step=success`, keine Seitenfehler, Paketliste 1.1.0 |
+| 10:31:08 | 10 Medaillons per GET | SHA-256 = Repository |
+| 10:31:26–10:32:35 | `ti-check.cjs` (Registrierung Gast, ACP-Profilfelder 31/32 und „hinzufügen“, Profileditor Benutzer 3 abgebrochen) | 0 Fehler; Typ Klasse `lootAndOrderClass`, im Hinzufügen-Formular nicht angeboten; POSTs 10:31:36, 10:31:54, 10:32:14 je HTTP 200 |
+| 10:32:35–10:37:39 | `check-avatars.cjs`: Benutzer 5 → Tauren/Schamane (Freigabe „Zu 2“), Benutzer 3 Orc/Druide `reject`, 3/4/6 nur lesend | 5/5 ok: 5 `shaman.png`, Druide bei Orc nicht angeboten, 3 `warrior.png`, 4/6 `shaman.png`; Startseite 30, Mitglieder 18 Paket-Avatare, 0 Initialen; 15 POSTs (inkl. 3 × `background-queue-perform` des Core) im 20-s-Takt, alle HTTP 200 |
+| 10:37:39–10:44:08 | QS Chromium nur GET: Gast 12 Seiten × 5 Breiten, Officer 6 × 3 | Gast 60 / Officer 18 Läufe, 0 Befunde |
+
+Keine WAF-403. Stand Testinstanz danach: Stil 1.0.1 (Paket 14, Stil-ID 4), Avatar-Paket 1.1.0 (Paket 13); Testbenutzer
+3 Orc/Krieger, 4 Troll/Schamane, 5 Tauren/Schamane, 6 Himmelsgeborenen/Schamane.
 
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 

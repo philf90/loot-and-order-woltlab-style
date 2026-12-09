@@ -4,9 +4,9 @@ Eigenes WoltLab-Paket neben dem Stil (Rückmeldung des Projektverantwortlichen 2
 vermutlich am sinnvollsten“, Konzept „zu 3: ja, freigegeben“). Quelle `packages/avatars/`, Build
 `scripts/build-avatars.sh`, Ausgabe `dist/avatars/`.
 
-Stand: **1.1.0 gebaut und lokal getestet (2026-12-09), noch nicht auf der Testinstanz** (Update dort braucht eine
-Freigabe). 1.1.0 filtert die Klassen nach dem Volk direkt im Formular (Abschnitt „Versionshinweise 1.1.0“ und
-„1.1.0 (lokal)“). Vorher: 1.0.0 abgenommen (2026-12-09, „Zu 2: ja“), Testinstanz Paket 13 auf 1.0.0 (Freigabe „Zu 1: ja“). Für die
+Stand: **1.1.0 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-09, Freigabe „Zu 1: ja“)**;
+Abnahme durch den Projektverantwortlichen steht aus. 1.1.0 filtert die Klassen nach dem Volk direkt im Formular (Abschnitte „Versionshinweise 1.1.0“, „1.1.0 (lokal)“
+und „1.1.0 auf der Testinstanz“). Vorher: 1.0.0 abgenommen (2026-12-09, „Zu 2: ja“), Testinstanz Paket 13 auf 1.0.0 (Freigabe „Zu 1: ja“). Für die
 Darstellung der runden Medaillons gehört Stil **1.0.1** dazu. Die Abschnitte ab „Tests“ beschreiben frühere Versionen
 und bleiben als Nachweis stehen.
 
@@ -66,7 +66,7 @@ Nur diese verwenden.“ → „Ja, nur die 10 Medaillons“; Kombinationen: „W
   des Felds „Klasse“).
 - **Bestehende Werte:** Bereits gespeicherte, jetzt unerlaubte Kombinationen bleiben unverändert stehen (keine
   Datenänderung beim Update); der Avatar folgt der Klasse. Erst beim nächsten Speichern des Profils muss die
-  Kombination passen. Testinstanz: `lo_test_*` mit Tauren/Magier betroffen (Stand 0.1.4, §5c-23).
+  Kombination passen. Testinstanz: `lo_test_*` mit Tauren/Magier betroffen (Stand 0.1.4, §5c-23; seit 2026-12-09 Tauren/Schamane, §5c-29).
 - **Beschreibungen:** Volk „Bestimmt, welche Klassen wählbar sind.“; Klasse nennt den Standard-Avatar und die Liste je
   Volk. Neue Sprachvariable `wcf.user.option.error.lootAndOrderClassNotForRace` (de/en).
 - **Darstellung:** Stil 1.0.1 nötig (runde Darstellung, kein weißer Bildhintergrund; Abschnitt „Darstellung (Stil
@@ -198,6 +198,26 @@ Lokale Instanz (WoltLab Suite 6.2.9 Core); Testskripte im Scratchpad (`ui.cjs`, 
   Zusatzdaten, Einstellungen) vorher/nachher gleich; „Profilfeld hinzufügen“ ohne den Typ; Benutzersuche und
   Profilfeldliste HTTP 200. Kein neuer Eintrag im WSC-Fehlerprotokoll.
 - **QS-Suite** (Chromium, Startseite, Registrierung, Mitglieder, Profil; 1440 × 900 und 390 × 844): 8 Läufe, 0 Befunde.
+
+### 1.1.0 auf der Testinstanz (2026-12-09, Freigabe „Zu 1: ja / Zu 2: Tauren/Schamane“)
+
+`claude_test`, `LO_POST_GAP_MS=20000` (alle POST-Anfragen ≥ 20 s auseinander, auch die eigenen Hintergrundaufrufe des
+Core), Konto 1 nicht verändert, Zielseite nicht berührt (`development-environment.md` §5c-29).
+- **Update 1.0.0 → 1.1.0** (Paket 13): `step=success`, keine Seitenfehler; Paketliste 1.1.0. Die 10 Medaillons per GET
+  byte-gleich mit dem Repository.
+- **Registrierung (Gast, nicht abgeschickt):** ohne Volk „Klasse“ ausgeblendet und „Keine Angabe“; je Volk genau dessen
+  Klassen plus „Keine Angabe“; Tauren/Druide → Orc: Klasse „Keine Angabe“, Druide nicht angeboten.
+- **ACP „Profilfeld bearbeiten“** (nur GET): Klasse (32) Typ `lootAndOrderClass`, 9 Auswahloptionen; Volk (31) `select`,
+  5; je HTTP 200 ohne Fehler. „Profilfeld hinzufügen“ ohne den Typ.
+- **Profileditor Benutzer 3** (Orc/Krieger; geöffnet, alle Völker durchgeschaltet, abgebrochen): Ausgangsliste nur
+  Orc-Klassen; je Volk dessen Klassen; nichts gespeichert (danach weiter Orc/Krieger).
+- **Benutzer 5** auf Tauren/Schamane gesetzt (Freigabe „Zu 2“; vorher Altwert Tauren/Magier): gespeichert, Avatar
+  `shaman.png`, „Über mich“ Tauren/Schamane. Benutzer 3: Orc gewählt → Druide nicht angeboten, kein Speichern.
+  Benutzer 3/4/6 nur gelesen: `warrior.png`, `shaman.png`, `shaman.png`. Startseite 30 und Mitgliederliste 18 Avatare
+  aus dem Paket, 0 Initialen.
+- **QS Chromium nur GET:** Gast 12 Seiten × 5 Breiten = 60 Läufe, Officer 6 × 3 = 18 Läufe, je 0 Befunde.
+- Keine WAF-403 in diesem Lauf (alle POST-Antworten HTTP 200). Der frühere Ablehnungsfall ist über das Formular nicht
+  mehr erreichbar und wurde deshalb nicht erneut ausgelöst.
 
 ### 1.0.0 (lokal, 2026-12-09)
 
@@ -335,7 +355,8 @@ greift der Selektor nicht. Gemessen (`getComputedStyle`): jedes Paketbild 0 px a
 - Testinstanz (1.0.0): Ablehnung im Profileditor endet mit einer WAF-403 statt der Paketmeldung, unabhängig vom
   Debug-Modus (siehe „1.0.0 auf der Testinstanz“); Ursache nur über das WAF-Protokoll klärbar. Ab 1.1.0 ist eine
   unerlaubte Kombination über die Formulare nicht mehr wählbar; die Ablehnung entsteht nur noch ohne JavaScript oder
-  bei manuell gebauten Anfragen. Auf der Testinstanz mit 1.1.0 noch nicht geprüft.
+  bei manuell gebauten Anfragen. Testinstanz mit 1.1.0 (2026-12-09): Filter in Registrierung und Profileditor
+  bestätigt, Speichern gültiger Werte ohne WAF-403.
 - Pflichtfeld / Abfrage bei der Registrierung: freiwillig, bei der Registrierung abgefragt; im ACP je Option umstellbar
   (Menü „Profilfelder“, Einstellungen „Das Feld muss zwingend durch den Eigentümer ausgefüllt werden.“ / „Das Feld wird
   im Registrierungs-Formular angezeigt.“ – Texte aus der Sprachdatenbank der lokalen Instanz). Hinweis: Ein Paket-Update
