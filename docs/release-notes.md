@@ -2,7 +2,7 @@
 
 ## Avatar-Paket 1.1.0 (2026-12-09) – Stil bleibt 1.0.1
 
-Stand: gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-09, Paket 13: 1.0.0 → 1.1.0); Abnahme steht aus. Anlass:
+Stand: gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-09, Paket 13: 1.0.0 → 1.1.0); abgenommen 2026-12-09 („Ja, abgenommen“). Anlass:
 Rückmeldung des Projektverantwortlichen 2026-12-09 („Zuerst Volk auswählen, danach erscheint die Klasse mit
 ausschließlich den dafür verfügbaren Klassen.“).
 

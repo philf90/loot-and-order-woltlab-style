@@ -4,8 +4,8 @@ Eigenes WoltLab-Paket neben dem Stil (Rückmeldung des Projektverantwortlichen 2
 vermutlich am sinnvollsten“, Konzept „zu 3: ja, freigegeben“). Quelle `packages/avatars/`, Build
 `scripts/build-avatars.sh`, Ausgabe `dist/avatars/`.
 
-Stand: **1.1.0 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-09, Freigabe „Zu 1: ja“)**;
-Abnahme durch den Projektverantwortlichen steht aus. 1.1.0 filtert die Klassen nach dem Volk direkt im Formular (Abschnitte „Versionshinweise 1.1.0“, „1.1.0 (lokal)“
+Stand: **1.1.0 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-09, Freigabe „Zu 1: ja“) und
+abgenommen (2026-12-09, „Ja, abgenommen“)**. 1.1.0 filtert die Klassen nach dem Volk direkt im Formular (Abschnitte „Versionshinweise 1.1.0“, „1.1.0 (lokal)“
 und „1.1.0 auf der Testinstanz“). Vorher: 1.0.0 abgenommen (2026-12-09, „Zu 2: ja“), Testinstanz Paket 13 auf 1.0.0 (Freigabe „Zu 1: ja“). Für die
 Darstellung der runden Medaillons gehört Stil **1.0.1** dazu. Die Abschnitte ab „Tests“ beschreiben frühere Versionen
 und bleiben als Nachweis stehen.
