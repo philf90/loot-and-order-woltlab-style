@@ -1,6 +1,6 @@
 # Bewertung: Roster-/Charakter-Plugin, Ideen-Backlog und Fahrplan (Stand 2026-12-09)
 
-Status: **Vorschlag zur Abstimmung, nicht freigegeben.** Bewertet werden die Ideen aus einer anderen Sitzung
+Status: **Vorschlag; Entscheidungen §6 am 2026-12-09 getroffen, Phasen noch nicht freigegeben.** Bewertet werden die Ideen aus einer anderen Sitzung
 (Roster-Plugin, Backlog mit Prioritäten 1–3, Fahrplan in vier Phasen). Jede Aussage ist gekennzeichnet als
 **geprüft** (eigene Prüfung in dieser Sitzung), **Community** (nicht von Blizzard dokumentiert, von Dritten ermittelt)
 oder **offen** (nicht geprüft, vor der Umsetzung klären).
@@ -135,14 +135,18 @@ kommen. Vorher entscheiden, welche Quelle gilt (manuelles Profilfeld oder API).
    serverseitige Prüfung erlaubt. Fertig, wenn Offiziere ohne Rückfragen bewerten können.
 5. **Danach:** Rang → Gruppe (danach Discord-Sync), Raid-Rolle im Kalender, Prio-3-Anzeigen.
 
-## 6. Entscheidungen des Inhabers
+## 6. Entscheidungen des Inhabers (getroffen 2026-12-09)
 
-1. Verknüpfung: Battle.net zuerst (Vorschlag) oder manuelle Offiziersfreigabe zuerst?
-2. 30-Tage-Regel: Löschregeln wie 2.6 übernehmen?
-3. Eigener Blizzard-API-Client für das Forum (Vorschlag) statt der HA-Zugangsdaten?
-4. Kalender: Ist er auch auf der Zielseite lizenziert und installiert? (`docs/development-environment.md` nennt für
-   die Zielseite bisher nur die fünf Zusatzpakete.)
-5. Dürfen die Kalender-Erweiterungspunkte auf einer lokalen Instanz mit dem Kalender-Paket des Inhabers geprüft werden?
+Antwort des Inhabers: „zu 1: Verknüpfung über Battle.net zuerst / zu 2: ja / zu 3: ja, eigener API Client / zu 4: ja,
+auch auf dem Zielsystem installiert und lizensiert / zu 5: ja“.
+
+| Nr. | Frage | Entscheidung |
+|---|---|---|
+| 1 | Verknüpfung | **Battle.net zuerst**; manuelle Zuordnung im ACP bleibt Rückfallweg |
+| 2 | Löschregeln | **wie 2.6** (Profildetails spätestens 30 Tage nach letztem Erfolg löschen; Charakter erst nach zwei Roster-Abrufen ohne ihn; Schlüssel Blizzard-ID) |
+| 3 | API-Client | **eigener Blizzard-API-Client für das Forum**, nicht die HA-Zugangsdaten |
+| 4 | Kalender auf der Zielseite | **installiert und lizenziert** → Raid-Rolle als Kalender-Erweiterung ist auf beiden Systemen möglich |
+| 5 | Kalender-Erweiterungspunkte lokal prüfen | **ja** – Stand 2026-12-09: blockiert, der Paketserver `update.woltlab.com` lehnt den Download mit der hinterlegten Lizenz ab (HTTP 401 „Please enter a valid WoltLab license number and serial.“, auch für das Forum-Paket; Paketliste ohne Anmeldung lesbar) |
 
 ## 7. Quellen
 
