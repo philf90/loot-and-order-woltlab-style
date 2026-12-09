@@ -117,7 +117,7 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Reproducibility: clean clone with core parts from GitHub builds the tested archives byte-identically (`5727fbaa…`, `d03ba711…`, `cbcc5f8f…`); release rules tested in a sandbox, 10 cases (`docs/development-environment.md` §5c-30)
   - [x] CI run on GitHub (branch push, commit `340db30`): `lint` and `build` green on both branches; CI built the tested archives byte-identically (`5727fbaa…`, `d03ba711…`, `cbcc5f8f…`, check-run annotations)
   - [ ] PR and merge → first automatic release of style 1.0.1 and avatar package 1.1.0
-  - [ ] Decision: make the CI checks required for `main` (branch protection) — classic protection would also block the release bot's commit
+  - [x] Decision 2026-12-09: `main` stays unprotected ("Zu 2: ungeschützt lassen"); merges only with green CI
 
 - (V2 done 2026-12-07: owner Core+Forum instance with ACP access and synthetic test data)
 - (decided 2026-12-07: target site has the same 5 extra WoltLab packages as the test instance — Conversations, Infractions, Importer, Legal Notice, Moderated User Groups; they are in scope for Phase 6)

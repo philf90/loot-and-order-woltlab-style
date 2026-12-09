@@ -71,9 +71,9 @@ Version mit Leerzeichen) – Ergebnis jeweils wie erwartet (`docs/development-en
 
 - Die Workflows nutzen nur `actions/checkout` und `actions/upload-artifact` (offizielle Actions, auf Commit gepinnt)
   und Pakete aus den Ubuntu-Quellen des Runners.
-- `main` ist nicht geschützt: Die CI verhindert einen Merge nicht technisch. Eine Regel „CI muss grün sein“ würde in
-  der klassischen Form auch den Release-Commit des Workflows blockieren (er hat beim Push noch keine Prüfungen);
-  Entscheidung offen (ROADMAP).
+- `main` bleibt ungeschützt (Entscheidung 2026-12-09: „ungeschützt lassen“): Die CI verhindert einen Merge nicht
+  technisch; gemergt wird nur bei grüner CI. Eine Regel „CI muss grün sein“ würde in der klassischen Form auch den
+  Release-Commit des Workflows blockieren (er hat beim Push noch keine Prüfungen).
 - Ältere Versionen (Stil bis 1.0.0, Avatar-Paket bis 1.0.0) liegen nicht unter `releases/`; sie sind aus ihren Commits
   reproduzierbar (Prüfsummen in `docs/release-notes.md` und `docs/avatar-package.md`).
 - Größe: je Release etwa 2,1 MB (Stil-Paket) + 2,1 MB (Importarchiv) bzw. 1,4 MB (Avatar-Paket) im Repository.
