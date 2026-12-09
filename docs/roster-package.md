@@ -5,7 +5,7 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.3.0 gebaut und lokal getestet (2026-12-09); auf der Testinstanz läuft 0.2.0.**
+Stand: **0.3.0 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-09, Update von Paket 18)**.
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
 Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
 (Abschnitt „Auswertung der Verknüpfung“).
@@ -61,6 +61,22 @@ Lokale Instanz wie bei 0.2.0; Testdaten wie dort (`M02`, `M03` mit `TestAdmin` v
 | POST ohne Sicherheitstoken | 400 |
 | POST mit Token: unbekannte ID, negative ID, fremder Charakter (`M01`, ohne Besitzer) | je 404; danach weiterhin kein Main in der Datenbank (`isMain = 1`: 0 Zeilen) |
 | Skriptfehler | keine |
+
+## 0.3.0 auf der Testinstanz (2026-12-09)
+
+Update von 0.2.0 (Paket 18) als `claude_test`, POST-Abstand 20 s, 14:19–14:21 UTC: alle Schritte bis `step=success`,
+keine Skriptfehler. Danach nur lesend geprüft. Ein Main wurde **nicht** gesetzt: Das ist die Wahl des
+Projektverantwortlichen, und `claude_test` hat keine Charaktere.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Gilden-Roster | 8 Zeilen, 1 mit Spieler, 0 mit „Main“ (noch keiner gewählt) |
+| Main-Aktion per GET | 404 |
+| „Meine Charaktere“ als `claude_test` | 200, keine Charaktere, keine Main-Knöpfe |
+| Cronjob-Protokoll, Gildenabgleich | letzter Lauf 14:22:30 UTC „Erfolgreich“, gut eine Stunde nach dem Lauf um 13:26:24 UTC: Der stündliche Abgleich läuft weiter von selbst |
+| Fehlerprotokoll | weiterhin 2 Einträge (die alten von 0.1.0) |
+
+Offen: Der Projektverantwortliche wählt in „Meine Charaktere“ einen Main; danach steht „Main“ im Gilden-Roster.
 
 ## Versionshinweise 0.2.0 (2026-12-09)
 
