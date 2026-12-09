@@ -5,9 +5,10 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.1.1 gebaut und lokal getestet (2026-12-09)**, Installation auf der Testinstanz folgt. Auf der
-Testinstanz läuft 0.1.0 (Paket 18). Der Projektverantwortliche hat sich dort verknüpft: 6 Charaktere aus 1
-Spielkonto übernommen (Abschnitt „Auswertung der Verknüpfung“).
+Stand: **0.1.1 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-09, Update von Paket 18)**.
+Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
+Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
+(Abschnitt „Auswertung der Verknüpfung“).
 
 - 0.1.0: Battle.net-Verknüpfung und Seite „Meine Charaktere“.
 - 0.1.1: Gildenabgleich, ACP-Übersicht und Korrektur der Gildenspalte (Rückmeldung des Projektverantwortlichen).
@@ -96,6 +97,33 @@ Lokale Instanz wie bei 0.1.0 (Core 6.2.9, PHP 8.3.6, MariaDB 10.11.14).
 
 Nicht lokal prüfbar: echter Roster-Abruf über den Cronjob bzw. den Knopf und der Feldaufbau der echten Kontoantwort.
 Beides folgt auf der Testinstanz.
+
+CI-Lauf auf `ae6622d` grün und byte-gleich: 24 358 Byte, SHA-256 `8231c1bd…`.
+
+## 0.1.1 auf der Testinstanz (2026-12-09)
+
+Update von 0.1.0 (Paket 18) als `claude_test`, POST-Abstand 20 s, 13:01–13:03 UTC: alle Schritte 200 bis
+`step=success`, keine Skriptfehler.
+
+ACP-Übersicht vor und nach einem Klick auf „Gilde jetzt abgleichen“ (Namen bei der Auswertung maskiert, nicht im
+Repository):
+
+| | vorher | nachher |
+|---|---|---|
+| Gildenabgleich | „noch nie“ | „Abgleich erfolgreich“, 8 Mitglieder (wie in Phase 2), 13:04 UTC |
+| Verknüpfte Konten | 1 (6 Charaktere) | unverändert |
+| Charaktere | 6, alle „noch nicht abgeglichen“ | 13. Der Charakter mit Stufe 49, Paladin, Untoter: **„Gildenmeister“**. Die übrigen 5 verknüpften: „nicht in der Gilde“, wie im Roster. Dazu 7 Gildenmitglieder ohne Benutzer mit „Rang 3“ |
+| Letzte Kontoantwort | „noch kein Konto verknüpft oder neu eingelesen“ | unverändert |
+
+Damit zeigt die Seite „Meine Charaktere“ des Projektverantwortlichen den Gildenmeister richtig an: Sie nutzt
+dieselbe Spalte wie die ACP-Übersicht.
+
+Offen:
+
+- Einmal „Charaktere neu einlesen“ (Projektverantwortlicher). Danach zeigt die ACP-Übersicht den Feldaufbau der
+  Kontoantwort, der letzte Teil von Phase-2-Prüfung 5.
+- Ob der stündliche Cronjob läuft, zeigt der Zeitpunkt „Letzter Abruf“ in den folgenden Stunden. WoltLab führt
+  Cronjobs nur bei Seitenaufrufen aus.
 
 ## Versionshinweise 0.1.0 (2026-12-09)
 
