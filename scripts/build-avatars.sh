@@ -12,6 +12,8 @@
 # vorhanden, jedes ausgelieferte Bild erreichbar), Bildgröße 256 × 256 px, Werte der Auswahlfelder = Werte in
 # CharacterRules, fileDelete.xml = die bis 0.1.4 ausgelieferten Volk-Klasse-Bilder.
 set -euo pipefail
+# feste Sortierung (find | sort, tar --sort) unabhängig von der Umgebung; Archive byte-gleich lokal und in der CI
+export LC_ALL=C
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"

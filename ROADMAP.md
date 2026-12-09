@@ -112,7 +112,13 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Test instance: avatar package 13 (1.0.0 → 1.1.0; approved "Zu 1: ja / Zu 2: Tauren/Schamane") — **tested**: `step=success`, medallions equal to the repository, filter confirmed in registration and profile editor (user 3 opened and cancelled), ACP profile fields HTTP 200, user 5 set to Tauren/Schamane (`shaman.png`), `check-avatars` 5/5, QA guest 60/0, officer 18/0, no WAF 403 (`docs/development-environment.md` §5c-29)
   - [x] Owner acceptance of avatar package 1.1.0 (2026-12-09: "Ja, abgenommen")
 
-## Open decisions (owner feedback required)
+- [ ] Build in the repository (owner 2026-12-09: "Ich möchte den Build der Pakete nicht selbst ausführen. Das muss im Repo passieren …", CI rules for PRs) — **implemented, tested locally and on GitHub (CI green); first automatic release after merge pending**
+  - [x] Workflows `.github/workflows/ci.yml` (lint, build, release rules, artefact) and `release.yml` (after merge into `main`: publish new versions to `releases/<package>/<version>/`, bot commit, tags `style-v…`/`avatars-v…`); scripts `scripts/ci/setup-wcf.sh`, `lint.sh`, `releases.sh`; `LC_ALL=C` in both build scripts; `docs/ci.md`
+  - [x] Reproducibility: clean clone with core parts from GitHub builds the tested archives byte-identically (`5727fbaa…`, `d03ba711…`, `cbcc5f8f…`); release rules tested in a sandbox, 10 cases (`docs/development-environment.md` §5c-30)
+  - [x] CI run on GitHub (branch push, commit `340db30`): `lint` and `build` green on both branches; CI built the tested archives byte-identically (`5727fbaa…`, `d03ba711…`, `cbcc5f8f…`, check-run annotations)
+  - [ ] PR and merge → first automatic release of style 1.0.1 and avatar package 1.1.0
+  - [x] Decision 2026-12-09: `main` stays unprotected ("Zu 2: ungeschützt lassen"); merges only with green CI
+
 - (V2 done 2026-12-07: owner Core+Forum instance with ACP access and synthetic test data)
 - (decided 2026-12-07: target site has the same 5 extra WoltLab packages as the test instance — Conversations, Infractions, Importer, Legal Notice, Moderated User Groups; they are in scope for Phase 6)
 - (decided 2026-12-07: WAF stays on Plesk defaults; scripts keep ≥ 20 s between write requests to the test instance)

@@ -1,0 +1,61 @@
+# Prüfungen für Pull Requests und Branches (docs/ci.md). Baut beide Pakete reproduzierbar, prüft sie gegen die
+# veröffentlichten Versionen unter releases/ und stellt die Archive als Workflow-Artefakt bereit.
+name: CI
+
+on:
+  push:
+    branches-ignore: [main]   # main: .github/workflows/release.yml
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    # Pull Requests aus diesem Repository sind über den push-Lauf auf demselben Commit abgedeckt
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Syntax (Shell, PHP, Node, Python, JSON)
+        run: bash scripts/ci/lint.sh
+
+  build:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0   # origin/main für die Release-Prüfung
+      - name: Werkzeuge
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libxml2-utils python3-pil php-cli php-xml php-mbstring
+          php -v | head -1; xmllint --version 2>&1 | head -1; tar --version | head -1; gzip --version | head -1
+      - name: WoltLab Suite Core 6.2.9 (scssphp, Mixins; gepinnter Commit)
+        run: echo "LO_WCF_DIR=$(bash scripts/ci/setup-wcf.sh)" >> "$GITHUB_ENV"
+      - name: Stil bauen (mit SCSS-Testkompilat)
+        run: |
+          test -n "$LO_WCF_DIR" || { echo "::error::LO_WCF_DIR not set, SCSS test compile would be skipped"; exit 1; }
+          bash scripts/build.sh
+      - name: Avatar-Paket bauen
+        run: bash scripts/build-avatars.sh
+      - name: Prüfsummen (SHA256SUMS)
+        run: sha256sum -c --quiet SHA256SUMS
+      - name: Release-Regeln
+        run: bash scripts/ci/releases.sh check
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pakete-${{ github.sha }}
+          path: |
+            dist/*.tar.gz
+            dist/*.tgz
+            dist/avatars/*.tar.gz
+          if-no-files-found: error
+          retention-days: 30
