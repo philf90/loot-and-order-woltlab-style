@@ -119,6 +119,8 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] PR #3 merged (`3df251d`, green CI); release workflow green: bot commit `3ed043b` with `releases/style/1.0.1/` and `releases/avatars/1.1.0/`, tags `style-v1.0.1` and `avatars-v1.1.0`; checksums `5727fbaa…`, `d03ba711…`, `cbcc5f8f…` = the archives tested on the test instance
   - [x] Decision 2026-12-09: `main` stays unprotected ("Zu 2: ungeschützt lassen"); merges only with green CI
 
+- [ ] Guild plugins (roster/character plugin, application check, Battle.net linking, raid roles) — **proposal 2026-12-09, not approved**: evaluation of the ideas from another session with re-prioritised backlog and revised roadmap in `docs/guild-plugins-evaluation.md`; findings: WoW Forever API not documented by Blizzard (community only), Forum 6.2.9 thread forms and Calendar 6.2.9 (installed on the test instance, packages 15/16) cover the application form and event sign-up without a role, core 6.2.9 `AbstractOauth2AuthAction` makes a Battle.net login small, core group assignment only adds; 5 owner decisions open (§6)
+
 - (V2 done 2026-12-07: owner Core+Forum instance with ACP access and synthetic test data)
 - (decided 2026-12-07: target site has the same 5 extra WoltLab packages as the test instance — Conversations, Infractions, Importer, Legal Notice, Moderated User Groups; they are in scope for Phase 6)
 - (decided 2026-12-07: WAF stays on Plesk defaults; scripts keep ≥ 20 s between write requests to the test instance)
