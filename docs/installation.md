@@ -47,6 +47,13 @@ Box „Dein Charakter“, Gildenzeile im Footer. Vorlagen und Anlage: `content/R
 **Boxen** frei bearbeitbar. Das Avatar-Paket (`de.pf90.lootandorder.avatars`, `docs/avatar-package.md`) ist ein
 eigenes Paket; ab Avatar-Paket 1.0.0 gehört Stil 1.0.1 dazu (beide zusammen aktualisieren).
 
+**Nach der Installation des Avatar-Pakets auf der Zielseite einmal prüfen** (Entscheidung 2026-12-09: „Belassen, auf
+der Zielseite prüfen“): Im eigenen Profil „Profil bearbeiten“ eine unerlaubte Kombination wählen (z. B. Orc + Druide)
+und speichern. Erwartet: Dialog „Diese Klasse ist für das gewählte Volk nicht wählbar.“, nichts gespeichert. Auf der
+Testinstanz kam stattdessen eine Fehlerseite der Server-Firewall (HTTP 403, Plesk-WAF; nichts gespeichert, gültige
+Werte speicherbar; Ursache nicht geklärt, `docs/avatar-package.md`). Tritt das auf der Zielseite auch auf, zeigt das
+WAF-Protokoll in Plesk die auslösende Regel.
+
 ## 4. Update (Paket)
 
 1. Neue Paketdatei wie in §3 hochladen; der Core zeigt die Aktualisierung von der installierten Version an

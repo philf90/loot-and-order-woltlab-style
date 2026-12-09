@@ -267,8 +267,8 @@ greift der Selektor nicht. Gemessen (`getComputedStyle`): jedes Paketbild 0 px a
   Andere Wege, die Profilfelder schreiben (z. B. Fremdpakete), prüft sie nicht. Gespeicherte Altwerte bleiben bis zum
   nächsten Speichern stehen.
 - Testinstanz: Ablehnung im Profileditor endet mit einer WAF-403 statt der Paketmeldung, unabhängig vom Debug-Modus
-  (siehe „1.0.0 auf der Testinstanz“); Ursache nur über das WAF-Protokoll klärbar. Auf der Zielseite den Fall einmal
-  prüfen (gleiche WAF-Standardregeln?).
+  (siehe „1.0.0 auf der Testinstanz“); Ursache nur über das WAF-Protokoll klärbar. Entscheidung 2026-12-09: „Belassen,
+  auf der Zielseite prüfen“ (Prüfschritt in `docs/installation.md` §3).
 - Pflichtfeld / Abfrage bei der Registrierung: freiwillig, bei der Registrierung abgefragt; im ACP je Option umstellbar
   (Menü „Profilfelder“, Einstellungen „Das Feld muss zwingend durch den Eigentümer ausgefüllt werden.“ / „Das Feld wird
   im Registrierungs-Formular angezeigt.“ – Texte aus der Sprachdatenbank der lokalen Instanz). Hinweis: Ein Paket-Update
