@@ -24,6 +24,11 @@
 		<category name="wcf.acp.menu">
 			<item name="wcf.acp.menu.link.lootandorder.characters"><![CDATA[Characters (Loot & Order)]]></item>
 		</category>
+		<category name="wcf.acp.group">
+			<item name="wcf.acp.group.option.category.user.lootandorder"><![CDATA[Loot & Order]]></item>
+			<item name="wcf.acp.group.option.user.lootandorder.canViewRoster"><![CDATA[Can view the guild roster]]></item>
+			<item name="wcf.acp.group.option.user.lootandorder.canViewRoster.description"><![CDATA[Page “Guild Roster”: all guild members with level, class, race and rank, and the username for linked characters.]]></item>
+		</category>
 		<category name="wcf.acp.lootandorder">
 			<item name="wcf.acp.lootandorder.overview.description"><![CDATA[Read only: guild sync, structure of the last Battle.net account response, linked accounts and all stored characters.]]></item>
 			<item name="wcf.acp.lootandorder.guildSync"><![CDATA[Guild Sync]]></item>
@@ -80,6 +85,14 @@
 			<item name="wcf.lootandorder.character.class"><![CDATA[Class]]></item>
 			<item name="wcf.lootandorder.character.race"><![CDATA[Race]]></item>
 			<item name="wcf.lootandorder.character.guild"><![CDATA[Guild]]></item>
+			<item name="wcf.lootandorder.character.rank"><![CDATA[Rank]]></item>
+			<item name="wcf.lootandorder.character.player"><![CDATA[Player]]></item>
+			<item name="wcf.lootandorder.character.main"><![CDATA[Main]]></item>
+			<item name="wcf.lootandorder.roster.lastSync"><![CDATA[As of the last guild sync]]></item>
+			<item name="wcf.lootandorder.roster.neverSynced"><![CDATA[The guild has not been synchronized yet.]]></item>
+			<item name="wcf.lootandorder.roster.description"><![CDATA[All guild members according to Battle.net. A player is shown only for characters that a member of this forum has linked with their Battle.net account.]]></item>
+			<item name="wcf.lootandorder.roster.player.linked"><![CDATA[with player]]></item>
+			<item name="wcf.lootandorder.roster.player.notLinked"><![CDATA[without player]]></item>
 			<item name="wcf.lootandorder.character.guildRank"><![CDATA[{if $rank == 0}Guild Master{else}Rank {#$rank}{/if}]]></item>
 			<item name="wcf.lootandorder.character.guildUnknown"><![CDATA[not synced yet]]></item>
 			<item name="wcf.lootandorder.character.notInGuild"><![CDATA[not in the guild]]></item>

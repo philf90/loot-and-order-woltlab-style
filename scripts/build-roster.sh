@@ -5,7 +5,7 @@
 #
 # Ausgabe:
 #   dist/roster/<paket>_v<version>.tar.gz   package.xml, files.tar, templates.tar, acptemplates.tar, option.xml, page.xml,
-#                                          userMenu.xml, cronjob.xml, language/*.xml
+#                                          userMenu.xml, cronjob.xml, menuItem.xml, userGroupOption.xml, language/*.xml
 #   dist/roster/SHA256SUMS
 # Zwischenstände in build/roster-stage/ (nicht versioniert). Prüft: XML gegen die WoltLab-XSDs 6.2.9 (Commit und
 # SHA-256 gepinnt wie scripts/build-avatars.sh), PHP-Syntax, Logiktest gegen die bereinigten API-Fixtures, jede in
@@ -43,7 +43,7 @@ for k in ("RO_PACKAGE", "RO_VERSION", "RO_DATE", "RO_NAME", "RO_AUTHOR"):
     s = s.replace("@@" + k + "@@", os.environ[k])
 assert not re.search(r"@@[A-Z_]+@@", s), "unreplaced placeholder"
 open(sys.argv[2], "w", encoding="utf-8").write(s)' "$PKG/package.xml.in" "$STAGE/package/package.xml"
-cp "$PKG/option.xml" "$PKG/page.xml" "$PKG/userMenu.xml" "$PKG/cronjob.xml" "$STAGE/package/"
+cp "$PKG/option.xml" "$PKG/page.xml" "$PKG/userMenu.xml" "$PKG/cronjob.xml" "$PKG/menuItem.xml" "$PKG/userGroupOption.xml" "$STAGE/package/"
 cp "$PKG"/language/*.xml "$STAGE/package/language/"
 
 # 2) files.tar (PHP-Klassen, Bootstrap, Datenbankskript), templates.tar, acptemplates.tar
@@ -63,6 +63,8 @@ declare -A XSD_SHA=(
 	[page.xsd]=446becfc0edd978372d8ac12313d48bf0528acda64da06691989846bca642653
 	[userMenu.xsd]=b316cd6495b6589f695a5e8708ecb48ce901164d519a5f51903892ec3529213f
 	[cronjob.xsd]=e6f4c397ee291de2abf4687d9fb3db08c679bcad98ce074885ca60a3ba8a3f80
+	[menuItem.xsd]=dbb04f0d467364d100078d1f7e735a922bc78ad8affd7703116dac3b029ca09a
+	[userGroupOption.xsd]=8bb5d9c4f1295e0594d28f117f59e6bcb9673ddc6631ed201a8e1222367d31f1
 )
 mkdir -p "$XSD_DIR"
 for f in "${!XSD_SHA[@]}"; do
@@ -77,6 +79,8 @@ xmllint --noout --schema "$XSD_DIR/option.xsd" "$STAGE/package/option.xml"
 xmllint --noout --schema "$XSD_DIR/page.xsd" "$STAGE/package/page.xml"
 xmllint --noout --schema "$XSD_DIR/userMenu.xsd" "$STAGE/package/userMenu.xml"
 xmllint --noout --schema "$XSD_DIR/cronjob.xsd" "$STAGE/package/cronjob.xml"
+xmllint --noout --schema "$XSD_DIR/menuItem.xsd" "$STAGE/package/menuItem.xml"
+xmllint --noout --schema "$XSD_DIR/userGroupOption.xsd" "$STAGE/package/userGroupOption.xml"
 for f in "$STAGE"/package/language/*.xml; do xmllint --noout --schema "$XSD_DIR/language.xsd" "$f"; done
 find "$STAGE/files" -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
 php tests/roster/character-data-test.php "$STAGE/files/lib" | tail -1
@@ -103,7 +107,7 @@ for p in sources:
 # Kommentar dazu (die vollständigen Namen kommen unten aus den Fixtures)
 needed -= {"wcf.user.menu.profile", "wcf.lootandorder", "wcf.lootandorder.class", "wcf.lootandorder.race"}
 # Phrasen des Core (Elternknoten im ACP-Menü, Spaltentitel); Präfix der dynamischen Abgleich-Ergebnisse
-needed -= {"wcf.acp.menu.link.user.management", "wcf.user.username", "wcf.acp.lootandorder.guildSync.result"}
+needed -= {"wcf.acp.menu.link.user.management", "wcf.user.username", "wcf.acp.lootandorder.guildSync.result", "wcf.page.pageNo"}
 # Optionen: Kategorien, Optionen, Auswahlwerte
 opt = ET.parse(stage / "package/option.xml").getroot()
 for c in opt.iter(W + "category"):
@@ -113,6 +117,12 @@ for o in opt.iter(W + "option"):
     so = o.find(W + "selectoptions")
     if so is not None:
         needed |= {l.split(":", 1)[1].strip() for l in so.text.strip().splitlines()}
+# Gruppenrechte: Kategorien, Optionen mit Beschreibung
+ugo = ET.parse(stage / "package/userGroupOption.xml").getroot()
+for c in ugo.iter(W + "category"):
+    needed.add("wcf.acp.group.option.category." + c.get("name"))
+for o in ugo.iter(W + "option"):
+    needed |= {"wcf.acp.group.option." + o.get("name"), "wcf.acp.group.option." + o.get("name") + ".description"}
 # Benutzermenü
 for m in ET.parse(stage / "package/userMenu.xml").getroot().iter(W + "usermenuitem"):
     needed.add(m.get("name"))
@@ -141,7 +151,7 @@ PY
 (cd "$STAGE/acptemplates" && "${TAR[@]}" -cf "$STAGE/package/acptemplates.tar" -- *.tpl)
 OUT="${RO_PACKAGE}_v${RO_VERSION}.tar.gz"
 rm -f "$OUTDIR"/*.tar.gz "$OUTDIR/SHA256SUMS"
-(cd "$STAGE/package" && "${TAR[@]}" -cf - package.xml files.tar templates.tar acptemplates.tar option.xml page.xml userMenu.xml cronjob.xml language | gzip -n -9 > "$OUTDIR/$OUT")
+(cd "$STAGE/package" && "${TAR[@]}" -cf - package.xml files.tar templates.tar acptemplates.tar option.xml page.xml userMenu.xml cronjob.xml menuItem.xml userGroupOption.xml language | gzip -n -9 > "$OUTDIR/$OUT")
 (cd "$OUTDIR" && sha256sum "$OUT" > SHA256SUMS)
 stat -c '%s bytes' "$OUTDIR/$OUT"
 cat "$OUTDIR/SHA256SUMS"

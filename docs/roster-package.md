@@ -5,7 +5,7 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.1.2 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-09, Update von Paket 18)**.
+Stand: **0.2.0 gebaut und lokal getestet (2026-12-09); auf der Testinstanz läuft 0.1.2.**
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
 Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
 (Abschnitt „Auswertung der Verknüpfung“).
@@ -13,8 +13,63 @@ Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 C
 - 0.1.0: Battle.net-Verknüpfung und Seite „Meine Charaktere“.
 - 0.1.1: Gildenabgleich, ACP-Übersicht und Korrektur der Gildenspalte (Rückmeldung des Projektverantwortlichen).
 - 0.1.2: Slug-Prüfung der Kontoantwort in der ACP-Übersicht (nur Zahlen).
-- Folgen später: Roster-Seite, Main/Twink, Profil-Sidebar, ACP-Zuordnung durch Offiziere und die
+- 0.2.0: Seite „Gilden-Roster“ (Grid View) mit Gruppenrecht und Menüeintrag.
+- Folgen später: Main/Twink-Auswahl, Profil-Sidebar, ACP-Zuordnung durch Offiziere und die
   30-Tage-Aktualisierung der Profildaten.
+
+## Versionshinweise 0.2.0 (2026-12-09)
+
+Anlass (Projektverantwortlicher, 2026-12-09): „Ja, mit der Roster-Seite weitermachen“. Phase 3 sieht eine
+Roster-Seite als List View vor (`docs/guild-plugins-evaluation.md` §2.3, §3 Nr. 5). Umgesetzt ist sie als **Grid View**
+des Core (6.2, wie die Moderationsliste `ModerationQueueGridView`): Ein Roster ist eine Tabelle mit festen Spalten, und
+die Grid View bringt Sortierung per Spaltenkopf, Filterdialog und Seitenblättern ohne eigenes JavaScript mit.
+
+- **Seite „Gilden-Roster“** (`LootAndOrderRosterPage`, `LootAndOrderRosterGridView`, `RosterCharacterList`):
+  - Zeigt alle Charaktere mit Rang aus dem letzten Gildenabgleich in der eingestellten Region.
+  - Spalten: Name (Vor- und Nachname), Stufe, Klasse, Volk, Rang, Spieler. Der Spieler steht nur bei verknüpften
+    Charakteren, als Link aufs Profil. Hat er den Charakter als Main markiert, steht ein Hinweis „Main“ daneben.
+  - Sortierbar nach Name, Stufe, Rang und Spieler; Standard: Rang aufsteigend (Gildenmeister zuerst).
+  - Filter: Name (Teiltext), Stufe (von–bis), Klasse, Volk und Rang (nur Werte, die im Roster vorkommen), Spieler
+    (mit/ohne).
+  - 50 Zeilen je Seite. Über der Tabelle steht der Zeitpunkt des letzten erfolgreichen Gildenabgleichs bzw. „noch
+    nicht abgeglichen“.
+- **Gruppenrecht** `user.lootandorder.canViewRoster` („Kann das Gilden-Roster sehen“, ACP: Benutzergruppe → Benutzer →
+  Loot & Order). Standard: **Gäste nein, alle registrierten Gruppen ja** (Core-PIP: `userdefaultvalue` gilt für alle
+  Gruppen außer „Jeder“ und „Gäste“). Geprüft wird es von der Seite und zusätzlich in `isAccessible()` der Grid View,
+  weil der Core die Zeilen beim Sortieren und Filtern über eine eigene Schnittstelle (`core/grid-views/rows`)
+  nachlädt.
+- **Menüeintrag** „Gilden-Roster“ unter „Mitglieder“ im Hauptmenü. Er ist nur mit dem Recht sichtbar (Seitenrecht in
+  `page.xml`) und lässt sich im ACP unter Darstellung → Menüs verschieben oder abschalten.
+- `Character::getGuildRankLabel()`; 13 neue Sprachvariablen je Sprache (106 statt 95).
+- **Update-Weg:** Die Anweisungen für `0.*` kommen um `userGroupOption` und `menuItem` erweitert. Keine
+  Tabellenänderung.
+- Noch **ohne** Main-Auswahl: Die Spalte zeigt „Main“, sobald ein Main gesetzt ist; die Auswahl in „Meine Charaktere“
+  folgt als Nächstes.
+- Paket 29 085 Byte, SHA-256 `6fa91a632afdff4d0b79469852f5bc9ace8ed57b5facaaf906187bc1254b4bcb`.
+
+## Tests 0.2.0 (lokal, 2026-12-09)
+
+Lokale Instanz wie bei 0.1.2 (Core 6.2.9, PHP 8.3.6, MariaDB 10.11.14). Testdaten: Gildenabgleich mit dem bereinigten
+Roster-Fixture (8 Mitglieder `M01 … M08`), zwei Charaktere (`M02`, `M03`) mit `TestAdmin` verknüpft, `M02` per SQL als
+Main markiert (eine Auswahl gibt es noch nicht).
+
+| Prüfung | Ergebnis |
+|---|---|
+| `scripts/build-roster.sh`: XSD 6.2.9 (zusätzlich `menuItem.xsd`, `userGroupOption.xsd`, SHA-256 gepinnt), PHP-Syntax, Sprachvariablen (zusätzlich Gruppenrecht mit Beschreibung) | gültig; 101 verwendet, je 106 vorhanden |
+| Logiktests `character-data-test`, `response-shape-test`, `slug-check-test` | 33, 20 und 12 Prüfungen, 0 Fehler |
+| `tests/roster/character-store-test.php` (neu: `RosterCharacterList` mit 8 Mitgliedern, Besitzer bei verknüpftem Charakter, Ranglabel Gildenmeister, andere Region ausgeschlossen) | 43 Prüfungen, 0 Fehler; Instanz danach unverändert |
+| Update 0.1.2 → 0.2.0 | `step=success`; Recht (Werte je Gruppentyp: Jeder 0, Gäste 0, Benutzer 1, übrige 1), Menüeintrag unter `com.woltlab.wcf.MembersList`, Seite mit Recht angelegt |
+| Seite als Gast | HTTP 403, kein Menüeintrag |
+| Seite als `TestAdmin` | 200; Spalten Name, Stufe, Klasse, Volk, Rang, Spieler; 8 Zeilen, `M01` „Gildenmeister“ zuerst; `M02` „TestAdmin Main“, `M03` „TestAdmin“; keine Skriptfehler |
+| Sortierung per Klick auf „Stufe“ | 10, 10, 17, 24, 25, 25, 35, 49 |
+| Filter per URL: Spieler „mit“, Rang 0, Name „m0“ | 2, 1 und 8 Zeilen |
+| Filterdialog: Felder; Klasse „Priester“ | Name, Stufe, Klasse, Volk, Rang, Spieler; Klassen-Auswahl nur mit vorkommenden Klassen; 3 Zeilen, Filterknopf „Klasse: Priester“ |
+| Ungültige Filterwerte (`player=x`, `classID=999`) | 200, Filter ignoriert, 8 Zeilen |
+| Zeilen-Schnittstelle `core/grid-views/rows` | als Gast 403 `permission_denied`, als `TestAdmin` 200 mit 8 Zeilen |
+| Handy (iPhone 13) | Seite ohne horizontalen Überlauf; die Tabelle scrollt waagerecht im Container des Core (`gridView__tableContainer`, `overflow-x: auto`) |
+| ACP: Benutzergruppe „Benutzer“ | Reiter „Loot & Order“ mit „Kann das Gilden-Roster sehen“, Wert „Ja“, Beschreibung angezeigt |
+| Deinstallation | Tabellen, Recht samt Kategorie, Menüeintrag, Seiten und Phrasen entfernt (je 0) |
+| Neuinstallation 0.2.0 | 3 Tabellen, Recht, Kategorie, Menüeintrag, 2 Seiten, 16 neue Phrasen; Integrationstest erneut 43/43; Seitentest wie oben |
 
 ## Versionshinweise 0.1.2 (2026-12-09)
 

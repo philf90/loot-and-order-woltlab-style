@@ -14,5 +14,18 @@
 				<title>My Characters</title>
 			</content>
 		</page>
+		<page identifier="de.pf90.lootandorder.roster.Roster">
+			<pageType>system</pageType>
+			<controller>wcf\page\LootAndOrderRosterPage</controller>
+			<name language="de">Gilden-Roster</name>
+			<name language="en">Guild Roster</name>
+			<permissions>user.lootandorder.canViewRoster</permissions>
+			<content language="de">
+				<title>Gilden-Roster</title>
+			</content>
+			<content language="en">
+				<title>Guild Roster</title>
+			</content>
+		</page>
 	</import>
 </data>

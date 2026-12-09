@@ -24,7 +24,9 @@ use wcf\system\WCF;
  * @property-read int $lastUpdate
  * @property-read int $time
  * @property-read string|null $verification nur in UserCharacterList
- * @property-read int|null $isMain nur in UserCharacterList
+ * @property-read int|null $isMain nur in UserCharacterList und RosterCharacterList
+ * @property-read int|null $userID nur in RosterCharacterList (null ohne Besitzer)
+ * @property-read string|null $username nur in RosterCharacterList
  *
  * @license MIT
  */
@@ -55,6 +57,21 @@ class Character extends DatabaseObject
     public function isInGuild(): bool
     {
         return $this->guildRank !== null;
+    }
+
+    /**
+     * Rang als Text (0 = Gildenmeister, sonst „Rang n“; die API liefert keine Rangnamen); leer ohne Rang.
+     */
+    public function getGuildRankLabel(): string
+    {
+        if ($this->guildRank === null) {
+            return '';
+        }
+
+        return WCF::getLanguage()->getDynamicVariable(
+            'wcf.lootandorder.character.guildRank',
+            ['rank' => (int)$this->guildRank]
+        );
     }
 
     /**

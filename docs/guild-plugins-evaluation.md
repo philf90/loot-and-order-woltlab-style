@@ -162,10 +162,11 @@ kommen. Vorher entscheiden, welche Quelle gilt (manuelles Profilfeld oder API).
    Battle.net-Verknüpfung, manuelle Zuordnung im ACP, Main/Twink, Main in der Profil-Sidebar.
    Fertig, wenn das Roster ohne Handpflege aktuell bleibt und Charaktere nachweisbar verknüpft sind.
    **Stand 2026-12-09 (freigegeben: „Ja, Phase 3 ist freigegeben, so vorgehen“):** Paket
-   `de.pf90.lootandorder.roster` 0.1.0 mit Datenmodell, eigenem API-Client, Battle.net-Verknüpfung und Seite
-   „Meine Charaktere“, lokal getestet und auf der Testinstanz installiert (Paket 18, `docs/roster-package.md`).
-   Offen: Verknüpfung durch den Inhaber (Phase-2-Prüfung 5), danach Cronjob-Sync, Roster-Seite, ACP-Zuordnung,
-   Main/Twink, Profil-Sidebar.
+   `de.pf90.lootandorder.roster` (`docs/roster-package.md`): 0.1.0 Datenmodell, eigener API-Client,
+   Battle.net-Verknüpfung, Seite „Meine Charaktere“; 0.1.1 stündlicher Gildenabgleich mit Löschregeln und
+   ACP-Übersicht; 0.1.2 Slug-Prüfung; 0.2.0 Seite „Gilden-Roster“ (Grid View des Core statt List View, weil das Roster
+   eine Tabelle ist) mit Gruppenrecht. Verknüpfung des Inhabers und Cronjob-Lauf auf der Testinstanz belegt.
+   Offen: Main/Twink-Auswahl, Profil-Sidebar, ACP-Zuordnung durch Offiziere, 30-Tage-Aktualisierung der Profile.
 4. **Bewerbung:** Charakter-Check und Live-Anzeige zum Themenformular. Vorher prüfen, ob das Themenformular eine
    serverseitige Prüfung erlaubt. Fertig, wenn Offiziere ohne Rückfragen bewerten können.
 5. **Danach:** Rang → Gruppe (danach Discord-Sync), Raid-Rolle im Kalender, Prio-3-Anzeigen.

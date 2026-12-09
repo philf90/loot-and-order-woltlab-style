@@ -7,6 +7,7 @@
 // Nur für lokale Testinstanzen, nie gegen eine Instanz mit echten Daten.
 declare(strict_types=1);
 
+use wcf\data\lootandorder\character\RosterCharacterList;
 use wcf\system\lootandorder\CharacterData;
 use wcf\system\lootandorder\CharacterStore;
 use wcf\system\lootandorder\GuildRosterSync;
@@ -159,6 +160,20 @@ try {
     $check($guildRank($c2['id']) === 3 && (int)$owner($c2['id']) === $userA, 'sync 1: linked c2 gets rank, owner kept');
     $check((int)$scalar("SELECT COUNT(*) FROM wcf1_lootandorder_character WHERE region = 'eu' AND guildRank IS NOT NULL") === 8, 'sync 1: 8 guild characters');
     $check(GuildRosterSync::hasSucceeded(), 'sync 1: hasSucceeded');
+
+    // Roster-Seite (0.2.0): RosterCharacterList zeigt die 8 Gildenmitglieder der Region mit Besitzer, falls verknüpft
+    $rosterList = new RosterCharacterList('eu');
+    $rosterList->getConditionBuilder()->add('lootandorder_character.blizzardCharacterID IN (?)', [$allIDs]);
+    $rosterList->sqlOrderBy = 'lootandorder_character.blizzardCharacterID';
+    $rosterList->readObjects();
+    $rosterRows = array_values($rosterList->getObjects());
+    $check($rosterList->countObjects() === 8 && count($rosterRows) === 8, 'roster list: 8 guild members');
+    $owned = array_values(array_filter($rosterRows, static fn ($c) => $c->userID !== null));
+    $check(count($owned) === 1 && (int)$owned[0]->blizzardCharacterID === $c2['id'] && (int)$owned[0]->userID === $userA && $owned[0]->username === 'lo-store-test-a', 'roster list: c2 with owner A');
+    $check($rosterRows[0]->getGuildRankLabel() !== '' && (int)$rosterRows[0]->guildRank === 0, 'roster list: guild master rank label');
+    $otherRegion = new RosterCharacterList('us');
+    $otherRegion->getConditionBuilder()->add('lootandorder_character.blizzardCharacterID IN (?)', [$allIDs]);
+    $check($otherRegion->countObjects() === 0, 'roster list: other region excluded');
 
     // c1 (ohne Besitzer) und c2 (Besitzer A) verlassen die Gilde: erstes Fehlen zählt nur
     $reduced = $rosterResponse;

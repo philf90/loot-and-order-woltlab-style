@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/menuItem.xsd">
+	<import>
+		<!-- unter „Mitglieder“; im ACP unter Darstellung → Menüs verschieb- und abschaltbar -->
+		<item identifier="de.pf90.lootandorder.roster.Roster">
+			<parent>com.woltlab.wcf.MembersList</parent>
+			<title language="de">Gilden-Roster</title>
+			<title language="en">Guild Roster</title>
+			<page>de.pf90.lootandorder.roster.Roster</page>
+		</item>
+	</import>
+</data>

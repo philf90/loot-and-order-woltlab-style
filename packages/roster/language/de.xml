@@ -24,6 +24,11 @@
 		<category name="wcf.acp.menu">
 			<item name="wcf.acp.menu.link.lootandorder.characters"><![CDATA[Charaktere (Loot & Order)]]></item>
 		</category>
+		<category name="wcf.acp.group">
+			<item name="wcf.acp.group.option.category.user.lootandorder"><![CDATA[Loot & Order]]></item>
+			<item name="wcf.acp.group.option.user.lootandorder.canViewRoster"><![CDATA[Kann das Gilden-Roster sehen]]></item>
+			<item name="wcf.acp.group.option.user.lootandorder.canViewRoster.description"><![CDATA[Seite „Gilden-Roster“: alle Mitglieder der Gilde mit Stufe, Klasse, Volk und Rang, bei verknüpften Charakteren mit dem Benutzernamen.]]></item>
+		</category>
 		<category name="wcf.acp.lootandorder">
 			<item name="wcf.acp.lootandorder.overview.description"><![CDATA[Nur lesend: Gildenabgleich, Aufbau der letzten Battle.net-Kontoantwort, verknüpfte Konten und alle gespeicherten Charaktere.]]></item>
 			<item name="wcf.acp.lootandorder.guildSync"><![CDATA[Gildenabgleich]]></item>
@@ -80,6 +85,14 @@
 			<item name="wcf.lootandorder.character.class"><![CDATA[Klasse]]></item>
 			<item name="wcf.lootandorder.character.race"><![CDATA[Volk]]></item>
 			<item name="wcf.lootandorder.character.guild"><![CDATA[Gilde]]></item>
+			<item name="wcf.lootandorder.character.rank"><![CDATA[Rang]]></item>
+			<item name="wcf.lootandorder.character.player"><![CDATA[Spieler]]></item>
+			<item name="wcf.lootandorder.character.main"><![CDATA[Main]]></item>
+			<item name="wcf.lootandorder.roster.lastSync"><![CDATA[Stand: letzter Gildenabgleich]]></item>
+			<item name="wcf.lootandorder.roster.neverSynced"><![CDATA[Die Gilde wurde noch nicht abgeglichen.]]></item>
+			<item name="wcf.lootandorder.roster.description"><![CDATA[Alle Mitglieder der Gilde laut Battle.net. Ein Spieler steht nur bei Charakteren, die ein Mitglied hier im Forum mit seinem Battle.net-Konto verknüpft hat.]]></item>
+			<item name="wcf.lootandorder.roster.player.linked"><![CDATA[mit Spieler]]></item>
+			<item name="wcf.lootandorder.roster.player.notLinked"><![CDATA[ohne Spieler]]></item>
 			<item name="wcf.lootandorder.character.guildRank"><![CDATA[{if $rank == 0}Gildenmeister{else}Rang {#$rank}{/if}]]></item>
 			<item name="wcf.lootandorder.character.guildUnknown"><![CDATA[noch nicht abgeglichen]]></item>
 			<item name="wcf.lootandorder.character.notInGuild"><![CDATA[nicht in der Gilde]]></item>
