@@ -70,9 +70,36 @@ oder **offen** (nicht geprüft, vor der Umsetzung klären).
 ### 2.5 Kalender-Teilnahme (geprüft im Formular „Termin hinzufügen“)
 Teilnehmerliste, öffentlich, umentscheidbar, maximale Teilnehmer, maximale Begleiter, Anmeldeschluss. **Keine Rolle
 (Tank/Heal/DD).** Die „Eingabefelder“ des Kalenders (17 Typen) gelten für den Termin, nicht für die Teilnahme.
-→ Raid-Anmeldung mit Rolle = **kleine Kalender-Erweiterung**, kein eigener Raidplaner. Offen: Erweiterungspunkte der
-Teilnahme (Kalender-Quelltext liegt nicht im Repo; Prüfung auf einer lokalen Instanz braucht das Kalender-Paket des
-Lizenzinhabers).
+→ Raid-Anmeldung mit Rolle = **kleine Kalender-Erweiterung**, kein eigener Raidplaner. Erweiterungspunkte: 2.7.
+
+### 2.7 Kalender-Erweiterungspunkte für die Raid-Rolle (geprüft 2026-12-09 auf der Testinstanz)
+
+Der Paket-Download vom Paketserver scheiterte (HTTP 401, s. §6 Nr. 5); geprüft wurde daher wie vom Inhaber
+freigegeben direkt auf der Testinstanz, nur lesend: Template-Quelltexte über ACP → Templates („Kopieren“-Formular,
+GET), öffentliches JavaScript `calendar/js/Calendar.min.js` (12 473 Bytes), Core-Quelltext 6.2.9. Die Kalender-Quelltexte
+werden wegen der Lizenz nicht ins Repository übernommen.
+
+| Baustein | Befund | Bedeutung |
+|---|---|---|
+| Teilnahme-Dialog, Template `eventDateParticipationForm` | Template-Event `{event name='eventDateParticipation'}` am Ende des Abschnitts; Felder Entscheidung, Begleiter, Nachricht (max. 255 Zeichen) | Rollen-Auswahl per Template-Listener einfügbar |
+| Speichern (JS) | AJAX `calendar\data\event\date\EventDateAction`, Aktion `save`, feste Parameter `companions`, `decision`, `invitedUsernames`, `inviteUserGroups`, `message`, `username` | ein zusätzliches Feld wird **nicht** automatisch mitgeschickt |
+| JS-Ereignis vor dem Speichern | `WCF.System.Event.fireEvent("Calendar.Event.Date.Participation.Manager", "validate", {api, isValid})` | eigener Code kann die Rolle prüfen und speichern, ohne Kalender-Dateien zu ändern |
+| Core: AJAX-Parameter | `AJAXProxyAction` übernimmt `$_POST['parameters']` vollständig an die Aktion | — |
+| Core: Aktions-Ereignisse | `AbstractDatabaseObjectAction` feuert `initializeAction`, `validateAction`, `finalizeAction` | PHP-Listener auf `EventDateAction` möglich, **sofern** sie davon erbt (wahrscheinlich, nicht geprüft) |
+| Teilnehmerliste, Template `eventDateParticipationListItems` | **kein** Template-Event | Rolle je Teilnehmer nicht ohne Template-Änderung anzeigbar |
+| Terminseite, Template `event` | Events u. a. `eventData`, `eventBoxes`, `afterMessageText`, `eventButtons` | Rollen-Übersicht (Tank/Heal/DD mit Namen und Anzahl) als eigener Bereich möglich |
+
+Vorgeschlagene Umsetzung (Entwurf, nicht freigegeben):
+1. Template-Listener auf `eventDateParticipation` fügt ein Auswahlfeld Tank/Heal/DD ein (Vorbelegung später aus dem
+   Main-Charakter des Roster-Plugins).
+2. Eigenes JS am `validate`-Ereignis sendet die Rolle an einen eigenen Endpunkt (6.2-RPC-API) und speichert sie in einer
+   eigenen Tabelle (Termin-Datum × Benutzer). Keine Änderung an Kalender-Dateien oder am Kalender-Request.
+3. Angezeigt werden nur Rollen von Teilnehmern, deren Kalender-Entscheidung „ja“ oder „vielleicht“ ist (Abgleich mit der
+   Kalender-Teilnahme) – so bleibt eine Rolle nicht stehen, wenn das Speichern im Kalender scheitert (z. B. voll).
+4. Übersicht über das Template-Event `eventData` oder `eventBoxes` auf der Terminseite.
+
+Offen für die Umsetzung: Vererbung von `EventDateAction` und Name der Kalender-Teilnahmetabelle (erst mit dem
+Paketquelltext oder einem Diagnose-Listener feststellbar); Aktualisierung der Übersicht ohne Neuladen nach dem Speichern.
 
 ### 2.6 30-Tage-Regel und 404-Regel gegen Blizzard-Vorgaben
 - Die 30-Tage-Regel entspricht der Blizzard-Datenschutzvorgabe (Sekundärquelle: Blizzard-Daten innerhalb von 30 Tagen
@@ -146,7 +173,7 @@ auch auf dem Zielsystem installiert und lizensiert / zu 5: ja“.
 | 2 | Löschregeln | **wie 2.6** (Profildetails spätestens 30 Tage nach letztem Erfolg löschen; Charakter erst nach zwei Roster-Abrufen ohne ihn; Schlüssel Blizzard-ID) |
 | 3 | API-Client | **eigener Blizzard-API-Client für das Forum**, nicht die HA-Zugangsdaten |
 | 4 | Kalender auf der Zielseite | **installiert und lizenziert** → Raid-Rolle als Kalender-Erweiterung ist auf beiden Systemen möglich |
-| 5 | Kalender-Erweiterungspunkte lokal prüfen | **ja** – Stand 2026-12-09: blockiert, der Paketserver `update.woltlab.com` lehnt den Download mit der hinterlegten Lizenz ab (HTTP 401 „Please enter a valid WoltLab license number and serial.“, auch für das Forum-Paket; Paketliste ohne Anmeldung lesbar) |
+| 5 | Kalender-Erweiterungspunkte lokal prüfen | **ja**; Download vom Paketserver scheiterte (HTTP 401 „Please enter a valid WoltLab license number and serial.“, Kalender und Forum, auch nach neuem Speichern der Lizenzangaben). Inhaber 2026-12-09: „kann und darf direkt in der Testinstanz gearbeitet werden“ → **geprüft**, Ergebnis 2.7: machbar ohne Änderung an Kalender-Dateien |
 
 ## 7. Quellen
 
