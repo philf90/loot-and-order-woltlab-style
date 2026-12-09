@@ -1090,8 +1090,17 @@ Testinstanz (`claude_test`, `LO_POST_GAP_MS=20000`, eine Anmeldung je Lauf, Kont
 | 09:22–09:24 | Gültiges Speichern Benutzer 3 (Orc/Krieger unverändert) | HTTP 200, `warrior.png` – der Profileditor ist nicht allgemein gesperrt |
 | 09:25–09:32 | QS Chromium nur GET: Gast 12 Seiten × 5 Breiten, Officer 6 × 3 | Gast 60 / Officer 18 Läufe, 0 Befunde (Officer-Sitzung aktiv: Konversation 3× HTTP 200) |
 
-Ursache der WAF-403 im Ablehnungsfall nicht verifiziert (Vermutung: Stacktrace in der Fehlerantwort bei Debug-Modus,
-`docs/avatar-package.md` „1.0.0 auf der Testinstanz“).
+Debug-Modus-Test (Freigabe „Zu 1: b“: kurz aus, Ablehnungsfall, wieder an; Skript `debug-toggle.cjs` im Notizbereich,
+ändert nur `values[enable_debug_mode]`, prüft vorher alle 21 Formularfelder):
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 09:38 | Debug-Modus aus | **vorgefunden: schon aus** (`enable_debug_mode=0`, `enable_production_debug_mode=1`, `enable_developer_tools=0`) – nichts geändert. Laut §5c-25 am 2026-12-08 noch an; ausgeschaltet außerhalb dieses Projekts (keines der Projektskripte hat die Option seit 2026-12-07 berührt), Zeitpunkt unbekannt |
+| 09:39–09:42 | Ablehnungsfall Benutzer 5 Orc/Druide | wieder viermal WAF-403, Werte unverändert → Vermutung „Stacktrace im Debug-Modus“ widerlegt |
+| 09:42:40 | „Wieder an“ laut Ablauf | **Fehler:** schaltete den Debug-Modus ein, obwohl der Ausgangszustand „aus“ war |
+| 09:43:54 | Ausgangszustand wiederhergestellt | `enable_debug_mode=0`, übrige Felder unverändert; Frontend `ENABLE_DEBUG_MODE = false` (GET). Debug-Modus war ca. 74 s ungewollt an |
+
+Ursache der WAF-403 offen (Regel auf Anfrage oder Antwort); nur über das WAF-/Serverprotokoll klärbar.
 
 Lokaler Stand danach: Stil 1.0.1 (Paket 18), Avatar-Paket 1.0.0 (Paket 20); Benutzer 1 ohne Angabe, Benutzer 2
 Troll/Priester. Testinstanz: Stil 1.0.1 (Paket 14, Stil-ID 4), Avatar-Paket 1.0.0 (Paket 13). Einzelheiten: `docs/avatar-package.md` Abschnitt „1.0.0“.

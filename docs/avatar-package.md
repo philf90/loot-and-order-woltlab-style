@@ -4,7 +4,7 @@ Eigenes WoltLab-Paket neben dem Stil (Rückmeldung des Projektverantwortlichen 2
 vermutlich am sinnvollsten“, Konzept „zu 3: ja, freigegeben“). Quelle `packages/avatars/`, Build
 `scripts/build-avatars.sh`, Ausgabe `dist/avatars/`.
 
-Stand: **1.0.0 gebaut und lokal getestet (2026-12-09)** – Update 0.1.4 → 1.0.0, Deinstallation, Neuinstallation,
+Stand: **1.0.0 abgenommen (2026-12-09, „Zu 2: ja“), gebaut und lokal getestet** – Update 0.1.4 → 1.0.0, Deinstallation, Neuinstallation,
 Kombinationsprüfung in Registrierung, ACP und Profileditor (Abschnitt „1.0.0“). Testinstanz aktualisiert 2026-12-09
 (Paket 13: 0.1.4 → 1.0.0, Freigabe „Zu 1: ja“), dort Darstellung und Bilder geprüft; der Ablehnungsfall im Profileditor
 wird dort von der WAF abgefangen (Abschnitt „1.0.0 auf der Testinstanz“). Für die Darstellung der runden Medaillons gehört Stil **1.0.1** dazu. Die Abschnitte
@@ -181,11 +181,14 @@ Lokale Instanz (WoltLab Suite 6.2.9 Core):
 - **Ablehnungsfall im Profileditor (Benutzer 5, Orc/Druide), zwei Läufe:** Die Speicher-Anfrage wurde jedes Mal mit
   der Apache-Fehlerseite „You don't have permission“ (HTTP 403, keine WoltLab-Antwort) abgewiesen, auch nach drei
   Wiederholungen im Abstand von 20 s; der Browser zeigt keinen Dialog. Gespeichert wurde nichts (Werte vorher/nachher
-  gleich). Die Anfrage hat WoltLab also nicht erreicht oder die Antwort wurde ersetzt. **Vermutung, nicht
-  verifiziert:** Die WAF (Plesk-Standardregeln) prüft auch Antworten; im Debug-Modus enthält eine AJAX-Fehlerantwort
-  des Core Dateipfad, Zeile und Stacktrace (`AJAXException.class.php` Z. 80–128), lokal (Debug-Modus aus) nur die
-  Meldung (`file`/`line` null, gemessen). Belegbar nur mit dem WAF-/Serverprotokoll oder einem Test mit
-  ausgeschaltetem Debug-Modus. Paketlogik lokal vollständig geprüft; Registrierung und ACP auf der Testinstanz nicht
+  gleich). Die Anfrage hat WoltLab also nicht erreicht oder die Antwort wurde ersetzt.
+- **Vermutung Debug-Modus widerlegt** (Test nach Freigabe „Zu 1: b“, 09:38–09:42 UTC): Vermutet war, dass die WAF die
+  Fehlerantwort wegen Dateipfad und Stacktrace blockt, die der Core nur im Debug-Modus mitsendet
+  (`AJAXException.class.php` Z. 80–128; lokal ohne Debug-Modus nur die Meldung, `file`/`line` null, gemessen). Vorgefunden
+  war der Debug-Modus aber **schon aus** (`enable_debug_mode=0`, Frontend `ENABLE_DEBUG_MODE = false`; laut §5c-25 am
+  2026-12-08 noch an, ausgeschaltet außerhalb dieses Projekts, Zeitpunkt unbekannt). Der Ablehnungsfall ergab auch so
+  viermal WAF-403. Ursache damit offen: WAF-Regel auf die Anfrage oder auf die Antwort (HTTP 400 mit JSON-Meldung);
+  klärbar nur über das WAF-/Serverprotokoll. Paketlogik lokal vollständig geprüft; Registrierung und ACP auf der Testinstanz nicht
   geprüft (Registrierung legt bei Erfolg ein Konto an, ACP-Speichern ändert Testdaten).
 
 ### 0.1.2 (lokal und Testinstanz, 2026-12-08)
@@ -263,8 +266,9 @@ greift der Selektor nicht. Gemessen (`getComputedStyle`): jedes Paketbild 0 px a
 - Die Kombinationsprüfung greift in Registrierung, ACP „Benutzer hinzufügen/bearbeiten“ und Profileditor (geprüft).
   Andere Wege, die Profilfelder schreiben (z. B. Fremdpakete), prüft sie nicht. Gespeicherte Altwerte bleiben bis zum
   nächsten Speichern stehen.
-- Testinstanz: Ablehnung im Profileditor endet mit einer WAF-403 statt der Paketmeldung (siehe „1.0.0 auf der
-  Testinstanz“); vor Nutzung auf der Zielseite dort mit ausgeschaltetem Debug-Modus prüfen.
+- Testinstanz: Ablehnung im Profileditor endet mit einer WAF-403 statt der Paketmeldung, unabhängig vom Debug-Modus
+  (siehe „1.0.0 auf der Testinstanz“); Ursache nur über das WAF-Protokoll klärbar. Auf der Zielseite den Fall einmal
+  prüfen (gleiche WAF-Standardregeln?).
 - Pflichtfeld / Abfrage bei der Registrierung: freiwillig, bei der Registrierung abgefragt; im ACP je Option umstellbar
   (Menü „Profilfelder“, Einstellungen „Das Feld muss zwingend durch den Eigentümer ausgefüllt werden.“ / „Das Feld wird
   im Registrierungs-Formular angezeigt.“ – Texte aus der Sprachdatenbank der lokalen Instanz). Hinweis: Ein Paket-Update

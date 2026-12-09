@@ -2,7 +2,7 @@
 
 ## 1.0.1 (2026-12-09) – mit Avatar-Paket 1.0.0
 
-Stand: gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-09, Freigabe „Zu 1: ja“); Zielseite: Projektverantwortlicher.
+Stand: abgenommen 2026-12-09 („Zu 2: ja“); gebaut, lokal getestet und auf der Testinstanz installiert; Zielseite: Projektverantwortlicher.
 
 | Datei | Größe | SHA-256 |
 |---|---|---|
@@ -23,9 +23,8 @@ Stand: gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-09, F
   Deinstallation, Neuinstallation, Kombinationsprüfung (Registrierung, ACP, Profileditor). Testinstanz: beide Updates
   `step=success`, QS Gast 60 / Officer 18 Läufe, 0 Befunde; Beitragsansicht mit Medaillons ohne Befund.
 - **Bekannt (Testinstanz):** Eine abgelehnte Kombination im Profileditor endet dort mit HTTP 403 der WAF statt der
-  Paketmeldung (nichts gespeichert). Vermutete Ursache: Debug-Modus (Stacktrace in der Fehlerantwort) zusammen mit den
-  WAF-Regeln – nicht verifiziert (`docs/avatar-package.md`). Auf der Zielseite Debug-Modus aus lassen und den Fall dort
-  einmal prüfen.
+  Paketmeldung (nichts gespeichert); gültiges Speichern geht durch. Nicht vom Debug-Modus abhängig (getestet, Debug-Modus
+  aus); Ursache nur über das WAF-Protokoll klärbar (`docs/avatar-package.md`). Auf der Zielseite den Fall einmal prüfen.
 
 ## 1.0.0
 
