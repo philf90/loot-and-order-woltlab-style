@@ -21,6 +21,40 @@
 			<item name="wcf.acp.option.lootandorder_guild_slug"><![CDATA[Gilden-Slug]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_slug.description"><![CDATA[Kleingeschriebener Gildenname mit Bindestrichen, z. B. <kbd>loot-and-order</kbd>. Leer lassen, um den Gildenabgleich abzuschalten.]]></item>
 		</category>
+		<category name="wcf.acp.menu">
+			<item name="wcf.acp.menu.link.lootandorder.characters"><![CDATA[Charaktere (Loot & Order)]]></item>
+		</category>
+		<category name="wcf.acp.lootandorder">
+			<item name="wcf.acp.lootandorder.overview.description"><![CDATA[Nur lesend: Gildenabgleich, Aufbau der letzten Battle.net-Kontoantwort, verknüpfte Konten und alle gespeicherten Charaktere.]]></item>
+			<item name="wcf.acp.lootandorder.guildSync"><![CDATA[Gildenabgleich]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.description"><![CDATA[Gleicht die Gildenzugehörigkeit stündlich mit dem Gilden-Roster der Blizzard-API ab, außerdem nach jeder Battle.net-Verknüpfung. Ein Charakter verliert die Zugehörigkeit erst, wenn er in zwei Abrufen nacheinander fehlt.]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.lastRun"><![CDATA[Letzter Abruf]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.lastSuccess"><![CDATA[Letzter erfolgreicher Abgleich]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.never"><![CDATA[noch nie]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.members"><![CDATA[{#$members} {if $members == 1}Mitglied{else}Mitglieder{/if}]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.button"><![CDATA[Gilde jetzt abgleichen]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.result.ok"><![CDATA[Abgleich erfolgreich.]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.result.error"><![CDATA[Abruf fehlgeschlagen; nichts geändert.]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.result.notFound"><![CDATA[Gilde nicht gefunden (HTTP 404); Gilden-Slug prüfen. Nichts geändert.]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.result.invalidResponse"><![CDATA[Antwort ohne lesbare Mitglieder; nichts geändert.]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.result.disabled"><![CDATA[Kein Gilden-Slug eingestellt; Abgleich ausgeschaltet.]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.result.notConfigured"><![CDATA[Client-ID und Client-Secret fehlen.]]></item>
+			<item name="wcf.acp.lootandorder.profileReport"><![CDATA[Letzte Battle.net-Kontoantwort]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.description"><![CDATA[Aufbau der letzten Antwort von <kbd>/profile/user/wow</kbd> bei einer Verknüpfung: nur Feldnamen, Typen und Anzahl, keine Werte und kein Bezug zu einem Benutzer.]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.none"><![CDATA[Seit Version 0.1.1 wurde noch kein Konto verknüpft oder neu eingelesen.]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.time"><![CDATA[Zeitpunkt]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.counts"><![CDATA[Inhalt]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.countsValue"><![CDATA[{#$accounts} {if $accounts == 1}Spielkonto{else}Spielkonten{/if}, {#$characters} {if $characters == 1}Charakter{else}Charaktere{/if}, davon {#$accepted} übernommen]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.notFound"><![CDATA[HTTP 404: keine Spielkonten im eingestellten Namespace]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.shape"><![CDATA[Aufbau]]></item>
+			<item name="wcf.acp.lootandorder.accounts"><![CDATA[Verknüpfte Battle.net-Konten]]></item>
+			<item name="wcf.acp.lootandorder.accounts.linked"><![CDATA[Verknüpft seit]]></item>
+			<item name="wcf.acp.lootandorder.accounts.lastUpdate"><![CDATA[Zuletzt eingelesen]]></item>
+			<item name="wcf.acp.lootandorder.accounts.none"><![CDATA[Noch kein Battle.net-Konto verknüpft.]]></item>
+			<item name="wcf.acp.lootandorder.character.lastUpdate"><![CDATA[Aktualisiert]]></item>
+			<item name="wcf.acp.lootandorder.character.main"><![CDATA[Main]]></item>
+			<item name="wcf.acp.lootandorder.characters.none"><![CDATA[Noch keine Charaktere gespeichert.]]></item>
+		</category>
 		<category name="wcf.user.menu">
 			<item name="wcf.user.menu.profile.lootAndOrderCharacters"><![CDATA[Meine Charaktere]]></item>
 		</category>
@@ -41,7 +75,8 @@
 			<item name="wcf.lootandorder.character.class"><![CDATA[Klasse]]></item>
 			<item name="wcf.lootandorder.character.race"><![CDATA[Volk]]></item>
 			<item name="wcf.lootandorder.character.guild"><![CDATA[Gilde]]></item>
-			<item name="wcf.lootandorder.character.guildRank"><![CDATA[Rang {#$rank}]]></item>
+			<item name="wcf.lootandorder.character.guildRank"><![CDATA[{if $rank == 0}Gildenmeister{else}Rang {#$rank}{/if}]]></item>
+			<item name="wcf.lootandorder.character.guildUnknown"><![CDATA[noch nicht abgeglichen]]></item>
 			<item name="wcf.lootandorder.character.notInGuild"><![CDATA[nicht in der Gilde]]></item>
 			<item name="wcf.lootandorder.character.verification"><![CDATA[Nachweis]]></item>
 			<item name="wcf.lootandorder.character.verification.battlenet"><![CDATA[Battle.net]]></item>

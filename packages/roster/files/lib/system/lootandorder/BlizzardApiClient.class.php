@@ -36,6 +36,12 @@ final class BlizzardApiClient
 
     private ClientInterface $httpClient;
 
+    /**
+     * Token dieser Anfrage (RegistryHandler::set() aktualisiert den eigenen Cache nicht, solange für das Paket noch kein
+     * Registry-Eintrag geladen war; ohne diese Kopie holte ein zweiter Abruf in derselben Anfrage ein neues Token).
+     */
+    private static ?array $appToken = null;
+
     public static function isConfigured(): bool
     {
         return self::getClientId() !== '' && self::getClientSecret() !== '';
@@ -171,7 +177,9 @@ final class BlizzardApiClient
      */
     public function getAppToken(): string
     {
-        $cached = RegistryHandler::getInstance()->get(self::REGISTRY_PACKAGE, self::REGISTRY_TOKEN);
+        $cached = self::$appToken !== null
+            ? JSON::encode(self::$appToken)
+            : RegistryHandler::getInstance()->get(self::REGISTRY_PACKAGE, self::REGISTRY_TOKEN);
         if ($cached !== null) {
             $data = JSON::decode($cached, true);
             if (
@@ -198,12 +206,13 @@ final class BlizzardApiClient
         }
 
         $expiresIn = isset($data['expires_in']) && \is_int($data['expires_in']) ? $data['expires_in'] : 3600;
-        RegistryHandler::getInstance()->set(self::REGISTRY_PACKAGE, self::REGISTRY_TOKEN, JSON::encode([
+        self::$appToken = [
             'token' => $data['access_token'],
             'expires' => \TIME_NOW + $expiresIn,
             // Wechsel des API-Clients im ACP verwirft das gespeicherte Token
             'clientId' => \hash('sha256', self::getClientId()),
-        ]));
+        ];
+        RegistryHandler::getInstance()->set(self::REGISTRY_PACKAGE, self::REGISTRY_TOKEN, JSON::encode(self::$appToken));
 
         return $data['access_token'];
     }

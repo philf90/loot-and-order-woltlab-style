@@ -155,7 +155,8 @@ kommen. Vorher entscheiden, welche Quelle gilt (manuelles Profilfeld oder API).
    Klasse, Rang als Nummer oder Name), Charakterprofil, `/status`, `/profile/user/wow` mit Benutzer-Token.
    Fertig, wenn diese fünf Antworten belegt sind.
    **Stand 2026-12-09:** 4 von 5 belegt (`docs/blizzard-api-forever.md`, `tests/fixtures/blizzard-forever/`);
-   `/profile/user/wow` offen (braucht Battle.net-Anmeldung, Vorschlag: mit der Verknüpfung in Phase 3 prüfen).
+   `/profile/user/wow` teilweise belegt: Die Verknüpfung des Inhabers in Phase 3 hat 6 Charaktere aus 1 Spielkonto
+   übernommen. Der Feldaufbau folgt mit der ACP-Übersicht von 0.1.1.
 3. **Roster-Plugin:** Datenmodell (ID-Schlüssel), Cronjob-Sync mit Löschregeln 2.6, Roster-Seite (List View),
    Battle.net-Verknüpfung, manuelle Zuordnung im ACP, Main/Twink, Main in der Profil-Sidebar.
    Fertig, wenn das Roster ohne Handpflege aktuell bleibt und Charaktere nachweisbar verknüpft sind.

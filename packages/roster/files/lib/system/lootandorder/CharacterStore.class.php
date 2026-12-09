@@ -70,7 +70,8 @@ final class CharacterStore
                 ON DUPLICATE KEY UPDATE
                             slug = VALUES(slug),
                             name = VALUES(name),
-                            surname = VALUES(surname),
+                            -- eine Quelle ohne Nachnamen (leer) überschreibt keinen bekannten Nachnamen
+                            surname = IF(VALUES(surname) = '', surname, VALUES(surname)),
                             level = VALUES(level),
                             classID = VALUES(classID),
                             raceID = VALUES(raceID),
@@ -94,6 +95,86 @@ final class CharacterStore
         }
 
         return self::getCharacterIDs($region, \array_column($characters, 'blizzardCharacterID'));
+    }
+
+    /**
+     * Übernimmt ein erfolgreich gelesenes Gilden-Roster (GuildRosterSync):
+     * - Mitglieder anlegen bzw. aktualisieren, Rang setzen, Fehlzähler zurücksetzen.
+     * - Bisherige Mitglieder, die fehlen: Fehlzähler + 1; beim zweiten Fehlen in Folge Rang entfernen.
+     * - Danach Charaktere ohne Rang und ohne Zuordnung löschen.
+     *
+     * @param list<array> $members Datensätze aus CharacterData::fromRoster() (mit guildRank)
+     * @return int Anzahl der Charaktere, die die Gildenzugehörigkeit verloren haben
+     */
+    public static function applyGuildRoster(string $region, array $members, int $time): int
+    {
+        WCF::getDB()->beginTransaction();
+        try {
+            $sql = "INSERT INTO wcf1_lootandorder_character
+                                (region, blizzardCharacterID, slug, name, surname, level, classID, raceID, faction,
+                                 guildRank, lastRosterSeen, rosterMissingCount, lastUpdate, time)
+                    VALUES      (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
+                    ON DUPLICATE KEY UPDATE
+                                slug = VALUES(slug),
+                                name = VALUES(name),
+                                surname = VALUES(surname),
+                                level = VALUES(level),
+                                classID = VALUES(classID),
+                                raceID = VALUES(raceID),
+                                faction = VALUES(faction),
+                                guildRank = VALUES(guildRank),
+                                lastRosterSeen = VALUES(lastRosterSeen),
+                                rosterMissingCount = 0,
+                                lastUpdate = VALUES(lastUpdate)";
+            $statement = WCF::getDB()->prepare($sql);
+            foreach ($members as $member) {
+                $statement->execute([
+                    $region,
+                    $member['blizzardCharacterID'],
+                    $member['slug'],
+                    $member['name'],
+                    $member['surname'],
+                    $member['level'],
+                    $member['classID'],
+                    $member['raceID'],
+                    $member['faction'],
+                    $member['guildRank'],
+                    $time,
+                    $time,
+                    $time,
+                ]);
+            }
+
+            $conditions = new PreparedStatementConditionBuilder();
+            $conditions->add('region = ?', [$region]);
+            $conditions->add('guildRank IS NOT NULL');
+            $conditions->add('blizzardCharacterID NOT IN (?)', [\array_column($members, 'blizzardCharacterID')]);
+            $sql = "UPDATE  wcf1_lootandorder_character
+                    SET     rosterMissingCount = rosterMissingCount + 1
+                    {$conditions}";
+            $statement = WCF::getDB()->prepare($sql);
+            $statement->execute($conditions->getParameters());
+
+            $sql = "UPDATE  wcf1_lootandorder_character
+                    SET     guildRank = NULL,
+                            rosterMissingCount = 0
+                    WHERE   region = ?
+                        AND guildRank IS NOT NULL
+                        AND rosterMissingCount >= 2";
+            $statement = WCF::getDB()->prepare($sql);
+            $statement->execute([$region]);
+            $removed = $statement->getAffectedRows();
+
+            self::deleteOrphans();
+
+            WCF::getDB()->commitTransaction();
+        } catch (\Throwable $e) {
+            WCF::getDB()->rollBackTransaction();
+
+            throw $e;
+        }
+
+        return $removed;
     }
 
     /**

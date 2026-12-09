@@ -4,12 +4,13 @@
 #   scripts/build-roster.sh
 #
 # Ausgabe:
-#   dist/roster/<paket>_v<version>.tar.gz   package.xml, files.tar, templates.tar, option.xml, page.xml, userMenu.xml,
-#                                          language/*.xml
+#   dist/roster/<paket>_v<version>.tar.gz   package.xml, files.tar, templates.tar, acptemplates.tar, option.xml, page.xml,
+#                                          userMenu.xml, cronjob.xml, language/*.xml
 #   dist/roster/SHA256SUMS
 # Zwischenstände in build/roster-stage/ (nicht versioniert). Prüft: XML gegen die WoltLab-XSDs 6.2.9 (Commit und
 # SHA-256 gepinnt wie scripts/build-avatars.sh), PHP-Syntax, Logiktest gegen die bereinigten API-Fixtures, jede in
-# PHP/Templates/XML verwendete Sprachvariable in jeder Sprachdatei, Klassen- und Volk-IDs der Fixtures übersetzt.
+# PHP/Templates/XML verwendete Sprachvariable in jeder Sprachdatei, Klassen- und Volk-IDs der Fixtures übersetzt,
+# Logiktest ResponseShape.
 set -euo pipefail
 # feste Sortierung (find | sort, tar --sort) unabhängig von der Umgebung; Archive byte-gleich lokal und in der CI
 export LC_ALL=C
@@ -30,7 +31,7 @@ TAR=(tar --sort=name --mtime="@$EPOCH" --owner=0 --group=0 --numeric-owner --for
 STAGE="$ROOT/build/roster-stage"
 OUTDIR="$ROOT/dist/roster"
 rm -rf "$STAGE"
-mkdir -p "$STAGE/package/language" "$STAGE/templates" "$OUTDIR"
+mkdir -p "$STAGE/package/language" "$STAGE/templates" "$STAGE/acptemplates" "$OUTDIR"
 
 fail() { echo "BUILD FAILED: $*" >&2; exit 1; }
 
@@ -42,12 +43,13 @@ for k in ("RO_PACKAGE", "RO_VERSION", "RO_DATE", "RO_NAME", "RO_AUTHOR"):
     s = s.replace("@@" + k + "@@", os.environ[k])
 assert not re.search(r"@@[A-Z_]+@@", s), "unreplaced placeholder"
 open(sys.argv[2], "w", encoding="utf-8").write(s)' "$PKG/package.xml.in" "$STAGE/package/package.xml"
-cp "$PKG/option.xml" "$PKG/page.xml" "$PKG/userMenu.xml" "$STAGE/package/"
+cp "$PKG/option.xml" "$PKG/page.xml" "$PKG/userMenu.xml" "$PKG/cronjob.xml" "$STAGE/package/"
 cp "$PKG"/language/*.xml "$STAGE/package/language/"
 
-# 2) files.tar (PHP-Klassen, Datenbankskript), templates.tar
+# 2) files.tar (PHP-Klassen, Bootstrap, Datenbankskript), templates.tar, acptemplates.tar
 cp -r "$PKG/files" "$STAGE/files"
 cp "$PKG"/templates/*.tpl "$STAGE/templates/"
+cp "$PKG"/acptemplates/*.tpl "$STAGE/acptemplates/"
 
 # 3) Prüfungen
 XSD_DIR="$ROOT/build/xsd"
@@ -60,6 +62,7 @@ declare -A XSD_SHA=(
 	[option.xsd]=0756db4f0d6afe080d461f5bf974ddae808db160d0e84196b7e7f27af8991447
 	[page.xsd]=446becfc0edd978372d8ac12313d48bf0528acda64da06691989846bca642653
 	[userMenu.xsd]=b316cd6495b6589f695a5e8708ecb48ce901164d519a5f51903892ec3529213f
+	[cronjob.xsd]=e6f4c397ee291de2abf4687d9fb3db08c679bcad98ce074885ca60a3ba8a3f80
 )
 mkdir -p "$XSD_DIR"
 for f in "${!XSD_SHA[@]}"; do
@@ -73,9 +76,11 @@ xmllint --noout --schema "$XSD_DIR/package.xsd" "$STAGE/package/package.xml"
 xmllint --noout --schema "$XSD_DIR/option.xsd" "$STAGE/package/option.xml"
 xmllint --noout --schema "$XSD_DIR/page.xsd" "$STAGE/package/page.xml"
 xmllint --noout --schema "$XSD_DIR/userMenu.xsd" "$STAGE/package/userMenu.xml"
+xmllint --noout --schema "$XSD_DIR/cronjob.xsd" "$STAGE/package/cronjob.xml"
 for f in "$STAGE"/package/language/*.xml; do xmllint --noout --schema "$XSD_DIR/language.xsd" "$f"; done
 find "$STAGE/files" -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
 php tests/roster/character-data-test.php "$STAGE/files/lib" | tail -1
+php tests/roster/response-shape-test.php "$STAGE/files/lib" | tail -1
 
 python3 -I - "$STAGE" "$ROOT/tests/fixtures/blizzard-forever" <<'PY'
 import json, re, sys, xml.etree.ElementTree as ET
@@ -88,13 +93,16 @@ assert set(langs) == {"de.xml", "en.xml"}, sorted(langs)
 
 needed = set()
 # feste Sprachvariablen in PHP und Templates; Präfixe mit Variablenanteil (".{$…}", "{$type}") werden unten aufgelöst
-sources = list((stage / "files").rglob("*.php")) + list((stage / "templates").glob("*.tpl"))
+sources = (list((stage / "files").rglob("*.php")) + list((stage / "templates").glob("*.tpl"))
+           + list((stage / "acptemplates").glob("*.tpl")))
 for p in sources:
     for m in re.findall(r"wcf\.[A-Za-z0-9_.]*[A-Za-z0-9_]", p.read_text(encoding="utf-8")):
         needed.add(m)
 # keine Sprachvariablen: Core-Elternknoten des Benutzermenüs; Präfixe aus "wcf.lootandorder.{$type}.{$id}" und dem
 # Kommentar dazu (die vollständigen Namen kommen unten aus den Fixtures)
 needed -= {"wcf.user.menu.profile", "wcf.lootandorder", "wcf.lootandorder.class", "wcf.lootandorder.race"}
+# Phrasen des Core (Elternknoten im ACP-Menü, Spaltentitel); Präfix der dynamischen Abgleich-Ergebnisse
+needed -= {"wcf.acp.menu.link.user.management", "wcf.user.username", "wcf.acp.lootandorder.guildSync.result"}
 # Optionen: Kategorien, Optionen, Auswahlwerte
 opt = ET.parse(stage / "package/option.xml").getroot()
 for c in opt.iter(W + "category"):
@@ -111,6 +119,10 @@ for m in ET.parse(stage / "package/userMenu.xml").getroot().iter(W + "usermenuit
 store = (stage / "files/lib/system/lootandorder/CharacterStore.class.php").read_text()
 for v in re.findall(r"const VERIFICATION_[A-Z]+ = '([a-z]+)'", store):
     needed.add("wcf.lootandorder.character.verification." + v)
+sync = (stage / "files/lib/system/lootandorder/GuildRosterSync.class.php").read_text()
+results = re.findall(r"const RESULT_[A-Z_]+ = '([A-Za-z]+)'", sync)
+assert len(results) == 6, results
+needed |= {"wcf.acp.lootandorder.guildSync.result." + r for r in results}
 classes = [c["id"] for c in json.load(open(fixtures / "classes.json"))["classes"]]
 races = [r["id"] for r in json.load(open(fixtures / "races.json"))["races"]]
 needed |= {f"wcf.lootandorder.class.{i}" for i in classes} | {f"wcf.lootandorder.race.{i}" for i in races}
@@ -125,9 +137,10 @@ PY
 # 4) Paket
 (cd "$STAGE/files" && "${TAR[@]}" -cf "$STAGE/package/files.tar" acp lib)
 (cd "$STAGE/templates" && "${TAR[@]}" -cf "$STAGE/package/templates.tar" -- *.tpl)
+(cd "$STAGE/acptemplates" && "${TAR[@]}" -cf "$STAGE/package/acptemplates.tar" -- *.tpl)
 OUT="${RO_PACKAGE}_v${RO_VERSION}.tar.gz"
 rm -f "$OUTDIR"/*.tar.gz "$OUTDIR/SHA256SUMS"
-(cd "$STAGE/package" && "${TAR[@]}" -cf - package.xml files.tar templates.tar option.xml page.xml userMenu.xml language | gzip -n -9 > "$OUTDIR/$OUT")
+(cd "$STAGE/package" && "${TAR[@]}" -cf - package.xml files.tar templates.tar acptemplates.tar option.xml page.xml userMenu.xml cronjob.xml language | gzip -n -9 > "$OUTDIR/$OUT")
 (cd "$OUTDIR" && sha256sum "$OUT" > SHA256SUMS)
 stat -c '%s bytes' "$OUTDIR/$OUT"
 cat "$OUTDIR/SHA256SUMS"

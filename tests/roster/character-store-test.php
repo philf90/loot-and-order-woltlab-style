@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 use wcf\system\lootandorder\CharacterData;
 use wcf\system\lootandorder\CharacterStore;
+use wcf\system\lootandorder\GuildRosterSync;
+use wcf\system\registry\RegistryHandler;
 use wcf\system\WCF;
 
 $wscDir = rtrim($argv[1] ?? '', '/');
@@ -71,6 +73,19 @@ $accountB = CharacterData::fromAccountProfile(['wow_accounts' => [
 $check(count($accountA) === 3 && count($accountB) === 2, 'account fixtures: 3 + 2 characters');
 [$c1, $c2, $c3, $c4] = array_column(array_slice($roster, 0, 4), 'character');
 
+// Vorbedingung: keine Charaktere mit den Fixture-IDs auf der Instanz (sonst wären die Erwartungen falsch)
+$present = (int)$scalar(
+    "SELECT COUNT(*) FROM wcf1_lootandorder_character WHERE region = 'eu' AND blizzardCharacterID IN (?, ?, ?, ?, ?, ?, ?, ?)",
+    array_column(array_column($roster, 'character'), 'id')
+);
+if ($present > 0) {
+    fwrite(STDERR, "precondition failed: {$present} fixture characters already stored on this instance\n");
+    exit(2);
+}
+
+// Registry-Status des Gildenabgleichs: wird am Ende wiederhergestellt (Registry schreibt erst beim Beenden)
+$registryBefore = RegistryHandler::getInstance()->get('de.pf90.lootandorder.roster', 'guildSync');
+
 $db->beginTransaction();
 try {
     $exec(
@@ -123,7 +138,57 @@ try {
     $check($owner($c4['id']) === false && $exists($c4['id']), 'unlink B: guild character kept without owner');
     $check(!$exists($c3['id']), 'unlink B: non-guild character deleted');
 
-    // 6) Benutzer löschen → Fremdschlüssel entfernen Konto und Zuordnungen
+    // 6) Gildenabgleich (GuildRosterSync::applyResponse mit dem Roster-Fixture: 8 Mitglieder, M01 Rang 0)
+    $rosterResponse = $load('guild-roster.json');
+    $guildRank = static fn (int $blizzardID) => $scalar(
+        "SELECT guildRank FROM wcf1_lootandorder_character WHERE region = 'eu' AND blizzardCharacterID = ?",
+        [$blizzardID]
+    );
+    $missing = static fn (int $blizzardID) => (int)$scalar(
+        "SELECT rosterMissingCount FROM wcf1_lootandorder_character WHERE region = 'eu' AND blizzardCharacterID = ?",
+        [$blizzardID]
+    );
+    // Ausgangslage: c2 gehört A (nicht in der Gilde), c4 liegt ohne Besitzer mit Rang 3 vor
+    $check($guildRank($c2['id']) === null, 'sync: c2 not in guild before');
+    $status = GuildRosterSync::applyResponse($rosterResponse, 'eu', 5000);
+    $check($status['result'] === 'ok' && $status['members'] === 8 && $status['lastSuccess'] === 5000, 'sync 1: ok, 8 members');
+    $check($guildRank($c1['id']) === 0, 'sync 1: guild master (rank 0) stored');
+    $check($guildRank($c2['id']) === 3 && (int)$owner($c2['id']) === $userA, 'sync 1: linked c2 gets rank, owner kept');
+    $check((int)$scalar("SELECT COUNT(*) FROM wcf1_lootandorder_character WHERE region = 'eu' AND guildRank IS NOT NULL") === 8, 'sync 1: 8 guild characters');
+    $check(GuildRosterSync::hasSucceeded(), 'sync 1: hasSucceeded');
+
+    // c1 (ohne Besitzer) und c2 (Besitzer A) verlassen die Gilde: erstes Fehlen zählt nur
+    $reduced = $rosterResponse;
+    $reduced['members'] = array_values(array_filter(
+        $rosterResponse['members'],
+        static fn (array $m): bool => !in_array($m['character']['id'], [$c1['id'], $c2['id']], true)
+    ));
+    $status = GuildRosterSync::applyResponse($reduced, 'eu', 6000);
+    $check($status['members'] === 6 && $status['removed'] === 0, 'sync 2: 6 members, nobody removed yet');
+    $check($guildRank($c1['id']) === 0 && $missing($c1['id']) === 1, 'sync 2: c1 still in guild, missing 1');
+
+    // ein kaputter Abruf ändert nichts (zählt nicht als Fehlen)
+    $status = GuildRosterSync::applyResponse(['members' => []], 'eu', 6500);
+    $check($status['result'] === 'invalidResponse' && $status['lastSuccess'] === 6000, 'invalid response: status, lastSuccess kept');
+    $status = GuildRosterSync::applyResponse(['members' => [['character' => ['name' => 'x']]]], 'eu', 6600);
+    $check($status['result'] === 'invalidResponse' && $missing($c1['id']) === 1, 'unreadable members: nothing counted');
+
+    // zweites Fehlen in Folge: Rang weg; c1 ohne Besitzer gelöscht, c2 bleibt (Besitzer A)
+    $status = GuildRosterSync::applyResponse($reduced, 'eu', 7000);
+    $check($status['removed'] === 2, 'sync 3: 2 characters left the guild');
+    $check(!$exists($c1['id']), 'sync 3: c1 without owner deleted');
+    $check($exists($c2['id']) && $guildRank($c2['id']) === null && (int)$owner($c2['id']) === $userA, 'sync 3: linked c2 kept, no rank');
+
+    // Rückkehr: Rang wieder da, Fehlzähler zurückgesetzt
+    GuildRosterSync::applyResponse($rosterResponse, 'eu', 8000);
+    $check($guildRank($c2['id']) === 3 && $missing($c2['id']) === 0 && $exists($c1['id']), 'sync 4: members back, counters reset');
+
+    // Neu einlesen aus einer Quelle ohne Nachnamen: der Nachname aus dem Roster bleibt
+    $withoutSurname = array_map(static fn (array $c): array => ['surname' => ''] + $c, CharacterData::fromRoster($rosterResponse));
+    CharacterStore::upsertCharacters('eu', array_slice($withoutSurname, 0, 1), 9000);
+    $check($scalar("SELECT surname FROM wcf1_lootandorder_character WHERE blizzardCharacterID = ?", [$c1['id']]) === $c1['surname'], 'empty surname does not overwrite known surname');
+
+    // 7) Benutzer löschen → Fremdschlüssel entfernen Konto und Zuordnungen
     $exec("DELETE FROM wcf1_user WHERE userID = ?", [$userA]);
     $check(CharacterStore::getUserIDByAccount('eu', 'acct-a') === null && $owner($c2['id']) === false, 'user deleted: account and links cascade');
 } catch (\Throwable $e) {
@@ -135,6 +200,11 @@ try {
     }
 } finally {
     $db->rollBackTransaction();
+    if ($registryBefore === null) {
+        RegistryHandler::getInstance()->delete('de.pf90.lootandorder.roster', 'guildSync');
+    } else {
+        RegistryHandler::getInstance()->set('de.pf90.lootandorder.roster', 'guildSync', $registryBefore);
+    }
 }
 $check(CharacterStore::getUserIDByAccount('eu', 'acct-a') === null && !$exists($c2['id']), 'rollback: instance unchanged');
 

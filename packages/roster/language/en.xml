@@ -21,6 +21,40 @@
 			<item name="wcf.acp.option.lootandorder_guild_slug"><![CDATA[Guild slug]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_slug.description"><![CDATA[Lowercase guild name with hyphens, e.g. <kbd>loot-and-order</kbd>. Leave empty to disable the guild sync.]]></item>
 		</category>
+		<category name="wcf.acp.menu">
+			<item name="wcf.acp.menu.link.lootandorder.characters"><![CDATA[Characters (Loot & Order)]]></item>
+		</category>
+		<category name="wcf.acp.lootandorder">
+			<item name="wcf.acp.lootandorder.overview.description"><![CDATA[Read only: guild sync, structure of the last Battle.net account response, linked accounts and all stored characters.]]></item>
+			<item name="wcf.acp.lootandorder.guildSync"><![CDATA[Guild Sync]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.description"><![CDATA[Synchronises guild membership hourly with the guild roster of the Blizzard API, and after every Battle.net link. A character loses membership only after it is missing from two consecutive fetches.]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.lastRun"><![CDATA[Last fetch]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.lastSuccess"><![CDATA[Last successful sync]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.never"><![CDATA[never]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.members"><![CDATA[{#$members} member{if $members != 1}s{/if}]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.button"><![CDATA[Sync guild now]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.result.ok"><![CDATA[Sync successful.]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.result.error"><![CDATA[Fetch failed; nothing changed.]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.result.notFound"><![CDATA[Guild not found (HTTP 404); check the guild slug. Nothing changed.]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.result.invalidResponse"><![CDATA[Response without readable members; nothing changed.]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.result.disabled"><![CDATA[No guild slug set; sync disabled.]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.result.notConfigured"><![CDATA[Client ID and client secret are missing.]]></item>
+			<item name="wcf.acp.lootandorder.profileReport"><![CDATA[Last Battle.net Account Response]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.description"><![CDATA[Structure of the last <kbd>/profile/user/wow</kbd> response when linking: field names, types and counts only, no values and no reference to a user.]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.none"><![CDATA[No account has been linked or reloaded since version 0.1.1.]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.time"><![CDATA[Time]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.counts"><![CDATA[Content]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.countsValue"><![CDATA[{#$accounts} game account{if $accounts != 1}s{/if}, {#$characters} character{if $characters != 1}s{/if}, {#$accepted} of them imported]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.notFound"><![CDATA[HTTP 404: no game accounts in the configured namespace]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.shape"><![CDATA[Structure]]></item>
+			<item name="wcf.acp.lootandorder.accounts"><![CDATA[Linked Battle.net Accounts]]></item>
+			<item name="wcf.acp.lootandorder.accounts.linked"><![CDATA[Linked since]]></item>
+			<item name="wcf.acp.lootandorder.accounts.lastUpdate"><![CDATA[Last reloaded]]></item>
+			<item name="wcf.acp.lootandorder.accounts.none"><![CDATA[No Battle.net account linked yet.]]></item>
+			<item name="wcf.acp.lootandorder.character.lastUpdate"><![CDATA[Updated]]></item>
+			<item name="wcf.acp.lootandorder.character.main"><![CDATA[Main]]></item>
+			<item name="wcf.acp.lootandorder.characters.none"><![CDATA[No characters stored yet.]]></item>
+		</category>
 		<category name="wcf.user.menu">
 			<item name="wcf.user.menu.profile.lootAndOrderCharacters"><![CDATA[My Characters]]></item>
 		</category>
@@ -41,7 +75,8 @@
 			<item name="wcf.lootandorder.character.class"><![CDATA[Class]]></item>
 			<item name="wcf.lootandorder.character.race"><![CDATA[Race]]></item>
 			<item name="wcf.lootandorder.character.guild"><![CDATA[Guild]]></item>
-			<item name="wcf.lootandorder.character.guildRank"><![CDATA[Rank {#$rank}]]></item>
+			<item name="wcf.lootandorder.character.guildRank"><![CDATA[{if $rank == 0}Guild Master{else}Rank {#$rank}{/if}]]></item>
+			<item name="wcf.lootandorder.character.guildUnknown"><![CDATA[not synced yet]]></item>
 			<item name="wcf.lootandorder.character.notInGuild"><![CDATA[not in the guild]]></item>
 			<item name="wcf.lootandorder.character.verification"><![CDATA[Proof]]></item>
 			<item name="wcf.lootandorder.character.verification.battlenet"><![CDATA[Battle.net]]></item>

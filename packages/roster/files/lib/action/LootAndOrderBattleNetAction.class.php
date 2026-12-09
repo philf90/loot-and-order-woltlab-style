@@ -9,9 +9,11 @@ use Psr\Http\Message\ServerRequestInterface;
 use wcf\page\LootAndOrderCharacterListPage;
 use wcf\system\exception\NamedUserException;
 use wcf\system\exception\PermissionDeniedException;
+use wcf\system\lootandorder\AccountProfileReport;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterData;
 use wcf\system\lootandorder\CharacterStore;
+use wcf\system\lootandorder\GuildRosterSync;
 use wcf\system\request\LinkHandler;
 use wcf\system\user\authentication\oauth\Success as OAuth2Success;
 use wcf\system\user\authentication\oauth\User as OauthUser;
@@ -28,6 +30,8 @@ use wcf\util\JSON;
  * 2. Rückkehr mit `code`; Tausch gegen ein Benutzer-Token (Basic-Auth wie in Blizzards Dokumentation).
  * 3. `https://oauth.battle.net/userinfo` → Konto-ID; `/profile/user/wow` → Charaktere des Kontos im eingestellten Namespace.
  * 4. Speichern über CharacterStore::linkBattleNetAccount(); das Benutzer-Token wird nicht gespeichert.
+ * 5. Aufbau der Kontoantwort ohne Werte festhalten (AccountProfileReport, ACP-Übersicht) und die Gildenzugehörigkeit
+ *    abgleichen (GuildRosterSync), damit die Seite „Meine Charaktere“ sofort den Gildenrang zeigt.
  *
  * Redirect-URL für den Blizzard-API-Client: Link auf diesen Controller (Seite „Meine Charaktere“ zeigt ihn an).
  *
@@ -143,6 +147,8 @@ final class LootAndOrderBattleNetAction extends AbstractOauth2AuthAction
         }
 
         $accountProfile = $client->getUserAccountProfile($accessToken['access_token']);
+        $characters = $accountProfile === null ? [] : CharacterData::fromAccountProfile($accountProfile);
+        AccountProfileReport::save($accountProfile, \count($characters), \TIME_NOW);
 
         return new OauthUser([
             '__id' => (string)$accountID,
@@ -150,7 +156,7 @@ final class LootAndOrderBattleNetAction extends AbstractOauth2AuthAction
             '__username' => \is_string($userInfo['battletag'] ?? null) && $userInfo['battletag'] !== ''
                 ? $userInfo['battletag']
                 : 'Battle.net',
-            'characters' => $accountProfile === null ? [] : CharacterData::fromAccountProfile($accountProfile),
+            'characters' => $characters,
             'wowAccountCount' => \is_array($accountProfile['wow_accounts'] ?? null)
                 ? \count($accountProfile['wow_accounts'])
                 : 0,
@@ -175,6 +181,13 @@ final class LootAndOrderBattleNetAction extends AbstractOauth2AuthAction
 
         $characters = $oauthUser['characters'];
         $count = CharacterStore::linkBattleNetAccount($userID, $region, $oauthUser->getId(), $characters, \TIME_NOW);
+
+        // Gildenabgleich: ein Abruf; API-Fehler stehen im Status, andere Fehler dürfen die Verknüpfung nicht verhindern
+        try {
+            GuildRosterSync::run();
+        } catch (\Throwable $e) {
+            \wcf\functions\exception\logThrowable($e);
+        }
 
         WCF::getSession()->register(self::SESSION_RESULT, [
             'characters' => $count,

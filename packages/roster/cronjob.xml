@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/cronjob.xsd">
+	<import>
+		<cronjob name="de.pf90.lootandorder.roster.guildRoster">
+			<classname>wcf\system\cronjob\LootAndOrderGuildRosterCronjob</classname>
+			<description>Synchronises guild membership with the guild roster of the Blizzard API</description>
+			<description language="de">Gleicht die Gildenzugehörigkeit mit dem Gilden-Roster der Blizzard-API ab</description>
+			<expression type="random">@hourly</expression>
+		</cronjob>
+	</import>
+</data>

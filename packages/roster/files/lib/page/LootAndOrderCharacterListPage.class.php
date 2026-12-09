@@ -7,6 +7,7 @@ use wcf\action\LootAndOrderBattleNetDisconnectAction;
 use wcf\data\lootandorder\character\UserCharacterList;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterStore;
+use wcf\system\lootandorder\GuildRosterSync;
 use wcf\system\menu\user\UserMenu;
 use wcf\system\request\LinkHandler;
 use wcf\system\WCF;
@@ -64,6 +65,8 @@ class LootAndOrderCharacterListPage extends AbstractPage
             'characterList' => $this->characterList,
             'hasAccount' => $this->hasAccount,
             'isConfigured' => BlizzardApiClient::isConfigured(),
+            // ohne erfolgreichen Gildenabgleich ist „nicht in der Gilde“ unbekannt (Anzeige „noch nicht abgeglichen“)
+            'guildSynced' => GuildRosterSync::hasSucceeded(),
             'linkResult' => $this->linkResult,
             'unlinked' => $this->unlinked,
             'connectLink' => LinkHandler::getInstance()->getControllerLink(LootAndOrderBattleNetAction::class),

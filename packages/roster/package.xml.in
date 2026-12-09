@@ -25,18 +25,22 @@
 		<instruction type="file">files.tar</instruction>
 		<instruction type="database">acp/database/install_de.pf90.lootandorder.roster.php</instruction>
 		<instruction type="template">templates.tar</instruction>
+		<instruction type="acpTemplate">acptemplates.tar</instruction>
 		<instruction type="language">language/*.xml</instruction>
 		<instruction type="option">option.xml</instruction>
 		<instruction type="page">page.xml</instruction>
 		<instruction type="userMenu">userMenu.xml</instruction>
+		<instruction type="cronjob">cronjob.xml</instruction>
 	</instructions>
 	<instructions type="update" fromversion="0.*">
 		<instruction type="file">files.tar</instruction>
 		<instruction type="database">acp/database/install_de.pf90.lootandorder.roster.php</instruction>
 		<instruction type="template">templates.tar</instruction>
+		<instruction type="acpTemplate">acptemplates.tar</instruction>
 		<instruction type="language">language/*.xml</instruction>
 		<instruction type="option">option.xml</instruction>
 		<instruction type="page">page.xml</instruction>
 		<instruction type="userMenu">userMenu.xml</instruction>
+		<instruction type="cronjob">cronjob.xml</instruction>
 	</instructions>
 </package>

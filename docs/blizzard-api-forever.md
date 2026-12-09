@@ -22,7 +22,7 @@ Bereinigte Antworten: `tests/fixtures/blizzard-forever/` (Namen, Slugs, Charakte
 | 2 | Roster-Inhalt | `GET /data/wow/guild/loot-and-order/roster?namespace=profile-forever-eu` | 200, 8 Mitglieder. Je Mitglied: `character.id`, `name`, `surname`, `slug`, `level`, `playable_class.id`, `playable_race.id`, `faction.type` und **`rank` nur als Zahl** (gesehen: 0 ×1, 3 ×7). **Keine Rangnamen** in Roster oder Gildenobjekt |
 | 3 | Charakterprofil | `GET /profile/wow/character/{slug}?namespace=profile-forever-eu` | 8/8 Mitglieder 200 (Level 10–49). Level und Klasse identisch mit dem Roster; enthält `guild.slug`, `last_login_timestamp`, `surname`, `ruleset`, Links zu Unterseiten (u. a. `professions` – 200, 14 342 B für einen Charakter) |
 | 4 | Status | `GET /profile/wow/character/{slug}/status?namespace=profile-forever-eu` | 8/8 200 mit `id` und `is_valid: true`; **ID aus Status = ID aus Roster = ID aus Profil** bei 8/8 |
-| 5 | Kontoübersicht mit Benutzer-Token | `GET /profile/user/wow?namespace=profile-forever-eu` | **nicht geprüft** – braucht den Authorization-Code-Ablauf mit Battle.net-Anmeldung des Inhabers (s. 4.) |
+| 5 | Kontoübersicht mit Benutzer-Token | `GET /profile/user/wow?namespace=profile-forever-eu` | **teilweise belegt** 2026-12-09: Verknüpfung des Inhabers mit Roster-Paket 0.1.0 auf der Testinstanz → 200, „6 Charaktere aus 1 Spielkonto übernommen“; Feldaufbau steht noch aus (s. 4.) |
 
 Weitere Befunde:
 - Gilden-Erfolge und Gilden-Aktivität: beide 200, enthalten aber **nur den Gildenverweis**, keine Einträge
@@ -52,8 +52,23 @@ Weitere Befunde:
 - Avatar-Paket: Die API kennt zwei Himmelsgeborenen-Völker (95/96); das Avatar-Paket hat eines („skyborne“). Bei einer
   späteren Übernahme der Klasse/des Volks aus der API ist eine Zuordnung nötig.
 
-## 4. Offener Prüfpunkt 5: `/profile/user/wow`
+## 4. Prüfpunkt 5: `/profile/user/wow`
 Braucht ein Benutzer-Token: Anmeldung des Inhabers bei Battle.net im Browser, Rückleitung an eine im API-Client
-eingetragene Redirect-URL, Tausch des Codes gegen ein Token mit dem Client-Secret. Vorschlag: als erster Schritt von
-Phase 3 mit der Battle.net-Verknüpfung auf der Testinstanz prüfen (Core-Klasse `AbstractOauth2AuthAction`); dafür
-muss die Redirect-URL der Testinstanz im API-Client eingetragen werden, sobald der Controller feststeht.
+eingetragene Redirect-URL, Tausch des Codes gegen ein Token mit dem Client-Secret. Umgesetzt in Phase 3 mit der
+Battle.net-Verknüpfung des Roster-Pakets (`docs/roster-package.md`, Core-Klasse `AbstractOauth2AuthAction`).
+
+**Stand 2026-12-09:** Der Inhaber hat sich auf der Testinstanz verknüpft (Paket 0.1.0, Redirect-URL
+`https://woltlab.pf90.de/index.php?loot-and-order-battle-net/`). Belegt durch Rückmeldung und Bildschirmfoto des
+Inhabers:
+
+- Token-Tausch, `https://oauth.battle.net/userinfo` und `/profile/user/wow` im Namespace `profile-forever-eu`
+  funktionieren. Seit der Installation steht kein Eintrag im Fehlerprotokoll der Instanz.
+- Meldung „6 Charaktere aus 1 Spielkonto übernommen“: Der Parser hat 6 Charaktere gelesen. Angezeigt werden
+  zweiteilige Namen; ob der zweite Teil aus einem eigenen Feld `surname` stammt, zeigt erst der Feldaufbau. Stufe,
+  Klasse und Volk sind vorhanden. Alle Klassen- und Volksnamen erscheinen übersetzt, ihre IDs gehören also zum
+  statischen Index aus §2.
+- Ein Charakter ist der Gildenmeister. Stufe, Klasse und Volk stimmen mit dem Roster-Mitglied mit Rang 0 überein
+  (Fixture `M01`). Damit ist belegt: **Rang 0 = Gildenmeister** (Angabe des Inhabers, die API liefert keine
+  Rangnamen).
+- Noch offen: der Feldaufbau der Antwort. 0.1.0 speichert die Antwort bewusst nicht. Ab 0.1.1 hält die ACP-Übersicht
+  den Aufbau ohne Werte fest (Feldnamen, Typen, Anzahl). Dafür muss der Inhaber einmal „Charaktere neu einlesen“.

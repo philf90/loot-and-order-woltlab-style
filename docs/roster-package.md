@@ -5,11 +5,97 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.1.0 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-09, Paket 18)**; die Verknüpfung
-durch den Projektverantwortlichen steht aus (Abschnitt „0.1.0 auf der Testinstanz“). 0.1.0 ist der erste Schritt von Phase 3, die
-Battle.net-Verknüpfung. Damit lässt sich offene Prüfung 5 aus Phase 2 nachholen (`/profile/user/wow` mit
-Benutzer-Token). Der Gildenabgleich (Cronjob), die Roster-Seite, Main/Twink, die Profil-Sidebar und die
-ACP-Zuordnung folgen in späteren Versionen.
+Stand: **0.1.1 gebaut und lokal getestet (2026-12-09)**, Installation auf der Testinstanz folgt. Auf der
+Testinstanz läuft 0.1.0 (Paket 18). Der Projektverantwortliche hat sich dort verknüpft: 6 Charaktere aus 1
+Spielkonto übernommen (Abschnitt „Auswertung der Verknüpfung“).
+
+- 0.1.0: Battle.net-Verknüpfung und Seite „Meine Charaktere“.
+- 0.1.1: Gildenabgleich, ACP-Übersicht und Korrektur der Gildenspalte (Rückmeldung des Projektverantwortlichen).
+- Folgen später: Roster-Seite, Main/Twink, Profil-Sidebar, ACP-Zuordnung durch Offiziere und die
+  30-Tage-Aktualisierung der Profildaten.
+
+## Versionshinweise 0.1.1 (2026-12-09)
+
+Anlass (Projektverantwortlicher, 2026-12-09, mit Bildschirmfoto von „Meine Charaktere“): „Ja, 0.1.1 mit
+ACP-Übersicht bauen. Auf dem Bild stimmt die Darstellung beim Charakter [Name] nicht. Er ist der Gildenmeister der
+Gilde.“ Ursache: 0.1.0 kannte das Gilden-Roster noch nicht. Jeder Charakter hatte keinen Rang, und die Seite zeigte
+das als „nicht in der Gilde“. Diese Aussage war falsch, denn die Gildenzugehörigkeit war schlicht unbekannt.
+
+- **Gildenabgleich** (`GuildRosterSync`, `CharacterStore::applyGuildRoster`) nach den Löschregeln aus §2.6:
+  - Ein Abruf von `/data/wow/guild/<slug>/roster` setzt Rang, Stufe, Klasse, Volk und Namen aller Mitglieder.
+  - Ein Mitglied, das fehlt, verliert den Rang erst beim **zweiten Fehlen in Folge**.
+  - Ohne Zuordnung zu einem Benutzer wird ein Charakter danach gelöscht; ein verknüpfter Charakter bleibt mit
+    „nicht in der Gilde“.
+  - Ein fehlgeschlagener, leerer oder unlesbarer Abruf (HTTP-Fehler, 404, keine lesbaren Mitglieder) **ändert
+    nichts** und zählt nicht als Fehlen.
+  - Der Status steht in der Registry: Zeit, Ergebnis, Mitgliederzahl, letzter Erfolg, Fehlermeldung ohne
+    Zugangsdaten.
+  - Wann abgeglichen wird:
+    - stündlich per Cronjob `de.pf90.lootandorder.roster.guildRoster` (zufällige Minute, `@hourly`; WoltLab führt
+      Cronjobs bei Seitenaufrufen aus);
+    - nach jeder Battle.net-Verknüpfung;
+    - über den Knopf „Gilde jetzt abgleichen“ in der ACP-Übersicht.
+- **Gildenspalte:**
+  - Rang 0 heißt „Gildenmeister“ (vom Projektverantwortlichen bestätigt, die API liefert keine Rangnamen), andere
+    Ränge weiterhin „Rang <n>“.
+  - Vor dem ersten erfolgreichen Abgleich steht „noch nicht abgeglichen“ statt „nicht in der Gilde“.
+- **ACP-Übersicht** „Benutzer › Charaktere (Loot & Order)“, nur lesend, für Administratoren mit
+  `admin.configuration.canEditOption` (dieselben, die die Zugangsdaten verwalten). Inhalt:
+  - Status des Gildenabgleichs mit Knopf „Gilde jetzt abgleichen“ (POST mit CSRF-Token);
+  - Aufbau der letzten Antwort von `/profile/user/wow`: nur Feldnamen, Typen und Anzahl, keine Werte und kein Bezug
+    zu einem Benutzer (`ResponseShape`, `AccountProfileReport`; Feldnamen, die keine Bezeichner sind, erscheinen
+    als `?`);
+  - verknüpfte Battle.net-Konten mit Benutzer, Region, Zahl der Charaktere und Zeitpunkten, ohne Konto-ID;
+  - alle gespeicherten Charaktere mit Gilde, Benutzer, Nachweis und Main-Kennzeichen.
+
+  Das ACP-Menü entsteht in WoltLab 6.2 über das Ereignis `ItemCollecting` (`AcpMenuItemCollectingListener` des Core).
+  Das Paket hängt sich über `lib/bootstrap/de.pf90.lootandorder.roster.php` dort ein, nicht über `acpMenu.xml`.
+- **Korrekturen:**
+  - Ein Registry-Wert, der erst in derselben Anfrage geschrieben wurde, war beim erneuten Lesen noch `null`. Das
+    betraf den Status des Gildenabgleichs und das App-Token: Beim allerersten Abruf hätte das Paket in derselben
+    Anfrage ein zweites Token geholt. Ursache im Core 6.2.9: `RegistryHandler::set()` aktualisiert den eigenen Cache
+    nicht, solange für das Paket noch kein Eintrag geladen war, und schreibt erst beim Ende der Anfrage. Beide
+    Klassen halten den Wert jetzt zusätzlich im Speicher.
+  - Eine Quelle ohne Nachnamen überschreibt einen bekannten Nachnamen nicht mehr mit einem Leerwert.
+- **Update-Weg:** Die Anweisungen für `0.*` kommen um `acpTemplate` und `cronjob` erweitert. Keine Änderung an den
+  Tabellen; vorhandene Konten und Zuordnungen bleiben erhalten (geprüft).
+- Paket 24 358 Byte, SHA-256 `8231c1bdfec87979314256d2d30c8cf5dbac1dee52e26cfc0d1da448c1da9c14` (zwei Builds
+  byte-gleich).
+
+## Auswertung der Verknüpfung (Testinstanz, 0.1.0, 2026-12-09)
+
+Quelle: Rückmeldung und Bildschirmfoto des Projektverantwortlichen sowie das Fehlerprotokoll der Instanz. Die
+Charakternamen stehen nicht im Repository.
+
+| Befund | Beleg |
+|---|---|
+| Token-Tausch, `https://oauth.battle.net/userinfo` und `/profile/user/wow` (`profile-forever-eu`) funktionieren | Meldung „Battle.net-Konto verknüpft: 6 Charaktere aus 1 Spielkonto übernommen.“; Fehlerprotokoll: nur die zwei Einträge des abgebrochenen ersten Installationsversuchs (12:34 UTC), keiner danach |
+| Parser liest die Kontoantwort | 6 Charaktere mit zweiteiligem Namen, Stufe (1–49), Klasse und Volk; alle Klassen und Völker übersetzt, also IDs aus dem statischen Index |
+| Rang 0 = Gildenmeister | Angabe des Projektverantwortlichen; Stufe 49, Paladin, Untoter stimmen mit dem Roster-Mitglied Rang 0 aus Phase 2 überein (Fixture `M01`). Von den 6 Charakteren stand in der Phase-2-Abfrage nur dieser im Roster |
+| Gildenspalte falsch | Alle 6 zeigten „nicht in der Gilde“, weil 0.1.0 keinen Gildenabgleich hatte; behoben in 0.1.1 |
+| Feldaufbau der Antwort | offen; 0.1.0 speichert die Antwort nicht. Mit 0.1.1 einmal „Charaktere neu einlesen“, danach in der ACP-Übersicht |
+
+## Tests 0.1.1 (lokal, 2026-12-09)
+
+Lokale Instanz wie bei 0.1.0 (Core 6.2.9, PHP 8.3.6, MariaDB 10.11.14).
+
+| Prüfung | Ergebnis |
+|---|---|
+| `scripts/build-roster.sh`: XSD 6.2.9 (zusätzlich `cronjob.xsd`), PHP-Syntax | gültig, ohne Fehler |
+| `php tests/roster/character-data-test.php` | 28 Prüfungen, 0 Fehler |
+| `php tests/roster/response-shape-test.php` (neu: Zusammenführen von Listen, gemischte Typen, keine Werte in der Beschreibung, Schlüssel ohne Bezeichnerform als `?`, Tiefenbegrenzung, Textdarstellung) | 20 Prüfungen, 0 Fehler (eine falsch erwartete Einrückung im Test selbst korrigiert) |
+| Sprachvariablen de/en (zusätzlich ACP-Templates und Ergebnisse des Abgleichs) | 85 verwendet, je 90 vorhanden |
+| `tests/roster/character-store-test.php` (neu: Gildenabgleich mit Roster-Fixture, zweimaliges Fehlen, unlesbare Antworten, Rückkehr, Nachname; Vorbedingung „keine Fixture-IDs auf der Instanz“) | 36 Prüfungen, 0 Fehler; Datenbank und Registry danach unverändert. Der erste Lauf fand den Registry-Fehler (siehe Korrekturen) |
+| Update 0.1.0 → 0.1.1 (0.1.0 aus Commit `1f06469` neu gebaut, byte-gleich `392f7b7a…`) mit vorhandenem Konto und Main-Charakter | ohne Fehler; Konto, Zuordnung und Main erhalten; Cronjob und ACP-Template angelegt; Bootstrap in `lib/bootstrap.php` eingetragen |
+| Deinstallation 0.1.1 | Tabellen, Cronjob, ACP-Template, Registry-Einträge und Bootstrap entfernt |
+| Darstellung ohne Abgleich (Konto mit 3 Fixture-Charakteren) | Gildenspalte „noch nicht abgeglichen“ (Frontend und ACP); ACP-Übersicht mit Feldaufbau, Konto und Charakteren; keine Skriptfehler |
+| Darstellung nach Abgleich mit dem Roster-Fixture | `M01` „Gildenmeister“, übrige „Rang 3“; ACP: 8 Mitglieder, „Abgleich erfolgreich“ |
+| ACP-Menü | „Charaktere (Loot & Order)“ unter „Benutzer“, aktiv markiert |
+| Knopf „Gilde jetzt abgleichen“ mit Platzhalter-Zugangsdaten | Meldung „Abruf fehlgeschlagen; nichts geändert.“, Status „HTTP 401 for POST https://oauth.battle.net/token“ (Anfrage mit Platzhalterwerten an Blizzard, keine echten Zugangsdaten); GET 404, POST ohne Token 400 |
+| Cronjob-Klasse direkt ausgeführt | Status „error“ (Platzhalter), Mitgliederzahl und letzter Erfolg des vorigen Abgleichs bleiben erhalten |
+
+Nicht lokal prüfbar: echter Roster-Abruf über den Cronjob bzw. den Knopf und der Feldaufbau der echten Kontoantwort.
+Beides folgt auf der Testinstanz.
 
 ## Versionshinweise 0.1.0 (2026-12-09)
 
