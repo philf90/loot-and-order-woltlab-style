@@ -23,11 +23,15 @@
 		</category>
 		<category name="wcf.acp.menu">
 			<item name="wcf.acp.menu.link.lootandorder.characters"><![CDATA[Charaktere (Loot & Order)]]></item>
+			<item name="wcf.acp.menu.link.lootandorder.assign"><![CDATA[Charaktere zuordnen (Loot & Order)]]></item>
 		</category>
 		<category name="wcf.acp.group">
 			<item name="wcf.acp.group.option.category.user.lootandorder"><![CDATA[Loot & Order]]></item>
 			<item name="wcf.acp.group.option.user.lootandorder.canViewRoster"><![CDATA[Kann das Gilden-Roster sehen]]></item>
 			<item name="wcf.acp.group.option.user.lootandorder.canViewRoster.description"><![CDATA[Seite „Gilden-Roster“: alle Mitglieder der Gilde mit Stufe, Klasse, Volk und Rang, bei verknüpften Charakteren mit dem Benutzernamen.]]></item>
+			<item name="wcf.acp.group.option.category.admin.user.lootandorder"><![CDATA[Loot & Order]]></item>
+			<item name="wcf.acp.group.option.admin.lootandorder.canAssignCharacters"><![CDATA[Kann Charaktere Benutzern zuordnen]]></item>
+			<item name="wcf.acp.group.option.admin.lootandorder.canAssignCharacters.description"><![CDATA[Rückfallweg für Mitglieder ohne Battle.net-Verknüpfung: ACP-Seite „Charaktere zuordnen (Loot & Order)“. Setzt den Zugriff auf die Administrationsoberfläche voraus.]]></item>
 		</category>
 		<category name="wcf.acp.lootandorder">
 			<item name="wcf.acp.lootandorder.overview.description"><![CDATA[Nur lesend: Gildenabgleich, Aufbau der letzten Battle.net-Kontoantwort, verknüpfte Konten und alle gespeicherten Charaktere.]]></item>
@@ -64,6 +68,20 @@
 			<item name="wcf.acp.lootandorder.character.lastUpdate"><![CDATA[Aktualisiert]]></item>
 			<item name="wcf.acp.lootandorder.character.main"><![CDATA[Main]]></item>
 			<item name="wcf.acp.lootandorder.characters.none"><![CDATA[Noch keine Charaktere gespeichert.]]></item>
+			<item name="wcf.acp.lootandorder.assign.description"><![CDATA[Rückfallweg für Mitglieder ohne Battle.net-Verknüpfung: Ordne einen Charakter aus dem Gilden-Roster einem Benutzer zu. Per Battle.net nachgewiesene Charaktere stehen nicht zur Auswahl; verknüpft der Besitzer später sein Battle.net-Konto, ersetzt der Nachweis die Zuordnung. Verlässt ein Charakter die Gilde, endet die Zuordnung.]]></item>
+			<item name="wcf.acp.lootandorder.assign.character"><![CDATA[Charakter]]></item>
+			<item name="wcf.acp.lootandorder.assign.character.description"><![CDATA[Mitglieder der Gilde ohne Battle.net-Nachweis. Eine bestehende Zuordnung durch Offiziere wird ersetzt.]]></item>
+			<item name="wcf.acp.lootandorder.assign.character.option"><![CDATA[{$title} – Stufe {#$level} {$className}, {$rank}{if $username !== ''} (zugeordnet: {$username}){/if}]]></item>
+			<item name="wcf.acp.lootandorder.assign.user"><![CDATA[Benutzer]]></item>
+			<item name="wcf.acp.lootandorder.assign.error.notAssignable"><![CDATA[Dieser Charakter kann nicht zugeordnet werden: Er ist nicht mehr in der Gilde oder inzwischen per Battle.net nachgewiesen.]]></item>
+			<item name="wcf.acp.lootandorder.assign.noCharacters"><![CDATA[Es gibt keine zuordenbaren Charaktere: Noch kein Gildenabgleich, oder alle Mitglieder der Gilde sind per Battle.net nachgewiesen.]]></item>
+			<item name="wcf.acp.lootandorder.assign.list"><![CDATA[Zuordnungen durch Offiziere]]></item>
+			<item name="wcf.acp.lootandorder.assign.list.empty"><![CDATA[Es gibt keine Zuordnungen durch Offiziere.]]></item>
+			<item name="wcf.acp.lootandorder.assign.assignedBy"><![CDATA[Zugeordnet von]]></item>
+			<item name="wcf.acp.lootandorder.assign.time"><![CDATA[Zugeordnet am]]></item>
+			<item name="wcf.acp.lootandorder.assign.remove"><![CDATA[Entfernen]]></item>
+			<item name="wcf.acp.lootandorder.assign.remove.label"><![CDATA[Zuordnung von {$name} entfernen]]></item>
+			<item name="wcf.acp.lootandorder.assign.removed"><![CDATA[Die Zuordnung wurde entfernt.]]></item>
 		</category>
 		<category name="wcf.user.menu">
 			<item name="wcf.user.menu.profile.lootAndOrderCharacters"><![CDATA[Meine Charaktere]]></item>

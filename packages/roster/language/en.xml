@@ -23,11 +23,15 @@
 		</category>
 		<category name="wcf.acp.menu">
 			<item name="wcf.acp.menu.link.lootandorder.characters"><![CDATA[Characters (Loot & Order)]]></item>
+			<item name="wcf.acp.menu.link.lootandorder.assign"><![CDATA[Assign characters (Loot & Order)]]></item>
 		</category>
 		<category name="wcf.acp.group">
 			<item name="wcf.acp.group.option.category.user.lootandorder"><![CDATA[Loot & Order]]></item>
 			<item name="wcf.acp.group.option.user.lootandorder.canViewRoster"><![CDATA[Can view the guild roster]]></item>
 			<item name="wcf.acp.group.option.user.lootandorder.canViewRoster.description"><![CDATA[Page “Guild Roster”: all guild members with level, class, race and rank, and the username for linked characters.]]></item>
+			<item name="wcf.acp.group.option.category.admin.user.lootandorder"><![CDATA[Loot & Order]]></item>
+			<item name="wcf.acp.group.option.admin.lootandorder.canAssignCharacters"><![CDATA[Can assign characters to users]]></item>
+			<item name="wcf.acp.group.option.admin.lootandorder.canAssignCharacters.description"><![CDATA[Fallback for members without a Battle.net link: ACP page “Assign characters (Loot & Order)”. Requires access to the administration panel.]]></item>
 		</category>
 		<category name="wcf.acp.lootandorder">
 			<item name="wcf.acp.lootandorder.overview.description"><![CDATA[Read only: guild sync, structure of the last Battle.net account response, linked accounts and all stored characters.]]></item>
@@ -64,6 +68,20 @@
 			<item name="wcf.acp.lootandorder.character.lastUpdate"><![CDATA[Updated]]></item>
 			<item name="wcf.acp.lootandorder.character.main"><![CDATA[Main]]></item>
 			<item name="wcf.acp.lootandorder.characters.none"><![CDATA[No characters stored yet.]]></item>
+			<item name="wcf.acp.lootandorder.assign.description"><![CDATA[Fallback for members without a Battle.net link: assign a character from the guild roster to a user. Characters proven via Battle.net cannot be selected; if the owner links their Battle.net account later, the proof replaces the assignment. If a character leaves the guild, the assignment ends.]]></item>
+			<item name="wcf.acp.lootandorder.assign.character"><![CDATA[Character]]></item>
+			<item name="wcf.acp.lootandorder.assign.character.description"><![CDATA[Guild members without Battle.net proof. An existing assignment by officers is replaced.]]></item>
+			<item name="wcf.acp.lootandorder.assign.character.option"><![CDATA[{$title} – level {#$level} {$className}, {$rank}{if $username !== ''} (assigned: {$username}){/if}]]></item>
+			<item name="wcf.acp.lootandorder.assign.user"><![CDATA[User]]></item>
+			<item name="wcf.acp.lootandorder.assign.error.notAssignable"><![CDATA[This character cannot be assigned: it is no longer in the guild or has been proven via Battle.net in the meantime.]]></item>
+			<item name="wcf.acp.lootandorder.assign.noCharacters"><![CDATA[There are no assignable characters: no guild sync yet, or all guild members are proven via Battle.net.]]></item>
+			<item name="wcf.acp.lootandorder.assign.list"><![CDATA[Assignments by officers]]></item>
+			<item name="wcf.acp.lootandorder.assign.list.empty"><![CDATA[There are no assignments by officers.]]></item>
+			<item name="wcf.acp.lootandorder.assign.assignedBy"><![CDATA[Assigned by]]></item>
+			<item name="wcf.acp.lootandorder.assign.time"><![CDATA[Assigned on]]></item>
+			<item name="wcf.acp.lootandorder.assign.remove"><![CDATA[Remove]]></item>
+			<item name="wcf.acp.lootandorder.assign.remove.label"><![CDATA[Remove assignment of {$name}]]></item>
+			<item name="wcf.acp.lootandorder.assign.removed"><![CDATA[The assignment has been removed.]]></item>
 		</category>
 		<category name="wcf.user.menu">
 			<item name="wcf.user.menu.profile.lootAndOrderCharacters"><![CDATA[My Characters]]></item>

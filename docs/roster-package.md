@@ -5,7 +5,7 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.4.0 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-09, Update von Paket 18)**.
+Stand: **0.5.0 gebaut und lokal getestet (2026-12-09); Installation auf der Testinstanz folgt**.
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
 Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
 (Abschnitt „Auswertung der Verknüpfung“).
@@ -16,7 +16,79 @@ Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 C
 - 0.2.0: Seite „Gilden-Roster“ (Grid View) mit Gruppenrecht und Menüeintrag.
 - 0.3.0: Main-Auswahl in „Meine Charaktere“.
 - 0.4.0: Box „Main-Charakter“ in der Profil-Sidebar.
-- Folgen später: ACP-Zuordnung durch Offiziere und die 30-Tage-Aktualisierung der Profildaten.
+- 0.5.0: ACP-Zuordnung durch Offiziere (Rückfallweg ohne Battle.net-Verknüpfung).
+- Folgt später: die 30-Tage-Aktualisierung der Profildaten.
+
+## Versionshinweise 0.5.0 (2026-12-09)
+
+Anlass (Projektverantwortlicher, 2026-12-09): „Ja, mit der ACP-Zuordnung weitermachen“. Grundlage:
+`docs/guild-plugins-evaluation.md` §3 Punkt 4 und §6 Entscheidung 1 („Battle.net zuerst; manuelle Zuordnung im ACP
+bleibt Rückfallweg“).
+
+- **ACP-Seite „Charaktere zuordnen (Loot & Order)“** unter Benutzer › Benutzerverwaltung
+  (`LootAndOrderCharacterAssignForm`, Form Builder des Core):
+  - Auswahl eines Gildenmitglieds mit Filterfeld. Angeboten werden nur Charaktere aus dem Gilden-Roster der
+    eingestellten Region ohne Battle.net-Nachweis, jeweils mit Stufe, Klasse, Rang und gegebenenfalls dem bisher
+    zugeordneten Benutzer.
+  - Benutzerfeld des Core (Eingabe des Benutzernamens).
+  - Darunter die Liste „Zuordnungen durch Offiziere“ mit Benutzer, „Zugeordnet von“, „Zugeordnet am“ und dem Knopf
+    „Entfernen“ (POST mit Token, `aria-label` mit Charakternamen).
+- **Neues Gruppenrecht** `admin.lootandorder.canAssignCharacters` („Kann Charaktere Benutzern zuordnen“; Gruppe
+  bearbeiten › Reiter „Administrative Rechte“ › Bereich „Benutzer“ › Abschnitt „Loot & Order“).
+  - Standard: nur Administratorgruppen (`admindefaultvalue`, laut Core `UserGroup::isAdminGroup`).
+  - Für Offiziere: Recht in deren Gruppe auf „Ja“ setzen, zusammen mit „Kann die Administrationsoberfläche aufrufen“.
+  - Die bisherige ACP-Übersicht bleibt beim Recht für Optionen; ein Offizier ohne dieses Recht sieht nur „Charaktere
+    zuordnen“.
+- **Regeln** (`CharacterStore::isAssignableByOfficer`, `assignCharacterByOfficer`, `removeOfficerAssignment`):
+  - Zuordenbar: im Gilden-Roster und nicht per Battle.net nachgewiesen. Eine bestehende Offiziers-Zuordnung wird
+    ersetzt. Beim Wechsel des Benutzers gehen Main-Kennzeichen, Zeitpunkt und „Zugeordnet von“ auf den neuen Stand;
+    beim selben Benutzer bleibt alles.
+  - Prüfung und Schreiben in einer Transaktion mit Zeilensperre (`SELECT … FOR UPDATE`), damit ein gleichzeitiger
+    Battle.net-Nachweis nicht überschrieben wird. Ein Charakter, der zwischen Anzeige und Speichern nicht mehr
+    zuordenbar ist, wird mit Fehlermeldung abgelehnt.
+  - Battle.net-Nachweis hat weiterhin Vorrang: Verknüpft der Besitzer später, ersetzt der Nachweis die Zuordnung
+    („Zugeordnet von“ wird geleert).
+  - Entfernen wirkt nur auf Offiziers-Zuordnungen. Battle.net-Zuordnungen und unbekannte IDs liefern 404.
+  - Der Benutzer sieht den Charakter in „Meine Charaktere“ mit Nachweis „Offizier“ und kann ihn als Main wählen.
+- **Neue Löschregel** (Entscheidung zur Umsetzung, nicht vorab abgestimmt): Verlässt ein Charakter laut Gildenabgleich
+  die Gilde (zweimal in Folge nicht im Roster, §2.6), endet die Offiziers-Zuordnung. Danach löscht die
+  Datensparsamkeitsregel den Datensatz. Begründung: Ohne Gildenzugehörigkeit und ohne Battle.net-Nachweis werden die
+  Daten nie wieder aktualisiert, die 30-Tage-Vorgabe (§2.6) wäre nicht einzuhalten. Battle.net-Zuordnungen bleiben
+  unverändert bestehen.
+- **Datenbank:** neue Spalte `assignedBy` in `wcf1_lootandorder_character_to_user` (Fremdschlüssel auf `wcf1_user`,
+  `ON DELETE SET NULL`, mit Index). Wird ein Offizier gelöscht, bleibt die Zuordnung bestehen, „Zugeordnet von“
+  zeigt dann „–“.
+- **Korrektur während der Entwicklung:** Die Auswahl-Labels waren zunächst doppelt kodiert. Der Form Builder gibt
+  Labels als HTML aus, die dynamische Sprachvariable kodiert die Werte aber bereits selbst. Gefunden mit einem
+  präparierten Namen (`X<b>` / `<img …>`); siehe Tests.
+- 18 neue Sprachvariablen je Sprache (133 statt 115). Die Phrasenprüfung im Build liest den Ergebniswert von
+  „Entfernen“ (`removed`) aus der Aktion.
+- Paket 35 663 Byte, SHA-256 `91fde6fa9931996257696b986d6ee71db1ba5326c91fb57ec966e8844153cfde`.
+
+## Tests 0.5.0 (lokal, 2026-12-09)
+
+Lokale Instanz wie bei 0.4.0; Testdaten wie dort (`M02`, `M03` per Battle.net mit `TestAdmin` verknüpft). Zusätzlich
+eine lokale Testgruppe „Offiziere“ (nur ACP-Zugang und das neue Recht) mit dem Benutzer `lo-officer`.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `scripts/build-roster.sh` | gültig; 128 Sprachvariablen verwendet, je 133 vorhanden |
+| Logiktests `character-data-test`, `response-shape-test`, `slug-check-test` | 33, 20 und 12 Prüfungen, 0 Fehler |
+| `tests/roster/character-store-test.php` (neu, 20 Prüfungen: zuordenbar nur ohne Battle.net-Nachweis, in der Region und in der Gilde; Zuordnen, erneut zum selben Benutzer, Main wählbar, Neuzuordnung setzt Main/Zeit/„Zugeordnet von“ zurück; Battle.net-Charakter und unbekannter Benutzer abgelehnt ohne Änderung; Entfernen nur für Offiziers-Zuordnungen; Gilde verlassen beendet die Offiziers-Zuordnung, Battle.net-Zuordnung bleibt; Battle.net-Nachweis leert „Zugeordnet von“; gelöschter Offizier → `NULL`) | 73 Prüfungen, 0 Fehler |
+| Update 0.4.0 → 0.5.0 | `step=success`; Spalte `assignedBy` mit Fremdschlüssel `SET NULL` angelegt |
+| Werte des neuen Rechts nach der Installation | Administratorgruppe 1, alle anderen Gruppen 0 |
+| Deinstallation und Neuinstallation 0.5.0 | danach 0 Tabellen und 0 Gruppenrechte des Pakets; Neuinstallation `step=success`, Integrationstest erneut 73/0 |
+| ACP-Menü als `TestAdmin` | „Charaktere (Loot & Order)“ und „Charaktere zuordnen (Loot & Order)“ |
+| Auswahl | 6 Charaktere (8 Gildenmitglieder ohne die 2 Battle.net-Charaktere) |
+| leeres Absenden | Pflichtfeld-Fehler an beiden Feldern, nichts gespeichert |
+| unbekannter Benutzername | Fehler am Benutzerfeld, nichts gespeichert. Der Core meldet „Bitte füllen Sie dieses Eingabefeld aus“: `UserFormField::readValue()` übernimmt nur vorhandene Benutzer |
+| Battle.net-Charakter per direktem POST | Fehlermeldung, nichts gespeichert (weiterhin 2 Battle.net-Zuordnungen) |
+| `M04` → `TestAdmin` | „Der Eintrag wurde gespeichert.“; Liste: „M04 Surname, 24, Magier, Rang 3, TestAdmin, TestAdmin, Vor einem Moment“; Auswahl zeigt „(zugeordnet: TestAdmin)“; „Meine Charaktere“ zeigt `M04` mit „Offizier“ |
+| Entfernen | „Die Zuordnung wurde entfernt.“, Liste leer |
+| Entfernen-Aktion: GET / POST ohne Token / POST mit Token und ID 0, −1, unbekannt, Battle.net-Charakter | 404 / 400 / je 404 |
+| als `lo-officer` | Menü nur „Charaktere zuordnen“; ACP-Übersicht 403; `M05` zugeordnet („Zugeordnet von lo-officer“) und wieder entfernt |
+| HTML in Charakternamen (Test-Datensatz `X<b>` / `<img src=x onerror=…>`, danach gelöscht) | erster Lauf: doppelt kodiert angezeigt (behoben); nach der Korrektur einfach kodiert, als Text sichtbar, kein Element im Label, kein Dialog |
+| Skriptfehler | keine |
 
 ## Versionshinweise 0.4.0 (2026-12-09)
 

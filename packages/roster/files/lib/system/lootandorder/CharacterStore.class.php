@@ -167,6 +167,17 @@ final class CharacterStore
             $statement->execute([$region]);
             $removed = $statement->getAffectedRows();
 
+            // ohne Gildenzugehörigkeit kein Rückfallweg: Offiziers-Zuordnungen enden (Battle.net-Nachweis bleibt)
+            $sql = "DELETE      character_to_user
+                    FROM        wcf1_lootandorder_character_to_user character_to_user
+                    INNER JOIN  wcf1_lootandorder_character c
+                    ON          c.characterID = character_to_user.characterID
+                    WHERE       c.region = ?
+                            AND c.guildRank IS NULL
+                            AND character_to_user.verification = ?";
+            $statement = WCF::getDB()->prepare($sql);
+            $statement->execute([$region, self::VERIFICATION_OFFICER]);
+
             self::deleteOrphans();
 
             WCF::getDB()->commitTransaction();
@@ -282,7 +293,8 @@ final class CharacterStore
                                 isMain = IF(userID = VALUES(userID), isMain, 0),
                                 time = IF(userID = VALUES(userID), time, VALUES(time)),
                                 userID = VALUES(userID),
-                                verification = VALUES(verification)";
+                                verification = VALUES(verification),
+                                assignedBy = NULL";
             $statement = WCF::getDB()->prepare($sql);
             foreach ($characterIDs as $characterID) {
                 $statement->execute([$characterID, $userID, self::VERIFICATION_BATTLENET, $time]);
@@ -355,6 +367,124 @@ final class CharacterStore
         $list->readObjects();
 
         return $list->getSingleObject();
+    }
+
+    /**
+     * Ob Offiziere den Charakter zuordnen dürfen: im Gilden-Roster der Region und nicht per Battle.net nachgewiesen
+     * (frei oder bereits von einem Offizier zugeordnet).
+     */
+    public static function isAssignableByOfficer(string $region, int $characterID): bool
+    {
+        $sql = "SELECT      COUNT(*)
+                FROM        wcf1_lootandorder_character c
+                LEFT JOIN   wcf1_lootandorder_character_to_user character_to_user
+                ON          character_to_user.characterID = c.characterID
+                WHERE       c.characterID = ?
+                        AND c.region = ?
+                        AND c.guildRank IS NOT NULL
+                        AND (character_to_user.verification IS NULL OR character_to_user.verification = ?)";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute([$characterID, $region, self::VERIFICATION_OFFICER]);
+
+        return (int)$statement->fetchSingleColumn() > 0;
+    }
+
+    /**
+     * Manuelle Zuordnung durch einen Offizier (Rückfallweg ohne Battle.net-Verknüpfung). Ersetzt eine bestehende
+     * Offiziers-Zuordnung; beim Wechsel des Benutzers gehen Main-Kennzeichen und Zeitpunkt auf den neuen Stand.
+     *
+     * @return bool false, wenn der Charakter nicht zuordenbar ist (isAssignableByOfficer) oder der Benutzer fehlt
+     */
+    public static function assignCharacterByOfficer(
+        string $region,
+        int $characterID,
+        int $userID,
+        int $assignedBy,
+        int $time
+    ): bool {
+        WCF::getDB()->beginTransaction();
+        try {
+            // Sperre auf Charakter und Zuordnung, damit ein gleichzeitiger Battle.net-Nachweis nicht überschrieben wird
+            $sql = "SELECT      c.characterID
+                    FROM        wcf1_lootandorder_character c
+                    LEFT JOIN   wcf1_lootandorder_character_to_user character_to_user
+                    ON          character_to_user.characterID = c.characterID
+                    WHERE       c.characterID = ?
+                            AND c.region = ?
+                            AND c.guildRank IS NOT NULL
+                            AND (character_to_user.verification IS NULL OR character_to_user.verification = ?)
+                    FOR UPDATE";
+            $statement = WCF::getDB()->prepare($sql);
+            $statement->execute([$characterID, $region, self::VERIFICATION_OFFICER]);
+            $assignable = $statement->fetchSingleColumn() !== false;
+
+            $sql = "SELECT  COUNT(*)
+                    FROM    wcf1_user
+                    WHERE   userID = ?";
+            $statement = WCF::getDB()->prepare($sql);
+            $statement->execute([$userID]);
+            $userExists = (int)$statement->fetchSingleColumn() > 0;
+
+            if (!$assignable || !$userExists) {
+                WCF::getDB()->commitTransaction();
+
+                return false;
+            }
+
+            // Reihenfolge der Zuweisungen ist wichtig (isMain/time/assignedBy vergleichen noch den alten userID-Wert)
+            $sql = "INSERT INTO wcf1_lootandorder_character_to_user
+                                (characterID, userID, verification, isMain, time, assignedBy)
+                    VALUES      (?, ?, ?, 0, ?, ?)
+                    ON DUPLICATE KEY UPDATE
+                                isMain = IF(userID = VALUES(userID), isMain, 0),
+                                time = IF(userID = VALUES(userID), time, VALUES(time)),
+                                assignedBy = IF(userID = VALUES(userID), assignedBy, VALUES(assignedBy)),
+                                userID = VALUES(userID)";
+            $statement = WCF::getDB()->prepare($sql);
+            $statement->execute([
+                $characterID,
+                $userID,
+                self::VERIFICATION_OFFICER,
+                $time,
+                $assignedBy > 0 ? $assignedBy : null,
+            ]);
+
+            WCF::getDB()->commitTransaction();
+        } catch (\Throwable $e) {
+            WCF::getDB()->rollBackTransaction();
+
+            throw $e;
+        }
+
+        return true;
+    }
+
+    /**
+     * Entfernt eine Zuordnung durch Offiziere; per Battle.net nachgewiesene Zuordnungen bleiben unberührt.
+     *
+     * @return bool false, wenn der Charakter keine Offiziers-Zuordnung hat
+     */
+    public static function removeOfficerAssignment(int $characterID): bool
+    {
+        WCF::getDB()->beginTransaction();
+        try {
+            $sql = "DELETE FROM wcf1_lootandorder_character_to_user
+                    WHERE       characterID = ?
+                            AND verification = ?";
+            $statement = WCF::getDB()->prepare($sql);
+            $statement->execute([$characterID, self::VERIFICATION_OFFICER]);
+            $removed = $statement->getAffectedRows() > 0;
+
+            self::deleteOrphans();
+
+            WCF::getDB()->commitTransaction();
+        } catch (\Throwable $e) {
+            WCF::getDB()->rollBackTransaction();
+
+            throw $e;
+        }
+
+        return $removed;
     }
 
     /**

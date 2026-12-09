@@ -145,6 +145,12 @@ main = (stage / "files/lib/action/LootAndOrderCharacterMainAction.class.php").re
 mainResults = re.findall(r"\? '([a-z]+)' : '([a-z]+)'", main)
 assert mainResults == [("saved", "removed")], mainResults
 needed |= {"wcf.lootandorder.character.main." + r for r in mainResults[0]}
+# Ergebnis von „Entfernen“ im ACP-Formular ("wcf.acp.lootandorder.assign.{$unassignResult}"), Werte aus der Aktion
+unassign = (stage / "files/lib/acp/action/LootAndOrderCharacterUnassignAction.class.php").read_text()
+unassignResults = re.findall(r"register\(self::SESSION_RESULT, '([a-z]+)'\)", unassign)
+assert unassignResults == ["removed"], unassignResults
+needed.discard("wcf.acp.lootandorder.assign")
+needed |= {"wcf.acp.lootandorder.assign." + r for r in unassignResults}
 classes = [c["id"] for c in json.load(open(fixtures / "classes.json"))["classes"]]
 races = [r["id"] for r in json.load(open(fixtures / "races.json"))["races"]]
 needed |= {f"wcf.lootandorder.class.{i}" for i in classes} | {f"wcf.lootandorder.race.{i}" for i in races}

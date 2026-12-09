@@ -103,12 +103,18 @@ return [
             DefaultFalseBooleanDatabaseTableColumn::create('isMain'),
             NotNullInt10DatabaseTableColumn::create('time')
                 ->defaultValue(0),
+            // Offizier, der die Zuordnung vorgenommen hat (nur bei „officer“; NULL bei Battle.net oder gelöschtem Benutzer)
+            IntDatabaseTableColumn::create('assignedBy')
+                ->length(10)
+                ->defaultValue(null),
         ])
         ->indices([
             DatabaseTablePrimaryIndex::create()
                 ->columns(['characterID']),
             DatabaseTableIndex::create('userID')
                 ->columns(['userID']),
+            DatabaseTableIndex::create('assignedBy')
+                ->columns(['assignedBy']),
         ])
         ->foreignKeys([
             DatabaseTableForeignKey::create()
@@ -121,6 +127,11 @@ return [
                 ->referencedTable('wcf1_user')
                 ->referencedColumns(['userID'])
                 ->onDelete('CASCADE'),
+            DatabaseTableForeignKey::create()
+                ->columns(['assignedBy'])
+                ->referencedTable('wcf1_user')
+                ->referencedColumns(['userID'])
+                ->onDelete('SET NULL'),
         ]),
 
     DatabaseTable::create('wcf1_lootandorder_battlenet_account')

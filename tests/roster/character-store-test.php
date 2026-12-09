@@ -154,13 +154,14 @@ try {
         [$c4['id'], $c4['slug'], $c4['name']]
     );
     $exec(
-        "INSERT INTO wcf1_lootandorder_character_to_user (characterID, userID, verification, isMain, time) SELECT characterID, ?, ?, 0, 1500 FROM wcf1_lootandorder_character WHERE blizzardCharacterID = ?",
-        [$userA, CharacterStore::VERIFICATION_OFFICER, $c4['id']]
+        "INSERT INTO wcf1_lootandorder_character_to_user (characterID, userID, verification, isMain, time, assignedBy) SELECT characterID, ?, ?, 0, 1500, ? FROM wcf1_lootandorder_character WHERE blizzardCharacterID = ?",
+        [$userA, CharacterStore::VERIFICATION_OFFICER, $userB, $c4['id']]
     );
     $count = CharacterStore::linkBattleNetAccount($userB, 'eu', 'acct-b', $accountB, 3000);
     $check($count === 2, 'link B: 2 characters');
     $check((int)$owner($c3['id']) === $userB && (int)$owner($c4['id']) === $userB, 'link B: c3, c4 moved to B');
     $check($scalar("SELECT ctu.verification FROM wcf1_lootandorder_character_to_user ctu JOIN wcf1_lootandorder_character c USING (characterID) WHERE c.blizzardCharacterID = ?", [$c4['id']]) === 'battlenet', 'link B: officer link replaced by proof');
+    $check($scalar("SELECT ctu.assignedBy FROM wcf1_lootandorder_character_to_user ctu JOIN wcf1_lootandorder_character c USING (characterID) WHERE c.blizzardCharacterID = ?", [$c4['id']]) === null, 'link B: assignedBy cleared by proof');
     $check((int)$scalar("SELECT ctu.isMain FROM wcf1_lootandorder_character_to_user ctu JOIN wcf1_lootandorder_character c USING (characterID) WHERE c.blizzardCharacterID = ?", [$c3['id']]) === 0, 'link B: isMain reset on owner change');
     $check($mainOf($userA) === null && $mainOf($userB) === null, 'sidebar: no main after owner change');
     $check((int)$scalar("SELECT ctu.time FROM wcf1_lootandorder_character_to_user ctu JOIN wcf1_lootandorder_character c USING (characterID) WHERE c.blizzardCharacterID = ?", [$c3['id']]) === 3000, 'link B: link time reset on owner change');
@@ -239,6 +240,47 @@ try {
     GuildRosterSync::applyResponse($rosterResponse, 'eu', 8000);
     $check($guildRank($c2['id']) === 3 && $missing($c2['id']) === 0 && $exists($c1['id']), 'sync 4: members back, counters reset');
 
+    // ACP-Zuordnung durch Offiziere (0.5.0): nur Gildenmitglieder ohne Battle.net-Nachweis
+    $link = static fn (int $blizzardID) => $fetchAll(
+        "SELECT ctu.userID, ctu.verification, ctu.isMain, ctu.time, ctu.assignedBy FROM wcf1_lootandorder_character_to_user ctu JOIN wcf1_lootandorder_character c USING (characterID) WHERE c.region = 'eu' AND c.blizzardCharacterID = ?",
+        [$blizzardID]
+    )[0] ?? null;
+    $id4 = $characterID($c4['id']);
+    $check(CharacterStore::isAssignableByOfficer('eu', $id4), 'officer: guild character without owner assignable');
+    $check(!CharacterStore::isAssignableByOfficer('eu', $characterID($c2['id'])), 'officer: Battle.net character not assignable');
+    $check(!CharacterStore::isAssignableByOfficer('us', $id4) && !CharacterStore::isAssignableByOfficer('eu', 999999999), 'officer: other region and unknown ID not assignable');
+    $check(CharacterStore::assignCharacterByOfficer('eu', $id4, $userB, $userA, 8100), 'officer: c4 assigned to B');
+    $l = $link($c4['id']);
+    $check((int)$l['userID'] === $userB && $l['verification'] === 'officer' && (int)$l['assignedBy'] === $userA && (int)$l['time'] === 8100, 'officer: owner B, verification officer, assignedBy A, time');
+    $check(CharacterStore::isAssignableByOfficer('eu', $id4), 'officer: officer-assigned character stays assignable');
+    $check(CharacterStore::assignCharacterByOfficer('eu', $id4, $userB, $userB, 8200) && (int)$link($c4['id'])['assignedBy'] === $userA && (int)$link($c4['id'])['time'] === 8100, 'officer: same user again keeps assignedBy and time');
+    $check(CharacterStore::setMainCharacter($userB, $id4) && $mainOf($userB) === $c4['id'], 'officer: B can pick officer-assigned main');
+    $check(CharacterStore::assignCharacterByOfficer('eu', $id4, $userA, $userB, 8300), 'officer: c4 reassigned to A');
+    $l = $link($c4['id']);
+    $check((int)$l['userID'] === $userA && (int)$l['isMain'] === 0 && (int)$l['assignedBy'] === $userB && (int)$l['time'] === 8300 && $mainOf($userB) === null, 'officer: reassign resets main, time, assignedBy');
+    $check(!CharacterStore::assignCharacterByOfficer('eu', $characterID($c2['id']), $userB, $userA, 8400) && $link($c2['id'])['verification'] === 'battlenet' && (int)$owner($c2['id']) === $userA, 'officer: Battle.net character rejected, unchanged');
+    $check(!CharacterStore::assignCharacterByOfficer('eu', $id4, 999999999, $userA, 8400) && (int)$owner($c4['id']) === $userA, 'officer: unknown user rejected, unchanged');
+    $check(!CharacterStore::removeOfficerAssignment($characterID($c2['id'])) && (int)$owner($c2['id']) === $userA, 'officer: Battle.net link cannot be removed');
+    $check(CharacterStore::removeOfficerAssignment($id4) && $owner($c4['id']) === false && $exists($c4['id']), 'officer: removed, guild character kept');
+    $check(!CharacterStore::removeOfficerAssignment($id4), 'officer: removing twice reports false');
+
+    // Gilde verlassen: Offiziers-Zuordnung endet, Charakter wird gelöscht; Battle.net-Zuordnung (c2) bleibt
+    CharacterStore::assignCharacterByOfficer('eu', $characterID($c3['id']), $userB, $userA, 8500);
+    $withoutC3 = $rosterResponse;
+    $withoutC3['members'] = array_values(array_filter(
+        $rosterResponse['members'],
+        static fn (array $m): bool => !in_array($m['character']['id'], [$c2['id'], $c3['id']], true)
+    ));
+    GuildRosterSync::applyResponse($withoutC3, 'eu', 8600);
+    $check((int)$owner($c3['id']) === $userB, 'leave guild: first miss keeps officer link');
+    GuildRosterSync::applyResponse($withoutC3, 'eu', 8700);
+    $check($owner($c3['id']) === false && !$exists($c3['id']), 'leave guild: officer link ends, character deleted');
+    $check((int)$owner($c2['id']) === $userA && $exists($c2['id']), 'leave guild: Battle.net link kept');
+    GuildRosterSync::applyResponse($rosterResponse, 'eu', 8800);
+
+    // für Schritt 7: Offizier A ordnet c4 an B zu
+    CharacterStore::assignCharacterByOfficer('eu', $id4, $userB, $userA, 8900);
+
     // Neu einlesen aus einer Quelle ohne Nachnamen: der Nachname aus dem Roster bleibt
     $withoutSurname = array_map(static fn (array $c): array => ['surname' => ''] + $c, CharacterData::fromRoster($rosterResponse));
     CharacterStore::upsertCharacters('eu', array_slice($withoutSurname, 0, 1), 9000);
@@ -257,6 +299,7 @@ try {
     // 7) Benutzer löschen → Fremdschlüssel entfernen Konto und Zuordnungen
     $exec("DELETE FROM wcf1_user WHERE userID = ?", [$userA]);
     $check(CharacterStore::getUserIDByAccount('eu', 'acct-a') === null && $owner($c2['id']) === false, 'user deleted: account and links cascade');
+    $check((int)$owner($c4['id']) === $userB && $link($c4['id'])['assignedBy'] === null, 'officer deleted: assignment kept, assignedBy NULL');
 } catch (\Throwable $e) {
     // WoltLabs Exception-Handler gibt HTML aus und beendet mit Exit-Code 0; hier ausdrücklich als Fehlschlag werten
     $failed++;
