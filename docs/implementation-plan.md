@@ -323,7 +323,7 @@ Verifikation der Forum-Selektoren gefüllt.
   und „Hero“ nicht einbezogen (auf den Instanzen nicht belegt). Status-Boxen und Willkommensbanner bleiben bewusst
   ohne Pergament – bitte bestätigen.
 
-### Phase 8 – Qualitätskontrolle · *freigegeben 2026-12-07, begonnen; 8a erledigt und abgenommen (v0.6.3), 8a-2/8a-3 umgesetzt (v0.6.6/v0.6.8), 8a-4 abgenommen (v0.6.11), 8a-5 umgesetzt (v0.6.14), 8a-5/8a-6 abgenommen (v0.6.14/v0.6.19), Nachtrag v0.6.20, Avatar-Paket v0.1.2 und v0.6.21 lokal und Testinstanz (abgenommen), 8b umgesetzt (v0.6.27), Rückmeldung zu 8b umgesetzt (v0.6.28, Avatar-Paket 0.1.3), Kappen nachgebessert und abgenommen (v0.6.30/v0.6.31), Kennung `de.pf90.*` und Lizenz (v0.6.32, Avatar-Paket 0.1.4, lokal und Testinstanz), Fremdpaket „Gamification“ und Box mit Fortschritt/ACP-Link abgenommen (v0.6.34), 8c abgenommen (v0.6.4/v0.6.5), QS in Chromium/Firefox/WebKit und Performance-Messung (v0.6.35/v0.6.36, Abnahme offen)*
+### Phase 8 – Qualitätskontrolle · *freigegeben 2026-12-07, begonnen; 8a erledigt und abgenommen (v0.6.3), 8a-2/8a-3 umgesetzt (v0.6.6/v0.6.8), 8a-4 abgenommen (v0.6.11), 8a-5 umgesetzt (v0.6.14), 8a-5/8a-6 abgenommen (v0.6.14/v0.6.19), Nachtrag v0.6.20, Avatar-Paket v0.1.2 und v0.6.21 lokal und Testinstanz (abgenommen), 8b umgesetzt (v0.6.27), Rückmeldung zu 8b umgesetzt (v0.6.28, Avatar-Paket 0.1.3), Kappen nachgebessert und abgenommen (v0.6.30/v0.6.31), Kennung `de.pf90.*` und Lizenz (v0.6.32, Avatar-Paket 0.1.4, lokal und Testinstanz), Fremdpaket „Gamification“ und Box mit Fortschritt/ACP-Link abgenommen (v0.6.34), 8c abgenommen (v0.6.4/v0.6.5), QS in Chromium/Firefox/WebKit und Performance-Messung (v0.6.35/v0.6.36); Phase 8 abgenommen 2026-12-09*
 Freigaben 2026-12-07: Phase 7 inkl. v0.5.1 abgenommen (Pergament-Boxen und Ausnahmen bestätigt), Phase 8 freigegeben,
 eine moderierte Benutzergruppe auf der Testinstanz und eine lokale axe-core-Installation genehmigt.
 Freigaben 2026-12-08: 8b abgenommen; Playwright-Firefox/WebKit installieren; Performance-Messung nur lesend.
@@ -739,7 +739,7 @@ User … nahtlos eingebunden … wird“; löst die Phase-5-Entscheidung „Beit
   - **Abgenommen 2026-12-08** („zu 1: ja, zu 2: ja, zu 3: ja“: Stufenfarben, Box mit Fortschritt und Link
     „Administration“, Wegfall des Fortschritts bei deaktivierter Paketbox).
 
-### Phase 9 – Packaging · *geplant*
+### Phase 9 – Packaging · *freigegeben 2026-12-09, begonnen*
 - `scripts/build.sh` (Struktur- und Asset-Prüfung, SCSS zusammenführen + testkompilieren, Variablen erzeugen,
   `images.tar`, `style.tgz`, Paket, SHA-256), `scripts/validate.sh` (XSD, Archivinhalt, Dateiendungen,
   Pfade, Größen), Strukturvergleich mit ACP-Export, Installation **und** Update-Test in frischer Instanz,
