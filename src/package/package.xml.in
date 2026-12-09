@@ -29,4 +29,10 @@
 		<instruction type="file">files.tar</instruction>
 		<instruction type="style">style.tgz</instruction>
 	</instructions>
+	<!-- Update aus 1.x (ab 1.0.1): gleiche Anweisungen. Ohne passendes fromversion lehnt der Core das Update ab
+	     (PackageValidationArchive: NO_UPDATE_PATH); fromversion="*" allein ist unzulässig. -->
+	<instructions type="update" fromversion="1.*">
+		<instruction type="file">files.tar</instruction>
+		<instruction type="style">style.tgz</instruction>
+	</instructions>
 </package>

@@ -92,18 +92,12 @@
 	}
 }
 
-// Avatare des Avatar-Pakets eckig (Rückmeldung 2026-12-08: „nur Paketbilder eckig“). Die Bilder bringen einen eigenen
-// achteckigen Rahmen auf dunklem Quadrat mit (deckend, RGB); der Core rundet jedes .userAvatarImage (ui/userProfile.scss:
-// border-radius 50 %) und schnitt so die Rahmenecken ab. Hochgeladene Avatare, Initialen und das Gastbild des Core
-// bleiben rund. Der Stil funktioniert ohne das Paket (Selektor greift dann nicht).
+// Avatare des Avatar-Pakets ab Paket 1.0.0: runde Klassen-Medaillons mit transparentem Rand (RGBA, alle deckenden
+// Pixel im Inkreis, gemessen 2026-12-09). Die Core-Rundung (ui/userProfile.scss: border-radius 50 %) und die runden
+// Ringe in Profilkopf/Benutzerkarte bleiben deshalb erhalten (bis Stil 1.0.0 hier eckig für die deckenden
+// Quadratbilder von Paket 0.1.x). Nur die Bildhintergrundfarbe des Core (#fff, im dunklen Farbschema #333) würde im
+// transparenten Rand sichtbar und wird ausgeblendet. Hochgeladene Avatare und Initialen sind nicht betroffen; ohne das
+// Paket greift der Selektor nicht.
 #{$lo-package-avatar} {
-	border-radius: 0;
-}
-
-// Runde Ringe hinter dem Bild (Hintergrund in Inhaltsfarbe, 5 px Rand, border-radius 50 %): Profilkopf
-// (ui/userProfileHeader.scss) und Benutzerkarte in Mitgliederliste/Teamseite (ui/userCard.scss). Sonst ragten die Ecken
-// des Quadrats über den Kreis hinaus. Der Online-Punkt bleibt rund an seiner Core-Position.
-.userProfileHeader__avatarBorder:has(> #{$lo-package-avatar}),
-.userCard__header__avatar:has(> #{$lo-package-avatar}) {
-	border-radius: 0;
+	background-color: transparent;
 }

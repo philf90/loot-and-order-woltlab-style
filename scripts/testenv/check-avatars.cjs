@@ -3,7 +3,9 @@
 //   node scripts/testenv/check-avatars.cjs <baseUrl> <fall> [<fall> …]
 //   <fall> = <userID>:<volk>:<klasse>:<erwartete Datei>   z. B. 1:troll:priest:troll-priest.png, 1:0:0:default.png
 //            Volk/Klasse „-“ = nicht setzen, nur prüfen. Erwartete Datei „!“ = eigenes (hochgeladenes) Bild erwartet, also
-//            kein Bild des Pakets (Vorrang des eigenen Avatars).
+//            kein Bild des Pakets (Vorrang des eigenen Avatars). Erwartete Datei „reject“ = das Speichern muss abgelehnt
+//            werden (ab Paket 1.0.0: unerlaubte Kombination Volk/Klasse): Antwort ≠ 200, Fehlermeldung des Pakets im
+//            Dialog, gespeicherte Werte unverändert (Vergleich „Über mich“ vorher/nachher).
 // Je Fall: optional Volk und Klasse über den Profileditor des Core setzen (Profil → „Profil bearbeiten“, Inline-Editor,
 // UserProfileAction::save – derselbe Weg wie für Benutzer), danach das Profil neu laden und prüfen:
 //   - Avatar im Profilkopf zeigt images/lootandorder/avatars/<erwartete Datei> (HTTP 200, 256 × 256 px geladen)
@@ -24,6 +26,22 @@ const BASE = baseArg.replace(/\/$/, '');
 const GAP = Number(process.env.LO_POST_GAP_MS || 0);
 const PATH = '/images/lootandorder/avatars/';
 
+// Werte für Volk/Klasse aus dem Reiter „Über mich“ (wird erst mit #about nachgeladen; ohne Eintrag bei „Keine Angabe“)
+async function readAbout(page, profile) {
+  await page.goto('about:blank');
+  await page.goto(`${profile}#about`);
+  await page.waitForLoadState('networkidle');
+  await page.waitForFunction(() => document.querySelector('#about')?.children.length > 0, null, { timeout: 15000 }).catch(() => {});
+  return page.evaluate(() => {
+    const out = {};
+    for (const dt of document.querySelectorAll('#about dl dt')) {
+      const label = dt.textContent.trim();
+      if (/^(Volk|Klasse|Race|Class)$/.test(label)) out[label] = dt.nextElementSibling?.textContent.trim() ?? '';
+    }
+    return out;
+  });
+}
+
 (async () => {
   const browser = await chromium.launch();
   const context = await browser.newContext({
@@ -41,6 +59,8 @@ const PATH = '/images/lootandorder/avatars/';
   for (const c of cases) {
     const [userID, race, cls, file] = c.split(':');
     const profile = `${BASE}/index.php?user/${userID}/`;
+    const expectReject = file === 'reject';
+    const before = expectReject ? await readAbout(page, profile) : null;
     if (race !== '-' || cls !== '-') {
       await page.goto(profile);
       await page.waitForLoadState('networkidle');
@@ -53,6 +73,22 @@ const PATH = '/images/lootandorder/avatars/';
       const saved = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes('ajax-proxy'));
       await page.locator('.formSubmit > button[data-type=save]:visible').click();
       const res = await saved;
+      if (expectReject) {
+        const body = await res.json().catch(() => ({}));
+        const dialog = page.locator('.dialog__document, .dialogContainer, [role=alertdialog], [role=dialog]').filter({ hasText: /nicht wählbar|not available/ });
+        const dialogShown = await dialog.first().waitFor({ timeout: 10000 }).then(() => true).catch(() => false);
+        const dialogText = dialogShown ? (await dialog.first().innerText()).replace(/\s+/g, ' ').slice(0, 140) : '';
+        const after = await readAbout(page, profile);
+        const problems = [];
+        if (res.status() === 200) problems.push('save returned HTTP 200');
+        if (!/nicht wählbar|not available/.test(body.message || '')) problems.push(`response message ${JSON.stringify((body.message || '').slice(0, 80))}`);
+        if (!dialogShown) problems.push('no error dialog');
+        if (JSON.stringify(before) !== JSON.stringify(after)) problems.push(`values changed ${JSON.stringify(before)} → ${JSON.stringify(after)}`);
+        console.log(`${problems.length ? 'FAIL' : 'ok  '} user ${userID} race=${race} class=${cls} → rejected (HTTP ${res.status()}), dialog: ${dialogText || '–'}${problems.length ? ' – ' + problems.join('; ') : ''}`);
+        console.log(`     Über mich vorher/nachher: ${JSON.stringify(before)} / ${JSON.stringify(after)}`);
+        failures += problems.length ? 1 : 0;
+        continue;
+      }
       if (res.status() !== 200) throw new Error(`save returned HTTP ${res.status()}`);
       await page.waitForSelector('#lootAndOrderRace', { state: 'detached' });
     }

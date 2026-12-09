@@ -1058,6 +1058,24 @@ Testinstanz installieren). Zielseite: nicht berührt.
 - Core-Nachweis zur Update-Anweisung (für künftige Releases, `installation.md` §4): ohne passende `fromversion` lehnt
   `PackageValidationArchive` das Update mit `NO_UPDATE_PATH` ab; `fromversion="*"` allein wird übergangen.
 
+### 5c-28. Avatar-Paket 1.0.0 und Stil 1.0.1 (2026-12-09, nur lokal)
+
+Auftrag „Avatar-Paket überarbeiten“; Umfang: nur die 10 Medaillons, Klassen je Volk wie die Bildliste, Version 1.0.0
+mit Versionshinweisen. Testinstanz und Zielseite nicht berührt (Update der Testinstanz wartet auf Freigabe).
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| (früher, vor den Browsertests) | `build-avatars.sh` (zweimal), Update Avatar-Paket 16: 0.1.4 → 1.0.0 | Archiv byte-gleich `82e951aa…` (1 348 646 Byte); `step=success`; 10 Bilder (= Repository), Dateiprotokoll 13, 3 Listener |
+| bis 08:49 | `check-avatars.cjs` (Profileditor, Benutzer 1), `forms.cjs` (Notizbereich: Registrierung als Gast, ACP Benutzer 2) | 5 + 4 Fälle ohne Befund, darunter Ablehnung Orc/Druide (HTTP 400, Werte unverändert) und Tauren/Magier (Feldfehler); kein Konto angelegt |
+| 08:49 | Sichtprüfung Profilkopf/Mitgliederkarten mit Stil 1.0.0 | **Befund:** weißes Quadrat hinter den Medaillons (Core `background-color: #fff`, Stil `border-radius: 0`) |
+| 08:51 | Stil 1.0.1 gebaut (`5727fbaa…`), Update Paket 18: 1.0.0 → 1.0.1 | `step=success`, keine Seitenfehler (neuer Update-Weg `fromversion="1.*"` belegt); Medaillons rund, Hintergrund transparent (gemessen und gesehen, 1440/390 px) |
+| 08:51–08:54 | QS-Suite Chromium, Gast | 40 Läufe, 0 Befunde (klassifiziert wie bisher: `aria-prohibited-attr` Core-Markup 6, `target-size` verdeckt 1) |
+| 08:54 | Deinstallation Avatar-Paket 16 | Paket, Listener, Optionen, 40 Sprachvariablen, Dateiprotokoll, 10 Bilder, `lib/system/lootandorder/` entfernt |
+| 08:55 | Neuinstallation 1.0.0 (Paket 19), danach `check-avatars.cjs` (3 Fälle, Benutzer 2 wieder Troll/Priester) und `forms.cjs` | `step=success`; Optionen 29/30; alle Fälle ohne Befund |
+
+Lokaler Stand danach: Stil 1.0.1 (Paket 18), Avatar-Paket 1.0.0 (Paket 19, Optionen 29 Volk / 30 Klasse);
+Benutzer 1 ohne Angabe, Benutzer 2 Troll/Priester. Einzelheiten: `docs/avatar-package.md` Abschnitt „1.0.0“.
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die

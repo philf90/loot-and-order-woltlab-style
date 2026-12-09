@@ -150,3 +150,8 @@ RGBA statt RGB; im Entwicklungszweig unverändert seit `9564077`). Dazu kommen d
 (`cd754bb` aktualisierte die 128-px-Klassenbilder). Das installierte Avatar-Paket 0.1.4 wurde noch mit den alten
 Klassenbildern gebaut; ein Neubau übernimmt die neuen (vorgesehen bei der Überarbeitung nach dem Release). Das Stilpaket
 ist nicht betroffen (nach dem Merge gebaut: Prüfsummen von 1.0.0 unverändert).
+
+**Avatar-Paket 1.0.0 (2026-12-09):** liefert nur noch die 10 Klassen-Medaillons `assets/avatars/256/*.png` aus
+(Entscheidung des Projektverantwortlichen „Ja, nur die 10 Medaillons“). Die 28 Volk-Klasse-Bilder
+`assets/avatars/horde/*/` und alle 128-/512-px-Fassungen bleiben unverändert im Repository, werden aber nicht mehr
+ausgeliefert; beim Update aus 0.x löscht das Paket die installierten Volk-Klasse-Bilder (`docs/avatar-package.md`).

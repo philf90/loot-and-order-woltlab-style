@@ -4,10 +4,37 @@ Eigenes WoltLab-Paket neben dem Stil (Rückmeldung des Projektverantwortlichen 2
 vermutlich am sinnvollsten“, Konzept „zu 3: ja, freigegeben“). Quelle `packages/avatars/`, Build
 `scripts/build-avatars.sh`, Ausgabe `dist/avatars/`.
 
-Stand: **v0.1.3 gebaut, lokal und auf der Testinstanz installiert (2026-12-08)** (Testinstanz Paketliste ID 11, Update
-0.1.2 → 0.1.3 nach Freigabe „zu 1: ja“, `docs/development-environment.md` §5c-20). Profilwerte der Testbenutzer `lo_test_*`
-gesetzt (`docs/development-environment.md` §5c-17, §5d). 0.1.3 ändert nur Bilder: 26 Volk-Klasse-Bilder mit
-zentriertem Rahmen (§0.1.3).
+Stand: **1.0.0 gebaut und lokal getestet (2026-12-09)** – Update 0.1.4 → 1.0.0, Deinstallation, Neuinstallation,
+Kombinationsprüfung in Registrierung, ACP und Profileditor (Abschnitt „1.0.0“). Testinstanz noch 0.1.4 (Paket 13); das
+Update dort wartet auf Freigabe. Für die Darstellung der runden Medaillons gehört Stil **1.0.1** dazu. Die Abschnitte
+ab „Tests“ beschreiben frühere Versionen und bleiben als Nachweis stehen.
+
+## Versionshinweise 1.0.0 (2026-12-09)
+
+Überarbeitung nach dem Release, Umfang vom Projektverantwortlichen festgelegt (2026-12-09): „Neue Klassenbilder,
+Klassen je Volk begrenzen, Version 1.0.0 + Versionshinweise“; Bilder: „im Repo liegen neue Bilddateien für Avatare.
+Nur diese verwenden.“ → „Ja, nur die 10 Medaillons“; Kombinationen: „Wie die Bildliste oben“.
+
+- **Neue Bilder:** nur noch die 10 runden Medaillons `assets/avatars/256/*.png` (neutral + 9 Klassen, RGBA, Upload
+  `892e054`). Der Avatar hängt nur noch von der **Klasse** ab; das Volk wählt keine Bilder mehr. Die 28 sechseckigen
+  Volk-Klasse-Bilder werden nicht mehr ausgeliefert und beim Update aus 0.x gelöscht (`fileDelete.xml`; der Core löscht
+  nur Dateien, die das Dateiprotokoll diesem Paket zuordnet). Paket 1 348 646 statt 4 097 209 Byte.
+- **Klassen je Volk begrenzt** (28 Kombinationen, wie die frühere Bildliste): Orc – Jäger, Magier, Schurke, Schamane,
+  Hexenmeister, Krieger; Himmelsgeborenen – Druide, Jäger, Schurke, Schamane, Krieger; Tauren – Druide, Jäger, Schamane,
+  Krieger; Troll – Jäger, Magier, Priester, Schurke, Schamane, Hexenmeister, Krieger; Untote – Magier, Paladin, Priester,
+  Schurke, Hexenmeister, Krieger. Eine andere Kombination wird beim Speichern abgelehnt: in Registrierung und
+  ACP-Benutzerformularen als Fehler am Feld „Klasse“, im Profileditor als Fehlerdialog (nichts wird gespeichert).
+  Nur eines der Felder gewählt („Keine Angabe“ beim anderen) bleibt erlaubt.
+- **Bestehende Werte:** Bereits gespeicherte, jetzt unerlaubte Kombinationen bleiben unverändert stehen (keine
+  Datenänderung beim Update); der Avatar folgt der Klasse. Erst beim nächsten Speichern des Profils muss die
+  Kombination passen. Testinstanz: `lo_test_*` mit Tauren/Magier betroffen (Stand 0.1.4, §5c-23).
+- **Beschreibungen:** Volk „Bestimmt, welche Klassen wählbar sind.“; Klasse nennt den Standard-Avatar und die Liste je
+  Volk. Neue Sprachvariable `wcf.user.option.error.lootAndOrderClassNotForRace` (de/en).
+- **Darstellung:** Stil 1.0.1 nötig (runde Darstellung, kein weißer Bildhintergrund; Abschnitt „Darstellung (Stil
+  1.0.1)“). Mit Stil 1.0.0 erscheinen die Medaillons auf einem weißen Quadrat.
+- **Update-Weg:** aus `0.*` (0.1.0–0.1.4). Für ein späteres 1.x-Release braucht `package.xml.in` eine weitere
+  Anweisung (z. B. `fromversion="1.*"`), siehe `docs/installation.md` §4.
+- Paketname unverändert („… nach Volk und Klasse“).
 
 Rückmeldung zu 0.1.1 (Projektverantwortlicher, 2026-12-08): „zu 1: ja“ (Installation auf der Testinstanz, Werte der
 Testbenutzer), „zu 2: Himmelsgeborenen“, „zu 3: nur Paketbilder eckig“, „zu 4: Pflichtfelder nicht, aber gerne auch bei
@@ -26,8 +53,10 @@ der Registrierung als freiwillige Angabe abfragen“ → 0.1.2 (Paket) und Stil 
 | Paket | `packages/avatars/package.xml.in`, `release.conf` | Kennung `de.pf90.lootandorder.avatars` (ab 0.1.4, entschieden 2026-12-08; bis 0.1.3 vorläufig `com.example.lootandorder.avatars`), benötigt `com.woltlab.wcf` ≥ 6.2.9, < 7.0.0 Alpha 1; Install- und Update-Anweisungen (Update aus `0.*`) |
 | Benutzeroptionen | `packages/avatars/userOption.xml` | Kategorie `profile.lootAndOrder` („Charakter“) unter „Persönliche Daten“; Auswahlfelder `lootAndOrderRace` („Volk“) und `lootAndOrderClass` („Klasse“), Vorgabe `0` = „Keine Angabe“, freiwillig (`required` 0), im Registrierungsformular abgefragt (`askduringregistration` 1), sichtbar für alle (15), bearbeitbar durch Benutzer und Administration (3), durchsuchbar; Vorlage: Option `gender` des Core |
 | Ereignis-Listener | `packages/avatars/eventListener.xml`, `files/lib/system/event/listener/LootAndOrderAvatarListener.class.php` | `wcf\data\user\UserProfile` / `getAvatar`, Umgebung `all` (Frontend und ACP), `inherit` 1 |
+| Kombinationsprüfung (ab 1.0.0) | `files/lib/system/lootandorder/CharacterRules.class.php`, `files/lib/system/event/listener/LootAndOrderCharacterValidationListener.class.php` | Erlaubte Klassen je Volk (eine Quelle für Listener, Build-Prüfung und Test). `wcf\acp\form\UserAddForm` / `validate`, Umgebung `all`, `inherit` 1 (erfasst `RegisterForm`, `UserEditForm`; Ereignis feuert in `AbstractOptionListForm::validate()` vor der Fehlerauswertung, Fehler `errorType['lootAndOrderClass']`); `wcf\data\user\UserProfileAction` / `validateAction`, Umgebung `user` (Profileditor, `save`; fehlt ein Feld in der Anfrage, gilt der gespeicherte Wert; Fehler als `NamedUserException`) |
+| Dateien löschen (ab 1.0.0) | `packages/avatars/fileDelete.xml` | die 28 Volk-Klasse-Bilder, nur in der Update-Anweisung aus `0.*` |
 | Sprache | `packages/avatars/language/de.xml`, `en.xml` | Kategorie, Optionen, Beschreibungen, alle Werte |
-| Bilder | `assets/avatars/256/*.png`, `assets/avatars/horde/*/256/*.png` | 38 Dateien aus Commit `6508ab2` (unverändert, Git-Blob identisch mit `main`), installiert nach `WCF_DIR/images/lootandorder/avatars/` (flach: `default.png`, `<klasse>.png`, `<volk>-<klasse>.png`) |
+| Bilder | `assets/avatars/256/*.png` | ab 1.0.0 nur die 10 Medaillons (Upload `892e054`), installiert nach `WCF_DIR/images/lootandorder/avatars/` (`default.png`, `<klasse>.png`); bis 0.1.4 zusätzlich 28 × `<volk>-<klasse>.png` aus `assets/avatars/horde/*/256/` (bleiben im Repository, werden nicht mehr ausgeliefert) |
 
 ### Werte
 
@@ -36,17 +65,17 @@ der Registrierung als freiwillige Angabe abfragen“ → 0.1.2 (Paket) und Stil 
   wäre „Himmelsgeborene“ üblich – bei Bedarf nur die Sprachvariable `wcf.user.option.lootAndOrderRace.skyborne` ändern);
   englisch „Skyborne“ (Ordnername der gelieferten Bilder). Der Schlüssel `skyborne` bleibt (Dateinamen, gespeicherte Werte).
 - Klassen: Druide, Jäger, Magier, Paladin, Priester, Schurke, Schamane, Hexenmeister, Krieger.
-- Bilder je Volk (vorhanden laut Lieferung): Orc 6 (Jäger, Magier, Schurke, Schamane, Hexenmeister, Krieger), Skyborne 5
+- Erlaubte Klassen je Volk (ab 1.0.0, gleich der früheren Bildliste): Orc 6 (Jäger, Magier, Schurke, Schamane, Hexenmeister, Krieger), Skyborne 5
   (Druide, Jäger, Schurke, Schamane, Krieger), Tauren 4 (Druide, Jäger, Schamane, Krieger), Troll 7 (Jäger, Magier,
   Priester, Schurke, Schamane, Hexenmeister, Krieger), Untote 6 (Magier, Paladin, Priester, Schurke, Hexenmeister,
   Krieger).
 
 ### Auswahl des Bilds
 
-Kette: **Volk-Klasse → Klasse → neutraler Avatar** (`default.png`).
-- Volk und Klasse mit eigenem Bild → `<volk>-<klasse>.png` (z. B. Troll/Priester → `troll-priest.png`).
-- Klasse ohne Bild für dieses Volk oder ohne Volk → `<klasse>.png` (z. B. Tauren/Magier → `mage.png`).
-- ohne Klasse (auch mit Volk) → `default.png`; Gäste → `default.png`.
+Ab 1.0.0: **Klasse → neutraler Avatar** (`default.png`); das Volk spielt keine Rolle.
+- Klasse gewählt → `<klasse>.png` (z. B. Troll/Priester → `priest.png`).
+- ohne Klasse (auch mit Volk) oder unbekannter Wert → `default.png`; Gäste → `default.png`.
+- Bis 0.1.4: Kette Volk-Klasse → Klasse → `default.png` (z. B. Troll/Priester → `troll-priest.png`).
 - Eigenes hochgeladenes Bild hat Vorrang: Der Core löst das Ereignis nur ohne eigenes Bild aus
   (`UserProfile::getAvatar()`, `avatarPathname === null`), ebenso nicht bei gesperrtem Avatar oder fehlender
   Berechtigung des Betrachters.
@@ -101,6 +130,33 @@ mit jedem Stil. Die beiden lassen sich unabhängig aktualisieren und entfernen.
   `inherit` nur Listener der exakten Klasse. Korrektur 0.1.1: `inherit` 1; die Seitenprüfung von `check-avatars.cjs`
   meldet seitdem jeden Initialen-Avatar (0 auf Startseite, Mitgliederliste, Teamseite, „Benutzer online“).
 
+### 1.0.0 (lokal, 2026-12-09)
+
+Build (`scripts/build-avatars.sh`, zusätzlich zu den Prüfungen oben): `fileDelete.xml` gegen `fileDelete.xsd` 6.2.9
+(SHA-256 gepinnt); ausgelieferte Bilder = {neutral} ∪ Klassen aus `CharacterRules`; erlaubte Klassen ⊂ Klassen;
+`fileDelete.xml` = genau die 28 Volk-Klasse-Pfade, keiner davon ausgeliefert; Fehler-Sprachvariable in jeder
+Sprachdatei. Logiktest 21 Prüfungen (Zuordnung, Gast, Volk ohne Einfluss, Cache-Rückfall, vorbelegter Avatar; 28
+erlaubte / 17 abgelehnte Kombinationen; Formular und Profileditor je mit gültiger, ungültiger und unvollständiger
+Eingabe). Gegenprobe: Tauren/Magier zusätzlich erlaubt → Build bricht ab (3 Fehler). Zwei Läufe byte-gleich:
+1 348 646 Byte, SHA-256 `82e951aae3ef581f99d173cafa5a404cc2f5ef5737a2f796d0af373e7b37f861`.
+
+Lokale Instanz (WoltLab Suite 6.2.9 Core):
+- **Update 0.1.4 → 1.0.0** (Paket 16): `step=success`, keine Seitenfehler; `images/lootandorder/avatars/` danach genau
+  die 10 Dateien des Repositorys (die 28 Volk-Klasse-Bilder gelöscht), Dateiprotokoll 13 Einträge, 3 Listener,
+  Fehler-Sprachvariable de/en.
+- **Profileditor** (`check-avatars.cjs`, neu mit erwarteter Ablehnung `reject`): Orc/Hexenmeister → `warlock.png`;
+  Orc/Druide → HTTP 400, Fehlerdialog „Diese Klasse ist für das gewählte Volk nicht wählbar. …“, Werte in „Über mich“
+  vorher/nachher gleich; Troll/Priester → `priest.png`; keine Angabe → `default.png`; jeweils 256 × 256 px, HTTP 200.
+  Startseite und Mitgliederliste: 0 Initialen-Avatare.
+- **Registrierung (Gast)**, übrige Pflichtfelder leer, damit kein Konto entsteht: Tauren/Magier → Fehler am Feld
+  „Klasse“, gewählter Wert bleibt; Tauren/Druide → kein Fehler an „Klasse“. Benutzerzahl danach unverändert (2).
+- **ACP → Benutzer bearbeiten** (Benutzer 2): Tauren/Magier → Fehler am Feld „Klasse“, keine Erfolgsmeldung, Werte
+  unverändert; Troll/Priester → gespeichert, kein Fehler.
+- **Deinstallation:** Paket, 3 Listener, 2 Optionen, 40 Sprachvariablen, 13 Dateiprotokoll-Einträge, 10 Bilder und
+  `lib/system/lootandorder/` entfernt (je 0). **Neuinstallation 1.0.0** (Paket 19): 3 Listener, Optionen 29/30,
+  40 Sprachvariablen, 10 Bilder; danach Profileditor, Registrierung und ACP wie oben, ohne Befund.
+- Nicht lokal prüfbar: Beitragsansicht (lokal kein Forum installiert) – auf der Testinstanz nach dem Update.
+
 ### 0.1.2 (lokal und Testinstanz, 2026-12-08)
 
 - Lokal Update 0.1.1 → 0.1.2: Datenbank `required` 0, `askDuringRegistration` 1 für beide Optionen; Sprachvariable de
@@ -145,7 +201,19 @@ zentriert, manche nach links verrutscht. Das muss einheitlich mittig sein“.
   `Cache-Control`, mit `ETag`/`Last-Modified` (Testinstanz, `curl -I`, 2026-12-08). Browser können alte Bilder kurz aus
   dem Cache zeigen, bis sie neu laden.
 
-### Darstellung (Stil 0.6.21)
+### Darstellung (Stil 1.0.1, ab Avatar-Paket 1.0.0)
+
+Befund 2026-12-09 mit Stil 1.0.0: Die Medaillons haben einen transparenten Rand; der Core gibt jedem
+`.userAvatarImage` `background-color: #fff` (`style/ui/userProfile.scss:215`), und die eckige Darstellung aus 0.6.21
+machte daraus ein sichtbares weißes Quadrat (Profilkopf, Mitgliederkarten). Gemessen: alle 10 Medaillons liegen
+vollständig im Inkreis (0 deckende Pixel außerhalb, größter Radius 127,4 von 128 px). Stil 1.0.1 nimmt deshalb
+`border-radius: 0` für Paketbilder und Ringe zurück (Core-Rundung 50 % gilt wieder) und setzt nur für Paketbilder
+`background-color: transparent` (`src/scss/_pages.scss`). Gemessen (`getComputedStyle`, lokal): Profilkopf,
+Mitgliederkarten, Kopfleiste – Bild 50 %, Hintergrund transparent, Ring 50 %; Sichtprüfung 1440 und 390 px.
+Mit Avatar-Paket 0.1.x und Stil 1.0.1 würden die alten Quadratbilder rund beschnitten: beide Pakete zusammen
+aktualisieren.
+
+### Darstellung (Stil 0.6.21 bis 1.0.0, Avatar-Paket bis 0.1.4)
 
 Nur die Paketbilder sind eckig (Rückmeldung „nur Paketbilder eckig“): `img.userAvatarImage[src*="/images/lootandorder/
 avatars/"]` und die runden Ringe dahinter im Profilkopf (`.userProfileHeader__avatarBorder`) und in der Benutzerkarte
@@ -159,15 +227,21 @@ greift der Selektor nicht. Gemessen (`getComputedStyle`): jedes Paketbild 0 px a
 - Gäste und Suchmaschinen in der Liste „Benutzer online“ und im Zitat-Dialog zeigen weiter das Gastbild des Core
   (`images/avatars/avatar-default.svg`, direkt im Template `usersOnlineList.tpl` bzw. `messageQuoteList.tpl`, kein
   Ereignis).
-- Darstellung eckig nur mit dem Stil ab 0.6.21; mit anderen Stilen rundet der Core auch die Paketbilder.
+- Mit anderen Stilen rundet der Core die Medaillons ebenfalls (passt, da sie im Inkreis liegen), zeigt im transparenten
+  Rand aber seine Bildhintergrundfarbe (#fff, im dunklen Farbschema #333).
+- Die Kombinationsprüfung greift in Registrierung, ACP „Benutzer hinzufügen/bearbeiten“ und Profileditor (geprüft).
+  Andere Wege, die Profilfelder schreiben (z. B. Fremdpakete), prüft sie nicht. Gespeicherte Altwerte bleiben bis zum
+  nächsten Speichern stehen.
+- Die Fehlermeldung wiederholt die Liste je Volk, die auch in der Feldbeschreibung steht (der Fehlerdialog des
+  Profileditors zeigt nur die Meldung, gesehen im Test).
 - Pflichtfeld / Abfrage bei der Registrierung: freiwillig, bei der Registrierung abgefragt; im ACP je Option umstellbar
   (Menü „Profilfelder“, Einstellungen „Das Feld muss zwingend durch den Eigentümer ausgefüllt werden.“ / „Das Feld wird
   im Registrierungs-Formular angezeigt.“ – Texte aus der Sprachdatenbank der lokalen Instanz). Hinweis: Ein Paket-Update
   setzt beide Einstellungen wieder auf die Werte aus `userOption.xml` (der Core übernimmt sie beim Update).
-- Nicht im Paket: Einschränkung der Klassen je Volk im Formular (alle Klassen wählbar; ohne passendes Bild greift die
-  Kette).
+- Die Auswahlliste „Klasse“ zeigt weiter alle Klassen (Prüfung beim Speichern, kein dynamisches Ausblenden: das
+  bräuchte JavaScript oder Templates).
 - Paketkennung: entschieden 2026-12-08 (`de.pf90.lootandorder.avatars`, ab 0.1.4). Wechsel von `com.example.…` nur über
   Deinstallation und Neuinstallation; dabei gehen die Volk-/Klasse-Werte verloren (lokal gemessen,
   `development-environment.md` §5c-22). Testinstanz: umgestellt am 2026-12-08 (Paket 13, Werte der `lo_test_*` neu gesetzt, §5c-23).
-- Überarbeitung nach dem Release geplant (Projektverantwortlicher 2026-12-08: „Das Avatar Paket wird aber zu einem
-  späteren Zeitpunkt nach Release nochmal überarbeitet“); Umfang noch offen. Aktueller Stand: 0.1.4.
+- Überarbeitung nach dem Release (Projektverantwortlicher 2026-12-08) umgesetzt in 1.0.0 (2026-12-09), siehe
+  Versionshinweise oben.

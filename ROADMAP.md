@@ -98,7 +98,11 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Release archive in a fresh local instance (backed up and restored): install, uninstall, standalone import + delete — **tested**, QA 40/0 each; installed applications of all instances recorded (`docs/development-environment.md` §5c-27)
   - [x] `docs/release-notes.md` (scope, known limitations, not tested, final acceptance against `docs/acceptance-criteria.md`: 6 met, 1 met with limitation); `docs/installation.md` updated to 1.0.0; screenshots `tests/screenshots/release-v1.0.0/`
   - [ ] Installation on the target site — by the owner personally (decided 2026-12-09: "ich installiere selbst"), following `docs/installation.md`
-- [ ] After release: rework of the avatar package (owner 2026-12-08: "Das Avatar Paket wird aber zu einem späteren Zeitpunkt nach Release nochmal überarbeitet"; scope to be defined)
+- [ ] After release: rework of the avatar package (owner 2026-12-08; scope decided 2026-12-09: "Neue Klassenbilder, Klassen je Volk begrenzen, Version 1.0.0 + Versionshinweise", "Ja, nur die 10 Medaillons", combinations "Wie die Bildliste oben") — **done and tested locally 2026-12-09, test instance pending approval**
+  - [x] Avatar package 1.0.0: only the 10 class medallions (avatar by class), 28 race-class images removed on update (`fileDelete.xml`), classes per race limited to the 28 combinations (validation in registration, ACP user forms and profile editor), release notes in `docs/avatar-package.md`; package `82e951aa…` (1 348 646 bytes), reproducible, logic test 21 checks
+  - [x] Style 1.0.1: package avatars round again without the core's white image background (finding with 1.0.0: white square behind the transparent medallions); new update instruction `fromversion="1.*"`; package `5727fbaa…`
+  - [x] Local tests — **tested**: avatar update 0.1.4 → 1.0.0, uninstall, reinstall; style update 1.0.0 → 1.0.1; profile editor 8 cases incl. 2 rejections, registration 2, ACP 2, all without findings; QA Chromium 40/0 (`docs/development-environment.md` §5c-28)
+  - [ ] Test instance: avatar package 13 (0.1.4 → 1.0.0) and style package 14 (1.0.0 → 1.0.1) — **needs approval**; then post view with medallions (not available locally) and QA
 
 ## Open decisions (owner feedback required)
 - (V2 done 2026-12-07: owner Core+Forum instance with ACP access and synthetic test data)
@@ -129,7 +133,7 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
 - (owner feedback 2026-12-08: ACP link text truncated, use a shorter term → `wcf.global.acp.short` "Administration", box updated locally and on the test instance)
 - (accepted 2026-12-08: Gamification tier colours, integrated progress block and "Administration" link; disabling the plugin box in the ACP also removes the embedded progress — accepted as is)
 - (approved 2026-12-08: 8b QA suite accepted; avatar package to be reworked after release; Playwright Firefox/WebKit installed in the dev container for browser tests; read-only performance measurement approved)
-- **Open (2026-12-09):** rights check V8 for the graphics before public deployment (owner); installation on the target site by the owner
+- **Open (2026-12-09):** rights check V8 for the graphics before public deployment (owner); installation on the target site by the owner; approval to update the test instance to avatar package 1.0.0 + style 1.0.1; keep package name "… nach Volk und Klasse" (avatar now depends on class only)?
 - (decided 2026-12-09: release 1.0.0 accepted; the owner installs on the target site; root `SHA256SUMS` recalculated — the 3 documentation entries were stale, now 29/29 OK; `main` merged into the development branch for the PR: avatar conflicts resolved (re-centred race-class images kept, owner class images from `main` taken, see `docs/asset-manifest.md`))
 - (decided 2026-12-09: Phase 9 accepted, Phase 10 approved, 1.0.0 on the test instance approved — "Zu 1: ja / Zu 2: ja / Zu 3: ja")
 - (decided 2026-12-09: browser tests, fixes v0.6.35/v0.6.36 and performance result accepted, Phase 8 closed; Phase 9 approved; no further image compression — "bleibt beim Stand jetzt")

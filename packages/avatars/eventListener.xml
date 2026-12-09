@@ -12,5 +12,21 @@
 			<environment>all</environment>
 			<inherit>1</inherit>
 		</eventlistener>
+		<!-- Erlaubte Kombinationen von Volk und Klasse (ab 1.0.0, LootAndOrderCharacterValidationListener):
+		     Registrierung und ACP „Benutzer hinzufügen/bearbeiten“ erben von UserAddForm (inherit) – Ereignis „validate“
+		     von AbstractForm; Profil-Editor über UserProfileAction::save – Ereignis „validateAction“. -->
+		<eventlistener name="lootAndOrderCharacterForm">
+			<eventclassname>wcf\acp\form\UserAddForm</eventclassname>
+			<eventname>validate</eventname>
+			<listenerclassname>wcf\system\event\listener\LootAndOrderCharacterValidationListener</listenerclassname>
+			<environment>all</environment>
+			<inherit>1</inherit>
+		</eventlistener>
+		<eventlistener name="lootAndOrderCharacterProfile">
+			<eventclassname>wcf\data\user\UserProfileAction</eventclassname>
+			<eventname>validateAction</eventname>
+			<listenerclassname>wcf\system\event\listener\LootAndOrderCharacterValidationListener</listenerclassname>
+			<environment>user</environment>
+		</eventlistener>
 	</import>
 </data>

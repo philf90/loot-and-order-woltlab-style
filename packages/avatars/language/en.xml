@@ -4,14 +4,14 @@
 		<category name="wcf.user.option">
 			<item name="wcf.user.option.category.profile.lootAndOrder"><![CDATA[Character]]></item>
 			<item name="wcf.user.option.lootAndOrderRace"><![CDATA[Race]]></item>
-			<item name="wcf.user.option.lootAndOrderRace.description"><![CDATA[Together with the class, determines the default avatar as long as no picture has been uploaded.]]></item>
+			<item name="wcf.user.option.lootAndOrderRace.description"><![CDATA[Determines which classes can be selected.]]></item>
 			<item name="wcf.user.option.lootAndOrderRace.orc"><![CDATA[Orc]]></item>
 			<item name="wcf.user.option.lootAndOrderRace.skyborne"><![CDATA[Skyborne]]></item>
 			<item name="wcf.user.option.lootAndOrderRace.tauren"><![CDATA[Tauren]]></item>
 			<item name="wcf.user.option.lootAndOrderRace.troll"><![CDATA[Troll]]></item>
 			<item name="wcf.user.option.lootAndOrderRace.undead"><![CDATA[Undead]]></item>
 			<item name="wcf.user.option.lootAndOrderClass"><![CDATA[Class]]></item>
-			<item name="wcf.user.option.lootAndOrderClass.description"><![CDATA[Without a picture for this race and class the class picture is used; without a class a neutral avatar.]]></item>
+			<item name="wcf.user.option.lootAndOrderClass.description"><![CDATA[Determines the default avatar as long as no picture has been uploaded; without a class a neutral avatar. Available per race: Orc: Hunter, Mage, Rogue, Shaman, Warlock, Warrior; Skyborne: Druid, Hunter, Rogue, Shaman, Warrior; Tauren: Druid, Hunter, Shaman, Warrior; Troll: Hunter, Mage, Priest, Rogue, Shaman, Warlock, Warrior; Undead: Mage, Paladin, Priest, Rogue, Warlock, Warrior.]]></item>
 			<item name="wcf.user.option.lootAndOrderClass.druid"><![CDATA[Druid]]></item>
 			<item name="wcf.user.option.lootAndOrderClass.hunter"><![CDATA[Hunter]]></item>
 			<item name="wcf.user.option.lootAndOrderClass.mage"><![CDATA[Mage]]></item>
@@ -21,6 +21,7 @@
 			<item name="wcf.user.option.lootAndOrderClass.shaman"><![CDATA[Shaman]]></item>
 			<item name="wcf.user.option.lootAndOrderClass.warlock"><![CDATA[Warlock]]></item>
 			<item name="wcf.user.option.lootAndOrderClass.warrior"><![CDATA[Warrior]]></item>
+			<item name="wcf.user.option.error.lootAndOrderClassNotForRace"><![CDATA[This class is not available for the selected race. Available per race: Orc: Hunter, Mage, Rogue, Shaman, Warlock, Warrior; Skyborne: Druid, Hunter, Rogue, Shaman, Warrior; Tauren: Druid, Hunter, Shaman, Warrior; Troll: Hunter, Mage, Priest, Rogue, Shaman, Warlock, Warrior; Undead: Mage, Paladin, Priest, Rogue, Warlock, Warrior.]]></item>
 		</category>
 	</import>
 </language>

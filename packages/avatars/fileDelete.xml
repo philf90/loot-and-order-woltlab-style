@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Ab 1.0.0 liefert das Paket nur noch die Medaillons der Klassen (Entscheidung 2026-12-09). Die 28 Volk-Klasse-Bilder
+     bis 0.1.4 entfernt das Update (fileDelete-PIP des Core 6.2.9: löscht nur Dateien, die im Dateiprotokoll diesem Paket
+     gehören, und deren Protokolleinträge). -->
+<data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/fileDelete.xsd">
+	<delete>
+		<file>images/lootandorder/avatars/orc-hunter.png</file>
+		<file>images/lootandorder/avatars/orc-mage.png</file>
+		<file>images/lootandorder/avatars/orc-rogue.png</file>
+		<file>images/lootandorder/avatars/orc-shaman.png</file>
+		<file>images/lootandorder/avatars/orc-warlock.png</file>
+		<file>images/lootandorder/avatars/orc-warrior.png</file>
+		<file>images/lootandorder/avatars/skyborne-druid.png</file>
+		<file>images/lootandorder/avatars/skyborne-hunter.png</file>
+		<file>images/lootandorder/avatars/skyborne-rogue.png</file>
+		<file>images/lootandorder/avatars/skyborne-shaman.png</file>
+		<file>images/lootandorder/avatars/skyborne-warrior.png</file>
+		<file>images/lootandorder/avatars/tauren-druid.png</file>
+		<file>images/lootandorder/avatars/tauren-hunter.png</file>
+		<file>images/lootandorder/avatars/tauren-shaman.png</file>
+		<file>images/lootandorder/avatars/tauren-warrior.png</file>
+		<file>images/lootandorder/avatars/troll-hunter.png</file>
+		<file>images/lootandorder/avatars/troll-mage.png</file>
+		<file>images/lootandorder/avatars/troll-priest.png</file>
+		<file>images/lootandorder/avatars/troll-rogue.png</file>
+		<file>images/lootandorder/avatars/troll-shaman.png</file>
+		<file>images/lootandorder/avatars/troll-warlock.png</file>
+		<file>images/lootandorder/avatars/troll-warrior.png</file>
+		<file>images/lootandorder/avatars/undead-mage.png</file>
+		<file>images/lootandorder/avatars/undead-paladin.png</file>
+		<file>images/lootandorder/avatars/undead-priest.png</file>
+		<file>images/lootandorder/avatars/undead-rogue.png</file>
+		<file>images/lootandorder/avatars/undead-warlock.png</file>
+		<file>images/lootandorder/avatars/undead-warrior.png</file>
+	</delete>
+</data>

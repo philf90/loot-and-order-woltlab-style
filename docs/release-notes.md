@@ -1,4 +1,29 @@
-# Versionshinweise – Loot & Order – Horde Edition 1.0.0
+# Versionshinweise – Loot & Order – Horde Edition
+
+## 1.0.1 (2026-12-09) – mit Avatar-Paket 1.0.0
+
+Stand: gebaut und lokal getestet; Testinstanz noch 1.0.0 (Update wartet auf Freigabe), Zielseite: Projektverantwortlicher.
+
+| Datei | Größe | SHA-256 |
+|---|---|---|
+| `de.pf90.lootandorder.style_v1.0.1.tar.gz` (Paket, empfohlen) | 2 154 243 Byte | `5727fbaa927b5d0265549018ae76843c4228a66d49bf196ee140a515d46b90d3` |
+| `de.pf90.lootandorder.style_v1.0.1_import.tgz` (nur Stil, ohne Cinzel) | 2 102 201 Byte | `d03ba7115adbd57e56cd67e86d45f258bf8b6cd8cbfb6fedd75240d9c4ec19d9` |
+| `de.pf90.lootandorder.avatars_v1.0.0.tar.gz` (Avatar-Paket, eigenes Paket) | 1 348 646 Byte | `82e951aae3ef581f99d173cafa5a404cc2f5ef5737a2f796d0af373e7b37f861` |
+
+- **Avatare (Stil):** Paketbilder wieder rund, ohne weißen Bildhintergrund des Core – passend zu den runden
+  Medaillons des Avatar-Pakets 1.0.0 (`src/scss/_pages.scss`; Befund und Messung in `docs/avatar-package.md`,
+  Abschnitt „Darstellung (Stil 1.0.1)“). Sonst keine Änderung; native Variablen unverändert.
+- **Update-Weg:** neue Update-Anweisung `fromversion="1.*"` (Update 1.0.0 → 1.0.1 lokal getestet, Paket 18,
+  `step=success`); die Anweisung für `0.*` bleibt.
+- **Avatar-Paket 1.0.0:** nur noch 10 Medaillons (Avatar nach Klasse), Klassen je Volk auf 28 Kombinationen begrenzt,
+  28 alte Bilder werden beim Update gelöscht – Versionshinweise in `docs/avatar-package.md`.
+- **Zusammen aktualisieren:** Stil 1.0.1 mit Avatar-Paket 0.1.x beschneidet die alten Quadratbilder rund; Stil 1.0.0
+  mit Avatar-Paket 1.0.0 zeigt die Medaillons auf weißem Quadrat.
+- Getestet (lokal): Build beider Pakete reproduzierbar; QS-Suite Chromium 40 Läufe, 0 Befunde; Avatar-Paket Update,
+  Deinstallation, Neuinstallation, Kombinationsprüfung (Registrierung, ACP, Profileditor). Nicht getestet: Testinstanz,
+  Beitragsansicht mit Medaillons (lokal kein Forum).
+
+## 1.0.0
 
 Release: 2026-12-09 (Phase 10, freigegeben 2026-12-09: „Zu 2: ja“; abgenommen 2026-12-09: „zu 1: ja“). Stil für **WoltLab Suite 6.2.9**, Gilde Loot & Order
 (World of Warcraft Forever, Horde, EU Normal). Installation, Update und Deinstallation: `docs/installation.md`.
@@ -49,7 +74,8 @@ Willkommensbanner (`create-hero-box.cjs`), Gildenzeile im Footer (`create-footer
   künftiges Release native Variablen, steht das in dessen Versionshinweisen (`docs/installation.md` §4). 1.0.0 ändert
   keine.
 - **Update-Weg:** Updates werden aus `0.*` angeboten (0.6.32–0.6.36). Versionen bis 0.6.31 hatten eine andere
-  Paketkennung und brauchen Deinstallation und Neuinstallation. Für 1.x-Releases ist eine weitere Update-Anweisung nötig.
+  Paketkennung und brauchen Deinstallation und Neuinstallation. Für 1.x-Releases ist eine weitere Update-Anweisung nötig
+  (ab 1.0.1 vorhanden: `fromversion="1.*"`).
 - **Kein dunkles Farbschema:** Der Stil ist selbst dunkel und meldet `data-color-scheme="light"`; die Farbschema-Auswahl
   in den Benutzereinstellungen bleibt sichtbar, ohne Wirkung (Core zeigt sie immer).
 - **Eigenständiges Importarchiv:** ohne Cinzel (Überschriften in Georgia), wird beim Import nicht Standard, kein
