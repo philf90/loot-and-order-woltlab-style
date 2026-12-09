@@ -61,7 +61,8 @@ angesprochen.
 
 Nachweis 2026-12-09 (frischer Klon, `LC_ALL=C`, Core aus GitHub statt der lokalen Installation): Stil 1.0.1
 `5727fbaa…`, Importarchiv `d03ba711…`, Avatar-Paket 1.1.0 `cbcc5f8f…` – identisch mit den lokal gebauten, auf der
-Testinstanz getesteten und abgenommenen Archiven. Die Regeln oben wurden in einem Sandkasten-Repository mit zehn Fällen
+Testinstanz getesteten und abgenommenen Archiven. Erster Lauf auf GitHub (Commit `340db30`, Ubuntu 24.04): `lint` und
+`build` grün auf beiden Branches, dieselben drei Prüfsummen (Hinweise am Prüflauf). Die Regeln oben wurden in einem Sandkasten-Repository mit zehn Fällen
 geprüft (neu, Veröffentlichung, erneuter Lauf ohne Änderung, Prüfung gegen veröffentlichten Stand; Inhalt geändert ohne
 Version, neue Version ohne Versionshinweise, mit Versionshinweisen, niedrigere Version, Änderung an `releases/`,
 Version mit Leerzeichen) – Ergebnis jeweils wie erwartet (`docs/development-environment.md` §5c-30).

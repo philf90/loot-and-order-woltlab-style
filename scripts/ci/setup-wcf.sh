@@ -19,4 +19,6 @@ if [[ "$(git -C "$DIR" rev-parse HEAD 2>/dev/null || true)" != "$COMMIT" ]]; the
 	git -C "$DIR" checkout -q FETCH_HEAD
 fi
 [[ "$(git -C "$DIR" rev-parse HEAD)" == "$COMMIT" ]] || { echo "unexpected WCF commit" >&2; exit 1; }
-echo "$DIR/wcfsetup/install/files"
+OUT="$DIR/wcfsetup/install/files"
+for f in lib/system/api/autoload.php style/bootstrap/mixin.scss; do [[ -f "$OUT/$f" ]] || { echo "missing $f in WCF checkout" >&2; exit 1; }; done
+echo "$OUT"
