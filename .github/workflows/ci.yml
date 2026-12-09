@@ -1,4 +1,4 @@
-# Prüfungen für Pull Requests und Branches (docs/ci.md). Baut beide Pakete reproduzierbar, prüft sie gegen die
+# Prüfungen für Pull Requests und Branches (docs/ci.md). Baut alle Pakete reproduzierbar, prüft sie gegen die
 # veröffentlichten Versionen unter releases/ und stellt die Archive als Workflow-Artefakt bereit.
 name: CI
 
@@ -46,6 +46,8 @@ jobs:
           bash scripts/build.sh
       - name: Avatar-Paket bauen
         run: bash scripts/build-avatars.sh
+      - name: Roster-Paket bauen
+        run: bash scripts/build-roster.sh
       - name: Prüfsummen (SHA256SUMS)
         run: sha256sum -c --quiet SHA256SUMS
       - name: Release-Regeln
@@ -57,5 +59,6 @@ jobs:
             dist/*.tar.gz
             dist/*.tgz
             dist/avatars/*.tar.gz
+            dist/roster/*.tar.gz
           if-no-files-found: error
           retention-days: 30

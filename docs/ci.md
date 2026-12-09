@@ -1,6 +1,6 @@
 # Build, CI und Releases
 
-Die beiden Pakete werden im Repository gebaut, nicht von Hand: Der Projektverantwortliche führt keinen Build aus
+Die Pakete werden im Repository gebaut, nicht von Hand: Der Projektverantwortliche führt keinen Build aus
 (Auftrag 2026-12-09: „Ich möchte den Build der Pakete nicht selbst ausführen. Das muss im Repo passieren für die
 aktuellen Versionen und alle folgenden Versionen. Die Pakete müssen entsprechend durchversioniert in den passenden
 Ordner liegen.“). GitHub Actions baut, prüft und legt jede neue Version ab.
@@ -14,21 +14,24 @@ releases/
   style/<version>/SHA256SUMS
   avatars/<version>/de.pf90.lootandorder.avatars_v<version>.tar.gz      Avatar-Paket
   avatars/<version>/SHA256SUMS
+  roster/<version>/de.pf90.lootandorder.roster_v<version>.tar.gz        Roster-Paket (ab 0.1.0, docs/roster-package.md)
+  roster/<version>/SHA256SUMS
 ```
 
 Eine Version liegt dort, sobald ihr Stand in `main` ist (Workflow „Release“). Zusätzlich setzt der Workflow die Tags
-`style-v<version>` und `avatars-v<version>`. Eine veröffentlichte Version wird nie geändert oder gelöscht.
+`style-v<version>`, `avatars-v<version>` und `roster-v<version>`. Eine veröffentlichte Version wird nie geändert oder gelöscht.
 
 ## Ablauf für eine neue Version
 
 1. Änderung auf einem Branch; bei Änderungen am Paketinhalt die Version erhöhen (`src/release.conf` `LO_VERSION`,
-   `LO_DATE` bzw. `packages/avatars/release.conf` `AV_VERSION`, `AV_DATE`) und Versionshinweise schreiben
-   (Stil: Überschrift `## <version>` in `docs/release-notes.md`; Avatar-Paket: `## Versionshinweise <version>` in
-   `docs/avatar-package.md`). Bei Paketen mit Update-Weg die `fromversion`-Anweisung in `package.xml.in` prüfen.
+   `LO_DATE` bzw. `packages/avatars/release.conf` `AV_VERSION`, `AV_DATE` bzw. `packages/roster/release.conf`
+   `RO_VERSION`, `RO_DATE`) und Versionshinweise schreiben (Stil: Überschrift `## <version>` in
+   `docs/release-notes.md`; Avatar-Paket: `## Versionshinweise <version>` in `docs/avatar-package.md`; Roster-Paket:
+   `## Versionshinweise <version>` in `docs/roster-package.md`). Bei Paketen mit Update-Weg die `fromversion`-Anweisung in `package.xml.in` prüfen.
 2. Push → Workflow „CI“ prüft (unten); die gebauten Archive stehen 30 Tage als Artefakt `pakete-<commit>` am Lauf
    (für Tests auf der Testinstanz vor dem Merge).
 3. Pull Request nach `main`, Merge nur bei grüner CI.
-4. Nach dem Merge baut der Workflow „Release“ beide Pakete erneut, legt jede noch nicht veröffentlichte Version unter
+4. Nach dem Merge baut der Workflow „Release“ alle Pakete erneut, legt jede noch nicht veröffentlichte Version unter
    `releases/` ab und committet sie als `github-actions[bot]` direkt nach `main` („Release: … (automatisch, Quelle
    <commit>)“). Wer danach weiterarbeitet, holt diesen Commit zuerst (`git pull` bzw. `main` in den Branch mergen).
 
@@ -37,7 +40,7 @@ Eine Version liegt dort, sobald ihr Stand in `main` ist (Workflow „Release“)
 | Workflow | Auslöser | Job | Prüft |
 |---|---|---|---|
 | CI (`.github/workflows/ci.yml`) | Push auf jeden Branch außer `main`; Pull Requests (aus Forks; für Branches dieses Repositorys zählt der Push-Lauf auf demselben Commit) | `lint` | `scripts/ci/lint.sh`: `bash -n`, `php -l`, `node --check`, Python-Syntax, JSON; keine `.env`-Dateien |
-| | | `build` | beide Builds mit allen eingebauten Prüfungen (XSD 6.2.9, SCSS-Testkompilat mit scssphp 2.1.0 des Core, Archivregeln, Avatar-Logiktest, Bildregeln); `SHA256SUMS` im Wurzelverzeichnis; Release-Regeln (`scripts/ci/releases.sh check`) |
+| | | `build` | alle drei Builds mit allen eingebauten Prüfungen (XSD 6.2.9, SCSS-Testkompilat mit scssphp 2.1.0 des Core, Archivregeln, Avatar-Logiktest, Bildregeln, Roster-Logiktest gegen die bereinigten API-Fixtures, Sprachvariablen-Abdeckung); `SHA256SUMS` im Wurzelverzeichnis; Release-Regeln (`scripts/ci/releases.sh check`) |
 | Release (`.github/workflows/release.yml`) | Push auf `main`, manuell | `release` | wie oben, dann `releases.sh publish`, Commit, Tags |
 
 Release-Regeln (`scripts/ci/releases.sh`), geprüft gegen den veröffentlichten Stand auf `origin/main`:
@@ -48,13 +51,13 @@ Release-Regeln (`scripts/ci/releases.sh`), geprüft gegen den veröffentlichten 
 - `releases/` schreibt nur der Release-Workflow; ändert ein Branch dort etwas, schlägt `build` fehl.
 - Jede veröffentlichte Version hat eine `SHA256SUMS`, die genau zu ihren Dateien passt.
 
-Lokal dieselben Prüfungen (nach den beiden Builds): `bash scripts/ci/lint.sh`, `git fetch origin main`,
+Lokal dieselben Prüfungen (nach den Builds): `bash scripts/ci/lint.sh`, `git fetch origin main`,
 `bash scripts/ci/releases.sh check`.
 
 ## Reproduzierbarkeit
 
-Die Archive sind byte-gleich, egal wo gebaut wird: feste Zeitstempel aus `LO_DATE`/`AV_DATE`, sortierte Einträge,
-Eigentümer 0, normierte Rechte, `gzip -n`, `LC_ALL=C` in beiden Build-Skripten. Für das SCSS-Testkompilat holt
+Die Archive sind byte-gleich, egal wo gebaut wird: feste Zeitstempel aus `LO_DATE`/`AV_DATE`/`RO_DATE`, sortierte Einträge,
+Eigentümer 0, normierte Rechte, `gzip -n`, `LC_ALL=C` in allen Build-Skripten. Für das SCSS-Testkompilat holt
 `scripts/ci/setup-wcf.sh` scssphp und die Core-Mixins aus `github.com/WoltLab/WCF` am selben gepinnten Commit wie die
 XSDs (Tag 6.2.9, `a0c961b3…`; nur lesend, nach `build/wcf/`, nicht versioniert). `update.woltlab.com` wird nicht
 angesprochen.
