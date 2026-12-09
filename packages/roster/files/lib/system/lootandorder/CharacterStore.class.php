@@ -2,6 +2,8 @@
 
 namespace wcf\system\lootandorder;
 
+use wcf\data\lootandorder\character\Character;
+use wcf\data\lootandorder\character\UserCharacterList;
 use wcf\system\database\util\PreparedStatementConditionBuilder;
 use wcf\system\WCF;
 
@@ -336,6 +338,23 @@ final class CharacterStore
         }
 
         return true;
+    }
+
+    /**
+     * Main-Charakter eines Benutzers (höchstens einer, siehe setMainCharacter); null ohne Main.
+     */
+    public static function getMainCharacter(int $userID): ?Character
+    {
+        if ($userID <= 0) {
+            return null;
+        }
+
+        $list = new UserCharacterList($userID);
+        $list->getConditionBuilder()->add('character_to_user.isMain = ?', [1]);
+        $list->sqlLimit = 1;
+        $list->readObjects();
+
+        return $list->getSingleObject();
     }
 
     /**

@@ -91,6 +91,7 @@
 			<item name="wcf.lootandorder.character.main.description"><![CDATA[Dein Main ist dein Hauptcharakter. Er steht im Gilden-Roster mit dem Hinweis „Main“ bei deinem Benutzernamen; alle anderen gelten als Twinks.]]></item>
 			<item name="wcf.lootandorder.character.main.saved"><![CDATA[Dein Main-Charakter ist gespeichert.]]></item>
 			<item name="wcf.lootandorder.character.main.removed"><![CDATA[Du hast keinen Main-Charakter mehr festgelegt.]]></item>
+			<item name="wcf.lootandorder.character.main.sidebar"><![CDATA[Main-Charakter]]></item>
 			<item name="wcf.lootandorder.character.setMain"><![CDATA[Als Main festlegen]]></item>
 			<item name="wcf.lootandorder.character.setMain.label"><![CDATA[{$name} als Main festlegen]]></item>
 			<item name="wcf.lootandorder.character.unsetMain"><![CDATA[Main entfernen]]></item>
@@ -98,6 +99,7 @@
 			<item name="wcf.lootandorder.roster.lastSync"><![CDATA[Stand: letzter Gildenabgleich]]></item>
 			<item name="wcf.lootandorder.roster.neverSynced"><![CDATA[Die Gilde wurde noch nicht abgeglichen.]]></item>
 			<item name="wcf.lootandorder.roster.description"><![CDATA[Alle Mitglieder der Gilde laut Battle.net. Ein Spieler steht nur bei Charakteren, die ein Mitglied hier im Forum mit seinem Battle.net-Konto verknüpft hat.]]></item>
+			<item name="wcf.lootandorder.roster.show"><![CDATA[Zum Gilden-Roster]]></item>
 			<item name="wcf.lootandorder.roster.player.linked"><![CDATA[mit Spieler]]></item>
 			<item name="wcf.lootandorder.roster.player.notLinked"><![CDATA[ohne Spieler]]></item>
 			<item name="wcf.lootandorder.character.guildRank"><![CDATA[{if $rank == 0}Gildenmeister{else}Rang {#$rank}{/if}]]></item>

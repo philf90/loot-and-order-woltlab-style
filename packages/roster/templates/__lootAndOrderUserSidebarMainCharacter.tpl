@@ -1,0 +1,24 @@
+<section class="box" data-static-box-identifier="de.pf90.lootandorder.roster.UserProfileMainCharacter">
+	<h2 class="boxTitle">{lang}wcf.lootandorder.character.main.sidebar{/lang}</h2>
+
+	<div class="boxContent">
+		<dl class="plain dataList">
+			<dt>{lang}wcf.lootandorder.character.name{/lang}</dt>
+			<dd>{$lootAndOrderMainCharacter->getTitle()}</dd>
+
+			<dt>{lang}wcf.lootandorder.character.level{/lang}</dt>
+			<dd>{#$lootAndOrderMainCharacter->level}</dd>
+
+			<dt>{lang}wcf.lootandorder.character.class{/lang}</dt>
+			<dd>{$lootAndOrderMainCharacter->getClassName()}</dd>
+
+			<dt>{lang}wcf.lootandorder.character.race{/lang}</dt>
+			<dd>{$lootAndOrderMainCharacter->getRaceName()}</dd>
+
+			<dt>{lang}wcf.lootandorder.character.guild{/lang}</dt>
+			<dd>{if $lootAndOrderMainCharacter->isInGuild()}{$lootAndOrderMainCharacter->getGuildRankLabel()}{elseif !$lootAndOrderGuildSynced}{lang}wcf.lootandorder.character.guildUnknown{/lang}{else}{lang}wcf.lootandorder.character.notInGuild{/lang}{/if}</dd>
+		</dl>
+
+		<a href="{link controller='LootAndOrderRoster'}{/link}" class="button small more">{lang}wcf.lootandorder.roster.show{/lang}</a>
+	</div>
+</section>

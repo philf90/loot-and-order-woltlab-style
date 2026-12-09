@@ -5,7 +5,8 @@
 #
 # Ausgabe:
 #   dist/roster/<paket>_v<version>.tar.gz   package.xml, files.tar, templates.tar, acptemplates.tar, option.xml, page.xml,
-#                                          userMenu.xml, cronjob.xml, menuItem.xml, userGroupOption.xml, language/*.xml
+#                                          userMenu.xml, cronjob.xml, menuItem.xml, userGroupOption.xml, eventListener.xml,
+#                                          templateListener.xml, language/*.xml
 #   dist/roster/SHA256SUMS
 # Zwischenstände in build/roster-stage/ (nicht versioniert). Prüft: XML gegen die WoltLab-XSDs 6.2.9 (Commit und
 # SHA-256 gepinnt wie scripts/build-avatars.sh), PHP-Syntax, Logiktest gegen die bereinigten API-Fixtures, jede in
@@ -43,7 +44,8 @@ for k in ("RO_PACKAGE", "RO_VERSION", "RO_DATE", "RO_NAME", "RO_AUTHOR"):
     s = s.replace("@@" + k + "@@", os.environ[k])
 assert not re.search(r"@@[A-Z_]+@@", s), "unreplaced placeholder"
 open(sys.argv[2], "w", encoding="utf-8").write(s)' "$PKG/package.xml.in" "$STAGE/package/package.xml"
-cp "$PKG/option.xml" "$PKG/page.xml" "$PKG/userMenu.xml" "$PKG/cronjob.xml" "$PKG/menuItem.xml" "$PKG/userGroupOption.xml" "$STAGE/package/"
+cp "$PKG/option.xml" "$PKG/page.xml" "$PKG/userMenu.xml" "$PKG/cronjob.xml" "$PKG/menuItem.xml" "$PKG/userGroupOption.xml" \
+	"$PKG/eventListener.xml" "$PKG/templateListener.xml" "$STAGE/package/"
 cp "$PKG"/language/*.xml "$STAGE/package/language/"
 
 # 2) files.tar (PHP-Klassen, Bootstrap, Datenbankskript), templates.tar, acptemplates.tar
@@ -65,6 +67,8 @@ declare -A XSD_SHA=(
 	[cronjob.xsd]=e6f4c397ee291de2abf4687d9fb3db08c679bcad98ce074885ca60a3ba8a3f80
 	[menuItem.xsd]=dbb04f0d467364d100078d1f7e735a922bc78ad8affd7703116dac3b029ca09a
 	[userGroupOption.xsd]=8bb5d9c4f1295e0594d28f117f59e6bcb9673ddc6631ed201a8e1222367d31f1
+	[eventListener.xsd]=28dcee0c697167d1dbb94c121b1adff9a708c49367b065af5daf27f621f0ed43
+	[templateListener.xsd]=c19b69e497e90283f69c004d034daee7d8bdfd93810fa98a1a1793989c955966
 )
 mkdir -p "$XSD_DIR"
 for f in "${!XSD_SHA[@]}"; do
@@ -81,6 +85,8 @@ xmllint --noout --schema "$XSD_DIR/userMenu.xsd" "$STAGE/package/userMenu.xml"
 xmllint --noout --schema "$XSD_DIR/cronjob.xsd" "$STAGE/package/cronjob.xml"
 xmllint --noout --schema "$XSD_DIR/menuItem.xsd" "$STAGE/package/menuItem.xml"
 xmllint --noout --schema "$XSD_DIR/userGroupOption.xsd" "$STAGE/package/userGroupOption.xml"
+xmllint --noout --schema "$XSD_DIR/eventListener.xsd" "$STAGE/package/eventListener.xml"
+xmllint --noout --schema "$XSD_DIR/templateListener.xsd" "$STAGE/package/templateListener.xml"
 for f in "$STAGE"/package/language/*.xml; do xmllint --noout --schema "$XSD_DIR/language.xsd" "$f"; done
 find "$STAGE/files" -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
 php tests/roster/character-data-test.php "$STAGE/files/lib" | tail -1
@@ -142,6 +148,15 @@ needed |= {"wcf.lootandorder.character.main." + r for r in mainResults[0]}
 classes = [c["id"] for c in json.load(open(fixtures / "classes.json"))["classes"]]
 races = [r["id"] for r in json.load(open(fixtures / "races.json"))["races"]]
 needed |= {f"wcf.lootandorder.class.{i}" for i in classes} | {f"wcf.lootandorder.race.{i}" for i in races}
+# Listener: Klasse und eingebundenes Template müssen im Paket liegen
+for l in ET.parse(stage / "package/eventListener.xml").getroot().iter(W + "eventlistener"):
+    cls = l.find(W + "listenerclassname").text
+    assert cls.startswith("wcf\\"), cls
+    path = stage / "files/lib" / (cls[4:].replace("\\", "/") + ".class.php")
+    assert path.is_file(), cls
+for l in ET.parse(stage / "package/templateListener.xml").getroot().iter(W + "templatelistener"):
+    for t in re.findall(r"\{include file='([A-Za-z0-9_]+)'\}", l.find(W + "templatecode").text):
+        assert (stage / "templates" / (t + ".tpl")).is_file(), t
 for name, items in langs.items():
     missing = sorted(needed - items)
     assert not missing, (name, missing)
@@ -156,7 +171,7 @@ PY
 (cd "$STAGE/acptemplates" && "${TAR[@]}" -cf "$STAGE/package/acptemplates.tar" -- *.tpl)
 OUT="${RO_PACKAGE}_v${RO_VERSION}.tar.gz"
 rm -f "$OUTDIR"/*.tar.gz "$OUTDIR/SHA256SUMS"
-(cd "$STAGE/package" && "${TAR[@]}" -cf - package.xml files.tar templates.tar acptemplates.tar option.xml page.xml userMenu.xml cronjob.xml menuItem.xml userGroupOption.xml language | gzip -n -9 > "$OUTDIR/$OUT")
+(cd "$STAGE/package" && "${TAR[@]}" -cf - package.xml files.tar templates.tar acptemplates.tar option.xml page.xml userMenu.xml cronjob.xml menuItem.xml userGroupOption.xml eventListener.xml templateListener.xml language | gzip -n -9 > "$OUTDIR/$OUT")
 (cd "$OUTDIR" && sha256sum "$OUT" > SHA256SUMS)
 stat -c '%s bytes' "$OUTDIR/$OUT"
 cat "$OUTDIR/SHA256SUMS"

@@ -165,8 +165,9 @@ kommen. Vorher entscheiden, welche Quelle gilt (manuelles Profilfeld oder API).
    `de.pf90.lootandorder.roster` (`docs/roster-package.md`): 0.1.0 Datenmodell, eigener API-Client,
    Battle.net-Verknüpfung, Seite „Meine Charaktere“; 0.1.1 stündlicher Gildenabgleich mit Löschregeln und
    ACP-Übersicht; 0.1.2 Slug-Prüfung; 0.2.0 Seite „Gilden-Roster“ (Grid View des Core statt List View, weil das Roster
-   eine Tabelle ist) mit Gruppenrecht; 0.3.0 Main-Auswahl. Verknüpfung des Inhabers und Cronjob-Lauf auf der
-   Testinstanz belegt. Offen: Profil-Sidebar, ACP-Zuordnung durch Offiziere, 30-Tage-Aktualisierung der Profile.
+   eine Tabelle ist) mit Gruppenrecht; 0.3.0 Main-Auswahl; 0.4.0 Main in der Profil-Sidebar. Verknüpfung des
+   Inhabers und Cronjob-Lauf auf der Testinstanz belegt. Offen: ACP-Zuordnung durch Offiziere,
+   30-Tage-Aktualisierung der Profile.
 4. **Bewerbung:** Charakter-Check und Live-Anzeige zum Themenformular. Vorher prüfen, ob das Themenformular eine
    serverseitige Prüfung erlaubt. Fertig, wenn Offiziere ohne Rückfragen bewerten können.
 5. **Danach:** Rang → Gruppe (danach Discord-Sync), Raid-Rolle im Kalender, Prio-3-Anzeigen.

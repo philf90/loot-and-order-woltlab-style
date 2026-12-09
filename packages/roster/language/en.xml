@@ -91,6 +91,7 @@
 			<item name="wcf.lootandorder.character.main.description"><![CDATA[Your main is your primary character. It is shown with the note “Main” next to your username in the guild roster; all others count as alts.]]></item>
 			<item name="wcf.lootandorder.character.main.saved"><![CDATA[Your main character has been saved.]]></item>
 			<item name="wcf.lootandorder.character.main.removed"><![CDATA[You no longer have a main character.]]></item>
+			<item name="wcf.lootandorder.character.main.sidebar"><![CDATA[Main character]]></item>
 			<item name="wcf.lootandorder.character.setMain"><![CDATA[Set as main]]></item>
 			<item name="wcf.lootandorder.character.setMain.label"><![CDATA[Set {$name} as main]]></item>
 			<item name="wcf.lootandorder.character.unsetMain"><![CDATA[Remove main]]></item>
@@ -98,6 +99,7 @@
 			<item name="wcf.lootandorder.roster.lastSync"><![CDATA[As of the last guild sync]]></item>
 			<item name="wcf.lootandorder.roster.neverSynced"><![CDATA[The guild has not been synchronized yet.]]></item>
 			<item name="wcf.lootandorder.roster.description"><![CDATA[All guild members according to Battle.net. A player is shown only for characters that a member of this forum has linked with their Battle.net account.]]></item>
+			<item name="wcf.lootandorder.roster.show"><![CDATA[Show guild roster]]></item>
 			<item name="wcf.lootandorder.roster.player.linked"><![CDATA[with player]]></item>
 			<item name="wcf.lootandorder.roster.player.notLinked"><![CDATA[without player]]></item>
 			<item name="wcf.lootandorder.character.guildRank"><![CDATA[{if $rank == 0}Guild Master{else}Rank {#$rank}{/if}]]></item>

@@ -32,6 +32,8 @@
 		<instruction type="page">page.xml</instruction>
 		<instruction type="menuItem">menuItem.xml</instruction>
 		<instruction type="userMenu">userMenu.xml</instruction>
+		<instruction type="eventListener">eventListener.xml</instruction>
+		<instruction type="templateListener">templateListener.xml</instruction>
 		<instruction type="cronjob">cronjob.xml</instruction>
 	</instructions>
 	<instructions type="update" fromversion="0.*">
@@ -45,6 +47,8 @@
 		<instruction type="page">page.xml</instruction>
 		<instruction type="menuItem">menuItem.xml</instruction>
 		<instruction type="userMenu">userMenu.xml</instruction>
+		<instruction type="eventListener">eventListener.xml</instruction>
+		<instruction type="templateListener">templateListener.xml</instruction>
 		<instruction type="cronjob">cronjob.xml</instruction>
 	</instructions>
 </package>

@@ -130,10 +130,15 @@ try {
         'blizzardCharacterID'
     ));
     $check(CharacterStore::setMainCharacter($userA, $characterID($c3['id'])) && $mains($userA) === [$c3['id']], 'main: c3 set');
+    // Profil-Sidebar (0.4.0): getMainCharacter liefert genau den Main
+    $mainOf = static fn (int $userID): ?int => ($m = CharacterStore::getMainCharacter($userID)) === null ? null : (int)$m->blizzardCharacterID;
+    $check($mainOf($userA) === $c3['id'] && CharacterStore::getMainCharacter($userA)->getTitle() !== '', 'sidebar: main of A is c3');
+    $check($mainOf($userB) === null && $mainOf(0) === null, 'sidebar: no main for B and user 0');
     $check(CharacterStore::setMainCharacter($userA, $characterID($c2['id'])) && $mains($userA) === [$c2['id']], 'main: switch to c2, only one main');
     $check(!CharacterStore::setMainCharacter($userB, $characterID($c2['id'])) && $mains($userA) === [$c2['id']] && $mains($userB) === [], 'main: foreign character rejected, nothing changed');
     $check(!CharacterStore::setMainCharacter($userA, 999999999) && $mains($userA) === [$c2['id']], 'main: unknown character rejected');
     $check(CharacterStore::setMainCharacter($userA, 0) && $mains($userA) === [], 'main: removed with 0');
+    $check($mainOf($userA) === null, 'sidebar: no main after removal');
     $check(CharacterStore::setMainCharacter($userB, 0) && $mains($userB) === [], 'main: removing without characters is harmless');
 
     // 2) Main-Kennzeichen bleibt beim erneuten Einlesen desselben Benutzers erhalten
@@ -157,6 +162,7 @@ try {
     $check((int)$owner($c3['id']) === $userB && (int)$owner($c4['id']) === $userB, 'link B: c3, c4 moved to B');
     $check($scalar("SELECT ctu.verification FROM wcf1_lootandorder_character_to_user ctu JOIN wcf1_lootandorder_character c USING (characterID) WHERE c.blizzardCharacterID = ?", [$c4['id']]) === 'battlenet', 'link B: officer link replaced by proof');
     $check((int)$scalar("SELECT ctu.isMain FROM wcf1_lootandorder_character_to_user ctu JOIN wcf1_lootandorder_character c USING (characterID) WHERE c.blizzardCharacterID = ?", [$c3['id']]) === 0, 'link B: isMain reset on owner change');
+    $check($mainOf($userA) === null && $mainOf($userB) === null, 'sidebar: no main after owner change');
     $check((int)$scalar("SELECT ctu.time FROM wcf1_lootandorder_character_to_user ctu JOIN wcf1_lootandorder_character c USING (characterID) WHERE c.blizzardCharacterID = ?", [$c3['id']]) === 3000, 'link B: link time reset on owner change');
     $check((int)$owner($c1['id']) === $userA, 'link B: c1 stays with A');
 

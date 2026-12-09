@@ -5,7 +5,7 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.3.0 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-09, Update von Paket 18)**.
+Stand: **0.4.0 gebaut und lokal getestet (2026-12-09); Installation auf der Testinstanz folgt**.
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
 Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
 (Abschnitt „Auswertung der Verknüpfung“).
@@ -15,8 +15,55 @@ Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 C
 - 0.1.2: Slug-Prüfung der Kontoantwort in der ACP-Übersicht (nur Zahlen).
 - 0.2.0: Seite „Gilden-Roster“ (Grid View) mit Gruppenrecht und Menüeintrag.
 - 0.3.0: Main-Auswahl in „Meine Charaktere“.
-- Folgen später: Profil-Sidebar, ACP-Zuordnung durch Offiziere und die
-  30-Tage-Aktualisierung der Profildaten.
+- 0.4.0: Box „Main-Charakter“ in der Profil-Sidebar.
+- Folgen später: ACP-Zuordnung durch Offiziere und die 30-Tage-Aktualisierung der Profildaten.
+
+## Versionshinweise 0.4.0 (2026-12-09)
+
+Anlass (Projektverantwortlicher, 2026-12-09): „Ja, mit der Profil-Sidebar weitermachen“.
+
+- **Box „Main-Charakter“** in der Seitenleiste des Benutzerprofils. Sie zeigt den Main des Profilinhabers: Name,
+  Stufe, Klasse, Volk und Gilde. Die Gilde zeigt den Rang, „nicht in der Gilde“ oder „noch nicht abgeglichen“, mit
+  derselben Regel wie „Meine Charaktere“. Dazu kommt der Knopf „Zum Gilden-Roster“. Die Box nutzt das Core-Markup
+  der Profil-Boxen (`section.box`, `dl.plain.dataList` wie die Statistik-Box) und keine eigenen Styles.
+- **Wann die Box erscheint** – nur wenn alle Bedingungen gelten:
+  - der Betrachter hat das Gruppenrecht `user.lootandorder.canViewRoster`. Ohne das Recht (z. B. Gäste) sieht er
+    weder die Box noch, ob ein Main existiert;
+  - das Profil ist nicht geschützt (`isProtected()`). Die Core-Sidebar blendet ihre Boxen in diesem Fall ebenfalls aus;
+  - der Profilinhaber hat einen Main gewählt.
+- **Umsetzung** nach den Erweiterungspunkten des Core 6.2.9, ohne Core-Dateien zu ändern:
+  - Event-Listener `LootAndOrderUserPageMainCharacterListener` auf `wcf\page\UserPage`, Ereignis `assignVariables`
+    (neues PIP `eventListener.xml`). Er lädt den Main über `CharacterStore::getMainCharacter()` (eine Abfrage, nur bei
+    erfülltem Recht und ungeschütztem Profil).
+  - Template-Listener auf `userSidebar`, Ereignis `boxes` (neues PIP `templateListener.xml`). Er bindet
+    `__lootAndOrderUserSidebarMainCharacter.tpl` ein.
+- Build: Die XSDs `eventListener.xsd` und `templateListener.xsd` sind auf 6.2.9 festgelegt (SHA-256). Neue Prüfung:
+  Die Listener-Klasse und das eingebundene Template müssen im Paket liegen. Gegenprobe: Ein falscher Template-Name
+  bricht den Build ab.
+- 2 neue Sprachvariablen je Sprache (115 statt 113).
+- Keine Tabellenänderung.
+- Paket 31 265 Byte, SHA-256 `dec25a67e7268ff9323232c94ea3157ea84e532b318a8ddd2a3feee093c7e247`.
+
+## Tests 0.4.0 (lokal, 2026-12-09)
+
+Lokale Instanz wie bei 0.3.0; Testdaten wie dort (`M02`, `M03` mit `TestAdmin` verknüpft, ohne Main).
+
+| Prüfung | Ergebnis |
+|---|---|
+| `scripts/build-roster.sh` | gültig (inkl. `eventListener.xml`, `templateListener.xml`); 110 Sprachvariablen verwendet, je 115 vorhanden |
+| Logiktests `character-data-test`, `response-shape-test`, `slug-check-test` | 33, 20 und 12 Prüfungen, 0 Fehler |
+| `tests/roster/character-store-test.php` (neu: `getMainCharacter` liefert den Main, keinen ohne Main, für Benutzer 0, nach dem Entfernen und nach Besitzerwechsel) | 53 Prüfungen, 0 Fehler |
+| Update 0.3.0 → 0.4.0 | `step=success` |
+| Profil `TestAdmin` ohne Main | keine Box |
+| Main `M03` in „Meine Charaktere“ gesetzt, danach Profil | 1 Box: „Name M03 Surname, Stufe 35, Klasse Priester, Volk Untoter, Gilde Rang 3“; Knopf führt zum Gilden-Roster (200) |
+| dasselbe Profil als Gast | keine Box |
+| dasselbe Profil mobil (iPhone 13) | Box unter dem Profilinhalt, lesbar |
+| Main wieder entfernt | keine Box (Ausgangszustand) |
+| Skriptfehler | keine |
+
+Nicht lokal geprüft: ein geschütztes Profil und ein zweiter angemeldeter Benutzer ohne Admin-Rechte. Für den
+geschützten Fall sorgen zwei Stellen: Die Box liegt im Core-Template innerhalb von `{if !$user->isProtected()}`, und
+der Listener fragt dann nicht ab. Das Gruppenrecht ist dasselbe wie beim Gilden-Roster (dort mit Gast 403 geprüft).
 
 ## Versionshinweise 0.3.0 (2026-12-09)
 
