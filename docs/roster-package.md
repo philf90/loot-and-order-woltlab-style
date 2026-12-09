@@ -5,7 +5,7 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.6.0 gebaut und lokal getestet (2026-12-09); Installation auf der Testinstanz folgt**.
+Stand: **0.6.0 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-09, Update von Paket 18)**.
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
 Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
 (Abschnitt „Auswertung der Verknüpfung“).
@@ -38,6 +38,26 @@ Hintergrund-Warteschlange des Core (`background-queue-perform`), die das Core-Sk
 
 Für den Einsatz durch Offiziere muss der Projektverantwortliche deren Gruppe zwei Rechte geben: „Kann die
 Administrationsoberfläche aufrufen“ und „Kann Charaktere Benutzern zuordnen“.
+
+## 0.6.0 auf der Testinstanz (2026-12-09)
+
+Update von 0.5.0 (Paket 18) als `claude_test`, POST-Abstand 20 s, 15:31–15:34 UTC: alle Schritte bis `step=success`,
+keine Skriptfehler. CI-Build (Lauf 48337122756) gleich dem lokalen Build: 39 384 Byte, SHA-256 `e3346c7d…d8e64fa`.
+Danach nur lesend geprüft.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Cronjob-Liste | neuer Cronjob „Frischt Charakterdaten …“, Ausdruck `55 * * * *`, erster Termin 15:55 UTC |
+| ACP-Übersicht direkt nach dem Update | „noch nie“; Offen: 0 Charaktere mit Daten älter als 7 Tage, davon 0 bald fällig |
+| erster Lauf | 15:58:05 UTC, Ergebnis „erfolgreich“ (Zugangsdaten erkannt, nicht `notConfigured`), 0 abgefragt, 0 gelöscht; nächster Termin 16:55 UTC. Der Core startet fällige Cronjobs bei Seitenaufrufen; hier löste der lesende Prüfaufruf den Lauf aus |
+| Gildenabgleich (Regression) | weiterhin erfolgreich, 8 Mitglieder |
+| „Meine Charaktere“ | Beschreibung mit 30-Tage-Hinweis |
+| Fehlerprotokoll | weiterhin 2 Einträge (die alten von 0.1.0) |
+
+Erwartung: Die 5 verknüpften Charaktere des Projektverantwortlichen außerhalb der Gilde wurden zuletzt beim erneuten
+Einlesen (2026-12-09 13:37 UTC) aktualisiert. Sie werden ab 2026-12-16 fällig, dann gibt es die ersten echten
+Profilabrufe. Ob sie 200 liefern, zeigt die ACP-Übersicht („aktualisiert“ bzw. „nicht gefunden“). Bis dahin ist der
+echte Abruf auf dieser Instanz nicht belegt.
 
 ## Versionshinweise 0.6.0 (2026-12-09)
 
