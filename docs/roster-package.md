@@ -5,7 +5,7 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.6.1 gebaut und lokal getestet (2026-12-09)**; auf der Testinstanz läuft 0.6.0 (Update von Paket 18).
+Stand: **0.6.1 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-09, Update von Paket 18)**.
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
 Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
 (Abschnitt „Auswertung der Verknüpfung“).
@@ -67,6 +67,23 @@ Erwartung: Die 5 verknüpften Charaktere des Projektverantwortlichen außerhalb 
 Einlesen (2026-12-09 13:37 UTC) aktualisiert. Sie werden ab 2026-12-16 fällig, dann gibt es die ersten echten
 Profilabrufe. Ob sie 200 liefern, zeigt die ACP-Übersicht („aktualisiert“ bzw. „nicht gefunden“). Bis dahin ist der
 echte Abruf auf dieser Instanz nicht belegt.
+
+## 0.6.1 auf der Testinstanz (2026-12-09)
+
+Update von 0.6.0 (Paket 18) als `claude_test`, POST-Abstand 20 s, 16:50–16:52 UTC: alle Schritte bis `step=success`,
+keine Skriptfehler. CI-Build (Lauf 48353807520) gleich dem lokalen Build: 39 508 Byte, SHA-256 `9d008b93…8b802785`.
+Danach nur lesend geprüft.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Paketliste | Paket 18 in Version 0.6.1 |
+| Gildenabgleich mit dem neuen Client | 16:52:42 UTC (27 s nach dem Update, ausgelöst durch Seitenaufrufe), „Abgleich erfolgreich“, 8 Mitglieder: echter Abruf bei Blizzard (Token und Roster) mit 0.6.1 belegt |
+| Profilaktualisierung | letzter Lauf weiterhin 15:58:05 UTC (vor dem Update), nächster Termin 16:55 UTC; 0 fällig |
+| „Meine Charaktere“ | Beschreibung mit 30-Tage-Hinweis (Regression) |
+| Fehlerprotokoll | weiterhin 2 Einträge (die alten von 0.1.0) |
+
+Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
+aufgetreten, sie sind nur lokal belegt.
 
 ## Versionshinweise 0.6.1 (2026-12-09)
 
