@@ -5,7 +5,7 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.1.2 gebaut und lokal getestet (2026-12-09); auf der Testinstanz läuft 0.1.1.**
+Stand: **0.1.2 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-09, Update von Paket 18)**.
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
 Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
 (Abschnitt „Auswertung der Verknüpfung“).
@@ -55,6 +55,21 @@ Lokale Instanz wie bei 0.1.1 (Core 6.2.9, PHP 8.3.6, MariaDB 10.11.14).
 | Registry-Eintrag `accountProfileShape` nach den Darstellungstests | auf den vorherigen Wert zurückgesetzt, gleich geprüft |
 
 Nicht lokal prüfbar: die Zahlen für die echte Kontoantwort. Sie folgen auf der Testinstanz nach Update und Neu-Einlesen.
+
+## 0.1.2 auf der Testinstanz (2026-12-09)
+
+Update von 0.1.1 (Paket 18) als `claude_test`, POST-Abstand 20 s, 13:32–13:34 UTC: alle Schritte bis `step=success`,
+keine Skriptfehler. Danach nur lesend geprüft (ACP-Übersicht, Cronjob-Protokoll, Fehlerprotokoll):
+
+| Prüfung | Ergebnis |
+|---|---|
+| Version in der Paketliste | 0.1.2 (Paket 18) |
+| Abschnitt „Letzte Battle.net-Kontoantwort“ | „1 Spielkonto, 6 Charaktere, davon 6 übernommen“; „Slug-Regel: nicht erfasst (Antwort vor Version 0.1.2 eingelesen)“, wie erwartet, weil die Antwort noch mit 0.1.1 eingelesen wurde |
+| **Cronjob** „Gleicht die Gildenzugehörigkeit mit dem Gilden-Roster der Blizzard-API ab“ | Cronjob-Protokoll: Lauf um 13:26:24 UTC, „Erfolgreich“. Zu diesem Zeitpunkt gab es weder einen Klick auf „Gilde jetzt abgleichen“ (13:04 UTC) noch ein Neu-Einlesen (13:15:47 UTC). Die ACP-Übersicht zeigt denselben Zeitpunkt als letzten Abruf: erfolgreich, 8 Mitglieder. Damit ist belegt, dass der stündliche Abgleich von selbst läuft |
+| Fehlerprotokoll | weiterhin nur die 2 Einträge des abgebrochenen ersten Installationsversuchs von 0.1.0 |
+
+Offen: Einmal „Charaktere neu einlesen“ (Projektverantwortlicher). Danach stehen in der ACP-Übersicht die Zeilen
+„Slug-Regel“ und „Slug laut Gildenabgleich“.
 
 ## Versionshinweise 0.1.1 (2026-12-09)
 
@@ -176,6 +191,7 @@ Offen:
   Slug = `lowercase(name-surname)` gilt.
 - Ob der stündliche Cronjob läuft, zeigt der Zeitpunkt „Letzter Abruf“ in den folgenden Stunden. WoltLab führt
   Cronjobs nur bei Seitenaufrufen aus.
+  **Erledigt** (2026-12-09, siehe „0.1.2 auf der Testinstanz“): Der Cronjob lief um 13:26:24 UTC von selbst.
 
 ## Versionshinweise 0.1.0 (2026-12-09)
 
