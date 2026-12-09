@@ -5,7 +5,7 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.5.0 gebaut und lokal getestet (2026-12-09); Installation auf der Testinstanz folgt**.
+Stand: **0.5.0 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-09, Update von Paket 18)**.
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
 Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
 (Abschnitt „Auswertung der Verknüpfung“).
@@ -18,6 +18,26 @@ Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 C
 - 0.4.0: Box „Main-Charakter“ in der Profil-Sidebar.
 - 0.5.0: ACP-Zuordnung durch Offiziere (Rückfallweg ohne Battle.net-Verknüpfung).
 - Folgt später: die 30-Tage-Aktualisierung der Profildaten.
+
+## 0.5.0 auf der Testinstanz (2026-12-09)
+
+Update von 0.4.0 (Paket 18) als `claude_test`, POST-Abstand 20 s, 15:16–15:20 UTC: alle Schritte bis `step=success`,
+keine Skriptfehler. CI-Build (Lauf 48334069774) gleich dem lokalen Build: 35 663 Byte, SHA-256 `91fde6fa…53cfde`.
+Danach nur lesend geprüft. Es wurde **keine** Zuordnung angelegt, weil das Daten auf der Instanz des
+Projektverantwortlichen ändern würde. Der einzige POST außerhalb der Anmeldung war die
+Hintergrund-Warteschlange des Core (`background-queue-perform`), die das Core-Skript bei Seitenaufrufen selbst sendet.
+
+| Prüfung | Ergebnis |
+|---|---|
+| ACP-Menü als `claude_test` | „Charaktere (Loot & Order)“ und „Charaktere zuordnen (Loot & Order)“ |
+| Formular „Charaktere zuordnen“ | 200; 7 Charaktere zur Auswahl (8 Gildenmitglieder ohne den 1 Battle.net-Charakter), keine Offiziers-Zuordnung, Hinweis „keine Zuordnungen“ |
+| Entfernen-Aktion per GET | 404 |
+| neues Recht je Gruppe | Gruppe 4 (Administratoren) „ja“, Gruppen 1, 2, 3, 5, 6 „nein“ |
+| Gilden-Roster und Profil-Box (Regression) | 8 Zeilen, 1 mit Spieler; Box „Main-Charakter“ weiterhin auf dessen Profil |
+| Fehlerprotokoll | weiterhin 2 Einträge (die alten von 0.1.0) |
+
+Für den Einsatz durch Offiziere muss der Projektverantwortliche deren Gruppe zwei Rechte geben: „Kann die
+Administrationsoberfläche aufrufen“ und „Kann Charaktere Benutzern zuordnen“.
 
 ## Versionshinweise 0.5.0 (2026-12-09)
 
