@@ -1,0 +1,83 @@
+<?php
+
+namespace wcf\page;
+
+use wcf\action\LootAndOrderBattleNetAction;
+use wcf\action\LootAndOrderBattleNetDisconnectAction;
+use wcf\data\lootandorder\character\UserCharacterList;
+use wcf\system\lootandorder\BlizzardApiClient;
+use wcf\system\lootandorder\CharacterStore;
+use wcf\system\menu\user\UserMenu;
+use wcf\system\request\LinkHandler;
+use wcf\system\WCF;
+
+/**
+ * „Meine Charaktere“: verknüpfte Charaktere des angemeldeten Benutzers, Battle.net verknüpfen/aktualisieren/trennen.
+ *
+ * @license MIT
+ */
+class LootAndOrderCharacterListPage extends AbstractPage
+{
+    /**
+     * @inheritDoc
+     */
+    public $loginRequired = true;
+
+    public UserCharacterList $characterList;
+
+    public bool $hasAccount = false;
+
+    /**
+     * @var array{characters: int, wowAccounts: int}|null
+     */
+    public ?array $linkResult = null;
+
+    public bool $unlinked = false;
+
+    #[\Override]
+    public function readData()
+    {
+        parent::readData();
+
+        $userID = WCF::getUser()->userID;
+        $this->characterList = new UserCharacterList($userID);
+        $this->characterList->readObjects();
+        $this->hasAccount = CharacterStore::hasAccount($userID);
+
+        $result = WCF::getSession()->getVar(LootAndOrderBattleNetAction::SESSION_RESULT);
+        if (\is_array($result)) {
+            $this->linkResult = $result;
+            WCF::getSession()->unregister(LootAndOrderBattleNetAction::SESSION_RESULT);
+        }
+        if (WCF::getSession()->getVar(LootAndOrderBattleNetDisconnectAction::SESSION_RESULT)) {
+            $this->unlinked = true;
+            WCF::getSession()->unregister(LootAndOrderBattleNetDisconnectAction::SESSION_RESULT);
+        }
+    }
+
+    #[\Override]
+    public function assignVariables()
+    {
+        parent::assignVariables();
+
+        WCF::getTPL()->assign([
+            'characterList' => $this->characterList,
+            'hasAccount' => $this->hasAccount,
+            'isConfigured' => BlizzardApiClient::isConfigured(),
+            'linkResult' => $this->linkResult,
+            'unlinked' => $this->unlinked,
+            'connectLink' => LinkHandler::getInstance()->getControllerLink(LootAndOrderBattleNetAction::class),
+            'disconnectLink' => LinkHandler::getInstance()->getControllerLink(
+                LootAndOrderBattleNetDisconnectAction::class
+            ),
+        ]);
+    }
+
+    #[\Override]
+    public function show()
+    {
+        UserMenu::getInstance()->setActiveMenuItem('wcf.user.menu.profile.lootAndOrderCharacters');
+
+        parent::show();
+    }
+}

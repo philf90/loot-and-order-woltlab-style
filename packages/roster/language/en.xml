@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<language xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/language.xsd" languagecode="en" languagename="English">
+	<import>
+		<category name="wcf.acp.option">
+			<item name="wcf.acp.option.category.lootandorder"><![CDATA[Loot & Order]]></item>
+			<item name="wcf.acp.option.category.lootandorder.api"><![CDATA[Blizzard API]]></item>
+			<item name="wcf.acp.option.category.lootandorder.guild"><![CDATA[Guild]]></item>
+			<item name="wcf.acp.option.lootandorder_client_id"><![CDATA[Client ID]]></item>
+			<item name="wcf.acp.option.lootandorder_client_id.description"><![CDATA[From the API client in the Blizzard Developer Portal. Register this redirect URL there: <kbd>{link controller='LootAndOrderBattleNet' forceFrontend=true}{/link}</kbd>]]></item>
+			<item name="wcf.acp.option.lootandorder_client_secret"><![CDATA[Client Secret]]></item>
+			<item name="wcf.acp.option.lootandorder_region"><![CDATA[Region]]></item>
+			<item name="wcf.acp.option.lootandorder_region.description"><![CDATA[Selects the API host and the OAuth region. World of Warcraft: Forever has only been tested for EU so far.]]></item>
+			<item name="wcf.acp.option.lootandorder_region.eu"><![CDATA[Europe (EU)]]></item>
+			<item name="wcf.acp.option.lootandorder_region.us"><![CDATA[Americas (US)]]></item>
+			<item name="wcf.acp.option.lootandorder_region.kr"><![CDATA[Korea (KR)]]></item>
+			<item name="wcf.acp.option.lootandorder_region.tw"><![CDATA[Taiwan (TW)]]></item>
+			<item name="wcf.acp.option.lootandorder_namespace_profile"><![CDATA[Profile API namespace]]></item>
+			<item name="wcf.acp.option.lootandorder_namespace_profile.description"><![CDATA[For World of Warcraft: Forever (EU): <kbd>profile-forever-eu</kbd>.]]></item>
+			<item name="wcf.acp.option.lootandorder_namespace_static"><![CDATA[Static data namespace]]></item>
+			<item name="wcf.acp.option.lootandorder_namespace_static.description"><![CDATA[For World of Warcraft: Forever (EU): <kbd>static-forever-eu</kbd>.]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_slug"><![CDATA[Guild slug]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_slug.description"><![CDATA[Lowercase guild name with hyphens, e.g. <kbd>loot-and-order</kbd>. Leave empty to disable the guild sync.]]></item>
+		</category>
+		<category name="wcf.user.menu">
+			<item name="wcf.user.menu.profile.lootAndOrderCharacters"><![CDATA[My Characters]]></item>
+		</category>
+		<category name="wcf.lootandorder">
+			<item name="wcf.lootandorder.battlenet"><![CDATA[Battle.net Account]]></item>
+			<item name="wcf.lootandorder.battlenet.description"><![CDATA[Linking proves that the characters belong to you. Only the account ID and the character data are stored, neither the BattleTag nor an access token.]]></item>
+			<item name="wcf.lootandorder.battlenet.notConfigured"><![CDATA[Battle.net linking has not been set up yet.]]></item>
+			<item name="wcf.lootandorder.battlenet.connect"><![CDATA[Link with Battle.net]]></item>
+			<item name="wcf.lootandorder.battlenet.refresh"><![CDATA[Reload characters]]></item>
+			<item name="wcf.lootandorder.battlenet.disconnect"><![CDATA[Unlink]]></item>
+			<item name="wcf.lootandorder.battlenet.linked"><![CDATA[Battle.net account linked: {#$characters} character{if $characters != 1}s{/if} from {#$wowAccounts} game account{if $wowAccounts != 1}s{/if} imported.]]></item>
+			<item name="wcf.lootandorder.battlenet.unlinked"><![CDATA[The link has been removed. Characters outside the guild have been deleted.]]></item>
+			<item name="wcf.lootandorder.battlenet.error.inUse"><![CDATA[This Battle.net account is already linked to another user account.]]></item>
+			<item name="wcf.lootandorder.characters"><![CDATA[Characters]]></item>
+			<item name="wcf.lootandorder.characters.empty"><![CDATA[No characters have been assigned to you yet.]]></item>
+			<item name="wcf.lootandorder.character.name"><![CDATA[Name]]></item>
+			<item name="wcf.lootandorder.character.level"><![CDATA[Level]]></item>
+			<item name="wcf.lootandorder.character.class"><![CDATA[Class]]></item>
+			<item name="wcf.lootandorder.character.race"><![CDATA[Race]]></item>
+			<item name="wcf.lootandorder.character.guild"><![CDATA[Guild]]></item>
+			<item name="wcf.lootandorder.character.guildRank"><![CDATA[Rank {#$rank}]]></item>
+			<item name="wcf.lootandorder.character.notInGuild"><![CDATA[not in the guild]]></item>
+			<item name="wcf.lootandorder.character.verification"><![CDATA[Proof]]></item>
+			<item name="wcf.lootandorder.character.verification.battlenet"><![CDATA[Battle.net]]></item>
+			<item name="wcf.lootandorder.character.verification.officer"><![CDATA[Officer]]></item>
+			<item name="wcf.lootandorder.class.1"><![CDATA[Warrior]]></item>
+			<item name="wcf.lootandorder.class.2"><![CDATA[Paladin]]></item>
+			<item name="wcf.lootandorder.class.3"><![CDATA[Hunter]]></item>
+			<item name="wcf.lootandorder.class.4"><![CDATA[Rogue]]></item>
+			<item name="wcf.lootandorder.class.5"><![CDATA[Priest]]></item>
+			<item name="wcf.lootandorder.class.7"><![CDATA[Shaman]]></item>
+			<item name="wcf.lootandorder.class.8"><![CDATA[Mage]]></item>
+			<item name="wcf.lootandorder.class.9"><![CDATA[Warlock]]></item>
+			<item name="wcf.lootandorder.class.11"><![CDATA[Druid]]></item>
+			<item name="wcf.lootandorder.race.1"><![CDATA[Human]]></item>
+			<item name="wcf.lootandorder.race.2"><![CDATA[Orc]]></item>
+			<item name="wcf.lootandorder.race.3"><![CDATA[Dwarf]]></item>
+			<item name="wcf.lootandorder.race.4"><![CDATA[Night Elf]]></item>
+			<item name="wcf.lootandorder.race.5"><![CDATA[Undead]]></item>
+			<item name="wcf.lootandorder.race.6"><![CDATA[Tauren]]></item>
+			<item name="wcf.lootandorder.race.7"><![CDATA[Gnome]]></item>
+			<item name="wcf.lootandorder.race.8"><![CDATA[Troll]]></item>
+			<item name="wcf.lootandorder.race.95"><![CDATA[High Order Skyborne]]></item>
+			<item name="wcf.lootandorder.race.96"><![CDATA[Windshaper Skyborne]]></item>
+		</category>
+	</import>
+</language>

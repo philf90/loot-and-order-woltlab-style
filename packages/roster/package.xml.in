@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Roster- und Charakter-Paket (Phase 3, freigegeben 2026-12-09; docs/guild-plugins-evaluation.md, docs/roster-package.md):
+     Blizzard-API (WoW Forever), Battle.net-Verknüpfung als Besitznachweis, Charakterdaten. -->
+<package name="@@RO_PACKAGE@@" xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/package.xsd">
+	<packageinformation>
+		<packagename><![CDATA[@@RO_NAME@@]]></packagename>
+		<packagedescription><![CDATA[Charaktere aus World of Warcraft: Forever über die Blizzard-API; Verknüpfung mit dem Battle.net-Konto als Besitznachweis.]]></packagedescription>
+		<packagedescription language="en"><![CDATA[Characters from World of Warcraft: Forever via the Blizzard API; linking with the Battle.net account as proof of ownership.]]></packagedescription>
+		<version>@@RO_VERSION@@</version>
+		<date>@@RO_DATE@@</date>
+		<license><![CDATA[Code: MIT (LICENSE). World of Warcraft und Battle.net sind Marken von Blizzard Entertainment; kein Bezug zu Blizzard.]]></license>
+		<license language="en"><![CDATA[Code: MIT (LICENSE). World of Warcraft and Battle.net are trademarks of Blizzard Entertainment; not affiliated with Blizzard.]]></license>
+	</packageinformation>
+	<authorinformation>
+		<author><![CDATA[@@RO_AUTHOR@@]]></author>
+	</authorinformation>
+	<requiredpackages>
+		<!-- AbstractOauth2AuthAction mit state-Prüfung und List Views: geprüft gegen 6.2.9 -->
+		<requiredpackage minversion="6.2.9">com.woltlab.wcf</requiredpackage>
+	</requiredpackages>
+	<excludedpackages>
+		<excludedpackage version="7.0.0 Alpha 1">com.woltlab.wcf</excludedpackage>
+	</excludedpackages>
+	<instructions type="install">
+		<instruction type="file">files.tar</instruction>
+		<instruction type="database">acp/database/install_de.pf90.lootandorder.roster.php</instruction>
+		<instruction type="template">templates.tar</instruction>
+		<instruction type="language">language/*.xml</instruction>
+		<instruction type="option">option.xml</instruction>
+		<instruction type="page">page.xml</instruction>
+		<instruction type="userMenu">userMenu.xml</instruction>
+	</instructions>
+	<instructions type="update" fromversion="0.*">
+		<instruction type="file">files.tar</instruction>
+		<instruction type="database">acp/database/install_de.pf90.lootandorder.roster.php</instruction>
+		<instruction type="template">templates.tar</instruction>
+		<instruction type="language">language/*.xml</instruction>
+		<instruction type="option">option.xml</instruction>
+		<instruction type="page">page.xml</instruction>
+		<instruction type="userMenu">userMenu.xml</instruction>
+	</instructions>
+</package>

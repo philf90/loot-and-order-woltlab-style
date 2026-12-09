@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<language xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/language.xsd" languagecode="de" languagename="Deutsch">
+	<import>
+		<category name="wcf.acp.option">
+			<item name="wcf.acp.option.category.lootandorder"><![CDATA[Loot & Order]]></item>
+			<item name="wcf.acp.option.category.lootandorder.api"><![CDATA[Blizzard-API]]></item>
+			<item name="wcf.acp.option.category.lootandorder.guild"><![CDATA[Gilde]]></item>
+			<item name="wcf.acp.option.lootandorder_client_id"><![CDATA[Client-ID]]></item>
+			<item name="wcf.acp.option.lootandorder_client_id.description"><![CDATA[Aus dem API-Client im Blizzard Developer Portal. Dort als Redirect-URL eintragen: <kbd>{link controller='LootAndOrderBattleNet' forceFrontend=true}{/link}</kbd>]]></item>
+			<item name="wcf.acp.option.lootandorder_client_secret"><![CDATA[Client-Secret]]></item>
+			<item name="wcf.acp.option.lootandorder_region"><![CDATA[Region]]></item>
+			<item name="wcf.acp.option.lootandorder_region.description"><![CDATA[Bestimmt API-Host und OAuth-Region. World of Warcraft: Forever wurde bisher nur für EU geprüft.]]></item>
+			<item name="wcf.acp.option.lootandorder_region.eu"><![CDATA[Europa (EU)]]></item>
+			<item name="wcf.acp.option.lootandorder_region.us"><![CDATA[Amerika (US)]]></item>
+			<item name="wcf.acp.option.lootandorder_region.kr"><![CDATA[Korea (KR)]]></item>
+			<item name="wcf.acp.option.lootandorder_region.tw"><![CDATA[Taiwan (TW)]]></item>
+			<item name="wcf.acp.option.lootandorder_namespace_profile"><![CDATA[Namespace Profil-API]]></item>
+			<item name="wcf.acp.option.lootandorder_namespace_profile.description"><![CDATA[Für World of Warcraft: Forever (EU): <kbd>profile-forever-eu</kbd>.]]></item>
+			<item name="wcf.acp.option.lootandorder_namespace_static"><![CDATA[Namespace statische Daten]]></item>
+			<item name="wcf.acp.option.lootandorder_namespace_static.description"><![CDATA[Für World of Warcraft: Forever (EU): <kbd>static-forever-eu</kbd>.]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_slug"><![CDATA[Gilden-Slug]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_slug.description"><![CDATA[Kleingeschriebener Gildenname mit Bindestrichen, z. B. <kbd>loot-and-order</kbd>. Leer lassen, um den Gildenabgleich abzuschalten.]]></item>
+		</category>
+		<category name="wcf.user.menu">
+			<item name="wcf.user.menu.profile.lootAndOrderCharacters"><![CDATA[Meine Charaktere]]></item>
+		</category>
+		<category name="wcf.lootandorder">
+			<item name="wcf.lootandorder.battlenet"><![CDATA[Battle.net-Konto]]></item>
+			<item name="wcf.lootandorder.battlenet.description"><![CDATA[Die Verknüpfung weist nach, dass die Charaktere dir gehören. Gespeichert werden nur die Konto-ID und die Charakterdaten, weder BattleTag noch Zugangs-Token.]]></item>
+			<item name="wcf.lootandorder.battlenet.notConfigured"><![CDATA[Die Battle.net-Verknüpfung ist noch nicht eingerichtet.]]></item>
+			<item name="wcf.lootandorder.battlenet.connect"><![CDATA[Mit Battle.net verknüpfen]]></item>
+			<item name="wcf.lootandorder.battlenet.refresh"><![CDATA[Charaktere neu einlesen]]></item>
+			<item name="wcf.lootandorder.battlenet.disconnect"><![CDATA[Verknüpfung aufheben]]></item>
+			<item name="wcf.lootandorder.battlenet.linked"><![CDATA[Battle.net-Konto verknüpft: {#$characters} {if $characters == 1}Charakter{else}Charaktere{/if} aus {#$wowAccounts} {if $wowAccounts == 1}Spielkonto{else}Spielkonten{/if} übernommen.]]></item>
+			<item name="wcf.lootandorder.battlenet.unlinked"><![CDATA[Die Verknüpfung wurde aufgehoben. Charaktere ohne Gildenzugehörigkeit wurden gelöscht.]]></item>
+			<item name="wcf.lootandorder.battlenet.error.inUse"><![CDATA[Dieses Battle.net-Konto ist bereits mit einem anderen Benutzerkonto verknüpft.]]></item>
+			<item name="wcf.lootandorder.characters"><![CDATA[Charaktere]]></item>
+			<item name="wcf.lootandorder.characters.empty"><![CDATA[Dir sind noch keine Charaktere zugeordnet.]]></item>
+			<item name="wcf.lootandorder.character.name"><![CDATA[Name]]></item>
+			<item name="wcf.lootandorder.character.level"><![CDATA[Stufe]]></item>
+			<item name="wcf.lootandorder.character.class"><![CDATA[Klasse]]></item>
+			<item name="wcf.lootandorder.character.race"><![CDATA[Volk]]></item>
+			<item name="wcf.lootandorder.character.guild"><![CDATA[Gilde]]></item>
+			<item name="wcf.lootandorder.character.guildRank"><![CDATA[Rang {#$rank}]]></item>
+			<item name="wcf.lootandorder.character.notInGuild"><![CDATA[nicht in der Gilde]]></item>
+			<item name="wcf.lootandorder.character.verification"><![CDATA[Nachweis]]></item>
+			<item name="wcf.lootandorder.character.verification.battlenet"><![CDATA[Battle.net]]></item>
+			<item name="wcf.lootandorder.character.verification.officer"><![CDATA[Offizier]]></item>
+			<item name="wcf.lootandorder.class.1"><![CDATA[Krieger]]></item>
+			<item name="wcf.lootandorder.class.2"><![CDATA[Paladin]]></item>
+			<item name="wcf.lootandorder.class.3"><![CDATA[Jäger]]></item>
+			<item name="wcf.lootandorder.class.4"><![CDATA[Schurke]]></item>
+			<item name="wcf.lootandorder.class.5"><![CDATA[Priester]]></item>
+			<item name="wcf.lootandorder.class.7"><![CDATA[Schamane]]></item>
+			<item name="wcf.lootandorder.class.8"><![CDATA[Magier]]></item>
+			<item name="wcf.lootandorder.class.9"><![CDATA[Hexenmeister]]></item>
+			<item name="wcf.lootandorder.class.11"><![CDATA[Druide]]></item>
+			<item name="wcf.lootandorder.race.1"><![CDATA[Mensch]]></item>
+			<item name="wcf.lootandorder.race.2"><![CDATA[Orc]]></item>
+			<item name="wcf.lootandorder.race.3"><![CDATA[Zwerg]]></item>
+			<item name="wcf.lootandorder.race.4"><![CDATA[Nachtelf]]></item>
+			<item name="wcf.lootandorder.race.5"><![CDATA[Untoter]]></item>
+			<item name="wcf.lootandorder.race.6"><![CDATA[Tauren]]></item>
+			<item name="wcf.lootandorder.race.7"><![CDATA[Gnom]]></item>
+			<item name="wcf.lootandorder.race.8"><![CDATA[Troll]]></item>
+			<item name="wcf.lootandorder.race.95"><![CDATA[Himmelsgeborener des Hohen Ordens]]></item>
+			<item name="wcf.lootandorder.race.96"><![CDATA[Himmelsgeborener der Windformer]]></item>
+		</category>
+	</import>
+</language>

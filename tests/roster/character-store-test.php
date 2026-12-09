@@ -1,0 +1,142 @@
+<?php
+// Integrationstest für CharacterStore gegen eine lokale Testinstanz mit installiertem Roster-Paket.
+// Aufruf (als Webserver-Benutzer, z. B. www-data):
+//   php tests/roster/character-store-test.php /var/www/wsc
+// Alles läuft in einer äußeren Transaktion, die am Ende zurückgerollt wird (WoltLab schachtelt über Savepoints):
+// die Instanz bleibt unverändert. Testdaten: bereinigte Phase-2-Fixtures (tests/fixtures/blizzard-forever/).
+// Nur für lokale Testinstanzen, nie gegen eine Instanz mit echten Daten.
+declare(strict_types=1);
+
+use wcf\system\lootandorder\CharacterData;
+use wcf\system\lootandorder\CharacterStore;
+use wcf\system\WCF;
+
+$wscDir = rtrim($argv[1] ?? '', '/');
+if ($wscDir === '' || !is_file($wscDir . '/global.php')) {
+    fwrite(STDERR, "usage: php tests/roster/character-store-test.php <wsc-dir>\n");
+    exit(2);
+}
+$fixtures = __DIR__ . '/../fixtures/blizzard-forever/';
+chdir($wscDir);
+require $wscDir . '/global.php';
+
+$load = static fn (string $f): array => json_decode(file_get_contents($fixtures . $f), true, 512, JSON_THROW_ON_ERROR);
+$checks = 0;
+$failed = 0;
+$check = static function (bool $ok, string $label) use (&$checks, &$failed): void {
+    $checks++;
+    if (!$ok) {
+        $failed++;
+        echo "FAIL: {$label}\n";
+    }
+};
+$db = WCF::getDB();
+$scalar = static function (string $sql, array $params = []) use ($db) {
+    $statement = $db->prepare($sql);
+    $statement->execute($params);
+
+    return $statement->fetchSingleColumn();
+};
+$exec = static function (string $sql, array $params = []) use ($db): void {
+    $db->prepare($sql)->execute($params);
+};
+$owner = static fn (int $blizzardID) => $scalar(
+    "SELECT ctu.userID FROM wcf1_lootandorder_character_to_user ctu
+     JOIN wcf1_lootandorder_character c ON c.characterID = ctu.characterID
+     WHERE c.region = 'eu' AND c.blizzardCharacterID = ?",
+    [$blizzardID]
+);
+$exists = static fn (int $blizzardID): bool => (int)$scalar(
+    "SELECT COUNT(*) FROM wcf1_lootandorder_character WHERE region = 'eu' AND blizzardCharacterID = ?",
+    [$blizzardID]
+) === 1;
+
+// Kontoprofil wie /profile/user/wow aus den Roster-Fixtures (Feldstruktur laut WoW-Profil-API: wow_accounts[].characters[])
+$roster = $load('guild-roster.json')['members'];
+$asAccountCharacter = static fn (array $m): array => [
+    'character' => ['href' => "https://eu.api.blizzard.com/profile/wow/character/{$m['character']['slug']}?namespace=profile-forever-eu"],
+    'id' => $m['character']['id'],
+    'name' => $m['character']['name'],
+    'level' => $m['character']['level'],
+    'playable_class' => ['id' => $m['character']['playable_class']['id']],
+    'playable_race' => ['id' => $m['character']['playable_race']['id']],
+    'faction' => ['type' => $m['character']['faction']['type']],
+];
+$accountA = CharacterData::fromAccountProfile(['wow_accounts' => [
+    ['id' => 1, 'characters' => array_map($asAccountCharacter, array_slice($roster, 0, 3))],
+]]);
+$accountB = CharacterData::fromAccountProfile(['wow_accounts' => [
+    ['id' => 2, 'characters' => array_map($asAccountCharacter, array_slice($roster, 2, 2))],
+]]);
+$check(count($accountA) === 3 && count($accountB) === 2, 'account fixtures: 3 + 2 characters');
+[$c1, $c2, $c3, $c4] = array_column(array_slice($roster, 0, 4), 'character');
+
+$db->beginTransaction();
+try {
+    $exec(
+        "INSERT INTO wcf1_user (username, email, password, registrationDate) VALUES (?, ?, ?, ?), (?, ?, ?, ?)",
+        ['lo-store-test-a', 'a@example.invalid', 'invalid:', TIME_NOW, 'lo-store-test-b', 'b@example.invalid', 'invalid:', TIME_NOW]
+    );
+    $userA = (int)$scalar("SELECT userID FROM wcf1_user WHERE username = 'lo-store-test-a'");
+    $userB = (int)$scalar("SELECT userID FROM wcf1_user WHERE username = 'lo-store-test-b'");
+
+    // 1) Verknüpfen: 3 Charaktere, Konto gespeichert
+    $count = CharacterStore::linkBattleNetAccount($userA, 'eu', 'acct-a', $accountA, 1000);
+    $check($count === 3, 'link A: 3 characters');
+    $check(CharacterStore::getUserIDByAccount('eu', 'acct-a') === $userA, 'link A: account → user');
+    $check(CharacterStore::hasAccount($userA) && !CharacterStore::hasAccount($userB), 'hasAccount');
+    $check((int)$owner($c1['id']) === $userA && (int)$owner($c3['id']) === $userA, 'link A: owner of c1, c3');
+    $check($scalar("SELECT name FROM wcf1_lootandorder_character WHERE blizzardCharacterID = ?", [$c1['id']]) === $c1['name'], 'link A: name stored');
+
+    // 2) Main-Kennzeichen bleibt beim erneuten Einlesen desselben Benutzers erhalten
+    $exec("UPDATE wcf1_lootandorder_character_to_user SET isMain = 1 WHERE characterID = (SELECT characterID FROM wcf1_lootandorder_character WHERE blizzardCharacterID = ?)", [$c3['id']]);
+    CharacterStore::linkBattleNetAccount($userA, 'eu', 'acct-a', $accountA, 2000);
+    $check((int)$scalar("SELECT ctu.isMain FROM wcf1_lootandorder_character_to_user ctu JOIN wcf1_lootandorder_character c USING (characterID) WHERE c.blizzardCharacterID = ?", [$c3['id']]) === 1, 'refresh A: isMain kept');
+    $check((int)$scalar("SELECT ctu.time FROM wcf1_lootandorder_character_to_user ctu JOIN wcf1_lootandorder_character c USING (characterID) WHERE c.blizzardCharacterID = ?", [$c3['id']]) === 1000, 'refresh A: link time kept');
+
+    // 3) Offiziers-Zuordnung von c4 an A; Battle.net-Nachweis von B übernimmt c3 und c4 (Vorrang), Main geht verloren
+    $exec(
+        "INSERT INTO wcf1_lootandorder_character (region, blizzardCharacterID, slug, name, level, classID, raceID, faction, guildRank, lastUpdate, time) VALUES ('eu', ?, ?, ?, 1, 1, 2, 'HORDE', 3, 0, 0)
+         ON DUPLICATE KEY UPDATE guildRank = 3",
+        [$c4['id'], $c4['slug'], $c4['name']]
+    );
+    $exec(
+        "INSERT INTO wcf1_lootandorder_character_to_user (characterID, userID, verification, isMain, time) SELECT characterID, ?, ?, 0, 1500 FROM wcf1_lootandorder_character WHERE blizzardCharacterID = ?",
+        [$userA, CharacterStore::VERIFICATION_OFFICER, $c4['id']]
+    );
+    $count = CharacterStore::linkBattleNetAccount($userB, 'eu', 'acct-b', $accountB, 3000);
+    $check($count === 2, 'link B: 2 characters');
+    $check((int)$owner($c3['id']) === $userB && (int)$owner($c4['id']) === $userB, 'link B: c3, c4 moved to B');
+    $check($scalar("SELECT ctu.verification FROM wcf1_lootandorder_character_to_user ctu JOIN wcf1_lootandorder_character c USING (characterID) WHERE c.blizzardCharacterID = ?", [$c4['id']]) === 'battlenet', 'link B: officer link replaced by proof');
+    $check((int)$scalar("SELECT ctu.isMain FROM wcf1_lootandorder_character_to_user ctu JOIN wcf1_lootandorder_character c USING (characterID) WHERE c.blizzardCharacterID = ?", [$c3['id']]) === 0, 'link B: isMain reset on owner change');
+    $check((int)$scalar("SELECT ctu.time FROM wcf1_lootandorder_character_to_user ctu JOIN wcf1_lootandorder_character c USING (characterID) WHERE c.blizzardCharacterID = ?", [$c3['id']]) === 3000, 'link B: link time reset on owner change');
+    $check((int)$owner($c1['id']) === $userA, 'link B: c1 stays with A');
+
+    // 4) Charakter verschwindet aus Konto A → Zuordnung weg, Datensatz (nicht in der Gilde) gelöscht
+    CharacterStore::linkBattleNetAccount($userA, 'eu', 'acct-a', array_slice($accountA, 1, 1), 4000);
+    $check($owner($c1['id']) === false && !$exists($c1['id']), 'refresh A without c1: c1 deleted (orphan)');
+    $check((int)$owner($c2['id']) === $userA, 'refresh A without c1: c2 kept');
+
+    // 5) Trennen: B verliert Nachweise; c4 (in der Gilde) bleibt als Datensatz, c3 (nicht in der Gilde) wird gelöscht
+    CharacterStore::unlinkBattleNetAccount($userB);
+    $check(CharacterStore::getUserIDByAccount('eu', 'acct-b') === null, 'unlink B: account removed');
+    $check($owner($c4['id']) === false && $exists($c4['id']), 'unlink B: guild character kept without owner');
+    $check(!$exists($c3['id']), 'unlink B: non-guild character deleted');
+
+    // 6) Benutzer löschen → Fremdschlüssel entfernen Konto und Zuordnungen
+    $exec("DELETE FROM wcf1_user WHERE userID = ?", [$userA]);
+    $check(CharacterStore::getUserIDByAccount('eu', 'acct-a') === null && $owner($c2['id']) === false, 'user deleted: account and links cascade');
+} catch (\Throwable $e) {
+    // WoltLabs Exception-Handler gibt HTML aus und beendet mit Exit-Code 0; hier ausdrücklich als Fehlschlag werten
+    $failed++;
+    echo 'FAIL: exception ' . get_class($e) . ': ' . $e->getMessage() . "\n";
+    if ($e->getPrevious() !== null) {
+        echo '  caused by: ' . $e->getPrevious()->getMessage() . "\n";
+    }
+} finally {
+    $db->rollBackTransaction();
+}
+$check(CharacterStore::getUserIDByAccount('eu', 'acct-a') === null && !$exists($c2['id']), 'rollback: instance unchanged');
+
+echo "character-store-test: {$checks} checks, {$failed} failed\n";
+exit($failed === 0 ? 0 : 1);
