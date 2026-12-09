@@ -19,12 +19,13 @@ function credentials() {
   return { user, password };
 }
 
-// Opens <base>/acp/ and logs in if the login form is shown. Throws if the form is still shown afterwards.
+// Opens <base>/acp/ and logs in if the login form is shown (or confirms the password of a frontend session). Throws if the form is still shown afterwards.
 async function acpLogin(page, base) {
   await page.goto(`${base}/acp/`);
   if (await page.locator('input[name=password]').count()) {
     const { user, password } = credentials();
-    await page.fill('input[name=username]', user);
+    // ein im Frontend angemeldeter Benutzer bestätigt im ACP nur sein Passwort (kein Feld für den Benutzernamen)
+    if (await page.locator('input[name=username]').count()) await page.fill('input[name=username]', user);
     await page.fill('input[name=password]', password);
     await Promise.all([page.waitForLoadState('load'), page.click('form [type=submit]')]);
     await page.waitForLoadState('networkidle');

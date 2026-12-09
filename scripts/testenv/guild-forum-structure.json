@@ -1,0 +1,164 @@
+{
+  "_comment": "Forenstruktur für eine Feierabendgilde (Schritt 1 „Basis“, docs/guild-forum-structure.md). Reihenfolge = Anlage-Reihenfolge; parent = Titel des übergeordneten Eintrags. type: category | board. acl: Rechte je Benutzergruppe auf diesem Eintrag (grant/deny), nicht genannte Rechte bleiben auf „Standard“ (Gruppenrechte bzw. Vererbung). Achtung: Hat im Forum mindestens eine Gruppe des Benutzers einen Eintrag für ein Recht, zählen nur diese Einträge (eines davon „Ja“ genügt); die allgemeinen Gruppenrechte der übrigen Gruppen zählen dann nicht. Ein „Nein“ für „Registrierte Benutzer“ oder „Jeder“ braucht deshalb ein „Ja“ für Offizier und Administratoren.",
+  "boards": [
+    {
+      "title": "Willkommen bei Loot & Order",
+      "type": "category",
+      "description": "Alles Wichtige für Mitglieder, Gäste und Bewerber."
+    },
+    {
+      "title": "Ankündigungen",
+      "type": "board",
+      "parent": "Willkommen bei Loot & Order",
+      "description": "Neuigkeiten der Gildenleitung. Themen starten die Offiziere, antworten dürfen alle Mitglieder.",
+      "acl": {
+        "Registrierte Benutzer": {
+          "canStartThread": "deny"
+        },
+        "Offizier": {
+          "canStartThread": "grant"
+        },
+        "Administratoren": {
+          "canStartThread": "grant"
+        }
+      }
+    },
+    {
+      "title": "Gildeninfo & Regeln",
+      "type": "board",
+      "parent": "Willkommen bei Loot & Order",
+      "description": "Wer wir sind und wie wir spielen: entspannt nach Feierabend, ohne Pflichttermine. Gepflegt von den Offizieren.",
+      "acl": {
+        "Registrierte Benutzer": {
+          "canStartThread": "deny",
+          "canReplyThread": "deny",
+          "canReplyOwnThread": "deny"
+        },
+        "Offizier": {
+          "canStartThread": "grant",
+          "canReplyThread": "grant",
+          "canReplyOwnThread": "grant"
+        },
+        "Administratoren": {
+          "canStartThread": "grant",
+          "canReplyThread": "grant",
+          "canReplyOwnThread": "grant"
+        }
+      }
+    },
+    {
+      "title": "Vorstellungen",
+      "type": "board",
+      "parent": "Willkommen bei Loot & Order",
+      "description": "Neu dabei? Erzähl kurz, wer du bist, was du spielst und wann du meistens online bist."
+    },
+    {
+      "title": "Bewerbungen",
+      "type": "category",
+      "description": "Der Weg in die Gilde. Zum Bewerben bitte registrieren und anmelden; danach erscheint hier das Forum „Bewerbung einreichen“."
+    },
+    {
+      "title": "Bewerbung einreichen",
+      "type": "board",
+      "parent": "Bewerbungen",
+      "description": "Du möchtest zu uns? Bewirb dich hier über das Formular. Dein Thema sehen nur du und die Offiziere.",
+      "isPrivate": true
+    },
+    {
+      "title": "Gildenleben",
+      "type": "category",
+      "description": "Raids, Gruppen, Klassen und Berufe."
+    },
+    {
+      "title": "Raids & Termine",
+      "type": "board",
+      "parent": "Gildenleben",
+      "description": "Absprachen zu Raids und Gildenabenden. Die Termine selbst stehen im Kalender."
+    },
+    {
+      "title": "Dungeons & Gruppensuche",
+      "type": "board",
+      "parent": "Gildenleben",
+      "description": "Spontan eine Gruppe für heute Abend? Hier findest du Mitspieler für Dungeons, Quests und zum Leveln."
+    },
+    {
+      "title": "Klassen, Talente & Fragen",
+      "type": "board",
+      "parent": "Gildenleben",
+      "description": "Fragen und Tipps zu Klassen, Talenten und Ausrüstung. Ausführliche Anleitungen stehen bei den Guides.",
+      "enableBestAnswer": true
+    },
+    {
+      "title": "Berufe & Handel",
+      "type": "board",
+      "parent": "Gildenleben",
+      "description": "Wer stellt was her, wer braucht welche Materialien? Gegenseitige Hilfe innerhalb der Gilde."
+    },
+    {
+      "title": "Abwesenheiten",
+      "type": "board",
+      "parent": "Gildenleben",
+      "description": "Urlaub, Schichtdienst oder einfach keine Zeit? Kurz Bescheid geben hilft bei der Raidplanung. Nur für angemeldete Benutzer sichtbar.",
+      "acl": {
+        "Gäste": {
+          "canViewBoard": "deny",
+          "canEnterBoard": "deny"
+        }
+      }
+    },
+    {
+      "title": "Taverne",
+      "type": "category",
+      "description": "Für alles abseits von Azeroth."
+    },
+    {
+      "title": "Plauderecke",
+      "type": "board",
+      "parent": "Taverne",
+      "description": "Feierabendgespräche, Hobbys, Musik: alles, was nichts mit dem Spiel zu tun hat."
+    },
+    {
+      "title": "Screenshots & Erlebnisse",
+      "type": "board",
+      "parent": "Taverne",
+      "description": "Lustige Momente, schöne Orte und erste Erfolge aus Azeroth."
+    },
+    {
+      "title": "Feedback & Vorschläge",
+      "type": "board",
+      "parent": "Taverne",
+      "description": "Ideen und Kritik zur Gilde und zum Forum."
+    },
+    {
+      "title": "Offiziersbereich",
+      "type": "category",
+      "description": "Nur für Offiziere.",
+      "acl": {
+        "Jeder": {
+          "canViewBoard": "deny",
+          "canEnterBoard": "deny"
+        },
+        "Offizier": {
+          "canViewBoard": "grant",
+          "canEnterBoard": "grant"
+        },
+        "Administratoren": {
+          "canViewBoard": "grant",
+          "canEnterBoard": "grant"
+        }
+      }
+    },
+    {
+      "title": "Offiziersbesprechung",
+      "type": "board",
+      "parent": "Offiziersbereich",
+      "description": "Interne Absprachen der Gildenleitung."
+    },
+    {
+      "title": "Bewerbungsbesprechung",
+      "type": "board",
+      "parent": "Offiziersbereich",
+      "description": "Einschätzungen zu laufenden Bewerbungen. Die Bewerbung selbst bleibt im Forum „Bewerbung einreichen“."
+    }
+  ]
+}
