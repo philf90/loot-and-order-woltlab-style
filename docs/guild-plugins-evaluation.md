@@ -167,8 +167,10 @@ kommen. Vorher entscheiden, welche Quelle gilt (manuelles Profilfeld oder API).
    ACP-Übersicht; 0.1.2 Slug-Prüfung; 0.2.0 Seite „Gilden-Roster“ (Grid View des Core statt List View, weil das Roster
    eine Tabelle ist) mit Gruppenrecht; 0.3.0 Main-Auswahl; 0.4.0 Main in der Profil-Sidebar; 0.5.0
    ACP-Zuordnung durch Offiziere (endet, wenn der Charakter die Gilde verlässt); 0.6.0 30-Tage-Aktualisierung
-   (gestaffelte Profilabrufe mit ID-Vergleich, Löschung nach 30 Tagen ohne Erfolg). Verknüpfung des Inhabers und
-   Cronjob-Lauf auf der Testinstanz belegt. Alle Punkte der Phase 3 umgesetzt.
+   (gestaffelte Profilabrufe mit ID-Vergleich, Löschung nach 30 Tagen ohne Erfolg); 0.6.1 Tests für den API-Client
+   mit zwei Korrekturen der Fehlerbehandlung. Verknüpfung des Inhabers und Cronjob-Lauf auf der Testinstanz belegt.
+   Alle Punkte der Phase 3 umgesetzt. Entschieden 2026-12-09: Gäste dürfen das Roster sehen; Offiziersrechte werden
+   im Zielsystem eingerichtet.
 4. **Bewerbung:** Charakter-Check und Live-Anzeige zum Themenformular. Vorher prüfen, ob das Themenformular eine
    serverseitige Prüfung erlaubt. Fertig, wenn Offiziere ohne Rückfragen bewerten können.
 5. **Danach:** Rang → Gruppe (danach Discord-Sync), Raid-Rolle im Kalender, Prio-3-Anzeigen.

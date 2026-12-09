@@ -3,7 +3,7 @@
 namespace wcf\system\lootandorder;
 
 use GuzzleHttp\ClientInterface;
-use GuzzleHttp\Exception\ClientException;
+use GuzzleHttp\Exception\BadResponseException;
 use GuzzleHttp\Psr7\Request;
 use Psr\Http\Client\ClientExceptionInterface;
 use wcf\system\io\HttpFactory;
@@ -181,7 +181,12 @@ final class BlizzardApiClient
             ? JSON::encode(self::$appToken)
             : RegistryHandler::getInstance()->get(self::REGISTRY_PACKAGE, self::REGISTRY_TOKEN);
         if ($cached !== null) {
-            $data = JSON::decode($cached, true);
+            try {
+                $data = JSON::decode($cached, true);
+            } catch (\Throwable) {
+                // kaputter Eintrag: wie kein Eintrag behandeln, sonst schlüge jeder Abruf bis zum Löschen fehl
+                $data = null;
+            }
             if (
                 \is_array($data)
                 && isset($data['token'], $data['expires'], $data['clientId'])
@@ -218,13 +223,14 @@ final class BlizzardApiClient
     }
 
     /**
-     * Führt die Anfrage aus; 404 → null, andere Fehler → BlizzardApiException (ohne Token im Text).
+     * Führt die Anfrage aus; 404 → null, andere Fehler → BlizzardApiException (ohne Token im Text). Bei HTTP-Fehlern
+     * (4xx und 5xx) nur Status, Methode und URL ohne Query, nicht die Antwort des Servers.
      */
     private function request(Request $request): ?array
     {
         try {
             $response = $this->getHttpClient()->send($request);
-        } catch (ClientException $e) {
+        } catch (BadResponseException $e) {
             if ($e->getResponse()->getStatusCode() === 404) {
                 return null;
             }

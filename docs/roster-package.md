@@ -5,7 +5,7 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.6.0 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-09, Update von Paket 18)**.
+Stand: **0.6.1 gebaut und lokal getestet (2026-12-09)**; auf der Testinstanz läuft 0.6.0 (Update von Paket 18).
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
 Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
 (Abschnitt „Auswertung der Verknüpfung“).
@@ -18,6 +18,14 @@ Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 C
 - 0.4.0: Box „Main-Charakter“ in der Profil-Sidebar.
 - 0.5.0: ACP-Zuordnung durch Offiziere (Rückfallweg ohne Battle.net-Verknüpfung).
 - 0.6.0: 30-Tage-Aktualisierung der Charakterdaten (gestaffelte Profilabrufe, Löschung nach 30 Tagen).
+- 0.6.1: Tests für den API-Client; zwei Korrekturen der Fehlerbehandlung, die der Test gefunden hat.
+
+Entscheidungen des Projektverantwortlichen vom 2026-12-09 zu den offenen Punkten:
+- Gastzugriff: „Es ist richtig, dass jeder das Roster sehen kann“. Der Wert „ja“ für die Gruppe „Jeder“ auf der
+  Testinstanz ist gewollt (Befund im Abschnitt „0.4.0 auf der Testinstanz“). Der Standard des Pakets bleibt
+  unverändert (Gäste nein); die Freigabe erfolgt im ACP über das Gruppenrecht.
+- Offiziersrechte: „Offiziere werden später im Zielsystem korrekt eingerichtet“. Auf der Testinstanz werden sie
+  nicht vergeben.
 
 ## 0.5.0 auf der Testinstanz (2026-12-09)
 
@@ -37,7 +45,8 @@ Hintergrund-Warteschlange des Core (`background-queue-perform`), die das Core-Sk
 | Fehlerprotokoll | weiterhin 2 Einträge (die alten von 0.1.0) |
 
 Für den Einsatz durch Offiziere muss der Projektverantwortliche deren Gruppe zwei Rechte geben: „Kann die
-Administrationsoberfläche aufrufen“ und „Kann Charaktere Benutzern zuordnen“.
+Administrationsoberfläche aufrufen“ und „Kann Charaktere Benutzern zuordnen“ (laut Entscheidung vom 2026-12-09 später
+im Zielsystem).
 
 ## 0.6.0 auf der Testinstanz (2026-12-09)
 
@@ -58,6 +67,69 @@ Erwartung: Die 5 verknüpften Charaktere des Projektverantwortlichen außerhalb 
 Einlesen (2026-12-09 13:37 UTC) aktualisiert. Sie werden ab 2026-12-16 fällig, dann gibt es die ersten echten
 Profilabrufe. Ob sie 200 liefern, zeigt die ACP-Übersicht („aktualisiert“ bzw. „nicht gefunden“). Bis dahin ist der
 echte Abruf auf dieser Instanz nicht belegt.
+
+## Versionshinweise 0.6.1 (2026-12-09)
+
+Anlass: Tests für den API-Client (eigene Aufgabe aus Phase 3, vom Projektverantwortlichen am 2026-12-09 bestätigt:
+„Ja als nächstes angehen“). Der neue Test hat zwei Schwächen in `BlizzardApiClient` gefunden, die 0.6.1 behebt:
+
+- **HTTP-Fehler 5xx:** Bisher fing der Client nur `ClientException` (4xx) mit eigenem Text ab. Ein 500 oder 503 lief
+  in den allgemeinen Zweig, und die Meldung enthielt den ganzen Text von Guzzle samt Antwort des Servers (z. B. eine
+  HTML-Fehlerseite) und der URL mit Query. Diese Meldung landet im Status von Gildenabgleich und Profilaktualisierung
+  in der ACP-Übersicht. Jetzt gilt für 4xx und 5xx dasselbe Format `HTTP 503 for GET https://…/pfad`
+  (`BadResponseException`, gemeinsame Basisklasse beider Fälle in Guzzle 7). Die ursprüngliche Exception bleibt als
+  Vorgänger erhalten.
+- **Kaputter Registry-Eintrag des App-Tokens:** `JSON::decode()` des Core wirft bei ungültigem JSON eine
+  `SystemException`. Die Aufrufer fangen nur `BlizzardApiException`, also wäre jeder Abruf bis zum Löschen des
+  Eintrags fehlgeschlagen, auch im Cronjob. Jetzt gilt ein unlesbarer Eintrag wie kein Eintrag, und es wird ein neues
+  Token geholt. Der Eintrag wird nur vom Paket selbst geschrieben; ein solcher Fall ist bisher nicht aufgetreten.
+- **Neuer Test** `tests/roster/api-client-test.php` (Integrationstest gegen eine lokale Instanz, siehe „Tests 0.6.1“).
+  Der Build prüft seine PHP-Syntax und die von `character-store-test.php`. Ausführen kann ihn die CI nicht, weil er
+  eine installierte Instanz mit Datenbank braucht.
+- Sonst keine Änderungen (keine Sprachvariablen, keine Datenbank).
+
+## Tests 0.6.1 (lokal, 2026-12-09)
+
+`tests/roster/api-client-test.php`, als `www-data` gegen die lokale Instanz:
+
+- Es setzt eigene, erfundene Zugangsdaten und die Region `us` als Konstanten vor dem Laden von WoltLab;
+  `options.inc.php` definiert nur fehlende Konstanten. Die ACP-Werte der Instanz bleiben unberührt.
+- HTTP-Antworten kommen aus Guzzles `MockHandler`, eingesetzt in die private Eigenschaft des Clients. Keine Anfrage
+  geht an Blizzard.
+- Registry und Core-Klassen (`JSON`, `StringUtil`) sind echt. Eine neue PHP-Anfrage wird nachgestellt, indem die
+  Registry geschrieben und ihr Cache geleert wird.
+- Der Teil ohne Zugangsdaten läuft als eigener Prozess.
+- Der Registry-Eintrag `appToken` wird am Ende wiederhergestellt; lokal gab es vorher keinen.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `scripts/build-roster.sh` | gültig; Logiktests 33, 20 und 12 Prüfungen, 0 Fehler; 39 508 Byte, SHA-256 `9d008b93c63ce3eec939b4e2700fe6e6160e04ee4d1b102b6eb825df8b802785` |
+| `tests/roster/api-client-test.php` gegen den Client von 0.6.0 | 94 Prüfungen, **3 Fehler**: Meldung bei 500 und bei 503 (Guzzle-Text mit Antwort des Servers statt `HTTP <Status> for …`), kaputter Registry-Eintrag |
+| `tests/roster/api-client-test.php` gegen 0.6.1 (installiert per Update 0.6.0 → 0.6.1, `step=success`) | 94 Prüfungen, 0 Fehler (davon 5 im Teil ohne Zugangsdaten) |
+| – Token-Anfrage | POST an `https://oauth.battle.net/token`, Basic-Auth aus getrimmter Client-ID und Secret, `grant_type=client_credentials` |
+| – Abruf | `https://us.api.blizzard.com/profile/wow/character/m01?namespace=profile-forever-us`, Bearer-Token, Secret nicht gesendet; Slug kodiert (`../a b` → `..%2Fa%20b`) |
+| – zweiter Abruf in derselben Anfrage | kein zweites Token, auch wenn die Registry das neue Token noch nicht liefert (Verhalten von `RegistryHandler::set()`, siehe 0.1.1) |
+| – Registry | Schlüssel `token`, `expires` (= jetzt + `expires_in`), `clientId` als SHA-256; weder Secret noch Client-ID im Klartext; neue Anfrage nutzt das gespeicherte Token |
+| – Ablauf | 301 s Rest: weiterverwenden; 300 s Rest: erneuern |
+| – erneuern statt verwenden | andere Client-ID, fehlende Schlüssel, Liste, kein JSON |
+| – `expires_in` fehlt / als Text | 3600 s |
+| – fehlerhafte Token-Antwort (ohne, leeres, nicht-Text-`access_token`, 404) | `Token response without access_token`, kein Abruf, nichts gespeichert |
+| – Token 401 | `HTTP 401 for POST https://oauth.battle.net/token`, keine Zugangsdaten in der Meldungskette |
+| – 404 bei Profil, Status, Gilde, Roster, Kontoübersicht | je `null`; Kontoübersicht mit dem Benutzer-Token |
+| – 401, 403, 429, 500, 503 | `HTTP <Status> for GET <URL ohne Query>`, Vorgänger erhalten, kein Token in der Meldungskette |
+| – Verbindungsfehler | `Request failed for GET <URL>: cURL error 28 …` |
+| – 200 ohne JSON-Objekt (abgeschnitten, HTML, leer, `null`, Text, Zahl) | `Invalid JSON from <URL>`, also Fehler und nicht „nicht gefunden“ |
+| – `userinfo` | 200 → Daten; 404 → `userinfo returned 404`; keine Token-Anfrage |
+| – ohne Zugangsdaten (eigener Prozess) | `isConfigured()` falsch; ungültige Region → `eu`; ein gespeichertes Token wird nicht verwendet (Hash passt nicht); `Blizzard API client is not configured`, keine Anfrage |
+| Gegenprobe (je ein Fehler eingebaut, danach zurückgesetzt) | alle 10 gemeldet: Ablaufpuffer 299 s, ohne Client-ID-Vergleich, ohne Token-Kopie der Anfrage, 404 nicht als `null`, Registry nicht geschrieben, Secret in der Registry, Query in Meldungen, ohne Konfigurationsprüfung, nur `ClientException` (Stand 0.6.0), kaputter Eintrag wirft; danach Client identisch mit dem Paket |
+| `tests/roster/character-store-test.php` (Regression, Fixture-Daten vorher entfernt und danach wieder eingespielt) | 92 Prüfungen, 0 Fehler |
+| Fehlerprotokoll | ein sauberer Testlauf erzeugt keinen Eintrag (vorher und nachher 19 lokale Einträge des Tages; 6 davon aus den Gegenproben dieses Tests, die übrigen aus früheren lokalen Tests) |
+| Registry danach | wie vorher: nur `guildSync` und `profileRefresh` |
+
+Nicht geprüft (bewusst nicht im Client, nur festgehalten): Lehnt Blizzard ein gespeichertes, noch nicht abgelaufenes
+App-Token mit 401 ab, verwirft der Client es nicht. Abrufe schlagen dann bis zum Ablauf fehl (höchstens etwa 24
+Stunden laut `expires_in` aus Phase 2). Ein Wechsel der Client-ID verwirft das Token bereits. Ob ein solcher Fall bei
+Blizzard vorkommt, ist nicht belegt; deshalb kein Code auf Verdacht.
 
 ## Versionshinweise 0.6.0 (2026-12-09)
 
@@ -272,7 +344,8 @@ Das Paket-Update hat den Wert nicht gesetzt:
 - Lokal steht nach demselben Update 0.3.0 → 0.4.0 weiterhin „Jeder“ = 0 und „Gäste“ = 0.
 
 Wer den Wert wann geändert hat, ist nicht festgestellt. Ob Gäste Roster und Main sehen sollen, entscheidet der
-Projektverantwortliche; nicht geändert.
+Projektverantwortliche; nicht geändert. **Entschieden 2026-12-09:** „Es ist richtig, dass jeder das Roster sehen
+kann“.
 
 ## Versionshinweise 0.3.0 (2026-12-09)
 

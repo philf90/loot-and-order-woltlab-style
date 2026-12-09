@@ -9,7 +9,7 @@
 #                                          templateListener.xml, language/*.xml
 #   dist/roster/SHA256SUMS
 # Zwischenstände in build/roster-stage/ (nicht versioniert). Prüft: XML gegen die WoltLab-XSDs 6.2.9 (Commit und
-# SHA-256 gepinnt wie scripts/build-avatars.sh), PHP-Syntax, Logiktest gegen die bereinigten API-Fixtures, jede in
+# SHA-256 gepinnt wie scripts/build-avatars.sh), PHP-Syntax (auch der Integrationstests), Logiktest gegen die bereinigten API-Fixtures, jede in
 # PHP/Templates/XML verwendete Sprachvariable in jeder Sprachdatei, Klassen- und Volk-IDs der Fixtures übersetzt,
 # Logiktest ResponseShape.
 set -euo pipefail
@@ -89,6 +89,8 @@ xmllint --noout --schema "$XSD_DIR/eventListener.xsd" "$STAGE/package/eventListe
 xmllint --noout --schema "$XSD_DIR/templateListener.xsd" "$STAGE/package/templateListener.xml"
 for f in "$STAGE"/package/language/*.xml; do xmllint --noout --schema "$XSD_DIR/language.xsd" "$f"; done
 find "$STAGE/files" -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+php -l tests/roster/character-store-test.php > /dev/null
+php -l tests/roster/api-client-test.php > /dev/null
 php tests/roster/character-data-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/response-shape-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/slug-check-test.php "$STAGE/files/lib" | tail -1
