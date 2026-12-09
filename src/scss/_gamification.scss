@@ -1,0 +1,114 @@
+// Fremdpaket „Gamification — Benutzerlevel und Fortschritt“ (Darkwood.Design 6.2.1, Paket auf der Testinstanz seit
+// 2026-12-08; Rückmeldung: kommt auf die Zielseite, an die Horde-Palette anpassen). Markup und Regeln des Pakets aus
+// der ausgelieferten Seite bzw. dem kompilierten CSS der Testinstanz (docs/development-environment.md §5c-24):
+//   - Autorenspalte (Beitrag, Konversation): div.userLevelContainer.level-N > div.userLevel + a.username > span;
+//     das Paket blendet den Core-Namen aus und setzt background je Stufe (.userLevelContainer.level-N, 0-2-0) sowie
+//     .userLevelContainer .username { background-color: var(--wcfSidebarBackground); color: var(--wcfSidebarText) }.
+//     Im Beitrag stellt das Pergamentblatt --wcfSidebarText auf Pergamentschrift um (_messages.scss), das Namensfeld
+//     bleibt aber Stahl: Name 1,18 : 1 (QS-Befund 0.6.32). Farben hier daher ausdrücklich, nicht über Variablen.
+//   - Box design.darkwood.userlevel.gamification.box: .gamificationMeter > .meter > span[style=width] + .progress > p.
+// Die Regeln greifen nur, wenn das Paket dieses Markup ausgibt; ohne Paket bleiben sie wirkungslos.
+
+// Stufen: (erstes Level, Hintergrund, Ziffer, Kante). Stufe 1 umfasst Level 1–9, jede weitere zehn Level.
+$lo-level-tiers: (
+	(1, linear-gradient(180deg, $lo-level-1-a, $lo-level-1-b), $lo-level-1-text, $lo-level-edge),
+	(10, linear-gradient(180deg, $lo-level-10-a, $lo-level-10-b), $lo-level-10-text, $lo-level-edge),
+	(20, linear-gradient(180deg, $lo-level-20-a, $lo-level-20-b), $lo-level-20-text, $lo-level-edge),
+	(30, linear-gradient(180deg, $lo-level-30-a, $lo-level-30-b), $lo-level-30-text, $lo-level-edge),
+	(40, linear-gradient(180deg, $lo-level-40-a, $lo-level-40-b), $lo-level-40-text, $lo-level-edge),
+	(50, linear-gradient(180deg, $lo-level-50-a, $lo-level-50-b), $lo-level-50-text, $lo-level-edge),
+	(60, linear-gradient(180deg, $lo-level-60-a, $lo-level-60-b), $lo-level-60-text, $lo-level-edge),
+	(70, linear-gradient(180deg, $lo-level-70-a, $lo-level-70-b), $lo-level-70-text, $lo-level-edge),
+	(80, linear-gradient(180deg, $lo-level-80-a, $lo-level-80-b), $lo-level-80-text, $lo-level-edge-red),
+	(90, linear-gradient(180deg, $lo-level-90-a, $lo-level-90-b), $lo-level-90-text, $lo-level-edge-gold),
+	(100, linear-gradient(90deg, $lo-level-100-a, $lo-level-100-b), $lo-level-100-text, $lo-level-edge),
+	(110, linear-gradient(90deg, $lo-level-110-a, $lo-level-110-b), $lo-level-110-text, $lo-level-edge),
+	(120, linear-gradient(90deg, $lo-level-120-a, $lo-level-120-b), $lo-level-120-text, $lo-level-edge-red),
+	(130, linear-gradient(90deg, $lo-level-130-a, $lo-level-130-b), $lo-level-130-text, $lo-level-edge),
+	(140, linear-gradient(90deg, $lo-level-140-a, $lo-level-140-b), $lo-level-140-text, $lo-level-edge-gold)
+);
+
+// Grundform (gilt auch für Level ab 150, für die das Paket keine Stufe kennt: dort Höchststufe)
+html .userLevelContainer {
+	background: linear-gradient(90deg, $lo-level-140-a, $lo-level-140-b);
+	border: 1px solid $lo-level-edge-gold;
+	border-radius: 2px;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 2px rgba(0, 0, 0, 0.45);
+
+	.userLevel {
+		// Grundschrift: in Cinzel ist die „1“ vom römischen „I“ kaum zu unterscheiden (Vorschau 0.6.33).
+		// 19 statt 18 px (Paket): fett (Paket: 700) ist erst ab 14 pt = 18,67 px große Schrift nach WCAG 1.4.3 – damit
+		// gilt für die Ziffer 3 : 1 (scripts/check-contrast.py, Klasse U); mit 18 px lagen 7 Stufen unter 4,5 : 1 (0.6.35).
+		color: $lo-level-140-text;
+		font-size: 19px;
+		text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
+	}
+
+	// Namensfeld: Stahl wie die Erwähnungsmarke im Beitrag, Name in Hellgold (9,77 : 1), :hover Gold (7,45 : 1)
+	.username {
+		background-color: $lo-steel;
+		border-radius: 1px;
+		box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+		color: $lo-gold-light;
+
+		&:hover,
+		&:focus-visible {
+			color: $lo-gold;
+		}
+
+		span {
+			color: inherit;
+		}
+	}
+}
+
+@each $tier in $lo-level-tiers {
+	$from: nth($tier, 1);
+	$to: if($from == 1, 9, $from + 9);
+	$selectors: ();
+
+	@for $level from $from through $to {
+		$selectors: append($selectors, unquote('html .userLevelContainer.level-#{$level}'), comma);
+	}
+
+	#{$selectors} {
+		background: nth($tier, 2);
+		border-color: nth($tier, 4);
+
+		.userLevel {
+			color: nth($tier, 3);
+		}
+	}
+}
+
+// Fortschrittsbalken (eigenständige Box und in „Dein Charakter“)
+.gamificationMeter {
+	.meter {
+		background: $lo-meter-track;
+		border: 1px solid $lo-meter-track-edge;
+		border-radius: 2px;
+		box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7);
+		height: 14px;
+
+		> span {
+			background: linear-gradient(180deg, $lo-meter-fill-a, $lo-meter-fill-b);
+			border-radius: 1px;
+			box-shadow: inset 0 0 0 1px $lo-meter-fill-edge, inset 0 1px 0 rgba(255, 255, 255, 0.25);
+		}
+	}
+
+	.progress p {
+		margin-top: 6px;
+	}
+}
+
+// Eingebettet in „Dein Charakter“ (content/boxes/character-box.tpl, Block .loCharacterBox__progress): zwischen Profil und
+// Links; die eigenständige Box des Pakets entfällt dann (sonst doppelt). Nur wenn die Einbettung tatsächlich ausgegeben
+// wurde – ohne Paket oder ohne Box bleibt alles wie bisher.
+.loCharacterBox__progress {
+	margin-top: 12px;
+}
+
+body:has(.loCharacterBox__progress) .box[data-box-identifier="design.darkwood.userlevel.gamification.box"] {
+	display: none;
+}

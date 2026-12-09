@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Installationspaket (A1 = b): File-PIP (Cinzel + Lizenz nach WCF_DIR/font/lootandorder/) und Style-PIP. -->
+<package name="@@LO_PACKAGE@@" xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/package.xsd">
+	<packageinformation>
+		<packagename><![CDATA[@@LO_STYLENAME@@]]></packagename>
+		<version>@@LO_VERSION@@</version>
+		<date>@@LO_DATE@@</date>
+		<!-- Lizenz: Entscheidung des Projektverantwortlichen 2026-12-08 (LICENSE, docs/license-information.md) -->
+		<license><![CDATA[Code (SCSS, Variablen, Skripte): MIT. Grafiken: alle Rechte vorbehalten, Nutzung nur für Loot & Order (enthalten Marken und Motive von Blizzard Entertainment). Schrift Cinzel: SIL Open Font License 1.1.]]></license>
+		<license language="en"><![CDATA[Code (SCSS, variables, scripts): MIT. Graphics: all rights reserved, for use by Loot & Order only (they contain trademarks and motifs of Blizzard Entertainment). Font Cinzel: SIL Open Font License 1.1.]]></license>
+	</packageinformation>
+	<authorinformation>
+		<author><![CDATA[@@LO_AUTHOR@@]]></author>
+	</authorinformation>
+	<requiredpackages>
+		<requiredpackage minversion="6.2.9">com.woltlab.wcf</requiredpackage>
+	</requiredpackages>
+	<excludedpackages>
+		<excludedpackage version="7.0.0 Alpha 1">com.woltlab.wcf</excludedpackage>
+	</excludedpackages>
+	<instructions type="install">
+		<instruction type="file">files.tar</instruction>
+		<instruction type="style" default="true">style.tgz</instruction>
+	</instructions>
+	<!-- Update aus jeder 0.x-Version: Style-PIP aktualisiert den vorhandenen Stil desselben Pakets
+	     (StyleHandler::getStyleByName), Stil-ID bleibt. Ohne default, damit eine spätere Wahl des
+	     Standardstils durch die Administration nicht überschrieben wird. -->
+	<instructions type="update" fromversion="0.*">
+		<instruction type="file">files.tar</instruction>
+		<instruction type="style">style.tgz</instruction>
+	</instructions>
+</package>

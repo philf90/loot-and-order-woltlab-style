@@ -1,0 +1,221 @@
+// ---------------------------------------------------------------------------
+// Hauptnavigation (Desktop). Farben über native Variablen (wcfHeaderMenu*); hier nur Form.
+// Core: .pageHeaderPanel, .mainMenu .boxMenu, .userPanel (style/layout/pageHeader.scss).
+// ---------------------------------------------------------------------------
+
+@include screen-lg {
+	// Metallleiste nach Mockup (Phase 8a-3, überarbeitet 8a-4; vorher eine durchgehende Stahlleiste über die volle Breite):
+	// Die Leiste liegt in der Layoutbreite (.layoutBoundary), daneben läuft der Seitenhintergrund weiter.
+	// ::before = Körper (Metalltextur abgedunkelt, Schienen oben/unten als Innenschatten), reicht über die volle Breite der
+	// Kappen und ist per clip-path zum Sechseck mit den Kappenspitzen zugeschnitten; ::after = beide Endkappen (SVG, nur das
+	// Metallband, innen transparent). .pageHeaderPanel::before = Schatten und rotes Glühen (das clip-path des Körpers
+	// würde äußere Schatten abschneiden). Alle hinter dem Inhalt (z-index: -1 im jeweiligen Stapelkontext), ohne Interaktion.
+	.pageHeaderPanel {
+		background: none;
+		// Core: var(--wcfHeaderMenuBackground) – hier liegt der Seitenhintergrund dahinter
+
+		&::before {
+			box-shadow:
+				0 0 16px 2px $lo-nav-bar-glow,
+				0 6px 14px rgba(0, 0, 0, 0.7);
+			content: "";
+			height: $lo-nav-height;
+			// Rechteck zwischen den Kappenansätzen (Layoutkante + halbe Kappe)
+			left: calc(#{$lo-layout-margin} + #{$lo-nav-cap-width * 0.5});
+			pointer-events: none;
+			position: absolute;
+			right: calc(#{$lo-layout-margin} + #{$lo-nav-cap-width * 0.5});
+			top: 0;
+			z-index: -1;
+		}
+	}
+
+	.pageHeaderPanel > .layoutBoundary {
+		isolation: isolate;
+		padding-left: $lo-nav-bar-padding-narrow;
+		padding-right: $lo-nav-bar-padding-narrow;
+		position: relative;
+
+		&::before,
+		&::after {
+			content: "";
+			left: 0;
+			pointer-events: none;
+			position: absolute;
+			right: 0;
+			z-index: -1;
+		}
+
+		&::before {
+			background-color: $lo-nav-bar-body;
+			background-image:
+				linear-gradient(to bottom, rgba(255, 240, 220, 0.07) 0%, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.35) 100%),
+				linear-gradient($lo-nav-bar-veil, $lo-nav-bar-veil),
+				lo-image("textures/metal-256.webp");
+			background-size: auto, auto, 256px 256px;
+			bottom: 0;
+			box-shadow:
+				inset 0 1px 0 $lo-nav-bar-rail-light,
+				inset 0 ($lo-nav-rail-width - 1px) 0 $lo-nav-bar-rail,
+				inset 0 $lo-nav-rail-width 0 $lo-nav-bar-rail-dark,
+				inset 0 -1px 0 $lo-nav-bar-rail-light,
+				inset 0 (1px - $lo-nav-rail-width) 0 $lo-nav-bar-rail,
+				inset 0 (-$lo-nav-rail-width) 0 $lo-nav-bar-rail-dark;
+			clip-path: polygon(
+				#{$lo-nav-cap-clip-x} 0,
+				calc(100% - #{$lo-nav-cap-clip-x}) 0,
+				calc(100% - #{$lo-nav-cap-clip-tip}) 50%,
+				calc(100% - #{$lo-nav-cap-clip-x}) 100%,
+				#{$lo-nav-cap-clip-x} 100%,
+				#{$lo-nav-cap-clip-tip} 50%
+			);
+			top: 0;
+		}
+
+		&::after {
+			background-image: lo-nav-cap-svg(), lo-nav-cap-svg(true);
+			background-position: left center, right center;
+			background-repeat: no-repeat;
+			background-size: $lo-nav-cap-width $lo-nav-cap-height;
+			bottom: -(($lo-nav-cap-height - $lo-nav-height) * 0.5);
+			filter: drop-shadow(0 0 4px rgba(224, 48, 26, 0.5));
+			top: -(($lo-nav-cap-height - $lo-nav-height) * 0.5);
+		}
+	}
+
+	.mainMenu .boxMenu > li > a,
+	.userPanel > ul > li > a {
+		background-color: transparent;
+	}
+
+	// Reiter nach Mockup (Phase 8a-2): abgeschrägte Form als Nine-Slice wie die Schaltflächen (_buttons.scss), 38 px
+	// hoch, vertikal mittig in der 50-px-Leiste. Der Core schneidet .boxMenu ab (overflow: hidden, Menü-Scrollen): Die
+	// Außenabstände lassen dem außen liegenden Fokusrahmen (2 px Abstand + 2 px) oben, unten und am ersten Reiter
+	// links Platz (vorher oben/unten abgeschnitten, check-focus-clip.cjs). Aktiv = rot, Hover/geöffnet = Goldkontur.
+	.mainMenu .boxMenu > li {
+		> a {
+			border-image-outset: 0;
+			border-image-repeat: stretch;
+			border-image-slice: 10 fill;
+			border-image-width: $lo-btn-chamfer-width;
+			box-shadow: none; // bis 0.6.5 goldene Unterkante als Aktiv-/Hover-Markierung (auch in den Zuständen unten)
+			font-weight: 600;
+			height: $lo-nav-height - 2 * $lo-nav-tab-inset-y;
+			letter-spacing: 0.02em;
+			margin: $lo-nav-tab-inset-y ($lo-nav-tab-gap * 0.5);
+
+			@include lo-button-shape($lo-nav-tab-top, $lo-nav-tab-bottom, $lo-nav-tab-stroke-top, $lo-nav-tab-stroke-bottom, $lo-nav-tab-hl);
+		}
+
+		&:first-child > a {
+			margin-left: $lo-nav-tab-gap;
+		}
+
+		&:hover > a,
+		> a[aria-expanded="true"] {
+			background-color: transparent;
+			box-shadow: none;
+			color: var(--wcfHeaderMenuLinkActive);
+
+			@include lo-button-shape($lo-nav-tab-hover-top, $lo-nav-tab-hover-bottom, $lo-nav-tab-hover-stroke-top, $lo-nav-tab-hover-stroke-bottom, $lo-nav-tab-hover-hl);
+		}
+
+		// nach :hover, damit der aktive Reiter beim Überfahren rot bleibt
+		&.active > a {
+			background-color: transparent;
+			box-shadow: none;
+			color: var(--wcfHeaderMenuLinkActive);
+
+			@include lo-button-shape($lo-nav-tab-active-top, $lo-nav-tab-active-bottom, $lo-nav-tab-active-stroke-top, $lo-nav-tab-active-stroke-bottom, $lo-nav-tab-active-hl);
+
+			// Zähler (Core .badgeUpdate, Rot #CC0001) wäre auf dem roten Reiter kaum abgegrenzt: dunkel mit Konturfarbe
+			> .boxMenuLinkOutstandingItems {
+				background-color: $lo-obsidian;
+				box-shadow: inset 0 0 0 1px $lo-nav-tab-active-stroke-top;
+				color: #ffffff;
+			}
+		}
+	}
+
+	// Benutzerleiste als Reiter (Phase 8a-5, Rückmeldung 2026-12-08 „ja“ zu Symbolen in Reiterform): dieselbe Form und
+	// dieselben Zustände wie die Reiter des Hauptmenüs (38 px, Nine-Slice), Hover/geöffnetes Menü mit Goldkontur. Symbole
+	// 24 statt 32 px und Avatar 26 px, damit sie im Reiter Luft haben; Zähler (Core .badgeUpdate, absolut an left 35 px)
+	// an die rechte obere Ecke des Reiters. Gast: „Anmelden“/„Registrieren“ als Textreiter.
+	.userPanel > ul > li {
+		> a {
+			border-image-outset: 0;
+			border-image-repeat: stretch;
+			border-image-slice: 10 fill;
+			border-image-width: $lo-btn-chamfer-width;
+			font-weight: 600;
+			height: $lo-nav-height - 2 * $lo-nav-tab-inset-y;
+			margin: $lo-nav-tab-inset-y ($lo-nav-tab-gap * 0.5);
+			padding: 0 $lo-user-tab-padding-x;
+
+			@include lo-button-shape($lo-nav-tab-top, $lo-nav-tab-bottom, $lo-nav-tab-stroke-top, $lo-nav-tab-stroke-bottom, $lo-nav-tab-hl);
+
+			> fa-icon {
+				--font-size: #{$lo-user-tab-icon-font};
+				--icon-size: #{$lo-user-tab-icon};
+			}
+
+			> .userAvatarImage {
+				height: $lo-user-tab-avatar;
+				width: $lo-user-tab-avatar;
+			}
+
+			> .badgeUpdate {
+				left: auto;
+				right: -4px;
+				top: -5px;
+			}
+		}
+
+		&.dropdownOpen > a,
+		&.open > a,
+		&:hover > a {
+			background-color: transparent;
+			color: var(--wcfHeaderMenuLinkActive);
+
+			@include lo-button-shape($lo-nav-tab-hover-top, $lo-nav-tab-hover-bottom, $lo-nav-tab-hover-stroke-top, $lo-nav-tab-hover-stroke-bottom, $lo-nav-tab-hover-hl);
+		}
+	}
+
+	// Dropdowns der Hauptnavigation
+	.mainMenu .boxMenu .boxMenuDepth1 {
+		border-top: 2px solid $lo-red;
+	}
+
+	// Ausblend-Verläufe am Rand (Core nutzt wcfHeaderMenuBackground) bleiben passend zur Leiste
+}
+
+// Ab $lo-search-inline-min-viewport: rechts Platz für das dauerhaft sichtbare Suchfeld (_header.scss)
+@media (min-width: $lo-search-inline-min-viewport) {
+	.pageHeaderPanel > .layoutBoundary {
+		padding-right: $lo-nav-bar-padding-narrow + $lo-nav-tab-gap + $lo-search-inline-width + $lo-search-inline-gap;
+	}
+}
+
+// Ab 1600 px ist neben der Layoutbreite Platz: Kappen ragen in den Seitenrand, Innenabstand wie im Core-Layout
+@media (min-width: $lo-ornament-min-viewport) {
+	.pageHeaderPanel > .layoutBoundary {
+		padding-left: $lo-gutter;
+		padding-right: $lo-gutter + $lo-nav-tab-gap + $lo-search-inline-width + $lo-search-inline-gap;
+
+		&::before,
+		&::after {
+			left: -$lo-nav-cap-out;
+			right: -$lo-nav-cap-out;
+		}
+	}
+
+	.pageHeaderPanel::before {
+		left: calc((100% - var(--wcfLayoutMaxWidth)) / 2 + #{$lo-nav-cap-width * 0.5 - $lo-nav-cap-out});
+		right: calc((100% - var(--wcfLayoutMaxWidth)) / 2 + #{$lo-nav-cap-width * 0.5 - $lo-nav-cap-out});
+	}
+
+	.pageHeaderSearch,
+	.searchBarOpen .pageHeaderSearch {
+		right: $lo-gutter + $lo-nav-tab-gap !important; // !important wie in _header.scss (Inline-Werte von Search.js)
+	}
+}

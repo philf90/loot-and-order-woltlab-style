@@ -1,0 +1,350 @@
+// ---------------------------------------------------------------------------
+// Loot & Order – Design-Tokens (Phase 3)
+// Native Stilvariablen (Farben, Schriftgrößen, Layoutbreite) stehen in
+// src/style/variables.base.xml und sind im Core als var(--wcf…) verfügbar.
+// Hier nur projektspezifische Tokens, die WoltLab nicht kennt (A3).
+// Kontraste: scripts/check-contrast.py (Ergebnis in docs/design-tokens.md).
+// ---------------------------------------------------------------------------
+
+// Version für Cache-Busting der Schriftdatei; vom Build ersetzt.
+$lo-version: "@@LO_VERSION@@";
+
+// Basispalette (docs/design-system.md)
+$lo-obsidian: #100e0d;
+$lo-steel: #242222;
+$lo-red: #c51b14;
+$lo-red-active: #a01510;
+$lo-red-dark: #7a110d; // nur Text/Links auf Pergament (Anhang B)
+$lo-silver: #b9b2a8;
+$lo-gold: #e9a52b;
+$lo-gold-light: #f5c463;
+$lo-parchment: #d8bc94;
+$lo-ink: #1e0e0a; // Text auf Pergament
+
+// Abgeleitete Flächen und Texte (dunkle Oberfläche)
+$lo-surface: #1a1716; // Container auf Obsidian
+$lo-surface-raised: #3a3533; // Schaltflächen, innere Rahmen
+$lo-bone: #e6ded2; // Fließtext auf dunklem Grund
+$lo-text-dimmed: #a39b90;
+$lo-border: #3a3533;
+$lo-border-strong: #6e665f; // UI-Kontur ≥ 3 : 1 auf Eingabefeldern
+
+// Schriften (A2): Inter kommt über wcfFontFamilyGoogle, Cinzel über den File-PIP.
+$lo-font-heading: "Cinzel", Georgia, "Times New Roman", serif;
+$lo-font-heading-weight: 600;
+$lo-font-file-cinzel: "lootandorder/cinzel-wght.woff2";
+
+// Layout (docs/layout-specification.md): Maximalbreite 1440 px = wcfLayoutMaxWidth
+$lo-gutter: 24px; // Desktop
+$lo-gutter-md: 16px; // 545–1024 px
+$lo-gutter-xs: 12px; // ≤ 544 px
+$lo-sidebar-width: 310px; // Core-Standard, innerhalb 300–320 px
+$lo-sidebar-gap: 16px; // layout-specification.md (Phase 3 hatte versehentlich 24 px)
+
+// Rahmen (docs/frame-integration.md): Slice in Quellpixeln, Breite in CSS-Pixeln
+$lo-frame-panel: 12px;
+$lo-frame-panel-slice: 20;
+$lo-frame-fallback: #827970; // Volltonrahmen, falls border-image nicht greift
+
+// Header (layout-specification.md, E1/E2/E5)
+$lo-logo-size: 220px; // Desktop 200–240 px
+$lo-logo-size-mobile: 120px; // dekorativer Kopfbereich ≤ 1024 px, 120–150 px
+$lo-header-height: 260px; // Kopfbereich ohne Navigation, 220–280 px
+$lo-header-height-mobile: 140px; // 120–180 px
+// Maske des Kopfbilds (Phase 8a-4, _header.scss): Ellipse um die obere Mitte; blendet die Säulen/Banner des Kopfbilds an
+// den Rändern (Bild 2172 px, Säulen ≈ 0–17 % und 83–100 %) und die Unterkante aus
+// Höhe des Seitenhintergrunds bei voller Viewportbreite (body-background.webp 1672 × 941; _layout.scss)
+$lo-body-art-height: calc(100vw * 941 / 1672);
+$lo-header-art-mask: radial-gradient(ellipse 40% 115% at 50% 0%, #000 55%, transparent 100%);
+
+// Ab dieser Breite liegt neben der Layoutbreite (wcfLayoutMaxWidth 1440 px) ein Seitenrand für Dekorationen (Kappen,
+// Kopf-Ecken); darunter reicht die Inhaltsfläche bis an den Viewportrand.
+$lo-ornament-min-viewport: 1600px;
+// Seitenrand neben der Layoutbreite (≥ 0) als CSS-Ausdruck; als Zeichenkette, damit scssphp max() nicht selbst auswertet
+$lo-layout-margin: unquote("max(0px, (100% - var(--wcfLayoutMaxWidth)) / 2)");
+
+// Boxen auf Pergament (_boxes.scss): Innenabstand der Pergamentfläche
+$lo-box-parchment-padding: 12px;
+// Schaltflächen nach Mockup (Phase 8, _buttons.scss): abgeschrägte Ecken, Verlauf oben → unten, Außenkontur als
+// Verlauf, Innenkontur. Farben am Mockup gemessen (reference/design-mockup.png, Pixelwerte „Jetzt bewerben“/„Anmelden“:
+// Sekundär Fläche #6B2D03 → #3E2006, Kontur #FFC64D → #D17501; Primär Fläche #CD1012 → #490D0C, Kontur #FC895B →
+// #F43012) und für die Textkontraste angepasst. Text: Standard #E6DED2 bzw. #FFF (Hover), Primär/Erfolg/Gefahr #FFF,
+// Warnung $lo-ink. Kontrast gegen die hellere Verlaufsfarbe (-top) in scripts/check-contrast.py.
+$lo-btn-top: #6b3a08; // Standard (Sekundär): Bernstein mit Goldkontur
+$lo-btn-bottom: #3d2006;
+$lo-btn-stroke-top: #ffc64d;
+$lo-btn-stroke-bottom: #d17501;
+$lo-btn-hover-top: #81470b;
+$lo-btn-hover-bottom: #4a2808;
+$lo-btn-hover-stroke-top: #ffd77a;
+$lo-btn-hover-stroke-bottom: #e98c12;
+$lo-btn-primary-top: #cd1a14; // Primär: Rot mit hellroter Kontur
+$lo-btn-primary-bottom: #5e0f0c;
+$lo-btn-primary-stroke-top: #fc895b;
+$lo-btn-primary-stroke-bottom: #f43012;
+$lo-btn-primary-hover-top: #dc2418;
+$lo-btn-primary-hover-bottom: #74140e;
+$lo-btn-primary-hover-stroke-top: #ffa47c;
+$lo-btn-primary-hover-stroke-bottom: #ff4a22;
+$lo-btn-disabled-top: #2a2725;
+$lo-btn-disabled-bottom: #221f1d;
+$lo-btn-success-top: #1b7a4c;
+$lo-btn-success-bottom: #0f4a2d;
+$lo-btn-warning-top: #f0b440;
+$lo-btn-warning-bottom: #c98a1c;
+$lo-btn-danger-top: #9a1610;
+$lo-btn-danger-bottom: #5a0c08;
+$lo-btn-font-weight: 600; // Mockup: halbfette Beschriftung (Inter ist variabel, 600 wird nicht synthetisiert)
+$lo-btn-chamfer-width: 10px; // Kantenbereich des Nine-Slice (Schräge 6 px)
+$lo-btn-chamfer-width-small: 7px; // .button.small (Schräge ca. 4 px)
+$lo-btn-gap: 8px; // Abstand zwischen nebeneinander liegenden Schaltflächen (Core: Gruppen 1 px, sonst 5 px)
+$lo-focus-color-inset: $lo-gold-light; // innen liegender Fokusrahmen auf Schaltflächen: ≥ 3 : 1 gegen alle Flächen
+$lo-focus-offset-inset: -5px; // Ring 3–5 px innerhalb des Randes: innerhalb der Schräge und des Innenabstands
+$lo-focus-inset-scope: ".contentInteractionButtons, .searchFilters"; // Core-Container mit overflow ≠ visible
+
+// Rang-/Titel-Plakette ohne Core-Farbklasse (Liste der Farbklassen aus dem ausgelieferten CSS); _messages.scss, _boxes.scss
+$lo-user-title-badge-plain: ".badge.userTitleBadge:not(.red):not(.green):not(.blue):not(.yellow):not(.black):not(.orange):not(.purple):not(.pink):not(.brown)";
+$lo-nav-height: 50px; // Core-Höhe der Menüpunkte, Vorgabe 48–56 px
+// Hauptnavigation als abgeschrägte Reiter (Phase 8a-2, _navigation.scss): Form wie die Schaltflächen (lo-button-svg),
+// Farben am Mockup gemessen (reference/design-mockup.png, Pixel „Forum“ bzw. „News“: inaktiv Fläche #231C1A → #080706,
+// Kontur oben #5A4A40; aktiv Fläche #AE0D0E → #620B08, Kontur #FA7143 → #D71610). Hover/geöffnet: Goldkontur.
+$lo-nav-tab-inset-y: 6px; // Reiter 38 px hoch in der 50-px-Leiste; Platz für den außen liegenden Fokusrahmen (4 px)
+$lo-nav-tab-gap: 4px; // Abstand zwischen Reitern (= Ausdehnung des Fokusrahmens)
+$lo-nav-tab-top: #2a221e;
+$lo-nav-tab-bottom: #0e0b0a;
+$lo-nav-tab-stroke-top: #5a4a40;
+$lo-nav-tab-stroke-bottom: #241b17;
+$lo-nav-tab-hl: rgba(255, 220, 180, 0.06);
+$lo-nav-tab-hover-top: #3a2e27;
+$lo-nav-tab-hover-bottom: #15100e;
+$lo-nav-tab-hover-stroke-top: #e9a52b;
+$lo-nav-tab-hover-stroke-bottom: #8a5a14;
+$lo-nav-tab-hover-hl: rgba(245, 196, 99, 0.18);
+$lo-nav-tab-active-top: #ae0d0e;
+$lo-nav-tab-active-bottom: #620b08;
+$lo-nav-tab-active-stroke-top: #fa7143;
+$lo-nav-tab-active-stroke-bottom: #d71610;
+$lo-nav-tab-active-hl: rgba(255, 170, 140, 0.3);
+// Navigationsleiste als Metallleiste mit spitzen Endkappen (Phase 8a-3, überarbeitet 8a-4; _navigation.scss). Mockup:
+// Leiste innerhalb der Layoutbreite, Metallschienen oben/unten, dunkler Körper, Kappe als winkelförmiges Metallband mit
+// Horn oben/unten, Spitze nach außen und glühender Unterkante; das Band ist so stark wie die Schienen und geht ohne
+// Absatz in sie über (Rückmeldung 2026-12-07: „dickerer Rand an den Kappen als an der Leiste“). Kappe als SVG
+// (lo-nav-cap-svg, _mixins.scss), 72 × 80 px, ragt 15 px über/unter die 50-px-Leiste; innen transparent: Der Körper
+// läuft per clip-path bis in die Kappenspitze ($lo-nav-cap-clip-*), Textur und Schienen setzen sich darunter fort.
+$lo-nav-cap-width: 72px;
+$lo-nav-cap-height: 80px;
+$lo-nav-cap-out: 36px; // ab $lo-ornament-min-viewport ragt die Kappe so weit in den Seitenrand
+$lo-nav-cap-clip-x: 40px; // Körper-Polygon: Ober-/Unterkante beginnt hier (liegt unter dem Kappenband)
+$lo-nav-cap-clip-tip: 6px; // Körper-Polygon: Spitze (Kappenspitze bei 2 px, Bandinnenkante bei 10 px)
+$lo-nav-bar-padding-narrow: 66px; // 1025–1599 px: Leiste füllt die Breite, Kappe liegt im Innenabstand (Fuge bei 62 px)
+$lo-nav-rail-width: 6px; // Schiene oben/unten = Stärke des Kappenbands: 1 px hell (außen), 4 px Mitte, 1 px dunkel (innen)
+$lo-nav-bar-body: #1f1a18; // Rückfall unter der Textur
+$lo-nav-bar-veil: rgba(22, 18, 16, 0.62); // dunkelt metal-256.webp (Mittel #312E2A) ab
+$lo-nav-bar-rail-light: #c9c1b9;
+$lo-nav-bar-rail: #6e6660;
+$lo-nav-bar-rail-dark: #0c0a09;
+$lo-nav-bar-glow: rgba(196, 24, 15, 0.3);
+$lo-nav-cap-edge: #e0301a; // glühende Unterkante der Kappe
+// Kopfsuche dauerhaft in der Leiste (Phase 8a-4, Rückmeldung 2026-12-07; ersetzt E3 ab 1280 px): rechts, 36 px hoch
+// (zwischen den Schienen: 50 − 2 × 6 = 38 px)
+$lo-search-inline-min-viewport: 1280px; // darunter Overlay wie 8a-2 (Platz für Menü + Benutzerleiste)
+$lo-search-inline-width: 320px;
+$lo-search-inline-height: 36px;
+$lo-search-inline-gap: 12px; // Abstand zwischen Benutzerleiste und Suchfeld
+// Kopf-Ecken (Phase 8a-6, _decorations.scss; ersetzen die Seitenketten aus 8a-4): header-corner-*-1254.webp (1,65x,
+// scripts/make-derivatives.py) ab 1600 px oben in den Seitenecken; die Kette des Motivs hängt im Seitenrand
+// Größe und Lage aus dem Mockup abgeleitet (design-mockup.png: Kette von y ≈ 95 bis zur Spitze bei y ≈ 585, 490 px; im
+// Motiv bei 627 px Breite 390 px → Faktor 1,26; Arm und Oberkante des Axtblatts liegen oberhalb der Seite)
+// Bei 1600 px Rand 80 px: Speerspitze (117 Original-px) muss zwischen Viewportrand und Rahmenüberstand (68 px) passen →
+// Größe bis 1788 px mit der Viewportbreite: 42,5vw = 680 px bei 1600 px (Spitze 63 px breit)
+$lo-corner-size: unquote("min(760px, 42.5vw)"); // Motiv (Original 1254 px) → Faktor 0,60606 bei 760 px; Datei 1254 px (1,65x)
+$lo-corner-height-ratio: 0.94099; // 1180 / 1254
+$lo-corner-top-ratio: -0.15789; // Oberkante über der Seite: −120 px bei 760 px; Spitze bei (1170/1254 − 0,15789) × Größe = 589 px
+$lo-corner-chain-left-ratio: 0.17065; // Mitte der Kette vom linken Bildrand (Original x 214 / 1254)
+$lo-corner-chain-right-ratio: 0.16268; // Mitte der Kette vom rechten Bildrand (Original (1254 − 1050) / 1254)
+$lo-chain-center: 0.45; // Mitte der Kette mindestens bei diesem Anteil des Seitenrands, von außen gemessen (wie 8a-4)
+$lo-chain-inset: 64px; // sonst Mitte so weit vor der Layoutkante (wie 8a-4)
+// Kopfsuche als ein abgerundetes Feld mit Metallrand (Phase 8a-2, _header.scss; Mockup: Radius ≈ 8 px, Rand oben
+// #8A8179, seitlich #4C4541, Fläche #040404 → #1C1B1B). Rand für ≥ 3 : 1 gegen den Seitengrund aufgehellt.
+$lo-search-radius: 8px;
+$lo-search-rim-width: 2px;
+$lo-search-rim-top: #a39b93;
+$lo-search-rim-bottom: #6e6660;
+$lo-search-fill-top: #0b0a0a;
+$lo-search-fill-bottom: #1c1b1b;
+$lo-search-divider: #3a3533; // Trennlinie zwischen Bereichsauswahl und Eingabe
+$lo-search-segment-hover: rgba(255, 255, 255, 0.08);
+
+// Willkommensbanner (CMS-Box mit CSS-Klasse loHero, docs/components.md)
+$lo-hero-min-height: 200px; // 180–240 px
+
+// Fokus (implementation-plan.md §3)
+$lo-focus-width: 2px;
+$lo-focus-color: $lo-gold;
+
+// Bildpfade: $style_image_path zeigt auf images/style-<id>/ (StyleCompiler).
+$lo-image-path: $style_image_path;
+
+// Pergamentflächen der Forenlisten (Phase 5). Textur: assets/textures/parchment-light.webp, erzeugt und
+// gegen diese Textfarben geprüft von scripts/make-derivatives.py; Flächenwerte zusätzlich in check-contrast.py.
+$lo-parchment-bg: #debe90; // Mittelwert der Textur, Rückfallfarbe
+$lo-parchment-ink: #1e0e0a;
+$lo-parchment-dimmed: #4e3b2c;
+$lo-parchment-link: #7a110d;
+$lo-parchment-hover: rgba(30, 14, 10, 0.07); // Overlay über der Textur
+$lo-parchment-rule: rgba(78, 59, 44, 0.35); // Trennlinie zwischen Zeilen (dekorativ)
+
+// Forensymbole: rote Plakette (ungelesen) / dunkelbraune Plakette (gelesen), Symbol weiß
+$lo-node-icon-unread: #c51b14;
+$lo-node-icon-read: #5a3e33;
+$lo-node-icon-fg: #ffffff;
+
+// Kategorieköpfe und Listenköpfe (dunkle Stahlleiste)
+$lo-category-bg-top: #34302e;
+$lo-category-bg-bottom: #1a1716;
+$lo-category-text: #d8bc94;
+
+// Codeblöcke (dunkle Codefläche; Prism-Tokenfarben aus dem dunklen Core-Schema, siehe _messages.scss)
+$lo-code-bg: #0b0a09;
+
+// Phase 6: Zustandsfarben für optionale Schaltflächenvarianten (eigene Klassen, der Core kennt keine)
+$lo-success: #145f3b; // weißer Text 7,69 : 1
+$lo-warning: #e9a52b; // Tinte 8,80 : 1
+$lo-danger: #7a110d; // weißer Text 10,97 : 1
+$lo-dialog-backdrop: rgba(0, 0, 0, 0.66);
+$lo-form-error: #ff4747; // Core-Wert des dunklen Schemas; 5,30 : 1 auf Container
+$lo-form-success: #3fb37a; // 6,74 : 1 auf Container (Core hell: rgb(46,139,87) = 4,20 : 1)
+// Deckkraft der Signatur ab 769 px (Core: 0.6 → Link in Gold 3,80 : 1 gemessen; 0.8 → ≥ 4,5, check-contrast.py)
+$lo-signature-opacity: 0.8;
+
+// Phase 8c: Beiträge auf Pergament (_messages.scss). Overlays liegen über der Textur; Kontraste in check-contrast.py.
+$lo-post-sidebar-veil: rgba(30, 14, 10, 0.08); // Autorenspalte als getönte Spalte desselben Blatts
+$lo-post-zebra: rgba(30, 14, 10, 0.05); // jede zweite Tabellenzeile
+$lo-post-meter-track: rgba(30, 14, 10, 0.18); // Umfrage: Balkenbahn; Balken $lo-red-dark (4,32 : 1, $lo-red nur 2,34)
+$lo-signature-opacity-parchment: 0.85; // Signatur im Blatt: Link 4,88 : 1 (0.8 ergäbe 4,45)
+$lo-post-sheet-shadow: inset 0 0 18px rgba(60, 35, 15, 0.28), 0 2px 8px rgba(0, 0, 0, 0.45);
+
+// Phase 8a-5: Seitenleisten-Boxen, Benutzerleiste, Footer (Rückmeldung 2026-12-08) mit den Elementen aus
+// docs/asset-addendum-step-10.md; Ableitungen und Messwerte in scripts/make-derivatives.py.
+// Rahmen der Seitenleisten-Boxen (frames/sidebar-frame-9slice.webp, 160 × 160 = 2x, Faktor 0,16 zum Original):
+// Slice 56 px im Bild = 28 CSS-px; das Bild beginnt 8 px vor der Außenkante (Glühen, Zierspitzen); Rahmenleiste
+// oben/unten 9 px, seitlich 8 px (Original 55/54 bzw. 46/47 px bis zur feinen Innenlinie).
+$lo-box-frame-slice: 56;
+$lo-box-frame-image-width: 28px;
+$lo-box-frame-outset: 8px;
+$lo-box-frame-width-y: 9px;
+$lo-box-frame-width-x: 8px;
+$lo-box-frame-fallback: #6e665f;
+$lo-box-bg: #181817; // Steinfläche des Originals (Mittelwert der Innenfläche x 200–1250, y 260–860: 24, 24, 23)
+// Titelschild (frames/sidebar-title-plate.webp, 396 × 76 = 2x): Enden je 39 Bild-px, spiegelsymmetrisch seit 0.6.28
+// (bis 0.6.27 rechts 33: Original um 180° gedreht statt gespiegelt, scripts/make-derivatives.py)
+$lo-box-plate-height: 38px;
+$lo-box-plate-slice-left: 39;
+$lo-box-plate-slice-right: 39;
+$lo-box-plate-cap-left: 19.5px;
+$lo-box-plate-cap-right: 19.5px;
+$lo-box-plate-left: 12px; // Spitze links hinter der Eckspitze (12 px ab Außenkante)
+// Lage auf der oberen Rahmenleiste wie im Original (Phase 8b, Rückmeldung 2026-12-08 „Kappen … nicht sauber integriert“):
+// Dort liegt die Spitze des Schilds bei 84 % der Leistenhöhe (Leiste y 128–166, Spitze y 160, frames/sidebar-widget-frame.webp),
+// die Leiste läuft in die rechte Spitze. Hier: Leiste 9 px, Spitze 20 px unter der Schild-Oberkante → Schild 12 px über der
+// Außenkante (Spitze 8 px unter der Außenkante). Bis 0.6.28: 1 px, die Spitzen lagen frei auf der Innenfläche.
+$lo-box-plate-raise: 12px;
+// Rotes Glühen an der Oberseite wie an der Außenkante des Rahmens (Ton aus sidebar-frame-9slice.webp, Außenkante ~ 190/25/18)
+$lo-box-plate-glow: drop-shadow(0 -1.5px 1.5px rgba(190, 25, 18, 0.8));
+$lo-box-plate-text: #f3e9d8; // Mockup: helle, fette Grotesk
+$lo-box-plate-text-hover: $lo-gold-light;
+
+// Benutzerleiste als Reiter (_navigation.scss): Symbole 24 statt 32 px, Avatar 26 px, damit sie in den 38-px-Reiter passen
+$lo-user-tab-padding-x: 12px;
+$lo-user-tab-icon: 24px;
+$lo-user-tab-icon-font: 20px;
+$lo-user-tab-avatar: 26px;
+
+// Footer (_footer.scss): backgrounds/footer-background.webp (2172 × 724) über die volle Breite; seine obere Metalllinie
+// (Mitte Zeile 150) liegt auf der Unterkante der Inhaltsfläche; darauf mittig frames/footer-bar-560.webp (560 × 85,5 CSS-px,
+// Mitte des Bands 32 px unter der Oberkante).
+$lo-footer-bg-line-ratio: 6.90608%; // 150 / 2172 (Zeile der Linienmitte / Bildbreite)
+$lo-footer-bar-width: 560px;
+$lo-footer-bar-height: 85.5px;
+$lo-footer-bar-band-center: 32px;
+$lo-footer-edge-center: 6px; // Mitte des 12-px-Rahmens über der Unterkante des vorangehenden Elements
+$lo-footer-row-gap: 62px; // Abstand Linie → Textzeile (Wappen ragt 53,5 px unter die Linie)
+$lo-footer-link: #e6d9c3; // Mockup: helle Schrift (#e8dcc8)
+$lo-footer-link-hover: $lo-gold-light;
+$lo-footer-text: #b9b2a8;
+$lo-footer-link-gap: 28px;
+
+// Phase 8a-6: Inhaltsfläche und Willkommensbanner im Rahmen der Seitenleisten-Boxen (Rückmeldung 2026-12-08 „ja“ zum
+// neuen Rahmenstil mit Eckverzierungen). Dieselbe Nine-Slice-Grafik 1,5-fach: Metallband (Grafik-Zeilen 24–39 von 56)
+// liegt dann 0–11 px innerhalb der Außenkante, also in der bisherigen Rahmenstärke 12 px ($lo-frame-panel) – Layout,
+// Innenabstände und Footer-Linie (Mitte 6 px) bleiben unverändert.
+$lo-frame-ornate-image-width: 42px;
+$lo-frame-ornate-outset: 12px;
+$lo-frame-ornate-width: 12px;
+
+
+// Bilder des Avatar-Pakets (packages/avatars/, Pfad aus LootAndOrderAvatarListener::PATH; StaticAvatar gibt die volle
+// URL aus). Nur diese werden eckig dargestellt (_pages.scss).
+$lo-package-avatar: 'img.userAvatarImage[src*="/images/lootandorder/avatars/"]';
+
+// Fremdpaket „Gamification — Benutzerlevel und Fortschritt“ (Darkwood.Design 6.2.1; Rückmeldung 2026-12-08: „Plugin kommt
+// auf die Zielseite, an Horde-Palette anpassen“). Das Paket färbt .userLevelContainer.level-N in 15 Stufen zu je zehn
+// Leveln (1–9, 10–19 … 140–149; Werte aus dem kompilierten CSS der Testinstanz). Hier dieselben Stufen als Materialleiter
+// der Palette: Leder, Eisen, Bronze, Bernstein, Silber, Gold, Rot, Blutrot, Obsidian (rote/goldene Kante), ab 100 zweifarbig
+// (Verlauf von links). -a = oben bzw. links (dort steht die Ziffer), -b = unten bzw. rechts, -text = Ziffer (18 px fett,
+// große Schrift, Soll 3 : 1 gegen beide Enden; check-contrast.py).
+$lo-level-1-a: #5a4a40;
+$lo-level-1-b: #2a221e;
+$lo-level-1-text: #e6ded2;
+$lo-level-10-a: #6e665f;
+$lo-level-10-b: #3a3533;
+$lo-level-10-text: #e6ded2;
+$lo-level-20-a: #8a5a14;
+$lo-level-20-b: #3d2006;
+$lo-level-20-text: #e6ded2;
+$lo-level-30-a: #d17501;
+$lo-level-30-b: #6b3a08;
+$lo-level-30-text: #ffffff;
+$lo-level-40-a: #c9c1b9;
+$lo-level-40-b: #6e6660;
+$lo-level-40-text: #100e0d;
+$lo-level-50-a: #f5c463;
+$lo-level-50-b: #d17501;
+$lo-level-50-text: #1e0e0a;
+$lo-level-60-a: #c51b14;
+$lo-level-60-b: #5e0f0c;
+$lo-level-60-text: #e6ded2;
+$lo-level-70-a: #ae0d0e;
+$lo-level-70-b: #3a0604;
+$lo-level-70-text: #e6ded2;
+$lo-level-80-a: #2a221e;
+$lo-level-80-b: #0e0b0a;
+$lo-level-80-text: #f5c463;
+$lo-level-90-a: #2a221e;
+$lo-level-90-b: #0e0b0a;
+$lo-level-90-text: #f5c463;
+$lo-level-100-a: #c51b14;
+$lo-level-100-b: #e9a52b;
+$lo-level-100-text: #e6ded2;
+$lo-level-110-a: #f5c463;
+$lo-level-110-b: #c51b14;
+$lo-level-110-text: #1e0e0a;
+$lo-level-120-a: #ae0d0e;
+$lo-level-120-b: #0e0b0a;
+$lo-level-120-text: #e6ded2;
+$lo-level-130-a: #8a5a14;
+$lo-level-130-b: #f5c463;
+$lo-level-130-text: #e6ded2;
+$lo-level-140-a: #2a221e;
+$lo-level-140-b: #e9a52b;
+$lo-level-140-text: #f5c463;
+$lo-level-edge: #100e0d; // Außenkante der Leiste
+$lo-level-edge-red: #c51b14; // Kante Stufe 80 und 120
+$lo-level-edge-gold: #e9a52b; // Kante Stufe 90 und 140 (Höchststufe)
+// Fortschrittsbalken (.gamificationMeter): Stahlbahn, Füllung rot mit hellroter Kontur (Grafik 3 : 1 gegen die Bahn
+// über die Kontur; Rot allein 2,7 : 1). Die Zahl darunter nennt den Wert ohnehin als Text.
+$lo-meter-track: #242222;
+$lo-meter-track-edge: #6e665f;
+$lo-meter-fill-a: #f43012;
+$lo-meter-fill-b: #c51b14;
+$lo-meter-fill-edge: #fc895b;

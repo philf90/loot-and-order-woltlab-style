@@ -1,0 +1,83 @@
+# Versionshinweise – Loot & Order – Horde Edition 1.0.0
+
+Release: 2026-12-09 (Phase 10, freigegeben 2026-12-09: „Zu 2: ja“; abgenommen 2026-12-09: „zu 1: ja“). Stil für **WoltLab Suite 6.2.9**, Gilde Loot & Order
+(World of Warcraft Forever, Horde, EU Normal). Installation, Update und Deinstallation: `docs/installation.md`.
+
+## Artefakte
+
+| Datei | Größe | SHA-256 |
+|---|---|---|
+| `de.pf90.lootandorder.style_v1.0.0.tar.gz` (Paket, empfohlen) | 2 154 225 Byte | `76cb157307fa75774bbcdf3cda8079be664a2b28209378a4d68cde07a5ca9aac` |
+| `de.pf90.lootandorder.style_v1.0.0_import.tgz` (nur Stil, ohne Cinzel) | 2 102 277 Byte | `fca230a154ee9d161d837f49b8b32c86a0ba7633430c40ee024bc6cc2f4b8484` |
+
+Erzeugt mit `LO_WCF_DIR=<WoltLab-Verzeichnis> bash scripts/build.sh` (zweimal gebaut, gleiche Prüfsummen). Die Archive
+liegen nicht im Repository (`dist/` ist ausgeschlossen) und entstehen aus dem Commit dieses Releases neu.
+
+- Paketkennung `de.pf90.lootandorder.style`, benötigt `com.woltlab.wcf` ≥ 6.2.9, ausgeschlossen ab 7.0.0 Alpha 1.
+- Inhalt gegenüber 0.6.36 nur Version und Datum (`package.xml`, `style.xml`, `$lo-version` als Cache-Parameter der
+  Cinzel-Adresse); Bilder, Schrift und alle Variablen gleich (entpackt verglichen).
+- Das Avatar-Paket `de.pf90.lootandorder.avatars` 0.1.4 ist **nicht** Teil dieses Releases; es bleibt ein eigenes Paket
+  und wird nach dem Release überarbeitet (Projektverantwortlicher 2026-12-08).
+
+## Umfang
+
+Vorlagenfreier Stil (keine Template-Overrides, keine Änderungen an Core-Dateien): native Stilvariablen und SCSS.
+
+- **Grundlage:** Horde-Palette (155 native Stilvariablen plus `individualScss`, `docs/design-tokens.md`), Inter für Text, Cinzel 2.000 (OFL 1.1)
+  für Überschriften, lokal über das Paket ausgeliefert. Kontrastprüfung im Build: 205 Farbpaare, 0 unter Zielwert.
+- **Kopf und Rahmen:** Kopfbild mit Gildenlogo, Kopf-Ecken, Metallleiste mit Endkappen und Reitern für Hauptmenü und
+  Benutzerleiste, dauerhaftes Suchfeld in der Leiste ab 1280 px, dunkle gerahmte Inhaltsfläche, Willkommensbanner mit
+  Eckornamenten, Footer nach Mockup.
+- **Boxen:** Titelschilder mit Kappen, Inhalt auf Pergament (Ausnahmen: Banner, Statusboxen, Tabellenboxen, Menüs).
+- **Forum:** Kategorieköpfe in Stahl, Board- und Themenzeilen auf Pergament, Beiträge als Pergamentblatt mit
+  integrierter Autorenspalte, lesbare Zitate, Codeblöcke, Spoiler, Umfragen, Anhänge, Signaturen.
+- **Komponenten:** abgeschrägte Schaltflächen (Neun-Teile-Rahmen aus Tokens), Formulare, Dialoge, Dropdowns, Tooltips,
+  Editor, Profile, Mitgliederliste, Konversationen, Verwarnungen, Paginierung, Fehler- und Wartungsseite.
+- **Fremdpaket:** Gamification (Darkwood.Design 6.2.1) in Horde-Palette, Stufenfarben mit geprüftem Kontrast.
+- **Responsive:** 360–2560 px; Dekorationen ab 1600 px; unter 1025 px ohne Körperhintergrund und mit kleinerem Kopfbild (Startseite: Stilbilder −50 %, Phase 7).
+
+Inhalte, die nicht im Paket sind, weil sie Inhalte der Seite sind (ACP, Anleitung in `content/README.md`):
+Willkommensbanner (`create-hero-box.cjs`), Gildenzeile im Footer (`create-footer-box.cjs`), Box „Dein Charakter“
+(`create-character-box.cjs`, Vorlagen in `content/boxes/`).
+
+## Bekannte Einschränkungen
+
+- **Rechte an Grafiken (V8, offen):** Die Bilder enthalten Fan-Art und Marken/Motive von Blizzard Entertainment.
+  Die Rechteprüfung vor öffentlicher Bereitstellung liegt beim Projektverantwortlichen (`docs/technical-analysis.md`).
+  Lizenz der Grafiken: alle Rechte vorbehalten, Nutzung nur für Loot & Order (`LICENSE`).
+- **Updates und native Variablen (Core-Verhalten):** Ein Stil-Update übernimmt nur SCSS und Bilder. Ändert ein
+  künftiges Release native Variablen, steht das in dessen Versionshinweisen (`docs/installation.md` §4). 1.0.0 ändert
+  keine.
+- **Update-Weg:** Updates werden aus `0.*` angeboten (0.6.32–0.6.36). Versionen bis 0.6.31 hatten eine andere
+  Paketkennung und brauchen Deinstallation und Neuinstallation. Für 1.x-Releases ist eine weitere Update-Anweisung nötig.
+- **Kein dunkles Farbschema:** Der Stil ist selbst dunkel und meldet `data-color-scheme="light"`; die Farbschema-Auswahl
+  in den Benutzereinstellungen bleibt sichtbar, ohne Wirkung (Core zeigt sie immer).
+- **Eigenständiges Importarchiv:** ohne Cinzel (Überschriften in Georgia), wird beim Import nicht Standard, kein
+  Update-Weg; erneuter Import desselben Archivs nicht getestet.
+- **Logo doppelt geladen:** Core-Markup (`pageHeaderLogo.tpl`) lädt großes und mobiles Logo (97 + 16 KB).
+- **Offen aus dem Mockup-Vergleich:** A12 Zähler-Badge auf der rechten Titelkappe (bewusst belassen, 2026-12-08);
+  übrige Abweichungen entschieden (`docs/mockup-comparison.md`).
+- **axe-Hinweise des Core:** verbleibende Treffer stammen aus Core-Markup oder Inline-Stilen des Core und sind einzeln
+  eingeordnet (`docs/qa-suite.md`); 0 Befunde, die dem Stil zuzuordnen sind.
+
+## Nicht getestet
+
+- Echte iOS-/Android-Geräte (nur Viewport-Emulation in Chromium, Firefox, WebKit).
+- Breakpoint 1600 px mit klassischer 15-px-Scrollleiste (rechnerisch 72 px Abstand).
+- Impressum mit Inhalt (auf der Testinstanz leer); Wartungsseite nur lokal.
+- Deinstallation bei Benutzern mit ausdrücklicher Stilwahl.
+- Installation auf der Zielseite (führt der Projektverantwortliche selbst durch, Entscheidung 2026-12-09).
+
+## Endabnahme gegen `docs/acceptance-criteria.md`
+
+| Kriterium | Ergebnis | Nachweis |
+|---|---|---|
+| Import in saubere 6.2.9-Testinstanz ohne Fehler; installierte Anwendungen festgehalten | **erfüllt** – 1.0.0 in frischer Instanz installiert, deinstalliert, Importarchiv importiert und gelöscht, jeweils ohne Seitenfehler | `development-environment.md` §5c-27 (Paketlisten beider Instanzen), §5c-26 |
+| Native Navigation, Suche, Login, Registrierung, Forenlisten, Themen, Editor, Profile, Dialoge, Sidebar funktionsfähig; nur installierte Zusatz-Apps | **erfüllt mit Einschränkung** – QS-Suite (Seiten, Menü, Suche, Filterdialog, Fokusfalle) ohne Befund; Editor in Phase 6/8c; Zusatz-Apps Konversationen, Verwarnungen, moderierte Gruppen, Gamification gerendert; Impressum ohne Inhalt nicht prüfbar | `qa-suite.md`, §5c-5, §5c-24 |
+| Original-Logo und freigegebene Vorlage respektiert; dynamische Daten, keine erfundenen Statistiken | **erfüllt** – `reference/guild-logo-original.webp` unverändert (SHA-256 wie übergeben) und nicht verwendet; Statistiken und Inhalte vom Core; Mockup-Vergleich mit Entscheidungen | `SHA256SUMS`, `mockup-comparison.md` |
+| Keine Core-Änderungen; Template-Overrides und Update-Folgen dokumentiert | **erfüllt** – vorlagenfrei, keine Core-Datei geändert; Update-Folgen in `installation.md` §4 | `installation.md` |
+| 1920, 1440, 1024, 768, 390 px; kein ungewollter horizontaler Bildlauf; Tastatur, Fokus, Kontrast | **erfüllt** (Emulation) – jeder QS-Lauf mit diesen 5 Breiten: Overflow 0, Fokusreihenfolge und sichtbarer Fokus geprüft, axe ohne Stilbefund, Kontrastprüfung 205 Paare | `qa-suite.md` |
+| Lokale optimierte Assets, Lizenzen dokumentiert, reproduzierbarer Build, Installationsanleitung | **erfüllt** – keine externen Abhängigkeiten zur Laufzeit außer dem WoltLab-Font-Mirror beim Import (Inter, Core-Mechanismus); Lizenzen in `license-information.md`; Build reproduzierbar; Rechteprüfung V8 offen (s. o.) | `license-information.md`, `installation.md` |
+| Screenshots, Tests, offene Punkte festgehalten; kein Erfolg ohne Nachweis | **erfüllt** – `tests/screenshots/release-v1.0.0/` (lokal), Protokolle §5c-1 bis §5c-27, offene Punkte oben | dieses Dokument |
+
+Die Bereitstellung auf der Zielseite ist nicht Teil dieser Abnahme; sie übernimmt der Projektverantwortliche selbst.

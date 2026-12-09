@@ -1,0 +1,35 @@
+# Bilder für images.tar. Zeile: <pfad unter assets/> [=> <zielpfad unter images/style-<id>/>]
+# Ohne "=>" ist der Zielpfad gleich dem Quellpfad. Nur tatsächlich verwendete Dateien; erlaubte Endungen laut
+# StyleEditor::VALID_IMAGE_EXTENSIONS: gif jpg jpeg png svg xml json webp ico.
+backgrounds/body-background.webp
+backgrounds/header-background.webp
+# Ableitung (scripts/make-derivatives.py): mobiler Kopf
+backgrounds/header-background-md.webp
+# Phase 8a-3: Textur der Navigationsleiste (Ableitung, scripts/make-derivatives.py)
+textures/metal-256.webp
+# Phase 8a-5 (docs/asset-addendum-step-10.md): Rahmen/Titelschild der Seitenleisten-Boxen, Zierleiste (Ableitungen,
+# scripts/make-derivatives.py) und Szene des Footers (Original, nur ab 1025 px geladen)
+frames/sidebar-frame-9slice.webp
+frames/sidebar-title-plate.webp
+frames/footer-bar-560.webp
+backgrounds/footer-background.webp
+backgrounds/hero-background.webp
+frames/frame-panel.png
+# Pergament der Forenlisten (Ableitung, scripts/make-derivatives.py)
+textures/parchment-light.webp
+# Logo (Stilvariablen pageLogo / pageLogoMobile in variables.base.xml)
+logo/guild-logo-compact.webp
+logo/guild-logo-compact-160.webp
+# Favicon: Vorlage + abgeleitete Dateien im Wurzelverzeichnis (Style::getFaviconPath(), StyleEditor::import()
+# setzt hasFavicon = 1 bei favicon-template.png); browserconfig.xml (src/style/) kopiert der Build dazu.
+favicon/favicon-template.png => favicon-template.png
+favicon/favicon-48x48.png => favicon-48x48.png
+favicon/android-chrome-192x192.png => android-chrome-192x192.png
+favicon/android-chrome-256x256.png => android-chrome-256x256.png
+favicon/android-chrome-512x512.png => android-chrome-512x512.png
+favicon/apple-touch-icon.png => apple-touch-icon.png
+favicon/mstile-150x150.png => mstile-150x150.png
+# Phase 8a-6: Kopf-Ecken (Ableitungen, scripts/make-derivatives.py; ersetzen chain-long.webp). Nicht mehr im Paket:
+# chain-long.webp, corner-top-*-160.webp, frames/frame-heavy.png (Inhaltsfläche und Banner mit sidebar-frame-9slice.webp)
+decorations/header-corner-left-1254.webp
+decorations/header-corner-right-1254.webp

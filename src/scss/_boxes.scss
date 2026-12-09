@@ -1,0 +1,167 @@
+// ---------------------------------------------------------------------------
+// Boxen: einheitlich Pergament (Vorgabe des Projektverantwortlichen, 2026-12-07: „durchgängig und einheitlich bei
+// allen Boxen“, Vorbild „Ungelesene Themen“). Aufbau wie dort: Box-Container und Titel bleiben dunkel (Rahmen der
+// jeweiligen Position, _sidebar.scss/_frames.scss), der Inhalt liegt auf Pergament mit Tintenfarben.
+// Core: style/layout/box.scss (Positionen .boxesSidebarLeft/-Right, .boxesContentTop/-Bottom, .boxesTop/-Bottom,
+// .boxesFooterBoxes; Inhalt immer .box > .boxContent).
+// Ausnahmen, bewusst: Willkommensbanner .loHero (Bildmotiv), Status-Boxen .boxError/.boxWarning/.boxSuccess (Farbe
+// trägt die Bedeutung), Navigations-Boxen außerhalb dieser Positionen (Hauptmenü, Footer-Menü). Boxen mit Tabelle
+// (.tabularBox, z. B. „Ungelesene Themen“) haben schon Pergamentzeilen mit Stahlkopf (_threads.scss) und bleiben so.
+// Steht der Titel im Inhalt (.section > .sectionHeader, z. B. „Letzte Aktivitäten“), bleibt er dunkel und nur der
+// Teil darunter wird Pergament.
+// ---------------------------------------------------------------------------
+
+@mixin lo-box-parchment {
+	@include lo-parchment-surface;
+
+	// Seitenleiste, Footer-Boxen und Info-Box lesen eigene Core-Variablen (box.scss); innerhalb der Fläche Tinte
+	--wcfSidebarText: #{$lo-parchment-ink};
+	--wcfSidebarLink: #{$lo-parchment-link};
+	--wcfSidebarLinkActive: #{$lo-parchment-ink};
+	--wcfSidebarDimmedText: #{$lo-parchment-dimmed};
+	--wcfSidebarDimmedLink: #{$lo-parchment-dimmed};
+	--wcfSidebarDimmedLinkActive: #{$lo-parchment-ink};
+	--wcfFooterBoxText: #{$lo-parchment-ink};
+	--wcfFooterBoxLink: #{$lo-parchment-link};
+	--wcfFooterBoxLinkActive: #{$lo-parchment-ink};
+	--wcfStatusInfoText: #{$lo-parchment-ink};
+	--wcfStatusInfoLink: #{$lo-parchment-link};
+	--wcfStatusInfoLinkActive: #{$lo-parchment-ink};
+
+	border: 1px solid $lo-border-strong;
+	padding: $lo-box-parchment-padding;
+
+	// Box-Menüs (Kategorien, Konto-Navigation): Core zieht sie per negativem Rand an den Boxrand – hier an den Rand
+	// der Pergamentfläche. Aktiver Eintrag: Core-Hintergrund ist --wcfContentBackground (= Pergament, unsichtbar),
+	// daher Tintenschleier, rote Kante und Tintenfarbe (Kontrast wie Hover der Forenlisten, 8,46 : 1).
+	.boxMenu {
+		margin-left: -$lo-box-parchment-padding;
+		margin-right: -$lo-box-parchment-padding;
+	}
+
+	.boxMenu li.active > .boxMenuLink {
+		background-color: $lo-parchment-hover;
+		box-shadow: inset 3px 0 0 $lo-red-dark;
+		color: $lo-parchment-ink;
+	}
+
+	// Rang-Plakette ohne Farbklasse ist selbst Pergament (_messages.scss) und verschwände hier: dunkel absetzen
+	#{$lo-user-title-badge-plain} {
+		--background-color: #{$lo-steel};
+		--color: #{$lo-parchment};
+
+		background-color: $lo-steel;
+		border-color: $lo-steel;
+		color: $lo-parchment;
+	}
+}
+
+// :is()/:not()-Listen statt verschachtelter Selektoren: sonst vervielfacht das Mixin (inkl. Fokusregeln) die Ausgabe
+// je Position (gemessen: 48 194 statt 27 049 B CSS). Spezifität: :is()/:not() zählen wie ihr spezifischstes Argument.
+:is(.boxesSidebarLeft, .boxesSidebarRight, .boxesContentTop, .boxesContentBottom, .boxesTop, .boxesBottom, .boxesFooterBoxes)
+	.box:not(.loHero, .boxError, .boxWarning, .boxSuccess)
+	> .boxContent {
+	&:not(:has(> .tabularBox, > .section > .sectionHeader)),
+	> .section > .sectionHeader ~ * {
+		@include lo-box-parchment;
+	}
+}
+
+// Seitenleiste: Die Box ist schmal (310 px, Rahmen 12 px); eine eingerückte Fläche nähme 24 px Breite weg
+// (gemessen: Benutzername in „Angemeldet als“ brach um, Rang-Plakette abgeschnitten). Dort reicht das Pergament
+// daher seitlich und unten bis an den Rahmen; die Inhaltsbreite bleibt wie ohne Pergament. Werte = Innenabstand der
+// Box: ≥ 1025 px 16 px (_sidebar.scss), ≤ 1024 px Core 20 px oben/unten, 10 px seitlich (box.scss).
+.boxesSidebarLeft,
+.boxesSidebarRight {
+	.box:not(.boxBorderless, .loHero, .boxError, .boxWarning, .boxSuccess) > .boxContent {
+		&:not(:has(> .tabularBox, > .section > .sectionHeader)) {
+			border-width: 1px 0 0;
+
+			@include screen-md-down {
+				margin: 0 -10px -20px;
+				padding: $lo-box-parchment-padding 10px 20px;
+			}
+
+			@include screen-lg {
+				margin: 0 -16px -16px;
+				padding: $lo-box-parchment-padding 16px 16px;
+			}
+
+			// Box ohne Titel (z. B. „Angemeldet als“): auch oben bis an den Rahmen
+			&:first-child {
+				border-top-width: 0;
+
+				@include screen-md-down {
+					margin-top: -20px;
+					padding-top: 20px;
+				}
+
+				@include screen-lg {
+					margin-top: -16px;
+					padding-top: 16px;
+				}
+			}
+
+			.boxMenu {
+				@include screen-md-down {
+					margin-left: -10px;
+					margin-right: -10px;
+				}
+
+				@include screen-lg {
+					margin-left: -16px;
+					margin-right: -16px;
+				}
+			}
+		}
+	}
+}
+
+// Pergament direkt unter dem Titelschild der Seitenleisten-Boxen (Phase 8a-5, _sidebar.scss): 8 px Abstand statt 0
+// (Regel oben) bzw. Core 20 px; das Schild ragt 28 px unter die obere Rahmenleiste.
+.boxesSidebarLeft,
+.boxesSidebarRight {
+	.box:not(.boxBorderless, .loHero, .boxError, .boxWarning, .boxSuccess)
+		> .boxTitle
+		+ .boxContent:not(:has(> .tabularBox, > .section > .sectionHeader)) {
+		margin-top: 8px;
+	}
+
+	// Kein dunkles Band hinter dem Titelschild (Rückmeldung 2026-12-08: „sehr abgesetzt und nicht harmonisch“; drei
+	// Varianten lokal verglichen, Phase 8b): Die ganze Box ist Pergament, das Schild sitzt auf der oberen Rahmenleiste
+	// und wirft einen leichten Schatten auf das Pergament. Nur Boxen, deren Inhalt selbst Pergament ist (Ausnahmen wie
+	// oben: Tabellen- und Abschnittsboxen behalten den dunklen Grund). Die Inhaltsfläche wird durchsichtig, damit die
+	// Textur ohne Versatz durchläuft; ihre Farbvariablen (Tinte) bleiben. :has() darf nicht in :has() stehen (sonst
+	// verwirft der Browser die Regel), daher die Ausnahmen als zweites :not(:has()).
+	.box:not(.boxBorderless, .loHero, .boxError, .boxWarning, .boxSuccess):has(> .boxTitle + .boxContent):not(
+			:has(> .boxContent > .tabularBox, > .boxContent > .section > .sectionHeader)
+		) {
+		background-color: $lo-parchment-bg;
+		background-image: lo-image("textures/parchment-light.webp");
+		background-repeat: repeat;
+
+		> .boxTitle {
+			filter: $lo-box-plate-glow drop-shadow(0 2px 3px rgba(30, 14, 10, 0.55)); // Glühen wie _sidebar.scss, dazu Schatten
+		}
+
+		> .boxTitle + .boxContent {
+			background: none;
+			border-top-width: 0;
+		}
+	}
+}
+
+// Bearbeiten-Schaltfläche der Boxen (nur für Administratoren): Core zeigt sie nur bei Mausberührung (layout/box.scss:
+// opacity 0, html:not(.touch) .boxWithEditButton:hover → 1); per Tastatur fokussiert blieb sie unsichtbar
+// (WCAG 2.4.7, gefunden mit der QS-Suite, Phase 8b). Sichtbar, sobald sie den Tastaturfokus hat.
+.boxWithEditButton .boxEditButton:focus-visible {
+	opacity: 1;
+}
+
+// Datenlisten (dl.dataList, z. B. „Beiträge“/„Punkte“ in der Benutzer-Box der Seitenleiste): Core-Zeilenabstand
+// 23 px (element/dl.scss: dd min-height 20 px + margin-bottom 3 px); die Links in dt sind nur 15–16 px hoch. WCAG 2.5.8
+// (axe target-size, QS-Suite 8b) erlaubt kleine Ziele, wenn ihre Mitten ≥ 24 px auseinander liegen – 2 px mehr Abstand
+// ergeben 25 px (gleicher Selektor wie der Core, der Stil steht danach).
+dl.dataList > dd:not(:last-child) {
+	margin-bottom: 5px;
+}

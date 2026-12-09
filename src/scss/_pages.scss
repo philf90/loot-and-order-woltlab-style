@@ -1,0 +1,109 @@
+// ---------------------------------------------------------------------------
+// Seitenkomponenten (Phase 6): Reiter, Profilkopf, Fehlerseite, Seitennavigation.
+// ---------------------------------------------------------------------------
+
+// Reiter (.tabMenu, Profil, Einstellungen): Core 24 px (wcfFontSizeSection) in Inter ab 769 px – wirkt als
+// Überschrift. Hier Cinzel in Versalien wie die Abschnittstitel, aktive Linie rot statt Linkfarbe.
+.tabMenu > ul > li > a {
+	@include lo-heading-font;
+
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+
+	@include screen-md-up {
+		font-size: 16px;
+	}
+
+	// ≤ 768 px: Core 20 px; mit Versalien und Laufweite passten bei 390 px kaum zwei Reiter in die Zeile
+	// (Profil: 708 px Gesamtbreite auf 314 px). Gescrollt wird weiterhin nativ (Core).
+	@include screen-sm-down {
+		font-size: 14px;
+		letter-spacing: 0.03em;
+	}
+}
+
+.tabMenu > ul > li::before {
+	border-top: 2px solid $lo-red;
+}
+
+// Mehrere .layoutBoundary in .main (Profil: Kopf + Inhalt) bilden eine durchgehende Fläche:
+// zusammenstoßende Rahmenkanten entfallen. Seit 8a-6 ist border-image-width eine Länge (lo-frame-ornate) und gilt
+// unabhängig von border-width; deshalb auch Bildbreite und Überstand an der Fuge 0 (die Seitenkanten laufen dann bis zur
+// Fuge durch, die Ecken entfallen dort).
+@include screen-lg {
+	.main > .layoutBoundary:not(:last-child) {
+		border-bottom-width: 0;
+		border-image-outset: $lo-frame-ornate-outset $lo-frame-ornate-outset 0;
+		border-image-width: $lo-frame-ornate-image-width $lo-frame-ornate-image-width 0;
+		margin-bottom: 0;
+		padding-bottom: 0;
+	}
+
+	.main > .layoutBoundary + .layoutBoundary {
+		border-image-outset: 0 $lo-frame-ornate-outset $lo-frame-ornate-outset;
+		border-image-width: 0 $lo-frame-ornate-image-width $lo-frame-ornate-image-width;
+		border-top-width: 0;
+		margin-top: 0;
+	}
+
+	// mittlere Teile (mehr als zwei Flächen): oben und unten offen
+	.main > .layoutBoundary + .layoutBoundary:not(:last-child) {
+		border-image-outset: 0 $lo-frame-ornate-outset;
+		border-image-width: 0 $lo-frame-ornate-image-width;
+	}
+}
+
+// Fehlerseiten (Seite nicht gefunden, keine Berechtigung): Symbol in Signalrot statt Fließtextfarbe
+.userException > fa-icon {
+	color: $lo-red;
+}
+
+// Seitennavigation: aktuelle Seite als Primärfläche
+.pagination__link[aria-current="page"] {
+	background-color: var(--wcfButtonPrimaryBackground);
+	color: var(--wcfButtonPrimaryText);
+}
+
+// Brotkrumen-Leiste: Core zeigt .pageNavigation ab 769 px immer (min. 40 px), auch ohne Brotkrumen (Startseite,
+// Wartungsseite) – dann ein leeres Band unter der Navigation (Befund Phase 4). Ohne Inhalt ausblenden.
+@include screen-md-up {
+	.pageNavigation:not(:has(.layoutBoundary > *)) {
+		display: none;
+	}
+}
+
+// Brotkrumen ohne eigenes Band (Phase 8a-4, Rückmeldung 2026-12-07; Mockup: kleines dunkles Feld in der Layoutbreite
+// unter der Leiste, daneben läuft der Seitenhintergrund weiter). Core: .pageNavigation hat ab 769 px die Fläche
+// var(--wcfNavigationBackground) über die volle Breite (style/ui/breadcrumb.scss). Die Fläche wandert auf die Liste
+// selbst: gleiche Farbe, damit die geprüften Paare NavigationText/-Link/-LinkActive auf NavigationBackground
+// (scripts/check-contrast.py) unverändert gelten; deckend, damit kein Bildmotiv dahinter den Kontrast mindert.
+@include screen-md-up {
+	.pageNavigation {
+		background-color: transparent;
+	}
+
+	.breadcrumbs__list {
+		background-color: var(--wcfNavigationBackground);
+		border: 1px solid $lo-border;
+		border-radius: $lo-search-radius;
+		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+		padding: 3px 12px;
+		width: fit-content;
+	}
+}
+
+// Avatare des Avatar-Pakets eckig (Rückmeldung 2026-12-08: „nur Paketbilder eckig“). Die Bilder bringen einen eigenen
+// achteckigen Rahmen auf dunklem Quadrat mit (deckend, RGB); der Core rundet jedes .userAvatarImage (ui/userProfile.scss:
+// border-radius 50 %) und schnitt so die Rahmenecken ab. Hochgeladene Avatare, Initialen und das Gastbild des Core
+// bleiben rund. Der Stil funktioniert ohne das Paket (Selektor greift dann nicht).
+#{$lo-package-avatar} {
+	border-radius: 0;
+}
+
+// Runde Ringe hinter dem Bild (Hintergrund in Inhaltsfarbe, 5 px Rand, border-radius 50 %): Profilkopf
+// (ui/userProfileHeader.scss) und Benutzerkarte in Mitgliederliste/Teamseite (ui/userCard.scss). Sonst ragten die Ecken
+// des Quadrats über den Kreis hinaus. Der Online-Punkt bleibt rund an seiner Core-Position.
+.userProfileHeader__avatarBorder:has(> #{$lo-package-avatar}),
+.userCard__header__avatar:has(> #{$lo-package-avatar}) {
+	border-radius: 0;
+}

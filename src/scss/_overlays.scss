@@ -1,0 +1,47 @@
+// ---------------------------------------------------------------------------
+// Dialoge, Dropdowns, Tooltips, Popover, Editor (Phase 6). Flächen/Text über native Variablen
+// (wcfContentBackground, wcfDropdown*, wcfTooltip*); hier Kontur, Akzent und Abdunklung.
+// ---------------------------------------------------------------------------
+
+// Dialoge (.dialog = <dialog>): Core-Abdunklung rgba(0,0,0,.34) trennt die fast schwarze Dialogfläche kaum
+// vom ebenso dunklen Seiteninhalt.
+.dialog::backdrop {
+	background-color: $lo-dialog-backdrop;
+}
+
+.dialog__document {
+	border: 1px solid $lo-border-strong;
+	border-top: 3px solid $lo-red-dark;
+	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
+}
+
+.dialog__title {
+	@include lo-heading-font;
+
+	letter-spacing: 0.03em;
+}
+
+// Dropdowns (Sortierung, Kontextmenüs) und Kopfmenüs (Benachrichtigungen, Benutzermenü: .userMenu im
+// .dropdownMenuContainer; Core setzt dort den Rand nur im dunklen Farbschema, html[data-color-scheme=dark] .userMenu)
+.dropdownMenu,
+.dropdownMenuContainer .userMenu {
+	border: 1px solid $lo-border;
+	border-top: 2px solid $lo-red-dark;
+}
+
+// Tooltips und Popover (Benutzerkarte u. a.)
+.balloonTooltip {
+	border: 1px solid $lo-border-strong;
+}
+
+.popover {
+	border: 1px solid $lo-border-strong;
+	border-top: 3px solid $lo-red-dark;
+}
+
+// CKEditor 5: Fokusfarbe ist im Core nicht gesetzt (CKEditor-Standard blau hsl(208,79%,51%))
+html .ck {
+	--ck-color-focus-border: #{$lo-focus-color};
+	--ck-color-focus-outer-shadow: rgba(233, 165, 43, 0.3);
+	--ck-color-widget-hover-border: #{$lo-border-strong};
+}

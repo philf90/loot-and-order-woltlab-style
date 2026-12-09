@@ -1,0 +1,36 @@
+// ---------------------------------------------------------------------------
+// Typografie (A2): Cinzel lokal aus WCF_DIR/font/lootandorder/ (File-PIP).
+// getFont($file, "", $version) liefert "../font/<file>?v=<version>".
+// ---------------------------------------------------------------------------
+
+@font-face {
+	font-display: swap;
+	font-family: "Cinzel";
+	font-style: normal;
+	font-weight: 400 900;
+	src: url(getFont($lo-font-file-cinzel, "", $lo-version)) format("woff2");
+}
+
+// Vorladen wie beim FontManager des Core (StyleCompiler::extractPreloadRequests)
+woltlab-suite-preload:root {
+	--woltlab-suite-preload: #{preload(getFont($lo-font-file-cinzel, "", $lo-version), $as: "font", $crossorigin: true, $type: "font/woff2")};
+}
+
+.contentTitle,
+.sectionTitle,
+.boxTitle {
+	@include lo-heading-font;
+}
+
+// Links im Fließtext außerhalb der Beiträge (Phase 8b, axe link-in-text-block): Beschreibung im Seitenkopf
+// (z. B. „Registrieren“ auf der Anmeldeseite) und Links in Formular-Labels („Nutzungsbedingungen“ bei der
+// Registrierung), Profilkopf („Aufenthaltsort: Benutzerprofil von …“, Testinstanz als Offizier). Linkfarbe gegen
+// umgebenden Text nur 1,29 : 1 bzw. 1,59 : 1 (gemessen von axe-core 4.14.1); WCAG 1.4.1 verlangt dann ein zweites
+// Merkmal – wie bei den Beitragslinks (_messages.scss) unterstrichen.
+.contentHeaderDescription a:not(.button),
+label a:not(.button),
+.userProfileHeader__meta__dataList dd a:not(.button) {
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 2px;
+}

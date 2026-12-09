@@ -1,0 +1,175 @@
+// ---------------------------------------------------------------------------
+// Schaltflächen nach Mockup (Phase 8; vorher Phase 6: Verlauf + Kontur auf Core-Rechteck). Form: abgeschrägte Ecken,
+// Verlauf, Außen- und Innenkontur als Nine-Slice-SVG (lo-button-svg, _mixins.scss) – Rahmenbreite und Innenabstand
+// bleiben wie im Core (nur die halbfette Schrift macht Beschriftungen etwas breiter), der Fokusrahmen wird nicht
+// beschnitten. Standard = Sekundär (Bernstein, Goldkontur), Primär = Rot mit hellroter Kontur
+// (reference/design-mockup.png: „Jetzt bewerben“ / „Zur Forenübersicht“).
+// Core-Regeln: style/ui/button.scss (input[type=button|reset|submit], .button, a.button; input[type=submit] ist
+// dort immer Primär; Hover nur html:not(.touch); deaktiviert mit !important).
+// Ausnahmen ($lo-btn-exclude) behalten die Core-Darstellung: Geister-Schaltflächen der Diskussionslisten
+// (.discussionList__item__interactions, Core: transparent ohne Hover) und die Segmente der Kopfsuche
+// (.pageHeaderSearchInputContainer: Bereichsauswahl und Lupe bilden mit dem Eingabefeld ein Steuerelement).
+// ---------------------------------------------------------------------------
+
+$lo-btn-exclude: ".discussionList__item__interactions .button, .pageHeaderSearchInputContainer .button";
+$lo-btn-hl: rgba(245, 196, 99, 0.28);
+$lo-btn-hl-hover: rgba(245, 196, 99, 0.42);
+$lo-btn-primary-hl: rgba(255, 170, 140, 0.35);
+$lo-btn-primary-hl-hover: rgba(255, 190, 160, 0.45);
+
+:is(input[type="button"], input[type="reset"], input[type="submit"], .button, a.button):not(#{$lo-btn-exclude}) {
+	// Core setzt background-color je Zustand (deaktiviert mit !important); die Fläche liefert hier das SVG (fill),
+	// ein Hintergrund schiene an den abgeschrägten Ecken durch
+	background-color: transparent !important;
+	background-image: none;
+	border-image-outset: 0;
+	border-image-repeat: stretch;
+	border-image-slice: 10 fill;
+	border-image-width: $lo-btn-chamfer-width;
+	border-radius: 0;
+	box-shadow: none;
+	font-weight: $lo-btn-font-weight;
+
+	@include lo-button-shape($lo-btn-top, $lo-btn-bottom, $lo-btn-stroke-top, $lo-btn-stroke-bottom, $lo-btn-hl);
+
+	&.small {
+		border-image-width: $lo-btn-chamfer-width-small;
+	}
+}
+
+:is(input[type="button"].buttonPrimary, input[type="submit"], .button.buttonPrimary, a.button.buttonPrimary):not(#{$lo-btn-exclude}) {
+	text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+
+	@include lo-button-shape($lo-btn-primary-top, $lo-btn-primary-bottom, $lo-btn-primary-stroke-top, $lo-btn-primary-stroke-bottom, $lo-btn-primary-hl);
+}
+
+// Hover (wie Core nur ohne Touch), aktiv und geöffnetes Dropdown
+html:not(.touch) :is(input[type="button"], input[type="reset"], input[type="submit"], .button, a.button):not(#{$lo-btn-exclude}):hover,
+:is(input[type="button"], input[type="reset"], input[type="submit"], .button, a.button):not(#{$lo-btn-exclude}).active,
+.dropdownOpen > :is(input[type="button"], input[type="reset"], input[type="submit"], .button, a.button):not(#{$lo-btn-exclude}) {
+	@include lo-button-shape($lo-btn-hover-top, $lo-btn-hover-bottom, $lo-btn-hover-stroke-top, $lo-btn-hover-stroke-bottom, $lo-btn-hl-hover);
+}
+
+html:not(.touch) :is(input[type="button"].buttonPrimary, input[type="submit"], .button.buttonPrimary, a.button.buttonPrimary):not(#{$lo-btn-exclude}):hover,
+:is(input[type="button"].buttonPrimary, input[type="submit"], .button.buttonPrimary, a.button.buttonPrimary):not(#{$lo-btn-exclude}).active,
+.dropdownOpen > :is(input[type="button"].buttonPrimary, input[type="submit"], .button.buttonPrimary, a.button.buttonPrimary):not(#{$lo-btn-exclude}) {
+	@include lo-button-shape($lo-btn-primary-hover-top, $lo-btn-primary-hover-bottom, $lo-btn-primary-hover-stroke-top, $lo-btn-primary-hover-stroke-bottom, $lo-btn-primary-hl-hover);
+}
+
+// Deaktiviert (Core: Text #7A7068, ausgenommen von der Kontrastpflicht WCAG 1.4.3)
+:is(input[type="button"], input[type="reset"], input[type="submit"], .button, a.button):not(#{$lo-btn-exclude}):is(:disabled, .disabled) {
+	text-shadow: none;
+
+	@include lo-button-shape($lo-btn-disabled-top, $lo-btn-disabled-bottom, $lo-border, $lo-border, rgba(0, 0, 0, 0));
+}
+
+// Fokusrahmen innen, wo der Core ihn abschneidet ($lo-focus-inset-scope): .contentInteractionButtons { overflow: auto }
+// und .contentInteractionButton { overflow: hidden } (style/layout/content.scss) schneiden den außen liegenden Ring
+// (2 px Abstand + 2 px Breite) vollständig ab (Prüfung Phase 8: 15 von 106 Schaltflächen auf 10 Seiten);
+// .searchFilters > :is(div, dl) { overflow: hidden } ab md-up (style/ui/search.scss) unten 4 px (Datumsauswahl).
+// Prüfwerkzeug: scripts/testenv/check-focus-clip.cjs.
+:is(#{$lo-focus-inset-scope}) :is(input[type="button"], input[type="reset"], input[type="submit"], .button, a.button):not(#{$lo-btn-exclude}):focus-visible {
+	outline-color: $lo-focus-color-inset;
+	outline-offset: $lo-focus-offset-inset;
+}
+
+// Abstände: Der Core reiht Schaltflächen teils als verbundene Gruppe (1 px, Ecken innen gerade), teils mit 5 px.
+// Abgeschrägte Einzelschaltflächen brauchen einheitlich Luft ($lo-btn-gap).
+// Interaktionsleiste über Listen/Themen: Core scrollt sie seitlich (.contentInteractionButtons { overflow: auto });
+// auf schmalen Bildschirmen wurde die letzte Schaltfläche abgeschnitten (Rückmeldung 2026-12-07, 430 px: Inhalt
+// 386 px in 324 px). Die Hülle wird aufgelöst (display: contents, kein Core-JS greift darauf zu), alle Schaltflächen
+// der Leiste brechen gemeinsam rechtsbündig um.
+.contentInteractionButtonContainer {
+	flex-wrap: wrap;
+	gap: $lo-btn-gap;
+	justify-content: flex-end;
+}
+
+.contentInteractionButtons {
+	display: contents;
+}
+
+.contentInteractionButton:not(:first-child),
+.contentInteractionShareButton,
+.contentInteractionDropdown {
+	margin-left: 0;
+}
+
+.contentInteractionShareButton,
+.contentInteractionDropdown {
+	flex: 0 0 auto;
+}
+
+// Verbundene Gruppen (Core .buttonGroup, per @extend auch die Beitrags-Fußleisten) und Artikel-Fußleiste
+:is(.buttonGroup, .messageFooterButtons, .messageFooterButtonsExtra) {
+	gap: $lo-btn-gap;
+	margin-bottom: 0;
+
+	> li {
+		margin-bottom: 0;
+	}
+
+	> li:not(:last-child) {
+		margin-right: 0;
+	}
+}
+
+.entry__footerButtons,
+.listView__header__buttons {
+	gap: $lo-btn-gap;
+}
+
+// Schnelloptionen im Beitragskopf („Teilen“, Markier-Checkbox für Moderatoren): Core column-gap 5 px. WebKit setzt die
+// native Checkbox 2 px weiter links als Chromium (Testinstanz, Thema 7, 1440 px: x 1336 statt 1338); der sichere
+// Klickbereich lag dort bei 23,6 statt 24 px (axe target-size, WCAG 2.5.8; 1440/1024 px je 2 Knoten). Mit 8 px 0 Knoten
+// in WebKit und Chromium (0.6.36).
+.messageQuickOptions {
+	column-gap: $lo-btn-gap;
+}
+
+// Kopfsuche: Segmentkontur wie vor Phase 8 (Fläche/Farben vom Core: --wcfHeaderMenuLink*)
+.pageHeaderSearchInputContainer .button {
+	box-shadow: inset 0 0 0 1px $lo-border-strong;
+}
+
+// Optionale Varianten für eigene Inhalte (CMS-Seiten, Boxen); der Core liefert nur Standard/Primär/deaktiviert.
+// Verwendung: <a class="button loButton--success" …>. Hover: Kontur heller.
+.button.loButton--success:not(#{$lo-btn-exclude}) {
+	color: #ffffff;
+
+	@include lo-button-shape($lo-btn-success-top, $lo-btn-success-bottom, $lo-form-success, $lo-form-success, rgba(255, 255, 255, 0.18));
+}
+
+.button.loButton--warning:not(#{$lo-btn-exclude}) {
+	color: $lo-ink;
+	text-shadow: none;
+
+	@include lo-button-shape($lo-btn-warning-top, $lo-btn-warning-bottom, $lo-gold-light, $lo-gold-light, rgba(255, 255, 255, 0.3));
+}
+
+.button.loButton--danger:not(#{$lo-btn-exclude}) {
+	color: #ffffff;
+
+	@include lo-button-shape($lo-btn-danger-top, $lo-btn-danger-bottom, $lo-red, $lo-red, rgba(255, 170, 140, 0.25));
+}
+
+html:not(.touch) .button.loButton--success:not(#{$lo-btn-exclude}):hover,
+.button.loButton--success:not(#{$lo-btn-exclude}):focus-visible {
+	color: #ffffff;
+
+	@include lo-button-shape($lo-btn-success-top, $lo-btn-success-bottom, #7fe0ad, #7fe0ad, rgba(255, 255, 255, 0.3));
+}
+
+html:not(.touch) .button.loButton--warning:not(#{$lo-btn-exclude}):hover,
+.button.loButton--warning:not(#{$lo-btn-exclude}):focus-visible {
+	color: $lo-ink;
+
+	@include lo-button-shape($lo-btn-warning-top, $lo-btn-warning-bottom, #ffe2a0, #ffe2a0, rgba(255, 255, 255, 0.4));
+}
+
+html:not(.touch) .button.loButton--danger:not(#{$lo-btn-exclude}):hover,
+.button.loButton--danger:not(#{$lo-btn-exclude}):focus-visible {
+	color: #ffffff;
+
+	@include lo-button-shape($lo-btn-danger-top, $lo-btn-danger-bottom, #ff5a36, #ff5a36, rgba(255, 190, 160, 0.35));
+}

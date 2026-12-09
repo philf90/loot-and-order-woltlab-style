@@ -1,0 +1,73 @@
+// ---------------------------------------------------------------------------
+// Formulare (Phase 6). Native Variablen (wcfInput*) färben Felder bereits; hier nur, was sie nicht erreichen.
+// ---------------------------------------------------------------------------
+
+// Der Stil hat kein Dunkelschema (hasDarkMode fehlt, A5): <html data-color-scheme="light"> und damit helle
+// Browser-Bedienelemente (Checkbox, Radio, Auswahlliste, Fortschrittsbalken, Bildlaufleisten). Core setzt
+// color-scheme: dark nur unter html[data-color-scheme=dark].
+html {
+	color-scheme: dark;
+}
+
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"],
+progress,
+meter {
+	accent-color: $lo-red;
+}
+
+// Ja/Nein-Gruppen (.flexibleButtonGroup): Core färbt nicht gewählte Einträge fest #cfd8dc/#212121 und den
+// Fokus mit rgba(0,0,0,.3) (auf dunklem Grund unsichtbar). Gewählte Zustände (.green/.red/.yellow) bleiben.
+.flexibleButtonGroup > li > a,
+.flexibleButtonGroup > li > label {
+	background-color: var(--wcfButtonBackground);
+	box-shadow: inset 0 0 0 1px $lo-border-strong;
+	color: var(--wcfButtonText);
+}
+
+.flexibleButtonGroup > li > input[type="radio"]:focus-visible + label {
+	outline: $lo-focus-width solid $lo-focus-color;
+	outline-offset: 2px;
+}
+
+// Kennwortstärke: Core-Spur rgb(224,224,224)
+.passwordStrengthScore {
+	--background-color: #{$lo-surface-raised};
+}
+
+// Fehler-/Erfolgszustand von Feldern: Core setzt im hellen Schema --color-error #c00 (3,03 : 1 auf dem
+// Container) und --color-success rgb(46,139,87) (4,20 : 1); die Beschriftung (dt) nutzt diese Farben als Text.
+.formError {
+	--color-error: #{$lo-form-error};
+}
+
+.formSuccess {
+	--color-success: #{$lo-form-success};
+}
+
+// Pflichtfeld-Sternchen: Core layout/form.scss setzt .formFieldRequired, .customOptionRequired { color: rgba(204, 0, 1)
+// !important } (für helle Flächen; #ff4444 nur unter html[data-color-scheme=dark]). Gemessen auf der Registrierung
+// 3,03 : 1 (measure-contrast.cjs, 2026-12-08). Höhere Spezifität nötig, weil der Core !important verwendet.
+html :is(.formFieldRequired, .customOptionRequired) {
+	color: $lo-form-error !important;
+}
+
+// Reiter unter dem Editor (Dateianhänge, Einstellungen, Umfrage …): Core blendet die Beschriftung bis 768 px mit
+// display: none aus (ui/tabMenuMessage.scss) – dann haben die Schaltflächen keinen zugänglichen Namen (axe
+// button-name, QS-Suite 8b, Testinstanz 390 px). Optisch unverändert nur das Symbol, die Beschriftung bleibt für
+// Screenreader erhalten (gleiche Selektoren wie der Core, der Stil steht danach).
+@include screen-sm-down {
+	.messageTabMenu > nav.tabMenu > ul > li > a > span:not(.badgeUpdate),
+	.messageTabMenu > nav.tabMenu > ul > li > button > span:not(.badgeUpdate),
+	.messageTabMenuNavigation > ul > li > a > span:not(.badgeUpdate),
+	.messageTabMenuNavigation > ul > li > button > span:not(.badgeUpdate) {
+		clip-path: inset(50%);
+		display: block;
+		height: 1px;
+		overflow: hidden;
+		position: absolute;
+		white-space: nowrap;
+		width: 1px;
+	}
+}

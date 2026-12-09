@@ -1,0 +1,90 @@
+// ---------------------------------------------------------------------------
+// Themenliste (Template board): .section.tabularBox.messageGroupList.wbbThreadList
+// Selektoren: docs/reference/woltlab-6.2.9-forum-selectors.md §3. Core-Karte: .content > .section (0,2,0).
+// ---------------------------------------------------------------------------
+
+.content > .section.wbbThreadList {
+	@include lo-frame-panel;
+
+	background-color: $lo-obsidian;
+	padding: 0;
+
+	@include screen-sm-down {
+		@include lo-frame-panel(8px);
+	}
+}
+
+.wbbThreadList .tabularList {
+	@include lo-parchment-surface;
+
+	border-bottom: 0;
+	box-shadow: inset 0 0 18px rgba(60, 35, 15, 0.28);
+}
+
+// Kopfzeile (Sortierung, Filter) als Stahlleiste
+.wbbThreadList .tabularListRowHead {
+	@include lo-steel-bar;
+
+	--wcfTabularBoxHeadline: #{$lo-category-text};
+	--wcfTabularBoxHeadlineActive: #{$lo-gold-light};
+
+	padding: 4px 6px;
+
+	a:focus-visible,
+	button:focus-visible {
+		outline-color: $lo-focus-color;
+	}
+}
+
+.wbbThreadList .tabularListRow:not(.tabularListRowHead) {
+	padding: 6px 6px;
+}
+
+// Trennung zwischen angepinnten/Ankündigungen und normalen Themen
+.wbbThreadList .tabularListRow.divider + li:not(.divider) {
+	border-top: 2px solid $lo-parchment-rule;
+}
+
+.wbbThreadList .messageGroupLink {
+	color: $lo-parchment-ink;
+
+	&:hover {
+		color: $lo-parchment-link;
+	}
+}
+
+// Zustände: ungelesen (Core: fett) zusätzlich rote Kante; angepinnt goldene Kante + Core-Symbol;
+// geschlossen über das Core-Schloss-Symbol in .statusIcons
+.wbbThreadList .wbbThread.new {
+	box-shadow: inset 4px 0 0 $lo-red;
+}
+
+.wbbThreadList .wbbThread.wbbThreadSticky:not(.new) {
+	box-shadow: inset 4px 0 0 $lo-parchment-dimmed;
+}
+
+.wbbThreadList .wbbThread.wbbThreadSticky.new {
+	box-shadow: inset 4px 0 0 $lo-red, inset 8px 0 0 $lo-parchment-dimmed;
+}
+
+.wbbThreadList .wbbThread[data-is-closed="1"] .messageGroupLink {
+	font-style: italic;
+}
+
+.wbbThreadList .statusIcons {
+	color: $lo-parchment-dimmed;
+}
+
+// Core ui/messageGroup.scss: .columnSubject > .statusDisplay { opacity: 0.75 } – auf Pergament ergab das für die
+// Reaktionszahl (.reactionCount, Text 13 px) 3,45 : 1 (measure-contrast.cjs, Testinstanz 2026-12-08); die Symbole sind
+// durch die gedimmte Farbe bereits zurückgenommen
+.wbbThreadList .columnSubject > .statusDisplay {
+	opacity: 1;
+}
+
+// Avatar-Rand der Zusatzsymbole passt zur Fläche (Core: ContentBackground, hier lokal Pergament)
+.wbbThreadList .columnAvatar .myAvatar > img {
+	border-color: $lo-parchment-bg;
+}
+
+// Leere Liste / Hinweise unter der Liste bleiben dunkel (außerhalb der Fläche)

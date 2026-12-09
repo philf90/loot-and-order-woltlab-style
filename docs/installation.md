@@ -1,0 +1,100 @@
+# Installation, Update und Deinstallation
+
+Stand: 2026-12-09, Stil **1.0.0** (Release; Versionshinweise `docs/release-notes.md`). Alle Angaben unten sind in einer
+frisch installierten WoltLab Suite 6.2.9 getestet (lokal; 0.6.36 in `development-environment.md` §5c-26, 1.0.0 in
+§5c-27), sofern nicht ausdrücklich „nicht getestet“ dasteht. Menünamen sind die
+deutschen Bezeichnungen des Core (`language/1_wcf.acp.menu.php`), dazu die ACP-Adresse.
+
+## 1. Voraussetzungen
+
+- WoltLab Suite Core **6.2.9** oder neuer innerhalb von 6.x (`package.xml`: `requiredpackage minversion="6.2.9"`,
+  ausgeschlossen ab `7.0.0 Alpha 1`). Weitere Pakete sind nicht nötig.
+- PHP-Uploadgrenze größer als das Archiv: Das Paket 1.0.0 hat 2 154 225 Byte. Eine Grenze von 2 MB reicht **nicht**
+  (Testinstanz 2026-12-07: Ablehnung „größer als das PHP-Limit upload_max_filesize und/oder post_max_size“ schon bei
+  2 147 426 Byte). Die Testinstanz und laut Projektverantwortlichem auch die Zielseite haben 16M.
+- Benutzer mit dem Recht, Pakete zu installieren.
+
+## 2. Artefakte und Prüfsummen
+
+`scripts/build.sh` erzeugt reproduzierbar (feste Zeitstempel, sortierte Einträge, `gzip -n`; zweimal gebaut, gleich):
+
+| Datei | Inhalt | Verwendung |
+|---|---|---|
+| `de.pf90.lootandorder.style_v1.0.0.tar.gz` | Paket: `package.xml`, `files.tar` (Cinzel + OFL-Lizenz → `font/lootandorder/`), `style.tgz` | **empfohlen** – Installation und Update |
+| `de.pf90.lootandorder.style_v1.0.0_import.tgz` | nur Stilarchiv (`style.xml`, `variables.xml`, `images.tar`, `coverPhoto.jpg`), **ohne Cinzel** | Notlösung ohne Paketverwaltung (§6) |
+| `SHA256SUMS` | Prüfsummen beider Dateien | `sha256sum -c SHA256SUMS` |
+
+Prüfsummen 1.0.0: Paket `76cb157307fa75774bbcdf3cda8079be664a2b28209378a4d68cde07a5ca9aac` (2 154 225 Byte),
+Importarchiv `fca230a154ee9d161d837f49b8b32c86a0ba7633430c40ee024bc6cc2f4b8484` (2 102 277 Byte).
+
+## 3. Installation (Paket)
+
+1. ACP → **Paket installieren** (`acp/index.php?package-start-install/`) → Paketdatei hochladen → bestätigen.
+   Gleichwertig: ACP → **Stil importieren** (`acp/index.php?style-import/`) mit derselben Paketdatei – der Core erkennt
+   das Paket und leitet zur Paketinstallation weiter (`StyleImportForm`, getestet bis zur Bestätigungsseite).
+2. Ergebnis: Stil „Loot & Order – Horde Edition“ ist installiert und wird **sofort Standardstil**
+   (`instruction type="style" default="true"`). Benutzer ohne eigene Stilwahl sehen ihn sofort; wer vorher nur testen
+   will, installiert zuerst auf einer Testinstanz.
+3. Geprüft nach der Installation: alle 156 Variablen und das `individualScss` stehen unverändert in der Datenbank,
+   25 Dateien unter `images/style-<ID>/` (23 aus `images.tar`, dazu das Titelbild als `coverPhoto.jpg`/`.webp`), Cinzel unter `font/lootandorder/` (HTTP 200), QS-Suite 40 Läufe 0 Befunde.
+
+Nicht im Paket (bewusst, der Stil kommt ohne Templates aus und funktioniert ohne sie): Willkommensbanner,
+Box „Dein Charakter“, Gildenzeile im Footer. Vorlagen und Anlage: `content/README.md` und die Skripte
+`scripts/testenv/create-hero-box.cjs`, `create-character-box.cjs`, `create-footer-box.cjs`; danach im ACP unter
+**Boxen** frei bearbeitbar. Das Avatar-Paket (`de.pf90.lootandorder.avatars`, `docs/avatar-package.md`) ist ein
+eigenes Paket und wird nach dem Release überarbeitet.
+
+## 4. Update (Paket)
+
+1. Neue Paketdatei wie in §3 hochladen; der Core zeigt die Aktualisierung von der installierten Version an
+   (`instructions type="update" fromversion="0.*"`).
+2. Stil-ID, Standardstil-Wahl und Benutzerzuordnungen bleiben erhalten.
+3. **Wichtig – Core-Verhalten:** Beim Update übernimmt `StyleEditor::import()` nur `individualScss`,
+   `individualScssDarkMode`, `overrideScss` und die Bilder; **alle anderen Stilvariablen behalten ihren bisherigen
+   Wert** (`development-environment.md` §6 Punkt 4, lokal nachgewiesen 2026-12-07). Ändert ein Release native
+   Variablen (Farben, Logo, Schriftgrößen), steht das in den Versionshinweisen; dann Deinstallation und
+   Neuinstallation (neue Stil-ID) oder die Werte im Stileditor anpassen.
+4. Getestet 2026-12-09: 0.6.32 → 0.6.36 in frischer Instanz – `individualScss` danach identisch mit 0.6.36, Bilder
+   byte-gleich, Stil-ID und Standard unverändert, QS-Suite 40 Läufe 0 Befunde. Zwischen 0.6.32 und 0.6.36 hat sich
+   keine native Variable geändert (Vergleich der `variables.xml`: nur `individualScss` verschieden); ein per Update
+   gepflegter Stand ab 0.6.32 entspricht daher einer Neuinstallation von 0.6.36.
+5. Getestet 2026-12-09: 0.6.36 → 1.0.0 lokal (Paket 18) und auf der Testinstanz (Paket 14, Stil-ID 4) – `step=success`,
+   Stil-ID und Standard unverändert, Cinzel mit `?v=1.0.0` HTTP 200. Inhaltlich unterscheidet sich 1.0.0 von 0.6.36 nur
+   in Version und Datum (`package.xml`, `style.xml`, `$lo-version` als Cache-Parameter der Schrift); Bilder, Schrift
+   und alle Variablen sind gleich. Ein Update von 0.6.32–0.6.36 auf 1.0.0 entspricht daher einer Neuinstallation.
+6. Die Update-Anweisung gilt für `fromversion="0.*"`. Für ein späteres 1.x-Release muss `src/package/package.xml.in`
+   eine weitere Anweisung (z. B. `fromversion="1.*"`) erhalten; ohne passende Anweisung lehnt der Core das Update mit
+   `NO_UPDATE_PATH` ab (`PackageValidationArchive.class.php` Z. 240–246). `fromversion="*"` allein ist nicht zulässig
+   (wird übergangen, im Debug-Modus `FROMVERSION_CONTAINS_ONLY_WILDCARD`, `PackageArchive.class.php` Z. 529–535).
+7. Versionen bis 0.6.31 trugen die vorläufige Kennung `com.example.lootandorder.style` und werden **nicht** per
+   Update übernommen (andere Paketkennung): alte Kennung deinstallieren, dann 1.0.0 installieren
+   (`development-environment.md` §5c-22).
+
+## 5. Deinstallation (Paket)
+
+ACP → **Pakete** (`acp/index.php?package-list/`) → „Loot & Order – Horde Edition“ → **Deinstallieren**.
+Getestet (nach Neuinstallation und nach Update): Stil, Variablenwerte, `images/style-<ID>/` und `font/lootandorder/`
+werden entfernt, keine Dateien bleiben im Paket-Dateiprotokoll; der Core-Stil wird wieder Standard, Frontend HTTP 200.
+Nicht getestet: Benutzer, die den Stil ausdrücklich gewählt hatten (in der Testinstanz hatte niemand eine eigene Wahl).
+Mit dem Stil angelegte Boxen (§3) bleiben bestehen und müssen bei Bedarf unter **Boxen** gelöscht werden.
+
+## 6. Eigenständiger Stilimport (ohne Paket)
+
+Für Instanzen, auf denen keine Pakete installiert werden dürfen. ACP → **Stil importieren** → `…_import.tgz`.
+
+- Ohne Cinzel: Überschriften fallen auf `Georgia, "Times New Roman", serif` zurück; es wird keine Schriftdatei
+  angefragt (getestet: 0 Requests auf `font/lootandorder/`). Sonst gleicher Stil (CSS-Unterschied nur `@font-face`
+  und Preload, im Build geprüft).
+- Wird **nicht** automatisch Standard (im ACP unter **Stile** als Standard festlegen).
+- Kein Update-Weg über die Paketverwaltung; ein erneuter Import desselben Archivs ist **nicht getestet**.
+- Löschen unter **Stile**; der Core lehnt das Löschen ab, solange der Stil Standard ist (getestet:
+  `assertion_failed`), danach werden Stil, Variablen und Bilder entfernt (getestet).
+- Getestet 2026-12-09: Import ohne Fehler, QS-Suite 40 Läufe 0 Befunde.
+
+## 7. Bekannte Core-Eigenheiten
+
+- Farbschema-Umschalter in den Benutzereinstellungen bleibt sichtbar, hat aber keine Wirkung (Stil ohne Dunkelmodus,
+  A5 in `implementation-plan.md`).
+- Der Core lädt das große und das mobile Logo (zwei `<img>` in `pageHeaderLogo.tpl`), `qa-suite.md` §Performance.
+- Mit eingeschaltetem Debug-Modus liefert der Core JavaScript einzeln aus (110–158 Dateien statt 5); für die
+  Zielseite Debug-Modus aus lassen.

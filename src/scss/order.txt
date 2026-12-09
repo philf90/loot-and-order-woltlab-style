@@ -1,0 +1,23 @@
+# Reihenfolge der Partials im individualScss (scripts/build.sh fügt sie in dieser Reihenfolge zusammen).
+# scssphp 2.1.0 in WoltLab 6.2.9 unterstützt kein @use; daher Verkettung statt Import.
+_variables.scss
+_mixins.scss
+_typography.scss
+_layout.scss
+_frames.scss
+_decorations.scss
+_header.scss
+_navigation.scss
+_hero.scss
+_sidebar.scss
+_footer.scss
+_forum.scss
+_threads.scss
+_messages.scss
+_forms.scss
+_buttons.scss
+_overlays.scss
+_pages.scss
+_boxes.scss
+_gamification.scss
+_accessibility.scss

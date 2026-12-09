@@ -1,0 +1,35 @@
+Loot & Order – Horde Edition (WoltLab Suite style and avatar package)
+Lizenz nach Bestandteil / Licence by component (Entscheidung des Projektverantwortlichen 2026-12-08)
+
+1. Code – MIT License
+   Gilt für: SCSS und Variablen (src/), Paketvorlagen, Skripte (scripts/), ACP-Vorlagen (content/),
+   Avatar-Paket ohne Bilder (packages/avatars/), Tests und Dokumentation.
+
+   Copyright (c) 2026 Loot & Order – Horde Edition (pf90.de)
+
+   Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+   documentation files (the "Software"), to deal in the Software without restriction, including without limitation
+   the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to
+   permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in all copies or substantial portions of
+   the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
+   THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.
+
+2. Grafiken – alle Rechte vorbehalten / all rights reserved
+   Gilt für: assets/ (außer assets/fonts/), reference/, tests/screenshots/ und alle daraus erzeugten Bilder in den
+   Paketen (Logo-Ableitungen, Hintergründe, Rahmen, Texturen, Dekorationen, Avatare).
+   Nutzung nur für die Gilde Loot & Order. Keine Weitergabe, Bearbeitung oder Nutzung außerhalb dieses Projekts ohne
+   Zustimmung. Die Grafiken enthalten das Horde-Emblem und Warcraft-Motive; „World of Warcraft“, „Warcraft“ und das
+   Horde-Emblem sind Marken bzw. geschützte Gestaltungen von Blizzard Entertainment, Inc. Dieses Projekt steht in keiner
+   Verbindung zu Blizzard Entertainment und wird nicht von Blizzard unterstützt.
+
+3. Schrift Cinzel – SIL Open Font License 1.1
+   assets/fonts/cinzel-wght.woff2, Lizenztext in assets/fonts/LICENSE-Cinzel-OFL.txt.
+
+WoltLab Suite Core (LGPL-2.1-or-later) ist nicht Teil dieses Projekts; es wird kein WoltLab-Code mitgeliefert.

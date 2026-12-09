@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<language xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/language.xsd" languagecode="de" languagename="Deutsch">
+	<import>
+		<category name="wcf.user.option">
+			<item name="wcf.user.option.category.profile.lootAndOrder"><![CDATA[Charakter]]></item>
+			<item name="wcf.user.option.lootAndOrderRace"><![CDATA[Volk]]></item>
+			<item name="wcf.user.option.lootAndOrderRace.description"><![CDATA[Bestimmt zusammen mit der Klasse den Standard-Avatar, solange kein eigenes Bild hochgeladen ist.]]></item>
+			<item name="wcf.user.option.lootAndOrderRace.orc"><![CDATA[Orc]]></item>
+			<item name="wcf.user.option.lootAndOrderRace.skyborne"><![CDATA[Himmelsgeborenen]]></item>
+			<item name="wcf.user.option.lootAndOrderRace.tauren"><![CDATA[Tauren]]></item>
+			<item name="wcf.user.option.lootAndOrderRace.troll"><![CDATA[Troll]]></item>
+			<item name="wcf.user.option.lootAndOrderRace.undead"><![CDATA[Untote]]></item>
+			<item name="wcf.user.option.lootAndOrderClass"><![CDATA[Klasse]]></item>
+			<item name="wcf.user.option.lootAndOrderClass.description"><![CDATA[Ohne passendes Bild für Volk und Klasse wird das Bild der Klasse verwendet, ohne Angabe ein neutraler Avatar.]]></item>
+			<item name="wcf.user.option.lootAndOrderClass.druid"><![CDATA[Druide]]></item>
+			<item name="wcf.user.option.lootAndOrderClass.hunter"><![CDATA[Jäger]]></item>
+			<item name="wcf.user.option.lootAndOrderClass.mage"><![CDATA[Magier]]></item>
+			<item name="wcf.user.option.lootAndOrderClass.paladin"><![CDATA[Paladin]]></item>
+			<item name="wcf.user.option.lootAndOrderClass.priest"><![CDATA[Priester]]></item>
+			<item name="wcf.user.option.lootAndOrderClass.rogue"><![CDATA[Schurke]]></item>
+			<item name="wcf.user.option.lootAndOrderClass.shaman"><![CDATA[Schamane]]></item>
+			<item name="wcf.user.option.lootAndOrderClass.warlock"><![CDATA[Hexenmeister]]></item>
+			<item name="wcf.user.option.lootAndOrderClass.warrior"><![CDATA[Krieger]]></item>
+		</category>
+	</import>
+</language>

@@ -1,0 +1,34 @@
+// ---------------------------------------------------------------------------
+// Dunkle, gerahmte Inhaltsfläche um Hauptspalte und Seitenleiste.
+// Grund: Ohne Fläche steht Text direkt auf hellen Bildbereichen des Seitenhintergrunds
+// (Befund auf der Testinstanz, 1440 px). Core: section#main.main > .layoutBoundary.
+// Rahmen seit Phase 8a-6 wie die Seitenleisten-Boxen (Nine-Slice mit Eckverzierungen, 1,5-fach, _mixins.scss
+// lo-frame-ornate); bis 8a-5 frame-panel.png mit separaten Eckornamenten ab 1600 px. Bis 1440 px reicht die Fläche bis an
+// den Viewportrand: Der seitliche Überstand (12 px, nur Glanz und Spitzen der Ecken) wird dort abgeschnitten (body
+// overflow-x: clip, kein Scrollen); das Metallband liegt innerhalb der Rahmenstärke und bleibt sichtbar.
+// ---------------------------------------------------------------------------
+
+.main > .layoutBoundary {
+	background-color: rgba($lo-obsidian, 0.94);
+
+	@include screen-md-down {
+		padding-bottom: $lo-gutter-md;
+		padding-top: $lo-gutter-md;
+	}
+
+	@include screen-lg {
+		@include lo-frame-ornate($lo-frame-ornate-image-width, $lo-frame-ornate-outset, $lo-frame-ornate-width);
+
+		box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+		padding-bottom: $lo-gutter;
+		padding-top: $lo-gutter;
+	}
+}
+
+@include screen-lg {
+	// Core .main: 60 px oben/unten; die Fläche bringt eigenen Innenabstand mit
+	.main {
+		padding-bottom: 40px;
+		padding-top: 32px;
+	}
+}

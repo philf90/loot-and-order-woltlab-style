@@ -1,0 +1,189 @@
+// ---------------------------------------------------------------------------
+// Loot & Order – Hilfs-Mixins. Core-Breakpoints (screen-xs … screen-xl) und
+// wcfFont*-Mixins kommen aus style/bootstrap/mixin*.scss des Core.
+// ---------------------------------------------------------------------------
+
+// Bild aus images.tar des Stils (Pfad relativ zu images/style-<id>/)
+@function lo-image($file) {
+	@return url("#{$lo-image-path}#{$file}");
+}
+
+@mixin lo-heading-font {
+	font-family: $lo-font-heading;
+	font-weight: $lo-font-heading-weight;
+	letter-spacing: 0.02em;
+}
+
+@mixin lo-focus-ring {
+	outline: $lo-focus-width solid $lo-focus-color;
+	outline-offset: 2px;
+}
+
+// Nine-Slice-Rahmen ohne "fill": die Mitte bleibt für den Inhalt frei. Volltonrahmen als Rückfall.
+@mixin lo-frame($file, $slice, $width) {
+	background-clip: padding-box;
+	border: $width solid $lo-frame-fallback;
+	border-image: lo-image($file) $slice stretch;
+	border-radius: 0;
+}
+
+@mixin lo-frame-panel($width: $lo-frame-panel) {
+	@include lo-frame("frames/frame-panel.png", $lo-frame-panel-slice, $width);
+}
+
+// Rahmen mit Eckverzierungen (Phase 8a-5/8a-6): Nine-Slice frames/sidebar-frame-9slice.webp (160 px, Ecken 56 px, innen
+// transparent – die Fläche bleibt der Hintergrund des Elements). $image-width = Breite des Bildbereichs (28 px = 2x),
+// $outset = Überstand nach außen, $width = Rahmenstärke im Layout (Lage des Metallbands).
+@mixin lo-frame-ornate($image-width: $lo-box-frame-image-width, $outset: $lo-box-frame-outset, $width: $lo-box-frame-width-y $lo-box-frame-width-x) {
+	background-clip: padding-box;
+	border-color: $lo-box-frame-fallback;
+	border-image-outset: $outset;
+	border-image-repeat: stretch;
+	border-image-slice: $lo-box-frame-slice;
+	border-image-source: lo-image("frames/sidebar-frame-9slice.webp");
+	border-image-width: $image-width;
+	border-radius: 0;
+	border-style: solid;
+	border-width: $width;
+}
+
+// Pergamentfläche: Textur + lokal umdefinierte Core-Farbvariablen, damit alle Core-Regeln innerhalb der Fläche
+// (Forenliste, Themenliste) automatisch Tinte statt heller Schrift verwenden. Fokusring in Tintenfarbe, weil
+// Gold auf Pergament nur 1,2 : 1 erreicht (scripts/check-contrast.py).
+@mixin lo-parchment-surface {
+	--wcfContentBackground: #{$lo-parchment-bg};
+	--wcfContentText: #{$lo-parchment-ink};
+	--wcfContentText-rgb: 30 14 10;
+	--wcfContentDimmedText: #{$lo-parchment-dimmed};
+	--wcfContentDimmedText-rgb: 78 59 44;
+	--wcfContentLink: #{$lo-parchment-link};
+	--wcfContentLink-rgb: 122 17 13;
+	--wcfContentLinkActive: #{$lo-parchment-ink};
+	--wcfContentLinkActive-rgb: 30 14 10;
+	--wcfContentDimmedLink: #{$lo-parchment-dimmed};
+	--wcfContentDimmedLinkActive: #{$lo-parchment-ink};
+	--wcfContentBorder: #{$lo-parchment-rule};
+	--wcfContentBorderInner: #{$lo-parchment-rule};
+	--wcfTabularBoxBackgroundActive: #{$lo-parchment-hover};
+
+	background-color: $lo-parchment-bg;
+	background-image: lo-image("textures/parchment-light.webp");
+	background-repeat: repeat;
+	color: $lo-parchment-ink;
+
+	a,
+	button,
+	input,
+	summary,
+	[tabindex] {
+		&:focus-visible {
+			outline-color: $lo-parchment-ink;
+		}
+	}
+}
+
+// Dunkle Einlage innerhalb einer Pergamentfläche (Codeblock, Editor): stellt die von lo-parchment-surface
+// umdefinierten Inhaltsvariablen auf die Werte aus src/style/variables.base.xml zurück und setzt den Fokusring
+// wieder in Gold (der Tintenring der Pergamentfläche wäre auf dunklem Grund unsichtbar).
+@mixin lo-dark-content-vars {
+	--wcfContentBackground: #{$lo-obsidian};
+	--wcfContentBackground-rgb: 16 14 13;
+	--wcfContentText: #{$lo-bone};
+	--wcfContentText-rgb: 230 222 210;
+	--wcfContentDimmedText: #{$lo-text-dimmed};
+	--wcfContentDimmedText-rgb: 163 155 144;
+	--wcfContentLink: #{$lo-gold};
+	--wcfContentLink-rgb: 233 165 43;
+	--wcfContentLinkActive: #{$lo-gold-light};
+	--wcfContentLinkActive-rgb: 245 196 99;
+	--wcfContentDimmedLink: #{$lo-silver};
+	--wcfContentDimmedLinkActive: #{$lo-bone};
+	--wcfContentBorder: #{$lo-red-dark};
+	--wcfContentBorderInner: #{$lo-border};
+	--wcfContentContainerBackground: #{$lo-surface};
+	--wcfContentContainerBorder: #{$lo-border};
+	--wcfContentHeadlineText: #{$lo-bone};
+	--wcfContentHeadlineLink: #{$lo-bone};
+	--wcfContentHeadlineLinkActive: #{$lo-gold};
+	--wcfTabularBoxBackgroundActive: #{$lo-steel};
+
+	color: $lo-bone;
+
+	a,
+	button,
+	input,
+	summary,
+	[tabindex] {
+		&:focus-visible {
+			outline-color: $lo-focus-color;
+		}
+	}
+}
+
+// Dunkle Stahlleiste für Kategorie- und Listenköpfe
+@mixin lo-steel-bar {
+	background-color: $lo-category-bg-bottom;
+	background-image: linear-gradient(to bottom, $lo-category-bg-top 0%, $lo-steel 50%, $lo-category-bg-bottom 100%);
+	border-bottom: 2px solid $lo-red-dark;
+	color: $lo-category-text;
+}
+
+// Schaltflächenform als SVG (Data-URI, aus Tokens erzeugt): 32 × 32, Schräge 6, Außenkontur 1,5, Innenkontur 1.
+// Verwendung als Nine-Slice mit "fill" (border-image), Slice 10: Ecken bleiben 10 px groß, Kanten und Mitte dehnen
+// sich. Vorteil gegenüber clip-path: Fokusrahmen (outline) und Größe bleiben unverändert, funktioniert auch bei
+// <input>. Farben als rgb()/rgba(), damit kein "#" in der URL steht (Fragment-Trenner).
+@function lo-svg-color($c) {
+	@if alpha($c) < 1 {
+		@return "rgba(#{red($c)},#{green($c)},#{blue($c)},#{alpha($c)})";
+	}
+	@return "rgb(#{red($c)},#{green($c)},#{blue($c)})";
+}
+
+@function lo-button-svg($top, $bottom, $stroke-top, $stroke-bottom, $highlight) {
+	$svg: "%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E"
+		+ "%3ClinearGradient id='f' x1='0' y1='0' x2='0' y2='1'%3E"
+		+ "%3Cstop offset='0' stop-color='#{lo-svg-color($top)}'/%3E%3Cstop offset='1' stop-color='#{lo-svg-color($bottom)}'/%3E"
+		+ "%3C/linearGradient%3E"
+		+ "%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E"
+		+ "%3Cstop offset='0' stop-color='#{lo-svg-color($stroke-top)}'/%3E%3Cstop offset='1' stop-color='#{lo-svg-color($stroke-bottom)}'/%3E"
+		+ "%3C/linearGradient%3E"
+		+ "%3Cpath d='M6.3 .75H25.7L31.25 6.3V25.7L25.7 31.25H6.3L.75 25.7V6.3Z' fill='url(%23f)' stroke='url(%23s)' stroke-width='1.5'/%3E"
+		+ "%3Cpath d='M6.9 2.25H25.1L29.75 6.9V25.1L25.1 29.75H6.9L2.25 25.1V6.9Z' fill='none' stroke='#{lo-svg-color($highlight)}' stroke-width='1'/%3E"
+		+ "%3C/svg%3E";
+	@return url("data:image/svg+xml,#{$svg}");
+}
+
+@mixin lo-button-shape($top, $bottom, $stroke-top, $stroke-bottom, $highlight) {
+	border-image-source: lo-button-svg($top, $bottom, $stroke-top, $stroke-bottom, $highlight);
+}
+
+// Endkappe der Navigationsleiste (Phase 8a-3, neu gezeichnet 8a-4) als SVG aus Tokens: 72 × 80, Spitze links (rechte
+// Kappe: $mirror). Die Leiste liegt bei y 15–65. Die Kappe ist nur das Metallband (Hufeisenform), Maße am Mockup
+// abgenommen (rechte Kappe, reference/design-mockup.png x 1495–1556, auf 50 px Leistenhöhe umgerechnet): Das Band setzt
+// die Schienen (y 15–21 und 59–65) fort, ab der Fuge (x 62) steigt der Ansatz zum Horn (30|4, ≈ 11 px über der Schiene),
+// von dort läuft die Außenkante in hohlem Bogen zur Spitze (2|40) und spiegelbildlich zum unteren Horn (30|76). Die
+// Innenkante läuft parallel (Bandstärke ≈ 7–8 px, an der Schiene 6 px = $lo-nav-rail-width). Farben = Schienenfarben
+// (außen 1 px hell, innen 1 px dunkel; Kanten über clipPath halb sichtbar), glühende Unterkante wie im Mockup.
+// Innen transparent: Darunter liegt der Körper der Leiste (clip-path, _navigation.scss).
+@function lo-nav-cap-svg($mirror: false) {
+	$t: "";
+	@if $mirror {
+		$t: " transform='translate(72 0) scale(-1 1)'";
+	}
+	$outer: "M72 15H62Q44 14 30 4Q24 28 2 40Q24 52 30 76Q44 66 62 65H72";
+	$inner: "M72 21H42Q25 31 10 40Q25 49 42 59H72";
+	$band: "#{$outer}V59H42Q25 49 10 40Q25 31 42 21H72Z";
+	$svg: "%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='80' viewBox='0 0 72 80'%3E"
+		+ "%3Cg#{$t}%3E"
+		+ "%3CclipPath id='c'%3E%3Cpath d='#{$band}'/%3E%3C/clipPath%3E"
+		+ "%3Cpath d='#{$band}' fill='#{lo-svg-color($lo-nav-bar-rail)}'/%3E"
+		+ "%3Cg clip-path='url(%23c)'%3E"
+		+ "%3Cpath d='#{$outer}' fill='none' stroke='#{lo-svg-color($lo-nav-bar-rail-light)}' stroke-width='2'/%3E"
+		+ "%3Cpath d='#{$inner}' fill='none' stroke='#{lo-svg-color($lo-nav-bar-rail-dark)}' stroke-width='2'/%3E"
+		+ "%3Cpath d='M2 40Q24 52 30 76' fill='none' stroke='#{lo-svg-color($lo-nav-cap-edge)}' stroke-width='3'/%3E"
+		+ "%3Cpath d='M62 13V22M62 58V67' stroke='#{lo-svg-color($lo-nav-bar-rail-dark)}' stroke-width='1'/%3E"
+		+ "%3Cpath d='M63 13V22M63 58V67' stroke='#{lo-svg-color($lo-nav-bar-rail-light)}' stroke-width='1' stroke-opacity='.6'/%3E"
+		+ "%3C/g%3E%3C/g%3E%3C/svg%3E";
+	@return url("data:image/svg+xml,#{$svg}");
+}
+

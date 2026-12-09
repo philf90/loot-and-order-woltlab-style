@@ -1,0 +1,173 @@
+# Avatar-Paket „Loot & Order – Avatare nach Volk und Klasse“
+
+Eigenes WoltLab-Paket neben dem Stil (Rückmeldung des Projektverantwortlichen 2026-12-08: „Ein eigenes Paket dafür wäre
+vermutlich am sinnvollsten“, Konzept „zu 3: ja, freigegeben“). Quelle `packages/avatars/`, Build
+`scripts/build-avatars.sh`, Ausgabe `dist/avatars/`.
+
+Stand: **v0.1.3 gebaut, lokal und auf der Testinstanz installiert (2026-12-08)** (Testinstanz Paketliste ID 11, Update
+0.1.2 → 0.1.3 nach Freigabe „zu 1: ja“, `docs/development-environment.md` §5c-20). Profilwerte der Testbenutzer `lo_test_*`
+gesetzt (`docs/development-environment.md` §5c-17, §5d). 0.1.3 ändert nur Bilder: 26 Volk-Klasse-Bilder mit
+zentriertem Rahmen (§0.1.3).
+
+Rückmeldung zu 0.1.1 (Projektverantwortlicher, 2026-12-08): „zu 1: ja“ (Installation auf der Testinstanz, Werte der
+Testbenutzer), „zu 2: Himmelsgeborenen“, „zu 3: nur Paketbilder eckig“, „zu 4: Pflichtfelder nicht, aber gerne auch bei
+der Registrierung als freiwillige Angabe abfragen“ → 0.1.2 (Paket) und Stil 0.6.21 (Darstellung).
+
+## Anforderung (Projektverantwortlicher, 2026-12-08)
+
+> Es gibt einen neutralen Avatar, der immer als Default Avatar gesetzt werden soll. Die restlichen sind alle Klassen und
+> Rassen bezogen. Das heißt, dass ein Nutzer in seinem Profil die Rasse und die Klasse auswählen soll und auf Basis
+> dessen den dafür passenden Default Avatar bekommt.
+
+## Umsetzung
+
+| Teil | Datei | Inhalt |
+|---|---|---|
+| Paket | `packages/avatars/package.xml.in`, `release.conf` | Kennung `de.pf90.lootandorder.avatars` (ab 0.1.4, entschieden 2026-12-08; bis 0.1.3 vorläufig `com.example.lootandorder.avatars`), benötigt `com.woltlab.wcf` ≥ 6.2.9, < 7.0.0 Alpha 1; Install- und Update-Anweisungen (Update aus `0.*`) |
+| Benutzeroptionen | `packages/avatars/userOption.xml` | Kategorie `profile.lootAndOrder` („Charakter“) unter „Persönliche Daten“; Auswahlfelder `lootAndOrderRace` („Volk“) und `lootAndOrderClass` („Klasse“), Vorgabe `0` = „Keine Angabe“, freiwillig (`required` 0), im Registrierungsformular abgefragt (`askduringregistration` 1), sichtbar für alle (15), bearbeitbar durch Benutzer und Administration (3), durchsuchbar; Vorlage: Option `gender` des Core |
+| Ereignis-Listener | `packages/avatars/eventListener.xml`, `files/lib/system/event/listener/LootAndOrderAvatarListener.class.php` | `wcf\data\user\UserProfile` / `getAvatar`, Umgebung `all` (Frontend und ACP), `inherit` 1 |
+| Sprache | `packages/avatars/language/de.xml`, `en.xml` | Kategorie, Optionen, Beschreibungen, alle Werte |
+| Bilder | `assets/avatars/256/*.png`, `assets/avatars/horde/*/256/*.png` | 38 Dateien aus Commit `6508ab2` (unverändert, Git-Blob identisch mit `main`), installiert nach `WCF_DIR/images/lootandorder/avatars/` (flach: `default.png`, `<klasse>.png`, `<volk>-<klasse>.png`) |
+
+### Werte
+
+- Völker: Orc (`orc`), Himmelsgeborenen (`skyborne`), Tauren (`tauren`), Troll (`troll`), Untote (`undead`). Deutsche
+  Bezeichnung für `skyborne` wie vom Projektverantwortlichen angegeben („Himmelsgeborenen“; als Nominativ ohne Artikel
+  wäre „Himmelsgeborene“ üblich – bei Bedarf nur die Sprachvariable `wcf.user.option.lootAndOrderRace.skyborne` ändern);
+  englisch „Skyborne“ (Ordnername der gelieferten Bilder). Der Schlüssel `skyborne` bleibt (Dateinamen, gespeicherte Werte).
+- Klassen: Druide, Jäger, Magier, Paladin, Priester, Schurke, Schamane, Hexenmeister, Krieger.
+- Bilder je Volk (vorhanden laut Lieferung): Orc 6 (Jäger, Magier, Schurke, Schamane, Hexenmeister, Krieger), Skyborne 5
+  (Druide, Jäger, Schurke, Schamane, Krieger), Tauren 4 (Druide, Jäger, Schamane, Krieger), Troll 7 (Jäger, Magier,
+  Priester, Schurke, Schamane, Hexenmeister, Krieger), Untote 6 (Magier, Paladin, Priester, Schurke, Hexenmeister,
+  Krieger).
+
+### Auswahl des Bilds
+
+Kette: **Volk-Klasse → Klasse → neutraler Avatar** (`default.png`).
+- Volk und Klasse mit eigenem Bild → `<volk>-<klasse>.png` (z. B. Troll/Priester → `troll-priest.png`).
+- Klasse ohne Bild für dieses Volk oder ohne Volk → `<klasse>.png` (z. B. Tauren/Magier → `mage.png`).
+- ohne Klasse (auch mit Volk) → `default.png`; Gäste → `default.png`.
+- Eigenes hochgeladenes Bild hat Vorrang: Der Core löst das Ereignis nur ohne eigenes Bild aus
+  (`UserProfile::getAvatar()`, `avatarPathname === null`), ebenso nicht bei gesperrtem Avatar oder fehlender
+  Berechtigung des Betrachters.
+- Listen, die keine Optionswerte laden (z. B. `UserProfileVisitorList`, `UserFollowerList`: `getUserOption()` liefert
+  `null`), lesen die Werte aus dem vollständigen Profil des Laufzeit-Caches (`UserProfileRuntimeCache`).
+
+Bildgröße 256 × 256 px: Der Core liefert hochgeladene Avatare ebenfalls in 256 px (`UserAvatarFileProcessor::
+AVATAR_SIZE_2X`) für alle Anzeigegrößen aus; `AvatarDecorator::getURL()` gibt keine Größe weiter. Die gelieferten 128-
+und 512-px-Fassungen werden deshalb nicht ausgeliefert (512 px allein wären 12,7 MB). Paketgröße 4 097 209 Byte.
+
+### Warum ein eigenes Paket
+
+Der Stil bleibt ohne PHP, Templates und Benutzeroptionen und funktioniert ohne das Avatar-Paket; das Paket funktioniert
+mit jedem Stil. Die beiden lassen sich unabhängig aktualisieren und entfernen.
+
+## Build und Prüfung (`scripts/build-avatars.sh`)
+
+- XML gegen die WoltLab-XSDs 6.2.9 (Commit `a0c961b…`, SHA-256 gepinnt): `package.xsd`, `eventListener.xsd`,
+  `userOption.xsd` (+ `optionTypes.xsd`), `language.xsd`.
+- **Bekannte Abweichung:** `<askduringregistration>` steht nicht in `userOption.xsd` 6.2.9, wird aber von
+  `UserOptionPackageInstallationPlugin` 6.2.9 gelesen (`$data['askDuringRegistration']`, bei Installation und bei Update
+  über `UserOptionEditor::update`; lokal in der Datenbank nach dem Update 0.1.1 → 0.1.2 bestätigt). Der Build prüft eine
+  Kopie ohne genau dieses Element gegen das XSD und bricht ab, wenn das Original noch andere XSD-Fehler hat
+  (Gegenprobe mit einem zusätzlichen unbekannten Element: Abbruch, geprüft).
+- `php -l` und Logiktest `tests/avatars/listener-test.php` (ohne WoltLab, Stub-Klassen): 8 Zuordnungsfälle, Gast,
+  geladene Optionen, Rückfall auf den Laufzeit-Cache, vorbelegter Avatar bleibt; Gegenprobe mit absichtlich falscher
+  Zuordnung schlägt fehl (geprüft).
+- Zuordnung Listener ↔ Bilder: jedes Bild der Kette vorhanden, jedes ausgelieferte Bild erreichbar, alle 256 × 256 px;
+  Werte der Auswahlfelder = Werte im Listener; jede Sprachvariable in jeder Sprachdatei.
+- Reproduzierbar: zwei Läufe ergeben dasselbe Archiv (SHA-256 geprüft für 0.1.0, 0.1.2 und 0.1.3). 0.1.2: 4 097 510
+  Byte, SHA-256 `2134a0143ad134cbb31b57709309cc894865b023f05017c59a8896f7c8358b3f`; 0.1.3: 4 119 065 Byte, SHA-256
+  `23371ee4e9f7cd9070102f594d7977b58448703edb00323dcd9791b3b291e537`.
+
+## Tests (lokale Instanz, WoltLab Suite 6.2.9 Core, 2026-12-08)
+
+- Installation 0.1.0 (Paket-ID 14), Update auf 0.1.1, Deinstallation, Neuinstallation 0.1.1 (Paket-ID 15): jeweils
+  `step=success`, keine Seitenfehler. Datenbank nach Installation: Optionen 23/24 mit den Werten aus `userOption.xml`,
+  Kategorie mit Elternkategorie `profile`, Listener mit Umgebung `all` und `inherit` 1; 38 Bilder und die Klasse im
+  Dateisystem. Nach der Deinstallation: Optionen, Spalten `userOption23/24`, Kategorie, Listener, Sprachvariablen,
+  Bilder und Klasse entfernt; wieder Initialen-Avatar des Core. **Hinweis:** Die Deinstallation löscht die gewählten
+  Werte aller Benutzer.
+- `scripts/testenv/check-avatars.cjs` (Werte über den Profileditor des Core gesetzt, danach Profil neu geladen): 11
+  Fälle ohne Befund – keine Angabe → `default.png`; Troll/Priester → `troll-priest.png`; Tauren/Magier → `mage.png`;
+  –/Krieger → `warrior.png`; Untote/– → `default.png`; Skyborne/Druide → `skyborne-druid.png`; Orc/Schamane →
+  `orc-shaman.png`; Untote/Paladin → `undead-paladin.png`; Troll/Druide → `druid.png`; jeweils HTTP 200, 256 × 256 px
+  geladen; „Über mich“ zeigt die gewählten Werte (bei „Keine Angabe“ keinen Eintrag).
+- Eigenes Bild: Testbild hochgeladen → Profil zeigt das hochgeladene Bild, auch mit Orc/Schamane; Bild gelöscht → sofort
+  `orc-shaman.png`.
+- Weitere Stellen: Mitgliederliste (angemeldet und Gast), Benutzerleiste, Box „Team-Mitglieder online“, Teamseite,
+  „Benutzer online“, ACP-Benutzerliste zeigen das Paketbild. **Befund 0.1.0:** Die Box „Team-Mitglieder online“ zeigte
+  noch Initialen – sie nutzt `wcf\data\user\online\UserOnline extends UserProfile`, und der EventHandler ruft ohne
+  `inherit` nur Listener der exakten Klasse. Korrektur 0.1.1: `inherit` 1; die Seitenprüfung von `check-avatars.cjs`
+  meldet seitdem jeden Initialen-Avatar (0 auf Startseite, Mitgliederliste, Teamseite, „Benutzer online“).
+
+### 0.1.2 (lokal und Testinstanz, 2026-12-08)
+
+- Lokal Update 0.1.1 → 0.1.2: Datenbank `required` 0, `askDuringRegistration` 1 für beide Optionen; Sprachvariable de
+  „Himmelsgeborenen“, en „Skyborne“. Registrierungsformular als Gast: beide Felder ohne Pflichtkennzeichen, Vorgabe
+  „Keine Angabe“. Probe-Registrierung (lokaler Benutzer `lo_reg_test`) mit Troll/Priester: Werte gespeichert, Profil
+  zeigt `troll-priest.png`. `check-avatars.cjs`: 4 Fälle, 4 Seiten, 0 Initialen.
+- Testinstanz: Neuinstallation 0.1.2 (ID 11); Volk/Klasse der Testbenutzer 3–6 über deren eigene Sitzung im
+  Profileditor gesetzt (Orc/Krieger, Troll/Schamane, Tauren/Magier → `mage.png`, Himmelsgeborenen/Schamane), danach
+  nur lesend geprüft: Profilkopf und „Über mich“ korrekt, Startseite, Mitgliederliste, Team, „Benutzer online“ 0
+  Initialen; Registrierungsformular (Gast) wie lokal.
+- Nebenwirkung: Konten ohne eigenes Bild und ohne Auswahl zeigen `default.png` statt der Initialen des Core (auf der
+  Testinstanz auch Konto 1; Kontodaten unverändert).
+
+### Zusammenführung mit `main` (2026-12-09)
+
+Klassenbilder `assets/avatars/256/*.png` jetzt in der Fassung des Uploads `892e054` von `main` (2026-12-08); die
+neu zentrierten Volk-Klasse-Bilder aus 0.1.3 bleiben. Das installierte Paket 0.1.4 enthält noch die alten Klassenbilder;
+wirksam erst mit einem Neubau (Überarbeitung nach dem Release). Einzelheiten: `docs/asset-manifest.md`.
+
+### 0.1.3 (lokal und Testinstanz, 2026-12-08): Rahmen zentriert
+
+Rückmeldung zum Dashboard der Testinstanz: „schaue im Bereich Letzte Aktivitäten auf die Avatare. Manche sind korrekt
+zentriert, manche nach links verrutscht. Das muss einheitlich mittig sein“.
+
+- Ursache (gemessen, nicht die Darstellung): Alle Bilder liegen im DOM gleich (48 × 48 px an derselben Stelle). Der
+  Versatz steckt in den gelieferten Bildern. Der sechseckige Rahmen sitzt bei 15 Volk-Klasse-Bildern 21–42 px (von 512)
+  links der Mitte, die linke Spitze ist abgeschnitten, rechts steht ein Rest des Nachbarbilds; senkrecht bis 7 px.
+  Messung: Spiegelachse der silbernen Rahmenlinien in der Randzone (`scripts/recenter-avatars.py --check`), Beispiele
+  `orc-rogue` 213,5, `skyborne-shaman` 221,0, `troll-priest` 227,0, `orc-warlock` 233,0 (Soll 255,5). Visuell
+  gegengeprüft (Achse eingezeichnet). Die Klassenbilder (`<klasse>.png`, schmales Schild auf Schwarz) liegen bei
+  255,5–257,5 und bleiben unverändert.
+- Korrektur: `python3 -I scripts/recenter-avatars.py <512-px-Ordner>` (Quelle: 512-px-Fassungen von `main`), verschiebt
+  den Rahmen auf die Bildmitte, füllt frei werdende Ränder mit der gespiegelten Gegenseite (Rahmen ist symmetrisch) und
+  skaliert mit LANCZOS auf 256 px (wie die bisherigen 256-px-Dateien). 26 Dateien geändert; `tauren-warrior` und
+  `undead-mage` lagen schon unter 2 px Abweichung.
+- Nachmessung der ausgelieferten 256-px-Dateien (auf 512 px hochskaliert gemessen): Achse 254,5–256,5, Rahmen senkrecht
+  mittig ±1 px. Lokal nach dem Update: ausgeliefertes `orc-rogue.png` byte-identisch mit der Datei im Repository.
+- Testinstanz (Update 0.1.2 → 0.1.3, 15:36 UTC, `development-environment.md` §5c-20): die vier in „Letzte Aktivitäten“
+  ausgelieferten Bilder `troll-shaman`, `skyborne-shaman`, `orc-warrior`, `undead-paladin` SHA-256-gleich mit dem
+  Repository.
+- Hinweis: Die Bild-URLs bleiben gleich (`StaticAvatar` hängt keinen Versionsparameter an); der Server antwortet ohne
+  `Cache-Control`, mit `ETag`/`Last-Modified` (Testinstanz, `curl -I`, 2026-12-08). Browser können alte Bilder kurz aus
+  dem Cache zeigen, bis sie neu laden.
+
+### Darstellung (Stil 0.6.21)
+
+Nur die Paketbilder sind eckig (Rückmeldung „nur Paketbilder eckig“): `img.userAvatarImage[src*="/images/lootandorder/
+avatars/"]` und die runden Ringe dahinter im Profilkopf (`.userProfileHeader__avatarBorder`) und in der Benutzerkarte
+(`.userCard__header__avatar`, über `:has()`) erhalten `border-radius: 0` (`src/scss/_pages.scss`). Hochgeladene Avatare,
+Initialen und das Gastbild des Core bleiben rund; der Online-Punkt bleibt rund an seiner Core-Position. Ohne das Paket
+greift der Selektor nicht. Gemessen (`getComputedStyle`): jedes Paketbild 0 px auf Profil, Mitgliederliste, Startseite,
+„Benutzer online“, Beitragsansicht; Gastbilder 50 %.
+
+## Grenzen und offene Punkte
+
+- Gäste und Suchmaschinen in der Liste „Benutzer online“ und im Zitat-Dialog zeigen weiter das Gastbild des Core
+  (`images/avatars/avatar-default.svg`, direkt im Template `usersOnlineList.tpl` bzw. `messageQuoteList.tpl`, kein
+  Ereignis).
+- Darstellung eckig nur mit dem Stil ab 0.6.21; mit anderen Stilen rundet der Core auch die Paketbilder.
+- Pflichtfeld / Abfrage bei der Registrierung: freiwillig, bei der Registrierung abgefragt; im ACP je Option umstellbar
+  (Menü „Profilfelder“, Einstellungen „Das Feld muss zwingend durch den Eigentümer ausgefüllt werden.“ / „Das Feld wird
+  im Registrierungs-Formular angezeigt.“ – Texte aus der Sprachdatenbank der lokalen Instanz). Hinweis: Ein Paket-Update
+  setzt beide Einstellungen wieder auf die Werte aus `userOption.xml` (der Core übernimmt sie beim Update).
+- Nicht im Paket: Einschränkung der Klassen je Volk im Formular (alle Klassen wählbar; ohne passendes Bild greift die
+  Kette).
+- Paketkennung: entschieden 2026-12-08 (`de.pf90.lootandorder.avatars`, ab 0.1.4). Wechsel von `com.example.…` nur über
+  Deinstallation und Neuinstallation; dabei gehen die Volk-/Klasse-Werte verloren (lokal gemessen,
+  `development-environment.md` §5c-22). Testinstanz: umgestellt am 2026-12-08 (Paket 13, Werte der `lo_test_*` neu gesetzt, §5c-23).
+- Überarbeitung nach dem Release geplant (Projektverantwortlicher 2026-12-08: „Das Avatar Paket wird aber zu einem
+  späteren Zeitpunkt nach Release nochmal überarbeitet“); Umfang noch offen. Aktueller Stand: 0.1.4.
