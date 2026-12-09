@@ -82,13 +82,21 @@
 			<item name="wcf.acp.lootandorder.assign.remove"><![CDATA[Remove]]></item>
 			<item name="wcf.acp.lootandorder.assign.remove.label"><![CDATA[Remove assignment of {$name}]]></item>
 			<item name="wcf.acp.lootandorder.assign.removed"><![CDATA[The assignment has been removed.]]></item>
+			<item name="wcf.acp.lootandorder.profileRefresh"><![CDATA[Refresh of character data (30-day rule)]]></item>
+			<item name="wcf.acp.lootandorder.profileRefresh.description"><![CDATA[Every hour, up to {#$batch} characters whose data is older than {#$refreshDays} days are refreshed from their Blizzard profile; guild members are already refreshed by the guild sync. A profile only counts if the Blizzard ID matches. After an unsuccessful attempt, the next one follows after {#$retryHours} hours at the earliest. Data that could not be refreshed for {#$expireDays} days is deleted together with its assignment.]]></item>
+			<item name="wcf.acp.lootandorder.profileRefresh.result.ok"><![CDATA[successful]]></item>
+			<item name="wcf.acp.lootandorder.profileRefresh.result.error"><![CDATA[Blizzard API error, run aborted (the deletion deadline was checked anyway)]]></item>
+			<item name="wcf.acp.lootandorder.profileRefresh.result.notConfigured"><![CDATA[API credentials missing (only the deletion deadline was checked)]]></item>
+			<item name="wcf.acp.lootandorder.profileRefresh.counts"><![CDATA[{#$checked} queried: {#$updated} refreshed, {#$notFound} not found, {#$idMismatch} with a different ID, {#$invalid} unreadable; {#$expired} deleted]]></item>
+			<item name="wcf.acp.lootandorder.profileRefresh.backlog"><![CDATA[Pending]]></item>
+			<item name="wcf.acp.lootandorder.profileRefresh.backlogValue"><![CDATA[{#$due} characters with data older than {#$refreshDays} days, {#$expiringSoon} of them due for deletion within {#$warningDays} days]]></item>
 		</category>
 		<category name="wcf.user.menu">
 			<item name="wcf.user.menu.profile.lootAndOrderCharacters"><![CDATA[My Characters]]></item>
 		</category>
 		<category name="wcf.lootandorder">
 			<item name="wcf.lootandorder.battlenet"><![CDATA[Battle.net Account]]></item>
-			<item name="wcf.lootandorder.battlenet.description"><![CDATA[Linking proves that the characters belong to you. Only the account ID and the character data are stored, neither the BattleTag nor an access token.]]></item>
+			<item name="wcf.lootandorder.battlenet.description"><![CDATA[Linking proves that the characters belong to you. Only the account ID and the character data are stored, neither the BattleTag nor an access token. Character data is refreshed from Blizzard regularly; anything that cannot be refreshed for {#$expireDays} days is deleted. “Reload characters” imports your characters again at any time.]]></item>
 			<item name="wcf.lootandorder.battlenet.notConfigured"><![CDATA[Battle.net linking has not been set up yet.]]></item>
 			<item name="wcf.lootandorder.battlenet.connect"><![CDATA[Link with Battle.net]]></item>
 			<item name="wcf.lootandorder.battlenet.refresh"><![CDATA[Reload characters]]></item>

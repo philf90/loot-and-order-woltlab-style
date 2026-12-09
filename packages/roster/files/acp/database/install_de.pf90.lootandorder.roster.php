@@ -79,10 +79,19 @@ return [
                 ->defaultValue(0),
             NotNullInt10DatabaseTableColumn::create('time')
                 ->defaultValue(0),
+            // letzter Profilabruf der 30-Tage-Aktualisierung (ProfileRefresh) und sein Ergebnis
+            NotNullInt10DatabaseTableColumn::create('lastProfileAttempt')
+                ->defaultValue(0),
+            VarcharDatabaseTableColumn::create('profileStatus')
+                ->length(20)
+                ->notNull()
+                ->defaultValue(''),
         ])
         ->indices([
             DatabaseTablePrimaryIndex::create()
                 ->columns(['characterID']),
+            DatabaseTableIndex::create('lastUpdate')
+                ->columns(['lastUpdate']),
             DatabaseTableIndex::create('regionCharacter')
                 ->type(DatabaseTableIndex::UNIQUE_TYPE)
                 ->columns(['region', 'blizzardCharacterID']),

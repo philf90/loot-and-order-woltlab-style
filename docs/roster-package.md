@@ -5,7 +5,7 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.5.0 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-09, Update von Paket 18)**.
+Stand: **0.6.0 gebaut und lokal getestet (2026-12-09); Installation auf der Testinstanz folgt**.
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
 Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
 (Abschnitt „Auswertung der Verknüpfung“).
@@ -17,7 +17,7 @@ Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 C
 - 0.3.0: Main-Auswahl in „Meine Charaktere“.
 - 0.4.0: Box „Main-Charakter“ in der Profil-Sidebar.
 - 0.5.0: ACP-Zuordnung durch Offiziere (Rückfallweg ohne Battle.net-Verknüpfung).
-- Folgt später: die 30-Tage-Aktualisierung der Profildaten.
+- 0.6.0: 30-Tage-Aktualisierung der Charakterdaten (gestaffelte Profilabrufe, Löschung nach 30 Tagen).
 
 ## 0.5.0 auf der Testinstanz (2026-12-09)
 
@@ -38,6 +38,76 @@ Hintergrund-Warteschlange des Core (`background-queue-perform`), die das Core-Sk
 
 Für den Einsatz durch Offiziere muss der Projektverantwortliche deren Gruppe zwei Rechte geben: „Kann die
 Administrationsoberfläche aufrufen“ und „Kann Charaktere Benutzern zuordnen“.
+
+## Versionshinweise 0.6.0 (2026-12-09)
+
+Anlass (Projektverantwortlicher, 2026-12-09): „Ja, mit der 30-Tage-Aktualisierung weitermachen“. Grundlage:
+`docs/guild-plugins-evaluation.md` §2.6 und §6 Entscheidung 2 (Blizzard: Daten innerhalb von 30 Tagen aktualisieren
+oder löschen; 404 ist auf Forever im Normalbetrieb häufig und löscht nicht sofort).
+
+- **Neuer Cronjob** „Frischt Charakterdaten älter als 7 Tage gestaffelt auf …“ (stündlich, zufällige Minute;
+  `ProfileRefresh`):
+  - **Fällig** ist ein Charakter der eingestellten Region, dessen letzte erfolgreiche Aktualisierung (`lastUpdate`,
+    aus Gildenabgleich, Kontoübersicht oder Profil) älter als 7 Tage ist. Nach einem erfolglosen Versuch folgt der
+    nächste frühestens nach 24 Stunden. Die ältesten kommen zuerst, höchstens 10 je Lauf.
+  - Gildenmitglieder frischt normalerweise schon der stündliche Gildenabgleich auf. Fällig werden in der Praxis
+    verknüpfte Charaktere außerhalb der Gilde, Gildenmitglieder nur bei längerem Ausfall des Gildenabgleichs.
+  - **Abruf** `/profile/wow/character/{slug}` mit dem App-Token:
+    - 200 mit derselben Blizzard-ID: Name, Nachname, Stufe, Klasse, Volk und Fraktion übernehmen. Rang und Zuordnung
+      bleiben unberührt.
+    - 200 mit anderer ID (Name inzwischen an einen anderen Charakter vergeben): nichts übernehmen (Blizzard-FAQ:
+      ID-Vergleich).
+    - 404: Daten behalten, später erneut versuchen.
+    - Unlesbare Antwort: wie 404.
+    - Fehler der API (z. B. 503): Lauf abbrechen, Text im Status.
+  - **Löschen:** Charaktere, deren letzte erfolgreiche Aktualisierung älter als 30 Tage ist, werden samt Zuordnung
+    gelöscht. Das läuft in jedem Lauf, auch ohne API-Zugangsdaten und nach API-Fehlern, damit die Frist immer gilt.
+- **Umsetzung der Entscheidung 2:** Das Paket speichert keine „Profildetails“ getrennt von den Basisdaten (§2.6
+  meinte Zusatzdaten wie letzter Login und Berufe, die das Paket nicht abruft). Die gespeicherten Charakterdaten
+  selbst sind die Blizzard-Daten, für die die 30-Tage-Vorgabe gilt. Deshalb wird nach 30 Tagen ohne erfolgreiche
+  Aktualisierung der Charakter gelöscht. Folgen:
+  - Ein verknüpfter Charakter außerhalb der Gilde, dessen Profil dauerhaft 404 liefert, verschwindet nach 30 Tagen
+    aus „Meine Charaktere“. Laut Community betrifft das Stufe unter 10 und deaktiviertes „Spieldaten teilen“.
+    „Charaktere neu einlesen“ übernimmt ihn jederzeit wieder, weil die Kontoübersicht ihn trotzdem liefert.
+  - Fällt der Gildenabgleich 30 Tage lang aus, werden auch Gildenmitglieder gelöscht, die nicht per Profil
+    aufgefrischt werden konnten. Der nächste erfolgreiche Abgleich legt sie ohne Zuordnung neu an.
+  - Die Konto-ID des Battle.net-Kontos bleibt gespeichert (keine Charakterdaten). Sie wird für die Regel „ein
+    Konto, ein Benutzer“ gebraucht.
+- **Datenbank:** neue Spalten `lastProfileAttempt` und `profileStatus` (`ok`, `notFound`, `idMismatch`, `invalid`) in
+  `wcf1_lootandorder_character`, Index auf `lastUpdate`.
+- **ACP-Übersicht:** neuer Abschnitt „Aktualisierung der Charakterdaten (30-Tage-Regel)“. Er zeigt den letzten Lauf
+  mit Ergebnis und Anzahlen sowie „Offen“: Charaktere mit Daten älter als 7 Tage, davon in höchstens 7 Tagen zur
+  Löschung fällig. Die Zahlen im Text kommen aus den Konstanten von `ProfileRefresh`.
+- **„Meine Charaktere“:** Die Beschreibung nennt die 30-Tage-Regel und den Weg „Charaktere neu einlesen“.
+- 8 neue Sprachvariablen je Sprache (141 statt 133), eine erweitert. Die Phrasenprüfung im Build liest die
+  Laufergebnisse aus `ProfileRefresh`.
+- Paket 39 384 Byte, SHA-256 `e3346c7db985c727c1141157299e3d9ab87b984ea37e4532dc7cd4bd7d8e64fa`.
+
+## Tests 0.6.0 (lokal, 2026-12-09)
+
+Lokale Instanz wie bei 0.5.0, ohne API-Zugangsdaten. Profilabrufe im Test kommen aus den Phase-2-Fixtures
+(`character-profile-m01…m08.json`) über einen eingesetzten Abruf, nicht von Blizzard.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `scripts/build-roster.sh` | gültig; 136 Sprachvariablen verwendet, je 141 vorhanden |
+| Logiktests `character-data-test`, `response-shape-test`, `slug-check-test` | 33, 20 und 12 Prüfungen, 0 Fehler |
+| `tests/roster/character-store-test.php` (neu, 19 Prüfungen) | 92 Prüfungen, 0 Fehler |
+| – fällig nach 7 Tagen, Begrenzung je Lauf | 8 Fixture-Charaktere fällig; Abfrage mit Grenze 3 liefert 3 |
+| – erster Lauf (geänderte Stufe, 404, fremde ID, unlesbar) | 8 abgefragt: 5 aktualisiert (Stufe und `lastUpdate` neu, Rang und Besitzer unverändert), je 1 `notFound`, `idMismatch` (Name unverändert), `invalid`; 0 gelöscht |
+| – eine Stunde später / einen Tag später | 0 abgefragt / die 3 erfolglosen erneut |
+| – API-Fehler 503 | Ergebnis `error`, Text gespeichert, Charakter unverändert |
+| – ohne Zugangsdaten | Ergebnis `notConfigured`, 0 abgefragt |
+| – 30 Tage ohne Erfolg | die 3 erfolglosen gelöscht, die Offiziers-Zuordnung von `m5` mit; aufgefrischte bleiben; „Offen“ zählte sie vorher als bald fällig |
+| Gegenprobe (Fehler absichtlich eingebaut, danach zurückgesetzt): Löschung abgeschaltet / ID-Vergleich entfernt | je 3 Fehlschläge im Test; danach Dateien identisch mit dem Paket, Test wieder 92/0 |
+| Update 0.5.0 → 0.6.0 | `step=success`; zweiter Cronjob eingetragen (stündlich, Minute 46, aktiv) |
+| Cronjob-Klasse lokal ausgeführt | Ergebnis `notConfigured`, 0 abgefragt, 0 gelöscht (Testdaten jünger als 30 Tage) |
+| ACP-Übersicht | neuer Abschnitt mit Regeln (10 / 7 Tage / 24 Stunden / 30 Tage), letztem Lauf und „Offen: 0 … davon 0“ |
+| „Meine Charaktere“ | Beschreibung mit 30-Tage-Hinweis |
+| Skriptfehler | keine |
+
+Nicht lokal prüfbar: der echte Profilabruf bei Blizzard (lokal keine Zugangsdaten). `getCharacterProfile()` gibt es
+seit 0.1.0; der Endpunkt lieferte in Phase 2 für 8/8 Mitglieder 200 mit identischer ID.
 
 ## Versionshinweise 0.5.0 (2026-12-09)
 

@@ -82,13 +82,21 @@
 			<item name="wcf.acp.lootandorder.assign.remove"><![CDATA[Entfernen]]></item>
 			<item name="wcf.acp.lootandorder.assign.remove.label"><![CDATA[Zuordnung von {$name} entfernen]]></item>
 			<item name="wcf.acp.lootandorder.assign.removed"><![CDATA[Die Zuordnung wurde entfernt.]]></item>
+			<item name="wcf.acp.lootandorder.profileRefresh"><![CDATA[Aktualisierung der Charakterdaten (30-Tage-Regel)]]></item>
+			<item name="wcf.acp.lootandorder.profileRefresh.description"><![CDATA[Stündlich werden bis zu {#$batch} Charaktere, deren Daten älter als {#$refreshDays} Tage sind, über ihr Profil bei Blizzard aufgefrischt; Gildenmitglieder frischt bereits der Gildenabgleich auf. Ein Profil gilt nur, wenn die Blizzard-ID übereinstimmt. Nach einem erfolglosen Versuch folgt der nächste frühestens nach {#$retryHours} Stunden. Daten, die {#$expireDays} Tage lang nicht aktualisiert werden konnten, werden samt Zuordnung gelöscht.]]></item>
+			<item name="wcf.acp.lootandorder.profileRefresh.result.ok"><![CDATA[erfolgreich]]></item>
+			<item name="wcf.acp.lootandorder.profileRefresh.result.error"><![CDATA[Fehler der Blizzard-API, Lauf abgebrochen (die Löschfrist wurde trotzdem geprüft)]]></item>
+			<item name="wcf.acp.lootandorder.profileRefresh.result.notConfigured"><![CDATA[API-Zugangsdaten fehlen (nur die Löschfrist wurde geprüft)]]></item>
+			<item name="wcf.acp.lootandorder.profileRefresh.counts"><![CDATA[{#$checked} abgefragt: {#$updated} aktualisiert, {#$notFound} nicht gefunden, {#$idMismatch} mit anderer ID, {#$invalid} unlesbar; {#$expired} gelöscht]]></item>
+			<item name="wcf.acp.lootandorder.profileRefresh.backlog"><![CDATA[Offen]]></item>
+			<item name="wcf.acp.lootandorder.profileRefresh.backlogValue"><![CDATA[{#$due} Charaktere mit Daten älter als {#$refreshDays} Tage, davon {#$expiringSoon} in höchstens {#$warningDays} Tagen zur Löschung fällig]]></item>
 		</category>
 		<category name="wcf.user.menu">
 			<item name="wcf.user.menu.profile.lootAndOrderCharacters"><![CDATA[Meine Charaktere]]></item>
 		</category>
 		<category name="wcf.lootandorder">
 			<item name="wcf.lootandorder.battlenet"><![CDATA[Battle.net-Konto]]></item>
-			<item name="wcf.lootandorder.battlenet.description"><![CDATA[Die Verknüpfung weist nach, dass die Charaktere dir gehören. Gespeichert werden nur die Konto-ID und die Charakterdaten, weder BattleTag noch Zugangs-Token.]]></item>
+			<item name="wcf.lootandorder.battlenet.description"><![CDATA[Die Verknüpfung weist nach, dass die Charaktere dir gehören. Gespeichert werden nur die Konto-ID und die Charakterdaten, weder BattleTag noch Zugangs-Token. Charakterdaten werden regelmäßig bei Blizzard aufgefrischt; was {#$expireDays} Tage lang nicht aktualisiert werden kann, wird gelöscht. Mit „Charaktere neu einlesen“ übernimmst du deine Charaktere jederzeit wieder.]]></item>
 			<item name="wcf.lootandorder.battlenet.notConfigured"><![CDATA[Die Battle.net-Verknüpfung ist noch nicht eingerichtet.]]></item>
 			<item name="wcf.lootandorder.battlenet.connect"><![CDATA[Mit Battle.net verknüpfen]]></item>
 			<item name="wcf.lootandorder.battlenet.refresh"><![CDATA[Charaktere neu einlesen]]></item>

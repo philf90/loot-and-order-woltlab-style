@@ -7,5 +7,11 @@
 			<description language="de">Gleicht die Gildenzugehörigkeit mit dem Gilden-Roster der Blizzard-API ab</description>
 			<expression type="random">@hourly</expression>
 		</cronjob>
+		<cronjob name="de.pf90.lootandorder.roster.profileRefresh">
+			<classname>wcf\system\cronjob\LootAndOrderProfileRefreshCronjob</classname>
+			<description>Refreshes character data older than 7 days in batches and deletes data not refreshed for 30 days</description>
+			<description language="de">Frischt Charakterdaten älter als 7 Tage gestaffelt auf und löscht Daten ohne Aktualisierung seit 30 Tagen</description>
+			<expression type="random">@hourly</expression>
+		</cronjob>
 	</import>
 </data>

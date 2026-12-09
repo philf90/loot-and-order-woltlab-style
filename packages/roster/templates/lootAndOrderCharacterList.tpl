@@ -15,7 +15,7 @@
 <section class="section">
 	<header class="sectionHeader">
 		<h2 class="sectionTitle">{lang}wcf.lootandorder.battlenet{/lang}</h2>
-		<p class="sectionDescription">{lang}wcf.lootandorder.battlenet.description{/lang}</p>
+		<p class="sectionDescription">{lang expireDays=$expireDays}wcf.lootandorder.battlenet.description{/lang}</p>
 	</header>
 
 	{if !$isConfigured}

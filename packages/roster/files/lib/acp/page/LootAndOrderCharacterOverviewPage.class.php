@@ -8,12 +8,14 @@ use wcf\page\AbstractPage;
 use wcf\system\lootandorder\AccountProfileReport;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\GuildRosterSync;
+use wcf\system\lootandorder\ProfileRefresh;
 use wcf\system\lootandorder\ResponseShape;
 use wcf\system\request\LinkHandler;
 use wcf\system\WCF;
 
 /**
- * ACP-Übersicht „Charaktere (Loot & Order)“, nur lesend: Status des Gildenabgleichs (mit Knopf „jetzt abgleichen“),
+ * ACP-Übersicht „Charaktere (Loot & Order)“, nur lesend: Status des Gildenabgleichs (mit Knopf „jetzt abgleichen“)
+ * und der 30-Tage-Aktualisierung,
  * Aufbau der letzten Antwort von /profile/user/wow (ohne Werte), verknüpfte Battle.net-Konten und alle gespeicherten
  * Charaktere mit Benutzer und Nachweis. Konto-IDs werden nicht angezeigt.
  *
@@ -126,6 +128,15 @@ final class LootAndOrderCharacterOverviewPage extends AbstractPage
             'guildSyncResult' => $this->guildSyncResult,
             'guildSlug' => BlizzardApiClient::getGuildSlug(),
             'isConfigured' => BlizzardApiClient::isConfigured(),
+            'profileRefresh' => ProfileRefresh::getStatus(),
+            'profileBacklog' => ProfileRefresh::getBacklog(\TIME_NOW),
+            'profileRefreshRules' => [
+                'batch' => ProfileRefresh::BATCH_SIZE,
+                'refreshDays' => intdiv(ProfileRefresh::REFRESH_AGE, 86400),
+                'retryHours' => intdiv(ProfileRefresh::RETRY_AFTER, 3600),
+                'expireDays' => intdiv(ProfileRefresh::EXPIRE_AGE, 86400),
+                'warningDays' => intdiv(ProfileRefresh::EXPIRE_WARNING, 86400),
+            ],
             'profileReport' => $this->profileReport,
             'profileShape' => $this->profileShape,
             'slugCheck' => $this->slugCheck,

@@ -42,6 +42,22 @@
 
 <section class="section">
 	<header class="sectionHeader">
+		<h2 class="sectionTitle">{lang}wcf.acp.lootandorder.profileRefresh{/lang}</h2>
+		<p class="sectionDescription">{lang batch=$profileRefreshRules[batch] refreshDays=$profileRefreshRules[refreshDays] retryHours=$profileRefreshRules[retryHours] expireDays=$profileRefreshRules[expireDays]}wcf.acp.lootandorder.profileRefresh.description{/lang}</p>
+	</header>
+
+	<dl>
+		<dt>{lang}wcf.acp.lootandorder.guildSync.lastRun{/lang}</dt>
+		<dd>{if $profileRefresh === null}{lang}wcf.acp.lootandorder.guildSync.never{/lang}{else}{time time=$profileRefresh[time]} – {lang}wcf.acp.lootandorder.profileRefresh.result.{$profileRefresh[result]}{/lang}{if $profileRefresh[message] !== ''} <small>({$profileRefresh[message]})</small>{/if}<br>{lang checked=$profileRefresh[checked] updated=$profileRefresh[updated] notFound=$profileRefresh[notFound] idMismatch=$profileRefresh[idMismatch] invalid=$profileRefresh[invalid] expired=$profileRefresh[expired]}wcf.acp.lootandorder.profileRefresh.counts{/lang}{/if}</dd>
+	</dl>
+	<dl>
+		<dt>{lang}wcf.acp.lootandorder.profileRefresh.backlog{/lang}</dt>
+		<dd>{lang due=$profileBacklog[due] expiringSoon=$profileBacklog[expiringSoon] refreshDays=$profileRefreshRules[refreshDays] warningDays=$profileRefreshRules[warningDays]}wcf.acp.lootandorder.profileRefresh.backlogValue{/lang}</dd>
+	</dl>
+</section>
+
+<section class="section">
+	<header class="sectionHeader">
 		<h2 class="sectionTitle">{lang}wcf.acp.lootandorder.profileReport{/lang}</h2>
 		<p class="sectionDescription">{lang}wcf.acp.lootandorder.profileReport.description{/lang}</p>
 	</header>

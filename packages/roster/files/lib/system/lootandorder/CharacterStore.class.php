@@ -488,6 +488,65 @@ final class CharacterStore
     }
 
     /**
+     * Charaktere der Region, deren Daten aufgefrischt werden sollen (ProfileRefresh): letzte erfolgreiche
+     * Aktualisierung älter als ProfileRefresh::REFRESH_AGE, letzter Versuch älter als ProfileRefresh::RETRY_AFTER;
+     * die ältesten zuerst.
+     *
+     * @return list<array{characterID: int, blizzardCharacterID: int, slug: string}>
+     */
+    public static function getRefreshCandidates(string $region, int $time, int $limit): array
+    {
+        $sql = "SELECT      characterID, blizzardCharacterID, slug
+                FROM        wcf1_lootandorder_character
+                WHERE       region = ?
+                        AND lastUpdate < ?
+                        AND lastProfileAttempt < ?
+                ORDER BY    lastUpdate, characterID";
+        $statement = WCF::getDB()->prepare($sql, $limit);
+        $statement->execute([$region, $time - ProfileRefresh::REFRESH_AGE, $time - ProfileRefresh::RETRY_AFTER]);
+
+        $candidates = [];
+        while ($row = $statement->fetchArray()) {
+            $candidates[] = [
+                'characterID' => (int)$row['characterID'],
+                'blizzardCharacterID' => (int)$row['blizzardCharacterID'],
+                'slug' => $row['slug'],
+            ];
+        }
+
+        return $candidates;
+    }
+
+    /**
+     * Ergebnis und Zeitpunkt des letzten Profilabrufs (ProfileRefresh::STATUS_*).
+     */
+    public static function setProfileAttempt(int $characterID, string $status, int $time): void
+    {
+        $sql = "UPDATE  wcf1_lootandorder_character
+                SET     lastProfileAttempt = ?,
+                        profileStatus = ?
+                WHERE   characterID = ?";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute([$time, $status, $characterID]);
+    }
+
+    /**
+     * Löscht Charaktere, deren letzte erfolgreiche Aktualisierung vor $before liegt (30-Tage-Regel); Zuordnungen
+     * entfernt der Fremdschlüssel mit.
+     *
+     * @return int Anzahl gelöschter Charaktere
+     */
+    public static function deleteExpired(int $before): int
+    {
+        $sql = "DELETE FROM wcf1_lootandorder_character
+                WHERE       lastUpdate < ?";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute([$before]);
+
+        return $statement->getAffectedRows();
+    }
+
+    /**
      * Trennt das Battle.net-Konto: entfernt Konto und alle per Battle.net nachgewiesenen Zuordnungen des Benutzers.
      */
     public static function unlinkBattleNetAccount(int $userID): void

@@ -151,6 +151,12 @@ unassignResults = re.findall(r"register\(self::SESSION_RESULT, '([a-z]+)'\)", un
 assert unassignResults == ["removed"], unassignResults
 needed.discard("wcf.acp.lootandorder.assign")
 needed |= {"wcf.acp.lootandorder.assign." + r for r in unassignResults}
+# Ergebnis der 30-Tage-Aktualisierung ("wcf.acp.lootandorder.profileRefresh.result.{$…[result]}")
+refresh = (stage / "files/lib/system/lootandorder/ProfileRefresh.class.php").read_text()
+refreshResults = re.findall(r"const RESULT_[A-Z_]+ = '([A-Za-z]+)'", refresh)
+assert sorted(refreshResults) == ["error", "notConfigured", "ok"], refreshResults
+needed.discard("wcf.acp.lootandorder.profileRefresh.result")
+needed |= {"wcf.acp.lootandorder.profileRefresh.result." + r for r in refreshResults}
 classes = [c["id"] for c in json.load(open(fixtures / "classes.json"))["classes"]]
 races = [r["id"] for r in json.load(open(fixtures / "races.json"))["races"]]
 needed |= {f"wcf.lootandorder.class.{i}" for i in classes} | {f"wcf.lootandorder.race.{i}" for i in races}

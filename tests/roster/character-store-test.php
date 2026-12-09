@@ -10,7 +10,10 @@ declare(strict_types=1);
 use wcf\data\lootandorder\character\RosterCharacterList;
 use wcf\system\lootandorder\CharacterData;
 use wcf\system\lootandorder\CharacterStore;
+use wcf\system\lootandorder\BlizzardApiClient;
+use wcf\system\lootandorder\BlizzardApiException;
 use wcf\system\lootandorder\GuildRosterSync;
+use wcf\system\lootandorder\ProfileRefresh;
 use wcf\system\registry\RegistryHandler;
 use wcf\system\WCF;
 
@@ -102,6 +105,7 @@ if ($present > 0) {
 
 // Registry-Status des Gildenabgleichs: wird am Ende wiederhergestellt (Registry schreibt erst beim Beenden)
 $registryBefore = RegistryHandler::getInstance()->get('de.pf90.lootandorder.roster', 'guildSync');
+$refreshRegistryBefore = RegistryHandler::getInstance()->get('de.pf90.lootandorder.roster', 'profileRefresh');
 
 $db->beginTransaction();
 try {
@@ -296,6 +300,79 @@ try {
     $check($rosterSlugs === $expectedSlugs, 'roster slugs: 7 from guild sync, c1 excluded after later write');
     $check(CharacterStore::getRosterSlugs('eu', []) === [] && CharacterStore::getRosterSlugs('us', $allIDs) === [], 'roster slugs: empty input, other region');
 
+    // 30-Tage-Aktualisierung (0.6.0) mit den Profil-Fixtures; Zeiten klein gewählt, damit echte Datensätze der
+    // Instanz (aktuelle Zeitstempel) weder fällig noch abgelaufen sind
+    $check(BlizzardApiClient::getRegion() === 'eu', 'refresh: instance region is eu (precondition)');
+    $col = static fn (int $blizzardID, string $column) => $scalar(
+        "SELECT {$column} FROM wcf1_lootandorder_character WHERE region = 'eu' AND blizzardCharacterID = ?",
+        [$blizzardID]
+    );
+    $profiles = [];
+    foreach (range(1, 8) as $n) {
+        $profile = $load(sprintf('character-profile-m%02d.json', $n));
+        $profiles[$profile['_links']['self']['href']] = $profile;
+    }
+    $bySlug = [];
+    foreach ($profiles as $href => $profile) {
+        $bySlug[CharacterData::slugFromHref($href)] = $profile;
+    }
+    [$m2, $m5, $m6, $m7] = [$roster[1]['character'], $roster[4]['character'], $roster[5]['character'], $roster[6]['character']];
+    $bySlug[$m2['slug']]['level'] = $m2['level'] + 1;                 // geänderte Stufe wird übernommen
+    $bySlug[$m5['slug']] = null;                                       // 404
+    $bySlug[$m6['slug']]['id'] = 999999;                               // Name inzwischen vergeben
+    $bySlug[$m7['slug']] = ['code' => 'unexpected'];                   // unlesbar
+    $calls = [];
+    $fetch = static function (string $slug) use (&$bySlug, &$calls): ?array {
+        $calls[] = $slug;
+
+        return array_key_exists($slug, $bySlug) ? $bySlug[$slug] : null;
+    };
+    $t1 = 9000 + ProfileRefresh::REFRESH_AGE + 1;
+    $fixtureCandidates = array_values(array_filter(
+        CharacterStore::getRefreshCandidates('eu', $t1, 100),
+        static fn (array $c): bool => in_array($c['blizzardCharacterID'], $allIDs, true)
+    ));
+    $check(count($fixtureCandidates) === 8, 'refresh: 8 fixture characters due after 7 days');
+    $check(count(CharacterStore::getRefreshCandidates('eu', $t1, 3)) === 3, 'refresh: batch limit respected');
+    $rank2 = $guildRank($m2['id']);
+    $status = ProfileRefresh::run($fetch, $t1);
+    $check($status['result'] === 'ok' && $status['checked'] === 8 && $status['updated'] === 5 && $status['notFound'] === 1 && $status['idMismatch'] === 1 && $status['invalid'] === 1 && $status['expired'] === 0, 'refresh 1: 8 checked, 5 updated, 1 each 404/mismatch/invalid, none expired');
+    $check(count($calls) === 8 && ProfileRefresh::getStatus() === $status, 'refresh 1: 8 calls, status stored');
+    $check((int)$col($m2['id'], 'level') === $m2['level'] + 1 && (int)$col($m2['id'], 'lastUpdate') === $t1 && $col($m2['id'], 'profileStatus') === 'ok', 'refresh 1: m2 updated (level, lastUpdate, status)');
+    $check($guildRank($m2['id']) === $rank2 && (int)$owner($m2['id']) === $userA, 'refresh 1: rank and owner untouched');
+    $check((int)$col($m5['id'], 'lastUpdate') === 8800 && (int)$col($m5['id'], 'lastProfileAttempt') === $t1 && $col($m5['id'], 'profileStatus') === 'notFound', 'refresh 1: 404 keeps data, records attempt');
+    $check($col($m6['id'], 'profileStatus') === 'idMismatch' && $col($m6['id'], 'name') === $m6['name'] && (int)$col($m6['id'], 'lastUpdate') === 8800, 'refresh 1: ID mismatch changes nothing');
+    $check($col($m7['id'], 'profileStatus') === 'invalid', 'refresh 1: unreadable profile marked invalid');
+    $calls = [];
+    $status = ProfileRefresh::run($fetch, $t1 + 3600);
+    $check($status['checked'] === 0 && $calls === [], 'refresh 2 (1 h later): nothing due, failures wait for retry');
+    $status = ProfileRefresh::run($fetch, $t1 + ProfileRefresh::RETRY_AFTER + 1);
+    $check($status['checked'] === 3 && $status['updated'] === 0, 'refresh 3 (1 day later): 3 failures retried');
+    $failing = static function (string $slug): ?array {
+        throw new BlizzardApiException('HTTP 503 for GET https://eu.api.blizzard.com/profile/wow/character/x');
+    };
+    $attempt5 = (int)$col($m5['id'], 'lastProfileAttempt');
+    $status = ProfileRefresh::run($failing, $t1 + 2 * ProfileRefresh::RETRY_AFTER + 2);
+    $check($status['result'] === 'error' && $status['checked'] === 0 && str_contains($status['message'], 'HTTP 503') && (int)$col($m5['id'], 'lastProfileAttempt') === $attempt5, 'refresh error: run aborted, character unchanged, message stored');
+    if (!BlizzardApiClient::isConfigured()) {
+        $status = ProfileRefresh::run(null, $t1 + 2 * ProfileRefresh::RETRY_AFTER + 3);
+        $check($status['result'] === 'notConfigured' && $status['checked'] === 0, 'refresh without credentials: notConfigured');
+    }
+    // 30 Tage ohne Erfolg: m5, m6, m7 (lastUpdate 8800) samt Zuordnung gelöscht; aufgefrischte bleiben
+    CharacterStore::assignCharacterByOfficer('eu', $characterID($m5['id']), $userB, $userA, 9100);
+    $tExpire = 8800 + ProfileRefresh::EXPIRE_AGE + 1;
+    $oldOther = (int)$scalar(
+        "SELECT COUNT(*) FROM wcf1_lootandorder_character WHERE lastUpdate < ? AND NOT (region = 'eu' AND blizzardCharacterID IN (?, ?, ?, ?, ?, ?, ?, ?))",
+        [$tExpire - ProfileRefresh::EXPIRE_AGE, ...$allIDs]
+    );
+    $backlog = ProfileRefresh::getBacklog($tExpire - 1);
+    $check($backlog['expiringSoon'] >= 3 && $backlog['due'] >= $backlog['expiringSoon'], 'backlog: 3 fixture characters about to expire');
+    $status = ProfileRefresh::run(static fn (string $slug): ?array => null, $tExpire);
+    $check($status['expired'] === 3 + $oldOther, 'expire: 3 fixture characters (plus pre-existing old rows) deleted');
+    $check(!$exists($m5['id']) && !$exists($m6['id']) && !$exists($m7['id']), 'expire: m5, m6, m7 deleted');
+    $check((int)$scalar("SELECT COUNT(*) FROM wcf1_lootandorder_character_to_user ctu LEFT JOIN wcf1_lootandorder_character c USING (characterID) WHERE c.characterID IS NULL") === 0 && $owner($m5['id']) === false, 'expire: assignment of m5 removed with it');
+    $check($exists($m2['id']) && (int)$owner($m2['id']) === $userA && $exists($c4['id']), 'expire: refreshed characters kept');
+
     // 7) Benutzer löschen → Fremdschlüssel entfernen Konto und Zuordnungen
     $exec("DELETE FROM wcf1_user WHERE userID = ?", [$userA]);
     $check(CharacterStore::getUserIDByAccount('eu', 'acct-a') === null && $owner($c2['id']) === false, 'user deleted: account and links cascade');
@@ -313,6 +390,11 @@ try {
         RegistryHandler::getInstance()->delete('de.pf90.lootandorder.roster', 'guildSync');
     } else {
         RegistryHandler::getInstance()->set('de.pf90.lootandorder.roster', 'guildSync', $registryBefore);
+    }
+    if ($refreshRegistryBefore === null) {
+        RegistryHandler::getInstance()->delete('de.pf90.lootandorder.roster', 'profileRefresh');
+    } else {
+        RegistryHandler::getInstance()->set('de.pf90.lootandorder.roster', 'profileRefresh', $refreshRegistryBefore);
     }
 }
 $check(CharacterStore::getUserIDByAccount('eu', 'acct-a') === null && !$exists($c2['id']), 'rollback: instance unchanged');
