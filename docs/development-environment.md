@@ -1184,8 +1184,14 @@ Angelegt über die regulären ACP-Formulare (Skripte unter `scripts/testenv/`), 
 - Gruppe 7 „Offizier“ (Kopie der Moderatoren ohne Mitglieder, plus ACP-Zugang, „Charaktere zuordnen“, Roster sehen).
 - Foren 13–31 (4 öffentliche Kategorien, Bewerbungen mit privatem Forum, Offiziersbereich), Themenformular 1
   „Bewerbung“ für Forum 18, Artikel-Kategorien 3–7.
-- Prüfung als Gast: alle 19 Foren wie vorgesehen; Prüfung als registrierter Benutzer und als Offizier steht aus
-  (keine Testkonten angelegt).
+- Testkonten (freigegeben: „Ja, Testkonten anlegen und Prüfung durchführen“): Benutzer 7 `lo_test_member`, Benutzer 8
+  `lo_test_offizier` (Gruppe 7); Testthemen 9 und 10 (Ankündigungen, Gildeninfo, von `claude_test`) und 11
+  (Testbewerbung im Forum 18, von `lo_test_member`).
+- Befund: Ein „Nein“ für „Jeder“ bzw. „Registrierte Benutzer“ sperrte auch Offiziere und Administratoren aus
+  (Forenrechte zählen nur die Gruppen mit eigenem Eintrag). Vorgabe korrigiert, Foren 14, 15, 24, 29 mit
+  `update-guild-board-acl.cjs` angeglichen.
+- Danach geprüft als Gast, Mitglied, anderer registrierter Benutzer, Offizier (auch ACP-Menü) und Administrator:
+  alles wie vorgesehen.
 - Einzelheiten, Zeiten und Prüfergebnisse: `docs/guild-forum-structure.md`, Abschnitt „Testinstanz“.
 
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
@@ -1345,8 +1351,9 @@ setzen).
    bleiben soll – sie ist Inhalt für den Footer nach Mockup). Falls auf der Testinstanz angelegt: Box „Loot & Order –
    Dein Charakter“ mit `node scripts/testenv/create-character-box.cjs <baseUrl> --revert` entfernen (aktiviert „Angemeldet
    als“ wieder).
-7. Schritt 1 „Basis“ (§5c-32), nur falls die Struktur nicht bleiben soll: Forum-ACP → Themenformulare: Formular 1
-   löschen; Forum-ACP → Foren: Foren 30, 31, 29, 18, 17, 24, 20–23, 19, 26–28, 25, 14–16, 13 löschen (Unterforen
+7. Schritt 1 „Basis“ (§5c-32): Testthemen 9, 10, 11 löschen (als Moderator; verschwinden auch mit ihren Foren) und
+   Benutzer 7 `lo_test_member` und 8 `lo_test_offizier` löschen (ACP → Benutzer). Nur falls die Struktur nicht bleiben
+   soll: Forum-ACP → Themenformulare: Formular 1 löschen; Forum-ACP → Foren: Foren 30, 31, 29, 18, 17, 24, 20–23, 19, 26–28, 25, 14–16, 13 löschen (Unterforen
    zuerst); ACP → Artikel → Kategorien: 4–7, dann 3 löschen; ACP → Benutzergruppen: Gruppe 7 „Offizier“ löschen.
 8. ACP → Wartung → Daten aktualisieren (Statistiken, Benutzerzähler) und Cache leeren.
 

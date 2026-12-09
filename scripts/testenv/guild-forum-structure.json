@@ -1,5 +1,5 @@
 {
-  "_comment": "Forenstruktur für eine Feierabendgilde (Schritt 1 „Basis“, docs/guild-forum-structure.md). Reihenfolge = Anlage-Reihenfolge; parent = Titel des übergeordneten Eintrags. type: category | board. acl: Rechte je Benutzergruppe auf diesem Eintrag (grant/deny), nicht genannte Rechte bleiben auf „Standard“ (Gruppenrechte bzw. Vererbung).",
+  "_comment": "Forenstruktur für eine Feierabendgilde (Schritt 1 „Basis“, docs/guild-forum-structure.md). Reihenfolge = Anlage-Reihenfolge; parent = Titel des übergeordneten Eintrags. type: category | board. acl: Rechte je Benutzergruppe auf diesem Eintrag (grant/deny), nicht genannte Rechte bleiben auf „Standard“ (Gruppenrechte bzw. Vererbung). Achtung: Hat im Forum mindestens eine Gruppe des Benutzers einen Eintrag für ein Recht, zählen nur diese Einträge (eines davon „Ja“ genügt); die allgemeinen Gruppenrechte der übrigen Gruppen zählen dann nicht. Ein „Nein“ für „Registrierte Benutzer“ oder „Jeder“ braucht deshalb ein „Ja“ für Offizier und Administratoren.",
   "boards": [
     {
       "title": "Willkommen bei Loot & Order",
@@ -11,14 +11,40 @@
       "type": "board",
       "parent": "Willkommen bei Loot & Order",
       "description": "Neuigkeiten der Gildenleitung. Themen starten die Offiziere, antworten dürfen alle Mitglieder.",
-      "acl": { "Registrierte Benutzer": { "canStartThread": "deny" } }
+      "acl": {
+        "Registrierte Benutzer": {
+          "canStartThread": "deny"
+        },
+        "Offizier": {
+          "canStartThread": "grant"
+        },
+        "Administratoren": {
+          "canStartThread": "grant"
+        }
+      }
     },
     {
       "title": "Gildeninfo & Regeln",
       "type": "board",
       "parent": "Willkommen bei Loot & Order",
       "description": "Wer wir sind und wie wir spielen: entspannt nach Feierabend, ohne Pflichttermine. Gepflegt von den Offizieren.",
-      "acl": { "Registrierte Benutzer": { "canStartThread": "deny", "canReplyThread": "deny", "canReplyOwnThread": "deny" } }
+      "acl": {
+        "Registrierte Benutzer": {
+          "canStartThread": "deny",
+          "canReplyThread": "deny",
+          "canReplyOwnThread": "deny"
+        },
+        "Offizier": {
+          "canStartThread": "grant",
+          "canReplyThread": "grant",
+          "canReplyOwnThread": "grant"
+        },
+        "Administratoren": {
+          "canStartThread": "grant",
+          "canReplyThread": "grant",
+          "canReplyOwnThread": "grant"
+        }
+      }
     },
     {
       "title": "Vorstellungen",
@@ -74,8 +100,10 @@
       "parent": "Gildenleben",
       "description": "Urlaub, Schichtdienst oder einfach keine Zeit? Kurz Bescheid geben hilft bei der Raidplanung. Nur für angemeldete Benutzer sichtbar.",
       "acl": {
-        "Jeder": { "canViewBoard": "deny", "canEnterBoard": "deny" },
-        "Gäste": { "canViewBoard": "deny", "canEnterBoard": "deny" }
+        "Gäste": {
+          "canViewBoard": "deny",
+          "canEnterBoard": "deny"
+        }
       }
     },
     {
@@ -106,10 +134,18 @@
       "type": "category",
       "description": "Nur für Offiziere.",
       "acl": {
-        "Jeder": { "canViewBoard": "deny", "canEnterBoard": "deny" },
-        "Gäste": { "canViewBoard": "deny", "canEnterBoard": "deny" },
-        "Registrierte Benutzer": { "canViewBoard": "deny", "canEnterBoard": "deny" },
-        "Moderatoren": { "canViewBoard": "deny", "canEnterBoard": "deny" }
+        "Jeder": {
+          "canViewBoard": "deny",
+          "canEnterBoard": "deny"
+        },
+        "Offizier": {
+          "canViewBoard": "grant",
+          "canEnterBoard": "grant"
+        },
+        "Administratoren": {
+          "canViewBoard": "grant",
+          "canEnterBoard": "grant"
+        }
       }
     },
     {

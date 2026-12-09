@@ -54,15 +54,24 @@ Skript: `node scripts/testenv/create-officer-group.cjs <baseUrl>`.
 ## Forenstruktur
 
 Vorgabe: `scripts/testenv/guild-forum-structure.json`, Skript: `node scripts/testenv/create-guild-boards.cjs <baseUrl>`.
-Rechte (ACL) im Reiter „Berechtigungen“ des Forums; „Nein“ für eine Gruppe überschreibt dort deren Gruppenrecht. Ein
-Benutzer erhält ein Recht, wenn mindestens eine seiner Gruppen es hat; deshalb behalten Offiziere und Administratoren
-ihre Rechte, auch wenn „Registrierte Benutzer“ auf „Nein“ steht.
+Rechte (ACL) im Reiter „Berechtigungen“ des Forums; je Recht und Gruppe „Standard“, „Ja“ oder „Nein“. Vorhandene Foren
+gleicht `node scripts/testenv/update-guild-board-acl.cjs <baseUrl>` an die Vorgabe an.
+
+**Wichtig für die Zielseite – so werden die Forenrechte verrechnet** (auf der Testinstanz am 2026-12-09 beobachtet,
+siehe „Testinstanz“; derselbe Ablauf steht im Core-Quelltext 6.2.9 in `CategoryPermissionHandler::getPermissions`, den
+Forum-Quelltext haben wir nicht eingesehen):
+- Haben im Forum eine oder mehrere Gruppen des Benutzers einen Eintrag für ein Recht, zählen **nur diese Einträge**;
+  eines davon „Ja“ genügt. Die allgemeinen Gruppenrechte seiner übrigen Gruppen zählen dann nicht.
+- Hat keine seiner Gruppen einen Eintrag, gilt das allgemeine Gruppenrecht (bzw. das übergeordnete Forum).
+- Jeder Benutzer ist in „Jeder“, jeder angemeldete Benutzer in „Registrierte Benutzer“. Ein „Nein“ für eine dieser
+  Gruppen sperrt deshalb auch Offiziere und Administratoren aus, solange deren Gruppen im Forum nicht ausdrücklich
+  „Ja“ haben. Für „nur Gäste aussperren“ genügt ein „Nein“ für „Gäste“.
 
 | Kategorie / Forum | Beschreibung | Besonderheiten |
 |---|---|---|
 | **Willkommen bei Loot & Order** | Alles Wichtige für Mitglieder, Gäste und Bewerber. | |
-| – Ankündigungen | Neuigkeiten der Gildenleitung. Themen starten die Offiziere, antworten dürfen alle Mitglieder. | Registrierte Benutzer: „Kann Themen starten“ Nein |
-| – Gildeninfo & Regeln | Wer wir sind und wie wir spielen: entspannt nach Feierabend, ohne Pflichttermine. Gepflegt von den Offizieren. | Registrierte Benutzer: Themen starten, antworten, auf eigene Themen antworten jeweils Nein |
+| – Ankündigungen | Neuigkeiten der Gildenleitung. Themen starten die Offiziere, antworten dürfen alle Mitglieder. | Registrierte Benutzer: „Kann Themen starten“ Nein; Offizier, Administratoren: Ja |
+| – Gildeninfo & Regeln | Wer wir sind und wie wir spielen: entspannt nach Feierabend, ohne Pflichttermine. Gepflegt von den Offizieren. | Registrierte Benutzer: Themen starten, antworten, auf eigene Themen antworten jeweils Nein; Offizier, Administratoren: jeweils Ja |
 | – Vorstellungen | Neu dabei? Erzähl kurz, wer du bist, was du spielst und wann du meistens online bist. | |
 | **Bewerbungen** | Der Weg in die Gilde. Zum Bewerben bitte registrieren und anmelden; danach erscheint hier das Forum „Bewerbung einreichen“. | Hinweis ergänzt, weil Gäste das private Forum nicht sehen (siehe Testinstanz) |
 | – Bewerbung einreichen | Du möchtest zu uns? Bewirb dich hier über das Formular. Dein Thema sehen nur du und die Offiziere. | „Themen sind privat“; Themenformular „Bewerbung“ |
@@ -71,18 +80,18 @@ ihre Rechte, auch wenn „Registrierte Benutzer“ auf „Nein“ steht.
 | – Dungeons & Gruppensuche | Spontan eine Gruppe für heute Abend? Hier findest du Mitspieler für Dungeons, Quests und zum Leveln. | |
 | – Klassen, Talente & Fragen | Fragen und Tipps zu Klassen, Talenten und Ausrüstung. Ausführliche Anleitungen stehen bei den Guides. | „Hilfreichste Antwort“ aktiv |
 | – Berufe & Handel | Wer stellt was her, wer braucht welche Materialien? Gegenseitige Hilfe innerhalb der Gilde. | |
-| – Abwesenheiten | Urlaub, Schichtdienst oder einfach keine Zeit? Kurz Bescheid geben hilft bei der Raidplanung. Nur für angemeldete Benutzer sichtbar. | Jeder, Gäste: „Kann Forum sehen“ und „Kann Forum betreten“ Nein |
+| – Abwesenheiten | Urlaub, Schichtdienst oder einfach keine Zeit? Kurz Bescheid geben hilft bei der Raidplanung. Nur für angemeldete Benutzer sichtbar. | Gäste: „Kann Forum sehen“ und „Kann Forum betreten“ Nein |
 | **Taverne** | Für alles abseits von Azeroth. | |
 | – Plauderecke | Feierabendgespräche, Hobbys, Musik: alles, was nichts mit dem Spiel zu tun hat. | |
 | – Screenshots & Erlebnisse | Lustige Momente, schöne Orte und erste Erfolge aus Azeroth. | |
 | – Feedback & Vorschläge | Ideen und Kritik zur Gilde und zum Forum. | |
-| **Offiziersbereich** | Nur für Offiziere. | Jeder, Gäste, Registrierte Benutzer, Moderatoren: „Kann Forum sehen“ und „Kann Forum betreten“ Nein |
+| **Offiziersbereich** | Nur für Offiziere. | Jeder: „Kann Forum sehen“ und „Kann Forum betreten“ Nein; Offizier, Administratoren: jeweils Ja |
 | – Offiziersbesprechung | Interne Absprachen der Gildenleitung. | Rechte vom Offiziersbereich |
 | – Bewerbungsbesprechung | Einschätzungen zu laufenden Bewerbungen. Die Bewerbung selbst bleibt im Forum „Bewerbung einreichen“. | Rechte vom Offiziersbereich |
 
 Entscheidungen beim Anlegen (bei Bedarf ändern):
-- „Moderatoren“ sehen den Offiziersbereich nicht: Offiziere übernehmen die Moderation der Gilde. Administratoren sehen
-  ihn über ihre eigenen Gruppenrechte.
+- „Moderatoren“ sehen den Offiziersbereich nicht (sie fallen unter das „Nein“ für „Jeder“): Offiziere übernehmen die
+  Moderation der Gilde. Administratoren haben dort ausdrücklich „Ja“.
 - Bewerber brauchen ein Benutzerkonto. Gäste sehen das Forum „Bewerbung einreichen“ gar nicht (Forum 6.2.9 blendet
   Foren mit „Themen sind privat“ für Gäste aus, HTTP 403); die Kategorie „Bewerbungen“ weist deshalb auf die
   Registrierung hin.
@@ -129,7 +138,7 @@ Skript: `node scripts/testenv/create-article-categories.cjs <baseUrl>`. Rechte a
 ## Testinstanz
 
 Angelegt am 2026-12-09 auf `https://woltlab.pf90.de` (Core 6.2.9, Forum 6.2.9), Anmeldung `claude_test`,
-`LO_POST_GAP_MS=20000`. Zeiten in UTC laut Skriptprotokoll.
+`LO_POST_GAP_MS=20000`. Zeiten in UTC laut Skriptprotokoll bzw. Ende der Protokolldatei.
 
 | Was | Zeit | Ergebnis |
 |---|---|---|
@@ -141,7 +150,60 @@ Angelegt am 2026-12-09 auf `https://woltlab.pf90.de` (Core 6.2.9, Forum 6.2.9), 
 
 Die vorhandenen Testforen 1–12 („(Test)“, `docs/development-environment.md` §5d) bleiben für die Stilprüfung bestehen.
 
-### Prüfung als Gast (2026-12-09, 19:45 UTC)
+Ergänzt nach der ersten Prüfung (Freigabe: „Ja, Testkonten anlegen und Prüfung durchführen“):
+
+| Was | Zeit | Ergebnis |
+|---|---|---|
+| Testkonten (ACP „Benutzer hinzufügen“) | 19:59:00, 19:59:20 | **Benutzer 7** `lo_test_member`, **Benutzer 8** `lo_test_offizier` (E-Mail `@example.com`, Zufallspasswörter nur außerhalb des Repositorys); Benutzer 8 um 20:34:02 der Gruppe 7 „Offizier“ zugewiesen |
+| Korrektur der Forenrechte (`update-guild-board-acl.cjs`) | 20:12:26–20:24:13 | Foren 14, 15, 24, 29 wie in der Tabelle oben; nach dem Speichern zurückgelesen: gleich der Vorgabe. Anlass: Befund unten |
+| Testthemen (`create-test-thread.cjs`) | 20:24–20:28 | **Thema 9** in Ankündigungen und **Thema 10** in Gildeninfo (von `claude_test`), **Thema 11** „(Test) Bewerbung Rechteprüfung“ im Forum 18 (von `lo_test_member`, alle Formularfelder ausgefüllt, fiktiver Charakter). Genaue Zeiten nicht protokolliert: Der erste Lauf erkannte die Weiterleitung nach dem Absenden nicht (behoben), die Themen waren trotzdem angelegt; der zweite Lauf fand sie und legte keine weiteren an |
+
+Alle Schreibanfragen mit mindestens 20 s Abstand, keine Sperre der Firewall.
+
+**Befund und Korrektur:** In der ersten Fassung hatten „Abwesenheiten“ ein „Nein“ für „Jeder“ und der Offiziersbereich
+ein „Nein“ für „Jeder“, „Gäste“, „Registrierte Benutzer“ und „Moderatoren“; Ankündigungen und Gildeninfo ein „Nein“ für
+„Registrierte Benutzer“, jeweils ohne „Ja“ für andere Gruppen. Die Prüfung als Mitglied (Ende 20:01:44 UTC) und als
+Administrator (Ende 20:08:17 UTC) zeigte:
+- Abwesenheiten auch für angemeldete Benutzer und den Administrator gesperrt (HTTP 403, nicht in der Liste);
+- Offiziersbereich auch für den Administrator gesperrt;
+- „Thema erstellen“ in Ankündigungen und Gildeninfo auch für den Administrator nicht vorhanden.
+
+Ursache ist die oben beschriebene Verrechnung der Forenrechte. Korrigiert wurde die Vorgabe (`guild-forum-structure.json`)
+und danach die Testinstanz; alle folgenden Prüfungen beziehen sich auf den korrigierten Stand.
+
+### Prüfungen nach der Korrektur (2026-12-09, 20:29–20:48 UTC, nur GET)
+
+`node scripts/testenv/check-guild-permissions.cjs https://woltlab.pf90.de [--guest | --acp-only]` mit
+`LO_BOARD_IDS` für die nicht verlinkten Foren und `LO_THREAD_IDS=…9,…10,…11`. „Liste“ = in der Forenliste verlinkt,
+„Start“ = Knopf „Thema erstellen“, „Antw.“ = Schnellantwort oder Knopf „Antworten“ im Thema.
+
+| Forum / Thema | Gast | Mitglied (`lo_test_member`) | anderer registrierter Benutzer (`lo_test_offizier` ohne Gruppe) | Offizier (`lo_test_offizier` in Gruppe 7) | Administrator (`claude_test`) |
+|---|---|---|---|---|---|
+| 13, 17, 19, 25 (Kategorien) | Liste, 200 | Liste, 200 | Liste, 200 | Liste, 200 | Liste, 200 |
+| 14 Ankündigungen | Liste, 200, kein Start | Liste, 200, **kein Start** | Liste, 200, **kein Start** | Liste, 200, **Start** | Liste, 200, **Start** |
+| 15 Gildeninfo & Regeln | Liste, 200, kein Start | Liste, 200, **kein Start** | Liste, 200, **kein Start** | Liste, 200, **Start** | Liste, 200, **Start** |
+| 16, 20–23, 26–28 | Liste, 404 leer, kein Start | Liste, Start | Liste, Start | Liste, Start | Liste, Start |
+| 18 Bewerbung einreichen | **nicht in der Liste, 403** | Liste, 200 (eigene Bewerbung), Start | Liste, 404 (leer für ihn), Start | Liste, 200, Start | Liste, 200, Start |
+| 24 Abwesenheiten | **nicht in der Liste, 403** | Liste, Start | Liste, Start | Liste, Start | Liste, Start |
+| 29 Offiziersbereich, 30, 31 | **nicht in der Liste, 403** | **nicht in der Liste, 403** | **nicht in der Liste, 403** | Liste, 200 / 30, 31 Start | Liste, 200 / 30, 31 Start |
+| Thema 9 (Ankündigungen) | sichtbar, keine Antw. | sichtbar, **Antw.** | sichtbar, **Antw.** | sichtbar, Antw. | sichtbar, Antw. |
+| Thema 10 (Gildeninfo) | sichtbar, keine Antw. | sichtbar, **keine Antw.** | sichtbar, **keine Antw.** | sichtbar, **Antw.** | sichtbar, Antw. |
+| Thema 11 (Bewerbung) | **403** | sichtbar (Verfasser), Antw. | **403** | **sichtbar**, Antw. | sichtbar, Antw. |
+
+Weitere Prüfungen:
+- **Offizier im ACP** (`--acp-only`, Passwortbestätigung der Frontend-Sitzung): Menü nur „Benutzer“ → „Charaktere
+  zuordnen (Loot & Order)“.
+- **Inhalt der Bewerbung aus Offizierssicht:** Verfasser `lo_test_member`; alle 14 erwarteten Bezeichnungen und Werte
+  (Charaktername, Volk Orc, Klasse Krieger, Stufe 20, Rolle Tank, Abend Mittwoch, „20 Uhr“, Begründung, Gildenregeln)
+  im Beitrag sichtbar.
+- **Vererbung:** 30 und 31 haben keine eigenen Rechte und folgen Forum 29 (gesperrt für Gast und Mitglied, offen für
+  Offizier und Administrator).
+
+Ergebnis: alle Felder wie vorgesehen. Nicht geprüft: ein Benutzer nur in „Moderatoren“ (kein Testkonto; nach der
+Verrechnung oben fällt er unter das „Nein“ für „Jeder“ im Offiziersbereich) und das Verhalten beim Antworten selbst
+(geprüft wurde, ob Schnellantwort bzw. „Antworten“ angeboten wird, abgeschickt wurde nichts).
+
+### Erste Prüfung als Gast (2026-12-09, 19:45 UTC, Stand vor der Korrektur)
 
 `node scripts/testenv/check-guild-permissions.cjs https://woltlab.pf90.de --guest`, nur GET:
 
@@ -160,12 +222,3 @@ Ergebnis: wie vorgesehen. Die Unterforen 30 und 31 haben keine eigenen Rechte un
 
 Forum 18 zeigt „Thema erstellen“; das Formular „Thema erstellen“ enthält die 10 Felder in der Reihenfolge der Tabelle
 oben, Pflichtfelder mit Stern, Auswahlwerte wie angegeben. Nicht abgeschickt.
-
-### Noch nicht geprüft
-
-Dafür sind Testkonten nötig (ein registrierter Benutzer, ein Benutzer in der Gruppe „Offizier“); sie sind auf der
-Testinstanz noch nicht angelegt:
-- Registrierte Benutzer: dürfen in „Ankündigungen“ nicht starten, aber antworten; in „Gildeninfo & Regeln“ weder
-  starten noch antworten; sehen „Abwesenheiten“, nicht den Offiziersbereich.
-- Bewerbung: Ein Thema in „Bewerbung einreichen“ sehen nur Verfasser, Offiziere und Administratoren.
-- Offiziere: sehen den Offiziersbereich und private Bewerbungen; das ACP zeigt nur „Charaktere zuordnen“.

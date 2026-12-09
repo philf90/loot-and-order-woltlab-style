@@ -154,8 +154,10 @@ kommen. Vorher entscheiden, welche Quelle gilt (manuelles Profilfeld oder API).
    **Stand 2026-12-09 (freigegeben: „Ja, mit Schritt 1 Basis auf der testinstanz weitermachen“):** auf der
    Testinstanz angelegt: Gruppe „Offizier“ (Kopie der Moderatoren mit Roster-Rechten), Gildenforen mit privatem
    Bewerbungsforum und Offiziersbereich, Themenformular „Bewerbung“ (10 Felder), Artikel-Kategorien für Guides.
-   Vorlage für die Zielseite: `docs/guild-forum-structure.md`. Als Gast geprüft; Prüfung als Mitglied und Offizier
-   sowie eine echte Bewerbung stehen aus.
+   Vorlage für die Zielseite: `docs/guild-forum-structure.md`. Geprüft als Gast, Mitglied, Offizier und
+   Administrator mit einer Testbewerbung per Themenformular (sichtbar nur für Verfasser, Offiziere, Administratoren);
+   dabei die Forenrechte korrigiert (ein „Nein“ für „Jeder“ sperrte auch Offiziere aus). Auf der Testinstanz erfüllt;
+   die Einrichtung der Zielseite übernimmt der Inhaber.
 2. **API-Prüfung (kurz):** Voraussetzungen: eigener Blizzard-API-Client (Inhaber), Redirect-URI für die spätere
    Verknüpfung. Echte Abrufe dokumentieren und als bereinigte Testdaten ablegen: Gildenslug, Roster-Inhalt (Level,
    Klasse, Rang als Nummer oder Name), Charakterprofil, `/status`, `/profile/user/wow` mit Benutzer-Token.
