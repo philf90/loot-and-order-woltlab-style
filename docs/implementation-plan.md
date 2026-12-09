@@ -752,14 +752,14 @@ User … nahtlos eingebunden … wird“; löst die Phase-5-Entscheidung „Beit
   Anleitung `docs/installation.md`. Nicht getestet: erneuter Import desselben Importarchivs, Deinstallation bei
   Benutzern mit eigener Stilwahl.
 
-### Phase 10 – Release · *freigegeben 2026-12-09, umgesetzt und getestet 2026-12-09 (Abnahme offen)*
+### Phase 10 – Release · *freigegeben 2026-12-09, umgesetzt und getestet, abgenommen 2026-12-09*
 - Release Notes, bekannte Einschränkungen, Lizenzinformationen, Version 1.0.0, finale Abnahme gegen
   `docs/acceptance-criteria.md`; Bereitstellung erst nach Freigabe.
 - **Ergebnis:** Version 1.0.0 (Inhalt = 0.6.36 bis auf Version/Datum), `docs/release-notes.md` mit Umfang, bekannten
   Einschränkungen, nicht Getestetem und Endabnahme (6 Kriterien erfüllt, 1 mit Einschränkung: Impressum ohne Inhalt
   nicht prüfbar). Update 0.6.36 → 1.0.0 lokal und auf der Testinstanz, Neuinstallation/Deinstallation/Import mit dem
   Release-Archiv in frischer Instanz – QS jeweils 0 Befunde (`development-environment.md` §5c-27). Lizenzinformationen
-  unverändert gültig (`license-information.md`). Zielseite: noch nicht installiert (eigene Freigabe).
+  unverändert gültig (`license-information.md`). Zielseite: installiert der Projektverantwortliche selbst (Entscheidung 2026-12-09).
 
 ---
 

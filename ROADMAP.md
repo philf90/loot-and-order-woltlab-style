@@ -92,12 +92,12 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Build: additional standalone import archive without Cinzel (`…_import.tgz`, A1 addition) and `SHA256SUMS` for both artefacts; package 0.6.36 unchanged (`b99fe6b2…`), import archive `c201cbde…`, both reproducible (0.6.32 rebuilt from its commit = documented hash)
   - [x] Structure comparison with a real ACP export (local style 13): no missing variable; differences only core defaults/derived values and files the core generates; the exported package lacks the file PIP and update instruction our package adds
   - [x] Fresh local instance (backed up and restored afterwards): install 0.6.36, uninstall, install 0.6.32 → update 0.6.36, uninstall after update, standalone import + delete — **tested**: QA 40 runs 0 findings in each state, cleanup complete (style, variables, images, font removed; core style default again); package upload via "Stil importieren" redirects to package installation; `docs/installation.md`, `docs/development-environment.md` §5c-26. Not tested: re-import of the same import archive; uninstall with users who explicitly chose the style
-- [ ] Phase 10 – Release 1.0.0 (approved 2026-12-09: "Zu 2: ja", installation on the test instance "Zu 3: ja") — **done and tested 2026-12-09, acceptance pending**
+- [x] Phase 10 – Release 1.0.0 (approved 2026-12-09: "Zu 2: ja", installation on the test instance "Zu 3: ja") — **done, tested and accepted 2026-12-09** ("zu 1: ja")
   - [x] Version 1.0.0 (`src/release.conf`, date 2026-12-09): package `76cb1573…`, import archive `fca230a1…`, reproducible; content equal to 0.6.36 except version/date (unpacked comparison)
   - [x] Update 0.6.36 → 1.0.0 locally (package 18) and on the test instance (package 14, style ID 4, no WAF-403) — **tested**: QA Chromium local 40/0, test instance guest 60/0, officer 18/0
   - [x] Release archive in a fresh local instance (backed up and restored): install, uninstall, standalone import + delete — **tested**, QA 40/0 each; installed applications of all instances recorded (`docs/development-environment.md` §5c-27)
   - [x] `docs/release-notes.md` (scope, known limitations, not tested, final acceptance against `docs/acceptance-criteria.md`: 6 met, 1 met with limitation); `docs/installation.md` updated to 1.0.0; screenshots `tests/screenshots/release-v1.0.0/`
-  - [ ] Installation on the target site — only after separate approval
+  - [ ] Installation on the target site — by the owner personally (decided 2026-12-09: "ich installiere selbst"), following `docs/installation.md`
 - [ ] After release: rework of the avatar package (owner 2026-12-08: "Das Avatar Paket wird aber zu einem späteren Zeitpunkt nach Release nochmal überarbeitet"; scope to be defined)
 
 ## Open decisions (owner feedback required)
@@ -129,7 +129,8 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
 - (owner feedback 2026-12-08: ACP link text truncated, use a shorter term → `wcf.global.acp.short` "Administration", box updated locally and on the test instance)
 - (accepted 2026-12-08: Gamification tier colours, integrated progress block and "Administration" link; disabling the plugin box in the ACP also removes the embedded progress — accepted as is)
 - (approved 2026-12-08: 8b QA suite accepted; avatar package to be reworked after release; Playwright Firefox/WebKit installed in the dev container for browser tests; read-only performance measurement approved)
-- **Open (2026-12-09):** acceptance of Phase 10 / release 1.0.0 (`docs/release-notes.md`); installation on the target site (approval, who installs); rights check V8 for the graphics before public deployment; 3 stale documentation entries in the root `SHA256SUMS` (assets 26/26 OK)
+- **Open (2026-12-09):** rights check V8 for the graphics before public deployment (owner); installation on the target site by the owner
+- (decided 2026-12-09: release 1.0.0 accepted; the owner installs on the target site; root `SHA256SUMS` recalculated — the 3 documentation entries were stale, now 29/29 OK)
 - (decided 2026-12-09: Phase 9 accepted, Phase 10 approved, 1.0.0 on the test instance approved — "Zu 1: ja / Zu 2: ja / Zu 3: ja")
 - (decided 2026-12-09: browser tests, fixes v0.6.35/v0.6.36 and performance result accepted, Phase 8 closed; Phase 9 approved; no further image compression — "bleibt beim Stand jetzt")
 - (approved 2026-12-07: mockup buttons incl. the two exceptions accepted; main-navigation tabs and header search field to get the mockup shape too; package identifier and licence to be decided before release)

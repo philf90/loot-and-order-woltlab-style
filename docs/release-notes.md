@@ -1,6 +1,6 @@
 # Versionshinweise – Loot & Order – Horde Edition 1.0.0
 
-Release: 2026-12-09 (Phase 10, freigegeben 2026-12-09: „Zu 2: ja“). Stil für **WoltLab Suite 6.2.9**, Gilde Loot & Order
+Release: 2026-12-09 (Phase 10, freigegeben 2026-12-09: „Zu 2: ja“; abgenommen 2026-12-09: „zu 1: ja“). Stil für **WoltLab Suite 6.2.9**, Gilde Loot & Order
 (World of Warcraft Forever, Horde, EU Normal). Installation, Update und Deinstallation: `docs/installation.md`.
 
 ## Artefakte
@@ -66,7 +66,7 @@ Willkommensbanner (`create-hero-box.cjs`), Gildenzeile im Footer (`create-footer
 - Breakpoint 1600 px mit klassischer 15-px-Scrollleiste (rechnerisch 72 px Abstand).
 - Impressum mit Inhalt (auf der Testinstanz leer); Wartungsseite nur lokal.
 - Deinstallation bei Benutzern mit ausdrücklicher Stilwahl.
-- Installation auf der Zielseite (Bereitstellung erst nach Freigabe).
+- Installation auf der Zielseite (führt der Projektverantwortliche selbst durch, Entscheidung 2026-12-09).
 
 ## Endabnahme gegen `docs/acceptance-criteria.md`
 
@@ -80,4 +80,4 @@ Willkommensbanner (`create-hero-box.cjs`), Gildenzeile im Footer (`create-footer
 | Lokale optimierte Assets, Lizenzen dokumentiert, reproduzierbarer Build, Installationsanleitung | **erfüllt** – keine externen Abhängigkeiten zur Laufzeit außer dem WoltLab-Font-Mirror beim Import (Inter, Core-Mechanismus); Lizenzen in `license-information.md`; Build reproduzierbar; Rechteprüfung V8 offen (s. o.) | `license-information.md`, `installation.md` |
 | Screenshots, Tests, offene Punkte festgehalten; kein Erfolg ohne Nachweis | **erfüllt** – `tests/screenshots/release-v1.0.0/` (lokal), Protokolle §5c-1 bis §5c-27, offene Punkte oben | dieses Dokument |
 
-Die Bereitstellung auf der Zielseite ist nicht Teil dieser Abnahme und erfolgt erst nach Freigabe.
+Die Bereitstellung auf der Zielseite ist nicht Teil dieser Abnahme; sie übernimmt der Projektverantwortliche selbst.
