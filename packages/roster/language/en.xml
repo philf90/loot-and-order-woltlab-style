@@ -47,6 +47,11 @@
 			<item name="wcf.acp.lootandorder.profileReport.countsValue"><![CDATA[{#$accounts} game account{if $accounts != 1}s{/if}, {#$characters} character{if $characters != 1}s{/if}, {#$accepted} of them imported]]></item>
 			<item name="wcf.acp.lootandorder.profileReport.notFound"><![CDATA[HTTP 404: no game accounts in the configured namespace]]></item>
 			<item name="wcf.acp.lootandorder.profileReport.shape"><![CDATA[Structure]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.slugRule"><![CDATA[Slug Rule]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.slugRuleValue"><![CDATA[{#$checked} checked: {#$rule} follow the rule “name-surname” in lower case, {#$nameOnly} name only, {#$other} different, {#$withoutSurname} without surname]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.slugRoster"><![CDATA[Slug from Guild Sync]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.slugRosterValue"><![CDATA[{if $compared == 0}No imported character has a slug from the guild sync.{else}{#$matches} of {#$compared} equal{/if}]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.slugCheckMissing"><![CDATA[not recorded (response read before version 0.1.2)]]></item>
 			<item name="wcf.acp.lootandorder.accounts"><![CDATA[Linked Battle.net Accounts]]></item>
 			<item name="wcf.acp.lootandorder.accounts.linked"><![CDATA[Linked since]]></item>
 			<item name="wcf.acp.lootandorder.accounts.lastUpdate"><![CDATA[Last reloaded]]></item>

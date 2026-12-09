@@ -51,6 +51,11 @@ final class LootAndOrderCharacterOverviewPage extends AbstractPage
      */
     public string $profileShape = '';
 
+    /**
+     * Slug-Prüfung der letzten Kontoantwort (AccountProfileReport::checkSlugs()), null bei Antworten vor 0.1.2.
+     */
+    public ?array $slugCheck = null;
+
     #[\Override]
     public function readData()
     {
@@ -104,6 +109,9 @@ final class LootAndOrderCharacterOverviewPage extends AbstractPage
         if (\is_array($this->profileReport['shape'] ?? null)) {
             $this->profileShape = \implode("\n", ResponseShape::toLines($this->profileReport['shape']));
         }
+        if (\is_array($this->profileReport['slugCheck'] ?? null)) {
+            $this->slugCheck = $this->profileReport['slugCheck'];
+        }
     }
 
     #[\Override]
@@ -120,6 +128,7 @@ final class LootAndOrderCharacterOverviewPage extends AbstractPage
             'isConfigured' => BlizzardApiClient::isConfigured(),
             'profileReport' => $this->profileReport,
             'profileShape' => $this->profileShape,
+            'slugCheck' => $this->slugCheck,
             'syncLink' => LinkHandler::getInstance()->getControllerLink(LootAndOrderGuildSyncAction::class),
         ]);
     }

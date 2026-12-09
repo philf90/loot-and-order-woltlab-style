@@ -5,15 +5,56 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.1.1 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-09, Update von Paket 18)**.
+Stand: **0.1.2 gebaut und lokal getestet (2026-12-09); auf der Testinstanz läuft 0.1.1.**
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
 Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
 (Abschnitt „Auswertung der Verknüpfung“).
 
 - 0.1.0: Battle.net-Verknüpfung und Seite „Meine Charaktere“.
 - 0.1.1: Gildenabgleich, ACP-Übersicht und Korrektur der Gildenspalte (Rückmeldung des Projektverantwortlichen).
+- 0.1.2: Slug-Prüfung der Kontoantwort in der ACP-Übersicht (nur Zahlen).
 - Folgen später: Roster-Seite, Main/Twink, Profil-Sidebar, ACP-Zuordnung durch Offiziere und die
   30-Tage-Aktualisierung der Profildaten.
+
+## Versionshinweise 0.1.2 (2026-12-09)
+
+Anlass (Projektverantwortlicher, 2026-12-09): „Ja, 0.1.2 mit Slug-Prüfung bauen“. Die Kontoantwort
+`/profile/user/wow` enthält kein Feld `slug`. Der Parser nimmt den Slug aus `character.href`, und ob er dem
+Roster-Slug entspricht, war nicht belegt (Befund 2 in `docs/blizzard-api-forever.md` §4).
+
+- **Slug-Prüfung** (`AccountProfileReport::checkSlugs`): Bei jeder Verknüpfung bzw. jedem Neu-Einlesen zählt das
+  Paket **ohne Werte**:
+  - wie viele übernommene Charaktere der Regel `lowercase(name-surname)` folgen (Phase 2: 8/8 im Roster), wie viele
+    nur `lowercase(name)` haben, wie viele anders gebildet sind und wie viele keinen Nachnamen haben;
+  - bei wie vielen der Slug dem Wert gleicht, den der Gildenabgleich für denselben Charakter gespeichert hat.
+    Verglichen wird nur, wo der Gildenabgleich als letzte Quelle geschrieben hat (`lastRosterSeen >= lastUpdate`,
+    neue Methode `CharacterStore::getRosterSlugs`), und zwar **vor** dem Speichern der Kontodaten.
+- **ACP-Übersicht**, Abschnitt „Letzte Battle.net-Kontoantwort“: neue Zeilen „Slug-Regel“ und „Slug laut
+  Gildenabgleich“. Eine noch mit 0.1.1 eingelesene Antwort zeigt „nicht erfasst (Antwort vor Version 0.1.2
+  eingelesen)“; bei HTTP 404 entfallen die Zeilen.
+- 5 neue Sprachvariablen je Sprache (95 statt 90). Keine Tabellenänderung, kein neues PIP; Update-Weg `0.*` wie bisher.
+- Paket 25 841 Byte, SHA-256 `59675c7abc91faef0d555ef3c9515f901069f72f60cb1db1d47f45dc4abf5064`.
+
+Nach dem Update auf der Testinstanz muss der Projektverantwortliche einmal „Charaktere neu einlesen“; erst dann
+stehen die Zahlen in der ACP-Übersicht.
+
+## Tests 0.1.2 (lokal, 2026-12-09)
+
+Lokale Instanz wie bei 0.1.1 (Core 6.2.9, PHP 8.3.6, MariaDB 10.11.14).
+
+| Prüfung | Ergebnis |
+|---|---|
+| `scripts/build-roster.sh`: XSD 6.2.9, PHP-Syntax, Sprachvariablen | gültig; 90 verwendet, je 95 vorhanden |
+| `php tests/roster/character-data-test.php` | 33 Prüfungen, 0 Fehler |
+| `php tests/roster/response-shape-test.php` | 20 Prüfungen, 0 Fehler |
+| `php tests/roster/slug-check-test.php` (neu: synthetische Kontoantwort, Roster-Vergleich, Einordnung je Fall, Umlaute, nur Zahlen im Ergebnis) | 12 Prüfungen, 0 Fehler. Der erste Lauf hatte 3 Fehler im Test selbst (Array-Vergleich mit `===` prüft die Schlüsselreihenfolge), korrigiert. Gegenprobe mit `strtolower` statt `mb_strtolower`: Umlaut-Fall schlägt fehl, wie erwartet |
+| `tests/roster/character-store-test.php` (neu: `getRosterSlugs` vor dem ersten Abgleich leer, danach 7 Roster-Slugs; ein später aus anderer Quelle geschriebener Charakter zählt nicht; unbekannte ID und andere Region) | 39 Prüfungen, 0 Fehler; Instanz danach unverändert |
+| Update 0.1.1 → 0.1.2 über das ACP | `step=success`, keine Skriptfehler |
+| ACP-Übersicht mit Bericht aus der synthetischen Antwort (Roster-Slugs: M01 gleich, X02 absichtlich anders) | „6 geprüft: 6 folgen der Regel …, 0 nur Name, 0 anders, 0 ohne Nachnamen“, „1 von 2 gleich“; keine Skriptfehler |
+| ACP-Übersicht mit Bericht im Format von 0.1.1 | „nicht erfasst (Antwort vor Version 0.1.2 eingelesen)“ |
+| Registry-Eintrag `accountProfileShape` nach den Darstellungstests | auf den vorherigen Wert zurückgesetzt, gleich geprüft |
+
+Nicht lokal prüfbar: die Zahlen für die echte Kontoantwort. Sie folgen auf der Testinstanz nach Update und Neu-Einlesen.
 
 ## Versionshinweise 0.1.1 (2026-12-09)
 

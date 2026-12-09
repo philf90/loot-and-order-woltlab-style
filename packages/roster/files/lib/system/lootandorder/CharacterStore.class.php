@@ -178,6 +178,38 @@ final class CharacterStore
     }
 
     /**
+     * Slugs, die zuletzt der Gildenabgleich geschrieben hat (applyGuildRoster() setzt lastRosterSeen und lastUpdate
+     * gleich; jede spätere andere Quelle erhöht nur lastUpdate). Für die Slug-Prüfung in AccountProfileReport.
+     *
+     * @param list<int> $blizzardCharacterIDs
+     * @return array<int, string> blizzardCharacterID => slug
+     */
+    public static function getRosterSlugs(string $region, array $blizzardCharacterIDs): array
+    {
+        if ($blizzardCharacterIDs === []) {
+            return [];
+        }
+
+        $conditions = new PreparedStatementConditionBuilder();
+        $conditions->add('region = ?', [$region]);
+        $conditions->add('blizzardCharacterID IN (?)', [$blizzardCharacterIDs]);
+        $conditions->add('lastRosterSeen > 0');
+        $conditions->add('lastRosterSeen >= lastUpdate');
+        $sql = "SELECT  blizzardCharacterID, slug
+                FROM    wcf1_lootandorder_character
+                {$conditions}";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute($conditions->getParameters());
+
+        $slugs = [];
+        foreach ($statement->fetchMap('blizzardCharacterID', 'slug') as $id => $slug) {
+            $slugs[(int)$id] = $slug;
+        }
+
+        return $slugs;
+    }
+
+    /**
      * @param list<int> $blizzardCharacterIDs
      * @return array<int, int> blizzardCharacterID => characterID
      */

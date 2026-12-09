@@ -47,6 +47,11 @@
 			<item name="wcf.acp.lootandorder.profileReport.countsValue"><![CDATA[{#$accounts} {if $accounts == 1}Spielkonto{else}Spielkonten{/if}, {#$characters} {if $characters == 1}Charakter{else}Charaktere{/if}, davon {#$accepted} übernommen]]></item>
 			<item name="wcf.acp.lootandorder.profileReport.notFound"><![CDATA[HTTP 404: keine Spielkonten im eingestellten Namespace]]></item>
 			<item name="wcf.acp.lootandorder.profileReport.shape"><![CDATA[Aufbau]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.slugRule"><![CDATA[Slug-Regel]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.slugRuleValue"><![CDATA[{#$checked} geprüft: {#$rule} folgen der Regel „Name-Nachname“ in Kleinbuchstaben, {#$nameOnly} nur Name, {#$other} anders, {#$withoutSurname} ohne Nachnamen]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.slugRoster"><![CDATA[Slug laut Gildenabgleich]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.slugRosterValue"><![CDATA[{if $compared == 0}Kein übernommener Charakter hat einen Slug aus dem Gildenabgleich.{else}{#$matches} von {#$compared} gleich{/if}]]></item>
+			<item name="wcf.acp.lootandorder.profileReport.slugCheckMissing"><![CDATA[nicht erfasst (Antwort vor Version 0.1.2 eingelesen)]]></item>
 			<item name="wcf.acp.lootandorder.accounts"><![CDATA[Verknüpfte Battle.net-Konten]]></item>
 			<item name="wcf.acp.lootandorder.accounts.linked"><![CDATA[Verknüpft seit]]></item>
 			<item name="wcf.acp.lootandorder.accounts.lastUpdate"><![CDATA[Zuletzt eingelesen]]></item>

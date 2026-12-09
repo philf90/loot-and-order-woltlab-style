@@ -57,6 +57,18 @@
 			<dt>{lang}wcf.acp.lootandorder.profileReport.counts{/lang}</dt>
 			<dd>{if $profileReport[notFound]}{lang}wcf.acp.lootandorder.profileReport.notFound{/lang}{else}{lang accounts=$profileReport[accounts] characters=$profileReport[characters] accepted=$profileReport[accepted]}wcf.acp.lootandorder.profileReport.countsValue{/lang}{/if}</dd>
 		</dl>
+		{if !$profileReport[notFound]}
+			<dl>
+				<dt>{lang}wcf.acp.lootandorder.profileReport.slugRule{/lang}</dt>
+				<dd>{if $slugCheck !== null}{lang checked=$slugCheck[checked] rule=$slugCheck[rule] nameOnly=$slugCheck[nameOnly] other=$slugCheck[other] withoutSurname=$slugCheck[withoutSurname]}wcf.acp.lootandorder.profileReport.slugRuleValue{/lang}{else}{lang}wcf.acp.lootandorder.profileReport.slugCheckMissing{/lang}{/if}</dd>
+			</dl>
+			{if $slugCheck !== null}
+				<dl>
+					<dt>{lang}wcf.acp.lootandorder.profileReport.slugRoster{/lang}</dt>
+					<dd>{lang compared=$slugCheck[rosterCompared] matches=$slugCheck[rosterMatches]}wcf.acp.lootandorder.profileReport.slugRosterValue{/lang}</dd>
+				</dl>
+			{/if}
+		{/if}
 		{if $profileShape !== ''}
 			<dl>
 				<dt>{lang}wcf.acp.lootandorder.profileReport.shape{/lang}</dt>

@@ -150,6 +150,9 @@ try {
     );
     // Ausgangslage: c2 gehört A (nicht in der Gilde), c4 liegt ohne Besitzer mit Rang 3 vor
     $check($guildRank($c2['id']) === null, 'sync: c2 not in guild before');
+    // Slug-Prüfung (0.1.2): vor dem ersten Abgleich stammt kein Slug aus dem Roster
+    $allIDs = array_column(array_column($roster, 'character'), 'id');
+    $check(CharacterStore::getRosterSlugs('eu', $allIDs) === [], 'roster slugs: none before first sync');
     $status = GuildRosterSync::applyResponse($rosterResponse, 'eu', 5000);
     $check($status['result'] === 'ok' && $status['members'] === 8 && $status['lastSuccess'] === 5000, 'sync 1: ok, 8 members');
     $check($guildRank($c1['id']) === 0, 'sync 1: guild master (rank 0) stored');
@@ -187,6 +190,16 @@ try {
     $withoutSurname = array_map(static fn (array $c): array => ['surname' => ''] + $c, CharacterData::fromRoster($rosterResponse));
     CharacterStore::upsertCharacters('eu', array_slice($withoutSurname, 0, 1), 9000);
     $check($scalar("SELECT surname FROM wcf1_lootandorder_character WHERE blizzardCharacterID = ?", [$c1['id']]) === $c1['surname'], 'empty surname does not overwrite known surname');
+
+    // Slug-Prüfung (0.1.2): nach dem Abgleich (8000) Roster-Slugs; c1 wurde danach (9000) aus anderer Quelle
+    // geschrieben und zählt nicht mehr; unbekannte IDs werden ignoriert
+    $expectedSlugs = array_column(array_column($roster, 'character'), 'slug', 'id');
+    unset($expectedSlugs[$c1['id']]);
+    $rosterSlugs = CharacterStore::getRosterSlugs('eu', [...$allIDs, 999999999]);
+    ksort($rosterSlugs);
+    ksort($expectedSlugs);
+    $check($rosterSlugs === $expectedSlugs, 'roster slugs: 7 from guild sync, c1 excluded after later write');
+    $check(CharacterStore::getRosterSlugs('eu', []) === [] && CharacterStore::getRosterSlugs('us', $allIDs) === [], 'roster slugs: empty input, other region');
 
     // 7) Benutzer löschen → Fremdschlüssel entfernen Konto und Zuordnungen
     $exec("DELETE FROM wcf1_user WHERE userID = ?", [$userA]);

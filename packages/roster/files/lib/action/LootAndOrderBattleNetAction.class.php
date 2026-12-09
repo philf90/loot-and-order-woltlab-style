@@ -148,7 +148,16 @@ final class LootAndOrderBattleNetAction extends AbstractOauth2AuthAction
 
         $accountProfile = $client->getUserAccountProfile($accessToken['access_token']);
         $characters = $accountProfile === null ? [] : CharacterData::fromAccountProfile($accountProfile);
-        AccountProfileReport::save($accountProfile, \count($characters), \TIME_NOW);
+        // vor linkBattleNetAccount(): Die gespeicherten Slugs stammen dann noch aus dem Gildenabgleich
+        AccountProfileReport::save(
+            $accountProfile,
+            $characters,
+            CharacterStore::getRosterSlugs(
+                BlizzardApiClient::getRegion(),
+                \array_column($characters, 'blizzardCharacterID')
+            ),
+            \TIME_NOW
+        );
 
         return new OauthUser([
             '__id' => (string)$accountID,

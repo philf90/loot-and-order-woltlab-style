@@ -81,6 +81,7 @@ for f in "$STAGE"/package/language/*.xml; do xmllint --noout --schema "$XSD_DIR/
 find "$STAGE/files" -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
 php tests/roster/character-data-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/response-shape-test.php "$STAGE/files/lib" | tail -1
+php tests/roster/slug-check-test.php "$STAGE/files/lib" | tail -1
 
 python3 -I - "$STAGE" "$ROOT/tests/fixtures/blizzard-forever" <<'PY'
 import json, re, sys, xml.etree.ElementTree as ET
