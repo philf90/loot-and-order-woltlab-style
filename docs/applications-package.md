@@ -5,7 +5,7 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 2026-12-10: „Ja, Stufe 1 nach diesem Konzept umsetzen.“ Quelle `packages/applications/`, Build
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
-Stand: **0.1.2 gebaut und lokal getestet (2026-12-10); auf der Testinstanz läuft 0.1.1 (Paket 19)**. Die echte
+Stand: **0.1.2 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-10, Update von Paket 19)**. Die echte
 Anmeldung mit Battle.net hat der Inhaber unter 0.1.0 bis zur Charakterauswahl durchlaufen (Abschnitt „Rückmeldung zu
 0.1.0“).
 
@@ -45,6 +45,17 @@ hervorkommen. Gerne mit Badges im passenden Stil der Seite arbeiten.“
   angewendete Farben wie vorgesehen (Schrift, Verlauf, Kontur je Status), Schriftstärke 600; bei 390 px Breite kein
   waagerechtes Überlaufen; keine Skriptfehler. Bildschirmfoto im Loot-&-Order-Stil:
   `docs/images/applications-status-badges.png`.
+
+## 0.1.2 auf der Testinstanz (2026-12-10)
+
+Freigabe: „Ja, 0.1.2 auf der Testinstanz installieren.“ Update von Paket 19 über das ACP mit
+`scripts/testenv/install-package.cjs`, Anmeldung `claude_test`, `LO_POST_GAP_MS=20000`: 11:53:25–11:55:38 UTC,
+keine Sperre der Firewall, Paketliste danach 0.1.2, keine Seitenfehler. Archiv byte-gleich mit dem lokal getesteten
+und dem CI-Build (Lauf 48537395092 auf `95b9db5`, SCSS-Testkompilat in der CI gelaufen, SHA-256 `08068220…`).
+
+Danach nur lesend geprüft (11:56 UTC): Testbewerbung des Inhabers in der Liste mit Plakette „In Prüfung“ (Stahl,
+goldene Kontur und Schrift, halbfett), im Kopf der Detailseite als große Plakette; angewendete Farben wie lokal, also
+wurde das SCSS in den Stil der Testinstanz kompiliert. Seite „Bewerbung“ für Gäste 200; keine Seitenfehler.
 
 ## Versionshinweise 0.1.1 (2026-12-10)
 
