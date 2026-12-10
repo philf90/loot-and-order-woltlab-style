@@ -5,7 +5,8 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.7.2 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-10, Update von Paket 18)**.
+Stand: **0.8.0 (Armory) gebaut und lokal getestet (2026-12-10), noch nicht auf der Testinstanz**; dort ist 0.7.2
+installiert (2026-12-10, Update von Paket 18).
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
 Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
 (Abschnitt „Auswertung der Verknüpfung“).
@@ -22,6 +23,7 @@ Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 C
 - 0.7.0: Rangnamen im ACP (die API liefert nur Rangnummern).
 - 0.7.1: Rangnamen mit einem Eingabefeld je Rang statt Freitext.
 - 0.7.2: Rangnummern wie im Spiel (ab 1) und immer 10 Felder für die Rangnamen.
+- 0.8.0: Armory-Seite je Charakter; jeder angezeigte Charaktername verlinkt darauf.
 
 Entscheidungen des Projektverantwortlichen vom 2026-12-09 zu den offenen Punkten:
 - Gastzugriff: „Es ist richtig, dass jeder das Roster sehen kann“. Der Wert „ja“ für die Gruppe „Jeder“ auf der
@@ -87,6 +89,105 @@ Danach nur lesend geprüft.
 
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
+
+## Versionshinweise 0.8.0 (2026-12-10)
+
+Auftrag des Projektverantwortlichen (2026-12-10): „Überall dort wo ein Charakter über Battle.net angezeigt und gelistet
+wird auf den Charakter Namen klicken können, um dann dessen Armory Page zu sein. Die Armory Page soll in das Roster
+integriert werden eine eigene aufrufbare Seite sein. Ein Armory ist in der passenden Home Assistant Integration von mir
+bereits gebaut und beinhaltet für WOW Forever Charakter. Adaptiere das.“
+
+Vorlage: Karte „WoW Arsenal“ der Integration HA-WOW 0.35.0 (`custom_components/wow_character/frontend/wow-arsenal-card.js`,
+`parsers.py`: `equipment()`, `tooltip()`, `clean_text()`, `media_url()`, `icon_url()`). Übernommen: Aufbau (Plätze links
+und rechts der Figur, Waffenreihe darunter), Qualitätsfarben nur als Rand, Tooltip wie im Spiel beim Überfahren und als
+Dialog beim Antippen, Kacheln mit Kennzahlen, Regeln für Tooltip-Texte. Angepasst an die Forever-Antworten
+(`docs/blizzard-api-forever.md` §5) und an WoltLab (Template, SCSS mit den Stilvariablen, Core-Dialog).
+
+Neu:
+- **Seite „Armory“** `index.php?loot-and-order-character/<id>-<name>/` (Controller `LootAndOrderCharacterPage`,
+  `page.xml` Kennung `de.pf90.lootandorder.roster.Character`, Elternseite Gilden-Roster). Inhalt: Kopf mit Avatar,
+  Spielversion, Stufe, Volk, Klasse; Fraktion, Regelsatz, Gilde mit Rang, Spieler (verknüpfter Benutzer), Stand;
+  19 Ausrüstungsplätze mit Symbol, Name und Platz, Tooltip (Bindung, Platz/Typ, Rüstung, Schaden, Werte, Verzauberungen,
+  Sockel, Effekte, Set, Beschreibung, Haltbarkeit, Anforderungen, Verkaufspreis); Ganzkörperbild; Kacheln Stufe,
+  Talentpunkte, Erfolgspunkte, Reittiere, ehrenhafte Siege; Werte (28 in 7 Gruppen, Basiswert, wenn abweichend);
+  Talentpunkte je Baum; Berufe mit Balken.
+- **Links:** Charaktername im Gilden-Roster (Grid View), in „Meine Charaktere“, in der Profil-Box „Main-Charakter“
+  (nur wenn der Betrachter die Armory sehen darf), in der ACP-Übersicht und der ACP-Zuordnung (Link ins Frontend).
+- **Sichtbarkeit** (`CharacterArmory::canView()`): Gildenmitglieder für alle mit dem Recht, das Roster zu sehen
+  (`user.lootandorder.canViewRoster`); Charaktere außerhalb der Gilde nur für den verknüpften Benutzer und für Benutzer
+  mit dem Recht der ACP-Übersicht (`admin.configuration.canEditOption`). Ohne Recht: 403 bei Gildenmitgliedern, sonst
+  404 (die Existenz fremder Charaktere wird nicht verraten).
+- **Abruf beim Aufruf** der Seite, wenn der Stand älter als 1 Stunde ist (nach einem Fehler frühestens nach
+  10 Minuten erneut): Profil (nur bei gleicher Blizzard-ID; aktualisiert dabei die Roster-Daten wie der Profil-Cronjob),
+  dann die 7 Unterseiten gleichzeitig. Bei einem Fehler bleibt der letzte Stand sichtbar, mit Hinweis.
+- **Bilder lokal:** Avatar, Ganzkörperbild (auf die Figur zugeschnitten, als WebP, `ArmoryImageProcessor`) und
+  Item-Symbole werden beim Abruf gespeichert und über `index.php?loot-and-order-armory-image/&key=…` ausgeliefert
+  (ETag/304, `nosniff`, `noindex`; Charakterbilder mit derselben Sichtprüfung wie die Seite). Der Browser lädt dadurch
+  nichts von Blizzard-Servern (Datenschutz, keine Fremdanfragen). Charakterbilder höchstens einmal am Tag neu,
+  Item-Symbole nach 29 Tagen. Nur Adressen unter `https://render.worldofwarcraft.com/` (PNG, JPEG, WebP, höchstens
+  4 MiB, Inhalt geprüft).
+- **Sprache:** Texte werden in der Standardsprache des Forums abgerufen (`de` → `de_DE`, sonst `en_US`); ändert sich die
+  Standardsprache, gilt der Stand als veraltet.
+- **30-Tage-Regel:** Armory-Daten und Bilder, die 30 Tage nicht neu abgerufen wurden, löscht der stündliche
+  Profil-Cronjob (`CharacterArmory::deleteExpired()`, Zahl in der ACP-Übersicht); mit dem Charakter verschwinden sie
+  über den Fremdschlüssel.
+- **Datenbank:** neue Tabellen `wcf1_lootandorder_character_armory` (Daten als JSON, Stand, Status) und
+  `wcf1_lootandorder_armory_image`; bei der Deinstallation entfernt.
+- **Stil:** `style/lootAndOrderArmory.scss` im files.tar; der Core kompiliert es in jeden Stil. Nur Stilvariablen
+  (`var(--wcf…)`), Qualitätsfarben des Spiels nur als Rand. Bis 768 px Breite Symbole senkrecht neben der Figur, Namen
+  im Tooltip.
+
+Bewusst weggelassen (nicht vorhanden oder nicht belegt): Itemlevel, aktive Spezialisierung und Titel (Forever liefert
+sie nicht), Erfolgszahl (`total_quantity` passt nicht zur Liste), Laufgeschwindigkeit und Manaregeneration im Kampf
+(Einheit unbelegt). Berufsnamen bleiben englisch, weil die API sie so liefert.
+
+Build: files.tar enthält `style/`; neue Prüfungen `armory-data-test.php`, `armory-image-test.php`, SCSS-Testkompilat
+(mit `LO_WCF_DIR`), Sprachvariablen der Plätze, Werte, Wertegruppen und Status aus den Konstanten, Qualitätsklassen im
+SCSS gleich `ArmoryData::QUALITIES`, jedes eingebundene Paket-Template vorhanden. CI und Release installieren dafür
+`php-gd`.
+
+## Tests 0.8.0 (lokal, 2026-12-10)
+
+Lokale Instanz (WoltLab Suite 6.2.9) mit echtem Gildenabgleich (8 Charaktere) über den Proxy; Zugangsdaten nur als
+Netzwerk-Geheimnis der Umgebung.
+- **Build** `scripts/build-roster.sh` mit `LO_WCF_DIR` (gepinnter WCF-Checkout): XSD, PHP-Syntax, Logiktests 33/33,
+  20/20, 12/12, 33/33, `armory-data-test.php` 53/53, `armory-image-test.php` 12/12, SCSS kompiliert, Sprachvariablen
+  226 verwendet, 232 je Sprache. Zwei Läufe byte-gleich. `scripts/ci/lint.sh` ohne Befund.
+- **Installation:** Update 0.7.2 → 0.8.0 erfolgreich; Deinstallation entfernt beide neuen Tabellen und die Dateien;
+  0.7.2 aus `releases/` neu installiert und auf 0.8.0 aktualisiert; danach auch Neuinstallation von 0.8.0. Jeweils
+  ohne Seitenfehler. `style/lootAndOrderArmory.scss` steht im Datei-Log und ist im kompilierten Stil enthalten.
+- **Browser** (angemeldet als Administrator, nach der Neuinstallation): Gilden-Roster 8 Links; Klick führt auf die
+  Armory. Alle 8 Charaktere HTTP 200, alle Bilder geladen (8–17 je Seite), **0 Anfragen an fremde Hosts**, keine
+  Konsolenfehler. Charakter 1: 19 Plätze, 16 belegt, alle 16 mit Itemnamen, Talentpunkte 41 (10 + 31, deckt sich mit
+  einem direkten API-Abruf), Qualitätsränder berechnet (#1eff00, #0070dd). Breiten 1920, 1440, 1024, 768, 390: kein
+  waagerechtes Überlaufen, kein Platz außerhalb des Bereichs. Tooltip beim Überfahren erscheint und verschwindet,
+  Klick öffnet den Dialog. ACP-Übersicht 8 Links. Unbekannte ID 404.
+- **Sichtbarkeit** (Gast ohne Roster-Recht): Gildenmitglied 403, Charakter außerhalb der Gilde 404, ungültige ID 404;
+  Charakterbilder 403, unbekannter Bildschlüssel 404; Item-Symbol 200 mit `Cache-Control: private, max-age=604800`,
+  ETag, `nosniff`, `X-Robots-Tag: noindex`, erneute Anfrage mit `If-None-Match` 304. Mit vorübergehend verknüpften
+  Charakteren (danach aus der Sicherung zurückgesetzt): „Meine Charaktere“ 2 Links, Profil-Box verlinkt, Besitzer
+  sieht seinen Charakter außerhalb der Gilde (200), Spieler wird auf der Armory verlinkt; Gäste sehen die Profil-Box
+  nicht (wie bisher nur mit Roster-Recht).
+- **Horde-Stil** 1.0.1 (aus `releases/style/`, lokal importiert und vorübergehend Standard): derselbe Browserlauf ohne
+  Befund (5 Breiten, Tooltip, Dialog, 0 Fremdanfragen, keine Konsolenfehler). Kontrast (WCAG, berechnete Farben):
+  Itemname 11,86:1, Platzname 5,76:1, Fakten/Kacheln/Hinweis 6,49:1, Basiswerte und Berufsstufe 7,01:1, im Tooltip
+  Bonus 14,28:1, Fußzeile 7,01:1. Im Core-Standardstil „WoltLab Suite Core 6.0“ liegen die gedimmten Texte
+  (`wcfContentDimmedText` des Core) bei 4,44–4,64:1, der Platzname auf dem Hover-Hintergrund bei 4,14:1; Bonus im
+  Tooltip 5,22:1. Danach wieder Stil 1 als Standard.
+- **Laufzeit:** erster Aufruf je Charakter 2,5–4,9 s (Abruf bei Blizzard während der Anfrage), danach etwa 0,7 s.
+  Speicher für 8 Charaktere: 84 KB Daten, 102 Bilder mit 383 KB.
+- `api-client-test.php` 5/5 und 94/94. `character-store-test.php` 91/91 mit leeren Roster-Tabellen; mit den 8 echten
+  Gildencharakteren der lokalen Instanz schlagen 2 Prüfungen fehl, die eine Instanz ohne Gilde voraussetzen (Zählung
+  aller Gildencharaktere), unabhängig von 0.8.0.
+- **Beim Testen gefunden und behoben:** Abrufe ohne `locale` (Itemnamen, Tooltips, Talente, Fraktion leer); Qualitäts-
+  klassen im SCSS großgeschrieben, die Seite gibt sie klein aus (Ränder ohne Farbe; jetzt im Build geprüft);
+  `{user object=…}` verlangt ein `UserProfile` (HTTP 500 bei verknüpften Charakteren); Symbolraster bei 390 px breiter
+  als der Bereich; `Cache-Control: public` verwirft der Core (Middleware `EnforceCacheControlPrivate`), jetzt nicht mehr
+  gesetzt.
+- **Nicht geprüft:** Betrachter mit Roster-Recht ohne Administratorrechte (die Regel ist dieselbe wie für Gäste mit
+  Recht, im Code `canView()`), ein Stand in englischer Standardsprache, Fehlerfälle der API im Browser (Hinweise
+  „Fehler“, „nicht gefunden“, „veraltet“; die Zweige sind im Template, die Status im Code), Dunkelmodus des Core,
+  Testinstanz (Installation nur nach Freigabe).
 
 ## Versionshinweise 0.7.2 (2026-12-10)
 
