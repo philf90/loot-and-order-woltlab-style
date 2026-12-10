@@ -5,8 +5,8 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 2026-12-10: „Ja, Stufe 1 nach diesem Konzept umsetzen.“ Quelle `packages/applications/`, Build
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
-Stand: **0.1.0 gebaut und lokal getestet (2026-12-10). Nicht auf der Testinstanz installiert**; dafür ist die Freigabe
-des Inhabers nötig. Eine echte Anmeldung mit Battle.net ist noch nicht geprüft (Abschnitt „Offen“).
+Stand: **0.1.0 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-10, Paket 19)**. Eine echte
+Anmeldung mit Battle.net ist noch nicht geprüft (Abschnitt „Offen“).
 
 - 0.1.0: Grundumfang (Konzept 6.8 Stufe 1).
 
@@ -101,7 +101,8 @@ Gruppen, die bei der Installation bestehen. Eine später angelegte Offiziersgrup
 2. Im Blizzard-Entwicklerportal beim bestehenden Client eine zweite Weiterleitungs-URL eintragen:
    `https://<Seite>/index.php?loot-and-order-application-auth/` (auf der Testinstanz
    `https://woltlab.pf90.de/index.php?loot-and-order-application-auth/`). Die genaue URL steht auch unter der Liste
-   „Bewerbungen“ und in der ACP-Optionsgruppe.
+   „Bewerbungen“ (Abschnitt „Einrichtung“). In der ACP-Optionsgruppe erscheint sie nicht (Befund im Abschnitt
+   „0.1.0 auf der Testinstanz“).
 3. ACP → Optionen → Loot & Order → Bewerbungen: „Hinweis im Bewerbungsformular“ (mit Datenschutzhinweis, Text vom
    Inhaber), „Vorbereitete Nachricht beim Annehmen“ und „… beim Ablehnen“.
 4. Gruppenrechte der Offiziersgruppe prüfen (siehe oben).
@@ -161,6 +162,32 @@ wie bei den Browser-Tests des Roster-Pakets; das Hilfsskript wurde nach den Test
 - CI-Lauf 48530900200 (Commit `3c9fa73`): `lint` und `build` grün; CI-Build gleich dem lokalen Build: 29 403 Byte,
   SHA-256 `928cd383…`.
 
+## 0.1.0 auf der Testinstanz (2026-12-10)
+
+Freigabe: „Ja, 0.1.0 auf der Testinstanz installieren.“ Neuinstallation über das ACP mit
+`scripts/testenv/install-package.cjs`, Anmeldung `claude_test`, `LO_POST_GAP_MS=20000`: 11:02:47–11:05:59 UTC,
+9 POST-Anfragen, keine Sperre der Firewall, Paketliste danach Paket 19 „Loot & Order – Bewerbungen“ 0.1.0, keine
+Seitenfehler. Archiv byte-gleich mit dem lokal getesteten und dem CI-Build (SHA-256 `928cd383…`). Roster-Paket dort
+0.7.2.
+
+Danach nur lesend geprüft (11:06–11:07 UTC, nichts gespeichert):
+- Gast: Seite „Bewerbung“ 200 mit Schaltfläche „Mit Battle.net anmelden“ (Zugangsdaten des Roster-Pakets erkannt);
+  Formular ohne Auswahl leitet zur Seite „Bewerbung“; Statusseite ohne und mit falschem Schlüssel 404; Liste 403.
+- Anmelde-Aktion (Weiterleitung nur gelesen, nicht gefolgt): 302 zu `oauth.battle.net`, `redirect_uri`
+  `https://woltlab.pf90.de/index.php?loot-and-order-application-auth/`, `scope` `openid wow.profile`.
+- Administrator: Liste 200, keine Bewerbungen, Menüeintrag „Bewerbungen“ unter „Mitglieder“, Abschnitt „Einrichtung“
+  mit der Weiterleitungs-URL und „Letzter Lauf des Cronjobs: noch nicht gelaufen“. Benachrichtigungseinstellungen
+  enthalten „Neue Bewerbung“ und „Neue Antwort eines Bewerbers“.
+- ACP-Optionen „Loot & Order“ → Reiter „Bewerbungen“: drei leere Textfelder mit Beschreibung. Cronjob vorhanden
+  (stündlich, Minute 35).
+- Gruppenrechte (Kann sich bewerben / sehen / kommentieren / schreiben / Status ändern / löschen): Gruppen 4
+  (Administratoren), 5 (Moderatoren) und 7 (Offizier) alle „ja“; Gruppen 1 (Jeder), 2 (Gäste), 3 (Registrierte) und
+  6 (moderierte Testgruppe, keine Moderationsgruppe) nur „Kann sich bewerben“.
+- **Befund:** Die Beschreibung der Optionskategorie mit der Weiterleitungs-URL wird im ACP nicht angezeigt. Ursache
+  (geprüft in `acp/templates/option.tpl` des Core 6.2.9): Beschreibungen erscheinen nur für Abschnitte innerhalb
+  eines Reiters, „Bewerbungen“ ist selbst ein Reiter. Die URL steht unter der Liste „Bewerbungen“; die Einrichtung ist
+  dadurch nicht blockiert. Behebung in einer Folgeversion möglich (Optionen in einen Abschnitt unter dem Reiter legen).
+
 ## Offen
 
 - **Echte Anmeldung mit Battle.net** (Konzept 8): ob `/profile/user/wow` ohne Benutzerkonto dieselben Daten liefert
@@ -169,6 +196,6 @@ wie bei den Browser-Tests des Roster-Pakets; das Hilfsskript wurde nach den Test
 - **Profil-API für Charaktere außerhalb der Gilde** (Konzept 8, E10): nicht geprüft. Antwortet sie nicht, greift der
   Rückfall (Charakterdaten nach 30 Tagen entfernen).
 - **Captcha**: lokal nicht geprüft, weil lokal kein Captcha-Typ eingestellt ist.
-- **E-Mail-Benachrichtigungen** und die Darstellung der ACP-Optionsseite: nicht geprüft.
+- **E-Mail-Benachrichtigungen**: nicht geprüft.
 - **Text der Datenschutzerklärung und des Hinweistexts**: liefert der Inhaber.
 - Aktueller Wortlaut der Blizzard-API-Nutzungsbedingungen zur Datenhaltung (bisher nur die Datenschutz-FAQ von 2019).
