@@ -22,7 +22,8 @@ use wcf\util\JSON;
  *    Gildenmitglieder aktualisiert normalerweise schon der stündliche Gildenabgleich; sie werden hier nur fällig, wenn
  *    dieser länger ausfällt.
  * 2. Löschen: Charaktere, deren letzte erfolgreiche Aktualisierung älter als EXPIRE_AGE ist, samt Zuordnung. Läuft
- *    auch ohne API-Zugangsdaten und nach API-Fehlern, damit die Frist in jedem Fall gilt.
+ *    auch ohne API-Zugangsdaten und nach API-Fehlern, damit die Frist in jedem Fall gilt. Ab 0.8.0 ebenso
+ *    Armory-Daten und lokal gespeicherte Armory-Bilder ohne neuen Abruf seit EXPIRE_AGE (CharacterArmory).
  *
  * Der Status des letzten Laufs liegt in der Registry (nur Zeit, Ergebnis und Anzahlen, keine Charakterdaten).
  *
@@ -70,7 +71,7 @@ final class ProfileRefresh
      * @param ?\Closure(string): ?array $fetchProfile Abruf eines Profils per Slug (null bei 404, BlizzardApiException
      *        bei Fehlern); ohne Angabe BlizzardApiClient::getCharacterProfile(). Für Tests mit Fixtures.
      * @return array{time: int, result: string, checked: int, updated: int, notFound: int, idMismatch: int,
-     *         invalid: int, expired: int, message: string}
+     *         invalid: int, expired: int, armoryExpired: int, message: string}
      */
     public static function run(?\Closure $fetchProfile = null, ?int $time = null): array
     {
@@ -110,6 +111,7 @@ final class ProfileRefresh
         }
 
         $expired = CharacterStore::deleteExpired($time - self::EXPIRE_AGE);
+        $armoryExpired = CharacterArmory::deleteExpired($time - self::EXPIRE_AGE);
 
         return self::saveStatus([
             'time' => $time,
@@ -120,6 +122,7 @@ final class ProfileRefresh
             'idMismatch' => $counts[self::STATUS_ID_MISMATCH],
             'invalid' => $counts[self::STATUS_INVALID],
             'expired' => $expired,
+            'armoryExpired' => $armoryExpired,
             // Ausnahmetext enthält nur Methode, URL ohne Query und HTTP-Status (BlizzardApiClient::request())
             'message' => \mb_substr($message, 0, 300),
         ]);
@@ -172,7 +175,7 @@ final class ProfileRefresh
 
     /**
      * @return array{time: int, result: string, checked: int, updated: int, notFound: int, idMismatch: int,
-     *         invalid: int, expired: int, message: string}|null
+     *         invalid: int, expired: int, armoryExpired: int, message: string}|null
      */
     public static function getStatus(): ?array
     {

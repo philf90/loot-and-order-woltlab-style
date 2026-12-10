@@ -3,6 +3,10 @@
 namespace wcf\data\lootandorder\character;
 
 use wcf\data\DatabaseObject;
+use wcf\data\ILinkableObject;
+use wcf\page\LootAndOrderCharacterPage;
+use wcf\system\request\IRouteController;
+use wcf\system\request\LinkHandler;
 use wcf\system\WCF;
 use wcf\system\lootandorder\GuildRankNames;
 
@@ -31,7 +35,7 @@ use wcf\system\lootandorder\GuildRankNames;
  *
  * @license MIT
  */
-class Character extends DatabaseObject
+class Character extends DatabaseObject implements IRouteController, ILinkableObject
 {
     protected static $databaseTableName = 'lootandorder_character';
 
@@ -40,9 +44,37 @@ class Character extends DatabaseObject
     /**
      * Vor- und Nachname wie im Spiel.
      */
+    #[\Override]
     public function getTitle(): string
     {
         return $this->surname !== '' ? $this->name . ' ' . $this->surname : $this->name;
+    }
+
+    /**
+     * Armory-Seite des Charakters (ab 0.8.0), z. B. `index.php?loot-and-order-character/12-vorname-nachname/`.
+     * Ob der Betrachter sie sehen darf, entscheidet CharacterArmory::canView().
+     */
+    #[\Override]
+    public function getLink(): string
+    {
+        return LinkHandler::getInstance()->getControllerLink(LootAndOrderCharacterPage::class, ['object' => $this]);
+    }
+
+    /**
+     * Wie getLink(), immer zum Frontend (für Links aus dem ACP).
+     */
+    public function getFrontendLink(): string
+    {
+        return LinkHandler::getInstance()->getControllerLink(
+            LootAndOrderCharacterPage::class,
+            ['object' => $this, 'forceFrontend' => true]
+        );
+    }
+
+    #[\Override]
+    public function getObjectID()
+    {
+        return $this->characterID;
     }
 
     public function getClassName(): string

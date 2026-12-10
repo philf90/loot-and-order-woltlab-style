@@ -21,3 +21,22 @@ Kontoübersicht `/profile/user/wow` (Benutzer-Token, Phase 3):
 |---|---|
 | `account-profile-shape.txt` | Aufbau der echten Antwort **ohne Werte** (Feldnamen, Typen, Anzahl), aus der ACP-Übersicht des Roster-Pakets 0.1.1 auf der Testinstanz, 2026-12-09 |
 | `account-profile-synthetic.json` | **erfundene** Antwort mit genau diesem Aufbau (`M01` wie im Roster, `X02 … X06`, Links im Muster der übrigen Fixtures); keine echten Werte |
+
+Armory (Roster 0.8.0): bereinigte echte Antworten vom 2026-12-10 für die Roster-Mitglieder 1, 3 und 7, abgerufen mit
+`locale=de_DE` (ohne `locale` liefert die API jeden Text als Objekt mit allen Sprachen), erzeugt mit
+`scripts/sanitize-blizzard-armory.py <roh> <ziel> 1 3 7`. Ersetzt wie oben (Namen, Nachnamen, Slugs, Charakter-IDs);
+Bildadressen zusätzlich auf `…/character/0000/000/9000NN-<art>.<ext>`. Das Skript bricht ab, wenn ein Name oder eine ID
+übrig bleibt. Item-Namen, Werte und Gildenname sind unverändert (Spieldaten). Verwendet von
+`tests/roster/armory-data-test.php`.
+
+| Datei | Abruf |
+|---|---|
+| `armory-profile-mNN.json` | `/profile/wow/character/{slug}` |
+| `armory-equipment-mNN.json` | `…/equipment` |
+| `armory-character-media-mNN.json` | `…/character-media` |
+| `armory-statistics-mNN.json` | `…/statistics` |
+| `armory-pvp-summary-mNN.json` | `…/pvp-summary` |
+| `armory-specializations-mNN.json` | `…/specializations` |
+| `armory-professions-mNN.json` | `…/professions` (Berufsnamen kommen trotz `locale=de_DE` englisch) |
+| `armory-collections_mounts-mNN.json` | `…/collections/mounts` |
+| `item-media-274654.json` | `/data/wow/media/item/274654` (`static-forever-eu`; `/data/wow/item/{id}` liefert dort 404) |

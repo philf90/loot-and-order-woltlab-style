@@ -132,3 +132,21 @@ Befunde:
 Test: `tests/fixtures/blizzard-forever/account-profile-synthetic.json` ist eine erfundene Antwort mit genau diesem
 Aufbau (6 Charaktere, `M01` wie im Roster, übrige `X02 … X06`). `tests/roster/character-data-test.php` prüft, dass
 ihr Aufbau zeilengleich dem festgehaltenen entspricht, und liest sie mit `CharacterData::fromAccountProfile` ein.
+
+## 5. Armory-Abrufe (Roster 0.8.0, 2026-12-10)
+
+Echte Abrufe für drei Gildenmitglieder, alle HTTP 200; bereinigt in `tests/fixtures/blizzard-forever/armory-*.json`.
+- Unterseiten von `/profile/wow/character/{slug}` (ohne Realm): `equipment`, `character-media`, `statistics`,
+  `pvp-summary`, `specializations`, `professions`, `collections/mounts`.
+- **`locale` nötig:** Ohne `locale` steht jeder Text als Objekt mit allen Sprachen in der Antwort (`{"de_DE": …,
+  "en_US": …}`), mit `locale=de_DE` als Text. In der Region EU geprüft: `de_DE`, `en_US`, `en_GB` (je HTTP 200,
+  Platzname als Text). Der Profil-Cronjob des Rosters liest nur IDs, Name, Slug, Stufe und Fraktionstyp und fragt
+  weiter ohne `locale`.
+- Items haben **kein Itemlevel**; das Profil hat kein `active_spec` und keinen Titel. Talente stehen in
+  `specialization_groups[].specializations[]` als `specialization_name` mit `spent_points`.
+- Berufsnamen kommen trotz `locale=de_DE` englisch („Mining“, „Blacksmithing“).
+- Erfolge: `total_quantity` passt nicht zur Länge der Liste; angezeigt wird nur `achievement_points` aus dem Profil.
+- Item-Symbole: `/data/wow/media/item/{id}` (`static-forever-eu`) liefert
+  `https://render.worldofwarcraft.com/forever-eu/icons/56/<fileDataID>.jpg`; `/data/wow/item/{id}` liefert 404.
+- Ganzkörperbild `main-raw`: PNG 1600 × 1200 mit transparentem Grund; Figur des Gildenmeisters bei x 497–940,
+  y 414–975 (333 954 Byte). Das Roster schneidet es auf die Figur zu (516 × 628, WebP 22 770 Byte).

@@ -1,0 +1,235 @@
+{
+ "_links": {
+  "self": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m07-surname/professions?namespace=profile-forever-eu"
+  }
+ },
+ "character": {
+  "id": 900007,
+  "key": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m07-surname?namespace=profile-forever-eu"
+  },
+  "name": "M07",
+  "slug": "m07-surname",
+  "surname": "Surname"
+ },
+ "primaries": [
+  {
+   "profession": {
+    "id": 333,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/profession/333?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Enchanting"
+   },
+   "tiers": [
+    {
+     "known_recipes": [
+      {
+       "id": 7425,
+       "key": {
+        "href": "https://eu.api.blizzard.com/data/wow/recipe/7425?namespace=static-1.60.1_70399-forever-eu"
+       },
+       "name": "Enchant Bracer - Lesser Stamina"
+      },
+      {
+       "id": 4362,
+       "key": {
+        "href": "https://eu.api.blizzard.com/data/wow/recipe/4362?namespace=static-1.60.1_70399-forever-eu"
+       },
+       "name": "Enchant Cloak - Minor Protection"
+      },
+      {
+       "id": 4370,
+       "key": {
+        "href": "https://eu.api.blizzard.com/data/wow/recipe/4370?namespace=static-1.60.1_70399-forever-eu"
+       },
+       "name": "Runed Silver Rod"
+      },
+      {
+       "id": 7316,
+       "key": {
+        "href": "https://eu.api.blizzard.com/data/wow/recipe/7316?namespace=static-1.60.1_70399-forever-eu"
+       },
+       "name": "Disenchant"
+      },
+      {
+       "id": 4289,
+       "key": {
+        "href": "https://eu.api.blizzard.com/data/wow/recipe/4289?namespace=static-1.60.1_70399-forever-eu"
+       },
+       "name": "Enchant Bracer - Inferior Stamina"
+      },
+      {
+       "id": 4290,
+       "key": {
+        "href": "https://eu.api.blizzard.com/data/wow/recipe/4290?namespace=static-1.60.1_70399-forever-eu"
+       },
+       "name": "Enchant Chest - Inferior Stamina"
+      },
+      {
+       "id": 4291,
+       "key": {
+        "href": "https://eu.api.blizzard.com/data/wow/recipe/4291?namespace=static-1.60.1_70399-forever-eu"
+       },
+       "name": "Runed Copper Rod"
+      },
+      {
+       "id": 4293,
+       "key": {
+        "href": "https://eu.api.blizzard.com/data/wow/recipe/4293?namespace=static-1.60.1_70399-forever-eu"
+       },
+       "name": "Enchant Bracer - Minor Deflect"
+      },
+      {
+       "id": 4301,
+       "key": {
+        "href": "https://eu.api.blizzard.com/data/wow/recipe/4301?namespace=static-1.60.1_70399-forever-eu"
+       },
+       "name": "Enchant Bracer - Minor Stamina"
+      },
+      {
+       "id": 54213,
+       "key": {
+        "href": "https://eu.api.blizzard.com/data/wow/recipe/54213?namespace=static-1.60.1_70399-forever-eu"
+       },
+       "name": "Dust to Motes"
+      },
+      {
+       "id": 54214,
+       "key": {
+        "href": "https://eu.api.blizzard.com/data/wow/recipe/54214?namespace=static-1.60.1_70399-forever-eu"
+       },
+       "name": "Novice's Practice Wand"
+      }
+     ],
+     "max_skill_points": 150,
+     "skill_points": 150,
+     "tier": {
+      "id": 2940,
+      "name": "Enchanting"
+     }
+    }
+   ]
+  },
+  {
+   "profession": {
+    "id": 164,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/profession/164?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Blacksmithing"
+   },
+   "tiers": [
+    {
+     "known_recipes": [
+      {
+       "id": 1798,
+       "key": {
+        "href": "https://eu.api.blizzard.com/data/wow/recipe/1798?namespace=static-1.60.1_70399-forever-eu"
+       },
+       "name": "Rough Weightstone"
+      },
+      {
+       "id": 1856,
+       "key": {
+        "href": "https://eu.api.blizzard.com/data/wow/recipe/1856?namespace=static-1.60.1_70399-forever-eu"
+       },
+       "name": "Rough Grinding Stone"
+      },
+      {
+       "id": 1858,
+       "key": {
+        "href": "https://eu.api.blizzard.com/data/wow/recipe/1858?namespace=static-1.60.1_70399-forever-eu"
+       },
+       "name": "Runed Copper Gauntlets"
+      },
+      {
+       "id": 1859,
+       "key": {
+        "href": "https://eu.api.blizzard.com/data/wow/recipe/1859?namespace=static-1.60.1_70399-forever-eu"
+       },
+       "name": "Runed Copper Pants"
+      },
+      {
+       "id": 1861,
+       "key": {
+        "href": "https://eu.api.blizzard.com/data/wow/recipe/1861?namespace=static-1.60.1_70399-forever-eu"
+       },
+       "name": "Coarse Grinding Stone"
+      },
+      {
+       "id": 1868,
+       "key": {
+        "href": "https://eu.api.blizzard.com/data/wow/recipe/1868?namespace=static-1.60.1_70399-forever-eu"
+       },
+       "name": "Heavy Grinding Stone"
+      },
+      {
+       "id": 6636,
+       "key": {
+        "href": "https://eu.api.blizzard.com/data/wow/recipe/6636?namespace=static-1.60.1_70399-forever-eu"
+       },
+       "name": "Rough Copper Vest"
+      },
+      {
+       "id": 1631,
+       "key": {
+        "href": "https://eu.api.blizzard.com/data/wow/recipe/1631?namespace=static-1.60.1_70399-forever-eu"
+       },
+       "name": "Rough Sharpening Stone"
+      },
+      {
+       "id": 1634,
+       "key": {
+        "href": "https://eu.api.blizzard.com/data/wow/recipe/1634?namespace=static-1.60.1_70399-forever-eu"
+       },
+       "name": "Copper Bracers"
+      },
+      {
+       "id": 1637,
+       "key": {
+        "href": "https://eu.api.blizzard.com/data/wow/recipe/1637?namespace=static-1.60.1_70399-forever-eu"
+       },
+       "name": "Runed Copper Belt"
+      },
+      {
+       "id": 1642,
+       "key": {
+        "href": "https://eu.api.blizzard.com/data/wow/recipe/1642?namespace=static-1.60.1_70399-forever-eu"
+       },
+       "name": "Patterned Bronze Bracers"
+      },
+      {
+       "id": 1653,
+       "key": {
+        "href": "https://eu.api.blizzard.com/data/wow/recipe/1653?namespace=static-1.60.1_70399-forever-eu"
+       },
+       "name": "Bronze Shortsword"
+      },
+      {
+       "id": 5339,
+       "key": {
+        "href": "https://eu.api.blizzard.com/data/wow/recipe/5339?namespace=static-1.60.1_70399-forever-eu"
+       },
+       "name": "Bronze Warhammer"
+      },
+      {
+       "id": 54212,
+       "key": {
+        "href": "https://eu.api.blizzard.com/data/wow/recipe/54212?namespace=static-1.60.1_70399-forever-eu"
+       },
+       "name": "Copper Rod"
+      }
+     ],
+     "max_skill_points": 150,
+     "skill_points": 150,
+     "tier": {
+      "id": 2938,
+      "name": "Blacksmithing"
+     }
+    }
+   ]
+  }
+ ]
+}

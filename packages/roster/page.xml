@@ -27,5 +27,22 @@
 				<title>Guild Roster</title>
 			</content>
 		</page>
+		<!-- Armory eines Charakters (ab 0.8.0); Sichtbarkeit prüft LootAndOrderCharacterPage (Gildenmitglieder mit Roster-Recht,
+		     sonst nur der verknüpfte Benutzer), deshalb ohne <permissions> -->
+		<page identifier="de.pf90.lootandorder.roster.Character">
+			<pageType>system</pageType>
+			<controller>wcf\page\LootAndOrderCharacterPage</controller>
+			<name language="de">Charakter-Armory</name>
+			<name language="en">Character Armory</name>
+			<parent>de.pf90.lootandorder.roster.Roster</parent>
+			<requireObjectID>1</requireObjectID>
+			<excludeFromLandingPage>1</excludeFromLandingPage>
+			<content language="de">
+				<title>Charakter-Armory</title>
+			</content>
+			<content language="en">
+				<title>Character Armory</title>
+			</content>
+		</page>
 	</import>
 </data>

@@ -1,0 +1,474 @@
+<?php
+
+namespace wcf\system\lootandorder;
+
+use wcf\data\lootandorder\character\Character;
+use wcf\system\language\LanguageFactory;
+use wcf\system\WCF;
+use wcf\util\JSON;
+
+/**
+ * Armory-Daten eines Charakters (Roster 0.8.0): Abruf bei der Blizzard-API, Zwischenspeicher, lokale Bilder,
+ * Sichtbarkeit. Die Seite LootAndOrderCharacterPage zeigt sie an.
+ *
+ * Abruf im Hintergrund (ab 0.8.1, ArmoryRefresh, Cronjob alle 15 Minuten): Stände älter als
+ * ArmoryRefresh::REFRESH_AGE werden gestaffelt erneuert, die Seite zeigt den gespeicherten Stand ohne Wartezeit. Die
+ * Seite ruft selbst nur noch ab, wenn kein brauchbarer Stand vorliegt (keiner, andere Sprache, älter als MAX_AGE, z. B.
+ * nach einem Ausfall des Cronjobs) und der letzte erfolglose Versuch älter als RETRY_AFTER ist. Ablauf eines Abrufs:
+ * 1. Profil `/profile/wow/character/{slug}`; nur bei derselben Blizzard-ID werden die Daten genommen
+ *    (ProfileRefresh::applyProfile(): aktualisiert dabei auch Stufe, Klasse usw. in der Roster-Tabelle und damit
+ *    die 30-Tage-Frist des Charakters).
+ * 2. Unterseiten gleichzeitig (BlizzardApiClient::CHARACTER_RESOURCES).
+ * 3. Bilder lokal speichern: Avatar und Ganzkörperbild (zugeschnitten, ArmoryImageProcessor) höchstens einmal am Tag,
+ *    Item-Symbole einmal je Medien-ID. Der Browser lädt dadurch keine Bilder von Blizzard-Servern.
+ * Schlägt ein Abruf fehl, bleibt der letzte gespeicherte Stand sichtbar (mit Hinweis).
+ *
+ * 30-Tage-Regel (wie die Charakterdaten, docs/guild-plugins-evaluation.md §2.6): deleteExpired() löscht Daten und
+ * Bilder, die 30 Tage nicht neu abgerufen wurden (z. B. Charaktere, die Blizzard nicht mehr findet);
+ * ProfileRefresh::run() ruft es stündlich auf. Mit dem Charakter
+ * verschwinden beide über den Fremdschlüssel.
+ *
+ * Sichtbarkeit (canView()): Gildenmitglieder laut letztem Gildenabgleich für alle mit dem Recht, das Roster zu sehen;
+ * Charaktere außerhalb der Gilde nur für den verknüpften Benutzer selbst und für Benutzer mit dem Recht der
+ * ACP-Übersicht „Charaktere (Blizzard-API)“ (`admin.configuration.canEditOption`), die dort ohnehin alle verknüpften
+ * Charaktere sehen.
+ *
+ * @license MIT
+ */
+final class CharacterArmory
+{
+    /**
+     * Ab diesem Alter ruft die Seite selbst ab (Rückfall, wenn der Hintergrundabruf ausfällt oder nicht nachkommt).
+     */
+    public const MAX_AGE = 3 * 3600;
+
+    public const RETRY_AFTER = 600;
+
+    public const IMAGE_TTL = 86400;
+
+    public const STATUS_OK = 'ok';
+
+    public const STATUS_NOT_FOUND = 'notFound';
+
+    public const STATUS_ID_MISMATCH = 'idMismatch';
+
+    public const STATUS_ERROR = 'error';
+
+    public const STATUS_NOT_CONFIGURED = 'notConfigured';
+
+    /**
+     * Sprache der Texte (Itemnamen, Tooltips, Plätze) je Sprachcode des Forums; das Paket bringt Deutsch und Englisch
+     * mit, alles andere bekommt Englisch. Die API liefert ohne `locale` jeden Text in allen Sprachen.
+     */
+    public const LOCALES = ['de' => 'de_DE', 'en' => 'en_US'];
+
+    public const DEFAULT_LOCALE = 'en_US';
+
+    /**
+     * Text der letzten BlizzardApiException in refresh() (nur Methode, URL ohne Query, HTTP-Status), sonst null.
+     */
+    public ?string $lastError = null;
+
+    public function __construct(private readonly ?BlizzardApiClient $client = null)
+    {
+    }
+
+    /**
+     * Recht der ACP-Übersicht (LootAndOrderCharacterOverviewPage::PERMISSION): sieht alle Charaktere.
+     */
+    public const PERMISSION_ALL = 'admin.configuration.canEditOption';
+
+    /**
+     * Darf der Benutzer die Armory des Charakters sehen? Verknüpfter Besitzer und Benutzer mit PERMISSION_ALL immer;
+     * sonst nur Gildenmitglieder mit dem Recht `user.lootandorder.canViewRoster`.
+     */
+    public static function canView(
+        Character $character,
+        ?int $ownerUserID,
+        int $viewerUserID,
+        bool $canViewRoster,
+        bool $canSeeAll = false
+    ): bool {
+        if ($canSeeAll || ($ownerUserID !== null && $viewerUserID > 0 && $ownerUserID === $viewerUserID)) {
+            return true;
+        }
+
+        return $character->isInGuild() && $canViewRoster;
+    }
+
+    /**
+     * canView() für den angemeldeten Benutzer bzw. Gast dieser Anfrage.
+     */
+    public static function canViewCurrentUser(Character $character, ?int $ownerUserID): bool
+    {
+        return self::canView(
+            $character,
+            $ownerUserID,
+            (int)WCF::getUser()->userID,
+            (bool)WCF::getSession()->getPermission('user.lootandorder.canViewRoster'),
+            (bool)WCF::getSession()->getPermission(self::PERMISSION_ALL)
+        );
+    }
+
+    /**
+     * Gespeicherter Stand; nur ohne brauchbaren Stand vorher neu abgerufen (sonst erneuert ihn ArmoryRefresh).
+     *
+     * @return array{data: ?array, lastFetch: int, status: string, refreshed: bool}
+     */
+    public function get(Character $character, ?int $time = null): array
+    {
+        $time ??= \TIME_NOW;
+        $row = self::read($character->characterID);
+        // ein Stand in einer anderen Sprache (Standardsprache des Forums geändert) gilt als unbrauchbar
+        $fresh = $row !== null
+            && $row['data'] !== null
+            && $row['lastFetch'] > $time - self::MAX_AGE
+            && ($row['data']['locale'] ?? null) === self::getLocale();
+        $retryBlocked = $row !== null
+            && $row['status'] !== self::STATUS_OK
+            && $row['lastAttempt'] > $time - self::RETRY_AFTER;
+        if ($fresh || $retryBlocked) {
+            return $row + ['refreshed' => false];
+        }
+
+        $status = $this->refresh($character, $time);
+        $row = self::read($character->characterID) ?? ['data' => null, 'lastFetch' => 0, 'status' => $status];
+
+        return [
+            'data' => $row['data'],
+            'lastFetch' => $row['lastFetch'],
+            'status' => $status,
+            'refreshed' => true,
+        ];
+    }
+
+    /**
+     * Ruft die Daten ab und speichert sie; liefert einen der STATUS_*-Werte.
+     */
+    public function refresh(Character $character, int $time): string
+    {
+        $this->lastError = null;
+        $client = $this->client;
+        if ($client === null) {
+            if (!BlizzardApiClient::isConfigured()) {
+                self::saveAttempt($character->characterID, self::STATUS_NOT_CONFIGURED, $time);
+
+                return self::STATUS_NOT_CONFIGURED;
+            }
+            $client = new BlizzardApiClient();
+        }
+
+        $locale = self::getLocale();
+        try {
+            $profile = $client->getCharacterProfile($character->slug, $locale);
+            $profileStatus = ProfileRefresh::applyProfile($character->region, [
+                'characterID' => $character->characterID,
+                'blizzardCharacterID' => $character->blizzardCharacterID,
+                'slug' => $character->slug,
+            ], $profile, $time);
+            if ($profileStatus !== ProfileRefresh::STATUS_OK) {
+                $status = $profileStatus === ProfileRefresh::STATUS_ID_MISMATCH ? self::STATUS_ID_MISMATCH : self::STATUS_NOT_FOUND;
+                self::saveAttempt($character->characterID, $status, $time);
+
+                return $status;
+            }
+
+            $responses = $client->getCharacterResources(
+                $character->slug,
+                \array_keys(BlizzardApiClient::CHARACTER_RESOURCES),
+                $locale
+            );
+        } catch (BlizzardApiException $e) {
+            $this->lastError = $e->getMessage();
+            self::saveAttempt($character->characterID, self::STATUS_ERROR, $time);
+
+            return self::STATUS_ERROR;
+        }
+
+        $data = ArmoryData::fromResponses(['profile' => $profile] + $responses);
+        $data['locale'] = $locale;
+        // Bilder sind Beiwerk: ein Fehler dabei verhindert nicht das Speichern der Daten (Symbole fehlen dann bis zum
+        // nächsten Abruf, die Seite zeigt leere Rahmen)
+        try {
+            $data['items'] = $this->storeItemIcons($client, $data['items'], $time);
+        } catch (BlizzardApiException) {
+            $data['items'] = self::markIcons($data['items']);
+        }
+        try {
+            $this->storeCharacterImages($client, $character->characterID, $data['media'], $time);
+        } catch (BlizzardApiException) {
+            // älteres Bild bleibt, sofern vorhanden
+        }
+
+        $sql = "INSERT INTO wcf1_lootandorder_character_armory
+                            (characterID, data, lastFetch, lastAttempt, status)
+                VALUES      (?, ?, ?, ?, ?)
+                ON DUPLICATE KEY UPDATE
+                            data = VALUES(data),
+                            lastFetch = VALUES(lastFetch),
+                            lastAttempt = VALUES(lastAttempt),
+                            status = VALUES(status)";
+        WCF::getDB()->prepare($sql)->execute([
+            $character->characterID,
+            JSON::encode($data),
+            $time,
+            $time,
+            self::STATUS_OK,
+        ]);
+
+        return self::STATUS_OK;
+    }
+
+    /**
+     * Löscht Armory-Daten und Bilder, die seit `$before` nicht neu abgerufen wurden; liefert die Anzahl gelöschter
+     * Datensätze (Daten + Bilder).
+     */
+    public static function deleteExpired(int $before): int
+    {
+        $count = 0;
+        foreach (['wcf1_lootandorder_character_armory' => 'lastFetch', 'wcf1_lootandorder_armory_image' => 'time'] as $table => $column) {
+            $statement = WCF::getDB()->prepare("DELETE FROM {$table} WHERE {$column} < ?");
+            $statement->execute([$before]);
+            $count += $statement->getAffectedRows();
+        }
+
+        return $count;
+    }
+
+    /**
+     * Sprache der Armory-Texte nach der Standardsprache des Forums (LOCALES); ein Stand gilt je Charakter für alle
+     * Besucher, deshalb nicht nach der Sprache des einzelnen Besuchers.
+     */
+    public static function getLocale(): string
+    {
+        $code = \strtolower(LanguageFactory::getInstance()->getDefaultLanguage()->languageCode);
+
+        return self::LOCALES[$code] ?? self::DEFAULT_LOCALE;
+    }
+
+    /**
+     * Schlüssel lokal gespeicherter Bilder: „character-<id>-avatar“, „character-<id>-main“, „item-<mediaID>“.
+     */
+    public static function isValidImageKey(string $key): bool
+    {
+        return (bool)\preg_match('~^(?:character-[1-9]\d{0,9}-(?:avatar|main)|item-[1-9]\d{0,9})$~', $key);
+    }
+
+    /**
+     * Gespeichertes Bild oder null.
+     *
+     * @return array{characterID: ?int, mimeType: string, data: string, time: int}|null
+     */
+    public static function getImage(string $key): ?array
+    {
+        if (!self::isValidImageKey($key)) {
+            return null;
+        }
+        $sql = "SELECT  characterID, mimeType, data, time
+                FROM    wcf1_lootandorder_armory_image
+                WHERE   imageKey = ?";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute([$key]);
+        $row = $statement->fetchArray();
+        if ($row === false || !\is_string($row['data']) || $row['data'] === '') {
+            return null;
+        }
+
+        return [
+            'characterID' => $row['characterID'] !== null ? (int)$row['characterID'] : null,
+            'mimeType' => (string)$row['mimeType'],
+            'data' => $row['data'],
+            'time' => (int)$row['time'],
+        ];
+    }
+
+    /**
+     * Zeitpunkte der gespeicherten Bilder je Schlüssel (für die Anzeige: Bild vorhanden, Cache-Parameter der Adresse).
+     *
+     * @param list<string> $keys
+     * @return array<string, int>
+     */
+    public static function getImageTimes(array $keys): array
+    {
+        $keys = \array_values(\array_filter($keys, self::isValidImageKey(...)));
+        if ($keys === []) {
+            return [];
+        }
+        $sql = "SELECT  imageKey, time
+                FROM    wcf1_lootandorder_armory_image
+                WHERE   imageKey IN (?" . \str_repeat(',?', \count($keys) - 1) . ")";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute($keys);
+
+        return \array_map('intval', $statement->fetchMap('imageKey', 'time'));
+    }
+
+    /**
+     * @return array{data: ?array, lastFetch: int, lastAttempt: int, status: string}|null
+     */
+    private static function read(int $characterID): ?array
+    {
+        $sql = "SELECT  data, lastFetch, lastAttempt, status
+                FROM    wcf1_lootandorder_character_armory
+                WHERE   characterID = ?";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute([$characterID]);
+        $row = $statement->fetchArray();
+        if ($row === false) {
+            return null;
+        }
+
+        $data = null;
+        if (\is_string($row['data']) && $row['data'] !== '') {
+            try {
+                $data = JSON::decode($row['data'], true);
+            } catch (\Throwable) {
+                $data = null;
+            }
+            // anderer Aufbau (ältere Paketversion): wie kein Stand behandeln, wird neu abgerufen
+            if (!\is_array($data) || ($data['version'] ?? null) !== ArmoryData::VERSION) {
+                $data = null;
+            }
+        }
+
+        return [
+            'data' => $data,
+            'lastFetch' => (int)$row['lastFetch'],
+            'lastAttempt' => (int)$row['lastAttempt'],
+            'status' => (string)$row['status'],
+        ];
+    }
+
+    private static function saveAttempt(int $characterID, string $status, int $time): void
+    {
+        $sql = "INSERT INTO wcf1_lootandorder_character_armory
+                            (characterID, data, lastFetch, lastAttempt, status)
+                VALUES      (?, '', 0, ?, ?)
+                ON DUPLICATE KEY UPDATE
+                            lastAttempt = VALUES(lastAttempt),
+                            status = VALUES(status)";
+        WCF::getDB()->prepare($sql)->execute([$characterID, $time, $status]);
+    }
+
+    /**
+     * Item-Symbole, die noch nicht (oder vor über 30 Tagen) gespeichert wurden, abrufen und speichern; setzt
+     * `hasIcon` je Item.
+     *
+     * @param array<string, array> $items
+     * @return array<string, array>
+     */
+    private function storeItemIcons(BlizzardApiClient $client, array $items, int $time): array
+    {
+        $mediaIDs = \array_values(\array_unique(\array_filter(\array_map(
+            static fn (array $item) => $item['mediaID'] ?? null,
+            $items
+        ))));
+        $known = self::getImageTimes(\array_map(static fn (int $id) => "item-{$id}", $mediaIDs));
+        $missing = \array_values(\array_filter(
+            $mediaIDs,
+            static fn (int $id) => ($known["item-{$id}"] ?? 0) < $time - ProfileRefresh::EXPIRE_AGE + self::IMAGE_TTL
+        ));
+
+        if ($missing !== []) {
+            $urls = [];
+            foreach ($client->getItemMedia($missing) as $mediaID => $media) {
+                $icon = ArmoryData::itemIcon($media);
+                if ($icon !== null) {
+                    $urls[$mediaID] = $icon['url'];
+                }
+            }
+            $images = $urls !== [] ? $client->downloadImages(\array_values($urls)) : [];
+            foreach ($urls as $mediaID => $url) {
+                if (($image = $images[$url] ?? null) !== null) {
+                    self::saveImage("item-{$mediaID}", null, $image, $time);
+                    $known["item-{$mediaID}"] = $time;
+                }
+            }
+        }
+
+        return self::markIcons($items, $known);
+    }
+
+    /**
+     * Setzt `hasIcon` je Item nach den gespeicherten Symbolen.
+     *
+     * @param array<string, array> $items
+     * @param ?array<string, int> $known Zeitpunkte je Bildschlüssel; null = aus der Datenbank lesen
+     * @return array<string, array>
+     */
+    private static function markIcons(array $items, ?array $known = null): array
+    {
+        $known ??= self::getImageTimes(\array_values(\array_filter(\array_map(
+            static fn (array $item) => isset($item['mediaID']) ? "item-{$item['mediaID']}" : null,
+            $items
+        ))));
+        foreach ($items as $slot => $item) {
+            $items[$slot]['hasIcon'] = isset($item['mediaID'], $known["item-{$item['mediaID']}"]);
+        }
+
+        return $items;
+    }
+
+    /**
+     * Avatar und Ganzkörperbild speichern, wenn sie fehlen oder älter als IMAGE_TTL sind.
+     *
+     * @param array{avatar: ?string, main: ?string} $media
+     */
+    private function storeCharacterImages(BlizzardApiClient $client, int $characterID, array $media, int $time): void
+    {
+        $known = self::getImageTimes(["character-{$characterID}-avatar", "character-{$characterID}-main"]);
+        $urls = [];
+        foreach (['avatar', 'main'] as $type) {
+            $url = $media[$type] ?? null;
+            if ($url !== null && ($known["character-{$characterID}-{$type}"] ?? 0) < $time - self::IMAGE_TTL) {
+                $urls[$type] = $url;
+            }
+        }
+        if ($urls === []) {
+            return;
+        }
+
+        $images = $client->downloadImages(\array_values($urls));
+        foreach ($urls as $type => $url) {
+            $image = $images[$url] ?? null;
+            if ($image === null) {
+                continue;
+            }
+            if ($type === 'main') {
+                $image = ArmoryImageProcessor::cropFigure($image);
+            }
+            self::saveImage("character-{$characterID}-{$type}", $characterID, $image, $time);
+        }
+    }
+
+    /**
+     * @param array{data: string, mimeType: string} $image
+     */
+    private static function saveImage(string $key, ?int $characterID, array $image, int $time): void
+    {
+        $sql = "INSERT INTO wcf1_lootandorder_armory_image
+                            (imageKey, characterID, mimeType, data, time)
+                VALUES      (?, ?, ?, ?, ?)
+                ON DUPLICATE KEY UPDATE
+                            characterID = VALUES(characterID),
+                            mimeType = VALUES(mimeType),
+                            data = VALUES(data),
+                            time = VALUES(time)";
+        WCF::getDB()->prepare($sql)->execute([$key, $characterID, $image['mimeType'], $image['data'], $time]);
+    }
+
+    /**
+     * Besitzer (verknüpfter Benutzer) eines Charakters oder null.
+     */
+    public static function getOwnerUserID(int $characterID): ?int
+    {
+        $sql = "SELECT  userID
+                FROM    wcf1_lootandorder_character_to_user
+                WHERE   characterID = ?";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute([$characterID]);
+        $userID = $statement->fetchSingleColumn();
+
+        return $userID !== false && $userID !== null ? (int)$userID : null;
+    }
+}

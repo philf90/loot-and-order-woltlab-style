@@ -1,0 +1,567 @@
+{
+ "_links": {
+  "self": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m07-surname/equipment?namespace=profile-forever-eu"
+  }
+ },
+ "character": {
+  "id": 900007,
+  "key": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m07-surname?namespace=profile-forever-eu"
+  },
+  "name": "M07",
+  "slug": "m07-surname",
+  "surname": "Surname"
+ },
+ "equipped_items": [
+  {
+   "armor": {
+    "display": {
+     "color": {
+      "a": 1.0,
+      "b": 255,
+      "g": 255,
+      "r": 255
+     },
+     "display_string": "33 Rüstung"
+    },
+    "value": 33
+   },
+   "binding": {
+    "name": "Wird beim Aufheben gebunden",
+    "type": "ON_ACQUIRE"
+   },
+   "context": 11,
+   "durability": {
+    "display_string": "Haltbarkeit 45 / 45",
+    "value": 45
+   },
+   "enchantments": [
+    {
+     "display_string": "Verzaubert: Ausdauer +2",
+     "enchantment_id": 41,
+     "enchantment_slot": {
+      "id": 0,
+      "type": "PERMANENT"
+     },
+     "source_item": {
+      "id": 273459,
+      "key": {
+       "href": "https://eu.api.blizzard.com/data/wow/item/273459?namespace=static-1.60.1_70399-forever-eu"
+      },
+      "name": "Brust - Minderwertige Ausdauer"
+     }
+    }
+   ],
+   "inventory_type": {
+    "name": "Brust",
+    "type": "CHEST"
+   },
+   "item": {
+    "id": 6059,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item/6059?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "item_class": {
+    "id": 4,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Rüstung"
+   },
+   "item_subclass": {
+    "id": 2,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4/item-subclass/2?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Leder"
+   },
+   "media": {
+    "id": 6059,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/media/item/6059?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "name": "Nomadenweste",
+   "quality": {
+    "name": "Verbreitet",
+    "type": "COMMON"
+   },
+   "quantity": 1,
+   "sell_price": {
+    "display_strings": {
+     "copper": "13",
+     "gold": "0",
+     "header": "Verkaufspreis:",
+     "silver": "0"
+    },
+    "value": 13
+   },
+   "slot": {
+    "name": "Brust",
+    "type": "CHEST"
+   }
+  },
+  {
+   "armor": {
+    "display": {
+     "color": {
+      "a": 1.0,
+      "b": 255,
+      "g": 255,
+      "r": 255
+     },
+     "display_string": "23 Rüstung"
+    },
+    "value": 23
+   },
+   "durability": {
+    "display_string": "Haltbarkeit 18 / 18",
+    "value": 18
+   },
+   "inventory_type": {
+    "name": "Taille",
+    "type": "WAIST"
+   },
+   "item": {
+    "id": 4951,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item/4951?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "item_class": {
+    "id": 4,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Rüstung"
+   },
+   "item_subclass": {
+    "id": 2,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4/item-subclass/2?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Leder"
+   },
+   "media": {
+    "id": 4951,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/media/item/4951?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "name": "Quietschers Gürtel",
+   "quality": {
+    "name": "Verbreitet",
+    "type": "COMMON"
+   },
+   "quantity": 1,
+   "sell_price": {
+    "display_strings": {
+     "copper": "13",
+     "gold": "0",
+     "header": "Verkaufspreis:",
+     "silver": "0"
+    },
+    "value": 13
+   },
+   "slot": {
+    "name": "Taille",
+    "type": "WAIST"
+   }
+  },
+  {
+   "armor": {
+    "display": {
+     "color": {
+      "a": 1.0,
+      "b": 255,
+      "g": 255,
+      "r": 255
+     },
+     "display_string": "43 Rüstung"
+    },
+    "value": 43
+   },
+   "binding": {
+    "name": "Wird beim Aufheben gebunden",
+    "type": "ON_ACQUIRE"
+   },
+   "context": 11,
+   "durability": {
+    "display_string": "Haltbarkeit 40 / 40",
+    "value": 40
+   },
+   "inventory_type": {
+    "name": "Beine",
+    "type": "LEGS"
+   },
+   "item": {
+    "id": 4970,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item/4970?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "item_class": {
+    "id": 4,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Rüstung"
+   },
+   "item_subclass": {
+    "id": 2,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4/item-subclass/2?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Leder"
+   },
+   "media": {
+    "id": 4970,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/media/item/4970?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "name": "Grobgehauene Kodogamaschen",
+   "quality": {
+    "name": "Verbreitet",
+    "type": "COMMON"
+   },
+   "quantity": 1,
+   "sell_price": {
+    "display_strings": {
+     "copper": "54",
+     "gold": "0",
+     "header": "Verkaufspreis:",
+     "silver": "0"
+    },
+    "value": 54
+   },
+   "slot": {
+    "name": "Beine",
+    "type": "LEGS"
+   }
+  },
+  {
+   "armor": {
+    "display": {
+     "color": {
+      "a": 1.0,
+      "b": 255,
+      "g": 255,
+      "r": 255
+     },
+     "display_string": "16 Rüstung"
+    },
+    "value": 16
+   },
+   "durability": {
+    "display_string": "Haltbarkeit 20 / 20",
+    "value": 20
+   },
+   "inventory_type": {
+    "name": "Füße",
+    "type": "FEET"
+   },
+   "item": {
+    "id": 1367,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item/1367?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "item_class": {
+    "id": 4,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Rüstung"
+   },
+   "item_subclass": {
+    "id": 2,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4/item-subclass/2?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Leder"
+   },
+   "media": {
+    "id": 1367,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/media/item/1367?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "name": "Struppige Lederstiefel",
+   "quality": {
+    "name": "Schlecht",
+    "type": "POOR"
+   },
+   "quantity": 1,
+   "sell_price": {
+    "display_strings": {
+     "copper": "2",
+     "gold": "0",
+     "header": "Verkaufspreis:",
+     "silver": "0"
+    },
+    "value": 2
+   },
+   "slot": {
+    "name": "Füße",
+    "type": "FEET"
+   }
+  },
+  {
+   "armor": {
+    "display": {
+     "color": {
+      "a": 1.0,
+      "b": 255,
+      "g": 255,
+      "r": 255
+     },
+     "display_string": "15 Rüstung"
+    },
+    "value": 15
+   },
+   "binding": {
+    "name": "Wird beim Aufheben gebunden",
+    "type": "ON_ACQUIRE"
+   },
+   "context": 11,
+   "durability": {
+    "display_string": "Haltbarkeit 16 / 16",
+    "value": 16
+   },
+   "enchantments": [
+    {
+     "display_string": "Verzaubert: Ausdauer +4",
+     "enchantment_id": 254,
+     "enchantment_slot": {
+      "id": 0,
+      "type": "PERMANENT"
+     },
+     "source_item": {
+      "id": 273486,
+      "key": {
+       "href": "https://eu.api.blizzard.com/data/wow/item/273486?namespace=static-1.60.1_70399-forever-eu"
+      },
+      "name": "Armschiene - Geringe Ausdauer"
+     }
+    }
+   ],
+   "inventory_type": {
+    "name": "Handgelenke",
+    "type": "WRIST"
+   },
+   "item": {
+    "id": 4908,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item/4908?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "item_class": {
+    "id": 4,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Rüstung"
+   },
+   "item_subclass": {
+    "id": 2,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4/item-subclass/2?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Leder"
+   },
+   "media": {
+    "id": 4908,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/media/item/4908?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "name": "Nomadenarmschienen",
+   "quality": {
+    "name": "Verbreitet",
+    "type": "COMMON"
+   },
+   "quantity": 1,
+   "sell_price": {
+    "display_strings": {
+     "copper": "6",
+     "gold": "0",
+     "header": "Verkaufspreis:",
+     "silver": "0"
+    },
+    "value": 6
+   },
+   "slot": {
+    "name": "Handgelenke",
+    "type": "WRIST"
+   }
+  },
+  {
+   "armor": {
+    "display": {
+     "color": {
+      "a": 1.0,
+      "b": 255,
+      "g": 255,
+      "r": 255
+     },
+     "display_string": "7 Rüstung"
+    },
+    "value": 7
+   },
+   "binding": {
+    "name": "Wird beim Aufheben gebunden",
+    "type": "ON_ACQUIRE"
+   },
+   "context": 11,
+   "enchantments": [
+    {
+     "display_string": "Verzaubert: Rüstung +10",
+     "enchantment_id": 783,
+     "enchantment_slot": {
+      "id": 0,
+      "type": "PERMANENT"
+     },
+     "source_item": {
+      "id": 273468,
+      "key": {
+       "href": "https://eu.api.blizzard.com/data/wow/item/273468?namespace=static-1.60.1_70399-forever-eu"
+      },
+      "name": "Umhang - Schwacher Schutz"
+     }
+    }
+   ],
+   "inventory_type": {
+    "name": "Rücken",
+    "type": "CLOAK"
+   },
+   "is_subclass_hidden": true,
+   "item": {
+    "id": 4958,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item/4958?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "item_class": {
+    "id": 4,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Rüstung"
+   },
+   "item_subclass": {
+    "id": 1,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4/item-subclass/1?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Stoff"
+   },
+   "media": {
+    "id": 4958,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/media/item/4958?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "name": "Sonnengebleichter Umhang",
+   "quality": {
+    "name": "Verbreitet",
+    "type": "COMMON"
+   },
+   "quantity": 1,
+   "sell_price": {
+    "display_strings": {
+     "copper": "36",
+     "gold": "0",
+     "header": "Verkaufspreis:",
+     "silver": "0"
+    },
+    "value": 36
+   },
+   "slot": {
+    "name": "Rücken",
+    "type": "BACK"
+   }
+  },
+  {
+   "binding": {
+    "name": "Wird beim Aufheben gebunden",
+    "type": "ON_ACQUIRE"
+   },
+   "context": 11,
+   "durability": {
+    "display_string": "Haltbarkeit 35 / 35",
+    "value": 35
+   },
+   "inventory_type": {
+    "name": "Zweihändig",
+    "type": "TWOHWEAPON"
+   },
+   "item": {
+    "id": 5776,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item/5776?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "item_class": {
+    "id": 2,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/2?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Waffe"
+   },
+   "item_subclass": {
+    "id": 10,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/2/item-subclass/10?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Stab"
+   },
+   "media": {
+    "id": 5776,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/media/item/5776?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "name": "Ältestenkrückstock",
+   "quality": {
+    "name": "Verbreitet",
+    "type": "COMMON"
+   },
+   "quantity": 1,
+   "sell_price": {
+    "display_strings": {
+     "copper": "30",
+     "gold": "0",
+     "header": "Verkaufspreis:",
+     "silver": "0"
+    },
+    "value": 30
+   },
+   "slot": {
+    "name": "Waffenhand",
+    "type": "MAIN_HAND"
+   },
+   "weapon": {
+    "attack_speed": {
+     "display_string": "Tempo 3,50",
+     "value": 3500
+    },
+    "damage": {
+     "damage_class": {
+      "name": "Körperlich",
+      "type": "PHYSICAL"
+     },
+     "display_string": "7 - 11 Schaden",
+     "max_value": 11,
+     "min_value": 7
+    },
+    "dps": {
+     "display_string": "(2,6 Schaden pro Sekunde)",
+     "value": 2.5714283
+    }
+   }
+  }
+ ]
+}

@@ -27,7 +27,7 @@ jobs:
       - name: Werkzeuge
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends libxml2-utils python3-pil php-cli php-xml php-mbstring
+          sudo apt-get install -y -qq --no-install-recommends libxml2-utils python3-pil php-cli php-xml php-mbstring php-gd
       - name: Syntax
         run: bash scripts/ci/lint.sh
       - name: WoltLab Suite Core 6.2.9 (scssphp, Mixins; gepinnter Commit)

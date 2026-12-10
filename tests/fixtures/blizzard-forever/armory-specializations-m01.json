@@ -1,0 +1,296 @@
+{
+ "_links": {
+  "self": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m01-surname/specializations?namespace=profile-forever-eu"
+  }
+ },
+ "character": {
+  "id": 900001,
+  "key": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m01-surname?namespace=profile-forever-eu"
+  },
+  "name": "M01",
+  "slug": "m01-surname",
+  "surname": "Surname"
+ },
+ "specialization_groups": [
+  {
+   "is_active": true,
+   "specializations": [
+    {
+     "specialization": {
+      "id": 594,
+      "key": {
+       "href": "https://eu.api.blizzard.com/data/wow/playable-specialization/594?namespace=static-1.60.1_70399-forever-eu"
+      },
+      "name": "Heilig"
+     },
+     "specialization_name": "Heilig",
+     "spent_points": 10,
+     "talents": [
+      {
+       "spell_tooltip": {
+        "cast_time": "Passiv",
+        "description": "Erhöht Eure Stärke um 10%.",
+        "spell": {
+         "id": 20262,
+         "name": "Göttliche Stärke"
+        }
+       },
+       "talent": {
+        "id": 145961,
+        "name": "Göttliche Stärke"
+       },
+       "talent_rank": 5
+      },
+      {
+       "spell_tooltip": {
+        "cast_time": "Passiv",
+        "description": "Ermöglicht, dass 30% Eurer Manaregeneration während des Zauberwirkens weiterlaufen.",
+        "spell": {
+         "id": 1310899,
+         "name": "Andacht"
+        }
+       },
+       "talent": {
+        "id": 142623,
+        "name": "Andacht"
+       },
+       "talent_rank": 2
+      },
+      {
+       "spell_tooltip": {
+        "cast_time": "Passiv",
+        "description": "Erhöht den von Euren Siegeln und Richturteilen verursachten Schaden um 9%.",
+        "spell": {
+         "id": 20224,
+         "name": "Verbesserte Siegel"
+        }
+       },
+       "talent": {
+        "id": 134829,
+        "name": "Verbesserte Siegel"
+       },
+       "talent_rank": 3
+      }
+     ]
+    },
+    {
+     "specialization": {
+      "id": 184,
+      "key": {
+       "href": "https://eu.api.blizzard.com/data/wow/playable-specialization/184?namespace=static-1.60.1_70399-forever-eu"
+      },
+      "name": "Vergeltung"
+     },
+     "specialization_name": "Vergeltung",
+     "spent_points": 31,
+     "talents": [
+      {
+       "spell_tooltip": {
+        "cast_time": "Passiv",
+        "description": "Erhöht Eure Parierchance um 5%.",
+        "spell": {
+         "id": 20060,
+         "name": "Abwehr"
+        }
+       },
+       "talent": {
+        "id": 135237,
+        "name": "Abwehr"
+       },
+       "talent_rank": 5
+      },
+      {
+       "spell_tooltip": {
+        "cast_time": "Passiv",
+        "description": "Verringert die Abklingzeit Eurer Fähigkeit 'Richturteil' um 2 Sek.",
+        "spell": {
+         "id": 25956,
+         "name": "Verbessertes Richturteil"
+        }
+       },
+       "talent": {
+        "id": 135235,
+        "name": "Verbessertes Richturteil"
+       },
+       "talent_rank": 2
+      },
+      {
+       "spell_tooltip": {
+        "cast_time": "Passiv",
+        "description": "Erhöht die kritische Trefferchance aller Eurer Angriffe und Zauber um 6%.",
+        "power_cost": null,
+        "spell": {
+         "id": 20117,
+         "name": "Überzeugung"
+        }
+       },
+       "talent": {
+        "id": 135233,
+        "name": "Überzeugung"
+       },
+       "talent_rank": 3
+      },
+      {
+       "spell_tooltip": {
+        "cast_time": "Passiv",
+        "description": "Verleiht Eurem 'Richturteil' eine Chance von 100%, 60% der Manakosten des gerichteten Siegels wiederherzustellen.",
+        "spell": {
+         "id": 1311074,
+         "name": "Gesegnetes Richturteil"
+        }
+       },
+       "talent": {
+        "id": 135231,
+        "name": "Gesegnetes Richturteil"
+       },
+       "talent_rank": 3
+      },
+      {
+       "spell_tooltip": {
+        "cast_time": "Passiv",
+        "description": "Verleiht Euren Schaden verursachenden Nahkampfangriffen eine Chance, die Angriffskraft des Ziels um 56 zu verringern. Hält 30 Sek. lang an.",
+        "spell": {
+         "id": 9452,
+         "name": "Rechtschaffene Schwächung"
+        }
+       },
+       "talent": {
+        "id": 135232,
+        "name": "Rechtschaffene Schwächung"
+       },
+       "talent_rank": 1
+      },
+      {
+       "spell_tooltip": {
+        "cast_time": "Spontan",
+        "description": "Gewährt dem Paladin eine Chance, zusätzlichen Heiligschaden in Höhe von 70% des normalen Waffenschadens zu verursachen. Es kann immer nur jeweils ein Siegel auf dem Paladin aktiv sein.  Hält 30 Sek. lang an.\r\n\r\nDie Entfesselung der Energie dieses Siegels richtet einen Gegner und fügt ihm sofort 104 bis 110 Heiligschaden zu. Wird auf 208 bis 221 erhöht, wenn das Ziel betäubt oder handlungsunfähig ist.",
+        "power_cost": "65 Mana",
+        "spell": {
+         "id": 20375,
+         "name": "Siegel des Befehls"
+        }
+       },
+       "talent": {
+        "id": 135226,
+        "name": "Siegel des Befehls"
+       },
+       "talent_rank": 1
+      },
+      {
+       "spell_tooltip": {
+        "cast_time": "Passiv",
+        "description": "Erhöht normale Bewegungsgeschwindigkeit und Bewegungsgeschwindigkeit beim Reiten um 15%. Ergänzt sich nicht mit anderen Effekten, die die Bewegungsgeschwindigkeit erhöhen.",
+        "spell": {
+         "id": 26022,
+         "name": "Streben nach Gerechtigkeit"
+        }
+       },
+       "talent": {
+        "id": 135229,
+        "name": "Streben nach Gerechtigkeit"
+       },
+       "talent_rank": 2
+      },
+      {
+       "spell_tooltip": {
+        "cast_time": "Passiv",
+        "description": "Erhöht den von Eurer Fähigkeit 'Heiliger Stoß' verursachten Schaden um 20% und erneuert die Dauer aller Effekte Eurer Richturteile auf dem Ziel.",
+        "spell": {
+         "id": 1311087,
+         "name": "Heiliger Richter"
+        }
+       },
+       "talent": {
+        "id": 135230,
+        "name": "Heiliger Richter"
+       },
+       "talent_rank": 1
+      },
+      {
+       "spell_tooltip": {
+        "cast_time": "Passiv",
+        "description": "Erhöht den körperlichen und Heiligschaden, den Ihr verursacht, um 6% und verringert jegliche von Euch erzeugte Bedrohung um 20%, wenn Ihr eine zweihändige Nahkampfwaffe ausgerüstet habt.",
+        "power_cost": null,
+        "spell": {
+         "id": 20111,
+         "name": "Zweihandwaffen-Spezialisierung"
+        }
+       },
+       "talent": {
+        "id": 135227,
+        "name": "Zweihandwaffen-Spezialisierung"
+       },
+       "talent_rank": 3
+      },
+      {
+       "spell_tooltip": {
+        "cast_time": "Spontan",
+        "cooldown": "1 Min. Abklingzeit",
+        "description": "Zwingt den Gegner, zu meditieren, was ihn für 6 Sek. handlungsunfähig macht. Jeglicher verursachte Schaden lässt das Ziel aufwachen. Wirkt nur gegen Humanoide.",
+        "power_cost": "60 Mana",
+        "range": "20 m Reichweite",
+        "spell": {
+         "id": 20066,
+         "name": "Buße"
+        }
+       },
+       "talent": {
+        "id": 135224,
+        "name": "Buße"
+       },
+       "talent_rank": 1
+      },
+      {
+       "spell_tooltip": {
+        "cast_time": "Passiv",
+        "description": "Erhöht den von Euch verursachten körperlichen und Heiligschaden 30 Sek. lang um 3%, nachdem Ihr einen kritischen Treffer erzielt, der nicht von einem regelmäßigen Schadenseffekt kommt. Bis zu 5-mal stapelbar.",
+        "spell": {
+         "id": 20049,
+         "name": "Rache"
+        }
+       },
+       "talent": {
+        "id": 135223,
+        "name": "Rache"
+       },
+       "talent_rank": 3
+      },
+      {
+       "spell_tooltip": {
+        "cast_time": "Passiv",
+        "description": "Erhöht Euren Zauberschaden um einen Betrag, der bis zu 60% Eurer Intelligenz entspricht, und verringert die Zauberzeit von 'Hammer des Zorns' um 1,0 Sek.",
+        "spell": {
+         "id": 1311084,
+         "name": "Champion des Lichts"
+        }
+       },
+       "talent": {
+        "id": 142634,
+        "name": "Champion des Lichts"
+       },
+       "talent_rank": 5
+      },
+      {
+       "spell_tooltip": {
+        "cast_time": "Passiv",
+        "description": "Eure Nahkampfangriffe speichern 15 Sek. lang eine Kopie Eures aktiven Siegels. 3-mal stapelbar. Ein Treffer mit einem anderen Siegel verbraucht alle Stapel und gibt dem gespeicherten Siegel seine normale Chance, einmal pro Stapel aktiviert zu werden.",
+        "power_cost": null,
+        "spell": {
+         "id": 1310735,
+         "name": "Entfesselter Zorn"
+        }
+       },
+       "talent": {
+        "id": 135222,
+        "name": "Entfesselter Zorn"
+       },
+       "talent_rank": 1
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

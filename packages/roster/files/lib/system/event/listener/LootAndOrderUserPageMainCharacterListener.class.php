@@ -4,6 +4,7 @@ namespace wcf\system\event\listener;
 
 use wcf\page\UserPage;
 use wcf\system\gridView\user\LootAndOrderRosterGridView;
+use wcf\system\lootandorder\CharacterArmory;
 use wcf\system\lootandorder\CharacterStore;
 use wcf\system\lootandorder\GuildRosterSync;
 use wcf\system\WCF;
@@ -34,6 +35,9 @@ final class LootAndOrderUserPageMainCharacterListener implements IParameterizedE
         WCF::getTPL()->assign([
             'lootAndOrderMainCharacter' => $character,
             'lootAndOrderGuildSynced' => $character !== null && GuildRosterSync::hasSucceeded(),
+            // Name als Link zur Armory nur, wenn der Betrachter sie sehen darf (ab 0.8.0)
+            'lootAndOrderMainCharacterCanView' => $character !== null
+                && CharacterArmory::canViewCurrentUser($character, (int)$eventObj->user->userID),
         ]);
     }
 }

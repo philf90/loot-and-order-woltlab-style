@@ -36,7 +36,7 @@
 				<tbody>
 					{foreach from=$assignments item=row}
 						<tr>
-							<td>{$row[character]->getTitle()}</td>
+							<td><a href="{$row[character]->getFrontendLink()}">{$row[character]->getTitle()}</a></td>
 							<td class="columnDigits">{#$row[character]->level}</td>
 							<td>{$row[character]->getClassName()}</td>
 							<td>{$row[character]->getGuildRankLabel()}</td>
