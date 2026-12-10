@@ -64,7 +64,7 @@
 
 	<dl>
 		<dt>{lang}wcf.acp.lootandorder.guildSync.lastRun{/lang}</dt>
-		<dd>{if $profileRefresh === null}{lang}wcf.acp.lootandorder.guildSync.never{/lang}{else}{time time=$profileRefresh[time]} – {lang}wcf.acp.lootandorder.profileRefresh.result.{$profileRefresh[result]}{/lang}{if $profileRefresh[message] !== ''} <small>({$profileRefresh[message]})</small>{/if}<br>{lang checked=$profileRefresh[checked] updated=$profileRefresh[updated] notFound=$profileRefresh[notFound] idMismatch=$profileRefresh[idMismatch] invalid=$profileRefresh[invalid] expired=$profileRefresh[expired]}wcf.acp.lootandorder.profileRefresh.counts{/lang}{/if}</dd>
+		<dd>{if $profileRefresh === null}{lang}wcf.acp.lootandorder.guildSync.never{/lang}{else}{time time=$profileRefresh[time]} – {lang}wcf.acp.lootandorder.profileRefresh.result.{$profileRefresh[result]}{/lang}{if $profileRefresh[message] !== ''} <small>({$profileRefresh[message]})</small>{/if}<br>{lang checked=$profileRefresh[checked] updated=$profileRefresh[updated] notFound=$profileRefresh[notFound] idMismatch=$profileRefresh[idMismatch] invalid=$profileRefresh[invalid] expired=$profileRefresh[expired]}wcf.acp.lootandorder.profileRefresh.counts{/lang}{if $profileRefresh[armoryExpired]|isset}; {lang armoryExpired=$profileRefresh[armoryExpired]}wcf.acp.lootandorder.profileRefresh.armoryExpired{/lang}{/if}{/if}</dd>
 	</dl>
 	<dl>
 		<dt>{lang}wcf.acp.lootandorder.profileRefresh.backlog{/lang}</dt>
@@ -168,7 +168,7 @@
 				<tbody>
 					{foreach from=$characters item=row}
 						<tr>
-							<td>{$row[character]->getTitle()}{if $row[isMain]} <span class="badge">{lang}wcf.acp.lootandorder.character.main{/lang}</span>{/if}</td>
+							<td><a href="{$row[character]->getFrontendLink()}">{$row[character]->getTitle()}</a>{if $row[isMain]} <span class="badge">{lang}wcf.acp.lootandorder.character.main{/lang}</span>{/if}</td>
 							<td class="columnDigits">{#$row[character]->level}</td>
 							<td>{$row[character]->getClassName()}</td>
 							<td>{$row[character]->getRaceName()}</td>

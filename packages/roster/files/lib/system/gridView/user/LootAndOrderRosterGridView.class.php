@@ -9,6 +9,7 @@ use wcf\data\lootandorder\character\RosterCharacterList;
 use wcf\system\gridView\AbstractGridView;
 use wcf\system\gridView\GridViewColumn;
 use wcf\system\gridView\renderer\DefaultColumnRenderer;
+use wcf\system\gridView\renderer\ILinkColumnRenderer;
 use wcf\system\gridView\renderer\NumberColumnRenderer;
 use wcf\system\gridView\renderer\UserLinkColumnRenderer;
 use wcf\system\lootandorder\BlizzardApiClient;
@@ -50,13 +51,15 @@ final class LootAndOrderRosterGridView extends AbstractGridView
                         );
                     }
                 })
-                ->renderer(new class extends DefaultColumnRenderer {
+                // Name verlinkt auf die Armory-Seite (ab 0.8.0); Gildenmitglieder sieht jeder mit dem Roster-Recht
+                ->renderer(new class extends DefaultColumnRenderer implements ILinkColumnRenderer {
                     #[\Override]
                     public function render(mixed $value, DatabaseObject $row): string
                     {
                         \assert($row instanceof Character);
 
-                        return StringUtil::encodeHTML($row->getTitle());
+                        return '<a href="' . StringUtil::encodeHTML($row->getLink()) . '">'
+                            . StringUtil::encodeHTML($row->getTitle()) . '</a>';
                     }
                 }),
             GridViewColumn::for('level')

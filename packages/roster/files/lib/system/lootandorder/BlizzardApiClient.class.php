@@ -4,7 +4,9 @@ namespace wcf\system\lootandorder;
 
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\BadResponseException;
+use GuzzleHttp\Promise\Utils;
 use GuzzleHttp\Psr7\Request;
+use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Client\ClientExceptionInterface;
 use wcf\system\io\HttpFactory;
 use wcf\system\registry\RegistryHandler;
@@ -33,6 +35,24 @@ final class BlizzardApiClient
     private const OAUTH_HOST = 'https://oauth.battle.net';
 
     private const TIMEOUT = 10;
+
+    /**
+     * Unterseiten eines Charakterprofils, die die Armory abruft (alle in Forever mit HTTP 200 geprüft, 2026-12-10).
+     */
+    public const CHARACTER_RESOURCES = [
+        'equipment' => 'equipment',
+        'media' => 'character-media',
+        'statistics' => 'statistics',
+        'pvp' => 'pvp-summary',
+        'specializations' => 'specializations',
+        'professions' => 'professions',
+        'mounts' => 'collections/mounts',
+    ];
+
+    /**
+     * Höchstgröße eines heruntergeladenen Bildes (Ganzkörperbild 1600 × 1200 PNG: 333 954 B gemessen).
+     */
+    public const MAX_IMAGE_SIZE = 4 * 1024 * 1024;
 
     private ClientInterface $httpClient;
 
@@ -114,11 +134,17 @@ final class BlizzardApiClient
     }
 
     /**
-     * Charakterprofil `/profile/wow/character/{slug}`; null bei 404.
+     * Charakterprofil `/profile/wow/character/{slug}`; null bei 404. $locale (z. B. `de_DE`) nur für Texte (Armory);
+     * ohne Angabe wie bisher alle Sprachen.
      */
-    public function getCharacterProfile(string $slug): ?array
+    public function getCharacterProfile(string $slug, ?string $locale = null): ?array
     {
-        return $this->getWithAppToken('/profile/wow/character/' . \rawurlencode($slug), self::getProfileNamespace());
+        return $this->request($this->buildGet(
+            '/profile/wow/character/' . \rawurlencode($slug),
+            self::getProfileNamespace(),
+            $this->getAppToken(),
+            $locale
+        ));
     }
 
     /**
@@ -130,6 +156,116 @@ final class BlizzardApiClient
             '/profile/wow/character/' . \rawurlencode($slug) . '/status',
             self::getProfileNamespace()
         );
+    }
+
+    /**
+     * Mehrere Unterseiten eines Charakterprofils gleichzeitig (`/profile/wow/character/{slug}/{unterseite}`), Schlüssel
+     * aus CHARACTER_RESOURCES; null je Unterseite bei 404. Ein anderer Fehler bei einer Unterseite wirft eine
+     * BlizzardApiException (erst nach Abschluss aller Anfragen).
+     *
+     * @param list<string> $keys Schlüssel aus CHARACTER_RESOURCES
+     * @param ?string $locale Sprache der Texte (z. B. `de_DE`), ohne Angabe alle Sprachen je Text
+     * @return array<string, ?array>
+     */
+    public function getCharacterResources(string $slug, array $keys, ?string $locale = null): array
+    {
+        $token = $this->getAppToken();
+        $requests = [];
+        foreach ($keys as $key) {
+            if (!isset(self::CHARACTER_RESOURCES[$key])) {
+                throw new \InvalidArgumentException("Unknown character resource '{$key}'");
+            }
+            $requests[$key] = $this->buildGet(
+                '/profile/wow/character/' . \rawurlencode($slug) . '/' . self::CHARACTER_RESOURCES[$key],
+                self::getProfileNamespace(),
+                $token,
+                $locale
+            );
+        }
+
+        return $this->requestMany($requests);
+    }
+
+    /**
+     * Medien mehrerer Items gleichzeitig (`/data/wow/media/item/{id}`, statischer Namespace); null je Item bei 404.
+     *
+     * @param list<int> $mediaIDs
+     * @return array<int, ?array>
+     */
+    public function getItemMedia(array $mediaIDs): array
+    {
+        $token = $this->getAppToken();
+        $requests = [];
+        foreach ($mediaIDs as $mediaID) {
+            $requests[(int)$mediaID] = $this->buildGet('/data/wow/media/item/' . (int)$mediaID, self::getStaticNamespace(), $token);
+        }
+
+        return $this->requestMany($requests);
+    }
+
+    /**
+     * Lädt Bilder von Blizzards Bildserver (nur Adressen, die ArmoryData::isRenderUrl() erlaubt), gleichzeitig.
+     * Ergebnis je Adresse: Bytes und MIME-Typ (nur PNG, JPEG, WebP; geprüft mit getimagesizefromstring) oder null
+     * bei 404, zu großer oder ungültiger Antwort. Andere HTTP-Fehler werfen eine BlizzardApiException.
+     *
+     * @param list<string> $urls
+     * @return array<string, ?array{data: string, mimeType: string, width: int, height: int}>
+     */
+    public function downloadImages(array $urls): array
+    {
+        $promises = [];
+        foreach (\array_unique($urls) as $url) {
+            if (!ArmoryData::isRenderUrl($url)) {
+                throw new \InvalidArgumentException('Refusing to download an image from an unexpected host');
+            }
+            $promises[$url] = $this->getHttpClient()->sendAsync(new Request('GET', $url, ['Accept' => 'image/*']));
+        }
+
+        $result = [];
+        $error = null;
+        foreach (Utils::settle($promises)->wait() as $url => $outcome) {
+            if ($outcome['state'] !== 'fulfilled') {
+                $reason = $outcome['reason'];
+                if ($reason instanceof BadResponseException && $reason->getResponse()->getStatusCode() === 404) {
+                    $result[$url] = null;
+                    continue;
+                }
+                $error ??= $this->wrapException($reason, new Request('GET', $url));
+                continue;
+            }
+            $result[$url] = self::readImage($outcome['value']);
+        }
+        if ($error !== null) {
+            throw $error;
+        }
+
+        return $result;
+    }
+
+    /**
+     * @return array{data: string, mimeType: string, width: int, height: int}|null
+     */
+    private static function readImage(ResponseInterface $response): ?array
+    {
+        $data = (string)$response->getBody();
+        if ($data === '' || \strlen($data) > self::MAX_IMAGE_SIZE) {
+            return null;
+        }
+        $info = @\getimagesizefromstring($data);
+        if ($info === false) {
+            return null;
+        }
+        $mimeType = match ($info[2]) {
+            \IMAGETYPE_PNG => 'image/png',
+            \IMAGETYPE_JPEG => 'image/jpeg',
+            \IMAGETYPE_WEBP => 'image/webp',
+            default => null,
+        };
+        if ($mimeType === null) {
+            return null;
+        }
+
+        return ['data' => $data, 'mimeType' => $mimeType, 'width' => (int)$info[0], 'height' => (int)$info[1]];
     }
 
     /**
@@ -164,12 +300,68 @@ final class BlizzardApiClient
 
     private function get(string $path, string $namespace, string $accessToken): ?array
     {
-        $url = $this->getApiBaseUrl() . $path . '?' . \http_build_query(['namespace' => $namespace], '', '&');
+        return $this->request($this->buildGet($path, $namespace, $accessToken));
+    }
 
-        return $this->request(new Request('GET', $url, [
+    /**
+     * GET-Anfrage mit Namespace. Ohne `locale` liefert die API jeden Text als Objekt mit allen Sprachen
+     * (`{"de_DE": …, "en_US": …}`); mit `locale` als einfachen Text (geprüft 2026-12-10, profile-forever-eu).
+     */
+    private function buildGet(string $path, string $namespace, string $accessToken, ?string $locale = null): Request
+    {
+        $query = ['namespace' => $namespace];
+        if ($locale !== null) {
+            if (!\preg_match('~^[a-z]{2}_[A-Z]{2}$~', $locale)) {
+                throw new \InvalidArgumentException("Invalid locale '{$locale}'");
+            }
+            $query['locale'] = $locale;
+        }
+        $url = $this->getApiBaseUrl() . $path . '?' . \http_build_query($query, '', '&');
+
+        return new Request('GET', $url, [
             'Accept' => 'application/json',
             'Authorization' => 'Bearer ' . $accessToken,
-        ]));
+        ]);
+    }
+
+    /**
+     * Führt mehrere Anfragen gleichzeitig aus; je Schlüssel das dekodierte JSON oder null (404). Nach Abschluss aller
+     * Anfragen wird der erste andere Fehler als BlizzardApiException geworfen (gleiche Texte wie request()).
+     *
+     * @param array<array-key, Request> $requests
+     * @return array<array-key, ?array>
+     */
+    private function requestMany(array $requests): array
+    {
+        $promises = [];
+        foreach ($requests as $key => $request) {
+            $promises[$key] = $this->getHttpClient()->sendAsync($request);
+        }
+
+        $result = [];
+        $error = null;
+        foreach (Utils::settle($promises)->wait() as $key => $outcome) {
+            $request = $requests[$key];
+            if ($outcome['state'] !== 'fulfilled') {
+                $reason = $outcome['reason'];
+                if ($reason instanceof BadResponseException && $reason->getResponse()->getStatusCode() === 404) {
+                    $result[$key] = null;
+                    continue;
+                }
+                $error ??= $this->wrapException($reason, $request);
+                continue;
+            }
+            try {
+                $result[$key] = $this->decode($outcome['value'], $request);
+            } catch (BlizzardApiException $e) {
+                $error ??= $e;
+            }
+        }
+        if ($error !== null) {
+            throw $error;
+        }
+
+        return $result;
     }
 
     /**
@@ -235,21 +427,39 @@ final class BlizzardApiClient
                 return null;
             }
 
-            throw new BlizzardApiException(\sprintf(
-                'HTTP %d for %s %s',
-                $e->getResponse()->getStatusCode(),
-                $request->getMethod(),
-                $request->getUri()->withQuery('')
-            ), 0, $e);
+            throw $this->wrapException($e, $request);
         } catch (ClientExceptionInterface $e) {
-            throw new BlizzardApiException(\sprintf(
-                'Request failed for %s %s: %s',
-                $request->getMethod(),
-                $request->getUri()->withQuery(''),
-                $e->getMessage()
-            ), 0, $e);
+            throw $this->wrapException($e, $request);
         }
 
+        return $this->decode($response, $request);
+    }
+
+    /**
+     * Fehler einer Anfrage als BlizzardApiException: bei HTTP-Fehlern nur Status, Methode und URL ohne Query (nicht
+     * die Antwort des Servers), sonst Methode, URL ohne Query und die Meldung des HTTP-Clients.
+     */
+    private function wrapException(mixed $reason, Request $request): BlizzardApiException
+    {
+        if ($reason instanceof BadResponseException) {
+            return new BlizzardApiException(\sprintf(
+                'HTTP %d for %s %s',
+                $reason->getResponse()->getStatusCode(),
+                $request->getMethod(),
+                $request->getUri()->withQuery('')
+            ), 0, $reason);
+        }
+
+        return new BlizzardApiException(\sprintf(
+            'Request failed for %s %s: %s',
+            $request->getMethod(),
+            $request->getUri()->withQuery(''),
+            $reason instanceof \Throwable ? $reason->getMessage() : 'unknown error'
+        ), 0, $reason instanceof \Throwable ? $reason : null);
+    }
+
+    private function decode(ResponseInterface $response, Request $request): ?array
+    {
         try {
             $data = JSON::decode((string)$response->getBody(), true);
         } catch (\Throwable $e) {
