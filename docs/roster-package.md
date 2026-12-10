@@ -5,8 +5,7 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.7.1 gebaut und lokal getestet (2026-12-10), noch nicht auf der Testinstanz; dort läuft 0.7.0 (Update von
-Paket 18)**.
+Stand: **0.7.1 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-10, Update von Paket 18)**.
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
 Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
 (Abschnitt „Auswertung der Verknüpfung“).
@@ -87,6 +86,24 @@ Danach nur lesend geprüft.
 
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
+
+## 0.7.1 auf der Testinstanz (2026-12-10)
+
+Freigabe: „Ja, 0.7.1 auf der Testinstanz installieren.“ Update von Paket 18 über das ACP mit
+`scripts/testenv/install-package.cjs`, Anmeldung `claude_test`, `LO_POST_GAP_MS=20000`: 07:40:28–07:42:41 UTC,
+7 POST-Anfragen, keine Sperre der Firewall, Paketliste danach 0.7.1, keine Seitenfehler. Archiv byte-gleich mit dem
+lokal getesteten (SHA-256 `57cc43e6…`).
+
+Danach nur lesend geprüft (07:43 UTC, nichts gespeichert):
+- Option „Rangnamen“: 4 Felder (Rang 0–3), das alte Textfeld ist weg. Beschriftung „Rang n“ als `label`, Felder leer
+  (auf der Testinstanz waren noch keine Namen eingetragen), Platzhalter „Gildenmeister“ / „Rang 1“ / „Rang 2“ /
+  „Rang 3“, `maxlength` 50, dahinter „1 Mitglied“ / „derzeit kein Mitglied“ / „derzeit kein Mitglied“ /
+  „7 Mitglieder“. Neue Beschreibung der Option angezeigt.
+- ACP-Übersicht „Ränge im Roster“: Rang 0 „Gildenmeister“ (1), Rang 3 „Rang 3“ (7), beide „kein Name hinterlegt“;
+  Hinweis „(ein Feld je Rang)“.
+- Gilden-Roster: 8 Zeilen, 1× „Gildenmeister“, 7× „Rang 3“, keine Skriptfehler.
+
+Die Namen trägt der Inhaber im ACP in die Felder ein.
 
 ## 0.7.0 auf der Testinstanz (2026-12-10)
 
