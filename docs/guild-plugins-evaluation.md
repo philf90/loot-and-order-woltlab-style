@@ -254,6 +254,10 @@ Roster-Pakets), Abhängigkeit von `CharacterRules` aus dem Avatar-Paket.
 
 Bis dahin bleibt das Themenformular „Bewerbung“ auf der Testinstanz unverändert.
 
+**Konzept (Entwurf 2026-12-10):** `docs/application-concept.md`. Es bewertet die beiden Ideen des Inhabers
+(Forenthema mit Link bzw. eigenes Modul), empfiehlt das eigene Modul mit Statuslink und Battle.net-Anmeldung ohne Konto
+und listet die offenen Entscheidungen E1–E9.
+
 ## 8. Quellen
 
 - Blizzard-Forum: [WoW: Forever API – what works so far](https://us.forums.blizzard.com/en/blizzard/t/wow-forever-api-what-works-so-far-plus-a-ts-client/60334),
