@@ -222,3 +222,18 @@ Ergebnis: wie vorgesehen. Die Unterforen 30 und 31 haben keine eigenen Rechte un
 
 Forum 18 zeigt „Thema erstellen“; das Formular „Thema erstellen“ enthält die 10 Felder in der Reihenfolge der Tabelle
 oben, Pflichtfelder mit Stern, Auswahlwerte wie angegeben. Nicht abgeschickt.
+
+## Offene Punkte (Stand 2026-12-10)
+
+- **Übertragung auf die Zielseite** (vom Inhaber am 2026-12-10 für später vorgemerkt): mit denselben Skripten über die
+  ACP-Formulare, Reihenfolge Bestandsaufnahme (nur lesend) → Gruppe „Offizier“ → Foren (vorher Probelauf
+  `LO_DRY_RUN`) → Themenformular → Artikel-Kategorien → Prüfung als Gast und Administrator. Voraussetzungen:
+  ausdrückliche Freigabe, Adresse der Zielseite in den Netzwerkeinstellungen der Umgebung, eigenes Administratorkonto
+  (Passwort als Umgebungs-Secret), deutsche ACP-Oberfläche und gleiche Gruppennamen (sonst Skripte anpassen), für die
+  Rechte der Gruppe „Offizier“ das installierte Roster-Paket (sonst Gruppe vorher von Hand anlegen; die Foren brauchen
+  sie). Keine Testkonten und Testthemen auf der Zielseite ohne gesonderte Freigabe. Ob das Themenformular übertragen
+  wird, hängt vom nächsten Punkt ab.
+- **Bewerbung ohne Benutzerkonto:** Das Themenformular erfüllt die Anforderungen des Inhabers nicht (Gäste sind im
+  privaten Forum ausgesperrt, Volk und Klasse nicht abhängig). Bewertung und Empfehlung in
+  `docs/guild-plugins-evaluation.md` §7; Entscheidung offen.
+
