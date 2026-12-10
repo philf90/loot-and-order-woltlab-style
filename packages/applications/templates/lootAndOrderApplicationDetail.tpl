@@ -4,7 +4,15 @@
 
 {include file='header'}
 
+{if $application->isClaimed()}
+	<woltlab-core-notice type="info">{lang}wcf.lootandorder.application.claimed.notice{/lang}</woltlab-core-notice>
+{elseif $applicant !== null}
+	<woltlab-core-notice type="info">{lang}wcf.lootandorder.application.account.notice{/lang}</woltlab-core-notice>
+{/if}
+
 {include file='__lootAndOrderApplicationData'}
+
+{include file='__lootAndOrderApplicationArmory'}
 
 {include file='__lootAndOrderApplicationMessages' showMessageAuthor=true}
 

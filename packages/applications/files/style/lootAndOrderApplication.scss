@@ -51,3 +51,11 @@
 		padding: 4px 12px;
 	}
 }
+
+/* Armory der Bewerbung (E17, ab 0.2.0): Kopf mit Avatar; Ausrüstung und Werte gestaltet das Roster-Paket
+   (style/lootAndOrderArmory.scss, Klassen lootAndOrderArmory__*). */
+.lootAndOrderApplicationArmory__header {
+	align-items: center;
+	display: flex;
+	gap: 16px;
+}

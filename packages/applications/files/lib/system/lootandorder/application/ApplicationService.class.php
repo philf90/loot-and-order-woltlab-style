@@ -40,6 +40,13 @@ final class ApplicationService
      */
     public const SESSION_ISSUED = 'de.pf90.lootandorder.applications.issued';
 
+    /**
+     * Übernahme nach der Registrierung (E13): applicationID und accessTokenHash der Bewerbung, deren Statusseite die
+     * Registrierung angestoßen hat. Bleibt beim Benutzerwechsel der Registrierung erhalten (Ereignis
+     * PreserveVariablesCollecting im Bootstrap); ausgewertet von LootAndOrderApplicationRegisterListener.
+     */
+    public const SESSION_CLAIM = 'de.pf90.lootandorder.applications.claim';
+
     public static function hashAccount(string $accountID): string
     {
         return ApplicationRules::hashAccount(BlizzardApiClient::getRegion(), $accountID, \SIGNATURE_SECRET);
@@ -125,6 +132,56 @@ final class ApplicationService
         return $token;
     }
 
+    /**
+     * Übernahme ins Benutzerkonto (E13–E16): ordnet das Konto zu, macht den Statuslink ungültig (neuer Hash eines nie
+     * ausgegebenen Schlüssels, E14), löscht die Kopie der Charakterdaten und die Armory (E16; Name, Freitext,
+     * Nachrichten, Kommentare und Verlauf bleiben), protokolliert und benachrichtigt die Gilde (E15). Keine Gruppe wird
+     * zugewiesen (E15). Atomar: false, wenn die Bewerbung nicht (mehr) übernommen werden kann (z. B. zweiter Tab).
+     * `$registered`: über die Registrierung übernommen (Text der Benachrichtigung), sonst einem bestehenden Konto
+     * zugeordnet.
+     */
+    public static function claim(Application $application, int $userID, bool $registered = false): bool
+    {
+        if ($userID <= 0) {
+            return false;
+        }
+
+        $sql = "UPDATE  wcf1_lootandorder_application
+                SET     userID = ?,
+                        claimTime = ?,
+                        accessTokenHash = ?,
+                        blizzardCharacterID = NULL,
+                        characterSlug = '',
+                        level = 0,
+                        classID = 0,
+                        raceID = 0,
+                        characterExpired = 1,
+                        lastActivity = ?
+                WHERE   applicationID = ?
+                    AND status = ?
+                    AND userID IS NULL
+                    AND claimTime = 0";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute([
+            $userID,
+            \TIME_NOW,
+            ApplicationRules::hashToken(ApplicationRules::generateToken()),
+            \TIME_NOW,
+            $application->applicationID,
+            ApplicationRules::STATUS_ACCEPTED,
+        ]);
+        if ($statement->getAffectedRows() !== 1) {
+            return false;
+        }
+
+        ApplicationArmory::delete([$application->applicationID]);
+        $application = new Application($application->applicationID);
+        self::log($application, ApplicationLogEntry::ACTION_CLAIMED, false);
+        self::notify('claimed', $application, ['registered' => $registered]);
+
+        return true;
+    }
+
     public static function addMessage(Application $application, string $message, bool $fromApplicant): void
     {
         $sql = "INSERT INTO wcf1_lootandorder_application_message
@@ -203,7 +260,7 @@ final class ApplicationService
      * Benachrichtigung an alle mit dem Recht „Kann Bewerbungen sehen“ außer dem Auslöser; Abschaltung je Ereignis in
      * den Benachrichtigungseinstellungen des Core.
      */
-    public static function notify(string $eventName, Application $application): void
+    public static function notify(string $eventName, Application $application, array $additionalData = []): void
     {
         $recipientIDs = self::getRecipientIDs();
         if ($recipientIDs === []) {
@@ -215,7 +272,7 @@ final class ApplicationService
             self::NOTIFICATION_OBJECT_TYPE,
             new LootAndOrderApplicationUserNotificationObject($application),
             $recipientIDs,
-            [],
+            $additionalData,
             $application->applicationID
         );
     }

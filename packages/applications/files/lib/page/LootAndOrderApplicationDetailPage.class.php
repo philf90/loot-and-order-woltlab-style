@@ -8,6 +8,8 @@ use wcf\data\lootandorder\application\log\ApplicationLogEntryList;
 use wcf\data\lootandorder\application\message\ApplicationMessageList;
 use wcf\system\comment\CommentHandler;
 use wcf\system\exception\IllegalLinkException;
+use wcf\system\cache\runtime\UserProfileRuntimeCache;
+use wcf\system\lootandorder\application\ApplicationArmory;
 use wcf\system\lootandorder\application\ApplicationRules;
 use wcf\system\lootandorder\application\ApplicationService;
 use wcf\system\request\LinkHandler;
@@ -15,7 +17,7 @@ use wcf\system\WCF;
 
 /**
  * Detailseite einer Bewerbung für die Gilde (docs/application-concept.md §6.3): Angaben und Charakterdaten,
- * Nachrichten an den Bewerber, Aktionen, Statusverlauf und interne Kommentare (Kommentare des Core, nie für den
+ * Armory des Charakters (E17, ab 0.2.0), Benutzerkonto nach der Übernahme (E13), Nachrichten an den Bewerber, Aktionen, Statusverlauf und interne Kommentare (Kommentare des Core, nie für den
  * Bewerber sichtbar). Name mit „Detail“, weil LootAndOrderApplicationPage dieselbe URL wie
  * LootAndOrderApplicationForm hätte.
  *
@@ -95,6 +97,10 @@ class LootAndOrderApplicationDetailPage extends AbstractPage
             'commentList' => $this->commentList,
             'commentObjectTypeID' => $this->commentObjectTypeID,
             'lastCommentTime' => $this->commentList ? $this->commentList->getMinCommentTime() : 0,
-        ]);
+            // Benutzerkonto der Bewerbung (angemeldet eingereicht, E8, oder übernommen, E13)
+            'applicant' => $this->application->userID
+                ? UserProfileRuntimeCache::getInstance()->getObject($this->application->userID)
+                : null,
+        ] + ApplicationArmory::getTemplateVariables($this->application));
     }
 }

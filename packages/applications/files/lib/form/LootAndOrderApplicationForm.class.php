@@ -16,6 +16,7 @@ use wcf\system\form\builder\field\RadioButtonFormField;
 use wcf\system\form\builder\field\TextFormField;
 use wcf\system\form\builder\TemplateFormNode;
 use wcf\data\page\PageCache;
+use wcf\system\lootandorder\application\ApplicationArmory;
 use wcf\system\lootandorder\application\ApplicationRules;
 use wcf\system\lootandorder\application\ApplicationService;
 use wcf\system\request\LinkHandler;
@@ -205,6 +206,14 @@ class LootAndOrderApplicationForm extends AbstractFormBuilderForm
             'motivation' => StringUtil::trim($data['data']['motivation'] ?? ''),
         ]);
         FloodControl::getInstance()->registerContent(ApplicationService::FLOOD_CONTROL_APPLICATION);
+
+        // Armory des gewählten Charakters (E17, ab 0.2.0): einmal beim Absenden, danach mit der Auffrischung (E10).
+        // Ein Fehler dabei verhindert die Bewerbung nicht; die Seiten zeigen dann einen Hinweis.
+        try {
+            (new ApplicationArmory())->refresh($application, \TIME_NOW);
+        } catch (\Throwable $e) {
+            \wcf\functions\exception\logThrowable($e);
+        }
 
         WCF::getSession()->unregister(ApplicationService::SESSION_SELECTION);
         WCF::getSession()->register(ApplicationService::SESSION_ISSUED, $application->applicationID);

@@ -6,7 +6,7 @@
 # Ausgabe:
 #   dist/applications/<paket>_v<version>.tar.gz   package.xml, files.tar, templates.tar, option.xml, userGroupOption.xml,
 #                                                objectType.xml, userNotificationEvent.xml, page.xml, menuItem.xml,
-#                                                cronjob.xml, language/*.xml
+#                                                cronjob.xml, eventListener.xml (ab 0.2.0), language/*.xml
 #   dist/applications/SHA256SUMS
 # Zwischenstände in build/applications-stage/ (nicht versioniert). Prüft: XML gegen die WoltLab-XSDs 6.2.9 (Commit und
 # SHA-256 gepinnt wie scripts/build-roster.sh), PHP-Syntax, Logiktest der Regeln (tests/applications/), jede in
@@ -36,7 +36,7 @@ mkdir -p "$STAGE/package/language" "$STAGE/templates" "$OUTDIR"
 
 fail() { echo "BUILD FAILED: $*" >&2; exit 1; }
 
-PIPS=(option.xml userGroupOption.xml objectType.xml userNotificationEvent.xml page.xml menuItem.xml cronjob.xml)
+PIPS=(option.xml userGroupOption.xml objectType.xml userNotificationEvent.xml page.xml menuItem.xml cronjob.xml eventListener.xml)
 
 # 1) package.xml aus der Vorlage, PIP-Dateien, Sprachen
 python3 -I -c '
@@ -68,6 +68,7 @@ declare -A XSD_SHA=(
 	[page.xsd]=446becfc0edd978372d8ac12313d48bf0528acda64da06691989846bca642653
 	[menuItem.xsd]=dbb04f0d467364d100078d1f7e735a922bc78ad8affd7703116dac3b029ca09a
 	[cronjob.xsd]=e6f4c397ee291de2abf4687d9fb3db08c679bcad98ce074885ca60a3ba8a3f80
+	[eventListener.xsd]=28dcee0c697167d1dbb94c121b1adff9a708c49367b065af5daf27f621f0ed43
 )
 mkdir -p "$XSD_DIR"
 for f in "${!XSD_SHA[@]}"; do
@@ -78,16 +79,27 @@ for f in "${!XSD_SHA[@]}"; do
 	echo "${XSD_SHA[$f]}  $XSD_DIR/$f" | sha256sum -c --quiet - || fail "checksum mismatch for $f"
 done
 xmllint --noout --schema "$XSD_DIR/package.xsd" "$STAGE/package/package.xml"
+# Spalten des Core (wcf1_package, varchar(255)): längere Texte lassen das Update im letzten Schritt mit HTTP 500
+# scheitern (lokal beim ersten Build von 0.2.0 aufgetreten)
+python3 -I - "$STAGE/package/package.xml" <<'PY'
+import sys, xml.etree.ElementTree as ET
+W = "{http://www.woltlab.com}"
+root = ET.parse(sys.argv[1]).getroot()
+for tag in ("packagename", "packagedescription"):
+    for e in root.iter(W + tag):
+        assert len(e.text or "") <= 255, (tag, e.get("language"), len(e.text or ""))
+PY
 for f in "${PIPS[@]}"; do xmllint --noout --schema "$XSD_DIR/${f%.xml}.xsd" "$STAGE/package/$f"; done
 for f in "$STAGE"/package/language/*.xml; do xmllint --noout --schema "$XSD_DIR/language.xsd" "$f"; done
 find "$STAGE/files" -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
 php -l tests/applications/application-rules-test.php > /dev/null
 php tests/applications/application-rules-test.php "$STAGE/files/lib" | tail -1
 
-python3 -I - "$STAGE" <<'PY'
+python3 -I - "$STAGE" "$ROOT/packages/roster" <<'PY'
 import re, sys, xml.etree.ElementTree as ET
 from pathlib import Path
 stage = Path(sys.argv[1])
+roster = Path(sys.argv[2])
 W = "{http://www.woltlab.com}"
 lib = stage / "files/lib"
 langs = {lf.name: {i.get("name") for i in ET.parse(lf).getroot().iter(W + "item")}
@@ -125,7 +137,7 @@ needed |= {P + "day." + d for d in const_list("DAYS")}
 needed |= {P + "action." + s for s in statuses[1:]}
 actions = re.findall(r"const ACTION_[A-Z_]+ = '([A-Za-z]+)'",
                      php("data/lootandorder/application/log/ApplicationLogEntry.class.php"))
-assert len(actions) == 8, actions
+assert len(actions) == 9, actions
 # Statuswechsel schreiben den Zielstatus als Aktion (ApplicationService::changeStatus)
 assert set(statuses[1:]) <= set(actions), actions
 needed |= {P + "log." + a for a in actions}
@@ -159,11 +171,23 @@ for c in ugo.iter(W + "category"):
     needed.add("wcf.acp.group.option.category." + c.get("name"))
 for o in ugo.iter(W + "option"):
     needed |= {"wcf.acp.group.option." + o.get("name"), "wcf.acp.group.option." + o.get("name") + ".description"}
-# eingebundene Templates: eigene im Paket, sonst Core
+# Event-Listener: Klassen im Paket (ab 0.2.0)
+for l in ET.parse(stage / "package/eventListener.xml").getroot().iter(W + "eventlistener"):
+    assert class_file(l.find(W + "listenerclassname").text).is_file()
+# eingebundene Templates: eigene im Paket, Armory-Templates des Roster-Pakets (ab Roster 0.8.3), sonst Core
 core_templates = {"header", "footer", "comments"}
+roster_templates = {"__lootAndOrderArmoryDoll", "__lootAndOrderArmoryPanels"}
+for t in roster_templates:
+    assert (roster / "templates" / (t + ".tpl")).is_file(), t
 for t in (stage / "templates").glob("*.tpl"):
     for inc in re.findall(r"\{include file='([A-Za-z0-9_]+)'", t.read_text(encoding="utf-8")):
-        assert inc in core_templates or (stage / "templates" / (inc + ".tpl")).is_file(), (t.name, inc)
+        assert inc in core_templates or inc in roster_templates or (stage / "templates" / (inc + ".tpl")).is_file(), (t.name, inc)
+# Phrasen der Armory aus dem Roster-Paket (Voraussetzung): müssen dort in beiden Sprachen stehen
+roster_langs = [{i.get("name") for i in ET.parse(lf).getroot().iter(W + "item")} for lf in sorted((roster / "language").glob("*.xml"))]
+from_roster = {n for n in needed if n.startswith(("wcf.lootandorder.armory.", "wcf.lootandorder.character."))}
+for items in roster_langs:
+    assert not sorted(from_roster - items), ("roster", sorted(from_roster - items))
+needed -= from_roster
 for m in re.findall(r"templateName\('([A-Za-z0-9_]+)'\)", php("form/LootAndOrderApplicationForm.class.php")):
     assert (stage / "templates" / (m + ".tpl")).is_file(), m
 for name, items in langs.items():

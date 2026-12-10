@@ -29,7 +29,9 @@ use wcf\util\JSON;
  * der Core-Basisklasse), aber auch für Gäste und ohne Speichern einer Verknüpfung:
  * 1. `/oauth/userinfo` → Konto-ID; gespeichert wird später nur ihr HMAC (ApplicationService::hashAccount()).
  * 2. Gibt es zu diesem Konto schon eine Bewerbung, wird ein neuer Link ausgestellt (der alte ist damit ungültig) und
- *    der Bewerber landet auf seiner Statusseite. Eine Bewerbung je Konto (E11).
+ *    der Bewerber landet auf seiner Statusseite. Eine Bewerbung je Konto (E11). Ist sie schon in ein Benutzerkonto
+ *    übernommen (E13, ab 0.2.0), gibt es keinen neuen Link: der Besitzer landet angemeldet auf der Statusseite, alle
+ *    anderen erhalten den Hinweis, sich mit dem Konto anzumelden.
  * 3. Sonst: `/profile/user/wow` → Charaktere des Kontos, gefiltert auf die Fraktion der Gilde (Gildenobjekt der API,
  *    Feld `faction.type`), in der Sitzung abgelegt; weiter zum Formular. Das Benutzer-Token wird nicht gespeichert.
  *
@@ -174,6 +176,20 @@ final class LootAndOrderApplicationAuthAction extends AbstractOauth2AuthAction
         $accountHash = $oauthUser->getId();
         $application = ApplicationService::findByAccountHash($accountHash);
         if ($application !== null) {
+            // übernommen (E13, E14): kein neuer Link; die Bewerbung ist nur noch über das Benutzerkonto erreichbar
+            if ($application->isClaimed()) {
+                WCF::getSession()->unregister(ApplicationService::SESSION_SELECTION);
+                if ($application->userID && (int)$application->userID === (int)WCF::getUser()->userID) {
+                    return new RedirectResponse(
+                        LinkHandler::getInstance()->getControllerLink(LootAndOrderApplicationStatusForm::class)
+                    );
+                }
+
+                throw new NamedUserException(HtmlString::fromSafeHtml(
+                    WCF::getLanguage()->getDynamicVariable('wcf.lootandorder.application.claim.loginRequired')
+                ));
+            }
+
             $token = ApplicationService::renewToken($application);
             WCF::getSession()->unregister(ApplicationService::SESSION_SELECTION);
             WCF::getSession()->register(ApplicationService::SESSION_ISSUED, $application->applicationID);

@@ -34,6 +34,9 @@
 			<item name="wcf.user.notification.de.pf90.lootandorder.application.notification.application.message"><![CDATA[New application from {$application->getTitle()}.]]></item>
 			<item name="wcf.user.notification.de.pf90.lootandorder.application.notification.reply.title"><![CDATA[New reply from an applicant]]></item>
 			<item name="wcf.user.notification.de.pf90.lootandorder.application.notification.reply.message"><![CDATA[{$application->getTitle()} replied to the application.]]></item>
+			<item name="wcf.user.notification.de.pf90.lootandorder.application.notification.claimed"><![CDATA[Application taken over into a user account]]></item>
+			<item name="wcf.user.notification.de.pf90.lootandorder.application.notification.claimed.title"><![CDATA[Application taken over]]></item>
+			<item name="wcf.user.notification.de.pf90.lootandorder.application.notification.claimed.message"><![CDATA[“{if $author->userID}{$author->username}{else}?{/if}” {if $registered}has registered and taken over the application of {$application->getTitle()}{else}has assigned the application of {$application->getTitle()} to their user account{/if}.]]></item>
 		</category>
 		<category name="wcf.lootandorder">
 			<item name="wcf.lootandorder.application.status"><![CDATA[Status]]></item>
@@ -105,7 +108,7 @@
 			<item name="wcf.lootandorder.application.callbackUrl.description"><![CDATA[Add it to the Blizzard API client in addition to the redirect URL of the roster package, otherwise Battle.net rejects the sign-in.]]></item>
 			<item name="wcf.lootandorder.application.maintenance"><![CDATA[Last cronjob run]]></item>
 			<item name="wcf.lootandorder.application.maintenance.never"><![CDATA[not run yet]]></item>
-			<item name="wcf.lootandorder.application.maintenance.result"><![CDATA[{#$maintenance[deleted]} deleted, {#$maintenance[expired]} character data removed, {#$maintenance[updated]} of {#$maintenance[checked]} refreshed]]></item>
+			<item name="wcf.lootandorder.application.maintenance.result"><![CDATA[{#$maintenance[deleted]} deleted, {#$maintenance[expired]} character data removed, {#$maintenance[updated]} of {#$maintenance[checked]} refreshed{if $maintenance[armoryUpdated]|isset}; armory: {#$maintenance[armoryUpdated]} retrieved, {#$maintenance[armoryFailed]} without result, {#$maintenance[armoryDeleted]} entries deleted{/if}]]></item>
 			<item name="wcf.lootandorder.application.maintenance.error"><![CDATA[Blizzard API error]]></item>
 			<item name="wcf.lootandorder.application.detail.title"><![CDATA[Application from {$application->getTitle()}]]></item>
 			<item name="wcf.lootandorder.application.actions"><![CDATA[Actions]]></item>
@@ -129,6 +132,24 @@
 			<item name="wcf.lootandorder.application.manage.messageSent"><![CDATA[The message has been sent.]]></item>
 			<item name="wcf.lootandorder.application.manage.statusChanged"><![CDATA[The status has been changed.]]></item>
 			<item name="wcf.lootandorder.application.manage.deleted"><![CDATA[The application has been deleted.]]></item>
+			<item name="wcf.lootandorder.application.section.armory"><![CDATA[Armory]]></item>
+			<item name="wcf.lootandorder.application.armory.description"><![CDATA[Equipment, statistics, talents and professions of the selected character from the Blizzard API; refreshed every 7 days while the application is open.]]></item>
+			<item name="wcf.lootandorder.application.armory.none"><![CDATA[No armory has been retrieved for this application yet.]]></item>
+			<item name="wcf.lootandorder.application.armory.notFound"><![CDATA[The Blizzard API currently returns no armory profile for this character. This happens for characters that have not been played for a while; it may reappear after the next login in the game.]]></item>
+			<item name="wcf.lootandorder.application.claim"><![CDATA[User Account]]></item>
+			<item name="wcf.lootandorder.application.claim.description.guest"><![CDATA[Your application has been accepted. Create a user account in the forum; the application will be assigned to your account. Afterwards you will see it after logging in, and this link will no longer be valid.]]></item>
+			<item name="wcf.lootandorder.application.claim.description.user"><![CDATA[Your application has been accepted. You can assign it to your user account “{$__wcf->user->username}”. Afterwards you will see it after logging in, and this link will no longer be valid.]]></item>
+			<item name="wcf.lootandorder.application.claim.button.guest"><![CDATA[Create account and take over application]]></item>
+			<item name="wcf.lootandorder.application.claim.button.user"><![CDATA[Assign application to my account]]></item>
+			<item name="wcf.lootandorder.application.claim.confirm"><![CDATA[Yes, assign this application to my account “{$__wcf->user->username}”. This cannot be undone.]]></item>
+			<item name="wcf.lootandorder.application.claim.success"><![CDATA[The application is now assigned to your user account.]]></item>
+			<item name="wcf.lootandorder.application.claim.loginRequired"><![CDATA[This application has been taken over into a user account. Log in to the forum with that account to see it.]]></item>
+			<item name="wcf.lootandorder.application.claim.error.notPossible"><![CDATA[This application cannot be taken over into a user account (anymore).]]></item>
+			<item name="wcf.lootandorder.application.claim.error.registerDisabled"><![CDATA[Registration is currently disabled. Please contact the guild.]]></item>
+			<item name="wcf.lootandorder.application.claimed.notice"><![CDATA[Taken over into the user account {if $applicant !== null}<a href="{$applicant->getLink()}" class="userLink" data-object-id="{$applicant->userID}">{$applicant->username}</a>{else}(deleted){/if} on {time time=$application->claimTime}. Character data and armory were removed; the application will be deleted 30 days after the takeover.]]></item>
+			<item name="wcf.lootandorder.application.account.notice"><![CDATA[Submitted with the user account <a href="{$applicant->getLink()}" class="userLink" data-object-id="{$applicant->userID}">{$applicant->username}</a>.]]></item>
+			<item name="wcf.lootandorder.application.characterRemovedOnClaim"><![CDATA[The character data was removed when the application was taken over into a user account; the roster shows the current data.]]></item>
+			<item name="wcf.lootandorder.application.log.claimed"><![CDATA[Taken over into a user account]]></item>
 		</category>
 	</import>
 </language>

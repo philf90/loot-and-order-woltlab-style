@@ -8,11 +8,14 @@ namespace wcf\system\lootandorder\application;
  *
  * - Zugangslink: 160 Bit Zufall (Konzept: mindestens 128), gespeichert nur als SHA-256 (§6.2).
  * - Battle.net-Konto-ID: nur als HMAC-SHA-256 mit dem geheimen Schlüssel der Installation (E11).
- * - Löschfristen (E5): abgelehnt 30 Tage nach der Entscheidung; angenommen höchstens 30 Tage nach der Entscheidung
- *   (bis zur Registrierung, Stufe 2); ohne Entscheidung 90 Tage nach der letzten Aktivität. Zurückgezogene
- *   Bewerbungen löscht die Rückzugsaktion sofort; sie kommen hier nicht vor.
+ * - Löschfristen (E5, E16): abgelehnt 30 Tage nach der Entscheidung; angenommen 30 Tage nach der Entscheidung, wenn
+ *   sie nicht ins Benutzerkonto übernommen wurde; übernommen 30 Tage nach der Übernahme (statt nach der Entscheidung);
+ *   ohne Entscheidung 90 Tage nach der letzten Aktivität. Zurückgezogene Bewerbungen löscht die Rückzugsaktion sofort;
+ *   sie kommen hier nicht vor.
+ * - Übernahme (E13, E14): nur angenommene Bewerbungen ohne Benutzerkonto, nur einmal.
  * - 30-Tage-Regel (E10): Charakterdaten offener Bewerbungen alle 7 Tage auffrischen, nach einem Fehlschlag frühestens
  *   nach einem Tag erneut; nach 30 Tagen ohne erfolgreiche Auffrischung entfernen (Name und Freitext bleiben).
+ *   Gleiches gilt für die Armory (E17, ab 0.2.0); nach der Übernahme wird nicht mehr aufgefrischt.
  *
  * @license MIT
  */
@@ -39,6 +42,8 @@ final class ApplicationRules
     public const DELETE_ACCEPTED_AFTER = 30 * self::DAY;
 
     public const DELETE_INACTIVE_AFTER = 90 * self::DAY;
+
+    public const DELETE_CLAIMED_AFTER = 30 * self::DAY;
 
     public const REFRESH_AGE = 7 * self::DAY;
 
@@ -122,15 +127,28 @@ final class ApplicationRules
     }
 
     /**
-     * @param array{status: string, lastActivity: int, decisionTime: int} $application
+     * @param array{status: string, lastActivity: int, decisionTime: int, claimTime?: int} $application
      */
     public static function isDue(array $application, int $now): bool
     {
+        if (($application['claimTime'] ?? 0) > 0) {
+            return $application['claimTime'] < $now - self::DELETE_CLAIMED_AFTER;
+        }
+
         return match ($application['status']) {
             self::STATUS_REJECTED => $application['decisionTime'] < $now - self::DELETE_REJECTED_AFTER,
             self::STATUS_ACCEPTED => $application['decisionTime'] < $now - self::DELETE_ACCEPTED_AFTER,
             default => $application['lastActivity'] < $now - self::DELETE_INACTIVE_AFTER,
         };
+    }
+
+    /**
+     * Darf die Bewerbung in ein Benutzerkonto übernommen werden (E13, E14)? Nur angenommen, ohne Konto, nicht schon
+     * übernommen.
+     */
+    public static function canClaim(string $status, ?int $userID, int $claimTime): bool
+    {
+        return $status === self::STATUS_ACCEPTED && !$userID && $claimTime === 0;
     }
 
     /**
@@ -154,6 +172,39 @@ final class ApplicationRules
         return self::isOpen($application['status'])
             && !$application['characterExpired']
             && $application['characterUpdated'] < $now - self::EXPIRE_AGE;
+    }
+
+    /**
+     * Armory abrufen (E17): offen, nicht übernommen, Charakterdaten vorhanden; noch kein Stand oder der letzte
+     * erfolgreiche Abruf älter als REFRESH_AGE und der letzte Versuch älter als RETRY_AFTER.
+     *
+     * @param array{status: string, claimTime?: int, characterExpired: int|bool, characterSlug: string} $application
+     * @param ?array{lastFetch: int, lastAttempt: int} $armory
+     */
+    public static function needsArmoryRefresh(array $application, ?array $armory, int $now): bool
+    {
+        if (
+            !self::isOpen($application['status'])
+            || ($application['claimTime'] ?? 0) > 0
+            || $application['characterExpired']
+            || $application['characterSlug'] === ''
+        ) {
+            return false;
+        }
+
+        return $armory === null
+            || ($armory['lastFetch'] < $now - self::REFRESH_AGE && $armory['lastAttempt'] < $now - self::RETRY_AFTER);
+    }
+
+    /**
+     * 30-Tage-Regel für die Armory (E10, E17): 30 Tage ohne erfolgreichen Abruf; ohne jeden Erfolg 30 Tage nach dem
+     * letzten Versuch.
+     *
+     * @param array{lastFetch: int, lastAttempt: int} $armory
+     */
+    public static function isArmoryExpired(array $armory, int $now): bool
+    {
+        return ($armory['lastFetch'] > 0 ? $armory['lastFetch'] : $armory['lastAttempt']) < $now - self::EXPIRE_AGE;
     }
 
     /**

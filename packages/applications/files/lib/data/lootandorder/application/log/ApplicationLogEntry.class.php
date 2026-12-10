@@ -34,6 +34,11 @@ class ApplicationLogEntry extends DatabaseObject
 
     public const ACTION_CHARACTER_EXPIRED = 'characterExpired';
 
+    /**
+     * Übernahme ins Benutzerkonto (E13, ab 0.2.0); Benutzername = übernehmendes Konto.
+     */
+    public const ACTION_CLAIMED = 'claimed';
+
     protected static $databaseTableName = 'lootandorder_application_log';
 
     protected static $databaseTableIndexName = 'logID';
