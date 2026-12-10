@@ -5,8 +5,8 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.8.0 (Armory) gebaut und lokal getestet (2026-12-10), noch nicht auf der Testinstanz**; dort ist 0.7.2
-installiert (2026-12-10, Update von Paket 18).
+Stand: **0.8.0 (Armory) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-10, Update von
+Paket 18)**.
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
 Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
 (Abschnitt „Auswertung der Verknüpfung“).
@@ -252,6 +252,25 @@ stehen; nicht genutzte Rangplätze leer lassen.
 - **Nicht geprüft:** der Hinweis ohne Gildenabgleich im Browser (lokale Testdaten hätten gelöscht werden müssen; die
   Bedingung ist „keine Mitgliederzahlen“), `character-store-test.php` (Speicherschicht unverändert, braucht leere
   Testdaten), Rangfilter des Gilden-Rosters einzeln (nutzt `getGuildRankLabel()` wie die Spalte).
+
+## 0.8.0 auf der Testinstanz (2026-12-10)
+
+Freigabe: „Ja, 0.8.0 auf der Testinstanz installieren“. Update von Paket 18 über das ACP mit
+`scripts/testenv/install-package.cjs`, Anmeldung `claude_test`, `LO_POST_GAP_MS=20000`: 11:54:04–11:56:56 UTC,
+6 POST-Anfragen zur Installation, alle HTTP 200, keine Sperre der Firewall, Paketliste danach 0.8.0, keine Seitenfehler.
+Archiv byte-gleich mit dem lokal getesteten (SHA-256 `96b8ac99…`); CI-Lauf auf `b47267d` grün.
+
+Danach geprüft (11:57–11:58 UTC; die Aufrufe haben die Armory-Daten wie vorgesehen bei Blizzard abgerufen und
+gespeichert, sonst nichts geändert):
+- Gilden-Roster: 8 Namen verlinkt (als Gast und als `claude_test`).
+- Alle 8 Armory-Seiten HTTP 200, erster Aufruf 2,1–3,0 s; belegte Plätze 16, 12, 16, 15, 13, 14, 7, 8, jeweils alle mit
+  Itemnamen; alle Bilder geladen (8–17 je Seite); Talente vorhanden; Qualitätsränder berechnet (#1eff00, #0070dd,
+  #f2f5f8); keine Hinweise.
+- **0 Anfragen an fremde Hosts**, keine Antwort ≥ 400, keine Konsolenfehler.
+- Tooltip beim Überfahren und Dialog beim Klick; bei 1440 und 390 px kein Platz außerhalb des Bereichs. Horde-Stil
+  wie lokal; der verknüpfte Spieler wird verlinkt.
+- Gast: Armory eines Gildenmitglieds HTTP 200 (die Gruppe „Jeder“ hat dort das Roster-Recht, Entscheidung des
+  Inhabers vom 2026-12-09), unbekannte ID 404.
 
 ## 0.7.2 auf der Testinstanz (2026-12-10)
 
