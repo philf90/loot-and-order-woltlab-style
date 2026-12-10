@@ -1,0 +1,34 @@
+{
+ "_links": {
+  "self": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m01-surname/character-media?namespace=profile-forever-eu"
+  }
+ },
+ "assets": [
+  {
+   "key": "main-raw",
+   "value": "https://render.worldofwarcraft.com/forever-eu/character/0000/000/900001-main-raw.png"
+  },
+  {
+   "key": "main-sd-raw",
+   "value": "https://render.worldofwarcraft.com/forever-eu/character/0000/000/900001-main-sd-raw.png"
+  },
+  {
+   "key": "avatar",
+   "value": "https://render.worldofwarcraft.com/forever-eu/character/0000/000/900001-avatar.jpg"
+  },
+  {
+   "key": "avatar-sd",
+   "value": "https://render.worldofwarcraft.com/forever-eu/character/0000/000/900001-avatar-sd.jpg"
+  }
+ ],
+ "character": {
+  "id": 900001,
+  "key": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m01-surname?namespace=profile-forever-eu"
+  },
+  "name": "M01",
+  "slug": "m01-surname",
+  "surname": "Surname"
+ }
+}

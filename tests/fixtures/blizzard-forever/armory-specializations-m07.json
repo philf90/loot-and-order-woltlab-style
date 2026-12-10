@@ -1,0 +1,51 @@
+{
+ "_links": {
+  "self": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m07-surname/specializations?namespace=profile-forever-eu"
+  }
+ },
+ "character": {
+  "id": 900007,
+  "key": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m07-surname?namespace=profile-forever-eu"
+  },
+  "name": "M07",
+  "slug": "m07-surname",
+  "surname": "Surname"
+ },
+ "specialization_groups": [
+  {
+   "is_active": true,
+   "specializations": [
+    {
+     "specialization": {
+      "id": 574,
+      "key": {
+       "href": "https://eu.api.blizzard.com/data/wow/playable-specialization/574?namespace=static-1.60.1_70399-forever-eu"
+      },
+      "name": "Gleichgewicht"
+     },
+     "specialization_name": "Gleichgewicht",
+     "spent_points": 5,
+     "talents": [
+      {
+       "spell_tooltip": {
+        "cast_time": "Passiv",
+        "description": "Verringert die Zauberzeit Eurer Zauber 'Zorn' und 'Sternenfeuer' um 0,5 Sek. und die Manakosten Eures Zaubers 'Zorn' um 50%.",
+        "spell": {
+         "id": 16814,
+         "name": "Zorn des Sternenlichts"
+        }
+       },
+       "talent": {
+        "id": 134384,
+        "name": "Zorn des Sternenlichts"
+       },
+       "talent_rank": 5
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

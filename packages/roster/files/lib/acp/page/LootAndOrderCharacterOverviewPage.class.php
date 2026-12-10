@@ -6,7 +6,9 @@ use wcf\acp\action\LootAndOrderGuildSyncAction;
 use wcf\data\lootandorder\character\Character;
 use wcf\page\AbstractPage;
 use wcf\system\lootandorder\AccountProfileReport;
+use wcf\system\lootandorder\ArmoryRefresh;
 use wcf\system\lootandorder\BlizzardApiClient;
+use wcf\system\lootandorder\CharacterArmory;
 use wcf\system\lootandorder\GuildRankNames;
 use wcf\system\lootandorder\GuildRosterSync;
 use wcf\system\lootandorder\ProfileRefresh;
@@ -170,6 +172,15 @@ final class LootAndOrderCharacterOverviewPage extends AbstractPage
                 'retryHours' => intdiv(ProfileRefresh::RETRY_AFTER, 3600),
                 'expireDays' => intdiv(ProfileRefresh::EXPIRE_AGE, 86400),
                 'warningDays' => intdiv(ProfileRefresh::EXPIRE_WARNING, 86400),
+            ],
+            'armoryRefresh' => ArmoryRefresh::getStatus(),
+            'armoryBacklog' => ArmoryRefresh::getBacklog(BlizzardApiClient::getRegion(), \TIME_NOW),
+            'armoryRefreshRules' => [
+                'batch' => ArmoryRefresh::BATCH_SIZE,
+                'timeBudget' => ArmoryRefresh::TIME_BUDGET,
+                'refreshMinutes' => intdiv(ArmoryRefresh::REFRESH_AGE, 60),
+                'retryHours' => intdiv(ArmoryRefresh::RETRY_AFTER, 3600),
+                'maxAgeHours' => intdiv(CharacterArmory::MAX_AGE, 3600),
             ],
             'profileReport' => $this->profileReport,
             'profileShape' => $this->profileShape,

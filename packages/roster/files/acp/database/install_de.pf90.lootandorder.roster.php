@@ -8,6 +8,10 @@
  * - lootandorder_character_to_user: Zuordnung Charakter → Forenbenutzer (höchstens ein Benutzer je Charakter),
  *   Nachweisart „battlenet“ (Besitznachweis) oder „officer“ (manuell, Rückfallweg).
  * - lootandorder_battlenet_account: verknüpftes Battle.net-Konto je Benutzer (nur die Konto-ID, keine BattleTag).
+ * - lootandorder_character_armory (ab 0.8.0): zwischengespeicherte Armory-Daten je Charakter (aufbereitetes JSON aus
+ *   ArmoryData, kein Rohabruf); Löschung mit dem Charakter und spätestens nach 30 Tagen ohne Abruf.
+ * - lootandorder_armory_image (ab 0.8.0): lokal zwischengespeicherte Bilder der Armory (Charakterbilder, Item-Symbole),
+ *   damit der Browser keine Bilder von Blizzard-Servern lädt; Löschung wie oben.
  *
  * Wird bei Installation und Update ausgeführt (idempotent, DatabaseTableChangeProcessor); die Tabellen entfernt der
  * Core bei der Deinstallation über das SQL-Log des Pakets.
@@ -17,6 +21,8 @@
 
 use wcf\system\database\table\column\DefaultFalseBooleanDatabaseTableColumn;
 use wcf\system\database\table\column\IntDatabaseTableColumn;
+use wcf\system\database\table\column\MediumblobDatabaseTableColumn;
+use wcf\system\database\table\column\MediumtextDatabaseTableColumn;
 use wcf\system\database\table\column\NotNullInt10DatabaseTableColumn;
 use wcf\system\database\table\column\NotNullVarchar191DatabaseTableColumn;
 use wcf\system\database\table\column\ObjectIdDatabaseTableColumn;
@@ -168,6 +174,70 @@ return [
                 ->columns(['userID'])
                 ->referencedTable('wcf1_user')
                 ->referencedColumns(['userID'])
+                ->onDelete('CASCADE'),
+        ]),
+
+    DatabaseTable::create('wcf1_lootandorder_character_armory')
+        ->columns([
+            NotNullInt10DatabaseTableColumn::create('characterID'),
+            // ArmoryData::fromResponses() als JSON; leer, solange noch kein Abruf gelungen ist
+            MediumtextDatabaseTableColumn::create('data'),
+            // letzter erfolgreicher Abruf (Grundlage der Anzeige und der 30-Tage-Löschung)
+            NotNullInt10DatabaseTableColumn::create('lastFetch')
+                ->defaultValue(0),
+            // letzter Abrufversuch und sein Ergebnis (CharacterArmory::STATUS_*)
+            NotNullInt10DatabaseTableColumn::create('lastAttempt')
+                ->defaultValue(0),
+            VarcharDatabaseTableColumn::create('status')
+                ->length(20)
+                ->notNull()
+                ->defaultValue(''),
+        ])
+        ->indices([
+            DatabaseTablePrimaryIndex::create()
+                ->columns(['characterID']),
+            DatabaseTableIndex::create('lastFetch')
+                ->columns(['lastFetch']),
+        ])
+        ->foreignKeys([
+            DatabaseTableForeignKey::create()
+                ->columns(['characterID'])
+                ->referencedTable('wcf1_lootandorder_character')
+                ->referencedColumns(['characterID'])
+                ->onDelete('CASCADE'),
+        ]),
+
+    DatabaseTable::create('wcf1_lootandorder_armory_image')
+        ->columns([
+            // „character-<characterID>-avatar|main“ oder „item-<mediaID>“ (CharacterArmory::isValidImageKey())
+            VarcharDatabaseTableColumn::create('imageKey')
+                ->length(64)
+                ->notNull(),
+            // Charakterbilder: Charakter (Löschung mit ihm); Item-Symbole: NULL
+            IntDatabaseTableColumn::create('characterID')
+                ->length(10)
+                ->defaultValue(null),
+            VarcharDatabaseTableColumn::create('mimeType')
+                ->length(20)
+                ->notNull()
+                ->defaultValue(''),
+            MediumblobDatabaseTableColumn::create('data'),
+            NotNullInt10DatabaseTableColumn::create('time')
+                ->defaultValue(0),
+        ])
+        ->indices([
+            DatabaseTablePrimaryIndex::create()
+                ->columns(['imageKey']),
+            DatabaseTableIndex::create('characterID')
+                ->columns(['characterID']),
+            DatabaseTableIndex::create('time')
+                ->columns(['time']),
+        ])
+        ->foreignKeys([
+            DatabaseTableForeignKey::create()
+                ->columns(['characterID'])
+                ->referencedTable('wcf1_lootandorder_character')
+                ->referencedColumns(['characterID'])
                 ->onDelete('CASCADE'),
         ]),
 ];

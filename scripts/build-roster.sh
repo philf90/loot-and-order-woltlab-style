@@ -4,14 +4,19 @@
 #   scripts/build-roster.sh
 #
 # Ausgabe:
-#   dist/roster/<paket>_v<version>.tar.gz   package.xml, files.tar, templates.tar, acptemplates.tar, option.xml, page.xml,
+#   dist/roster/<paket>_v<version>.tar.gz   package.xml, files.tar (acp/, lib/, style/), templates.tar, acptemplates.tar,
+#                                          option.xml, page.xml,
 #                                          userMenu.xml, cronjob.xml, menuItem.xml, userGroupOption.xml, eventListener.xml,
 #                                          templateListener.xml, language/*.xml
 #   dist/roster/SHA256SUMS
 # Zwischenstände in build/roster-stage/ (nicht versioniert). Prüft: XML gegen die WoltLab-XSDs 6.2.9 (Commit und
 # SHA-256 gepinnt wie scripts/build-avatars.sh), PHP-Syntax (auch der Integrationstests), Logiktest gegen die bereinigten API-Fixtures, jede in
 # PHP/Templates/XML verwendete Sprachvariable in jeder Sprachdatei, Klassen- und Volk-IDs der Fixtures übersetzt,
-# Logiktests ResponseShape und Rangnamen (GuildRankNames).
+# Logiktests ResponseShape und Rangnamen (GuildRankNames), ab 0.8.0 Armory (ArmoryData gegen die Armory-Fixtures,
+# Bildzuschnitt ArmoryImageProcessor, braucht php-gd), style/*.scss mit scssphp und den Core-Mixins kompilierbar
+# ($LO_WCF_DIR wie scripts/build.sh, aus scripts/ci/setup-wcf.sh; ohne: übersprungen mit Warnung), Sprachvariablen der Plätze, Werte, Wertegruppen und
+# Status aus den Konstanten von ArmoryData/CharacterArmory, jedes eingebundene Paket-Template vorhanden, ab 0.8.2 die
+# Variablen jeder {lang …}-Verwendung in Templates mit eigener Seite (übergeben, im Template gesetzt oder zugewiesen).
 set -euo pipefail
 # feste Sortierung (find | sort, tar --sort) unabhängig von der Umgebung; Archive byte-gleich lokal und in der CI
 export LC_ALL=C
@@ -48,7 +53,7 @@ cp "$PKG/option.xml" "$PKG/page.xml" "$PKG/userMenu.xml" "$PKG/cronjob.xml" "$PK
 	"$PKG/eventListener.xml" "$PKG/templateListener.xml" "$STAGE/package/"
 cp "$PKG"/language/*.xml "$STAGE/package/language/"
 
-# 2) files.tar (PHP-Klassen, Bootstrap, Datenbankskript), templates.tar, acptemplates.tar
+# 2) files.tar (PHP-Klassen, Bootstrap, Datenbankskript, style/*.scss), templates.tar, acptemplates.tar
 cp -r "$PKG/files" "$STAGE/files"
 cp "$PKG"/templates/*.tpl "$STAGE/templates/"
 cp "$PKG"/acptemplates/*.tpl "$STAGE/acptemplates/"
@@ -91,15 +96,45 @@ for f in "$STAGE"/package/language/*.xml; do xmllint --noout --schema "$XSD_DIR/
 find "$STAGE/files" -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
 php -l tests/roster/character-store-test.php > /dev/null
 php -l tests/roster/api-client-test.php > /dev/null
+php -l tests/roster/armory-refresh-test.php > /dev/null
 php tests/roster/character-data-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/response-shape-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/slug-check-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/guild-rank-names-test.php "$STAGE/files/lib" | tail -1
+php tests/roster/armory-data-test.php "$STAGE/files/lib" | tail -1
+php tests/roster/armory-image-test.php "$STAGE/files/lib" | tail -1
+# Stil-Dateien: der StyleCompiler nimmt nur style/<name>.scss aus dem Datei-Log (StyleCompiler::getFiles, 6.2.9)
+for f in "$STAGE"/files/style/*; do
+	[[ "$(basename "$f")" =~ ^[a-zA-Z0-9.-]+\.scss$ ]] || fail "style file not compiled by WoltLab: $f"
+done
+WCF_DIR=${LO_WCF_DIR:-}
+if [[ -n "$WCF_DIR" ]]; then
+	[[ -f "$WCF_DIR/lib/system/api/autoload.php" && -f "$WCF_DIR/style/bootstrap/mixin/mediaQuery.scss" ]] \
+		|| fail "LO_WCF_DIR has no scssphp/Core mixins: $WCF_DIR"
+	php -r '
+		require $argv[1] . "/lib/system/api/autoload.php";
+		$src = "";
+		foreach (glob($argv[1] . "/style/bootstrap/mixin/*.scss") as $m) { $src .= file_get_contents($m) . "\n"; }
+		foreach (array_slice($argv, 2) as $f) { (new \ScssPhp\ScssPhp\Compiler())->compileString($src . file_get_contents($f)); }
+		echo "scss: " . (count($argv) - 2) . " file(s) compiled – OK\n";' "$WCF_DIR" "$STAGE"/files/style/*.scss
+else
+	echo "WARNING: no LO_WCF_DIR given, SCSS test compile of style/*.scss skipped" >&2
+fi
+# Armory: Konstanten für die dynamischen Sprachvariablen (Plätze, Werte, Wertegruppen)
+php -r '
+	require $argv[1] . "/system/lootandorder/ArmoryData.class.php";
+	use wcf\system\lootandorder\ArmoryData;
+	echo json_encode([
+		"slots" => array_merge(ArmoryData::SLOTS_LEFT, ArmoryData::SLOTS_RIGHT, ArmoryData::SLOTS_BOTTOM),
+		"statGroups" => array_keys(ArmoryData::STAT_GROUPS),
+		"stats" => array_merge(...array_map("array_keys", array_values(ArmoryData::STAT_GROUPS))),
+		"qualities" => ArmoryData::QUALITIES,
+	]);' "$STAGE/files/lib" > "$STAGE/armory-constants.json"
 
-python3 -I - "$STAGE" "$ROOT/tests/fixtures/blizzard-forever" <<'PY'
+python3 -I - "$STAGE" "$ROOT/tests/fixtures/blizzard-forever" "$STAGE/armory-constants.json" <<'PY'
 import json, re, sys, xml.etree.ElementTree as ET
 from pathlib import Path
-stage, fixtures = Path(sys.argv[1]), Path(sys.argv[2])
+stage, fixtures, armory = Path(sys.argv[1]), Path(sys.argv[2]), json.load(open(sys.argv[3]))
 W = "{http://www.woltlab.com}"
 langs = {lf.name: {i.get("name") for i in ET.parse(lf).getroot().iter(W + "item")}
          for lf in sorted((stage / "package/language").glob("*.xml"))}
@@ -160,6 +195,49 @@ refreshResults = re.findall(r"const RESULT_[A-Z_]+ = '([A-Za-z]+)'", refresh)
 assert sorted(refreshResults) == ["error", "notConfigured", "ok"], refreshResults
 needed.discard("wcf.acp.lootandorder.profileRefresh.result")
 needed |= {"wcf.acp.lootandorder.profileRefresh.result." + r for r in refreshResults}
+# Armory: Plätze ("wcf.lootandorder.armory.slot." . strtolower(ohne "_")), Werte, Wertegruppen, Status
+needed -= {"wcf.lootandorder.armory.slot", "wcf.lootandorder.armory.stat", "wcf.lootandorder.armory.statGroup"}
+assert len(armory["slots"]) == 19 and len(armory["stats"]) == 28 and len(armory["statGroups"]) == 7, armory
+needed |= {"wcf.lootandorder.armory.slot." + s.replace("_", "").lower() for s in armory["slots"]}
+needed |= {"wcf.lootandorder.armory.stat." + s for s in armory["stats"]}
+needed |= {"wcf.lootandorder.armory.statGroup." + g for g in armory["statGroups"]}
+armoryClass = (stage / "files/lib/system/lootandorder/CharacterArmory.class.php").read_text()
+statuses = re.findall(r"const STATUS_[A-Z_]+ = '([A-Za-z]+)'", armoryClass)
+assert sorted(statuses) == ["error", "idMismatch", "notConfigured", "notFound", "ok"], statuses
+tpl = (stage / "templates/lootAndOrderCharacter.tpl").read_text()
+# jeder Status ohne Daten hat einen Hinweis (idMismatch und notFound teilen „notFound“), mit Daten zeigt „stale“ den Stand
+for st in ("notConfigured", "error"):
+    assert f"$armoryStatus === '{st}'" in tpl, st
+needed |= {"wcf.lootandorder.armory.status." + s for s in ("notConfigured", "error", "notFound", "stale")}
+# Qualitätsränder: SCSS-Klassen …__icon--<qualität klein> (LootAndOrderCharacterPage::getSlotView) für genau QUALITIES
+scss = (stage / "files/style/lootAndOrderArmory.scss").read_text(encoding="utf-8")
+qmap = re.search(r"\$lootAndOrderArmoryQualities:\s*\((.*?)\);", scss, re.S)
+assert qmap, "quality map missing in lootAndOrderArmory.scss"
+scssQualities = re.findall(r'"([a-z_]+)":\s*#[0-9a-f]{6}', qmap.group(1))
+assert scssQualities == [q.lower() for q in armory["qualities"]], (scssQualities, armory["qualities"])
+page = (stage / "files/lib/page/LootAndOrderCharacterPage.class.php").read_text(encoding="utf-8")
+assert "'quality' => \\strtolower(" in page, "slot quality is no longer lowercased"
+# jedes eingebundene Template, das nicht aus dem Core kommt, liegt im Paket
+CORE_TEMPLATES = {"header", "footer", "userMenuSidebar"}
+for p in list((stage / "templates").glob("*.tpl")):
+    for t in re.findall(r"\{include file='([A-Za-z0-9_]+)'", p.read_text(encoding="utf-8")):
+        if t not in CORE_TEMPLATES:
+            assert (stage / "templates" / (t + ".tpl")).is_file(), (p.name, t)
+for p in list((stage / "acptemplates").glob("*.tpl")):
+    for t in re.findall(r"\{include file='([A-Za-z0-9_]+)'", p.read_text(encoding="utf-8")):
+        if t not in CORE_TEMPLATES:
+            assert (stage / "acptemplates" / (t + ".tpl")).is_file(), (p.name, t)
+# Ergebnis des Armory-Hintergrundabrufs ("wcf.acp.lootandorder.armoryRefresh.result.{$…[result]}", ab 0.8.1)
+armoryRefresh = (stage / "files/lib/system/lootandorder/ArmoryRefresh.class.php").read_text()
+armoryResults = re.findall(r"const RESULT_[A-Z_]+ = '([A-Za-z]+)'", armoryRefresh)
+assert sorted(armoryResults) == ["error", "notConfigured", "ok"], armoryResults
+needed.discard("wcf.acp.lootandorder.armoryRefresh.result")
+needed |= {"wcf.acp.lootandorder.armoryRefresh.result." + r for r in armoryResults}
+# Cronjobs: Klasse muss im Paket liegen
+for c in ET.parse(stage / "package/cronjob.xml").getroot().iter(W + "cronjob"):
+    cls = c.find(W + "classname").text
+    assert cls.startswith("wcf\\"), cls
+    assert (stage / "files/lib" / (cls[4:].replace("\\", "/") + ".class.php")).is_file(), cls
 classes = [c["id"] for c in json.load(open(fixtures / "classes.json"))["classes"]]
 races = [r["id"] for r in json.load(open(fixtures / "races.json"))["races"]]
 needed |= {f"wcf.lootandorder.class.{i}" for i in classes} | {f"wcf.lootandorder.race.{i}" for i in races}
@@ -172,16 +250,64 @@ for l in ET.parse(stage / "package/eventListener.xml").getroot().iter(W + "event
 for l in ET.parse(stage / "package/templateListener.xml").getroot().iter(W + "templatelistener"):
     for t in re.findall(r"\{include file='([A-Za-z0-9_]+)'\}", l.find(W + "templatecode").text):
         assert (stage / "templates" / (t + ".tpl")).is_file(), t
+# {lang a=…}x{/lang}: Jede Variable der Sprachvariable x muss als Argument übergeben, im Template gesetzt (foreach,
+# assign, capture) oder von der Seite/dem Formular des Templates zugewiesen sein (nur oberste Ebene von assign([…]),
+# Template-Name aus $templateName oder dem Klassennamen). Sonst „Undefined array key“ und HTTP 500 (0.8.1 auf der
+# Testinstanz). Eingebundene Templates ohne eigene Seite werden übersprungen.
+itemvars = {}
+for lf in (stage / "package/language").glob("*.xml"):
+    for i in ET.parse(lf).getroot().iter(W + "item"):
+        itemvars.setdefault(i.get("name"), set()).update(
+            v for v in re.findall(r"\$([A-Za-z_]\w*)", i.text or "") if not v.startswith("__"))
+assigned = {}
+for p in (stage / "files/lib").rglob("*.class.php"):
+    s = p.read_text(encoding="utf-8")
+    cls = p.name[:-len(".class.php")]
+    m = re.search(r"\$templateName\s*=\s*'(\w+)'", s)
+    tpl = m.group(1) if m else (cls[0].lower() + re.sub(r"(Page|Form)$", "", cls[1:]) if re.search(r"(Page|Form)$", cls) else None)
+    if tpl is None:
+        continue
+    keys = assigned.setdefault(tpl, set())
+    for start in [m.end() for m in re.finditer(r"assign(?:Variables)?\(\s*\[", s)]:
+        depth, i = 0, start
+        while depth >= 0:
+            c = s[i]
+            if c in "([{":
+                depth += 1
+            elif c in ")]}":
+                depth -= 1
+            elif depth == 0 and (km := re.match(r"'(\w+)'\s*=>", s[i:])):
+                keys.add(km.group(1))
+                i += km.end() - 1
+            i += 1
+langCalls, langProblems = 0, []
+for t in sorted(list((stage / "templates").glob("*.tpl")) + list((stage / "acptemplates").glob("*.tpl"))):
+    if t.stem not in assigned:
+        continue
+    s = t.read_text(encoding="utf-8")
+    local = (set(re.findall(r"\{(?:assign|capture)[^}]*?var=(\w+)", s))
+             | set(re.findall(r"\{foreach[^}]*?(?:item|key)=\$?(\w+)", s)))
+    for m in re.finditer(r"\{lang((?:\s+\w+=[^}]*?)?)\}([\w.]+)((?:\{\$\w+\})?)\{/lang\}", s):
+        args = set(re.findall(r"(\w+)=", m.group(1)))
+        prefix = m.group(2)
+        keys = ([k for k in itemvars if k.startswith(prefix) and "." not in k[len(prefix):]] if m.group(3) else [prefix])
+        for k in keys:
+            langCalls += 1
+            miss = itemvars.get(k, set()) - args - local - assigned[t.stem]
+            if miss:
+                langProblems.append(f"{t.parent.name}/{t.name}:{s[:m.start()].count(chr(10)) + 1} {k}: {sorted(miss)}")
+assert not langProblems, langProblems
+assert langCalls > 100, langCalls
 for name, items in langs.items():
     missing = sorted(needed - items)
     assert not missing, (name, missing)
 assert langs["de.xml"] == langs["en.xml"], sorted(langs["de.xml"] ^ langs["en.xml"])
 print(f"roster: {len(needed)} phrases referenced, {len(langs['de.xml'])} per language, "
-      f"{len(classes)} classes, {len(races)} races translated – OK")
+      f"{len(classes)} classes, {len(races)} races translated, {langCalls} lang calls with their variables – OK")
 PY
 
 # 4) Paket
-(cd "$STAGE/files" && "${TAR[@]}" -cf "$STAGE/package/files.tar" acp lib)
+(cd "$STAGE/files" && "${TAR[@]}" -cf "$STAGE/package/files.tar" acp lib style)
 (cd "$STAGE/templates" && "${TAR[@]}" -cf "$STAGE/package/templates.tar" -- *.tpl)
 (cd "$STAGE/acptemplates" && "${TAR[@]}" -cf "$STAGE/package/acptemplates.tar" -- *.tpl)
 OUT="${RO_PACKAGE}_v${RO_VERSION}.tar.gz"

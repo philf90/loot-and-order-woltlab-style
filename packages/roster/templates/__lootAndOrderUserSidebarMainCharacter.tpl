@@ -4,7 +4,7 @@
 	<div class="boxContent">
 		<dl class="plain dataList">
 			<dt>{lang}wcf.lootandorder.character.name{/lang}</dt>
-			<dd>{$lootAndOrderMainCharacter->getTitle()}</dd>
+			<dd>{if $lootAndOrderMainCharacterCanView}<a href="{$lootAndOrderMainCharacter->getLink()}">{$lootAndOrderMainCharacter->getTitle()}</a>{else}{$lootAndOrderMainCharacter->getTitle()}{/if}</dd>
 
 			<dt>{lang}wcf.lootandorder.character.level{/lang}</dt>
 			<dd>{#$lootAndOrderMainCharacter->level}</dd>

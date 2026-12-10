@@ -1,0 +1,184 @@
+{
+ "_links": {
+  "self": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m07-surname/statistics?namespace=profile-forever-eu"
+  }
+ },
+ "agility": {
+  "base": 19,
+  "effective": 19
+ },
+ "arcane_resistance": {
+  "base": 0,
+  "effective": 0
+ },
+ "armor": {
+  "base": 10,
+  "effective": 185
+ },
+ "armor_penetration": 0.0,
+ "attack_power": 42,
+ "avoidance": {
+  "rating_bonus": 0.0,
+  "rating_normalized": 0,
+  "value": 0.0
+ },
+ "block": {
+  "rating_bonus": 0.0,
+  "rating_normalized": 0,
+  "value": 0.0
+ },
+ "bonus_armor": 10,
+ "character": {
+  "id": 900007,
+  "key": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m07-surname?namespace=profile-forever-eu"
+  },
+  "name": "M07",
+  "slug": "m07-surname",
+  "surname": "Surname"
+ },
+ "defense": {
+  "base": 41,
+  "effective": 41
+ },
+ "dodge": {
+  "rating_bonus": 0.0,
+  "rating_normalized": 0,
+  "value": 3.5362997
+ },
+ "expertise": 0.0,
+ "fire_resistance": {
+  "base": 0,
+  "effective": 0
+ },
+ "frost_resistance": {
+  "base": 0,
+  "effective": 0
+ },
+ "health": 370,
+ "intellect": {
+  "base": 25,
+  "effective": 25
+ },
+ "lifesteal": {
+  "rating_bonus": 0.0,
+  "rating_normalized": 0,
+  "value": 0.0
+ },
+ "main_hand_damage_max": 21.5,
+ "main_hand_damage_min": 17.5,
+ "main_hand_dps": 5.571429,
+ "main_hand_speed": 3.5,
+ "mana_regen": 41.0,
+ "mana_regen_combat": 0.0,
+ "mastery": {
+  "rating_bonus": 0.0,
+  "rating_normalized": 0,
+  "value": 0.0
+ },
+ "melee_crit": {
+  "rating_bonus": 0.0,
+  "rating_normalized": 0,
+  "value": 3.2163002
+ },
+ "melee_haste": {
+  "rating_bonus": 0.0,
+  "rating_normalized": 0,
+  "value": 0.0
+ },
+ "melee_hit": {
+  "rating_bonus": 0.0,
+  "rating_normalized": 0,
+  "value": 0.0
+ },
+ "movement_speed": 100.0,
+ "nature_resistance": {
+  "base": 0,
+  "effective": 0
+ },
+ "off_hand_damage_max": 3.5000002,
+ "off_hand_damage_min": 3.5000002,
+ "off_hand_dps": 1.7500001,
+ "off_hand_expertise": 0.0,
+ "off_hand_hit": {
+  "rating_bonus": 0.0,
+  "rating_normalized": 0,
+  "value": 0.0
+ },
+ "off_hand_speed": 2.0,
+ "parry": {
+  "rating_bonus": 0.0,
+  "rating_normalized": 0,
+  "value": 0.0
+ },
+ "power": 244,
+ "power_type": {
+  "id": 0,
+  "key": {
+   "href": "https://eu.api.blizzard.com/data/wow/power-type/0?namespace=static-1.60.1_70399-forever-eu"
+  },
+  "name": "Mana"
+ },
+ "ranged_attack_power": 0,
+ "ranged_crit": {
+  "rating_bonus": 0.0,
+  "rating_normalized": 0,
+  "value": 1.9363
+ },
+ "ranged_damage_max": 1.0,
+ "ranged_damage_min": 1.0,
+ "ranged_haste": {
+  "rating_bonus": 0.0,
+  "rating_normalized": 0,
+  "value": 0.0
+ },
+ "ranged_hit": {
+  "rating_bonus": 0.0,
+  "rating_normalized": 0,
+  "value": 0.0
+ },
+ "shadow_resistance": {
+  "base": 0,
+  "effective": 0
+ },
+ "speed": {
+  "rating_bonus": 0.0,
+  "rating_normalized": 0,
+  "value": 0.0
+ },
+ "spell_crit": {
+  "rating_bonus": 0.0,
+  "rating_normalized": 0,
+  "value": 4.3
+ },
+ "spell_haste": {
+  "rating_bonus": 0.0,
+  "rating_normalized": 0,
+  "value": 0.0
+ },
+ "spell_healing": 0,
+ "spell_hit": {
+  "rating_bonus": 0.0,
+  "rating_normalized": 0,
+  "value": 0.0
+ },
+ "spell_penetration": 0,
+ "spell_power": 0,
+ "spirit": {
+  "base": 33,
+  "effective": 33
+ },
+ "stamina": {
+  "base": 27,
+  "effective": 33
+ },
+ "strength": {
+  "base": 31,
+  "effective": 31
+ },
+ "versatility": 0.0,
+ "versatility_damage_done_bonus": 0.0,
+ "versatility_damage_taken_bonus": 0.0,
+ "versatility_healing_done_bonus": 0.0
+}

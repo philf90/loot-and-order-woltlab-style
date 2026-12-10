@@ -1,0 +1,49 @@
+{
+ "_links": {
+  "self": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m07-surname/collections/mounts?namespace=profile-forever-eu"
+  }
+ },
+ "mounts": [
+  {
+   "is_useable": true,
+   "mount": {
+    "id": 36,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/mount/36?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Türkisfarbener Raptor"
+   }
+  },
+  {
+   "is_useable": true,
+   "mount": {
+    "id": 99,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/mount/99?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Schneller orangefarbener Raptor"
+   }
+  },
+  {
+   "is_useable": true,
+   "mount": {
+    "id": 3111,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/mount/3111?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Himmelblaue Rudelkralle"
+   }
+  },
+  {
+   "is_useable": true,
+   "mount": {
+    "id": 3130,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/mount/3130?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Treuer Gefährte des Abenteuerveteranen"
+   }
+  }
+ ]
+}

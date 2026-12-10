@@ -1,0 +1,450 @@
+/*
+ * Armory-Seite des Rosters (Roster 0.8.0): Templates lootAndOrderCharacter, __lootAndOrderArmorySlot,
+ * __lootAndOrderArmoryTooltip. Aufbau nach der Karte „WoW Arsenal“ von HA-WOW (wow-arsenal-card.js).
+ *
+ * Der StyleCompiler von WoltLab Suite 6.2.9 kompiliert jede Paketdatei style/*.scss in das CSS jedes Stils
+ * (StyleCompiler::getFiles über wcf1_package_installation_file_log). Farben daher nur über die Stilvariablen
+ * var(--wcf…), damit die Seite zu jedem Stil passt (hell und dunkel). Die Qualitätsfarben des Spiels stehen
+ * nur als Rand am Symbol, nie als Schriftfarbe: Grün, Weiß oder Hellblau wären auf hellem Grund unlesbar.
+ * Klassen kleingeschrieben (…__icon--rare): LootAndOrderCharacterPage::getSlotView() gibt `quality.type` klein aus.
+ */
+
+$lootAndOrderArmoryQualities: (
+	"poor": #9d9d9d,
+	"common": #f2f5f8,
+	"uncommon": #1eff00,
+	"rare": #0070dd,
+	"epic": #a335ee,
+	"legendary": #ff8000,
+	"artifact": #e6cc80,
+	"heirloom": #00ccff,
+);
+
+.lootAndOrderArmory__avatar {
+	border-radius: var(--wcfBorderRadius);
+	display: block;
+	height: 64px;
+	overflow: hidden;
+	width: 64px;
+
+	img {
+		display: block;
+		height: 64px;
+		object-fit: cover;
+		width: 64px;
+	}
+}
+
+.lootAndOrderArmory__facts {
+	color: var(--wcfContentDimmedText);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 20px;
+	margin-bottom: 20px;
+
+	strong {
+		color: var(--wcfContentText);
+		font-weight: 600;
+	}
+}
+
+/* Puppe: Spalte links, Figur, Spalte rechts, darunter die Waffen */
+.lootAndOrderArmory__doll {
+	align-items: start;
+	display: grid;
+	gap: 10px 20px;
+	grid-template-areas:
+		"left figure right"
+		"weapons weapons weapons";
+	grid-template-columns: minmax(0, 1fr) minmax(200px, 320px) minmax(0, 1fr);
+}
+
+.lootAndOrderArmory__column {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+
+	&--left {
+		grid-area: left;
+	}
+
+	&--right {
+		grid-area: right;
+	}
+}
+
+.lootAndOrderArmory__figure {
+	align-self: stretch;
+	align-items: center;
+	display: flex;
+	grid-area: figure;
+	justify-content: center;
+	min-height: 200px;
+
+	img {
+		display: block;
+		height: auto;
+		max-height: 540px;
+		max-width: 100%;
+	}
+}
+
+.lootAndOrderArmory__weapons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 20px;
+	grid-area: weapons;
+	justify-content: center;
+
+	.lootAndOrderArmory__slot {
+		flex: 0 1 260px;
+	}
+}
+
+.lootAndOrderArmory__slot {
+	align-items: center;
+	background-color: transparent;
+	border: 1px solid transparent;
+	border-radius: var(--wcfBorderRadius);
+	color: var(--wcfContentText);
+	display: flex;
+	font: inherit;
+	gap: 10px;
+	min-width: 0;
+	padding: 3px;
+	text-align: left;
+	width: 100%;
+
+	&--right {
+		flex-direction: row-reverse;
+		text-align: right;
+	}
+
+	&:is(button) {
+		cursor: pointer;
+
+		&:hover,
+		&:focus-visible {
+			background-color: var(--wcfTabularBoxBackgroundActive);
+			border-color: var(--wcfContentBorderInner);
+		}
+	}
+
+	&--empty {
+		color: var(--wcfContentDimmedText);
+	}
+}
+
+.lootAndOrderArmory__slotText {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.lootAndOrderArmory__itemName {
+	font-weight: 600;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+
+	.lootAndOrderArmory__slot--empty & {
+		font-weight: 400;
+	}
+}
+
+.lootAndOrderArmory__slotName {
+	color: var(--wcfContentDimmedText);
+	font-size: var(--wcfFontSizeSmall);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* Symbol: Qualitätsfarbe als Rand; der äußere Schatten hält auch den weißen Rand (COMMON) auf hellem Grund sichtbar */
+.lootAndOrderArmory__icon {
+	background-color: var(--wcfContentBorderInner);
+	border: 2px solid var(--wcfContentBorder);
+	border-radius: var(--wcfBorderRadius);
+	box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+	box-sizing: content-box;
+	flex: 0 0 auto;
+	height: 40px;
+	position: relative;
+	width: 40px;
+
+	img {
+		border-radius: calc(var(--wcfBorderRadius) - 2px);
+		display: block;
+		height: 40px;
+		width: 40px;
+	}
+
+	@each $quality, $color in $lootAndOrderArmoryQualities {
+		&--#{$quality} {
+			border-color: $color;
+		}
+	}
+
+	&--empty {
+		background-color: transparent;
+		border: 2px dashed var(--wcfContentBorderInner);
+		box-shadow: none;
+	}
+}
+
+/* leerer Sockel: kleiner Punkt unten rechts am Symbol */
+.lootAndOrderArmory__socket {
+	background-color: var(--wcfStatusWarningBackground);
+	border: 2px solid var(--wcfStatusWarningBorder);
+	border-radius: 50%;
+	bottom: -4px;
+	height: 8px;
+	position: absolute;
+	right: -4px;
+	width: 8px;
+}
+
+.lootAndOrderArmory__hint {
+	color: var(--wcfContentDimmedText);
+	font-size: var(--wcfFontSizeSmall);
+	margin-top: 10px;
+	text-align: center;
+}
+
+.lootAndOrderArmory__tiles {
+	display: grid;
+	gap: 10px;
+	grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+	margin-top: 20px;
+}
+
+.lootAndOrderArmory__tile {
+	border: 1px solid var(--wcfContentBorderInner);
+	border-radius: var(--wcfBorderRadius);
+	display: flex;
+	flex-direction: column;
+	padding: 10px;
+	text-align: center;
+}
+
+.lootAndOrderArmory__tileValue {
+	color: var(--wcfContentHeadlineText);
+	font-size: var(--wcfFontSizeHeadline);
+	font-weight: 600;
+	line-height: 1.2;
+}
+
+.lootAndOrderArmory__tileLabel {
+	color: var(--wcfContentDimmedText);
+	font-size: var(--wcfFontSizeSmall);
+}
+
+.lootAndOrderArmory__panels {
+	display: grid;
+	gap: 0 40px;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+
+	.lootAndOrderArmory__panel--stats {
+		grid-column: 1 / -1;
+	}
+}
+
+.lootAndOrderArmory__statGroups {
+	display: grid;
+	gap: 20px 40px;
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.lootAndOrderArmory__statGroupTitle {
+	color: var(--wcfContentHeadlineText);
+	font-weight: 600;
+	margin-bottom: 5px;
+}
+
+.lootAndOrderArmory__base {
+	color: var(--wcfContentDimmedText);
+}
+
+.lootAndOrderArmory__professions {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.lootAndOrderArmory__profession {
+	display: grid;
+	gap: 2px 10px;
+	grid-template-columns: minmax(0, 1fr) auto;
+
+	&--secondary .lootAndOrderArmory__professionName {
+		color: var(--wcfContentDimmedText);
+	}
+}
+
+.lootAndOrderArmory__professionSkill {
+	color: var(--wcfContentDimmedText);
+	font-variant-numeric: tabular-nums;
+}
+
+.lootAndOrderArmory__bar {
+	background-color: var(--wcfContentBorderInner);
+	border-radius: 3px;
+	grid-column: 1 / -1;
+	height: 6px;
+	overflow: hidden;
+
+	> span {
+		background-color: var(--wcfButtonPrimaryBackground);
+		display: block;
+		height: 100%;
+	}
+}
+
+.lootAndOrderArmory__source {
+	color: var(--wcfContentDimmedText);
+	margin-top: 20px;
+}
+
+/* Qualitätsname im Tooltip: Text in Normalfarbe, Qualität als Randmarke */
+.lootAndOrderArmory__quality {
+	border-left: 4px solid var(--wcfContentBorder);
+	padding-left: 6px;
+
+	@each $quality, $color in $lootAndOrderArmoryQualities {
+		&--#{$quality} {
+			border-left-color: $color;
+		}
+	}
+}
+
+/* Item-Tooltip: im Dialog und im Hover-Popover gleich */
+.lootAndOrderArmoryTooltip {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	max-width: 360px;
+	min-width: 240px;
+}
+
+.lootAndOrderArmoryTooltip__head {
+	align-items: flex-start;
+	display: flex;
+	gap: 10px;
+}
+
+.lootAndOrderArmoryTooltip__title {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.lootAndOrderArmoryTooltip__name {
+	font-weight: 600;
+}
+
+.lootAndOrderArmoryTooltip__block,
+.lootAndOrderArmoryTooltip__footer {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+}
+
+.lootAndOrderArmoryTooltip__pair {
+	display: flex;
+	gap: 20px;
+	justify-content: space-between;
+}
+
+/* Boni und aktive Effekte: Erfolgsfarbe des Stils statt Spielgrün, damit der Kontrast in jedem Stil stimmt */
+.lootAndOrderArmoryTooltip__bonus {
+	color: var(--wcfStatusSuccessText);
+}
+
+.lootAndOrderArmoryTooltip__dimmed {
+	color: var(--wcfContentDimmedText);
+}
+
+.lootAndOrderArmoryTooltip__description {
+	font-style: italic;
+}
+
+.lootAndOrderArmoryTooltip__footer {
+	color: var(--wcfContentDimmedText);
+	font-size: var(--wcfFontSizeSmall);
+}
+
+.lootAndOrderArmoryTooltip__popover {
+	background-color: var(--wcfContentBackground);
+	border: 1px solid var(--wcfContentBorderInner);
+	border-radius: var(--wcfBorderRadius);
+	box-shadow: var(--wcfBoxShadow);
+	color: var(--wcfContentText);
+	padding: 12px;
+	pointer-events: none;
+	position: absolute;
+	z-index: 450;
+
+	&[hidden] {
+		display: none;
+	}
+}
+
+/* Tablet: Figur schmaler */
+@include screen-md {
+	.lootAndOrderArmory__doll {
+		grid-template-columns: minmax(0, 1fr) minmax(140px, 220px) minmax(0, 1fr);
+	}
+}
+
+/* Smartphone und Tablet hochkant: wie im Spiel Symbole senkrecht links und rechts der Figur, Namen nur im Tooltip */
+@include screen-sm-down {
+	.lootAndOrderArmory__doll {
+		gap: 10px 6px;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+	}
+
+	.lootAndOrderArmory__figure {
+		min-height: 0;
+
+		img {
+			max-height: 420px;
+		}
+	}
+
+	.lootAndOrderArmory__column {
+		gap: 4px;
+	}
+
+	.lootAndOrderArmory__weapons {
+		gap: 6px;
+
+		.lootAndOrderArmory__slot {
+			flex: 0 0 auto;
+		}
+	}
+
+	.lootAndOrderArmory__slot {
+		padding: 2px;
+		width: auto;
+	}
+
+	.lootAndOrderArmory__slotText {
+		/* für Screenreader erhalten, nur optisch ausgeblendet */
+		clip: rect(0 0 0 0);
+		clip-path: inset(50%);
+		height: 1px;
+		overflow: hidden;
+		position: absolute;
+		white-space: nowrap;
+		width: 1px;
+	}
+
+	.lootAndOrderArmory__panels {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.lootAndOrderArmoryTooltip {
+		min-width: 0;
+	}
+}

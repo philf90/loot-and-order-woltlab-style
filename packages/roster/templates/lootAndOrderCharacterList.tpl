@@ -56,7 +56,7 @@
 				<tbody>
 					{foreach from=$characterList item=character}
 						<tr>
-							<td>{$character->getTitle()}{if $character->isMain} <span class="badge">{lang}wcf.lootandorder.character.main{/lang}</span>{/if}</td>
+							<td><a href="{$character->getLink()}">{$character->getTitle()}</a>{if $character->isMain} <span class="badge">{lang}wcf.lootandorder.character.main{/lang}</span>{/if}</td>
 							<td class="columnDigits">{#$character->level}</td>
 							<td>{$character->getClassName()}</td>
 							<td>{$character->getRaceName()}</td>
