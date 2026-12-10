@@ -5,9 +5,9 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.8.2 (Korrektur der ACP-Übersicht) gebaut und lokal getestet (2026-12-10), noch nicht auf der
-Testinstanz**; dort ist 0.8.1 installiert (2026-12-10, Update von Paket 18), dessen ACP-Übersicht HTTP 500 liefert
-(Abschnitt „0.8.1 auf der Testinstanz“).
+Stand: **0.8.2 (Armory im Hintergrund, Korrektur der ACP-Übersicht) gebaut, lokal getestet und auf der Testinstanz
+installiert (2026-12-10, Update von Paket 18)**; erster Lauf des Armory-Cronjobs dort erfolgreich (Abschnitt „0.8.2 auf
+der Testinstanz“).
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
 Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
 (Abschnitt „Auswertung der Verknüpfung“).
@@ -93,6 +93,30 @@ Danach nur lesend geprüft.
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
 
+## 0.8.2 auf der Testinstanz (2026-12-10)
+
+Freigabe: „Ja, 0.8.2 auf der Testinstanz installieren“. Update von Paket 18 wie bei 0.8.1, bis 12:52:12 UTC, alle
+Schritte HTTP 200 bis `step=success`, Paketliste danach 0.8.2, keine Seitenfehler. Archiv gleich dem CI-Build
+(SHA-256 `e02dd370…4eba`, Lauf auf `22b8662`).
+
+Danach geprüft (lesend; die Seitenaufrufe lösen wie bei jedem Besucher Cronjobs und gegebenenfalls Abrufe aus):
+- **ACP-Übersicht HTTP 200**; Abschnitt „Aktualisierung der Charakterdaten“ mit der zuvor fehlerhaften Zeile
+  („0 Armory-Einträge (Daten und Bilder) älter als 30 Tage gelöscht“). Keine neuen Einträge im Fehlerprotokoll (weiter
+  nur die 2 von 0.8.1).
+- Abschnitt „Armory im Hintergrund“ um 12:52 UTC: „noch nie“, 13 Charaktere offen (8 Gildenmitglieder mit dem Stand von
+  11:57 UTC aus dem Test von 0.8.0, 5 weitere des verknüpften Kontos, die dort nicht aufgerufen wurden).
+- **Erster Lauf des Armory-Cronjobs:** ausgelöst durch einen Aufruf der Startseite um 13:00:24 UTC; Cronjob-Protokoll
+  „Erfolgreich“. Ergebnis: 10 abgefragt, 6 aktualisiert, 4 nicht gefunden oder mit anderer ID; danach 7 offen.
+- Die 4 nicht gefundenen sind Charaktere des verknüpften Kontos außerhalb der Gilde mit Stufe 1, 3, 3 und 8. Ihre
+  Armory-Seite zeigt „Für diesen Charakter liefert Blizzard derzeit kein Profil.“ Ein fünfter Charakter außerhalb der
+  Gilde (Stufe 26) hat eine vollständige Armory. Warum Blizzard für die vier kein Profil liefert, ist **nicht belegt**
+  (eine Stufengrenze wäre eine Vermutung). Der Cronjob versucht sie erst nach 6 Stunden erneut. Die Zahl „offen“
+  zählt sie weiter mit, weil sie Wartezeiten nicht berücksichtigt.
+- Alle 13 Armory-Seiten als `claude_test` HTTP 200; 9 mit Ausrüstung, 4 mit dem genannten Hinweis.
+- **Zweiter Lauf** (Startseite aufgerufen um 13:15:37 UTC, Cronjob-Protokoll „Erfolgreich“): 3 abgefragt,
+  3 aktualisiert, 0 nicht gefunden. Erneuert wurden die 3 Gildenmitglieder, die im ersten Lauf über der Obergrenze von
+  10 lagen; die 4 nicht gefundenen wurden wegen der Wartezeit von 6 Stunden übersprungen. Danach 4 offen (genau diese).
+
 ## 0.8.1 auf der Testinstanz (2026-12-10)
 
 Freigabe: „Ja, 0.8.1 auf der Testinstanz installieren“. Update von Paket 18 mit `scripts/testenv/install-package.cjs`,
@@ -111,8 +135,9 @@ Danach nur lesend geprüft:
   {#$expireDays} Tage gelöscht“ wird nur gezeigt, wenn der Status des Profil-Cronjobs das Feld `armoryExpired` enthält,
   also nach dem ersten stündlichen Lauf unter 0.8.0. Der Aufruf übergab `expireDays` nicht. Lokal lief der
   Profil-Cronjob nie („noch nie“), deshalb fiel es in keinem Test auf; nach der Installation von 0.8.0 wurde die
-  ACP-Übersicht auf der Testinstanz nicht aufgerufen. Wann der Fehler dort zuerst auftrat, ist nicht belegt.
-  Korrektur in 0.8.2.
+  ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
+  etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
+  geliefert haben. Korrektur in 0.8.2.
 
 ## Versionshinweise 0.8.2 (2026-12-10)
 
