@@ -307,8 +307,11 @@ keine Seitenfehler, keine Anfragen an fremde Hosts.
 Rechte nach der Installation (ACP, nur lesend): „Kann sich bewerben“ alle Gruppen; die fünf Bewerbungs-Moderationsrechte
 nur Administratoren, Moderatoren und Offizier. **Befund:** „Kann das Gilden-Roster sehen“ ist für „Jeder“ und „Gäste“
 auf Nein (Registrierte Benutzer, Administratoren, Moderatoren, Offizier: Ja). Auf der Testinstanz sehen Gäste das
-Roster, und der Inhaber hat am 2026-12-09 entschieden, dass alle das Roster sehen dürfen. Nicht geändert (nicht
-beauftragt).
+Roster, und der Inhaber hat am 2026-12-09 entschieden, dass alle das Roster sehen dürfen. Freigabe 2026-12-10 („Ja“
+auf die Frage, das Recht für „Jeder“ auf Ja zu setzen): für „Jeder“ gesetzt 16:51:28 UTC, nachgelesen 1, keine andere
+Option geändert; „Gäste“ bleibt auf Nein (Stand vor der Änderung). Auf der Testinstanz hat ebenfalls „Jeder“ das Recht
+und Gäste sehen das Roster (`docs/roster-package.md`, Tests 0.8.0); ob dort „Gäste“ Nein hat, ist nicht festgehalten.
+Die Sicht als Gast auf der Zielseite ist danach nicht geprüft (Wartungsmodus an).
 
 Nicht geprüft: Sicht eines Offiziers und eines Mitglieds (keine Testkonten auf der Zielseite; Gruppe „Offizier“ ohne
 Mitglieder), Offiziers-ACP-Menü, echte Bewerbung mit Battle.net (Weiterleitungs-URL
@@ -319,8 +322,8 @@ Optionstexte und Captcha des Bewerbungs-Pakets (Einrichtung durch den Inhaber, `
 
 ## Offene Punkte (Stand 2026-12-10)
 
-- **Übertragung auf die Zielseite:** Schritte 1–7 erledigt am 2026-12-10 (Abschnitt „Zielseite“). Offen dort: Roster
-  für Gäste (Befund oben), Einrichtung des Bewerbungs-Pakets durch den Inhaber, Prüfung als Offizier, sobald die
+- **Übertragung auf die Zielseite:** Schritte 1–7 erledigt am 2026-12-10 (Abschnitt „Zielseite“). Offen dort: Sicht als
+  Gast auf das Roster (Recht für „Jeder“ gesetzt, Prüfung bei abgeschaltetem Wartungsmodus), Einrichtung des Bewerbungs-Pakets durch den Inhaber, Prüfung als Offizier, sobald die
   Gruppe Mitglieder hat. Ursprünglicher Plan: mit denselben Skripten über die
   ACP-Formulare, Reihenfolge Bestandsaufnahme (nur lesend) → Gruppe „Offizier“ → Bewerbungs-Paket (für den Verweis
   „Bewerbung einreichen“) → Foren (vorher Probelauf `LO_DRY_RUN`) → Artikel-Kategorien → Prüfung als Gast und
