@@ -1,5 +1,5 @@
 <?php
-// Logiktest für GuildRankNames::parse() (Rangnamen ab 0.7.0) sowie formRanks() und fromFormInput() (ab 0.7.1), ohne Core.
+// Logiktest für GuildRankNames::parse() (Rangnamen ab 0.7.0) sowie formRanks(), fromFormInput() (ab 0.7.1) und displayNumber() (ab 0.7.2), ohne Core.
 // Aufruf: php tests/roster/guild-rank-names-test.php [<lib-Verzeichnis>]   (Exit-Code 0 = alle Prüfungen bestanden)
 declare(strict_types=1);
 
@@ -36,15 +36,22 @@ $check(mb_strlen($result['names'][6] ?? '') === GuildRankNames::MAX_NAME_LENGTH,
 $check($parse('8=<b>Fett</b>') === ['names' => [8 => '<b>Fett</b>'], 'invalid' => 0], 'HTML kept as text (encoded on output)');
 $check(array_keys($parse("9=a\n0=b\n5=c")['names']) === [0, 5, 9], 'keys are integers, ascending');
 
-// formRanks(): Felder 0 bis zur höchsten Nummer aus Roster oder Namen (ab 0.7.1)
-$check(GuildRankNames::formRanks([], []) === [], 'formRanks: no roster, no names -> no fields');
+// displayNumber(): API zählt ab 0, das Spiel ab 1 (ab 0.7.2)
+$check(GuildRankNames::displayNumber(0) === 1 && GuildRankNames::displayNumber(3) === 4 && GuildRankNames::displayNumber(9) === 10, 'displayNumber: API 0/3/9 -> game 1/4/10');
+
+// formRanks(): immer GAME_RANKS Felder (API 0-9), mehr nur bei höheren Nummern aus Roster oder Namen (ab 0.7.2)
+$check(GuildRankNames::GAME_RANKS === 10, 'GAME_RANKS is 10');
+$ranks = GuildRankNames::formRanks([], []);
+$check(array_column($ranks, 'rank') === range(0, 9), 'formRanks: no roster, no names -> 10 fields (API 0..9)');
+$check(array_column($ranks, 'number') === range(1, 10), 'formRanks: display numbers 1..10 like the game');
 $ranks = GuildRankNames::formRanks([], [0 => 1, 3 => 7]);
-$check(array_column($ranks, 'rank') === [0, 1, 2, 3], 'formRanks: roster 0 and 3 -> fields 0..3 incl. gaps');
-$check(array_column($ranks, 'members') === [1, 0, 0, 7], 'formRanks: member counts, 0 for gaps');
-$check(array_column($ranks, 'name') === ['', '', '', ''], 'formRanks: names empty without option');
+$check(array_column($ranks, 'rank') === range(0, 9), 'formRanks: roster 0 and 3 -> still 10 fields (unoccupied ranks above 3 included)');
+$check(array_column($ranks, 'members') === [1, 0, 0, 7, 0, 0, 0, 0, 0, 0], 'formRanks: member counts, 0 for unoccupied ranks');
+$check(array_column($ranks, 'name') === array_fill(0, 10, ''), 'formRanks: names empty without option');
 $ranks = GuildRankNames::formRanks([0 => 'Leitung', 5 => 'Alt'], [0 => 1, 3 => 7]);
-$check(array_column($ranks, 'rank') === [0, 1, 2, 3, 4, 5], 'formRanks: named rank above roster keeps its field');
-$check($ranks[0]['name'] === 'Leitung' && $ranks[5]['name'] === 'Alt' && $ranks[5]['members'] === 0, 'formRanks: names and counts mapped');
+$check($ranks[0]['name'] === 'Leitung' && $ranks[5]['name'] === 'Alt' && $ranks[5]['members'] === 0 && $ranks[3]['members'] === 7, 'formRanks: names and counts mapped by API number');
+$check(array_column(GuildRankNames::formRanks([12 => 'X'], []), 'rank') === range(0, 12), 'formRanks: named rank above 9 keeps its field');
+$check(array_column(GuildRankNames::formRanks([], [11 => 2]), 'rank') === range(0, 11), 'formRanks: roster rank above 9 gets a field');
 $check(count(GuildRankNames::formRanks([], [150 => 1])) === GuildRankNames::MAX_RANK + 1, 'formRanks: capped at MAX_RANK');
 
 // fromFormInput(): Felder -> gespeicherter Text

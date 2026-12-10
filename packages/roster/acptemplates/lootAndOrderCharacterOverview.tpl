@@ -37,7 +37,7 @@
 			{else}
 				<ul>
 					{foreach from=$guildRanks item=guildRank}
-						<li>{lang rank=$guildRank[rank] label=$guildRank[label] members=$guildRank[members] named=$guildRank[named]}wcf.acp.lootandorder.guildRanks.item{/lang}</li>
+						<li>{lang rank=$guildRank[number] label=$guildRank[label] members=$guildRank[members] named=$guildRank[named]}wcf.acp.lootandorder.guildRanks.item{/lang}</li>
 					{/foreach}
 				</ul>
 			{/if}

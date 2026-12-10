@@ -7,8 +7,12 @@ use wcf\system\WCF;
 /**
  * Rangnamen der Gilde (ab 0.7.0). Die Blizzard-API liefert den Rang nur als Zahl (docs/blizzard-api-forever.md,
  * Prüfung 2); die Namen pflegt der Inhaber in der Option „Rangnamen“. Gespeichert wird eine Zeile je Rang
- * („Nummer=Name“); ab 0.7.1 erzeugt das ACP dafür ein Feld je Rang (LootAndOrderGuildRankNamesOptionType).
- * Ränge ohne Namen zeigen wie bis 0.6.1 „Gildenmeister“ (0) bzw. „Rang n“.
+ * („Nummer=Name“, Nummer wie in der API); ab 0.7.1 erzeugt das ACP dafür ein Feld je Rang
+ * (LootAndOrderGuildRankNamesOptionType).
+ *
+ * Zählung: Die API zählt ab 0 (0 = Gildenmeister), das Spiel ab 1 („Rang 1“ = Gildenmeister). Gespeichert wird die
+ * API-Nummer; angezeigt wird ab 0.7.2 die Nummer wie im Spiel (displayNumber()). Ränge ohne Namen zeigen
+ * „Gildenmeister“ (API 0) bzw. „Rang n“ mit n wie im Spiel.
  *
  * parse(), formRanks() und fromFormInput() sind ohne Core aufrufbar (Logiktest tests/roster/guild-rank-names-test.php).
  */
@@ -17,6 +21,12 @@ final class GuildRankNames
     public const MAX_RANK = 99;
 
     public const MAX_NAME_LENGTH = 50;
+
+    /**
+     * Rangplätze im Spiel einschließlich Gildenmeister (ab 0.7.2 immer so viele Felder im ACP). Die API liefert nur
+     * besetzte Ränge und keine Gesamtzahl (docs/roster-package.md, „Versionshinweise 0.7.2“).
+     */
+    public const GAME_RANKS = 10;
 
     /**
      * @var array<int, string>|null
@@ -57,23 +67,33 @@ final class GuildRankNames
     }
 
     /**
-     * Ränge für das Eingabeformular der Option (ab 0.7.1): jede Nummer von 0 bis zur höchsten Nummer, die im Roster
-     * vorkommt oder einen Namen hat; leer ohne beides. Ränge ohne Mitglieder liefert die API nicht; damit sie
-     * trotzdem benannt werden können, zeigt das Formular auch die Nummern dazwischen.
+     * Rangnummer wie im Spiel (ab 1) zur API-Nummer (ab 0).
+     */
+    public static function displayNumber(int $rank): int
+    {
+        return $rank + 1;
+    }
+
+    /**
+     * Ränge für das Eingabeformular der Option: ab 0.7.2 immer GAME_RANKS Felder (API-Nummern 0–9), dazu weitere,
+     * falls Roster oder Option eine höhere Nummer enthalten (höchstens MAX_RANK). Die API liefert nur besetzte
+     * Ränge; feste Felder machen auch unbesetzte Ränge benennbar.
      *
      * @param array<int, string> $names
-     * @param array<int, int> $memberCounts Rangnummer => Mitglieder
-     * @return list<array{rank: int, name: string, members: int}>
+     * @param array<int, int> $memberCounts API-Rangnummer => Mitglieder
+     * @return list<array{rank: int, number: int, name: string, members: int}>
      */
     public static function formRanks(array $names, array $memberCounts): array
     {
-        $numbers = \array_merge(\array_keys($names), \array_keys($memberCounts));
-        if ($numbers === []) {
-            return [];
-        }
+        $max = \max([self::GAME_RANKS - 1, ...\array_keys($names), ...\array_keys($memberCounts)]);
         $ranks = [];
-        for ($rank = 0, $max = \min(\max($numbers), self::MAX_RANK); $rank <= $max; $rank++) {
-            $ranks[] = ['rank' => $rank, 'name' => $names[$rank] ?? '', 'members' => $memberCounts[$rank] ?? 0];
+        for ($rank = 0, $max = \min($max, self::MAX_RANK); $rank <= $max; $rank++) {
+            $ranks[] = [
+                'rank' => $rank,
+                'number' => self::displayNumber($rank),
+                'name' => $names[$rank] ?? '',
+                'members' => $memberCounts[$rank] ?? 0,
+            ];
         }
 
         return $ranks;
@@ -145,6 +165,17 @@ final class GuildRankNames
             return $names[$rank];
         }
 
-        return WCF::getLanguage()->getDynamicVariable('wcf.lootandorder.character.guildRank', ['rank' => $rank]);
+        return self::getFallbackLabel($rank);
+    }
+
+    /**
+     * Anzeige ohne Namen: „Gildenmeister“ (API 0) bzw. „Rang n“ mit n wie im Spiel.
+     */
+    public static function getFallbackLabel(int $rank): string
+    {
+        return WCF::getLanguage()->getDynamicVariable(
+            'wcf.lootandorder.character.guildRank',
+            ['rank' => $rank, 'number' => self::displayNumber($rank)]
+        );
     }
 }

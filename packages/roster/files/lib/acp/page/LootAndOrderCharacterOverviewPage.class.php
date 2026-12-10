@@ -125,6 +125,7 @@ final class LootAndOrderCharacterOverviewPage extends AbstractPage
             $rank = (int)$row['guildRank'];
             $this->guildRanks[] = [
                 'rank' => $rank,
+                'number' => GuildRankNames::displayNumber($rank),
                 'label' => GuildRankNames::getLabel($rank),
                 'named' => isset($named[$rank]),
                 'members' => (int)$row['members'],

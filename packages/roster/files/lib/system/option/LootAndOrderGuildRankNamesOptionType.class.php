@@ -7,8 +7,9 @@ use wcf\system\lootandorder\GuildRankNames;
 use wcf\system\WCF;
 
 /**
- * Optionstyp „Rangnamen“ (ab 0.7.1): ein Textfeld je Rang statt eines Freitexts. Die Rangnummer steht fest vor dem
- * Feld; welche Nummern es gibt, kommt aus dem letzten Gildenabgleich (GuildRankNames::formRanks()). Gespeichert wird
+ * Optionstyp „Rangnamen“ (ab 0.7.1): ein Textfeld je Rang statt eines Freitexts. Die Rangnummer (wie im Spiel, ab
+ * 0.7.2) steht fest vor dem Feld; ab 0.7.2 immer 10 Felder, Mitgliederzahlen aus dem letzten Gildenabgleich
+ * (GuildRankNames::formRanks()). Feldnamen und Speicherung nutzen die API-Nummer (ab 0). Gespeichert wird
  * weiter der Text „Nummer=Name“ je Zeile (GuildRankNames::fromFormInput()), den GuildRankNames::parse() liest.
  *
  * Der Core findet die Klasse über den Optionstyp `lootAndOrderGuildRankNames` (OptionHandler::getClassName(),
@@ -22,13 +23,11 @@ final class LootAndOrderGuildRankNamesOptionType extends AbstractOptionType
     public function getFormElement(Option $option, $value)
     {
         $raw = \is_array($value) ? GuildRankNames::fromFormInput($value) : (string)($value ?? '');
-        $ranks = GuildRankNames::formRanks(GuildRankNames::parse($raw)['names'], GuildRankNames::getMemberCounts());
+        $memberCounts = GuildRankNames::getMemberCounts();
+        $ranks = GuildRankNames::formRanks(GuildRankNames::parse($raw)['names'], $memberCounts);
         foreach ($ranks as &$rank) {
-            // Platzhalter = Anzeige ohne Namen („Gildenmeister“ bzw. „Rang n“)
-            $rank['fallback'] = WCF::getLanguage()->getDynamicVariable(
-                'wcf.lootandorder.character.guildRank',
-                ['rank' => $rank['rank']]
-            );
+            // Platzhalter = Anzeige ohne Namen („Gildenmeister“ bzw. „Rang n“ wie im Spiel)
+            $rank['fallback'] = GuildRankNames::getFallbackLabel($rank['rank']);
         }
         unset($rank);
 
@@ -36,6 +35,7 @@ final class LootAndOrderGuildRankNamesOptionType extends AbstractOptionType
             'option' => $option,
             'ranks' => $ranks,
             'maxLength' => GuildRankNames::MAX_NAME_LENGTH,
+            'synced' => $memberCounts !== [],
         ]);
     }
 

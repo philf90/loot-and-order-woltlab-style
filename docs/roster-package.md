@@ -5,7 +5,8 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.7.1 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-10, Update von Paket 18)**.
+Stand: **0.7.2 gebaut und lokal getestet (2026-12-10), noch nicht auf der Testinstanz; dort läuft 0.7.1 (Update von
+Paket 18)**.
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
 Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
 (Abschnitt „Auswertung der Verknüpfung“).
@@ -21,6 +22,7 @@ Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 C
 - 0.6.1: Tests für den API-Client; zwei Korrekturen der Fehlerbehandlung, die der Test gefunden hat.
 - 0.7.0: Rangnamen im ACP (die API liefert nur Rangnummern).
 - 0.7.1: Rangnamen mit einem Eingabefeld je Rang statt Freitext.
+- 0.7.2: Rangnummern wie im Spiel (ab 1) und immer 10 Felder für die Rangnamen.
 
 Entscheidungen des Projektverantwortlichen vom 2026-12-09 zu den offenen Punkten:
 - Gastzugriff: „Es ist richtig, dass jeder das Roster sehen kann“. Der Wert „ja“ für die Gruppe „Jeder“ auf der
@@ -86,6 +88,70 @@ Danach nur lesend geprüft.
 
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
+
+## Versionshinweise 0.7.2 (2026-12-10)
+
+Anlass: Rückmeldung des Projektverantwortlichen am 2026-12-10 mit einem Bild des Rangdialogs im Spiel (Rang 1
+Gildenmeister, 2 Offizier, 3 Veteran, 4 Mitglied, 5 Initiand, 6 Twink Offizier, 7 Twink): „Es gibt mehr als die
+abgerufenen Ränge 0 - 3. Woher kommt das Delta und wie lässt es sich schließen?“ Freigabe: „Ja, 0.7.2 so bauen.“
+
+Befund:
+- Die API liefert keine Rangliste und keine Rangzahl, nur je Mitglied die Rangnummer (gespeicherte echte Antworten
+  vom 2026-12-09: Gildenobjekt mit Verweisen nur auf Roster, Erfolge und Aktivität; im Roster je Mitglied nur
+  `character` und `rank`; Erfolge und Aktivität ohne Rangdaten). Ränge ohne Mitglieder fehlen deshalb; 0.7.1 zeigte
+  Felder nur bis zur höchsten besetzten Nummer (Testinstanz: 0–3), die Ränge 5–7 des Spiels fehlten.
+- Die API zählt ab 0 (0 = Gildenmeister, belegt in Abschnitt „Auswertung der Verknüpfung“), das Spiel ab 1. Das
+  Roster zeigte deshalb seit 0.1.1 für API-Rang 3 „Rang 3“, im Spiel heißt dieser Rang „Rang 4“.
+- Laut Drittquellen hat das Spiel höchstens 10 Rangplätze einschließlich Gildenmeister
+  (guildorder.com, Seiten „Guild Ranks and the Member Cap“ und „Guild Ranks and Permissions“); eine offizielle
+  Blizzard-Quelle dafür liegt nicht vor. Die einzige Quelle für Zahl und Namen der Ränge ist der Spielclient selbst.
+
+Änderungen:
+- **Nummern wie im Spiel:** Überall, wo eine Rangnummer angezeigt wird, steht jetzt die Nummer des Spiels (API-Nummer
+  + 1): Beschriftung der Felder im ACP, „Rang n“ für Ränge ohne Namen (Gilden-Roster, Meine Charaktere, Box
+  „Main-Charakter“, ACP-Übersicht, ACP-Zuordnung), Zeile „Ränge im Roster“ der ACP-Übersicht. Rang 1 ohne Namen heißt
+  weiter „Gildenmeister“. Neue Methoden `GuildRankNames::displayNumber()` und `getFallbackLabel()`; die
+  Sprachvariable `wcf.lootandorder.character.guildRank` erhält dafür `number`.
+- **Immer 10 Felder** (`GuildRankNames::GAME_RANKS`), auch für unbesetzte Ränge; weitere Felder nur, falls Roster oder
+  Option eine höhere Nummer enthalten (Obergrenze wie bisher 100). Hinter jedem Feld die Mitgliederzahl.
+- **Hinweis ohne Gildenabgleich:** Statt die Felder auszublenden, zeigt das Formular einen Hinweis, dass die
+  Mitgliederzahlen nach dem ersten Abgleich erscheinen; Namen lassen sich schon vorher eintragen
+  (Sprachvariable `….noRanks`, Text neu).
+- **Speicherung unverändert:** Feldnamen und gespeicherter Wert nutzen weiter die API-Nummer (ab 0). Werte aus 0.7.0
+  und 0.7.1 bleiben gültig; ein Wert `3=Mitglied` erscheint jetzt im Feld „Rang 4“.
+- Beschreibung der Option und Meldung zu nicht erkannten Zeilen (de, en) neu; englische Beschreibung der
+  ACP-Übersicht um „(one field per rank)“ ergänzt (in 0.7.1 nur deutsch). Datenbank unverändert.
+
+Einrichtung: Die Namen in die Felder „Rang 1“ bis „Rang n“ genau so eintragen, wie sie im Rangdialog des Spiels
+stehen; nicht genutzte Rangplätze leer lassen.
+
+## Tests 0.7.2 (lokal, 2026-12-10)
+
+- **Build** `scripts/build-roster.sh`: XSD für alle PIP-Dateien, PHP-Syntax, Sprachvariablen vollständig (144
+  verwendet, 150 je Sprache), Logiktests 33/33, 20/20, 12/12 und `guild-rank-names-test.php` 33/33 (neu:
+  `displayNumber()`, immer 10 Felder, Nummern 1–10, höhere Nummern aus Roster oder Option). Archiv 43 746 Byte,
+  SHA-256 `bffccb8f…`.
+- **Mutationsprüfung** der Änderungen: 8 gezielte Fehler (kein Versatz um 1, keine festen 10 Felder, Anzeige-Nummer
+  gleich API-Nummer, keine Obergrenze, hohe benannte Nummer ignoriert, hohe Roster-Nummer ignoriert, 8 statt 10
+  Rangplätze, Mitgliederzahlen verloren), alle 8 vom Test erkannt.
+- **Update** 0.7.1 → 0.7.2 über das ACP der lokalen Instanz (synthetische Fixture-Gilde: API-Rang 0 ×1, 3 ×7; Option
+  vorher `0=Gildenleitung`, `1=Offizier`, `2=Veteran der Gilde`): erfolgreich, keine Seitenfehler; Wert erhalten,
+  Vorlagen identisch mit dem Paket, Sprachvariable mit `{#$number}` (de, en). Formular: 10 Felder „Rang 1“ bis
+  „Rang 10“ (Beschriftung als `label`), vorbelegt „Gildenleitung“, „Offizier“, „Veteran der Gilde“ in Rang 1–3,
+  Mitgliederzahlen 1 bei Rang 1 und 7 bei Rang 4, sonst „derzeit kein Mitglied“; kein Hinweis (Abgleich vorhanden).
+  Gilden-Roster: 1× „Gildenleitung“, 7× „Rang 4“ (vorher „Rang 3“); ACP-Übersicht „Rang 1: Gildenleitung“,
+  „Rang 4: Rang 4 – 7 Mitglieder“.
+- **Namen wie im Spiel gespeichert** (Rang 1–7 aus dem Bild des Inhabers, Rang 8–10 leer): gespeichert
+  `0=Gildenmeister` … `6=Twink`; Gilden-Roster 1× „Gildenmeister“, 7× „Mitglied“; ACP-Übersicht „Rang 1:
+  Gildenmeister“, „Rang 4: Mitglied“. Bildschirmfoto: `docs/images/roster-rank-names-acp.png`.
+- **Felder geleert** (Rang 1 und 4): gespeichert ohne `0=` und `3=`; Roster „Gildenmeister“ (Rückfall für Rang 1) und
+  7× „Rang 4“; Übersicht „kein Name hinterlegt“ bei beiden.
+- **Schmaler Bildschirm** (390 px breit): kein waagerechtes Überlaufen der Seite; die Felder werden schmal, lange
+  Namen wie „Twink Offizier“ sind im Feld nur angeschnitten sichtbar (Eingabe und Speicherung nicht betroffen).
+- `api-client-test.php` 94/94; `scripts/ci/lint.sh` ohne Befund.
+- **Nicht geprüft:** der Hinweis ohne Gildenabgleich im Browser (lokale Testdaten hätten gelöscht werden müssen; die
+  Bedingung ist „keine Mitgliederzahlen“), `character-store-test.php` (Speicherschicht unverändert, braucht leere
+  Testdaten), Rangfilter des Gilden-Rosters einzeln (nutzt `getGuildRankLabel()` wie die Spalte).
 
 ## 0.7.1 auf der Testinstanz (2026-12-10)
 
