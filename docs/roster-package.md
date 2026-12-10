@@ -205,8 +205,8 @@ Cronjob geschieht das für jedes Gildenmitglied etwa stündlich, der Gildenabgle
 Slug-Prüfung der Kontoantwort (0.1.2) vergleicht aber nur Charaktere mit `lastRosterSeen >= lastUpdate`. Die Zahl
 „Slug laut Gildenabgleich“ in der ACP-Übersicht wird deshalb meist 0 von 0 zeigen. Die Frage, die diese Zahl klären
 sollte, ist seit 2026-12-09 beantwortet (`docs/blizzard-api-forever.md` §4, Befund 2); die Regelzählung
-(`lowercase(name-surname)`) ist nicht betroffen. Eine Korrektur bräuchte eine Spalte für die Quelle des Slugs und
-ist eine Entscheidung des Projektverantwortlichen.
+(`lowercase(name-surname)`) ist nicht betroffen. Eine Korrektur bräuchte eine Spalte für die Quelle des Slugs.
+Entscheidung des Projektverantwortlichen (2026-12-10): „Slug-Prüfung so lassen, keine Korrektur nötig“.
 
 ## Tests 0.8.1 (lokal, 2026-12-10)
 
