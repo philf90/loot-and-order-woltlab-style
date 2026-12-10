@@ -6,7 +6,8 @@
  * (StyleCompiler::getFiles über wcf1_package_installation_file_log). Farben daher nur über die Stilvariablen
  * var(--wcf…), damit die Seite zu jedem Stil passt (hell und dunkel). Die Qualitätsfarben des Spiels stehen
  * nur als Rand am Symbol, nie als Schriftfarbe: Grün, Weiß oder Hellblau wären auf hellem Grund unlesbar.
- * Klassen kleingeschrieben (…__icon--rare): LootAndOrderCharacterPage::getSlotView() gibt `quality.type` klein aus.
+ * Klassen kleingeschrieben (…__icon--rare): ArmoryView::slot() (bis 0.8.2 LootAndOrderCharacterPage) gibt `quality.type`
+ * klein aus. Seit 0.8.3 nutzt auch das Bewerbungspaket diese Klassen (Templates __lootAndOrderArmoryDoll/-Panels).
  */
 
 $lootAndOrderArmoryQualities: (

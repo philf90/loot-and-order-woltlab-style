@@ -352,12 +352,13 @@ final class CharacterArmory
 
     /**
      * Item-Symbole, die noch nicht (oder vor über 30 Tagen) gespeichert wurden, abrufen und speichern; setzt
-     * `hasIcon` je Item.
+     * `hasIcon` je Item. Öffentlich seit 0.8.3 (Armory der Bewerbungen; Symbole sind nicht personenbezogen und liegen
+     * für alle in der Roster-Tabelle).
      *
      * @param array<string, array> $items
      * @return array<string, array>
      */
-    private function storeItemIcons(BlizzardApiClient $client, array $items, int $time): array
+    public function storeItemIcons(BlizzardApiClient $client, array $items, int $time): array
     {
         $mediaIDs = \array_values(\array_unique(\array_filter(\array_map(
             static fn (array $item) => $item['mediaID'] ?? null,
@@ -390,13 +391,13 @@ final class CharacterArmory
     }
 
     /**
-     * Setzt `hasIcon` je Item nach den gespeicherten Symbolen.
+     * Setzt `hasIcon` je Item nach den gespeicherten Symbolen (öffentlich seit 0.8.3).
      *
      * @param array<string, array> $items
      * @param ?array<string, int> $known Zeitpunkte je Bildschlüssel; null = aus der Datenbank lesen
      * @return array<string, array>
      */
-    private static function markIcons(array $items, ?array $known = null): array
+    public static function markIcons(array $items, ?array $known = null): array
     {
         $known ??= self::getImageTimes(\array_values(\array_filter(\array_map(
             static fn (array $item) => isset($item['mediaID']) ? "item-{$item['mediaID']}" : null,

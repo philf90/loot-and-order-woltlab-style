@@ -209,14 +209,18 @@ tpl = (stage / "templates/lootAndOrderCharacter.tpl").read_text()
 for st in ("notConfigured", "error"):
     assert f"$armoryStatus === '{st}'" in tpl, st
 needed |= {"wcf.lootandorder.armory.status." + s for s in ("notConfigured", "error", "notFound", "stale")}
-# Qualitätsränder: SCSS-Klassen …__icon--<qualität klein> (LootAndOrderCharacterPage::getSlotView) für genau QUALITIES
+# Qualitätsränder: SCSS-Klassen …__icon--<qualität klein> (ArmoryView::slot(), bis 0.8.2 LootAndOrderCharacterPage) für genau QUALITIES
 scss = (stage / "files/style/lootAndOrderArmory.scss").read_text(encoding="utf-8")
 qmap = re.search(r"\$lootAndOrderArmoryQualities:\s*\((.*?)\);", scss, re.S)
 assert qmap, "quality map missing in lootAndOrderArmory.scss"
 scssQualities = re.findall(r'"([a-z_]+)":\s*#[0-9a-f]{6}', qmap.group(1))
 assert scssQualities == [q.lower() for q in armory["qualities"]], (scssQualities, armory["qualities"])
-page = (stage / "files/lib/page/LootAndOrderCharacterPage.class.php").read_text(encoding="utf-8")
-assert "'quality' => \\strtolower(" in page, "slot quality is no longer lowercased"
+view = (stage / "files/lib/system/lootandorder/ArmoryView.class.php").read_text(encoding="utf-8")
+assert "'quality' => \\strtolower(" in view, "slot quality is no longer lowercased"
+# geteilte Armory-Templates (ab 0.8.3): die Charakterseite bindet beide ein, keines greift auf $character zu
+for t in ("__lootAndOrderArmoryDoll", "__lootAndOrderArmoryPanels"):
+    assert "{include file='" + t + "'" in tpl, t
+    assert "$character" not in (stage / "templates" / (t + ".tpl")).read_text(encoding="utf-8"), t
 # jedes eingebundene Template, das nicht aus dem Core kommt, liegt im Paket
 CORE_TEMPLATES = {"header", "footer", "userMenuSidebar"}
 for p in list((stage / "templates").glob("*.tpl")):
