@@ -1,0 +1,53 @@
+/*
+ * Loot & Order – Bewerbungen: Status-Plaketten (Liste, Detailseite, Statusseite).
+ * Farbpaare aus dem Stil-Paket (docs/design-tokens.md: Schaltflächen loButton--success/--warning/--danger, Stahl,
+ * Gold); Kontrast der Schrift am dunkleren Ende des Verlaufs: Eingegangen 6,36, In Prüfung 7,46, Angenommen 5,34,
+ * Abgelehnt 8,41 : 1. Eigene Werte statt Stilvariablen, damit die Plaketten in jedem Stil gleich aussehen.
+ * Setzt Eigenschaften direkt (nicht die Variablen der Core-Klasse .badge), damit der Dunkelmodus des Core sie nicht
+ * überschreibt.
+ */
+.badge.lootAndOrderApplicationStatus {
+	background-color: #242222;
+	background-image: linear-gradient(to bottom, #3a3533, #242222);
+	border: 1px solid #6e665f;
+	border-radius: 3px;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(0, 0, 0, 0.5);
+	color: #f5c463;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-shadow: none;
+	text-transform: uppercase;
+
+	&--new {
+		background-color: #c98a1c;
+		background-image: linear-gradient(to bottom, #f0b440, #c98a1c);
+		border-color: #ffc64d;
+		color: #1e0e0a;
+	}
+
+	&--review {
+		background-color: #242222;
+		background-image: linear-gradient(to bottom, #3a3533, #242222);
+		border-color: #e9a52b;
+		color: #f5c463;
+	}
+
+	&--accepted {
+		background-color: #0f4a2d;
+		background-image: linear-gradient(to bottom, #1b7a4c, #0f4a2d);
+		border-color: #3fb37a;
+		color: #fff;
+	}
+
+	&--rejected {
+		background-color: #5a0c08;
+		background-image: linear-gradient(to bottom, #9a1610, #5a0c08);
+		border-color: #f43012;
+		color: #fff;
+	}
+
+	&--large {
+		font-size: 14px;
+		padding: 4px 12px;
+	}
+}

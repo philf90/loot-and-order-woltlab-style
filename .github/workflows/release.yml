@@ -1,7 +1,7 @@
 # Veröffentlicht neue Paketversionen nach dem Merge in main (docs/ci.md): baut alle Pakete, legt jede noch nicht
 # veröffentlichte Version unter releases/<paket>/<version>/ ab, committet sie als github-actions[bot] nach main und
-# setzt die Tags style-v<version> / avatars-v<version> / roster-v<version>. Bereits veröffentlichte Versionen müssen byte-gleich gebaut
-# werden, sonst schlägt der Lauf fehl.
+# setzt die Tags style-v<version> / avatars-v<version> / roster-v<version> / applications-v<version>. Bereits
+# veröffentlichte Versionen müssen byte-gleich gebaut werden, sonst schlägt der Lauf fehl.
 name: Release
 
 on:
@@ -40,6 +40,8 @@ jobs:
         run: bash scripts/build-avatars.sh
       - name: Roster-Paket bauen
         run: bash scripts/build-roster.sh
+      - name: Bewerbungs-Paket bauen
+        run: bash scripts/build-applications.sh
       - name: Prüfsummen (SHA256SUMS)
         run: sha256sum -c --quiet SHA256SUMS
       - name: Neue Versionen ablegen

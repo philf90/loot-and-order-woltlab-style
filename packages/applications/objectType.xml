@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/objectType.xsd">
+	<import>
+		<!-- interne Kommentare der Gilde -->
+		<type>
+			<name>de.pf90.lootandorder.application.comment</name>
+			<definitionname>com.woltlab.wcf.comment.commentableContent</definitionname>
+			<classname>wcf\system\comment\manager\LootAndOrderApplicationCommentManager</classname>
+		</type>
+		<!-- Benachrichtigungen „Neue Bewerbung“, „Neue Antwort“ -->
+		<type>
+			<name>de.pf90.lootandorder.application.notification</name>
+			<definitionname>com.woltlab.wcf.notification.objectType</definitionname>
+			<classname>wcf\system\user\notification\object\type\LootAndOrderApplicationUserNotificationObjectType</classname>
+			<category>de.pf90.lootandorder.application</category>
+		</type>
+		<!-- Flood Control: Bewerbungen und Antworten der Bewerber -->
+		<type>
+			<name>de.pf90.lootandorder.application</name>
+			<definitionname>com.woltlab.wcf.floodControl</definitionname>
+		</type>
+		<type>
+			<name>de.pf90.lootandorder.application.reply</name>
+			<definitionname>com.woltlab.wcf.floodControl</definitionname>
+		</type>
+	</import>
+</data>

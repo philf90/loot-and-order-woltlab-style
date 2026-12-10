@@ -89,7 +89,11 @@ html:not(.touch) .wbbBoardNode:hover {
 	color: $lo-node-icon-fg;
 }
 
-.wbbBoardNode__icon > .wbbBoardNode__markAsRead {
+// Verweis-Foren (.wbbBoardNode--externalLink) haben keinen .wbbBoardNode__markAsRead: das Symbol steht direkt als
+// fa-icon im Container und bekommt dieselbe Plakette (sonst weiß auf Pergament, rund 1,8 : 1; Befund 2026-12-10).
+// display: flex statt inline-flex, damit keine Zeilenhöhe unter der Plakette entsteht; die Glyphe bleibt zentriert.
+.wbbBoardNode__icon > .wbbBoardNode__markAsRead,
+.wbbBoardNode--externalLink .wbbBoardNode__icon > fa-icon {
 	align-items: center;
 	background-color: $lo-node-icon-read;
 	border: 1px solid rgba(0, 0, 0, 0.45);

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/page.xsd">
+	<import>
+		<!-- Einstieg für Bewerber (Ziel des Verweises im Forum, E9) -->
+		<page identifier="de.pf90.lootandorder.applications.Apply">
+			<pageType>system</pageType>
+			<controller>wcf\page\LootAndOrderApplyPage</controller>
+			<name language="de">Bewerbung</name>
+			<name language="en">Application</name>
+			<permissions>user.lootandorder.canApply</permissions>
+			<content language="de">
+				<title>Bewerbung</title>
+			</content>
+			<content language="en">
+				<title>Application</title>
+			</content>
+		</page>
+		<page identifier="de.pf90.lootandorder.applications.ApplicationForm">
+			<pageType>system</pageType>
+			<controller>wcf\form\LootAndOrderApplicationForm</controller>
+			<name language="de">Bewerbungsformular</name>
+			<name language="en">Application Form</name>
+			<parent>de.pf90.lootandorder.applications.Apply</parent>
+			<permissions>user.lootandorder.canApply</permissions>
+			<excludeFromLandingPage>1</excludeFromLandingPage>
+			<content language="de">
+				<title>Bewerbung</title>
+			</content>
+			<content language="en">
+				<title>Application</title>
+			</content>
+		</page>
+		<page identifier="de.pf90.lootandorder.applications.ApplicationStatus">
+			<pageType>system</pageType>
+			<controller>wcf\form\LootAndOrderApplicationStatusForm</controller>
+			<name language="de">Status der Bewerbung</name>
+			<name language="en">Application Status</name>
+			<excludeFromLandingPage>1</excludeFromLandingPage>
+			<content language="de">
+				<title>Deine Bewerbung</title>
+			</content>
+			<content language="en">
+				<title>Your Application</title>
+			</content>
+		</page>
+		<page identifier="de.pf90.lootandorder.applications.ApplicationList">
+			<pageType>system</pageType>
+			<controller>wcf\page\LootAndOrderApplicationListPage</controller>
+			<name language="de">Bewerbungen</name>
+			<name language="en">Applications</name>
+			<permissions>mod.lootandorder.canViewApplications</permissions>
+			<excludeFromLandingPage>1</excludeFromLandingPage>
+			<content language="de">
+				<title>Bewerbungen</title>
+			</content>
+			<content language="en">
+				<title>Applications</title>
+			</content>
+		</page>
+		<page identifier="de.pf90.lootandorder.applications.Application">
+			<pageType>system</pageType>
+			<controller>wcf\page\LootAndOrderApplicationDetailPage</controller>
+			<name language="de">Bewerbung (Gilde)</name>
+			<name language="en">Application (Guild)</name>
+			<parent>de.pf90.lootandorder.applications.ApplicationList</parent>
+			<permissions>mod.lootandorder.canViewApplications</permissions>
+			<excludeFromLandingPage>1</excludeFromLandingPage>
+			<content language="de">
+				<title>Bewerbung</title>
+			</content>
+			<content language="en">
+				<title>Application</title>
+			</content>
+		</page>
+	</import>
+</data>

@@ -182,7 +182,9 @@ kommen. Vorher entscheiden, welche Quelle gilt (manuelles Profilfeld oder API).
    serverseitige Prüfung erlaubt. Fertig, wenn Offiziere ohne Rückfragen bewerten können.
    **Stand 2026-12-10:** Der Inhaber verlangt Bewerbungen ohne Benutzerkonto und zuverlässige Kombinationen von Volk
    und Klasse; Bewertung in §7. Entschieden: eigene Bewerbungsseite (Weg C) als Eigenentwicklung, Ausarbeitung nach
-   Abschluss des Rosters, Umsetzung erst nach Freigabe der finalen Ausformulierung.
+   Abschluss des Rosters, Umsetzung erst nach Freigabe der finalen Ausformulierung. Konzept `docs/application-concept.md`,
+   freigegeben 2026-12-10; Stufe 1 umgesetzt als Paket `de.pf90.lootandorder.applications` 0.1.0, lokal getestet
+   (`docs/applications-package.md`).
 5. **Danach:** Rang → Gruppe (danach Discord-Sync), Raid-Rolle im Kalender, Prio-3-Anzeigen.
 
 ## 6. Entscheidungen des Inhabers (getroffen 2026-12-09)
@@ -253,6 +255,12 @@ Ausformulierung: Pflicht-Kontaktweg (E-Mail mit Bestätigung, Battle.net- oder D
 Roster-Pakets), Abhängigkeit von `CharacterRules` aus dem Avatar-Paket.
 
 Bis dahin bleibt das Themenformular „Bewerbung“ auf der Testinstanz unverändert.
+
+**Konzept (Entwurf 2026-12-10):** `docs/application-concept.md`. Es bewertet die beiden Ideen des Inhabers
+(Forenthema mit Link bzw. eigenes Modul), empfiehlt das eigene Modul mit Statuslink und Battle.net-Anmeldung ohne Konto
+und listet die offenen Entscheidungen E1–E9. Entscheidungen des Inhabers vom 2026-12-10 dort in Abschnitt 5
+(u. a. Idee 2, Battle.net Pflicht, nur Link, eigenes Paket, Forum durch Link auf das Formular ersetzen); Folgefragen
+E10–E12 nach Vorschlag entschieden; endgültige Fassung zur Freigabe vorgelegt.
 
 ## 8. Quellen
 

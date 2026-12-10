@@ -1194,6 +1194,45 @@ Angelegt über die regulären ACP-Formulare (Skripte unter `scripts/testenv/`), 
   alles wie vorgesehen.
 - Einzelheiten, Zeiten und Prüfergebnisse: `docs/guild-forum-structure.md`, Abschnitt „Testinstanz“.
 
+### 5c-33. Stil 1.0.2: Symbol der Verweis-Foren (2026-12-10, lokal und Testinstanz)
+
+Freigabe: „Ja, Symbolfarbe im Stil-Paket korrigieren und lokal testen.“ Anlass: Befund bei E9
+(`docs/guild-forum-structure.md`, „Umstellung E9“). Testinstanz nicht verändert (nur GET als Gast), Zielseite nicht
+berührt. Installation auf der Testinstanz danach mit eigener Freigabe („Ja, Stil 1.0.2 auf der Testinstanz
+installieren.“, Tabelle unten).
+
+Markup im Forum 6.2.9 (Forenübersicht der Testinstanz, GET): normale Foren `.wbbBoardNode__icon >
+.wbbBoardNode__markAsRead > …__unreadIcon/__defaultIcon > fa-icon`; Verweis-Foren (`.wbbBoardNode--externalLink`,
+dort Forum 12 und 32) `.wbbBoardNode__icon > fa-icon` ohne Zwischencontainer. Core-CSS: `fa-icon` ist
+`display: inline-flex`, Breite/Höhe über `--icon-size`, Glyphe als Schrift (`size="32"` → 28 px) zentriert; Breite und
+Höhe sind nicht `!important` und lassen sich überschreiben. Korrektur: Selektor
+`.wbbBoardNode--externalLink .wbbBoardNode__icon > fa-icon` in die Plakettenregel aufgenommen (`src/scss/_forum.scss`).
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 12:30 | `LO_WCF_DIR=/var/www/wsc bash scripts/build.sh` (zweimal) | XSD gültig, Kontrastpaare 205/0, scssphp 2.1.0; Paket `ddc5f60f…` (2 154 390 Byte), Import `07752360…` (2 102 336 Byte), beide Läufe byte-gleich |
+| 12:31 | Vorschau Testinstanz `preview-css.cjs` (Forenübersicht, Gast, 1440/390 px) | 0 Probleme, keine Skriptfehler |
+| 12:31 | Geometrie (eigenes Prüfskript, nur GET) | Verweis-Plakette 52 × 52 px bei x = 64 (390 px: 44 × 44 bei x = 32), Titel bei x = 126 (81) – gleich der Plakette und dem Titel von Forum 2; Farbe `#5a3e33`, Symbol weiß |
+| 12:32 | Kontrast der Glyphenfläche (28 × 28 px in der Mitte, Symbol transparent geschaltet, Pixel gegen Weiß) | vorher (installiert 1.0.1) 1,64–1,92 : 1, nachher 9,67 : 1 (Forum 12 und 32, 1440 und 390 px) |
+| 12:33 | lokal: Installation 1.0.1 (`releases/style/1.0.1/`, SHA-256 `5727fbaa…` = Versionshinweise), Update auf 1.0.2 | beide `step=success`, keine Seitenfehler (Paket 12) |
+| 12:34 | `check-frontend.cjs http://localhost`; kompiliertes `style/style-3.css` | 0 Probleme; Regel einschließlich 44-px-Fassung (`max-width: 768px`) enthalten |
+| 12:34 | Deinstallation | `step=success`, kein Stilpaket mehr, Core-Stil wieder Standard (Ausgangszustand) |
+
+Grenze der Messung: `measure-contrast.cjs` misst bei Custom Elements die ganze Elementbox. Beim Verweis ist das jetzt
+die Plakette selbst, deren abgerundete Ecken (6 px) Pergament zeigen; bei 44 px sind das rund 1,6 % der Pixel, und das
+Skript wertet das ungünstigste 1. Perzentil (Ergebnis dort 2,41 : 1 bei 390 px, 1440 px darüber). Diese Pixel liegen
+nicht unter der Glyphe, deshalb oben die Messung der Glyphenfläche. Lokal gibt es kein Forum (lizenziert); die
+Darstellung im Forum ist bis zur Installation auf der Testinstanz nur als Vorschau belegt.
+
+Testinstanz (`claude_test`, `LO_POST_GAP_MS=20000`, eine Anmeldung, Konto 1 nicht verändert):
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 13:04–13:06:23 | `install-package.cjs` (Paket 14: 1.0.1 → 1.0.2, Archiv `ddc5f60f…`) | 5 POST HTTP 200, `step=success`, keine WAF-403, keine Seitenfehler |
+| 13:07 | ausgeliefertes `style-4.css` (GET) | Plakettenregel mit `.wbbBoardNode--externalLink .wbbBoardNode__icon>fa-icon` enthalten |
+| 13:07 | Glyphenfläche und Geometrie am installierten Stil (Gast, ohne eingefügtes CSS) | Forum 12 und 32: 9,67 : 1 bei 1440 und 390 px; 52 × 52 bei x = 64 (44 × 44 bei x = 32), Titel x = 126 (81) wie Forum 2; keine Skriptfehler |
+| 13:08–13:11:31 | QS Chromium nur GET: Gast 12 Seiten (Dashboard, Forum, Board 5, Thema 7, Profil 4, Mitglieder, Mitglieder-Filter, Suche, Suche geöffnet, Menü geöffnet, Anmeldung, Registrierung) × 5 Breiten | 60 Läufe, 0 Befunde (eingeordnet wie bisher: `aria-prohibited-attr` markup 51, `target-size` inline 86 und verdeckt 1, `label-content-name-mismatch` core 14, `button-name` core 1) |
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die
@@ -1351,10 +1390,11 @@ setzen).
    bleiben soll – sie ist Inhalt für den Footer nach Mockup). Falls auf der Testinstanz angelegt: Box „Loot & Order –
    Dein Charakter“ mit `node scripts/testenv/create-character-box.cjs <baseUrl> --revert` entfernen (aktiviert „Angemeldet
    als“ wieder).
-7. Schritt 1 „Basis“ (§5c-32): Testthemen 9, 10, 11 löschen (als Moderator; verschwinden auch mit ihren Foren) und
+7. Schritt 1 „Basis“ (§5c-32): Testthemen 9 und 10 löschen (als Moderator; verschwinden auch mit ihren Foren; Thema 11 seit E9 gelöscht) und
    Benutzer 7 `lo_test_member` und 8 `lo_test_offizier` löschen (ACP → Benutzer). Nur falls die Struktur nicht bleiben
-   soll: Forum-ACP → Themenformulare: Formular 1 löschen; Forum-ACP → Foren: Foren 30, 31, 29, 18, 17, 24, 20–23, 19, 26–28, 25, 14–16, 13 löschen (Unterforen
-   zuerst); ACP → Artikel → Kategorien: 4–7, dann 3 löschen; ACP → Benutzergruppen: Gruppe 7 „Offizier“ löschen.
+   soll: Forum-ACP → Foren: Foren 30, 31, 29, 32, 17, 24, 20–23, 19, 26–28, 25, 14–16, 13 löschen (Unterforen
+   zuerst; Forum 18 und Themenformular 1 sind seit E9 am 2026-12-10 gelöscht, Forum 32 ist der Verweis auf die
+   Bewerbungsseite); ACP → Artikel → Kategorien: 4–7, dann 3 löschen; ACP → Benutzergruppen: Gruppe 7 „Offizier“ löschen.
 8. ACP → Wartung → Daten aktualisieren (Statistiken, Benutzerzähler) und Cache leeren.
 
 Kontrolle: Paketliste und Stilliste bleiben durch das Entfernen der Testdaten unverändert, sofern Schritt 4 das

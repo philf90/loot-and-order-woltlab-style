@@ -48,6 +48,8 @@ jobs:
         run: bash scripts/build-avatars.sh
       - name: Roster-Paket bauen
         run: bash scripts/build-roster.sh
+      - name: Bewerbungs-Paket bauen
+        run: bash scripts/build-applications.sh
       - name: Prüfsummen (SHA256SUMS)
         run: sha256sum -c --quiet SHA256SUMS
       - name: Release-Regeln
@@ -60,5 +62,6 @@ jobs:
             dist/*.tgz
             dist/avatars/*.tar.gz
             dist/roster/*.tar.gz
+            dist/applications/*.tar.gz
           if-no-files-found: error
           retention-days: 30

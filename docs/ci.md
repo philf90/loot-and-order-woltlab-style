@@ -16,18 +16,21 @@ releases/
   avatars/<version>/SHA256SUMS
   roster/<version>/de.pf90.lootandorder.roster_v<version>.tar.gz        Roster-Paket (ab 0.1.0, docs/roster-package.md)
   roster/<version>/SHA256SUMS
+  applications/<version>/de.pf90.lootandorder.applications_v<version>.tar.gz  Bewerbungs-Paket (ab 0.1.0, docs/applications-package.md)
+  applications/<version>/SHA256SUMS
 ```
 
 Eine Version liegt dort, sobald ihr Stand in `main` ist (Workflow „Release“). Zusätzlich setzt der Workflow die Tags
-`style-v<version>`, `avatars-v<version>` und `roster-v<version>`. Eine veröffentlichte Version wird nie geändert oder gelöscht.
+`style-v<version>`, `avatars-v<version>`, `roster-v<version>` und `applications-v<version>`. Eine veröffentlichte Version wird nie geändert oder gelöscht.
 
 ## Ablauf für eine neue Version
 
 1. Änderung auf einem Branch; bei Änderungen am Paketinhalt die Version erhöhen (`src/release.conf` `LO_VERSION`,
    `LO_DATE` bzw. `packages/avatars/release.conf` `AV_VERSION`, `AV_DATE` bzw. `packages/roster/release.conf`
-   `RO_VERSION`, `RO_DATE`) und Versionshinweise schreiben (Stil: Überschrift `## <version>` in
+   `RO_VERSION`, `RO_DATE` bzw. `packages/applications/release.conf` `AP_VERSION`, `AP_DATE`) und Versionshinweise schreiben (Stil: Überschrift `## <version>` in
    `docs/release-notes.md`; Avatar-Paket: `## Versionshinweise <version>` in `docs/avatar-package.md`; Roster-Paket:
-   `## Versionshinweise <version>` in `docs/roster-package.md`). Bei Paketen mit Update-Weg die `fromversion`-Anweisung in `package.xml.in` prüfen.
+   `## Versionshinweise <version>` in `docs/roster-package.md`; Bewerbungs-Paket: `## Versionshinweise <version>` in
+   `docs/applications-package.md`). Bei Paketen mit Update-Weg die `fromversion`-Anweisung in `package.xml.in` prüfen.
 2. Push → Workflow „CI“ prüft (unten); die gebauten Archive stehen 30 Tage als Artefakt `pakete-<commit>` am Lauf
    (für Tests auf der Testinstanz vor dem Merge).
 3. Pull Request nach `main`, Merge nur bei grüner CI.
@@ -40,7 +43,7 @@ Eine Version liegt dort, sobald ihr Stand in `main` ist (Workflow „Release“)
 | Workflow | Auslöser | Job | Prüft |
 |---|---|---|---|
 | CI (`.github/workflows/ci.yml`) | Push auf jeden Branch außer `main`; Pull Requests (aus Forks; für Branches dieses Repositorys zählt der Push-Lauf auf demselben Commit) | `lint` | `scripts/ci/lint.sh`: `bash -n`, `php -l`, `node --check`, Python-Syntax, JSON; keine `.env`-Dateien |
-| | | `build` | alle drei Builds mit allen eingebauten Prüfungen (XSD 6.2.9, SCSS-Testkompilat mit scssphp 2.1.0 des Core, Archivregeln, Avatar-Logiktest, Bildregeln, Roster-Logiktest gegen die bereinigten API-Fixtures, Sprachvariablen-Abdeckung); `SHA256SUMS` im Wurzelverzeichnis; Release-Regeln (`scripts/ci/releases.sh check`) |
+| | | `build` | alle vier Builds mit allen eingebauten Prüfungen (XSD 6.2.9, SCSS-Testkompilat mit scssphp 2.1.0 des Core, Archivregeln, Avatar-Logiktest, Bildregeln, Roster-Logiktest gegen die bereinigten API-Fixtures, Bewerbungs-Regeltest und SCSS-Testkompilat des Bewerbungs-Pakets, Sprachvariablen-Abdeckung); `SHA256SUMS` im Wurzelverzeichnis; Release-Regeln (`scripts/ci/releases.sh check`) |
 | Release (`.github/workflows/release.yml`) | Push auf `main`, manuell | `release` | wie oben, dann `releases.sh publish`, Commit, Tags |
 
 Release-Regeln (`scripts/ci/releases.sh`), geprüft gegen den veröffentlichten Stand auf `origin/main`:
@@ -56,7 +59,7 @@ Lokal dieselben Prüfungen (nach den Builds): `bash scripts/ci/lint.sh`, `git fe
 
 ## Reproduzierbarkeit
 
-Die Archive sind byte-gleich, egal wo gebaut wird: feste Zeitstempel aus `LO_DATE`/`AV_DATE`/`RO_DATE`, sortierte Einträge,
+Die Archive sind byte-gleich, egal wo gebaut wird: feste Zeitstempel aus `LO_DATE`/`AV_DATE`/`RO_DATE`/`AP_DATE`, sortierte Einträge,
 Eigentümer 0, normierte Rechte, `gzip -n`, `LC_ALL=C` in allen Build-Skripten. Für das SCSS-Testkompilat holt
 `scripts/ci/setup-wcf.sh` scssphp und die Core-Mixins aus `github.com/WoltLab/WCF` am selben gepinnten Commit wie die
 XSDs (Tag 6.2.9, `a0c961b3…`; nur lesend, nach `build/wcf/`, nicht versioniert). `update.woltlab.com` wird nicht

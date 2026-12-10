@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/menuItem.xsd">
+	<import>
+		<!-- Liste der Bewerbungen unter „Mitglieder“, nur sichtbar mit „Kann Bewerbungen sehen“ (Rechte der Seite).
+		     Für die Seite „Bewerbung“ gibt es keinen Menüpunkt: Einstieg ist der Verweis im Forum (E9); bei Bedarf im ACP
+		     unter Darstellung → Menüs anlegen. -->
+		<item identifier="de.pf90.lootandorder.applications.ApplicationList">
+			<parent>com.woltlab.wcf.MembersList</parent>
+			<title language="de">Bewerbungen</title>
+			<title language="en">Applications</title>
+			<page>de.pf90.lootandorder.applications.ApplicationList</page>
+		</item>
+	</import>
+</data>
