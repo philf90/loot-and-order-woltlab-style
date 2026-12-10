@@ -1,0 +1,172 @@
+# Bewerbungs-Paket „Loot & Order – Bewerbungen“
+
+Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von Weg C nach dem Konzept
+`docs/application-concept.md` (Entscheidungen E1–E12), Stufe 1 „Grundumfang“ (Konzept 6.8). Auftrag des Inhabers vom
+2026-12-10: „Ja, Stufe 1 nach diesem Konzept umsetzen.“ Quelle `packages/applications/`, Build
+`scripts/build-applications.sh`, Ausgabe `dist/applications/`.
+
+Stand: **0.1.0 gebaut und lokal getestet (2026-12-10). Nicht auf der Testinstanz installiert**; dafür ist die Freigabe
+des Inhabers nötig. Eine echte Anmeldung mit Battle.net ist noch nicht geprüft (Abschnitt „Offen“).
+
+- 0.1.0: Grundumfang (Konzept 6.8 Stufe 1).
+
+## Versionshinweise 0.1.0 (2026-12-10)
+
+Voraussetzungen: WoltLab Suite Core 6.2.9 (nicht 7.0), Roster-Paket ab 0.7.2. Das Paket nutzt den API-Client, die
+Battle.net-Einstellungen (Client-ID, Secret, Region, Gilde) und die Übersetzungen von Volk und Klasse des
+Roster-Pakets. Es legt keine eigenen Zugangsdaten an.
+
+### Für den Bewerber
+
+- Seite **„Bewerbung“** (`index.php?loot-and-order-apply/`), für Gäste und angemeldete Benutzer mit dem Recht
+  „Kann sich bewerben“. Hinweistext aus dem ACP (Option „Hinweis im Bewerbungsformular“). Ohne Client-ID und Secret im
+  Roster-Paket zeigt die Seite nur einen Hinweis, dass Bewerbungen derzeit nicht möglich sind.
+- **Anmeldung mit Battle.net** (Pflicht, E2), Bereich `openid wow.profile`. Der Zugriffstoken wird nur für die
+  Charakterliste genutzt und nicht gespeichert. Angeboten werden nur Charaktere der Fraktion der Gilde (aus dem
+  Gildenobjekt der API). Die Auswahl gilt eine Stunde, danach ist eine neue Anmeldung nötig.
+- **Formular**: Charakter (Name, Volk, Klasse, Stufe aus der API, nicht änderbar), gewünschte Rollen (Pflicht),
+  Spielabende, Onlinezeit, Erfahrung, Motivation (Pflicht), „Gildenregeln gelesen“ und Zustimmung zur
+  Datenschutzerklärung (beide Pflicht, mit Verweis auf die Datenschutzseite des Core). Captcha für Gäste (Captcha-Typ
+  des Core). Flood Control des Core: höchstens 3 Bewerbungen in 24 Stunden.
+- **Statusseite mit persönlichem Link** (`index.php?loot-and-order-application-status/&key=…`): eigene Angaben, Status,
+  Nachrichten der Gilde; Antworten (Klartext mit Zeilenumbrüchen, Captcha für Gäste, höchstens 5 in einer Stunde);
+  Zurückziehen mit Bestätigung, die Bewerbung wird dann sofort gelöscht. Der Link wird nach dem Absenden einmal
+  deutlich angezeigt; keine E-Mail (E3). Die Seite setzt `noindex` und `no-referrer`, damit der Link nicht in
+  Suchmaschinen oder Verweis-Kopfzeilen landet.
+- **Verlorener Link** (E11): erneute Anmeldung mit Battle.net auf der Seite „Bewerbung“. Gibt es zu diesem Konto eine
+  Bewerbung, wird ein neuer Link ausgestellt und der alte ist sofort ungültig.
+- **Angemeldete Benutzer** (E8): Die Bewerbung wird dem Konto zugeordnet; die Seite „Bewerbung“ verweist dann direkt
+  auf die Statusseite, die auch ohne Link erreichbar ist.
+
+### Für die Gilde
+
+- **Liste** „Bewerbungen“ (`index.php?loot-and-order-application-list/`, Menüeintrag unter „Mitglieder“, nur mit dem
+  Recht „Kann Bewerbungen sehen“): Grid View des Core mit Datum, Charakter, Klasse, Stufe, Rollen, Status, letzter
+  Aktivität; Filter nach Klasse und Status; Standardsortierung nach letzter Aktivität. Unter der Liste: die
+  Weiterleitungs-URL für den Blizzard-Client und das Ergebnis des letzten Wartungslaufs.
+- **Detailseite** (`index.php?loot-and-order-application-detail/<ID>/`): alle Angaben, Nachrichten an den Bewerber,
+  interne Kommentare (Kommentarfunktion des Core, für den Bewerber nie sichtbar), Verlauf (wer hat wann was getan).
+- **Aktionen**: „In Prüfung“, „Annehmen“, „Ablehnen“ (beim Annehmen und Ablehnen optional mit Nachricht an den
+  Bewerber, vorbelegt mit dem Text aus dem ACP), Nachricht schreiben, Löschen.
+- **Benachrichtigungen** des Core: neue Bewerbung, neue Antwort des Bewerbers. Empfänger: alle mit „Kann Bewerbungen
+  sehen“, außer dem Auslöser; in den Benachrichtigungseinstellungen abschaltbar (Kategorie „Bewerbungen“).
+
+### Rechte (Gruppenrechte)
+
+| Recht | Gäste | Registrierte | Moderationsgruppen | Administratoren |
+|---|---|---|---|---|
+| Kann sich bewerben (`user.lootandorder.canApply`) | ja | ja | ja | ja |
+| Kann Bewerbungen sehen (`mod.lootandorder.canViewApplications`) | nein | nein | ja | ja |
+| Kann intern kommentieren (`…canCommentApplications`) | nein | nein | ja | ja |
+| Kann dem Bewerber schreiben (`…canMessageApplicants`) | nein | nein | ja | ja |
+| Kann Status ändern (`…canChangeApplicationStatus`) | nein | nein | ja | ja |
+| Kann Bewerbungen löschen (`…canDeleteApplications`) | nein | nein | ja | ja |
+
+„Moderationsgruppen“ sind Gruppen mit „Kann Moderation nutzen“ (`moddefaultvalue`, Konzept 6.4). Die Werte gelten für
+Gruppen, die bei der Installation bestehen. Eine später angelegte Offiziersgruppe bekommt die Rechte im ACP.
+
+### Datenschutz und Aufräumen
+
+- Gespeichert werden die Angaben aus dem Formular und die Daten des gewählten Charakters. Keine E-Mail-Adresse, keine
+  IP-Adresse in der Bewerbung (Flood Control des Core speichert sie getrennt).
+- Der Link ist 160 Bit Zufall (20 Byte); in der Datenbank steht nur sein SHA-256-Hash. Die Battle.net-Konto-ID steht
+  nur als HMAC-SHA-256 mit dem geheimen Schlüssel der Installation (`SIGNATURE_SECRET`), nicht im Klartext.
+- Cronjob (stündlich, „Löscht Bewerbungen nach Ablauf der Fristen und frischt Charakterdaten offener Bewerbungen auf
+  oder entfernt sie“): löscht abgelehnte Bewerbungen 30 Tage nach der Entscheidung, angenommene
+  nach 30 Tagen, Bewerbungen ohne Entscheidung nach 90 Tagen ohne Aktivität (E5). Frischt die Charakterdaten offener
+  Bewerbungen alle 7 Tage auf (höchstens 10 Abrufe je Lauf, nach einem Fehler frühestens nach einem Tag erneut; Daten
+  werden nur übernommen, wenn die Blizzard-Charakter-ID gleich ist). Nach 30 Tagen ohne erfolgreiche Auffrischung
+  entfernt er die Charakterdaten; Name und Freitext bleiben mit dem Hinweis „Charakterdaten veraltet“ (E10).
+- Beim Löschen einer Bewerbung werden Nachrichten, Verlauf, interne Kommentare und Benachrichtigungen mitgelöscht.
+
+### Abweichungen vom Konzept und bewusste Entscheidungen
+
+- **Eine Bewerbung je Battle.net-Konto, nicht nur eine offene.** Das Konzept (6.2) spricht von „einer offenen
+  Bewerbung“. Umgesetzt ist eine Bewerbung je Konto, egal in welchem Status: Wer abgelehnt wurde, kann sich erst nach
+  der Löschung (30 Tage nach der Entscheidung) neu bewerben und landet bis dahin bei seiner alten Bewerbung. Grund: Der
+  Bewerber soll die Entscheidung und die Nachricht der Gilde weiter lesen können. Ebenso stellt die erneute Anmeldung
+  einen neuen Link für jede gespeicherte Bewerbung aus, nicht nur für offene. Ändern lässt sich das, wenn der Inhaber
+  es anders möchte.
+- **Kein Menüeintrag für die Seite „Bewerbung“.** Der Zugang folgt mit der Umstellung im Forum (E9), die erst nach der
+  Prüfung auf der Testinstanz und mit eigener Freigabe erfolgt.
+- **Stufe 2 nicht enthalten:** keine Einladung zur Registrierung in der Nachricht beim Annehmen, keine Zuordnung nach
+  einer späteren Registrierung (Konzept 6.5).
+- Die Detailseite heißt `LootAndOrderApplicationDetailPage`, weil eine Seite `LootAndOrderApplicationPage` dieselbe
+  Adresse wie das Formular `LootAndOrderApplicationForm` (`loot-and-order-application`) hätte; das Formular war lokal
+  damit nicht erreichbar (404).
+
+### Einrichtung (Inhaber)
+
+1. Paket installieren (nach dem Roster-Paket).
+2. Im Blizzard-Entwicklerportal beim bestehenden Client eine zweite Weiterleitungs-URL eintragen:
+   `https://<Seite>/index.php?loot-and-order-application-auth/` (auf der Testinstanz
+   `https://woltlab.pf90.de/index.php?loot-and-order-application-auth/`). Die genaue URL steht auch unter der Liste
+   „Bewerbungen“ und in der ACP-Optionsgruppe.
+3. ACP → Optionen → Loot & Order → Bewerbungen: „Hinweis im Bewerbungsformular“ (mit Datenschutzhinweis, Text vom
+   Inhaber), „Vorbereitete Nachricht beim Annehmen“ und „… beim Ablehnen“.
+4. Gruppenrechte der Offiziersgruppe prüfen (siehe oben).
+5. Captcha des Core prüfen (ACP → Optionen → Sicherheit → Anti-Spam, „Captcha-Art“); ohne Captcha-Art entfällt das
+   Captcha.
+
+## Tests 0.1.0 (lokal, 2026-12-10)
+
+Lokale Instanz mit WoltLab Suite Core 6.2.9 und Roster-Paket 0.7.2. Ohne Blizzard-Zugangsdaten. Die Anmeldung mit
+Battle.net wurde dafür mit einem nur lokal abgelegten Hilfsskript ersetzt: Es legt die Charakterauswahl so in die
+Sitzung, wie es die Anmelde-Aktion nach der Antwort von Blizzard tut, und ruft für den Fall „Bewerbung vorhanden“ die
+echte Methode `processUser()` der Aktion auf. Hilfsskript und Browser-Tests (Playwright) liegen nicht im Repository,
+wie bei den Browser-Tests des Roster-Pakets; das Hilfsskript wurde nach den Tests von der lokalen Instanz entfernt.
+
+- **Build** `scripts/build-applications.sh`: XSD 6.2.9 für alle PIP-Dateien (11 XSDs, Prüfsummen gepinnt), PHP-Syntax,
+  Sprachvariablen vollständig (121 verwendet, 121 je Sprache, keine unbenutzten), Klassen und Vorlagen zu allen
+  Verweisen vorhanden, `application-rules-test.php` 37/37. Archiv 29 403 Byte, SHA-256 `928cd383…`; zweiter Build
+  byte-gleich.
+- **Installation, Deinstallation, Neuinstallation** über das ACP: ohne Fehler. Nach der Deinstallation keine Tabellen,
+  Objekttypen, Optionen oder Seiten des Pakets mehr vorhanden.
+- **Standardrechte** nach der Installation: Administratoren, Moderatoren und die Offiziersgruppe (Moderationsgruppe)
+  haben die fünf Gildenrechte, Gäste, Registrierte und eine Gruppe ohne „Kann Moderation nutzen“ nicht; „Kann sich
+  bewerben“ haben alle.
+- **Browser-Ablauf** 53/53 Prüfungen bestanden:
+  - Seite „Bewerbung“ ohne Zugangsdaten: Hinweis; Anmelde-Aktion ohne Client: 404.
+  - Formular ohne Auswahl, ohne Charaktere und mit abgelaufener Auswahl (> 1 Stunde): Weiterleitung zur Seite
+    „Bewerbung“ mit passendem Hinweis.
+  - Fehlende Pflichtangabe (Motivation, Browserprüfung abgeschaltet): Fehlermeldung, nichts gespeichert. Längen und
+    die übrigen Pflichtfelder wurden im Browser nicht einzeln geprüft.
+  - Nach dem Absenden: in der Datenbank nur der SHA-256-Hash des Links und der HMAC des Kontos; Charakterdaten wie
+    ausgewählt; der Link wird genau einmal angezeigt; Freitext mit Sonderzeichen und Zeilenumbrüchen richtig maskiert.
+  - Statusseite: `noindex` und `no-referrer` gesetzt; falscher oder fehlender Schlüssel: 404; Antwort gespeichert.
+  - Zweite Bewerbung desselben Kontos abgelehnt; erneute Anmeldung über `processUser()`: alter Link 404, neuer Link
+    gültig; anderes Konto kommt zum Formular.
+  - Liste, Detailseite, Verlauf; Nachricht der Gilde; „In Prüfung“, dann „Annehmen“ mit Nachricht; interner
+    Kommentar über die Oberfläche des Core, Zähler aktualisiert.
+  - Benachrichtigungen „neue Bewerbung“ und „neue Antwort“ beim Administrator (der Auslöser war jeweils der Gast),
+    Texte in der Benachrichtigungsliste. Empfang durch Moderatoren- und Offiziersgruppe nicht einzeln geprüft (gleiche
+    Rechteabfrage).
+  - Bewerber sieht Status und Nachrichten, aber keine internen Kommentare und keine Namen der Offiziere.
+  - Registrierter Benutzer ohne Recht: 403 auf Liste und Detailseite.
+  - Angemeldeter Bewerber (E8): Bewerbung dem Konto zugeordnet, Verweis auf der Seite „Bewerbung“, Statusseite ohne
+    Schlüssel erreichbar.
+  - Flood Control: die 6. Antwort in einer Stunde abgelehnt, genau 5 gespeichert.
+  - 390 px Breite: kein waagerechtes Überlaufen.
+  - Zurückziehen löscht Bewerbung, Nachrichten, Verlauf, Kommentare und Benachrichtigungen; Link danach 404. Löschen durch die Gilde
+    funktioniert.
+  - Keine Skriptfehler. Alle HTTP-Fehlerantworten im Lauf waren gewollt (404/403-Prüfungen).
+- **Wartung** (PHP-Test gegen die lokale Datenbank, Profilabruf durch eine Testfunktion ersetzt) 13/14:
+  Löschfristen (löschen und behalten), Entfernen der Charakterdaten nach 30 Tagen, Auffrischung (Erfolg, 404,
+  andere Charakter-ID), Zähler, keine Abrufe für veraltete oder frische Daten, Verlaufseintrag, Wartezeit nach einem
+  Fehler, Abbruch nach einem API-Fehler, Aufräumen. Die eine Abweichung: Der Status des Cronjobs ist im selben Prozess
+  nicht lesbar, weil `RegistryHandler::set()` den eigenen Zwischenspeicher nicht aktualisiert; in einem neuen Prozess
+  ist der gespeicherte Wert vorhanden und richtig. Kein Fehler des Pakets.
+- Bildschirmfoto der Liste mit erfundenen Testcharakteren: `docs/images/applications-list.png`.
+- `scripts/ci/lint.sh` ohne Befund; `scripts/ci/releases.sh check` ohne Befund.
+
+## Offen
+
+- **Echte Anmeldung mit Battle.net** (Konzept 8): ob `/profile/user/wow` ohne Benutzerkonto dieselben Daten liefert
+  und die Fraktionsfilterung stimmt. Nur auf der Testinstanz mit dem Inhaber prüfbar; vorher muss die
+  Weiterleitungs-URL beim Blizzard-Client eingetragen sein.
+- **Profil-API für Charaktere außerhalb der Gilde** (Konzept 8, E10): nicht geprüft. Antwortet sie nicht, greift der
+  Rückfall (Charakterdaten nach 30 Tagen entfernen).
+- **Captcha**: lokal nicht geprüft, weil lokal kein Captcha-Typ eingestellt ist.
+- **E-Mail-Benachrichtigungen** und die Darstellung der ACP-Optionsseite: nicht geprüft.
+- **Text der Datenschutzerklärung und des Hinweistexts**: liefert der Inhaber.
+- Aktueller Wortlaut der Blizzard-API-Nutzungsbedingungen zur Datenhaltung (bisher nur die Datenschutz-FAQ von 2019).

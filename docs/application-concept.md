@@ -1,7 +1,8 @@
 # Konzept: Bewerbung ohne Benutzerkonto (Weg C)
 
-Stand: **Endgültige Fassung zur Freigabe (2026-12-10).** Alle Entscheidungen E1–E12 getroffen (Abschnitt 5 und 7).
-Keine Umsetzung vor der Freigabe dieser Fassung durch den Inhaber. Vorgeschichte und Entscheidung für Weg C: `docs/guild-plugins-evaluation.md` §7. Auftrag des Inhabers vom
+Stand: **Freigegeben (2026-12-10).** Alle Entscheidungen E1–E12 getroffen (Abschnitt 5 und 7). Freigabe des Inhabers:
+„Ja, Stufe 1 nach diesem Konzept umsetzen.“ Stufe 1 ist als Paket `de.pf90.lootandorder.applications` 0.1.0 umgesetzt
+und lokal getestet, Abweichungen und Testnachweise in `docs/applications-package.md`. Vorgeschichte und Entscheidung für Weg C: `docs/guild-plugins-evaluation.md` §7. Auftrag des Inhabers vom
 2026-12-10: „Ja, mit dem Konzept für Weg C beginnen.“ Dazu zwei Ideen des Inhabers (Abschnitt 3 und 4).
 
 Kennzeichnung in diesem Dokument: **geprüft** = im Quelltext von WoltLab Suite Core 6.2.9, auf der Testinstanz oder in
