@@ -70,7 +70,10 @@ Nachweis 2026-12-09 (frischer Klon, `LC_ALL=C`, Core aus GitHub statt der lokale
 Testinstanz getesteten und abgenommenen Archiven. Erster Lauf auf GitHub (Commit `340db30`, Ubuntu 24.04): `lint` und
 `build` grün auf beiden Branches, dieselben drei Prüfsummen (Hinweise am Prüflauf). Erster Release-Lauf nach dem Merge von
 #3 (`3df251d`): grün, Bot-Commit `3ed043b` mit `releases/style/1.0.1/` und `releases/avatars/1.1.0/`, Tags
-`style-v1.0.1` und `avatars-v1.1.0`; `sha256sum -c` in beiden Ordnern OK, Prüfsummen wie oben. Die Regeln oben wurden in einem Sandkasten-Repository mit zehn Fällen
+`style-v1.0.1` und `avatars-v1.1.0`; `sha256sum -c` in beiden Ordnern OK, Prüfsummen wie oben. Release nach dem Merge
+von #8 (`decddcb`, 2026-12-10): grün, Bot-Commit `58d49d0` mit `releases/style/1.0.2/` und
+`releases/applications/0.1.2/`, Tags `style-v1.0.2` und `applications-v0.1.2`; Prüfsummen `ddc5f60f…`, `07752360…`,
+`08068220…` = die lokal und auf der Testinstanz getesteten Archive. Die Regeln oben wurden in einem Sandkasten-Repository mit zehn Fällen
 geprüft (neu, Veröffentlichung, erneuter Lauf ohne Änderung, Prüfung gegen veröffentlichten Stand; Inhalt geändert ohne
 Version, neue Version ohne Versionshinweise, mit Versionshinweisen, niedrigere Version, Änderung an `releases/`,
 Version mit Leerzeichen) – Ergebnis jeweils wie erwartet (`docs/development-environment.md` §5c-30).

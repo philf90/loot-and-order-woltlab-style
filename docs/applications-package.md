@@ -5,7 +5,9 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 2026-12-10: „Ja, Stufe 1 nach diesem Konzept umsetzen.“ Quelle `packages/applications/`, Build
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
-Stand: **0.1.2 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-10, Update von Paket 19)**. Die echte
+Stand: **0.1.2 gebaut, lokal getestet, auf der Testinstanz installiert (2026-12-10, Update von Paket 19) und abgenommen
+(2026-12-10: „Bewerbungen 0.1.2 abgenommen, PR mergen“)**. Veröffentlicht mit PR #8 (Merge `decddcb`): Bot-Commit
+`58d49d0`, `releases/applications/0.1.2/`, Tag `applications-v0.1.2`, Prüfsumme `08068220…` = getestetes Archiv. Die echte
 Anmeldung mit Battle.net hat der Inhaber unter 0.1.0 bis zur Charakterauswahl durchlaufen (Abschnitt „Rückmeldung zu
 0.1.0“).
 
