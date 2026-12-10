@@ -1,5 +1,28 @@
 # Versionshinweise – Loot & Order – Horde Edition
 
+## 1.0.2 (2026-12-10) – Symbol der Verweis-Foren
+
+Stand: gebaut und lokal getestet (2026-12-10); Testinstanz und Zielseite: noch nicht (Freigabe offen). Anlass: Befund
+bei der Forenumstellung E9 (`docs/guild-forum-structure.md`), Freigabe „Ja, Symbolfarbe im Stil-Paket korrigieren und
+lokal testen.“
+
+| Datei | Größe | SHA-256 |
+|---|---|---|
+| `de.pf90.lootandorder.style_v1.0.2.tar.gz` (Paket, empfohlen) | 2 154 390 Byte | `ddc5f60f07578f0309b7211747e79a0e41138a11fd2d51af51fefd4a5d4a069c` |
+| `de.pf90.lootandorder.style_v1.0.2_import.tgz` (nur Stil, ohne Cinzel) | 2 102 336 Byte | `077523604212f545561ef33d9ad3b81927161734d68b43eb4ba3b71da077e8a5` |
+
+- **Verweis-Foren (Forentyp „Externer Verweis“):** Das Symbol (z. B. Globus) steht jetzt auf derselben dunkelbraunen
+  Plakette wie bei normalen Foren (52 × 52 px, ab 768 px Breite abwärts 44 × 44 px). Bisher war es weiß direkt auf dem
+  Pergament (gemessen 1,64–1,92 : 1, WCAG 1.4.11 verlangt 3 : 1); jetzt 9,67 : 1. Ursache: Verweis-Foren haben im
+  Forum kein `.wbbBoardNode__markAsRead`, an dem die Plakette hing (`src/scss/_forum.scss`). Sonst keine Änderung;
+  native Variablen unverändert.
+- **Update-Weg:** aus `1.*` (vorhanden seit 1.0.1) und `0.*`.
+- Getestet: Build zweimal byte-gleich, SCSS-Testkompilat (scssphp 2.1.0), Kontrastpaare 205/0; lokal Installation
+  1.0.1 (aus `releases/`) → Update 1.0.2 `step=success`, Regel im kompilierten Stil-CSS, Frontend-Prüfung 0 Probleme,
+  danach deinstalliert. Darstellung im Forum vorab ohne Installation auf der Testinstanz (nur GET, neues CSS im Browser
+  eingefügt; lokal gibt es kein Forum): Forum 12 und 32 bei 1440/390 px, Lage und Größe gleich den normalen Foren,
+  keine Skriptfehler. Einzelheiten `docs/development-environment.md` §5c-33.
+
 ## Avatar-Paket 1.1.0 (2026-12-09) – Stil bleibt 1.0.1
 
 Stand: gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-09, Paket 13: 1.0.0 → 1.1.0); abgenommen 2026-12-09 („Ja, abgenommen“). Anlass:

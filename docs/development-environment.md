@@ -1194,6 +1194,35 @@ Angelegt über die regulären ACP-Formulare (Skripte unter `scripts/testenv/`), 
   alles wie vorgesehen.
 - Einzelheiten, Zeiten und Prüfergebnisse: `docs/guild-forum-structure.md`, Abschnitt „Testinstanz“.
 
+### 5c-33. Stil 1.0.2: Symbol der Verweis-Foren (2026-12-10, lokal; Testinstanz nur lesend)
+
+Freigabe: „Ja, Symbolfarbe im Stil-Paket korrigieren und lokal testen.“ Anlass: Befund bei E9
+(`docs/guild-forum-structure.md`, „Umstellung E9“). Testinstanz nicht verändert (nur GET als Gast), Zielseite nicht
+berührt.
+
+Markup im Forum 6.2.9 (Forenübersicht der Testinstanz, GET): normale Foren `.wbbBoardNode__icon >
+.wbbBoardNode__markAsRead > …__unreadIcon/__defaultIcon > fa-icon`; Verweis-Foren (`.wbbBoardNode--externalLink`,
+dort Forum 12 und 32) `.wbbBoardNode__icon > fa-icon` ohne Zwischencontainer. Core-CSS: `fa-icon` ist
+`display: inline-flex`, Breite/Höhe über `--icon-size`, Glyphe als Schrift (`size="32"` → 28 px) zentriert; Breite und
+Höhe sind nicht `!important` und lassen sich überschreiben. Korrektur: Selektor
+`.wbbBoardNode--externalLink .wbbBoardNode__icon > fa-icon` in die Plakettenregel aufgenommen (`src/scss/_forum.scss`).
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 12:30 | `LO_WCF_DIR=/var/www/wsc bash scripts/build.sh` (zweimal) | XSD gültig, Kontrastpaare 205/0, scssphp 2.1.0; Paket `ddc5f60f…` (2 154 390 Byte), Import `07752360…` (2 102 336 Byte), beide Läufe byte-gleich |
+| 12:31 | Vorschau Testinstanz `preview-css.cjs` (Forenübersicht, Gast, 1440/390 px) | 0 Probleme, keine Skriptfehler |
+| 12:31 | Geometrie (eigenes Prüfskript, nur GET) | Verweis-Plakette 52 × 52 px bei x = 64 (390 px: 44 × 44 bei x = 32), Titel bei x = 126 (81) – gleich der Plakette und dem Titel von Forum 2; Farbe `#5a3e33`, Symbol weiß |
+| 12:32 | Kontrast der Glyphenfläche (28 × 28 px in der Mitte, Symbol transparent geschaltet, Pixel gegen Weiß) | vorher (installiert 1.0.1) 1,64–1,92 : 1, nachher 9,67 : 1 (Forum 12 und 32, 1440 und 390 px) |
+| 12:33 | lokal: Installation 1.0.1 (`releases/style/1.0.1/`, SHA-256 `5727fbaa…` = Versionshinweise), Update auf 1.0.2 | beide `step=success`, keine Seitenfehler (Paket 12) |
+| 12:34 | `check-frontend.cjs http://localhost`; kompiliertes `style/style-3.css` | 0 Probleme; Regel einschließlich 44-px-Fassung (`max-width: 768px`) enthalten |
+| 12:34 | Deinstallation | `step=success`, kein Stilpaket mehr, Core-Stil wieder Standard (Ausgangszustand) |
+
+Grenze der Messung: `measure-contrast.cjs` misst bei Custom Elements die ganze Elementbox. Beim Verweis ist das jetzt
+die Plakette selbst, deren abgerundete Ecken (6 px) Pergament zeigen; bei 44 px sind das rund 1,6 % der Pixel, und das
+Skript wertet das ungünstigste 1. Perzentil (Ergebnis dort 2,41 : 1 bei 390 px, 1440 px darüber). Diese Pixel liegen
+nicht unter der Glyphe, deshalb oben die Messung der Glyphenfläche. Lokal gibt es kein Forum (lizenziert); die
+Darstellung im Forum ist bis zur Installation auf der Testinstanz nur als Vorschau belegt.
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die

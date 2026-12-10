@@ -295,7 +295,7 @@ Freigabe: „Ja, Forenumstellung (E9) auf der Testinstanz durchführen.“ Das p
 (Forum 18, mit Testthema 11) und das Themenformular „Bewerbung“ sind gelöscht; an ihrer Stelle steht der Verweis
 „Bewerbung einreichen“ (Forum 32, Typ „Externer Verweis“) auf `index.php?loot-and-order-apply/`. Gäste sehen ihn und
 kommen mit einem Klick auf die Bewerbungsseite. Protokoll, Texte und Prüfung: `docs/guild-forum-structure.md`
-„Umstellung E9“. Befund dabei (Stil-Paket): Das Symbol von Verweis-Foren ist auf Pergament kaum sichtbar.
+„Umstellung E9“. Befund dabei (Stil-Paket): Das Symbol von Verweis-Foren ist auf Pergament kaum sichtbar; behoben in Stil 1.0.2.
 
 ## Offen
 

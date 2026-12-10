@@ -1,16 +1,16 @@
 # Installation, Update und Deinstallation
 
-Stand: 2026-12-09, Stil **1.0.1** (Versionshinweise `docs/release-notes.md`; gegenüber 1.0.0 nur die Darstellung der
-Paket-Avatare und der Update-Weg aus 1.x). Alle Angaben unten sind in einer
+Stand: 2026-12-10, Stil **1.0.2** (Versionshinweise `docs/release-notes.md`; gegenüber 1.0.1 nur das Symbol der
+Verweis-Foren, gegenüber 1.0.0 zusätzlich die Darstellung der Paket-Avatare und der Update-Weg aus 1.x). Alle Angaben unten sind in einer
 frisch installierten WoltLab Suite 6.2.9 getestet (lokal; 0.6.36 in `development-environment.md` §5c-26, 1.0.0 in
-§5c-27, 1.0.1 als Update lokal in §5c-28), sofern nicht ausdrücklich „nicht getestet“ dasteht. Menünamen sind die
+§5c-27, 1.0.1 als Update lokal in §5c-28, 1.0.2 als Update lokal in §5c-33), sofern nicht ausdrücklich „nicht getestet“ dasteht. Menünamen sind die
 deutschen Bezeichnungen des Core (`language/1_wcf.acp.menu.php`), dazu die ACP-Adresse.
 
 ## 1. Voraussetzungen
 
 - WoltLab Suite Core **6.2.9** oder neuer innerhalb von 6.x (`package.xml`: `requiredpackage minversion="6.2.9"`,
   ausgeschlossen ab `7.0.0 Alpha 1`). Weitere Pakete sind nicht nötig.
-- PHP-Uploadgrenze größer als das Archiv: Das Paket 1.0.1 hat 2 154 243 Byte (1.0.0: 2 154 225). Eine Grenze von 2 MB reicht **nicht**
+- PHP-Uploadgrenze größer als das Archiv: Das Paket 1.0.2 hat 2 154 390 Byte (1.0.1: 2 154 243). Eine Grenze von 2 MB reicht **nicht**
   (Testinstanz 2026-12-07: Ablehnung „größer als das PHP-Limit upload_max_filesize und/oder post_max_size“ schon bei
   2 147 426 Byte). Die Testinstanz und laut Projektverantwortlichem auch die Zielseite haben 16M.
 - Benutzer mit dem Recht, Pakete zu installieren.
@@ -25,10 +25,12 @@ nicht nötig. Prüfen nach dem Herunterladen: im Versionsordner `sha256sum -c SH
 
 | Datei | Inhalt | Verwendung |
 |---|---|---|
-| `de.pf90.lootandorder.style_v1.0.1.tar.gz` | Paket: `package.xml`, `files.tar` (Cinzel + OFL-Lizenz → `font/lootandorder/`), `style.tgz` | **empfohlen** – Installation und Update |
-| `de.pf90.lootandorder.style_v1.0.1_import.tgz` | nur Stilarchiv (`style.xml`, `variables.xml`, `images.tar`, `coverPhoto.jpg`), **ohne Cinzel** | Notlösung ohne Paketverwaltung (§6) |
+| `de.pf90.lootandorder.style_v1.0.2.tar.gz` | Paket: `package.xml`, `files.tar` (Cinzel + OFL-Lizenz → `font/lootandorder/`), `style.tgz` | **empfohlen** – Installation und Update |
+| `de.pf90.lootandorder.style_v1.0.2_import.tgz` | nur Stilarchiv (`style.xml`, `variables.xml`, `images.tar`, `coverPhoto.jpg`), **ohne Cinzel** | Notlösung ohne Paketverwaltung (§6) |
 | `SHA256SUMS` | Prüfsummen beider Dateien | `sha256sum -c SHA256SUMS` |
 
+Prüfsummen 1.0.2: Paket `ddc5f60f07578f0309b7211747e79a0e41138a11fd2d51af51fefd4a5d4a069c` (2 154 390 Byte),
+Importarchiv `077523604212f545561ef33d9ad3b81927161734d68b43eb4ba3b71da077e8a5` (2 102 336 Byte).
 Prüfsummen 1.0.1: Paket `5727fbaa927b5d0265549018ae76843c4228a66d49bf196ee140a515d46b90d3` (2 154 243 Byte),
 Importarchiv `d03ba7115adbd57e56cd67e86d45f258bf8b6cd8cbfb6fedd75240d9c4ec19d9` (2 102 201 Byte).
 Prüfsummen 1.0.0: Paket `76cb157307fa75774bbcdf3cda8079be664a2b28209378a4d68cde07a5ca9aac` (2 154 225 Byte),
@@ -49,7 +51,7 @@ Nicht im Paket (bewusst, der Stil kommt ohne Templates aus und funktioniert ohne
 Box „Dein Charakter“, Gildenzeile im Footer. Vorlagen und Anlage: `content/README.md` und die Skripte
 `scripts/testenv/create-hero-box.cjs`, `create-character-box.cjs`, `create-footer-box.cjs`; danach im ACP unter
 **Boxen** frei bearbeitbar. Das Avatar-Paket (`de.pf90.lootandorder.avatars`, `docs/avatar-package.md`) ist ein
-eigenes Paket; ab Avatar-Paket 1.0.0 gehört Stil 1.0.1 dazu (beide zusammen aktualisieren).
+eigenes Paket; ab Avatar-Paket 1.0.0 gehört Stil 1.0.1 oder neuer dazu (beide zusammen aktualisieren).
 
 **Nach der Installation des Avatar-Pakets auf der Zielseite einmal prüfen** (Entscheidung 2026-12-09: „Belassen, auf
 der Zielseite prüfen“; ab Avatar-Paket 1.1.0 angepasst): Im eigenen Profil „Profil bearbeiten“ öffnen. Erwartet: ohne
