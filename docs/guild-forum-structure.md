@@ -279,14 +279,49 @@ Name als fester Text oder als Sprachvariable gespeichert ist. Wie sich die zwei 
 auswirken, hängt davon ab, wie WoltLab die Werte mehrerer Gruppen verrechnet; das ist ohne Forum-Quelltext nicht
 geprüft. Nichts geändert (Auftrag: nur prüfen).
 
-Offen vor Schritt 3: Entscheidung des Inhabers, ob das Bewerbungs-Paket installiert wird (Entscheidung 2026-12-09:
-Installation auf der Zielseite durch den Projektverantwortlichen). Ohne das Paket führt der Verweis „Bewerbung
-einreichen“ aus Schritt 5 ins Leere. Schritt 7 (Prüfung als Gast) ist im Wartungsmodus nicht aussagekräftig.
+### Schritte 3–7 und Anpassung der Gruppe „Offizier“ (2026-12-10)
+
+Freigabe: „Ja, Bewerbungs-Paket 0.1.2 installieren und weitermachen. Wartungsmodus für Prüfung als Gast ausschalten,
+nach Abschluss der Prüfung wieder einschalten. Die zwei abweichenden Werte bitte anpassen.“ Alle Läufe mit
+`LO_POST_GAP_MS=20000`, Anmeldung `lao_bot`; alle POST-Anfragen HTTP 200, keine Sperre. Zeiten in UTC.
+
+| Was | Zeit | Ergebnis |
+|---|---|---|
+| 3: Bewerbungs-Paket 0.1.2 (`install-package.cjs`, Archiv aus `releases/applications/0.1.2/`, SHA-256 gegen `SHA256SUMS` geprüft) | 14:13:31–14:16:30 | `step=success`, **Paket 14** „Loot & Order – Bewerbungen“ 0.1.2, keine Seitenfehler |
+| Gruppe „Offizier“: `user.board.maxPostLength` und `user.board.floodControlTime` auf die Werte der Moderatoren | 14:17:05–14:17:24 | nachgelesen: 100000 und 0; keine andere Option geändert; Unterschied zu den Moderatoren jetzt nur noch `admin.general.canUseAcp` und `admin.lootandorder.canAssignCharacters` |
+| 4: Probelauf (`LO_DRY_RUN`) für Offiziersbereich, Ankündigungen, Abwesenheiten, Bewerbung einreichen | 14:17:47–14:22:58 | Gruppen, Rechte-Optionen und Felder gefunden; nicht abgeschickt (danach weiter 2 Foren) |
+| 5: Foren (`create-guild-boards.cjs`) | 14:23:15–14:58:20 | **Foren 3–21** in der Reihenfolge der Tabelle oben (Kategorien 3, 7, 9, 15, 19; Verweis „Bewerbung einreichen“ = 8; Abwesenheiten 14; Offiziersbesprechung 20, Bewerbungsbesprechung 21); 106 POST |
+| Nachlese Forenrechte (`update-guild-board-acl.cjs`, speichert nur bei Abweichung) | 14:58:38–15:01:17 | 4, 5, 14, 19: gespeicherte Rechte gleich der Vorgabe, nichts gespeichert |
+| 6: Artikel-Kategorien (`create-article-categories.cjs`) | 15:01:37–15:06:37 | **Kategorien 3–7** (Guides 3, Einsteiger 4, Klassen 5, Dungeons & Raids 6, Berufe 7) |
+| 7: Prüfung als Administrator (`check-guild-permissions.cjs`, im Wartungsmodus) | nach 15:06 | alle 19 Einträge in der Liste und aufrufbar, „Thema erstellen“ in allen Foren außer Kategorien (404 = leeres Forum, wie auf der Testinstanz) |
+| Wartungsmodus aus (ACP → Optionen, Seite 8, Feld `offline`) | 15:09:02 | nachgelesen: aus |
+| 7: Prüfung als Gast (`check-guild-permissions.cjs --guest`, Prüfskript für Verweis und Bewerbungsseite) | 15:09–15:10 | siehe unten |
+| Wartungsmodus wieder an | 15:11:03 | nachgelesen: an; Frontend danach wieder HTTP 503 |
+
+Prüfung als Gast: Startseite 200; Ankündigungen, Gildeninfo, Vorstellungen, Gildenleben-Foren und Taverne in der Liste,
+aufrufbar, ohne „Thema erstellen“; **Abwesenheiten (14) und Offiziersbereich (19–21) nicht in der Liste, HTTP 403**.
+Der Verweis „Bewerbung einreichen“ steht in der Forenliste und führt auf `index.php?loot-and-order-apply/`
+(Überschrift „Bewerbung“, HTTP 200, Anmelde-Verweis zu Battle.net vorhanden, kein Hinweis auf fehlende Zugangsdaten);
+keine Seitenfehler, keine Anfragen an fremde Hosts.
+
+Rechte nach der Installation (ACP, nur lesend): „Kann sich bewerben“ alle Gruppen; die fünf Bewerbungs-Moderationsrechte
+nur Administratoren, Moderatoren und Offizier. **Befund:** „Kann das Gilden-Roster sehen“ ist für „Jeder“ und „Gäste“
+auf Nein (Registrierte Benutzer, Administratoren, Moderatoren, Offizier: Ja). Auf der Testinstanz sehen Gäste das
+Roster, und der Inhaber hat am 2026-12-09 entschieden, dass alle das Roster sehen dürfen. Nicht geändert (nicht
+beauftragt).
+
+Nicht geprüft: Sicht eines Offiziers und eines Mitglieds (keine Testkonten auf der Zielseite; Gruppe „Offizier“ ohne
+Mitglieder), Offiziers-ACP-Menü, echte Bewerbung mit Battle.net (Weiterleitungs-URL
+`https://lootandorder.de/index.php?loot-and-order-application-auth/` im Blizzard-Entwicklerportal nicht einsehbar),
+Optionstexte und Captcha des Bewerbungs-Pakets (Einrichtung durch den Inhaber, `docs/applications-package.md`), die
+übrigen Felder der Optionsseite 8 vor und nach dem Speichern (gespeichert wurde das Formular unverändert bis auf
+`offline`).
 
 ## Offene Punkte (Stand 2026-12-10)
 
-- **Übertragung auf die Zielseite** (vom Inhaber am 2026-12-10 für später vorgemerkt; Schritte 1 und 2 erledigt, siehe
-  „Zielseite“): mit denselben Skripten über die
+- **Übertragung auf die Zielseite:** Schritte 1–7 erledigt am 2026-12-10 (Abschnitt „Zielseite“). Offen dort: Roster
+  für Gäste (Befund oben), Einrichtung des Bewerbungs-Pakets durch den Inhaber, Prüfung als Offizier, sobald die
+  Gruppe Mitglieder hat. Ursprünglicher Plan: mit denselben Skripten über die
   ACP-Formulare, Reihenfolge Bestandsaufnahme (nur lesend) → Gruppe „Offizier“ → Bewerbungs-Paket (für den Verweis
   „Bewerbung einreichen“) → Foren (vorher Probelauf `LO_DRY_RUN`) → Artikel-Kategorien → Prüfung als Gast und
   Administrator. Voraussetzungen:
@@ -297,4 +332,4 @@ einreichen“ aus Schritt 5 ins Leere. Schritt 7 (Prüfung als Gast) ist im Wart
 - **Bewerbung ohne Benutzerkonto:** erledigt. Eigene Bewerbungsseite (Bewerbungs-Paket, `docs/applications-package.md`),
   auf der Testinstanz seit 2026-12-10; Forum „Bewerbung einreichen“ ist ein Verweis dorthin (E9, oben).
 - **Symbol der Verweis-Foren** kaum sichtbar (Befund oben): behoben in Stil 1.0.2 (auf der Testinstanz seit
-  2026-12-10); Zielseite mit dem nächsten Stil-Update.
+  2026-12-10); auf der Zielseite ist Stil 1.0.2 installiert (Paketliste 2026-12-10, 14:50).
