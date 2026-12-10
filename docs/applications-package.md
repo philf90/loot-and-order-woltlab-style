@@ -158,6 +158,8 @@ wie bei den Browser-Tests des Roster-Pakets; das Hilfsskript wurde nach den Test
   ist der gespeicherte Wert vorhanden und richtig. Kein Fehler des Pakets.
 - Bildschirmfoto der Liste mit erfundenen Testcharakteren: `docs/images/applications-list.png`.
 - `scripts/ci/lint.sh` ohne Befund; `scripts/ci/releases.sh check` ohne Befund.
+- CI-Lauf 48530900200 (Commit `3c9fa73`): `lint` und `build` grün; CI-Build gleich dem lokalen Build: 29 403 Byte,
+  SHA-256 `928cd383…`.
 
 ## Offen
 
