@@ -258,7 +258,7 @@ Bis dahin bleibt das Themenformular „Bewerbung“ auf der Testinstanz unverän
 (Forenthema mit Link bzw. eigenes Modul), empfiehlt das eigene Modul mit Statuslink und Battle.net-Anmeldung ohne Konto
 und listet die offenen Entscheidungen E1–E9. Entscheidungen des Inhabers vom 2026-12-10 dort in Abschnitt 5
 (u. a. Idee 2, Battle.net Pflicht, nur Link, eigenes Paket, Forum durch Link auf das Formular ersetzen); Folgefragen
-E10–E12 offen.
+E10–E12 nach Vorschlag entschieden; endgültige Fassung zur Freigabe vorgelegt.
 
 ## 8. Quellen
 

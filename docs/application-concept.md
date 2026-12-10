@@ -1,7 +1,7 @@
 # Konzept: Bewerbung ohne Benutzerkonto (Weg C)
 
-Stand: **Entscheidungen E1–E9 getroffen (2026-12-10), Folgefragen E10–E12 offen.** Keine Umsetzung vor der Freigabe
-der endgültigen Fassung durch den Inhaber. Vorgeschichte und Entscheidung für Weg C: `docs/guild-plugins-evaluation.md` §7. Auftrag des Inhabers vom
+Stand: **Endgültige Fassung zur Freigabe (2026-12-10).** Alle Entscheidungen E1–E12 getroffen (Abschnitt 5 und 7).
+Keine Umsetzung vor der Freigabe dieser Fassung durch den Inhaber. Vorgeschichte und Entscheidung für Weg C: `docs/guild-plugins-evaluation.md` §7. Auftrag des Inhabers vom
 2026-12-10: „Ja, mit dem Konzept für Weg C beginnen.“ Dazu zwei Ideen des Inhabers (Abschnitt 3 und 4).
 
 Kennzeichnung in diesem Dokument: **geprüft** = im Quelltext von WoltLab Suite Core 6.2.9, auf der Testinstanz oder in
@@ -91,6 +91,9 @@ Menüpunkt, Liste, Detailseite, Rechten, Kommentaren und Aktionen.
 | E7 | Battle.net-Registrierung für Mitglieder | „ja, gerne später als eigener Baustein“ | nicht Teil dieses Moduls |
 | E8 | Formular auch für Registrierte | „ja. Eventuell bieten sich hier dann mehr Möglichkeiten oder Rechte während der Bewerbungsphase für registrierte Benutzer. später zu prüfen und zu evaluieren“ | Bewerbung wird dem Konto zugeordnet; weitere Möglichkeiten später |
 | E9 | Themenformular und Forum | „Forum entfernen. Durch einen Link ersetzen, der auf das Formular zeigt“ | erst, wenn das Modul auf der Testinstanz läuft (6.9) |
+| E10 | 30-Tage-Regel bei offenen Bewerbungen | „dein Vorschlag“ | Auffrischen alle 7 Tage, nach 30 Tagen ohne Erfolg Charakterdaten entfernen (6.6) |
+| E11 | Verlorener Link | „dein Vorschlag“ | neuer Link nach erneuter Battle.net-Anmeldung; Konto-ID nur als Hash; eine offene Bewerbung je Konto (6.2) |
+| E12 | Wer darf annehmen, ablehnen, löschen | „dein Vorschlag“ | Administratoren, Moderatoren und Offiziere (6.4) |
 
 ## 6. Entwurf des Moduls
 
@@ -120,7 +123,12 @@ Statusseite ist auch ohne Link über das Konto erreichbar.
 - Link mit mindestens 128 Bit Zufall; in der Datenbank nur als Hash gespeichert, damit ein Datenbankauszug keine
   gültigen Links enthält.
 - Interne Kommentare der Gilde erscheinen dort nie.
-- Verlorener Link: siehe E11.
+- **Verlorener Link (E11):** Der Bewerber meldet sich auf der Seite „Bewerbung“ erneut mit Battle.net an. Gibt es eine
+  offene Bewerbung dieses Kontos, stellt das Modul einen neuen Link aus; der alte wird sofort ungültig. Dafür wird die
+  Battle.net-Konto-ID gespeichert, aber nur als Hash mit einem geheimen Schlüssel der Installation (HMAC), nicht im
+  Klartext.
+- **Eine offene Bewerbung je Battle.net-Konto:** Wer schon eine offene Bewerbung hat, landet beim erneuten Anmelden bei
+  ihr statt bei einem neuen Formular.
 
 ### 6.3 Ansicht der Gilde
 
@@ -150,8 +158,8 @@ Standardwerte über die Gruppenrechte-Installation des Core (geprüft, Core 6.2.
 | Kann Bewerbungen sehen (E4) | nein | nein | ja | ja |
 | Kann intern kommentieren | nein | nein | ja | ja |
 | Kann dem Bewerber schreiben | nein | nein | ja | ja |
-| Kann Status ändern (annehmen, ablehnen) | nein | nein | **E12** | ja |
-| Kann Bewerbungen löschen | nein | nein | **E12** | ja |
+| Kann Status ändern (annehmen, ablehnen) (E12) | nein | nein | ja | ja |
+| Kann Bewerbungen löschen (E12) | nein | nein | ja | ja |
 
 Rechte je einzelner Bewerbung (wie Objektrechte im Forum) sind nicht vorgesehen. Sie lösen keine der Anforderungen
 und machen das Modul deutlich größer.
@@ -171,7 +179,13 @@ und machen das Modul deutlich größer.
   nach 31 Tagen (F8).
 - Löschfristen (E5) per Cronjob: abgelehnt 30 Tage nach der Entscheidung, ohne Entscheidung 90 Tage nach der letzten
   Aktivität, angenommen bis zur Registrierung und höchstens 30 Tage. Zurückgezogene Bewerbungen sofort.
-- Charakterdaten aus der API unterliegen der 30-Tage-Regel (`docs/guild-plugins-evaluation.md` §2.6); siehe E10.
+- **30-Tage-Regel (E10):** Blizzard verlangt, Spielerdaten spätestens alle 30 Tage aufzufrischen oder zu löschen
+  ([Data Protection Notice and FAQ](https://us.forums.blizzard.com/en/blizzard/t/data-protection-notice-and-faq/609),
+  2019; den aktuellen Wortlaut der API-Nutzungsbedingungen habe ich nicht gelesen). Das Modul frischt die
+  Charakterdaten offener Bewerbungen alle 7 Tage über die Profil-API auf, wie die 30-Tage-Aktualisierung des
+  Roster-Pakets. Schlägt das 30 Tage lang fehl, entfernt es die Charakterdaten; Name und Freitext bleiben, mit dem
+  Hinweis „Charakterdaten veraltet“. Abgelehnte und angenommene Bewerbungen sind ohnehin nach höchstens 30 Tagen
+  gelöscht.
 - Hinweistext und Verweis auf die Datenschutzerklärung im Formular; den Text liefert der Inhaber.
 
 ### 6.7 Paket
@@ -198,29 +212,26 @@ Je Stufe gilt wie bisher: lokal testen, dokumentieren, Freigabe für die Testins
 Erst wenn das Modul auf der Testinstanz installiert und geprüft ist, jeweils mit eigener Freigabe:
 - Forum „Bewerbung einreichen“ entfernen. Dabei gehen die darin liegenden Themen verloren, auf der Testinstanz das
   Testthema 11.
-- An seiner Stelle ein Link-Forum (Forentyp „Link“) mit Ziel auf das Bewerbungsformular. Ungeprüft: Forentyp „Link“
-  im Forum 6.2.9 (der Quelltext liegt nicht vor, F2; vor der Umsetzung im ACP der Testinstanz nachsehen). Rückfall:
-  Menüpunkt bzw. Link in „Gildeninfo & Regeln“.
+- An seiner Stelle ein Forum vom Typ „Externer Verweis“ mit Ziel auf das Bewerbungsformular. Geprüft am 2026-12-10,
+  nur lesend im ACP der Testinstanz (Formular „Forum hinzufügen“): Forentypen „Forum“, „Kategorie“, „Externer
+  Verweis“; zum Verweis gibt es ein Feld für die Zieladresse.
 - Themenformular „Bewerbung“ entfernen.
 - Blaupause für das Zielsystem anpassen (`docs/guild-forum-structure.md`, `scripts/testenv/guild-forum-structure.json`),
   ebenso die Beschreibung von „Bewerbungsbesprechung“.
 
-## 7. Offene Folgefragen
+## 7. Folgefragen (entschieden 2026-12-10)
 
-| Nr. | Frage | Vorschlag |
-|---|---|---|
-| E10 | Bewerbungen ohne Entscheidung bleiben bis zu 90 Tage (E5), Charakterdaten aus der API dürfen aber höchstens 30 Tage alt sein (§2.6). Wie lösen? | Charakterdaten offener Bewerbungen alle 7 Tage über die Profil-API auffrischen, wie die 30-Tage-Aktualisierung des Roster-Pakets. Schlägt das 30 Tage lang fehl, die Charakterdaten entfernen; Name und Freitext bleiben, mit Hinweis „Charakterdaten veraltet“. |
-| E11 | Link verloren: Ohne E-Mail (E3) gäbe es keinen Weg zurück. | Erneut mit Battle.net anmelden: Das Modul findet die offene Bewerbung über die Battle.net-Konto-ID und stellt einen neuen Link aus; der alte wird ungültig. Gespeichert wird die Konto-ID dafür nur als Hash mit geheimem Schlüssel. Zugleich verhindert das doppelte Bewerbungen desselben Kontos. |
-| E12 | Wer darf annehmen, ablehnen und löschen? | wie „sehen“: Administratoren, Moderatoren und Offiziere |
+E10–E12 hat der Inhaber nach den Vorschlägen entschieden („zu E10: dein Vorschlag, zu E11: dein Vorschlag, zu E12:
+dein Vorschlag“); eingearbeitet in 6.2, 6.4 und 6.6.
 
-## 8. Offene Prüfpunkte vor bzw. während der Umsetzung
+## 8. Prüfpunkte während der Umsetzung
 
 - Liefert `/profile/user/wow` bei einer Anmeldung ohne Konto dieselben Daten wie bei der Verknüpfung? Zu erwarten, weil
   der Ablauf derselbe ist. Prüfbar nur mit einer echten Battle.net-Anmeldung, also auf der Testinstanz mit dem
   Inhaber.
 - Für E10: Antwortet die Profil-API von WoW Forever auch für Charaktere außerhalb der Gilde? Belegt ist bisher nur die
-  Abfrage von Gildenmitgliedern.
-- Erlauben die Blizzard-Nutzungsbedingungen, Charakterdaten von Nicht-Mitgliedern für die Dauer der Bewerbung zu
-  speichern? Zu prüfen wie die 30-Tage-Regel in `docs/guild-plugins-evaluation.md` §2.6.
-- Forentyp „Link“ im Forum 6.2.9 (6.9).
+  Abfrage von Gildenmitgliedern. Falls nicht, gilt der Rückfall aus 6.6 (Charakterdaten nach 30 Tagen entfernen).
+- Aktueller Wortlaut der Blizzard-API-Nutzungsbedingungen zur Datenhaltung (bisher nur die Datenschutz-FAQ von 2019).
 - Text der Datenschutzerklärung (liefert der Inhaber).
+
+Erledigt: Forentyp „Externer Verweis“ im Forum der Testinstanz vorhanden (6.9).
