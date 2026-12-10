@@ -1,0 +1,18 @@
+{
+ "_links": {
+  "self": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m07-surname/pvp-summary?namespace=profile-forever-eu"
+  }
+ },
+ "character": {
+  "id": 900007,
+  "key": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m07-surname?namespace=profile-forever-eu"
+  },
+  "name": "M07",
+  "slug": "m07-surname",
+  "surname": "Surname"
+ },
+ "honorable_kills": 0,
+ "pvp_rank": 0
+}

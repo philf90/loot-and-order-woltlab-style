@@ -1,0 +1,1902 @@
+{
+ "_links": {
+  "self": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m03-surname/equipment?namespace=profile-forever-eu"
+  }
+ },
+ "character": {
+  "id": 900003,
+  "key": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m03-surname?namespace=profile-forever-eu"
+  },
+  "name": "M03",
+  "slug": "m03-surname",
+  "surname": "Surname"
+ },
+ "equipped_items": [
+  {
+   "armor": {
+    "display": {
+     "color": {
+      "a": 1.0,
+      "b": 255,
+      "g": 255,
+      "r": 255
+     },
+     "display_string": "36 Rüstung"
+    },
+    "value": 36
+   },
+   "binding": {
+    "name": "Wird beim Anlegen gebunden",
+    "type": "ON_EQUIP"
+   },
+   "durability": {
+    "display_string": "Haltbarkeit 44 / 45",
+    "value": 44
+   },
+   "inventory_type": {
+    "name": "Kopf",
+    "type": "HEAD"
+   },
+   "item": {
+    "id": 7050,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item/7050?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "item_class": {
+    "id": 4,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Rüstung"
+   },
+   "item_subclass": {
+    "id": 1,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4/item-subclass/1?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Stoff"
+   },
+   "media": {
+    "id": 7050,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/media/item/7050?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "name": "Seidenes Stirnband",
+   "quality": {
+    "name": "Selten",
+    "type": "UNCOMMON"
+   },
+   "quantity": 1,
+   "requirements": {
+    "level": {
+     "display_string": "Benötigt Stufe 27",
+     "value": 27
+    }
+   },
+   "sell_price": {
+    "display_strings": {
+     "copper": "99",
+     "gold": "0",
+     "header": "Verkaufspreis:",
+     "silver": "9"
+    },
+    "value": 999
+   },
+   "slot": {
+    "name": "Kopf",
+    "type": "HEAD"
+   },
+   "stats": [
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 255,
+       "g": 255,
+       "r": 255
+      },
+      "display_string": "+8 Ausdauer"
+     },
+     "type": {
+      "name": "Ausdauer",
+      "type": "STAMINA"
+     },
+     "value": 8
+    },
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 0,
+       "g": 255,
+       "r": 0
+      },
+      "display_string": "+9 Zaubermacht"
+     },
+     "is_equip_bonus": true,
+     "type": {
+      "name": "Zaubermacht",
+      "type": "SPELL_POWER"
+     },
+     "value": 9
+    }
+   ]
+  },
+  {
+   "binding": {
+    "name": "Wird beim Aufheben gebunden",
+    "type": "ON_ACQUIRE"
+   },
+   "inventory_type": {
+    "name": "Hals",
+    "type": "NECK"
+   },
+   "is_subclass_hidden": true,
+   "item": {
+    "id": 4614,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item/4614?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "item_class": {
+    "id": 4,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Rüstung"
+   },
+   "item_starts_quest": {
+    "display_string": "Dieser Gegenstand startet eine Quest.",
+    "quest": {
+     "id": 635,
+     "key": {
+      "href": "https://eu.api.blizzard.com/data/wow/quest/635?namespace=static-1.60.1_70399-forever-eu"
+     },
+     "name": "Kristall in den Bergen"
+    }
+   },
+   "item_subclass": {
+    "id": 0,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4/item-subclass/0?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Verschiedenes"
+   },
+   "media": {
+    "id": 4614,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/media/item/4614?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "name": "Anhänger von Myzrael",
+   "quality": {
+    "name": "Selten",
+    "type": "UNCOMMON"
+   },
+   "quantity": 1,
+   "requirements": {
+    "level": {
+     "display_string": "Benötigt Stufe 30",
+     "value": 30
+    }
+   },
+   "slot": {
+    "name": "Hals",
+    "type": "NECK"
+   },
+   "stats": [
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 255,
+       "g": 255,
+       "r": 255
+      },
+      "display_string": "+4 Ausdauer"
+     },
+     "type": {
+      "name": "Ausdauer",
+      "type": "STAMINA"
+     },
+     "value": 4
+    },
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 0,
+       "g": 255,
+       "r": 0
+      },
+      "display_string": "+6 Willenskraft"
+     },
+     "is_equip_bonus": true,
+     "type": {
+      "name": "Willenskraft",
+      "type": "SPIRIT"
+     },
+     "value": 6
+    }
+   ],
+   "unique_equipped": "Einzigartig"
+  },
+  {
+   "armor": {
+    "display": {
+     "color": {
+      "a": 1.0,
+      "b": 255,
+      "g": 255,
+      "r": 255
+     },
+     "display_string": "34 Rüstung"
+    },
+    "value": 34
+   },
+   "binding": {
+    "name": "Wird beim Aufheben gebunden",
+    "type": "ON_ACQUIRE"
+   },
+   "context": 1,
+   "durability": {
+    "display_string": "Haltbarkeit 45 / 45",
+    "value": 45
+   },
+   "inventory_type": {
+    "name": "Schulter",
+    "type": "SHOULDER"
+   },
+   "item": {
+    "id": 3748,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item/3748?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "item_class": {
+    "id": 4,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Rüstung"
+   },
+   "item_subclass": {
+    "id": 1,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4/item-subclass/1?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Stoff"
+   },
+   "media": {
+    "id": 3748,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/media/item/3748?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "name": "Felinen-Mantel",
+   "quality": {
+    "name": "Rar",
+    "type": "RARE"
+   },
+   "quantity": 1,
+   "requirements": {
+    "level": {
+     "display_string": "Benötigt Stufe 23",
+     "value": 23
+    }
+   },
+   "sell_price": {
+    "display_strings": {
+     "copper": "36",
+     "gold": "0",
+     "header": "Verkaufspreis:",
+     "silver": "13"
+    },
+    "value": 1336
+   },
+   "slot": {
+    "name": "Schultern",
+    "type": "SHOULDER"
+   },
+   "spells": [
+    {
+     "description": "Anlegen: Verringert den Fallschaden.",
+     "spell": {
+      "id": 1292150,
+      "key": {
+       "href": "https://eu.api.blizzard.com/data/wow/spell/1292150?namespace=static-1.60.1_70399-forever-eu"
+      },
+      "name": null
+     }
+    }
+   ],
+   "stats": [
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 255,
+       "g": 255,
+       "r": 255
+      },
+      "display_string": "+8 Intelligenz"
+     },
+     "type": {
+      "name": "Intelligenz",
+      "type": "INTELLECT"
+     },
+     "value": 8
+    },
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 255,
+       "g": 255,
+       "r": 255
+      },
+      "display_string": "+2 Beweglichkeit"
+     },
+     "type": {
+      "name": "Beweglichkeit",
+      "type": "AGILITY"
+     },
+     "value": 2
+    },
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 0,
+       "g": 255,
+       "r": 0
+      },
+      "display_string": "+4 Zaubermacht"
+     },
+     "is_equip_bonus": true,
+     "type": {
+      "name": "Zaubermacht",
+      "type": "SPELL_POWER"
+     },
+     "value": 4
+    }
+   ]
+  },
+  {
+   "inventory_type": {
+    "name": "Hemd",
+    "type": "BODY"
+   },
+   "is_subclass_hidden": true,
+   "item": {
+    "id": 2587,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item/2587?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "item_class": {
+    "id": 4,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Rüstung"
+   },
+   "item_subclass": {
+    "id": 0,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4/item-subclass/0?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Verschiedenes"
+   },
+   "media": {
+    "id": 2587,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/media/item/2587?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "name": "Graues Wollhemd",
+   "quality": {
+    "name": "Verbreitet",
+    "type": "COMMON"
+   },
+   "quantity": 1,
+   "sell_price": {
+    "display_strings": {
+     "copper": "0",
+     "gold": "0",
+     "header": "Verkaufspreis:",
+     "silver": "2"
+    },
+    "value": 200
+   },
+   "slot": {
+    "name": "Hemd",
+    "type": "SHIRT"
+   }
+  },
+  {
+   "armor": {
+    "display": {
+     "color": {
+      "a": 1.0,
+      "b": 255,
+      "g": 255,
+      "r": 255
+     },
+     "display_string": "37 Rüstung"
+    },
+    "value": 37
+   },
+   "binding": {
+    "name": "Wird beim Aufheben gebunden",
+    "type": "ON_ACQUIRE"
+   },
+   "durability": {
+    "display_string": "Haltbarkeit 68 / 70",
+    "value": 68
+   },
+   "enchantments": [
+    {
+     "display_string": "Verzaubert: Ausdauer +3 und Rüstung +24",
+     "enchantment_id": 8484,
+     "enchantment_slot": {
+      "id": 0,
+      "type": "PERMANENT"
+     },
+     "source_item": {
+      "id": 4265,
+      "key": {
+       "href": "https://eu.api.blizzard.com/data/wow/item/4265?namespace=static-1.60.1_70399-forever-eu"
+      },
+      "name": "Schweres Rüstungsset"
+     }
+    }
+   ],
+   "inventory_type": {
+    "name": "Brust",
+    "type": "ROBE"
+   },
+   "item": {
+    "id": 253901,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item/253901?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "item_class": {
+    "id": 4,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Rüstung"
+   },
+   "item_subclass": {
+    "id": 1,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4/item-subclass/1?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Stoff"
+   },
+   "media": {
+    "id": 253901,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/media/item/253901?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "name": "Filigrane makellose Robe",
+   "quality": {
+    "name": "Rar",
+    "type": "RARE"
+   },
+   "quantity": 1,
+   "requirements": {
+    "level": {
+     "display_string": "Benötigt Stufe 15",
+     "value": 15
+    }
+   },
+   "sell_price": {
+    "display_strings": {
+     "copper": "54",
+     "gold": "0",
+     "header": "Verkaufspreis:",
+     "silver": "3"
+    },
+    "value": 354
+   },
+   "slot": {
+    "name": "Brust",
+    "type": "CHEST"
+   },
+   "stats": [
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 255,
+       "g": 255,
+       "r": 255
+      },
+      "display_string": "+5 Intelligenz"
+     },
+     "type": {
+      "name": "Intelligenz",
+      "type": "INTELLECT"
+     },
+     "value": 5
+    },
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 255,
+       "g": 255,
+       "r": 255
+      },
+      "display_string": "+4 Ausdauer"
+     },
+     "type": {
+      "name": "Ausdauer",
+      "type": "STAMINA"
+     },
+     "value": 4
+    },
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 0,
+       "g": 255,
+       "r": 0
+      },
+      "display_string": "+5 Zauberschaden"
+     },
+     "is_equip_bonus": true,
+     "type": {
+      "name": "Zauberschaden",
+      "type": "SPELL_DAMAGE_DONE"
+     },
+     "value": 5
+    },
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 0,
+       "g": 255,
+       "r": 0
+      },
+      "display_string": "+13 Zauberheilung"
+     },
+     "is_equip_bonus": true,
+     "type": {
+      "name": "Zauberheilung",
+      "type": "SPELL_HEALING_DONE"
+     },
+     "value": 13
+    },
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 0,
+       "g": 255,
+       "r": 0
+      },
+      "display_string": "+3 Willenskraft"
+     },
+     "is_equip_bonus": true,
+     "type": {
+      "name": "Willenskraft",
+      "type": "SPIRIT"
+     },
+     "value": 3
+    }
+   ]
+  },
+  {
+   "armor": {
+    "display": {
+     "color": {
+      "a": 1.0,
+      "b": 255,
+      "g": 255,
+      "r": 255
+     },
+     "display_string": "25 Rüstung"
+    },
+    "value": 25
+   },
+   "binding": {
+    "name": "Wird beim Aufheben gebunden",
+    "type": "ON_ACQUIRE"
+   },
+   "context": 1,
+   "durability": {
+    "display_string": "Haltbarkeit 30 / 30",
+    "value": 30
+   },
+   "inventory_type": {
+    "name": "Taille",
+    "type": "WAIST"
+   },
+   "item": {
+    "id": 6908,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item/6908?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "item_class": {
+    "id": 4,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Rüstung"
+   },
+   "item_subclass": {
+    "id": 1,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4/item-subclass/1?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Stoff"
+   },
+   "media": {
+    "id": 6908,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/media/item/6908?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "name": "Ghamoo-ras Bindung",
+   "quality": {
+    "name": "Rar",
+    "type": "RARE"
+   },
+   "quantity": 1,
+   "requirements": {
+    "level": {
+     "display_string": "Benötigt Stufe 22",
+     "value": 22
+    }
+   },
+   "sell_price": {
+    "display_strings": {
+     "copper": "10",
+     "gold": "0",
+     "header": "Verkaufspreis:",
+     "silver": "8"
+    },
+    "value": 810
+   },
+   "slot": {
+    "name": "Taille",
+    "type": "WAIST"
+   },
+   "stats": [
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 255,
+       "g": 255,
+       "r": 255
+      },
+      "display_string": "+7 Ausdauer"
+     },
+     "type": {
+      "name": "Ausdauer",
+      "type": "STAMINA"
+     },
+     "value": 7
+    },
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 0,
+       "g": 255,
+       "r": 0
+      },
+      "display_string": "+8 Zaubermacht"
+     },
+     "is_equip_bonus": true,
+     "type": {
+      "name": "Zaubermacht",
+      "type": "SPELL_POWER"
+     },
+     "value": 8
+    }
+   ]
+  },
+  {
+   "armor": {
+    "display": {
+     "color": {
+      "a": 1.0,
+      "b": 255,
+      "g": 255,
+      "r": 255
+     },
+     "display_string": "37 Rüstung"
+    },
+    "value": 37
+   },
+   "binding": {
+    "name": "Wird beim Aufheben gebunden",
+    "type": "ON_ACQUIRE"
+   },
+   "durability": {
+    "display_string": "Haltbarkeit 58 / 60",
+    "value": 58
+   },
+   "inventory_type": {
+    "name": "Beine",
+    "type": "LEGS"
+   },
+   "item": {
+    "id": 253937,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item/253937?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "item_class": {
+    "id": 4,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Rüstung"
+   },
+   "item_subclass": {
+    "id": 1,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4/item-subclass/1?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Stoff"
+   },
+   "media": {
+    "id": 253937,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/media/item/253937?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "name": "Filigrane makellose Gamaschen",
+   "quality": {
+    "name": "Rar",
+    "type": "RARE"
+   },
+   "quantity": 1,
+   "requirements": {
+    "level": {
+     "display_string": "Benötigt Stufe 20",
+     "value": 20
+    }
+   },
+   "sell_price": {
+    "display_strings": {
+     "copper": "58",
+     "gold": "0",
+     "header": "Verkaufspreis:",
+     "silver": "6"
+    },
+    "value": 658
+   },
+   "slot": {
+    "name": "Beine",
+    "type": "LEGS"
+   },
+   "stats": [
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 255,
+       "g": 255,
+       "r": 255
+      },
+      "display_string": "+6 Intelligenz"
+     },
+     "type": {
+      "name": "Intelligenz",
+      "type": "INTELLECT"
+     },
+     "value": 6
+    },
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 255,
+       "g": 255,
+       "r": 255
+      },
+      "display_string": "+5 Ausdauer"
+     },
+     "type": {
+      "name": "Ausdauer",
+      "type": "STAMINA"
+     },
+     "value": 5
+    },
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 0,
+       "g": 255,
+       "r": 0
+      },
+      "display_string": "+6 Zauberschaden"
+     },
+     "is_equip_bonus": true,
+     "type": {
+      "name": "Zauberschaden",
+      "type": "SPELL_DAMAGE_DONE"
+     },
+     "value": 6
+    },
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 0,
+       "g": 255,
+       "r": 0
+      },
+      "display_string": "+18 Zauberheilung"
+     },
+     "is_equip_bonus": true,
+     "type": {
+      "name": "Zauberheilung",
+      "type": "SPELL_HEALING_DONE"
+     },
+     "value": 18
+    },
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 0,
+       "g": 255,
+       "r": 0
+      },
+      "display_string": "+4 Willenskraft"
+     },
+     "is_equip_bonus": true,
+     "type": {
+      "name": "Willenskraft",
+      "type": "SPIRIT"
+     },
+     "value": 4
+    }
+   ]
+  },
+  {
+   "armor": {
+    "display": {
+     "color": {
+      "a": 1.0,
+      "b": 255,
+      "g": 255,
+      "r": 255
+     },
+     "display_string": "29 Rüstung"
+    },
+    "value": 29
+   },
+   "binding": {
+    "name": "Wird beim Anlegen gebunden",
+    "type": "ON_EQUIP"
+   },
+   "durability": {
+    "display_string": "Haltbarkeit 38 / 40",
+    "value": 38
+   },
+   "enchantments": [
+    {
+     "display_string": "Verzaubert: Ausdauer +3 und Rüstung +24",
+     "enchantment_id": 8484,
+     "enchantment_slot": {
+      "id": 0,
+      "type": "PERMANENT"
+     },
+     "source_item": {
+      "id": 4265,
+      "key": {
+       "href": "https://eu.api.blizzard.com/data/wow/item/4265?namespace=static-1.60.1_70399-forever-eu"
+      },
+      "name": "Schweres Rüstungsset"
+     }
+    }
+   ],
+   "inventory_type": {
+    "name": "Füße",
+    "type": "FEET"
+   },
+   "item": {
+    "id": 4320,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item/4320?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "item_class": {
+    "id": 4,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Rüstung"
+   },
+   "item_subclass": {
+    "id": 1,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4/item-subclass/1?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Stoff"
+   },
+   "media": {
+    "id": 4320,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/media/item/4320?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "name": "Spinnenseidenstiefel",
+   "quality": {
+    "name": "Rar",
+    "type": "RARE"
+   },
+   "quantity": 1,
+   "requirements": {
+    "level": {
+     "display_string": "Benötigt Stufe 20",
+     "value": 20
+    }
+   },
+   "sell_price": {
+    "display_strings": {
+     "copper": "79",
+     "gold": "0",
+     "header": "Verkaufspreis:",
+     "silver": "9"
+    },
+    "value": 979
+   },
+   "slot": {
+    "name": "Füße",
+    "type": "FEET"
+   },
+   "stats": [
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 255,
+       "g": 255,
+       "r": 255
+      },
+      "display_string": "+4 Intelligenz"
+     },
+     "type": {
+      "name": "Intelligenz",
+      "type": "INTELLECT"
+     },
+     "value": 4
+    },
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 255,
+       "g": 255,
+       "r": 255
+      },
+      "display_string": "+4 Ausdauer"
+     },
+     "type": {
+      "name": "Ausdauer",
+      "type": "STAMINA"
+     },
+     "value": 4
+    },
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 0,
+       "g": 255,
+       "r": 0
+      },
+      "display_string": "+7 Zaubermacht"
+     },
+     "is_equip_bonus": true,
+     "type": {
+      "name": "Zaubermacht",
+      "type": "SPELL_POWER"
+     },
+     "value": 7
+    }
+   ]
+  },
+  {
+   "armor": {
+    "display": {
+     "color": {
+      "a": 1.0,
+      "b": 255,
+      "g": 255,
+      "r": 255
+     },
+     "display_string": "17 Rüstung"
+    },
+    "value": 17
+   },
+   "binding": {
+    "name": "Wird beim Aufheben gebunden",
+    "type": "ON_ACQUIRE"
+   },
+   "context": 11,
+   "durability": {
+    "display_string": "Haltbarkeit 20 / 20",
+    "value": 20
+   },
+   "enchantments": [
+    {
+     "display_string": "Verzaubert: Stärke +3",
+     "enchantment_id": 248,
+     "enchantment_slot": {
+      "id": 0,
+      "type": "PERMANENT"
+     },
+     "source_item": {
+      "id": 273471,
+      "key": {
+       "href": "https://eu.api.blizzard.com/data/wow/item/273471?namespace=static-1.60.1_70399-forever-eu"
+      },
+      "name": "Armschiene - Schwache Stärke"
+     }
+    }
+   ],
+   "inventory_type": {
+    "name": "Handgelenke",
+    "type": "WRIST"
+   },
+   "item": {
+    "id": 251486,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item/251486?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "item_class": {
+    "id": 4,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Rüstung"
+   },
+   "item_subclass": {
+    "id": 1,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4/item-subclass/1?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Stoff"
+   },
+   "media": {
+    "id": 251486,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/media/item/251486?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "name": "Tabithas Manschetten",
+   "quality": {
+    "name": "Selten",
+    "type": "UNCOMMON"
+   },
+   "quantity": 1,
+   "sell_price": {
+    "display_strings": {
+     "copper": "58",
+     "gold": "0",
+     "header": "Verkaufspreis:",
+     "silver": "4"
+    },
+    "value": 458
+   },
+   "slot": {
+    "name": "Handgelenke",
+    "type": "WRIST"
+   },
+   "stats": [
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 255,
+       "g": 255,
+       "r": 255
+      },
+      "display_string": "+4 Ausdauer"
+     },
+     "type": {
+      "name": "Ausdauer",
+      "type": "STAMINA"
+     },
+     "value": 4
+    },
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 0,
+       "g": 255,
+       "r": 0
+      },
+      "display_string": "+3 Zaubermacht"
+     },
+     "is_equip_bonus": true,
+     "type": {
+      "name": "Zaubermacht",
+      "type": "SPELL_POWER"
+     },
+     "value": 3
+    }
+   ]
+  },
+  {
+   "armor": {
+    "display": {
+     "color": {
+      "a": 1.0,
+      "b": 255,
+      "g": 255,
+      "r": 255
+     },
+     "display_string": "27 Rüstung"
+    },
+    "value": 27
+   },
+   "binding": {
+    "name": "Wird beim Anlegen gebunden",
+    "type": "ON_EQUIP"
+   },
+   "durability": {
+    "display_string": "Haltbarkeit 25 / 25",
+    "value": 25
+   },
+   "inventory_type": {
+    "name": "Hände",
+    "type": "HAND"
+   },
+   "item": {
+    "id": 7049,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item/7049?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "item_class": {
+    "id": 4,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Rüstung"
+   },
+   "item_subclass": {
+    "id": 1,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4/item-subclass/1?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Stoff"
+   },
+   "media": {
+    "id": 7049,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/media/item/7049?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "name": "Handschuhe des wahren Glaubens",
+   "quality": {
+    "name": "Selten",
+    "type": "UNCOMMON"
+   },
+   "quantity": 1,
+   "requirements": {
+    "level": {
+     "display_string": "Benötigt Stufe 25",
+     "value": 25
+    }
+   },
+   "sell_price": {
+    "display_strings": {
+     "copper": "14",
+     "gold": "0",
+     "header": "Verkaufspreis:",
+     "silver": "9"
+    },
+    "value": 914
+   },
+   "slot": {
+    "name": "Hände",
+    "type": "HANDS"
+   },
+   "stats": [
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 255,
+       "g": 255,
+       "r": 255
+      },
+      "display_string": "+3 Intelligenz"
+     },
+     "type": {
+      "name": "Intelligenz",
+      "type": "INTELLECT"
+     },
+     "value": 3
+    },
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 0,
+       "g": 255,
+       "r": 0
+      },
+      "display_string": "+5 Zauberschaden"
+     },
+     "is_equip_bonus": true,
+     "type": {
+      "name": "Zauberschaden",
+      "type": "SPELL_DAMAGE_DONE"
+     },
+     "value": 5
+    },
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 0,
+       "g": 255,
+       "r": 0
+      },
+      "display_string": "+15 Zauberheilung"
+     },
+     "is_equip_bonus": true,
+     "type": {
+      "name": "Zauberheilung",
+      "type": "SPELL_HEALING_DONE"
+     },
+     "value": 15
+    }
+   ]
+  },
+  {
+   "binding": {
+    "name": "Wird beim Aufheben gebunden",
+    "type": "ON_ACQUIRE"
+   },
+   "context": 11,
+   "inventory_type": {
+    "name": "Finger",
+    "type": "FINGER"
+   },
+   "is_subclass_hidden": true,
+   "item": {
+    "id": 3739,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item/3739?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "item_class": {
+    "id": 4,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Rüstung"
+   },
+   "item_subclass": {
+    "id": 0,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4/item-subclass/0?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Verschiedenes"
+   },
+   "media": {
+    "id": 3739,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/media/item/3739?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "name": "Schädelring",
+   "quality": {
+    "name": "Selten",
+    "type": "UNCOMMON"
+   },
+   "quantity": 1,
+   "sell_price": {
+    "display_strings": {
+     "copper": "50",
+     "gold": "0",
+     "header": "Verkaufspreis:",
+     "silver": "12"
+    },
+    "value": 1250
+   },
+   "slot": {
+    "name": "Ring 1",
+    "type": "FINGER_1"
+   },
+   "stats": [
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 255,
+       "g": 255,
+       "r": 255
+      },
+      "display_string": "+3 Intelligenz"
+     },
+     "type": {
+      "name": "Intelligenz",
+      "type": "INTELLECT"
+     },
+     "value": 3
+    },
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 255,
+       "g": 255,
+       "r": 255
+      },
+      "display_string": "+3 Ausdauer"
+     },
+     "type": {
+      "name": "Ausdauer",
+      "type": "STAMINA"
+     },
+     "value": 3
+    }
+   ]
+  },
+  {
+   "binding": {
+    "name": "Wird beim Aufheben gebunden",
+    "type": "ON_ACQUIRE"
+   },
+   "context": 11,
+   "inventory_type": {
+    "name": "Finger",
+    "type": "FINGER"
+   },
+   "is_subclass_hidden": true,
+   "item": {
+    "id": 5313,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item/5313?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "item_class": {
+    "id": 4,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Rüstung"
+   },
+   "item_subclass": {
+    "id": 0,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4/item-subclass/0?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Verschiedenes"
+   },
+   "media": {
+    "id": 5313,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/media/item/5313?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "name": "Totemikerklanring",
+   "quality": {
+    "name": "Selten",
+    "type": "UNCOMMON"
+   },
+   "quantity": 1,
+   "sell_price": {
+    "display_strings": {
+     "copper": "50",
+     "gold": "0",
+     "header": "Verkaufspreis:",
+     "silver": "6"
+    },
+    "value": 650
+   },
+   "slot": {
+    "name": "Ring 2",
+    "type": "FINGER_2"
+   },
+   "stats": [
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 255,
+       "g": 255,
+       "r": 255
+      },
+      "display_string": "+3 Intelligenz"
+     },
+     "type": {
+      "name": "Intelligenz",
+      "type": "INTELLECT"
+     },
+     "value": 3
+    },
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 0,
+       "g": 255,
+       "r": 0
+      },
+      "display_string": "+3 Willenskraft"
+     },
+     "is_equip_bonus": true,
+     "type": {
+      "name": "Willenskraft",
+      "type": "SPIRIT"
+     },
+     "value": 3
+    }
+   ]
+  },
+  {
+   "binding": {
+    "name": "Wird beim Aufheben gebunden",
+    "type": "ON_ACQUIRE"
+   },
+   "context": 11,
+   "inventory_type": {
+    "name": "Schmuck",
+    "type": "TRINKET"
+   },
+   "is_subclass_hidden": true,
+   "item": {
+    "id": 276895,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item/276895?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "item_class": {
+    "id": 4,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Rüstung"
+   },
+   "item_subclass": {
+    "id": 0,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4/item-subclass/0?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Verschiedenes"
+   },
+   "media": {
+    "id": 276895,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/media/item/276895?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "name": "Transformativer Kokon",
+   "quality": {
+    "name": "Selten",
+    "type": "UNCOMMON"
+   },
+   "quantity": 1,
+   "sell_price": {
+    "display_strings": {
+     "copper": "15",
+     "gold": "0",
+     "header": "Verkaufspreis:",
+     "silver": "17"
+    },
+    "value": 1715
+   },
+   "slot": {
+    "name": "Schmuckstück 1",
+    "type": "TRINKET_1"
+   },
+   "spells": [
+    {
+     "description": "Benutzen: Absorbiert bis zu 260 bis 300 Schaden und betäubt Euch 5 Sek. lang. Wenn die Betäubung abläuft, erhaltet Ihr 8 Sek. lang um 60% erhöhte Bewegungsgeschwindigkeit. (5 Min. Abklingzeit)",
+     "spell": {
+      "id": 1301167,
+      "key": {
+       "href": "https://eu.api.blizzard.com/data/wow/spell/1301167?namespace=static-1.60.1_70399-forever-eu"
+      },
+      "name": "Transformativer Kokon"
+     }
+    }
+   ],
+   "unique_equipped": "Einzigartig anlegbar"
+  },
+  {
+   "armor": {
+    "display": {
+     "color": {
+      "a": 1.0,
+      "b": 255,
+      "g": 255,
+      "r": 255
+     },
+     "display_string": "17 Rüstung"
+    },
+    "value": 17
+   },
+   "binding": {
+    "name": "Wird beim Anlegen gebunden",
+    "type": "ON_EQUIP"
+   },
+   "enchantments": [
+    {
+     "display_string": "Verzaubert: Rüstung +20",
+     "enchantment_id": 744,
+     "enchantment_slot": {
+      "id": 0,
+      "type": "PERMANENT"
+     },
+     "source_item": {
+      "id": 273483,
+      "key": {
+       "href": "https://eu.api.blizzard.com/data/wow/item/273483?namespace=static-1.60.1_70399-forever-eu"
+      },
+      "name": "Umhang - Geringer Schutz"
+     }
+    }
+   ],
+   "inventory_type": {
+    "name": "Rücken",
+    "type": "CLOAK"
+   },
+   "is_subclass_hidden": true,
+   "item": {
+    "id": 4311,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item/4311?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "item_class": {
+    "id": 4,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Rüstung"
+   },
+   "item_subclass": {
+    "id": 1,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/4/item-subclass/1?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Stoff"
+   },
+   "media": {
+    "id": 4311,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/media/item/4311?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "name": "Schwerer Wollumhang",
+   "quality": {
+    "name": "Selten",
+    "type": "UNCOMMON"
+   },
+   "quantity": 1,
+   "requirements": {
+    "level": {
+     "display_string": "Benötigt Stufe 16",
+     "value": 16
+    }
+   },
+   "sell_price": {
+    "display_strings": {
+     "copper": "75",
+     "gold": "0",
+     "header": "Verkaufspreis:",
+     "silver": "4"
+    },
+    "value": 475
+   },
+   "slot": {
+    "name": "Rücken",
+    "type": "BACK"
+   },
+   "stats": [
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 0,
+       "g": 255,
+       "r": 0
+      },
+      "display_string": "+4 Zaubermacht"
+     },
+     "is_equip_bonus": true,
+     "type": {
+      "name": "Zaubermacht",
+      "type": "SPELL_POWER"
+     },
+     "value": 4
+    },
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 0,
+       "g": 255,
+       "r": 0
+      },
+      "display_string": "+4 Willenskraft"
+     },
+     "is_equip_bonus": true,
+     "type": {
+      "name": "Willenskraft",
+      "type": "SPIRIT"
+     },
+     "value": 4
+    }
+   ]
+  },
+  {
+   "binding": {
+    "name": "Wird beim Aufheben gebunden",
+    "type": "ON_ACQUIRE"
+   },
+   "context": 1,
+   "durability": {
+    "display_string": "Haltbarkeit 100 / 100",
+    "value": 100
+   },
+   "enchantments": [
+    {
+     "display_string": "Verzaubert: Intelligenz +5",
+     "enchantment_id": 723,
+     "enchantment_slot": {
+      "id": 0,
+      "type": "PERMANENT"
+     },
+     "source_item": {
+      "id": 273474,
+      "key": {
+       "href": "https://eu.api.blizzard.com/data/wow/item/273474?namespace=static-1.60.1_70399-forever-eu"
+      },
+      "name": null
+     }
+    }
+   ],
+   "inventory_type": {
+    "name": "Zweihändig",
+    "type": "TWOHWEAPON"
+   },
+   "item": {
+    "id": 1155,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item/1155?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "item_class": {
+    "id": 2,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/2?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Waffe"
+   },
+   "item_subclass": {
+    "id": 10,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/2/item-subclass/10?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Stab"
+   },
+   "media": {
+    "id": 1155,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/media/item/1155?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "name": "Rute des Schlafwandlers",
+   "quality": {
+    "name": "Rar",
+    "type": "RARE"
+   },
+   "quantity": 1,
+   "requirements": {
+    "level": {
+     "display_string": "Benötigt Stufe 24",
+     "value": 24
+    }
+   },
+   "sell_price": {
+    "display_strings": {
+     "copper": "25",
+     "gold": "0",
+     "header": "Verkaufspreis:",
+     "silver": "61"
+    },
+    "value": 6125
+   },
+   "slot": {
+    "name": "Waffenhand",
+    "type": "MAIN_HAND"
+   },
+   "spells": [
+    {
+     "description": "Anlegen: Verringert die Trefferchance von Schlafeffekten gegen Euch um 5%.",
+     "spell": {
+      "id": 1292652,
+      "key": {
+       "href": "https://eu.api.blizzard.com/data/wow/spell/1292652?namespace=static-1.60.1_70399-forever-eu"
+      },
+      "name": null
+     }
+    }
+   ],
+   "stats": [
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 0,
+       "g": 255,
+       "r": 0
+      },
+      "display_string": "+11 Willenskraft"
+     },
+     "is_equip_bonus": true,
+     "type": {
+      "name": "Willenskraft",
+      "type": "SPIRIT"
+     },
+     "value": 11
+    }
+   ],
+   "weapon": {
+    "attack_speed": {
+     "display_string": "Tempo 2,80",
+     "value": 2800
+    },
+    "damage": {
+     "damage_class": {
+      "name": "Körperlich",
+      "type": "PHYSICAL"
+     },
+     "display_string": "39 - 60 Schaden",
+     "max_value": 60,
+     "min_value": 39
+    },
+    "dps": {
+     "display_string": "(17,7 Schaden pro Sekunde)",
+     "value": 17.67857
+    }
+   }
+  },
+  {
+   "binding": {
+    "name": "Wird beim Aufheben gebunden",
+    "type": "ON_ACQUIRE"
+   },
+   "context": 11,
+   "durability": {
+    "display_string": "Haltbarkeit 65 / 65",
+    "value": 65
+   },
+   "inventory_type": {
+    "name": "Distanz",
+    "type": "RANGEDRIGHT"
+   },
+   "item": {
+    "id": 7001,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item/7001?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "item_class": {
+    "id": 2,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/2?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Waffe"
+   },
+   "item_subclass": {
+    "id": 19,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/item-class/2/item-subclass/19?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Zauberstab"
+   },
+   "media": {
+    "id": 7001,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/media/item/7001?namespace=static-1.60.1_70399-forever-eu"
+    }
+   },
+   "name": "Grabsteinszepter",
+   "quality": {
+    "name": "Rar",
+    "type": "RARE"
+   },
+   "quantity": 1,
+   "sell_price": {
+    "display_strings": {
+     "copper": "75",
+     "gold": "0",
+     "header": "Verkaufspreis:",
+     "silver": "36"
+    },
+    "value": 3675
+   },
+   "slot": {
+    "name": "Distanzwaffe",
+    "type": "RANGED"
+   },
+   "stats": [
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 0,
+       "g": 255,
+       "r": 0
+      },
+      "display_string": "+3 Willenskraft"
+     },
+     "is_equip_bonus": true,
+     "type": {
+      "name": "Willenskraft",
+      "type": "SPIRIT"
+     },
+     "value": 3
+    },
+    {
+     "display": {
+      "color": {
+       "a": 1.0,
+       "b": 0,
+       "g": 255,
+       "r": 0
+      },
+      "display_string": "+6 Schattenschaden"
+     },
+     "is_equip_bonus": true,
+     "type": {
+      "name": "Schattenschaden",
+      "type": "BONUS_STAT_SHADOW_DAMAGE_DONE"
+     },
+     "value": 6
+    }
+   ],
+   "weapon": {
+    "attack_speed": {
+     "display_string": "Tempo 1,50",
+     "value": 1500
+    },
+    "damage": {
+     "damage_class": {
+      "name": "Schatten",
+      "type": "SHADOW"
+     },
+     "display_string": "30 - 57 Schattenschaden",
+     "max_value": 57,
+     "min_value": 30
+    },
+    "dps": {
+     "display_string": "(29,0 Schaden pro Sekunde)",
+     "value": 28.999998
+    }
+   }
+  }
+ ]
+}

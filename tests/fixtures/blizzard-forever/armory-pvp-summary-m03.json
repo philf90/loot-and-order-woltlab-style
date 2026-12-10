@@ -1,0 +1,18 @@
+{
+ "_links": {
+  "self": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m03-surname/pvp-summary?namespace=profile-forever-eu"
+  }
+ },
+ "character": {
+  "id": 900003,
+  "key": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m03-surname?namespace=profile-forever-eu"
+  },
+  "name": "M03",
+  "slug": "m03-surname",
+  "surname": "Surname"
+ },
+ "honorable_kills": 0,
+ "pvp_rank": 0
+}
