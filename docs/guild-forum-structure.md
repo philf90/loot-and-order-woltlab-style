@@ -237,9 +237,56 @@ WCAG 1.4.11 verlangt für Grafiken 3 : 1). Ursache in `src/scss/_forum.scss`: Di
 Forensymbol, die dunkle Plakette dahinter hängt aber an `.wbbBoardNode__markAsRead`, das Verweise nicht haben.
 Behoben in Stil 1.0.2 (9,67 : 1; `docs/release-notes.md`), auf der Testinstanz installiert 2026-12-10.
 
+## Zielseite (`https://lootandorder.de`)
+
+Auftrag des Inhabers am 2026-12-10: „Schritte 1–7 Zielseite, Gruppe ‚Offizier‘ nur prüfen“, Anmeldung `lao_bot`
+(Passwort als Umgebungs-Secret). Die Schritte folgen der Reihenfolge unter „Offene Punkte“: 1 Bestandsaufnahme,
+2 Gruppe „Offizier“ (nur prüfen), 3 Bewerbungs-Paket, 4 Probelauf Foren, 5 Foren, 6 Artikel-Kategorien, 7 Prüfung als
+Gast und Administrator.
+
+### Schritte 1 und 2: Bestandsaufnahme und Gruppe „Offizier“ (2026-12-10, ca. 14:10 UTC, nur lesend)
+
+Lese-Skript mit Sperre für jeden POST außer der ACP-Anmeldung; Protokoll: 1 POST (Anmeldung), 0 gesperrte POST.
+
+| Was | Befund |
+|---|---|
+| Frontend | **Wartungsmodus**: jede Frontend-Seite HTTP 503, Vorlage `offline` („Die Seite befindet sich zurzeit im Wartungsmodus.“); ACP erreichbar |
+| ACP | Sprache Deutsch (Standard), daneben Englisch |
+| Pakete | Core 6.2.9, Forum 6.2.9, Kalender 6.2.9 (+ Diskussionsthemen 6.2.7), Konversationen 6.2.7, Verwarnungen 6.2.9, Importer 6.2.9, Impressum 6.2.0, Moderierte Benutzergruppen 6.2.8, Gamification 6.2.1, Stil 1.0.2 (installiert 2026-12-10 14:50), Avatar-Paket 1.1.0, Roster 0.8.2 (installiert 2026-12-10 14:51); **Bewerbungs-Paket nicht installiert** |
+| Stile | „Loot & Order – Horde Edition Standard“ 1.0.2 (Standard), „WoltLab Suite Core 6.0“ |
+| Benutzergruppen | 1 Jeder, 2 Gäste, 3 Registrierte Benutzer, 4 Administratoren, 5 Moderatoren, **6 Offizier** — gleiche Namen wie auf der Testinstanz (dort Offizier = 7; die Skripte arbeiten mit Namen, nicht mit IDs) |
+| Foren | nur die Vorgaben der Installation: 1 „Main Category“, 2 „Default Forum“ |
+| Artikel-Kategorien | nur 1 „Default Category“ |
+| Themenformulare | keine |
+
+Gruppe „Offizier“ (ID 6) gegen den Abschnitt „Benutzergruppe ‚Offizier‘“ oben:
+
+| Prüfpunkt | Soll | Ist | Ergebnis |
+|---|---|---|---|
+| Name | „Offizier“ | „Offizier“ | erfüllt |
+| Beschreibung | Text oben | gleich | erfüllt |
+| Priorisierung | 100 (von den Moderatoren) | 100 | erfüllt |
+| „Kann die Administrationsoberfläche aufrufen“ | Ja | Ja | erfüllt |
+| „Kann Charaktere Benutzern zuordnen“ | Ja | Ja | erfüllt |
+| „Kann das Gilden-Roster sehen“ | Ja | Ja | erfüllt |
+| weitere Administrationsrechte | keine | keine (nur die zwei oben) | erfüllt |
+| Moderationsrechte `mod.*` | wie Moderatoren | 52 von 52 „Ja“, gleich den Moderatoren (Testinstanz: 51) | erfüllt |
+| übrige Gruppenrechte | wie Moderatoren | 246 Optionen verglichen, **2 Abweichungen**: `user.board.maxPostLength` 10000 statt 100000, `user.board.floodControlTime` 30 statt 0 (Werte wie im Formular; Bezeichnungen im ACP nicht ausgelesen) | **abweichend** |
+| Mitglieder | einzeln zuweisen | 0 | Hinweis |
+
+Nicht geprüft: die von den Moderatoren kopierten Objekt-Berechtigungen (es gibt noch keine Gildenforen) und ob der
+Name als fester Text oder als Sprachvariable gespeichert ist. Wie sich die zwei abweichenden Werte für Offiziere
+auswirken, hängt davon ab, wie WoltLab die Werte mehrerer Gruppen verrechnet; das ist ohne Forum-Quelltext nicht
+geprüft. Nichts geändert (Auftrag: nur prüfen).
+
+Offen vor Schritt 3: Entscheidung des Inhabers, ob das Bewerbungs-Paket installiert wird (Entscheidung 2026-12-09:
+Installation auf der Zielseite durch den Projektverantwortlichen). Ohne das Paket führt der Verweis „Bewerbung
+einreichen“ aus Schritt 5 ins Leere. Schritt 7 (Prüfung als Gast) ist im Wartungsmodus nicht aussagekräftig.
+
 ## Offene Punkte (Stand 2026-12-10)
 
-- **Übertragung auf die Zielseite** (vom Inhaber am 2026-12-10 für später vorgemerkt): mit denselben Skripten über die
+- **Übertragung auf die Zielseite** (vom Inhaber am 2026-12-10 für später vorgemerkt; Schritte 1 und 2 erledigt, siehe
+  „Zielseite“): mit denselben Skripten über die
   ACP-Formulare, Reihenfolge Bestandsaufnahme (nur lesend) → Gruppe „Offizier“ → Bewerbungs-Paket (für den Verweis
   „Bewerbung einreichen“) → Foren (vorher Probelauf `LO_DRY_RUN`) → Artikel-Kategorien → Prüfung als Gast und
   Administrator. Voraussetzungen:
