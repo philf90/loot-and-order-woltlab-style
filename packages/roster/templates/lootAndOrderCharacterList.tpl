@@ -60,7 +60,7 @@
 							<td class="columnDigits">{#$character->level}</td>
 							<td>{$character->getClassName()}</td>
 							<td>{$character->getRaceName()}</td>
-							<td>{if $character->isInGuild()}{lang rank=$character->guildRank}wcf.lootandorder.character.guildRank{/lang}{elseif !$guildSynced}{lang}wcf.lootandorder.character.guildUnknown{/lang}{else}{lang}wcf.lootandorder.character.notInGuild{/lang}{/if}</td>
+							<td>{if $character->isInGuild()}{$character->getGuildRankLabel()}{elseif !$guildSynced}{lang}wcf.lootandorder.character.guildUnknown{/lang}{else}{lang}wcf.lootandorder.character.notInGuild{/lang}{/if}</td>
 							<td>{lang}wcf.lootandorder.character.verification.{$character->verification}{/lang}</td>
 							<td>
 								{if $character->isMain}

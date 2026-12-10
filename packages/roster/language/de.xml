@@ -19,6 +19,8 @@
 			<item name="wcf.acp.option.lootandorder_namespace_static"><![CDATA[Namespace statische Daten]]></item>
 			<item name="wcf.acp.option.lootandorder_namespace_static.description"><![CDATA[Für World of Warcraft: Forever (EU): <kbd>static-forever-eu</kbd>.]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_slug"><![CDATA[Gilden-Slug]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_rank_names"><![CDATA[Rangnamen]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_rank_names.description"><![CDATA[Die Blizzard-API liefert den Gildenrang nur als Nummer (0 = Gildenmeister). Eine Zeile je Rang im Format <kbd>Nummer=Name</kbd>, z. B. <kbd>0=Gildenmeister</kbd>, <kbd>1=Offizier</kbd>, <kbd>3=Mitglied</kbd>. Die Nummern stehen in der Reihenfolge der Ränge im Spiel; welche im Roster vorkommen, zeigt die Übersicht „Charaktere (Loot & Order)“. Ränge ohne Namen erscheinen als „Rang n“, Rang 0 als „Gildenmeister“.]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_slug.description"><![CDATA[Kleingeschriebener Gildenname mit Bindestrichen, z. B. <kbd>loot-and-order</kbd>. Leer lassen, um den Gildenabgleich abzuschalten.]]></item>
 		</category>
 		<category name="wcf.acp.menu">
@@ -40,6 +42,10 @@
 			<item name="wcf.acp.lootandorder.guildSync.lastRun"><![CDATA[Letzter Abruf]]></item>
 			<item name="wcf.acp.lootandorder.guildSync.lastSuccess"><![CDATA[Letzter erfolgreicher Abgleich]]></item>
 			<item name="wcf.acp.lootandorder.guildSync.never"><![CDATA[noch nie]]></item>
+			<item name="wcf.acp.lootandorder.guildRanks"><![CDATA[Ränge im Roster]]></item>
+			<item name="wcf.acp.lootandorder.guildRanks.item"><![CDATA[Rang {#$rank}: {$label} – {#$members} {if $members == 1}Mitglied{else}Mitglieder{/if}{if !$named} <small>(kein Name hinterlegt)</small>{/if}]]></item>
+			<item name="wcf.acp.lootandorder.guildRanks.invalid"><![CDATA[{#$invalid} {if $invalid == 1}Zeile{else}Zeilen{/if} der Option „Rangnamen“ nicht erkannt (Format <kbd>Nummer=Name</kbd>, Nummer 0–99, jede Nummer nur einmal).]]></item>
+			<item name="wcf.acp.lootandorder.guildRanks.description"><![CDATA[Namen der Ränge unter Optionen → Loot & Order → Gilde → „Rangnamen“.]]></item>
 			<item name="wcf.acp.lootandorder.guildSync.members"><![CDATA[{#$members} {if $members == 1}Mitglied{else}Mitglieder{/if}]]></item>
 			<item name="wcf.acp.lootandorder.guildSync.button"><![CDATA[Gilde jetzt abgleichen]]></item>
 			<item name="wcf.acp.lootandorder.guildSync.result.ok"><![CDATA[Abgleich erfolgreich.]]></item>

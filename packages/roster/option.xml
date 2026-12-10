@@ -59,6 +59,12 @@ tw:wcf.acp.option.lootandorder_region.tw]]></selectoptions>
 				<validationpattern>^[a-z0-9-]*$</validationpattern>
 				<showorder>1</showorder>
 			</option>
+			<!-- ab 0.7.0: Rangnamen, die API liefert nur die Nummer (GuildRankNames) -->
+			<option name="lootandorder_guild_rank_names">
+				<categoryname>lootandorder.guild</categoryname>
+				<optiontype>textarea</optiontype>
+				<showorder>2</showorder>
+			</option>
 		</options>
 	</import>
 </data>

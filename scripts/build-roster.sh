@@ -11,7 +11,7 @@
 # Zwischenstände in build/roster-stage/ (nicht versioniert). Prüft: XML gegen die WoltLab-XSDs 6.2.9 (Commit und
 # SHA-256 gepinnt wie scripts/build-avatars.sh), PHP-Syntax (auch der Integrationstests), Logiktest gegen die bereinigten API-Fixtures, jede in
 # PHP/Templates/XML verwendete Sprachvariable in jeder Sprachdatei, Klassen- und Volk-IDs der Fixtures übersetzt,
-# Logiktest ResponseShape.
+# Logiktests ResponseShape und Rangnamen (GuildRankNames).
 set -euo pipefail
 # feste Sortierung (find | sort, tar --sort) unabhängig von der Umgebung; Archive byte-gleich lokal und in der CI
 export LC_ALL=C
@@ -94,6 +94,7 @@ php -l tests/roster/api-client-test.php > /dev/null
 php tests/roster/character-data-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/response-shape-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/slug-check-test.php "$STAGE/files/lib" | tail -1
+php tests/roster/guild-rank-names-test.php "$STAGE/files/lib" | tail -1
 
 python3 -I - "$STAGE" "$ROOT/tests/fixtures/blizzard-forever" <<'PY'
 import json, re, sys, xml.etree.ElementTree as ET

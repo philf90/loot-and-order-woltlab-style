@@ -5,7 +5,8 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.6.1 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-09, Update von Paket 18)**.
+Stand: **0.7.0 gebaut und lokal getestet (2026-12-10), noch nicht auf der Testinstanz** (dort 0.6.1, Update von
+Paket 18 am 2026-12-09).
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
 Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
 (Abschnitt „Auswertung der Verknüpfung“).
@@ -19,6 +20,7 @@ Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 C
 - 0.5.0: ACP-Zuordnung durch Offiziere (Rückfallweg ohne Battle.net-Verknüpfung).
 - 0.6.0: 30-Tage-Aktualisierung der Charakterdaten (gestaffelte Profilabrufe, Löschung nach 30 Tagen).
 - 0.6.1: Tests für den API-Client; zwei Korrekturen der Fehlerbehandlung, die der Test gefunden hat.
+- 0.7.0: Rangnamen im ACP (die API liefert nur Rangnummern).
 
 Entscheidungen des Projektverantwortlichen vom 2026-12-09 zu den offenen Punkten:
 - Gastzugriff: „Es ist richtig, dass jeder das Roster sehen kann“. Der Wert „ja“ für die Gruppe „Jeder“ auf der
@@ -84,6 +86,57 @@ Danach nur lesend geprüft.
 
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
+
+## Versionshinweise 0.7.0 (2026-12-10)
+
+Anlass: Rückmeldung des Projektverantwortlichen am 2026-12-10: „Im aktuellen Roster-Plugin wird nur der Gildenmeister
+als Rang angezeigt, der Rest ist nummeriert. Das muss gefixt werden.“ Ursache: Die Blizzard-API liefert den Gildenrang
+nur als Zahl; Rangnamen fehlen in Roster und Gildenobjekt (Prüfung 2 in `docs/blizzard-api-forever.md`, Fixture
+`tests/fixtures/blizzard-forever/guild-roster.json`). Bis 0.6.1 zeigte das Paket deshalb „Gildenmeister“ für 0 und
+„Rang n“ für alle anderen Ränge. Die Namen kann nur die Gilde selbst liefern.
+
+- **Neue Option** „Rangnamen“ (Optionen → Loot & Order → Gilde, `lootandorder_guild_rank_names`, Textfeld,
+  Standard leer): eine Zeile je Rang im Format `Nummer=Name` (auch `Nummer: Name`). Leere Zeilen und Zeilen mit `#`
+  am Anfang werden übersprungen. Als ungültig zählen Zeilen ohne dieses Format, Nummern über 99, leere Namen und
+  doppelte Nummern (es gilt die erste Zeile). Namen werden auf 50 Zeichen gekürzt und bei der Ausgabe HTML-kodiert.
+- **Anzeige:** Ränge mit Namen zeigen den Namen, Ränge ohne Namen wie bisher „Gildenmeister“ (0) bzw. „Rang n“. Das
+  gilt überall, wo der Rang erscheint: Gilden-Roster (Spalte und Filter), Meine Charaktere, Box „Main-Charakter“,
+  ACP-Übersicht, ACP-Zuordnung. Alle Stellen laufen jetzt über `Character::getGuildRankLabel()` bzw.
+  `GuildRankNames::getLabel()`; zwei Vorlagen nutzten bisher die Sprachvariable direkt.
+- **ACP-Übersicht:** neue Zeile „Ränge im Roster“ beim Gildenabgleich: jede vorkommende Rangnummer mit Namen und
+  Anzahl der Mitglieder, Hinweis „kein Name hinterlegt“ und Zahl der nicht erkannten Zeilen der Option. So sieht der
+  Inhaber, welche Nummern es in seiner Gilde gibt (auf der Testinstanz bisher 0 und 3).
+- **Sortierung** bleibt nach Rangnummer (0 zuerst), wie im Spiel.
+- Neue Klasse `GuildRankNames`, Logiktest `tests/roster/guild-rank-names-test.php` (im Build).
+- Datenbank unverändert; neue Sprachvariablen für Option und ACP-Übersicht (de, en).
+
+Einrichtung: Die Rangnamen der Gilde trägt der Inhaber im ACP ein. Die Nummern entsprechen der Reihenfolge der Ränge
+im Spiel (0 = Gildenmeister); welche Nummern belegt sind, zeigt die ACP-Übersicht.
+
+## Tests 0.7.0 (lokal, 2026-12-10)
+
+- **Build** `scripts/build-roster.sh`: XSD für alle PIP-Dateien, PHP-Syntax, Sprachvariablen vollständig (141
+  verwendet, 147 je Sprache), Logiktests 33/33, 20/20, 12/12 und neu `guild-rank-names-test.php` 14/14. Archiv
+  41 504 Byte, SHA-256 `27d6974f…`.
+- **Mutationsprüfung** des neuen Logiktests: 8 gezielte Fehler im Parser (doppelte Nummern erlaubt, keine
+  Obergrenze, Kommentare nicht übersprungen, leere Namen erlaubt, keine Sortierung, keine Kürzung, Leerraum nicht
+  zusammengefasst, Doppelpunkt nicht erkannt), alle 8 vom Test erkannt.
+- **Update** 0.6.1 → 0.7.0 über das ACP der lokalen Instanz: erfolgreich, keine Seitenfehler; Option angelegt, Wert
+  leer.
+- **Browser** (lokale Instanz, synthetische Fixture-Gilde: Rang 0 ×1, Rang 3 ×7):
+  - Ohne Rangnamen: ACP-Übersicht, ACP-Tabelle und Gilden-Roster zeigen „Gildenmeister“ und „Rang 3“, die Übersicht
+    „kein Name hinterlegt“ bei beiden – wie 0.6.1.
+  - Über das ACP-Optionsformular gespeichert: `0=Gildenleitung`, `3=<b>Fett</b> Mitglied`, `kaputt`, `3=Doppelt`.
+    Ergebnis: Roster zeigt „Gildenleitung“ (1×) und „<b>Fett</b> Mitglied“ (7×) als Text, nirgends rohes HTML; die
+    Übersicht meldet „2 Zeilen … nicht erkannt“ (die Zeile ohne Format und die doppelte Nummer).
+  - Box „Main-Charakter“ im Profil (vorübergehend ein Main für den lokalen Administrator, danach wieder entfernt):
+    zeigt den Rangnamen. „Meine Charaktere“: HTTP 200, keine Fehler.
+  - Nicht einzeln im Browser geprüft: Rangfilter des Gilden-Rosters, ACP-Zuordnung und die Rangspalte von „Meine
+    Charaktere“ (lokal ohne eigene Charaktere des Administrators). Sie nutzen dieselbe Methode
+    `getGuildRankLabel()`.
+  - Option wieder geleert: Anzeige zurück auf „Gildenmeister“ / „Rang 3“.
+- **Integrationstests:** `character-store-test.php` 92/92 (vorher die lokalen Browser-Testdaten entfernt und danach
+  wieder angelegt), `api-client-test.php` 94/94 und 5/5.
 
 ## Versionshinweise 0.6.1 (2026-12-09)
 

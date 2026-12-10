@@ -4,6 +4,7 @@ namespace wcf\data\lootandorder\character;
 
 use wcf\data\DatabaseObject;
 use wcf\system\WCF;
+use wcf\system\lootandorder\GuildRankNames;
 
 /**
  * Ein Charakter aus der Blizzard-API (Tabelle wcf1_lootandorder_character).
@@ -60,7 +61,8 @@ class Character extends DatabaseObject
     }
 
     /**
-     * Rang als Text (0 = Gildenmeister, sonst „Rang n“; die API liefert keine Rangnamen); leer ohne Rang.
+     * Rang als Text: Name aus der Option „Rangnamen“ (ab 0.7.0), sonst 0 = Gildenmeister bzw. „Rang n“ (die API
+     * liefert keine Rangnamen); leer ohne Rang. Nicht HTML-kodiert.
      */
     public function getGuildRankLabel(): string
     {
@@ -68,10 +70,7 @@ class Character extends DatabaseObject
             return '';
         }
 
-        return WCF::getLanguage()->getDynamicVariable(
-            'wcf.lootandorder.character.guildRank',
-            ['rank' => (int)$this->guildRank]
-        );
+        return GuildRankNames::getLabel((int)$this->guildRank);
     }
 
     /**

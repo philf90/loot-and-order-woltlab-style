@@ -29,6 +29,22 @@
 		<dt>{lang}wcf.acp.lootandorder.guildSync.lastSuccess{/lang}</dt>
 		<dd>{if $guildSync === null || $guildSync[lastSuccess] == 0}{lang}wcf.acp.lootandorder.guildSync.never{/lang}{else}{time time=$guildSync[lastSuccess]} – {lang members=$guildSync[members]}wcf.acp.lootandorder.guildSync.members{/lang}{/if}</dd>
 	</dl>
+	<dl>
+		<dt>{lang}wcf.acp.lootandorder.guildRanks{/lang}</dt>
+		<dd>
+			{if $guildRanks|empty}
+				–
+			{else}
+				<ul>
+					{foreach from=$guildRanks item=guildRank}
+						<li>{lang rank=$guildRank[rank] label=$guildRank[label] members=$guildRank[members] named=$guildRank[named]}wcf.acp.lootandorder.guildRanks.item{/lang}</li>
+					{/foreach}
+				</ul>
+			{/if}
+			{if $rankNamesInvalid}<small class="innerError">{lang invalid=$rankNamesInvalid}wcf.acp.lootandorder.guildRanks.invalid{/lang}</small>{/if}
+			<small>{lang}wcf.acp.lootandorder.guildRanks.description{/lang}</small>
+		</dd>
+	</dl>
 
 	{if $isConfigured && $guildSlug !== ''}
 		<form method="post" action="{$syncLink}">
@@ -156,7 +172,7 @@
 							<td class="columnDigits">{#$row[character]->level}</td>
 							<td>{$row[character]->getClassName()}</td>
 							<td>{$row[character]->getRaceName()}</td>
-							<td>{if $row[character]->isInGuild()}{lang rank=$row[character]->guildRank}wcf.lootandorder.character.guildRank{/lang}{elseif $guildSync === null || $guildSync[lastSuccess] == 0}{lang}wcf.lootandorder.character.guildUnknown{/lang}{else}{lang}wcf.lootandorder.character.notInGuild{/lang}{/if}</td>
+							<td>{if $row[character]->isInGuild()}{$row[character]->getGuildRankLabel()}{elseif $guildSync === null || $guildSync[lastSuccess] == 0}{lang}wcf.lootandorder.character.guildUnknown{/lang}{else}{lang}wcf.lootandorder.character.notInGuild{/lang}{/if}</td>
 							<td>{if $row[userID] !== null}<a href="{link controller='UserEdit' id=$row[userID]}{/link}">{$row[username]}</a>{else}–{/if}</td>
 							<td>{if $row[verification] !== null}{lang}wcf.lootandorder.character.verification.{$row[verification]}{/lang}{else}–{/if}</td>
 							<td>{time time=$row[character]->lastUpdate}</td>
