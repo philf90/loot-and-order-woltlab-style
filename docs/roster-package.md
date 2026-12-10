@@ -5,8 +5,9 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.8.1 (Armory im Hintergrund) gebaut und lokal getestet (2026-12-10), noch nicht auf der Testinstanz**;
-dort ist 0.8.0 installiert (2026-12-10, Update von Paket 18).
+Stand: **0.8.2 (Korrektur der ACP-Übersicht) gebaut und lokal getestet (2026-12-10), noch nicht auf der
+Testinstanz**; dort ist 0.8.1 installiert (2026-12-10, Update von Paket 18), dessen ACP-Übersicht HTTP 500 liefert
+(Abschnitt „0.8.1 auf der Testinstanz“).
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
 Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
 (Abschnitt „Auswertung der Verknüpfung“).
@@ -25,6 +26,7 @@ Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 C
 - 0.7.2: Rangnummern wie im Spiel (ab 1) und immer 10 Felder für die Rangnamen.
 - 0.8.0: Armory-Seite je Charakter; jeder angezeigte Charaktername verlinkt darauf.
 - 0.8.1: Armory-Daten per Cronjob im Hintergrund; die Seite lädt ohne Wartezeit.
+- 0.8.2: Korrektur: ACP-Übersicht HTTP 500 nach einem Profil-Lauf (Fehler seit 0.8.0); neue Build-Prüfung.
 
 Entscheidungen des Projektverantwortlichen vom 2026-12-09 zu den offenen Punkten:
 - Gastzugriff: „Es ist richtig, dass jeder das Roster sehen kann“. Der Wert „ja“ für die Gruppe „Jeder“ auf der
@@ -90,6 +92,54 @@ Danach nur lesend geprüft.
 
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
+
+## 0.8.1 auf der Testinstanz (2026-12-10)
+
+Freigabe: „Ja, 0.8.1 auf der Testinstanz installieren“. Update von Paket 18 mit `scripts/testenv/install-package.cjs`,
+Anmeldung `claude_test`, `LO_POST_GAP_MS=20000`: 12:37:52–12:39:51 UTC, alle Schritte HTTP 200 bis `step=success`,
+Paketliste danach 0.8.1, keine Seitenfehler. Archiv gleich dem CI-Build (SHA-256 `b8086db1…5c7e`, Lauf auf `ff14bba`).
+
+Danach nur lesend geprüft:
+- Cronjob-Liste: neuer Cronjob 32, `*/15 * * * *`, Beschreibung „Frischt Armory-Daten älter als 45 Minuten im
+  Hintergrund auf“. Im Cronjob-Protokoll um 12:45 UTC noch kein Lauf (der Core startet Cronjobs erst beim nächsten
+  Seitenaufruf nach dem fälligen Zeitpunkt).
+- Alle 8 Armory-Seiten HTTP 200 (1,3–1,6 s bis „networkidle“ über das Internet), alle Plätze mit Itemnamen, alle Bilder
+  geladen, keine Hinweise; Tooltip und Dialog; bei 1440 und 390 px nichts außerhalb; Gast: Gildenmitglied 200,
+  unbekannte ID 404; 0 fremde Hosts, keine Antwort ≥ 400, keine Konsolenfehler.
+- **Fehler: ACP-Übersicht „Charaktere (Loot & Order)“ HTTP 500**, Fehlerprotokoll: `Undefined array key "expireDays"`
+  (2 Einträge, beide von diesen Aufrufen). Ursache seit **0.8.0**: Die Zeile „Armory-Einträge … älter als
+  {#$expireDays} Tage gelöscht“ wird nur gezeigt, wenn der Status des Profil-Cronjobs das Feld `armoryExpired` enthält,
+  also nach dem ersten stündlichen Lauf unter 0.8.0. Der Aufruf übergab `expireDays` nicht. Lokal lief der
+  Profil-Cronjob nie („noch nie“), deshalb fiel es in keinem Test auf; nach der Installation von 0.8.0 wurde die
+  ACP-Übersicht auf der Testinstanz nicht aufgerufen. Wann der Fehler dort zuerst auftrat, ist nicht belegt.
+  Korrektur in 0.8.2.
+
+## Versionshinweise 0.8.2 (2026-12-10)
+
+Anlass: Fehler 500 der ACP-Übersicht auf der Testinstanz nach dem Update auf 0.8.1 (Abschnitt oben).
+
+- **Korrektur:** `lootAndOrderCharacterOverview.tpl` übergibt `expireDays` an
+  `wcf.acp.lootandorder.profileRefresh.armoryExpired`.
+- **Neue Build-Prüfung** (`scripts/build-roster.sh`): Für jeden Aufruf `{lang …}x{/lang}` in einem Template mit eigener
+  Seite oder eigenem Formular muss jede Variable der Sprachvariable x als Argument übergeben, im Template gesetzt
+  (`foreach`, `assign`, `capture`) oder von der Seite zugewiesen sein. Zugewiesene Variablen zählen nur je Template und
+  nur auf der obersten Ebene von `assign([…])`; sonst hätte `expireDays` aus „Meine Charaktere“ bzw. aus dem Array
+  `profileRefreshRules` den Fehler verdeckt (beides beim Entwickeln der Prüfung beobachtet). Eingebundene Templates
+  ohne eigene Seite (Listener, Bausteine `__…`) werden übersprungen. Die PHP-Aufrufe von `getDynamicVariable` (3)
+  wurden von Hand geprüft: alle Variablen übergeben.
+- Keine Sprach-, Tabellen- oder PIP-Änderung.
+- Paket (lokaler Build) 71 886 Byte, SHA-256 `e02dd37002f845bc94af0360143bced2233e0358260f7e328bc0bc3b03134eba`.
+
+## Tests 0.8.2 (lokal, 2026-12-10)
+
+- **Nachgestellt:** lokal 0.8.1 mit einem Status des Profil-Cronjobs, der `armoryExpired` enthält (wie auf der
+  Testinstanz): ACP-Übersicht HTTP 500. Nach dem Update auf 0.8.2: HTTP 200, Zeile „0 Armory-Einträge (Daten und
+  Bilder) älter als 30 Tage gelöscht“, Abschnitt „Armory im Hintergrund“ vorhanden. Der künstliche Status wurde danach
+  entfernt.
+- **Gegenprobe der Build-Prüfung:** ohne die Korrektur bricht der Build ab mit
+  `lootAndOrderCharacterOverview.tpl:67 wcf.acp.lootandorder.profileRefresh.armoryExpired: ['expireDays']`; mit ihr
+  158 geprüfte Aufrufe ohne Befund, alle übrigen Prüfungen grün.
+- Update 0.8.1 → 0.8.2 lokal ohne Fehler.
 
 ## Versionshinweise 0.8.1 (2026-12-10)
 
