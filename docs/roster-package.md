@@ -5,9 +5,9 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.8.2 (Armory im Hintergrund, Korrektur der ACP-Übersicht) gebaut, lokal getestet und auf der Testinstanz
-installiert (2026-12-10, Update von Paket 18)**; erster Lauf des Armory-Cronjobs dort erfolgreich (Abschnitt „0.8.2 auf
-der Testinstanz“).
+Stand: **0.8.3 (geteilte Armory-Bausteine für das Bewerbungs-Paket) gebaut und lokal getestet (2026-12-10), nicht auf
+der Testinstanz**. Zuletzt auf der Testinstanz: 0.8.2 (Armory im Hintergrund, Korrektur der ACP-Übersicht, 2026-12-10,
+Update von Paket 18); erster Lauf des Armory-Cronjobs dort erfolgreich (Abschnitt „0.8.2 auf der Testinstanz“).
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
 Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
 (Abschnitt „Auswertung der Verknüpfung“).
@@ -27,6 +27,7 @@ Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 C
 - 0.8.0: Armory-Seite je Charakter; jeder angezeigte Charaktername verlinkt darauf.
 - 0.8.1: Armory-Daten per Cronjob im Hintergrund; die Seite lädt ohne Wartezeit.
 - 0.8.2: Korrektur: ACP-Übersicht HTTP 500 nach einem Profil-Lauf (Fehler seit 0.8.0); neue Build-Prüfung.
+- 0.8.3: Armory-Darstellung in geteilte Bausteine ausgelagert (für die Armory der Bewerbung); Anzeige unverändert.
 
 Entscheidungen des Projektverantwortlichen vom 2026-12-09 zu den offenen Punkten:
 - Gastzugriff: „Es ist richtig, dass jeder das Roster sehen kann“. Der Wert „ja“ für die Gruppe „Jeder“ auf der
@@ -138,6 +139,47 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.8.3 (2026-12-10)
+
+Anlass: Stufe 2 des Bewerbungs-Pakets (Bewerbungen 0.2.0, Entscheidung E17 in `docs/application-concept.md` §9) zeigt
+die Armory des Bewerber-Charakters auf der Status- und der Detailseite der Bewerbung. Entscheidung des Inhabers vom
+2026-12-10 („Ja zu allen drei Empfehlungen“): eigener Armory-Stand je Bewerbung im Bewerbungs-Paket, gebaut aus den
+Bausteinen des Rosters, **keine** Zeilen in der Charaktertabelle des Rosters. Vorgabe: Die Armory über die Box
+„Main-Charakter“ im Profil und über das Gilden-Roster muss unverändert erhalten bleiben.
+
+- **Neu `lib/system/lootandorder/ArmoryView.class.php`:** die Aufbereitung der Armory-Daten für das Template
+  (Slots, Werte-Gruppen, Talentpunkte, Berufe, Bild-URLs), bisher private Methoden von
+  `LootAndOrderCharacterPage`. Die Logik wurde unverändert verschoben; die Seite ruft jetzt
+  `ArmoryView::variables()` auf.
+- **Neu `templates/__lootAndOrderArmoryDoll.tpl`** (Ausrüstungspuppe, Figur, Hinweis, Kennzahlen-Kacheln) und
+  **`__lootAndOrderArmoryPanels.tpl`** (Werte, Talente, Berufe, Quellenzeile, Tooltip-Skript). Beide greifen nicht auf
+  `$character` zu (Name und Stufe als Parameter `armoryName`, `armoryLevel`). `lootAndOrderCharacter.tpl` bindet beide
+  ein.
+- `CharacterArmory::storeItemIcons()` und `markIcons()` sind jetzt öffentlich (vorher privat), damit das
+  Bewerbungs-Paket Gegenstandssymbole im selben Bildspeicher ablegt.
+- **Build-Prüfung angepasst** (`scripts/build-roster.sh`): Die Prüfung der klein geschriebenen Qualität liest jetzt
+  `ArmoryView`; neu: Die Charakterseite bindet beide Bausteine ein, und keiner enthält `$character`.
+- Keine Sprach-, Tabellen-, Recht- oder PIP-Änderung.
+- Paket (lokaler Build, Stand des Commits) 72 991 Byte, SHA-256
+  `a5be8873423f7620376c1698202d3f2128253ca50fb1b48262dac7c2e4afc943`. Getestet wurde das Archiv `342452dd…`
+  (72 951 Byte); es unterscheidet sich nur durch den Kopfkommentar von `style/lootAndOrderArmory.scss` (zwei Zeilen in
+  einem `/* … */`-Block, nach dem Test ergänzt). Nachgewiesen: Mit dem alten Kommentar ergibt der Build wieder genau
+  `342452dd…` (der Build ist reproduzierbar).
+
+## Tests 0.8.3 (lokal, 2026-12-10)
+
+- Build mit allen Prüfungen grün; Einheitstests grün: Charakterdaten 33/33, Antwortform 20/20, Slug 12/12,
+  Rangnamen 33/33, Armory-Daten 53/53, Bildzuschnitt 12/12, SCSS-Kompilierung; 233 Sprachvariablen.
+- **Regression der Einstiege** (Vorgabe des Inhabers): 0.8.2 aus `releases/` installiert (Prüfsumme gleich),
+  Ausgangsstand aufgenommen, dann Update auf 0.8.3 (`step=success`). Geprüft mit einem Playwright-Skript: Klick auf den
+  Namen in der Box „Main-Charakter“ im Profil öffnet die Armory des Mains, Klick auf einen Namen im Gilden-Roster (8
+  Links) öffnet dessen Armory, dazu drei Armory-Seiten direkt. Für alle 5 Aufnahmen ist das normalisierte HTML des
+  Armory-Bereichs vor und nach dem Update gleich, auch nach der Installation des Bewerbungs-Pakets 0.2.0. Je Seite
+  19 Slots, Bilder 17/17 bzw. 8/8 geladen, Tooltip-Dialog öffnet, 0 JavaScript-Fehler.
+- Testdaten: lokale, erfundene Armory-Fixtures; kein Abruf bei Blizzard (lokal ist kein API-Client eingerichtet).
+- **Nicht ausgeführt:** der Integrationstest `armory-refresh-test` (braucht eine eingerichtete API). Die geänderten
+  Methoden `storeItemIcons()`/`markIcons()` wurden nur in der Sichtbarkeit geändert, nicht im Inhalt.
 
 ## Versionshinweise 0.8.2 (2026-12-10)
 

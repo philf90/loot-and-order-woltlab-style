@@ -5,15 +5,129 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 2026-12-10: „Ja, Stufe 1 nach diesem Konzept umsetzen.“ Quelle `packages/applications/`, Build
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
-Stand: **0.1.2 gebaut, lokal getestet, auf der Testinstanz installiert (2026-12-10, Update von Paket 19) und abgenommen
-(2026-12-10: „Bewerbungen 0.1.2 abgenommen, PR mergen“)**. Veröffentlicht mit PR #8 (Merge `decddcb`): Bot-Commit
-`58d49d0`, `releases/applications/0.1.2/`, Tag `applications-v0.1.2`, Prüfsumme `08068220…` = getestetes Archiv. Die echte
-Anmeldung mit Battle.net hat der Inhaber unter 0.1.0 bis zur Charakterauswahl durchlaufen (Abschnitt „Rückmeldung zu
-0.1.0“).
+Stand: **0.2.0 (Stufe 2: Übernahme ins Benutzerkonto, Armory des Charakters) gebaut und lokal getestet (2026-12-10),
+nicht auf der Testinstanz**; braucht Roster 0.8.3. Zuletzt veröffentlicht: 0.1.2, auf der Testinstanz installiert
+(2026-12-10, Update von Paket 19) und abgenommen (2026-12-10: „Bewerbungen 0.1.2 abgenommen, PR mergen“), mit PR #8
+(Merge `decddcb`): Bot-Commit `58d49d0`, `releases/applications/0.1.2/`, Tag `applications-v0.1.2`, Prüfsumme
+`08068220…` = getestetes Archiv. Die echte Anmeldung mit Battle.net hat der Inhaber unter 0.1.0 bis zur
+Charakterauswahl durchlaufen (Abschnitt „Rückmeldung zu 0.1.0“).
 
 - 0.1.0: Grundumfang (Konzept 6.8 Stufe 1).
 - 0.1.1: Charaktere mit Vor- und Nachnamen.
 - 0.1.2: Status als farbige Plakette (Badge) im Stil der Seite.
+- 0.2.0: Stufe 2: Übernahme einer angenommenen Bewerbung ins Benutzerkonto (E13–E16) und Armory des Charakters (E17).
+
+## Versionshinweise 0.2.0 (2026-12-10)
+
+Auftrag des Inhabers vom 2026-12-10: „Ja zu allen drei Empfehlungen, Stufe 2 umsetzen.“ Grundlage:
+`docs/application-concept.md` §9 (E13–E17). Voraussetzung: **Roster-Paket ab 0.8.3** (geteilte Armory-Bausteine,
+`docs/roster-package.md` „Versionshinweise 0.8.3“). Das Update kommt aus jeder 0.1.x (`fromversion="0.*"`).
+
+### Übernahme ins Benutzerkonto (E13–E16)
+
+- Auf der Statusseite einer **angenommenen** Bewerbung ohne Konto erscheint ein Kasten „Bewerbung übernehmen“, nur
+  beim Aufruf über den geheimen Link (E13):
+  - **Gast:** Schaltfläche „Konto anlegen und Bewerbung übernehmen“. Die Bewerbung wird in der Sitzung vorgemerkt
+    (Bewerbungs-ID und Hash des Links), dann geht es zur Registrierung des Core. Nach erfolgreicher Registrierung
+    ordnet ein Listener auf `RegisterForm`/`saved` die Bewerbung dem neuen Konto zu. Damit die Vormerkung den
+    Benutzerwechsel der Registrierung übersteht, meldet das Paket den Sitzungsschlüssel über das Core-Ereignis
+    `PreserveVariablesCollecting` an (Bootstrap-Datei). Nach der Registrierung leitet der Core zurück zur Statusseite
+    (ohne Link-Schlüssel; Parameter `url` der Registrierung). Ist die Registrierung im ACP abgeschaltet, erscheint
+    stattdessen ein Hinweis.
+  - **Angemeldet:** Schaltfläche „Bewerbung meinem Konto zuordnen“ mit Pflicht-Bestätigung.
+- Die Übernahme ist **einmalig** und hat keine eigene Frist (E14): Die Zuordnung ist eine einzelne, bedingte
+  Datenbank-Änderung (nur „angenommen“, ohne Konto, noch nicht übernommen); der geheime Link wird dabei ungültig
+  (neuer, nie angezeigter Hash). Danach sieht der Bewerber seine Bewerbung über sein Konto. Eine erneute Anmeldung mit
+  Battle.net stellt für eine übernommene Bewerbung **keinen** neuen Link mehr aus: Der Besitzer wird angemeldet zur
+  Statusseite geleitet, alle anderen bekommen den Hinweis, sich mit dem Benutzerkonto anzumelden.
+- **Keine automatische Gruppe** (E15). Benachrichtigung an alle mit „Kann Bewerbungen sehen“: „X hat sich
+  registriert und die Bewerbung von Y übernommen“ bzw. bei einem bestehenden Konto „X hat die Bewerbung von Y dem
+  eigenen Benutzerkonto zugeordnet“; der Link der Benachrichtigung führt zum Profil des Benutzers. Neuer
+  Verlaufseintrag „übernommen“.
+- **Daten** (E16): Bei der Übernahme werden die Charakterdaten der Bewerbung (Blizzard-ID, Slug, Stufe, Klasse, Volk)
+  und die Armory entfernt; Name, Freitext, Nachrichten, interne Kommentare und Verlauf bleiben. Die Bewerbung wird
+  **30 Tage nach der Übernahme** gelöscht (neue Spalte `claimTime`). Die Status- und die Detailseite zeigen den Hinweis,
+  dass die Charakterdaten mit der Übernahme entfernt wurden; die Detailseite verlinkt das Benutzerkonto.
+
+### Armory des Charakters (E17)
+
+- Die Statusseite (Bewerber) und die Detailseite (Gilde) zeigen die Armory des gewählten Charakters: Ausrüstungspuppe
+  mit 19 Slots und Tooltips, Figur, Kennzahlen, Werte, Talente, Berufe – dieselbe Darstellung wie im Roster (Bausteine
+  `__lootAndOrderArmoryDoll`/`__lootAndOrderArmoryPanels` aus Roster 0.8.3). Dazu ein Kopf mit Avatar, Abrufzeit und
+  Hinweisen (nicht eingerichtet, Fehler, noch kein Abruf, Charakter nicht gefunden, veraltet).
+- **Eigener Armory-Stand je Bewerbung** (Entscheidung „Ja zu allen drei Empfehlungen“): neue Tabellen
+  `wcf1_lootandorder_application_armory` (Daten, Abrufzeiten, Status) und `wcf1_lootandorder_application_image`
+  (Avatar und Figur). **Keine** Zeilen in der Charaktertabelle des Rosters; das Gilden-Roster bleibt unverändert.
+  Gegenstandssymbole liegen im gemeinsamen Bildspeicher des Rosters (sie enthalten keine personenbezogenen Daten).
+- **Abruf:** beim Absenden der Bewerbung (Fehler werden protokolliert, die Bewerbung wird trotzdem gespeichert), danach
+  durch den stündlichen Cronjob mit der Auffrischung nach E10: offene Bewerbungen alle 7 Tage, nach einem Fehler
+  frühestens nach einem Tag, höchstens 5 Abrufe je Lauf, Abbruch beim ersten API-Fehler. Daten werden nur übernommen,
+  wenn die Blizzard-Charakter-ID gleich ist.
+- **Bilder** über eine eigene Aktion `LootAndOrderApplicationArmoryImageAction` (`id`, `type`): nur für Benutzer mit
+  „Kann Bewerbungen sehen“, den Besitzer (Konto) oder eine Sitzung, die die Statusseite mit gültigem Link geöffnet hat
+  (die letzten 10 Bewerbungen je Sitzung); sonst 404. Der geheime Link steht nie in einer Bild-URL. Nach der Übernahme
+  404. Eine Stunde Browser-Cache (`private`), ETag, `nosniff`, `noindex`.
+- **Löschen:** mit der Bewerbung (Fremdschlüssel), bei der Übernahme (E16), mit dem Entfernen der Charakterdaten
+  (E10) und nach 30 Tagen ohne erfolgreichen Abruf.
+- Das Ergebnis des Wartungslaufs unter der Liste nennt zusätzlich „Armory: n abgerufen, n ohne Ergebnis, n Einträge
+  gelöscht“.
+
+### Abweichungen und bewusste Entscheidungen
+
+- **Bildzugriff über die Sitzung statt über den Link in der URL.** Der Schlüssel in Bild-URLs würde in Browser-Verlauf,
+  Cache und Protokollen landen. Stattdessen merkt sich die Sitzung, welche Statusseiten mit gültigem Link geöffnet
+  wurden.
+- **Zwei Texte der Benachrichtigung** (registriert / bestehendes Konto zugeordnet). Das Konzept nennt nur den ersten;
+  für ein bestehendes Konto wäre „hat sich registriert“ falsch gewesen (Befund beim Testen).
+- **Befund beim Testen und behoben:** Die Paketbeschreibung (de/en je 262 Zeichen) war länger als die Spalte
+  `wcf1_package.packageDescription` (varchar 255); das Update brach im letzten Schritt mit HTTP 500 ab. Beide Texte
+  gekürzt (200/201 Zeichen); neue Build-Prüfung: Paketname und -beschreibung höchstens 255 Zeichen (Gegenprobe mit 256
+  Zeichen bricht ab).
+- **Weitere Build-Prüfungen** (`scripts/build-applications.sh`): `eventListener.xml` gegen das XSD, Klasse des
+  Listeners vorhanden, eingebundene Roster-Templates müssen im Roster-Paket liegen, Sprachvariablen
+  `wcf.lootandorder.armory.*` und `wcf.lootandorder.character.*` müssen in den Sprachdateien des Rosters stehen,
+  9 Verlaufsaktionen.
+- Sprachdateien: 142 Einträge je Sprache. Paket (lokaler Build) 42 063 Byte, SHA-256
+  `dbc6d0746663c4a699b71dc8beac79993617667d24dade66efee5d62da6d4b1e`.
+
+## Tests 0.2.0 (lokal, 2026-12-10)
+
+Lokale Instanz mit WoltLab Suite Core 6.2.9 und Roster 0.8.3. Ohne Blizzard-Zugangsdaten: Abrufe beim Absenden
+liefern dort „nicht eingerichtet“; die Armory wurde mit einem Test-Client aus erfundenen Fixtures (Charaktere M03,
+M99) gefüllt, der nur im Speicher eines Test-Skripts lief.
+
+- **Build:** alle Prüfungen grün (XSD, Längen, Sprachvariablen 142/142, SCSS); Regeltest
+  `tests/applications/application-rules-test.php` 57/57 (neu: Fristen nach der Übernahme, `canClaim`,
+  Armory-Auffrischung und -Ablauf).
+- **Update-Pfad:** Bewerbungen deinstalliert, 0.1.2 aus `releases/` installiert (Prüfsumme gleich), unter 0.1.2 eine
+  Gast-Bewerbung angelegt und angenommen, dann Update auf 0.2.0 (`step=success`, keine hängende Warteschlange). Die alte
+  Bewerbung hat `claimTime` 0; über den alten Link: HTTP 200, Schaltfläche „Konto anlegen und Bewerbung übernehmen“,
+  Armory-Hinweis „noch keine Armory abgerufen“, 0 JavaScript-Fehler.
+- **Browser-Ablauf (Playwright) 51/51:** Absenden speichert den Armory-Stand (lokal „nicht eingerichtet“); mit
+  Fixtures: Armory „ok“ (10 Abrufe an den Test-Client), 2 Bilder gespeichert, keine zusätzliche Zeile in der
+  Charaktertabelle des Rosters, 19 Slots, 18 Bilder geladen, keine Bild-URL enthält den Link-Schlüssel, Tooltip öffnet;
+  Bildzugriff: andere Gast-Sitzung 404, eigene Sitzung 200 (`private`), Offizier 200; Detailseite mit Armory;
+  Annehmen; Klick auf „Konto anlegen …“ führt zur Registrierung ohne Datenänderung; nach der Registrierung: Konto und
+  `claimTime` gesetzt, Charakterdaten und Armory entfernt, Name bleibt, Verlaufseintrag „übernommen“,
+  Benachrichtigung an den Administrator (Text „hat sich registriert“, Link führt zum Profil), keine zusätzliche
+  Gruppe, Weiterleitung zur Statusseite ohne Schlüssel; alter Link 404; das Mitglied sieht die Bewerbung über sein
+  Konto ohne Übernahme-Kasten und ohne Armory; Bild nach der Übernahme 404; erneute Battle.net-Anmeldung: Gast bekommt
+  den Hinweis, der Besitzer die Statusseite, kein neuer Link; Charakter nicht gefunden (M99) zeigt den Hinweis;
+  gefälschte Übernahme vor dem Annehmen, ohne Sicherheitstoken und per GET abgelehnt; angemeldete Zuordnung nur mit
+  Bestätigung, danach alter Link 404, Benachrichtigung „dem eigenen Benutzerkonto zugeordnet“; Roster-Seite weiter
+  19 Slots; 0 JavaScript-Fehler, 0 HTTP-5xx.
+- **Wartung 9/9** (Zeit verschoben): sofort nichts fällig; nach 8 Tagen Charakterdaten und Armory aufgefrischt; nach
+  29 Tagen zwei übernommene Bewerbungen noch da, nach 31 Tagen gelöscht, die Armory der offenen Bewerbung bleibt;
+  Armory-Stand 31 Tage ohne Abruf gelöscht.
+- **Echter Cronjob-Lauf** (lokal nicht eingerichtet): Ergebnis mit den neuen Zählern, Liste zeigt „…; Armory: 0
+  abgerufen, 0 ohne Ergebnis, 0 Einträge gelöscht“, HTTP 200.
+- **Regression Roster:** siehe `docs/roster-package.md` „Tests 0.8.3“ (Armory über Profil-Box und Roster unverändert,
+  auch nach der Installation von 0.2.0).
+- **Nicht geprüft:** echter Armory-Abruf bei Blizzard für einen Bewerber (lokal keine Zugangsdaten), Captcha und
+  E-Mail bei der Registrierung (lokal kein Captcha-Typ, kein Mailversand), Registrierung mit Freischaltung durch
+  einen Administrator oder per E-Mail (lokal Aktivierungsart 1). Laut Core-Code ruft `RegisterForm::save()` das
+  Ereignis `saved` in allen Aktivierungsarten auf (Zeile 492, nach `changeUser()` in Zeile 446); die Zuordnung sollte
+  also auch dort beim Speichern der Registrierung geschehen – nur gelesen, nicht getestet.
 
 ## Versionshinweise 0.1.2 (2026-12-10)
 
@@ -175,8 +289,8 @@ Gruppen, die bei der Installation bestehen. Eine später angelegte Offiziersgrup
   es anders möchte.
 - **Kein Menüeintrag für die Seite „Bewerbung“.** Der Zugang ist der Verweis „Bewerbung einreichen“ im Forum (E9; auf
   der Testinstanz seit 2026-12-10, Abschnitt „Forenumstellung E9“).
-- **Stufe 2 nicht enthalten:** keine Einladung zur Registrierung in der Nachricht beim Annehmen, keine Zuordnung nach
-  einer späteren Registrierung (Konzept 6.5).
+- **Stufe 2 nicht enthalten** (in 0.1.x): keine Einladung zur Registrierung in der Nachricht beim Annehmen, keine
+  Zuordnung nach einer späteren Registrierung (Konzept 6.5). Umgesetzt in 0.2.0.
 - Die Detailseite heißt `LootAndOrderApplicationDetailPage`, weil eine Seite `LootAndOrderApplicationPage` dieselbe
   Adresse wie das Formular `LootAndOrderApplicationForm` (`loot-and-order-application`) hätte; das Formular war lokal
   damit nicht erreichbar (404).

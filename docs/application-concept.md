@@ -1,9 +1,10 @@
 # Konzept: Bewerbung ohne Benutzerkonto (Weg C)
 
 Stand: **Freigegeben (2026-12-10).** Alle Entscheidungen E1–E12 getroffen (Abschnitt 5 und 7). Für Stufe 2 E13–E16
-entschieden und Anforderung E17 (Armory) aufgenommen, Abschnitt 9 (2026-12-10). Freigabe des Inhabers:
-„Ja, Stufe 1 nach diesem Konzept umsetzen.“ Stufe 1 ist als Paket `de.pf90.lootandorder.applications` 0.1.0 umgesetzt
-und lokal getestet, Abweichungen und Testnachweise in `docs/applications-package.md`. Vorgeschichte und Entscheidung für Weg C: `docs/guild-plugins-evaluation.md` §7. Auftrag des Inhabers vom
+entschieden und Anforderung E17 (Armory) samt Teilfragen entschieden, Abschnitt 9 (2026-12-10). Freigabe des Inhabers:
+„Ja, Stufe 1 nach diesem Konzept umsetzen.“ Stufe 1 ist als Paket `de.pf90.lootandorder.applications` 0.1.0 umgesetzt,
+Stufe 2 (E13–E17) als 0.2.0 mit Roster 0.8.3 (beide lokal getestet, 2026-12-10); Abweichungen und Testnachweise in
+`docs/applications-package.md`. Vorgeschichte und Entscheidung für Weg C: `docs/guild-plugins-evaluation.md` §7. Auftrag des Inhabers vom
 2026-12-10: „Ja, mit dem Konzept für Weg C beginnen.“ Dazu zwei Ideen des Inhabers (Abschnitt 3 und 4).
 
 Kennzeichnung in diesem Dokument: **geprüft** = im Quelltext von WoltLab Suite Core 6.2.9, auf der Testinstanz oder in
@@ -300,7 +301,7 @@ Bewerbung und mit der 7-Tage-Auffrischung (E10); gelöscht mit der Bewerbung, be
 Roster-Charakter anbietet, sonst Ausrüstung ohne Ganzkörperbild (bei der Umsetzung zu prüfen). Setzt Roster ≥ 0.8.2
 voraus (`requiredpackage minversion`).
 
-### 9.2 Offene Teilfragen zu E17
+### 9.2 Teilfragen zu E17 (entschieden 2026-12-10)
 
 1. ~~Wo erscheint die Armory?~~ **Entschieden 2026-12-10** (wörtlich): „Stand heute erscheint das Armory, wenn ich in
    meinem Profil auf in der Box "Main-Charakter" auf den Namen klicke. Es erscheint ebenso, wenn ich im Gilden Roster
@@ -310,10 +311,16 @@ voraus (`requiredpackage minversion`).
      im Profil, Namen im Gilden-Roster). Stufe 2 ändert daran nichts; jede Änderung am Roster-Paket (etwa für
      Charakterbilder) wird an beiden Zugängen als Regression geprüft.
    - **Pflicht, neu:** Armory auf der Statusseite des Bewerbers.
-   - Detailseite der Gilde: nach dem Vorschlag ebenfalls (Offiziere beurteilen den Charakter); nicht ausdrücklich
-     genannt, bei der Rückmeldung bestätigen lassen.
-2. Umsetzung: eigener Stand im Bewerbungs-Paket (Vorschlag) oder Roster-Paket erweitern (Armory für Charaktere ohne
-   Roster-Eintrag, neue Roster-Version)?
-3. Auffrischen: nur beim Absenden und mit der 7-Tage-Auffrischung (Vorschlag) oder häufiger, solange die Bewerbung
-   offen ist?
+   - Detailseite der Gilde (`LootAndOrderApplicationDetailPage`, erreichbar über „Mitglieder“ → „Bewerbungen“, nur
+     mit „Kann Bewerbungen sehen“): ebenfalls, **entschieden 2026-12-10** („Ja zu allen drei Empfehlungen“).
+2. ~~Umsetzung~~ **Entschieden 2026-12-10:** eigener Stand im Bewerbungs-Paket (Vorschlag), aus den Bausteinen des
+   Rosters; keine Zeilen in der Charaktertabelle des Rosters.
+3. ~~Auffrischen~~ **Entschieden 2026-12-10:** beim Absenden und mit der 7-Tage-Auffrischung (Vorschlag, E10).
 
+**Umsetzung (2026-12-10):** Bewerbungen 0.2.0 mit Roster 0.8.3, lokal getestet (`docs/applications-package.md`
+„Versionshinweise 0.2.0“, `docs/roster-package.md` „Versionshinweise 0.8.3“). Der im Vorschlag offene Punkt
+Charakterbilder ist gelöst: Avatar und Ganzkörperbild speichert das Bewerbungs-Paket in einer eigenen Tabelle je
+Bewerbung (Zuschnitt mit dem Roster-Code), die Gegenstandssymbole im gemeinsamen Speicher des Rosters. Abweichung vom
+Vorschlag: Voraussetzung ist Roster ≥ 0.8.3 statt 0.8.2, weil die Darstellung dafür in geteilte Bausteine
+(`ArmoryView`, `__lootAndOrderArmoryDoll`, `__lootAndOrderArmoryPanels`) ausgelagert wurde. Beide bisherigen Zugänge
+(Profil-Box, Gilden-Roster) sind unverändert (Regression in `docs/roster-package.md` „Tests 0.8.3“).
