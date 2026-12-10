@@ -3,7 +3,7 @@
 	<meta name="referrer" content="no-referrer">
 {/capture}
 
-{capture assign='contentDescription'}{lang}wcf.lootandorder.application.status{/lang}: {$application->getStatusLabel()}{/capture}
+{capture assign='contentDescription'}{lang}wcf.lootandorder.application.status{/lang}: {unsafe:$application->getStatusBadge(true)}{/capture}
 
 {include file='header'}
 

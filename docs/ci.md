@@ -43,7 +43,7 @@ Eine Version liegt dort, sobald ihr Stand in `main` ist (Workflow „Release“)
 | Workflow | Auslöser | Job | Prüft |
 |---|---|---|---|
 | CI (`.github/workflows/ci.yml`) | Push auf jeden Branch außer `main`; Pull Requests (aus Forks; für Branches dieses Repositorys zählt der Push-Lauf auf demselben Commit) | `lint` | `scripts/ci/lint.sh`: `bash -n`, `php -l`, `node --check`, Python-Syntax, JSON; keine `.env`-Dateien |
-| | | `build` | alle vier Builds mit allen eingebauten Prüfungen (XSD 6.2.9, SCSS-Testkompilat mit scssphp 2.1.0 des Core, Archivregeln, Avatar-Logiktest, Bildregeln, Roster-Logiktest gegen die bereinigten API-Fixtures, Bewerbungs-Regeltest, Sprachvariablen-Abdeckung); `SHA256SUMS` im Wurzelverzeichnis; Release-Regeln (`scripts/ci/releases.sh check`) |
+| | | `build` | alle vier Builds mit allen eingebauten Prüfungen (XSD 6.2.9, SCSS-Testkompilat mit scssphp 2.1.0 des Core, Archivregeln, Avatar-Logiktest, Bildregeln, Roster-Logiktest gegen die bereinigten API-Fixtures, Bewerbungs-Regeltest und SCSS-Testkompilat des Bewerbungs-Pakets, Sprachvariablen-Abdeckung); `SHA256SUMS` im Wurzelverzeichnis; Release-Regeln (`scripts/ci/releases.sh check`) |
 | Release (`.github/workflows/release.yml`) | Push auf `main`, manuell | `release` | wie oben, dann `releases.sh publish`, Commit, Tags |
 
 Release-Regeln (`scripts/ci/releases.sh`), geprüft gegen den veröffentlichten Stand auf `origin/main`:

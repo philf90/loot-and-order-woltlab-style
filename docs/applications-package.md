@@ -5,12 +5,46 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 2026-12-10: „Ja, Stufe 1 nach diesem Konzept umsetzen.“ Quelle `packages/applications/`, Build
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
-Stand: **0.1.1 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-10, Update von Paket 19)**. Die echte
+Stand: **0.1.2 gebaut und lokal getestet (2026-12-10); auf der Testinstanz läuft 0.1.1 (Paket 19)**. Die echte
 Anmeldung mit Battle.net hat der Inhaber unter 0.1.0 bis zur Charakterauswahl durchlaufen (Abschnitt „Rückmeldung zu
 0.1.0“).
 
 - 0.1.0: Grundumfang (Konzept 6.8 Stufe 1).
 - 0.1.1: Charaktere mit Vor- und Nachnamen.
+- 0.1.2: Status als farbige Plakette (Badge) im Stil der Seite.
+
+## Versionshinweise 0.1.2 (2026-12-10)
+
+Rückmeldung des Inhabers nach seiner Testbewerbung auf der Testinstanz: „Der Status einer Bewerbung sollte deutlicher
+hervorkommen. Gerne mit Badges im passenden Stil der Seite arbeiten.“
+
+- Status als Plakette (Core-Klasse `.badge` mit eigener Gestaltung) in der Liste und – größer – im Seitenkopf der
+  Status- und der Detailseite (vorher nur Text). Eine gemeinsame Ausgabe `Application::getStatusBadge()`.
+- Farben aus dem Stil-Paket (`docs/design-tokens.md`): „Eingegangen“ Gold mit Tintenschrift, „In Prüfung“ Stahl mit
+  goldener Kontur und Schrift, „Angenommen“ Grün, „Abgelehnt“ Rot (Farbpaare der Schaltflächen
+  `loButton--warning/--success/--danger`); Verlauf, metallische Kontur, Großbuchstaben, halbfett. Kontrast der
+  Schrift am dunkleren Ende des Verlaufs: 6,36 / 7,46 / 5,34 / 8,41 : 1. Der Status steht immer auch als Text da,
+  die Farbe ist nur Zusatz.
+- Neue Datei `style/lootAndOrderApplication.scss`: Der Core 6.2.9 kompiliert SCSS-Dateien, die ein Paket unter
+  `style/` installiert, in jeden Stil (`StyleCompiler::getFiles()`); die Datei-Installation setzt die Stile zurück
+  (`FilePackageInstallationPlugin` → `StyleHandler::resetStylesheets()`). Keine Änderung am Stil-Paket. Feste Werte
+  statt Stilvariablen, daher in jedem Stil gleich; Eigenschaften direkt gesetzt, damit der Dunkelmodus des Core sie
+  nicht überschreibt.
+- Build: `style/` im Archiv; SCSS-Testkompilat mit scssphp 2.1.0 des Core, wenn `LO_WCF_DIR` gesetzt ist (in der CI
+  immer); ein Syntaxfehler bricht den Build ab.
+
+## Tests 0.1.2 (lokal, 2026-12-10)
+
+- **Build** mit `LO_WCF_DIR=/var/www/wsc`: SCSS-Testkompilat ok (Gegenprobe: fehlerhafte Datei → Abbruch, Exit 255),
+  Sprachvariablen 121/121 (keine neuen), Regeltest 40/40. Archiv 30 505 Byte, SHA-256 `08068220…`.
+- **Update** 0.1.1 → 0.1.2 über das ACP der lokalen Instanz: erfolgreich, keine Seitenfehler; Datei
+  `style/lootAndOrderApplication.scss` im Installationsprotokoll, Regeln im kompilierten Stil vorhanden.
+- **Browser-Ablauf** 55/55 (unverändert).
+- **Sichtprüfung** mit vier erfundenen Bewerbungen in allen Status, im Standardstil des Core und im Loot-&-Order-Stil
+  1.0.1 (dafür nur lokal installiert und danach wieder entfernt): Liste, Kopf der Detailseite, Kopf der Statusseite;
+  angewendete Farben wie vorgesehen (Schrift, Verlauf, Kontur je Status), Schriftstärke 600; bei 390 px Breite kein
+  waagerechtes Überlaufen; keine Skriptfehler. Bildschirmfoto im Loot-&-Order-Stil:
+  `docs/images/applications-status-badges.png`.
 
 ## Versionshinweise 0.1.1 (2026-12-10)
 
@@ -235,10 +269,17 @@ Der Inhaber hat sich in einem privaten Fenster (ohne Forenanmeldung) über
 Blizzard-Client, die Anmeldung ohne Benutzerkonto und `/profile/user/wow` mit Fraktionsfilter belegt (Konzept 8,
 erster Prüfpunkt). Befund: nur Vornamen → 0.1.1. Den Weg zur Einstiegsseite gibt es bewusst noch nicht im Menü (E9).
 
+## Testbewerbung des Inhabers (0.1.1, 2026-12-10)
+
+Der Inhaber hat eine Testbewerbung abgeschickt und als Gilde zwei Nachrichten geschrieben und „In Prüfung“ gesetzt.
+Nur lesend geprüft (als Administrator `claude_test`): Liste 1 Eintrag mit Vor- und Nachnamen, Klasse, Stufe, Rolle,
+Status „In Prüfung“, Eingangszeit und letzter Aktivität; Detailseite mit allen Angaben (Volk und Klasse aus der API),
+beiden Nachrichten und Verlauf (eingegangen, 2× Nachricht, In Prüfung, jeweils mit Namen des Bearbeiters);
+Benachrichtigung „Neue Bewerbung von …“ beim Administrator; keine Seitenfehler. Damit ist der Ablauf mit echten Daten
+von der Anmeldung bis zur Ansicht der Gilde belegt. Rückmeldung: Status deutlicher → 0.1.2.
+
 ## Offen
 
-- **Absenden einer echten Bewerbung** und Ansicht für die Gilde mit echten Daten (Anmeldung und Charakterauswahl
-  sind belegt, siehe „Rückmeldung zu 0.1.0“).
 - **Profil-API für Charaktere außerhalb der Gilde** (Konzept 8, E10): nicht geprüft. Antwortet sie nicht, greift der
   Rückfall (Charakterdaten nach 30 Tagen entfernen).
 - **Captcha**: lokal nicht geprüft, weil lokal kein Captcha-Typ eingestellt ist.

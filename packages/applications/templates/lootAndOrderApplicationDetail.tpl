@@ -1,6 +1,6 @@
 {capture assign='pageTitle'}{$application->getTitle()} - {$__wcf->getActivePage()->getTitle()}{/capture}
 {capture assign='contentTitle'}{lang}wcf.lootandorder.application.detail.title{/lang}{/capture}
-{capture assign='contentDescription'}{lang}wcf.lootandorder.application.status{/lang}: {$application->getStatusLabel()} · {lang}wcf.lootandorder.application.time{/lang}: {time time=$application->time}{/capture}
+{capture assign='contentDescription'}{lang}wcf.lootandorder.application.status{/lang}: {unsafe:$application->getStatusBadge(true)} · {lang}wcf.lootandorder.application.time{/lang}: {time time=$application->time}{/capture}
 
 {include file='header'}
 

@@ -9,6 +9,7 @@ use wcf\system\lootandorder\application\ApplicationRules;
 use wcf\system\request\IRouteController;
 use wcf\system\request\LinkHandler;
 use wcf\system\WCF;
+use wcf\util\StringUtil;
 
 /**
  * Eine Bewerbung (Tabelle wcf1_lootandorder_application, docs/applications-package.md).
@@ -85,6 +86,17 @@ class Application extends DatabaseObject implements IRouteController, ILinkableO
     public function getStatusLabel(): string
     {
         return WCF::getLanguage()->get('wcf.lootandorder.application.status.' . $this->status);
+    }
+
+    /**
+     * Status als Plakette (HTML, kodiert); Gestaltung in style/lootAndOrderApplication.scss.
+     */
+    public function getStatusBadge(bool $large = false): string
+    {
+        return '<span class="badge lootAndOrderApplicationStatus lootAndOrderApplicationStatus--'
+            . StringUtil::encodeHTML($this->status)
+            . ($large ? ' lootAndOrderApplicationStatus--large' : '') . '">'
+            . StringUtil::encodeHTML($this->getStatusLabel()) . '</span>';
     }
 
     public function getClassName(): string

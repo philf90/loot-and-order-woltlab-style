@@ -11,7 +11,8 @@
 # Zwischenstände in build/applications-stage/ (nicht versioniert). Prüft: XML gegen die WoltLab-XSDs 6.2.9 (Commit und
 # SHA-256 gepinnt wie scripts/build-roster.sh), PHP-Syntax, Logiktest der Regeln (tests/applications/), jede in
 # PHP/Templates/XML verwendete Sprachvariable in jeder Sprachdatei (und keine unbenutzte), in XML genannte Klassen und
-# eingebundene Templates im Paket.
+# eingebundene Templates im Paket, SCSS-Testkompilat mit scssphp 2.1.0 des Core (wenn LO_WCF_DIR gesetzt ist, wie in der
+# CI; sonst Warnung).
 set -euo pipefail
 export LC_ALL=C
 
@@ -174,8 +175,20 @@ assert langs["de.xml"] == langs["en.xml"], sorted(langs["de.xml"] ^ langs["en.xm
 print(f"applications: {len(needed)} phrases referenced, {len(langs['de.xml'])} per language – OK")
 PY
 
+# SCSS (style/*.scss, vom Core in jeden Stil kompiliert): Testkompilat ohne Core-Mixins und Stilvariablen
+if [[ -n "${LO_WCF_DIR:-}" ]]; then
+	for f in "$STAGE"/files/style/*.scss; do
+		php -r 'require $argv[1] . "/lib/system/api/autoload.php";
+			if (ScssPhp\ScssPhp\Version::VERSION !== "2.1.0") { fwrite(STDERR, "scssphp " . ScssPhp\ScssPhp\Version::VERSION . ", expected 2.1.0\n"); exit(1); }
+			(new ScssPhp\ScssPhp\Compiler())->compileString(file_get_contents($argv[2]))->getCss();' "$LO_WCF_DIR" "$f"
+		echo "scss ok: $(basename "$f")"
+	done
+else
+	echo "WARNING: LO_WCF_DIR not set, SCSS test compile skipped" >&2
+fi
+
 # 4) Paket
-(cd "$STAGE/files" && "${TAR[@]}" -cf "$STAGE/package/files.tar" acp lib)
+(cd "$STAGE/files" && "${TAR[@]}" -cf "$STAGE/package/files.tar" acp lib style)
 (cd "$STAGE/templates" && "${TAR[@]}" -cf "$STAGE/package/templates.tar" -- *.tpl)
 OUT="${AP_PACKAGE}_v${AP_VERSION}.tar.gz"
 rm -f "${OUTDIR:?}"/*.tar.gz "${OUTDIR:?}/SHA256SUMS"

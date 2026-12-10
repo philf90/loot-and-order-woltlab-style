@@ -97,8 +97,7 @@ final class LootAndOrderApplicationGridView extends AbstractGridView
                     {
                         \assert($row instanceof Application);
 
-                        return '<span class="badge lootAndOrderApplication__status--' . StringUtil::encodeHTML($row->status) . '">'
-                            . StringUtil::encodeHTML($row->getStatusLabel()) . '</span>';
+                        return $row->getStatusBadge();
                     }
                 }),
             GridViewColumn::for('lastActivity')
