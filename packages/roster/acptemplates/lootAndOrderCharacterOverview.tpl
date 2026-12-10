@@ -64,7 +64,7 @@
 
 	<dl>
 		<dt>{lang}wcf.acp.lootandorder.guildSync.lastRun{/lang}</dt>
-		<dd>{if $profileRefresh === null}{lang}wcf.acp.lootandorder.guildSync.never{/lang}{else}{time time=$profileRefresh[time]} – {lang}wcf.acp.lootandorder.profileRefresh.result.{$profileRefresh[result]}{/lang}{if $profileRefresh[message] !== ''} <small>({$profileRefresh[message]})</small>{/if}<br>{lang checked=$profileRefresh[checked] updated=$profileRefresh[updated] notFound=$profileRefresh[notFound] idMismatch=$profileRefresh[idMismatch] invalid=$profileRefresh[invalid] expired=$profileRefresh[expired]}wcf.acp.lootandorder.profileRefresh.counts{/lang}{if $profileRefresh[armoryExpired]|isset}; {lang armoryExpired=$profileRefresh[armoryExpired]}wcf.acp.lootandorder.profileRefresh.armoryExpired{/lang}{/if}{/if}</dd>
+		<dd>{if $profileRefresh === null}{lang}wcf.acp.lootandorder.guildSync.never{/lang}{else}{time time=$profileRefresh[time]} – {lang}wcf.acp.lootandorder.profileRefresh.result.{$profileRefresh[result]}{/lang}{if $profileRefresh[message] !== ''} <small>({$profileRefresh[message]})</small>{/if}<br>{lang checked=$profileRefresh[checked] updated=$profileRefresh[updated] notFound=$profileRefresh[notFound] idMismatch=$profileRefresh[idMismatch] invalid=$profileRefresh[invalid] expired=$profileRefresh[expired]}wcf.acp.lootandorder.profileRefresh.counts{/lang}{if $profileRefresh[armoryExpired]|isset}; {lang armoryExpired=$profileRefresh[armoryExpired] expireDays=$profileRefreshRules[expireDays]}wcf.acp.lootandorder.profileRefresh.armoryExpired{/lang}{/if}{/if}</dd>
 	</dl>
 	<dl>
 		<dt>{lang}wcf.acp.lootandorder.profileRefresh.backlog{/lang}</dt>

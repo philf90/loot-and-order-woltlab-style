@@ -15,7 +15,8 @@
 # Logiktests ResponseShape und Rangnamen (GuildRankNames), ab 0.8.0 Armory (ArmoryData gegen die Armory-Fixtures,
 # Bildzuschnitt ArmoryImageProcessor, braucht php-gd), style/*.scss mit scssphp und den Core-Mixins kompilierbar
 # ($LO_WCF_DIR wie scripts/build.sh, aus scripts/ci/setup-wcf.sh; ohne: übersprungen mit Warnung), Sprachvariablen der Plätze, Werte, Wertegruppen und
-# Status aus den Konstanten von ArmoryData/CharacterArmory, jedes eingebundene Paket-Template vorhanden.
+# Status aus den Konstanten von ArmoryData/CharacterArmory, jedes eingebundene Paket-Template vorhanden, ab 0.8.2 die
+# Variablen jeder {lang …}-Verwendung in Templates mit eigener Seite (übergeben, im Template gesetzt oder zugewiesen).
 set -euo pipefail
 # feste Sortierung (find | sort, tar --sort) unabhängig von der Umgebung; Archive byte-gleich lokal und in der CI
 export LC_ALL=C
@@ -249,12 +250,60 @@ for l in ET.parse(stage / "package/eventListener.xml").getroot().iter(W + "event
 for l in ET.parse(stage / "package/templateListener.xml").getroot().iter(W + "templatelistener"):
     for t in re.findall(r"\{include file='([A-Za-z0-9_]+)'\}", l.find(W + "templatecode").text):
         assert (stage / "templates" / (t + ".tpl")).is_file(), t
+# {lang a=…}x{/lang}: Jede Variable der Sprachvariable x muss als Argument übergeben, im Template gesetzt (foreach,
+# assign, capture) oder von der Seite/dem Formular des Templates zugewiesen sein (nur oberste Ebene von assign([…]),
+# Template-Name aus $templateName oder dem Klassennamen). Sonst „Undefined array key“ und HTTP 500 (0.8.1 auf der
+# Testinstanz). Eingebundene Templates ohne eigene Seite werden übersprungen.
+itemvars = {}
+for lf in (stage / "package/language").glob("*.xml"):
+    for i in ET.parse(lf).getroot().iter(W + "item"):
+        itemvars.setdefault(i.get("name"), set()).update(
+            v for v in re.findall(r"\$([A-Za-z_]\w*)", i.text or "") if not v.startswith("__"))
+assigned = {}
+for p in (stage / "files/lib").rglob("*.class.php"):
+    s = p.read_text(encoding="utf-8")
+    cls = p.name[:-len(".class.php")]
+    m = re.search(r"\$templateName\s*=\s*'(\w+)'", s)
+    tpl = m.group(1) if m else (cls[0].lower() + re.sub(r"(Page|Form)$", "", cls[1:]) if re.search(r"(Page|Form)$", cls) else None)
+    if tpl is None:
+        continue
+    keys = assigned.setdefault(tpl, set())
+    for start in [m.end() for m in re.finditer(r"assign(?:Variables)?\(\s*\[", s)]:
+        depth, i = 0, start
+        while depth >= 0:
+            c = s[i]
+            if c in "([{":
+                depth += 1
+            elif c in ")]}":
+                depth -= 1
+            elif depth == 0 and (km := re.match(r"'(\w+)'\s*=>", s[i:])):
+                keys.add(km.group(1))
+                i += km.end() - 1
+            i += 1
+langCalls, langProblems = 0, []
+for t in sorted(list((stage / "templates").glob("*.tpl")) + list((stage / "acptemplates").glob("*.tpl"))):
+    if t.stem not in assigned:
+        continue
+    s = t.read_text(encoding="utf-8")
+    local = (set(re.findall(r"\{(?:assign|capture)[^}]*?var=(\w+)", s))
+             | set(re.findall(r"\{foreach[^}]*?(?:item|key)=\$?(\w+)", s)))
+    for m in re.finditer(r"\{lang((?:\s+\w+=[^}]*?)?)\}([\w.]+)((?:\{\$\w+\})?)\{/lang\}", s):
+        args = set(re.findall(r"(\w+)=", m.group(1)))
+        prefix = m.group(2)
+        keys = ([k for k in itemvars if k.startswith(prefix) and "." not in k[len(prefix):]] if m.group(3) else [prefix])
+        for k in keys:
+            langCalls += 1
+            miss = itemvars.get(k, set()) - args - local - assigned[t.stem]
+            if miss:
+                langProblems.append(f"{t.parent.name}/{t.name}:{s[:m.start()].count(chr(10)) + 1} {k}: {sorted(miss)}")
+assert not langProblems, langProblems
+assert langCalls > 100, langCalls
 for name, items in langs.items():
     missing = sorted(needed - items)
     assert not missing, (name, missing)
 assert langs["de.xml"] == langs["en.xml"], sorted(langs["de.xml"] ^ langs["en.xml"])
 print(f"roster: {len(needed)} phrases referenced, {len(langs['de.xml'])} per language, "
-      f"{len(classes)} classes, {len(races)} races translated – OK")
+      f"{len(classes)} classes, {len(races)} races translated, {langCalls} lang calls with their variables – OK")
 PY
 
 # 4) Paket
