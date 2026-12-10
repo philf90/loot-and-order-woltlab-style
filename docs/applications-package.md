@@ -5,7 +5,7 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 2026-12-10: „Ja, Stufe 1 nach diesem Konzept umsetzen.“ Quelle `packages/applications/`, Build
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
-Stand: **0.1.1 gebaut und lokal getestet (2026-12-10); auf der Testinstanz läuft 0.1.0 (Paket 19)**. Die echte
+Stand: **0.1.1 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-10, Update von Paket 19)**. Die echte
 Anmeldung mit Battle.net hat der Inhaber unter 0.1.0 bis zur Charakterauswahl durchlaufen (Abschnitt „Rückmeldung zu
 0.1.0“).
 
@@ -35,6 +35,19 @@ Rückmeldung des Inhabers nach der ersten echten Anmeldung mit Battle.net (Chara
   vollständiger Name auf Statusseite, in der Liste, auf der Detailseite und in beiden Benachrichtigungstexten.
 - **Wartung** 13/14 (unverändert der bekannte Prüffehler im selben Prozess): Auffrischung setzt Nachnamen,
   `getTitle()` liefert „Vorname Nachname“.
+
+## 0.1.1 auf der Testinstanz (2026-12-10)
+
+Freigabe: „Ja, 0.1.1 auf der Testinstanz installieren.“ Update von Paket 19 über das ACP mit
+`scripts/testenv/install-package.cjs`, Anmeldung `claude_test`, `LO_POST_GAP_MS=20000`: 11:22:02–11:24:34 UTC,
+keine Sperre der Firewall, Paketliste danach 0.1.1, keine Seitenfehler. Archiv byte-gleich mit dem lokal getesteten
+und dem CI-Build (Lauf 48533969853 auf `c9d6321`, SHA-256 `184b762a…`). Vor dem Update lag keine Bewerbung vor
+(nur lesend geprüft).
+
+Danach nur lesend geprüft (11:25 UTC): wie bei 0.1.0 (Seite „Bewerbung“ mit Battle.net-Schaltfläche, Weiterleitung
+zu `oauth.battle.net` mit derselben `redirect_uri`, Status ohne/mit falschem Schlüssel 404, Liste für Gäste 403, für
+den Administrator 200 ohne Einträge, Benachrichtigungsarten und Cronjob vorhanden), keine Seitenfehler. Die Anzeige
+der Nachnamen mit echten Charakteren prüft der Inhaber bei der nächsten Anmeldung.
 
 ## Versionshinweise 0.1.0 (2026-12-10)
 
