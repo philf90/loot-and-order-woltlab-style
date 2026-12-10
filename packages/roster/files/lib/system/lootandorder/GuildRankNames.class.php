@@ -6,10 +6,11 @@ use wcf\system\WCF;
 
 /**
  * Rangnamen der Gilde (ab 0.7.0). Die Blizzard-API liefert den Rang nur als Zahl (docs/blizzard-api-forever.md,
- * Prüfung 2); die Namen pflegt der Inhaber in der Option „Rangnamen“, eine Zeile je Rang: „Nummer=Name“.
+ * Prüfung 2); die Namen pflegt der Inhaber in der Option „Rangnamen“. Gespeichert wird eine Zeile je Rang
+ * („Nummer=Name“); ab 0.7.1 erzeugt das ACP dafür ein Feld je Rang (LootAndOrderGuildRankNamesOptionType).
  * Ränge ohne Namen zeigen wie bis 0.6.1 „Gildenmeister“ (0) bzw. „Rang n“.
  *
- * parse() ist ohne Core aufrufbar (Logiktest tests/roster/guild-rank-names-test.php).
+ * parse(), formRanks() und fromFormInput() sind ohne Core aufrufbar (Logiktest tests/roster/guild-rank-names-test.php).
  */
 final class GuildRankNames
 {
@@ -53,6 +54,70 @@ final class GuildRankNames
         \ksort($names);
 
         return ['names' => $names, 'invalid' => $invalid];
+    }
+
+    /**
+     * Ränge für das Eingabeformular der Option (ab 0.7.1): jede Nummer von 0 bis zur höchsten Nummer, die im Roster
+     * vorkommt oder einen Namen hat; leer ohne beides. Ränge ohne Mitglieder liefert die API nicht; damit sie
+     * trotzdem benannt werden können, zeigt das Formular auch die Nummern dazwischen.
+     *
+     * @param array<int, string> $names
+     * @param array<int, int> $memberCounts Rangnummer => Mitglieder
+     * @return list<array{rank: int, name: string, members: int}>
+     */
+    public static function formRanks(array $names, array $memberCounts): array
+    {
+        $numbers = \array_merge(\array_keys($names), \array_keys($memberCounts));
+        if ($numbers === []) {
+            return [];
+        }
+        $ranks = [];
+        for ($rank = 0, $max = \min(\max($numbers), self::MAX_RANK); $rank <= $max; $rank++) {
+            $ranks[] = ['rank' => $rank, 'name' => $names[$rank] ?? '', 'members' => $memberCounts[$rank] ?? 0];
+        }
+
+        return $ranks;
+    }
+
+    /**
+     * Wandelt die Felder des Formulars (Rangnummer => Name) in den gespeicherten Optionswert um („Nummer=Name“ je
+     * Zeile, aufsteigend). Leere Felder entfallen (Rang ohne Namen); Zeilenumbrüche und Leerraum werden zu einem
+     * Leerzeichen, Namen auf MAX_NAME_LENGTH gekürzt; Nummern außerhalb 0–MAX_RANK und Nicht-Texte werden ignoriert.
+     *
+     * @param array<mixed> $input
+     */
+    public static function fromFormInput(array $input): string
+    {
+        $names = [];
+        foreach ($input as $rank => $name) {
+            if (!\is_string($name) || !\preg_match('/^\d{1,3}$/', (string)$rank) || (int)$rank > self::MAX_RANK) {
+                continue;
+            }
+            $name = \trim(\preg_replace('/\s+/u', ' ', $name) ?? '');
+            if ($name !== '') {
+                $names[(int)$rank] = \mb_substr($name, 0, self::MAX_NAME_LENGTH);
+            }
+        }
+        \ksort($names);
+
+        return \implode("\n", \array_map(static fn (int $rank, string $name): string => "{$rank}={$name}", \array_keys($names), $names));
+    }
+
+    /**
+     * Mitglieder je Rang aus dem letzten Gildenabgleich.
+     *
+     * @return array<int, int>
+     */
+    public static function getMemberCounts(): array
+    {
+        $sql = "SELECT      guildRank, COUNT(*) AS members
+                FROM        wcf1_lootandorder_character
+                WHERE       guildRank IS NOT NULL
+                GROUP BY    guildRank";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute();
+
+        return \array_map('intval', $statement->fetchMap('guildRank', 'members'));
     }
 
     /**

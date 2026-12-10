@@ -1,5 +1,5 @@
 <?php
-// Logiktest für GuildRankNames::parse() (Rangnamen ab 0.7.0, ohne Core).
+// Logiktest für GuildRankNames::parse() (Rangnamen ab 0.7.0) sowie formRanks() und fromFormInput() (ab 0.7.1), ohne Core.
 // Aufruf: php tests/roster/guild-rank-names-test.php [<lib-Verzeichnis>]   (Exit-Code 0 = alle Prüfungen bestanden)
 declare(strict_types=1);
 
@@ -35,6 +35,28 @@ $result = $parse("6={$long}");
 $check(mb_strlen($result['names'][6] ?? '') === GuildRankNames::MAX_NAME_LENGTH, 'name cut to 50 characters (multibyte)');
 $check($parse('8=<b>Fett</b>') === ['names' => [8 => '<b>Fett</b>'], 'invalid' => 0], 'HTML kept as text (encoded on output)');
 $check(array_keys($parse("9=a\n0=b\n5=c")['names']) === [0, 5, 9], 'keys are integers, ascending');
+
+// formRanks(): Felder 0 bis zur höchsten Nummer aus Roster oder Namen (ab 0.7.1)
+$check(GuildRankNames::formRanks([], []) === [], 'formRanks: no roster, no names -> no fields');
+$ranks = GuildRankNames::formRanks([], [0 => 1, 3 => 7]);
+$check(array_column($ranks, 'rank') === [0, 1, 2, 3], 'formRanks: roster 0 and 3 -> fields 0..3 incl. gaps');
+$check(array_column($ranks, 'members') === [1, 0, 0, 7], 'formRanks: member counts, 0 for gaps');
+$check(array_column($ranks, 'name') === ['', '', '', ''], 'formRanks: names empty without option');
+$ranks = GuildRankNames::formRanks([0 => 'Leitung', 5 => 'Alt'], [0 => 1, 3 => 7]);
+$check(array_column($ranks, 'rank') === [0, 1, 2, 3, 4, 5], 'formRanks: named rank above roster keeps its field');
+$check($ranks[0]['name'] === 'Leitung' && $ranks[5]['name'] === 'Alt' && $ranks[5]['members'] === 0, 'formRanks: names and counts mapped');
+$check(count(GuildRankNames::formRanks([], [150 => 1])) === GuildRankNames::MAX_RANK + 1, 'formRanks: capped at MAX_RANK');
+
+// fromFormInput(): Felder -> gespeicherter Text
+$check(GuildRankNames::fromFormInput([]) === '', 'fromFormInput: no fields');
+$check(GuildRankNames::fromFormInput(['0' => '', '1' => '  ', '3' => '']) === '', 'fromFormInput: all empty -> empty option');
+$check(GuildRankNames::fromFormInput(['3' => 'Mitglied', '0' => ' Leitung ', '1' => '']) === "0=Leitung\n3=Mitglied", 'fromFormInput: sorted, trimmed, empty dropped');
+$check(GuildRankNames::fromFormInput(['2' => "Zwei\nZeilen\t hier"]) === '2=Zwei Zeilen hier', 'fromFormInput: line breaks cannot create extra lines');
+$check(GuildRankNames::fromFormInput(['x' => 'a', '-1' => 'b', '100' => 'c', '4' => ['d'], '5' => 'ok']) === '5=ok', 'fromFormInput: invalid keys and non-strings ignored');
+$check(mb_strlen(GuildRankNames::fromFormInput(['6' => str_repeat('ö', 70)])) === 2 + GuildRankNames::MAX_NAME_LENGTH, 'fromFormInput: name cut to 50 characters');
+$check(GuildRankNames::fromFormInput(['7' => 'a=b']) === '7=a=b' && GuildRankNames::parse('7=a=b')['names'] === [7 => 'a=b'], 'fromFormInput: "=" in name survives the round trip');
+$input = ['0' => 'Gildenleitung', '1' => 'Offizier', '3' => '<b>Mitglied</b>', '9' => 'Anwärter'];
+$check(GuildRankNames::parse(GuildRankNames::fromFormInput($input)) === ['names' => [0 => 'Gildenleitung', 1 => 'Offizier', 3 => '<b>Mitglied</b>', 9 => 'Anwärter'], 'invalid' => 0], 'round trip form -> option -> parse');
 
 echo "guild-rank-names-test: {$checks} checks, {$failed} failed\n";
 exit($failed === 0 ? 0 : 1);

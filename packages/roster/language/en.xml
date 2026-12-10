@@ -20,7 +20,10 @@
 			<item name="wcf.acp.option.lootandorder_namespace_static.description"><![CDATA[For World of Warcraft: Forever (EU): <kbd>static-forever-eu</kbd>.]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_slug"><![CDATA[Guild slug]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_rank_names"><![CDATA[Rank names]]></item>
-			<item name="wcf.acp.option.lootandorder_guild_rank_names.description"><![CDATA[The Blizzard API only returns the guild rank as a number (0 = guild master). One line per rank in the format <kbd>number=name</kbd>, e.g. <kbd>0=Guild Master</kbd>, <kbd>1=Officer</kbd>, <kbd>3=Member</kbd>. The numbers follow the order of the ranks in the game; the overview “Characters (Loot & Order)” shows which ones occur in the roster. Ranks without a name are shown as “Rank n”, rank 0 as “Guild Master”.]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_rank_names.description"><![CDATA[The Blizzard API only returns the guild rank as a number (0 = guild master), in the order of the ranks in the game. There is one field for every number up to the highest one in the roster; the API does not return ranks without members, so they appear in between as “currently no member”. An empty field shows “Rank n” in the roster (rank 0: “Guild Master”).]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_rank_names.rank"><![CDATA[Rank {#$rank}]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_rank_names.members"><![CDATA[{if $members == 0}currently no member{elseif $members == 1}1 member{else}{#$members} members{/if}]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_rank_names.noRanks"><![CDATA[No ranks known yet. The fields appear after the first successful guild sync (overview “Characters (Loot & Order)”).]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_slug.description"><![CDATA[Lowercase guild name with hyphens, e.g. <kbd>loot-and-order</kbd>. Leave empty to disable the guild sync.]]></item>
 		</category>
 		<category name="wcf.acp.menu">
