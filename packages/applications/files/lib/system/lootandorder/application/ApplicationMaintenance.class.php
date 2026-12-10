@@ -119,6 +119,7 @@ final class ApplicationMaintenance
             if ($data !== null && $data['blizzardCharacterID'] === (int)$application->blizzardCharacterID) {
                 $editor->update([
                     'characterName' => $data['name'],
+                    'characterSurname' => $data['surname'],
                     'level' => $data['level'],
                     'classID' => $data['classID'],
                     'raceID' => $data['raceID'],

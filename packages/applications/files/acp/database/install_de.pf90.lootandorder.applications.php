@@ -62,6 +62,11 @@ return [
             VarcharDatabaseTableColumn::create('characterName')
                 ->length(100)
                 ->notNull(),
+            // Nachname aus der API (WoW Forever: eigenes Feld `surname`), seit 0.1.1
+            VarcharDatabaseTableColumn::create('characterSurname')
+                ->length(100)
+                ->notNull()
+                ->defaultValue(''),
             TinyintDatabaseTableColumn::create('level')
                 ->length(3)
                 ->notNull()

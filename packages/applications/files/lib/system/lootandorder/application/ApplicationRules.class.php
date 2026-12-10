@@ -81,6 +81,13 @@ final class ApplicationRules
         return \hash_hmac('sha256', 'lootandorder.application.account|' . $region . '|' . $accountID, $secret);
     }
 
+    public static function fullName(string $name, string $surname): string
+    {
+        $surname = \trim($surname);
+
+        return $surname === '' ? $name : $name . ' ' . $surname;
+    }
+
     public static function isOpen(string $status): bool
     {
         return $status === self::STATUS_NEW || $status === self::STATUS_REVIEW;

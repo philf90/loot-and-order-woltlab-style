@@ -81,7 +81,7 @@ class LootAndOrderApplicationForm extends AbstractFormBuilderForm
             $characterOptions[$character['blizzardCharacterID']] = WCF::getLanguage()->getDynamicVariable(
                 'wcf.lootandorder.application.characterOption',
                 [
-                    'name' => $character['name'],
+                    'name' => ApplicationRules::fullName($character['name'], $character['surname'] ?? ''),
                     'level' => $character['level'],
                     'className' => WCF::getLanguage()->get('wcf.lootandorder.class.' . $character['classID'], true),
                     'raceName' => WCF::getLanguage()->get('wcf.lootandorder.race.' . $character['raceID'], true),

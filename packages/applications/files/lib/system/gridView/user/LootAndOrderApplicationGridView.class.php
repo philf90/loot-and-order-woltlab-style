@@ -44,7 +44,16 @@ final class LootAndOrderApplicationGridView extends AbstractGridView
             GridViewColumn::for('characterName')
                 ->label('wcf.lootandorder.application.character')
                 ->titleColumn()
-                ->sortable(),
+                ->sortable()
+                ->renderer(new class extends DefaultColumnRenderer {
+                    #[\Override]
+                    public function render(mixed $value, DatabaseObject $row): string
+                    {
+                        \assert($row instanceof Application);
+
+                        return StringUtil::encodeHTML($row->getTitle());
+                    }
+                }),
             GridViewColumn::for('classID')
                 ->label('wcf.lootandorder.application.class')
                 ->filter(new SelectFilter($this->getClassOptions(), 'classID', 'wcf.lootandorder.application.class', '', false))

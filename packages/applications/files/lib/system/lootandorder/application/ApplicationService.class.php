@@ -91,6 +91,7 @@ final class ApplicationService
             'blizzardCharacterID' => $character['blizzardCharacterID'],
             'characterSlug' => $character['slug'],
             'characterName' => $character['name'],
+            'characterSurname' => $character['surname'] ?? '',
             'level' => $character['level'],
             'classID' => $character['classID'],
             'raceID' => $character['raceID'],

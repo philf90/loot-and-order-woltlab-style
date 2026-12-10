@@ -5,10 +5,36 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 2026-12-10: „Ja, Stufe 1 nach diesem Konzept umsetzen.“ Quelle `packages/applications/`, Build
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
-Stand: **0.1.0 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-10, Paket 19)**. Eine echte
-Anmeldung mit Battle.net ist noch nicht geprüft (Abschnitt „Offen“).
+Stand: **0.1.1 gebaut und lokal getestet (2026-12-10); auf der Testinstanz läuft 0.1.0 (Paket 19)**. Die echte
+Anmeldung mit Battle.net hat der Inhaber unter 0.1.0 bis zur Charakterauswahl durchlaufen (Abschnitt „Rückmeldung zu
+0.1.0“).
 
 - 0.1.0: Grundumfang (Konzept 6.8 Stufe 1).
+- 0.1.1: Charaktere mit Vor- und Nachnamen.
+
+## Versionshinweise 0.1.1 (2026-12-10)
+
+Rückmeldung des Inhabers nach der ersten echten Anmeldung mit Battle.net (Charakterauswahl unter 0.1.0, nur Vornamen):
+„Es müssen Vorname und Nachname der Charaktere gelistet werden.“
+
+- Neue Spalte `characterSurname` (Nachname aus dem API-Feld `surname`, wie im Roster-Paket). Angezeigt wird
+  „Vorname Nachname“, ohne Nachnamen nur der Vorname: in der Charakterauswahl, auf Status- und Detailseite, in der
+  Liste (Spalte „Charakter“, Sortierung weiter nach Vorname), im Seitentitel, in Benachrichtigungen und Kommentaren.
+- Die Auffrischung durch den Cronjob übernimmt auch den Nachnamen.
+- Update von 0.1.0: Die Spalte wird angelegt (leer). Bewerbungen, die unter 0.1.0 abgeschickt wurden, zeigen bis zur
+  nächsten Auffrischung (7 Tage nach der Übernahme der Charakterdaten) nur den Vornamen.
+
+## Tests 0.1.1 (lokal, 2026-12-10)
+
+- **Build**: XSD, PHP-Syntax, Sprachvariablen 121/121, `application-rules-test.php` 40/40 (neu: Vor- und Nachname,
+  ohne Nachname kein Leerzeichen am Ende, Nachname getrimmt). Archiv 29 533 Byte, SHA-256 `184b762a…`.
+- **Update** 0.1.0 → 0.1.1 über das ACP der lokalen Instanz: erfolgreich, keine Seitenfehler; Spalte
+  `characterSurname varchar(100) NOT NULL` vorhanden.
+- **Browser-Ablauf** 55/55 (wie 0.1.0, erfundener Testcharakter mit Nachnamen und einer ohne): Auswahl zeigt
+  „Testtroll Steinfaust – Stufe 42 …“ und „Testork – Stufe 60 …“ (ohne Lücke); Datenbank Vor- und Nachname getrennt;
+  vollständiger Name auf Statusseite, in der Liste, auf der Detailseite und in beiden Benachrichtigungstexten.
+- **Wartung** 13/14 (unverändert der bekannte Prüffehler im selben Prozess): Auffrischung setzt Nachnamen,
+  `getTitle()` liefert „Vorname Nachname“.
 
 ## Versionshinweise 0.1.0 (2026-12-10)
 
@@ -188,11 +214,18 @@ Danach nur lesend geprüft (11:06–11:07 UTC, nichts gespeichert):
   eines Reiters, „Bewerbungen“ ist selbst ein Reiter. Die URL steht unter der Liste „Bewerbungen“; die Einrichtung ist
   dadurch nicht blockiert. Behebung in einer Folgeversion möglich (Optionen in einen Abschnitt unter dem Reiter legen).
 
+## Rückmeldung zu 0.1.0 (Inhaber, 2026-12-10)
+
+Der Inhaber hat sich in einem privaten Fenster (ohne Forenanmeldung) über
+`https://woltlab.pf90.de/index.php?loot-and-order-apply/` mit Battle.net angemeldet: Die Charakterauswahl zeigte
+6 Charaktere seines Kontos (alle Horde, Volk, Klasse und Stufe aus der API). Damit sind die Weiterleitungs-URL beim
+Blizzard-Client, die Anmeldung ohne Benutzerkonto und `/profile/user/wow` mit Fraktionsfilter belegt (Konzept 8,
+erster Prüfpunkt). Befund: nur Vornamen → 0.1.1. Den Weg zur Einstiegsseite gibt es bewusst noch nicht im Menü (E9).
+
 ## Offen
 
-- **Echte Anmeldung mit Battle.net** (Konzept 8): ob `/profile/user/wow` ohne Benutzerkonto dieselben Daten liefert
-  und die Fraktionsfilterung stimmt. Nur auf der Testinstanz mit dem Inhaber prüfbar; vorher muss die
-  Weiterleitungs-URL beim Blizzard-Client eingetragen sein.
+- **Absenden einer echten Bewerbung** und Ansicht für die Gilde mit echten Daten (Anmeldung und Charakterauswahl
+  sind belegt, siehe „Rückmeldung zu 0.1.0“).
 - **Profil-API für Charaktere außerhalb der Gilde** (Konzept 8, E10): nicht geprüft. Antwortet sie nicht, greift der
   Rückfall (Charakterdaten nach 30 Tagen entfernen).
 - **Captcha**: lokal nicht geprüft, weil lokal kein Captcha-Typ eingestellt ist.

@@ -9,7 +9,7 @@
 
 	<dl>
 		<dt>{lang}wcf.lootandorder.application.character{/lang}</dt>
-		<dd>{$application->characterName}</dd>
+		<dd>{$application->getTitle()}</dd>
 		{if !$application->characterExpired}
 			<dt>{lang}wcf.lootandorder.application.level{/lang}</dt>
 			<dd>{#$application->level}</dd>

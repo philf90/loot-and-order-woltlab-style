@@ -85,6 +85,11 @@ $check(!R::isCharacterDataExpired($c('new', $now - 31 * $day, 0, 1), $now), 'exp
 $check(!R::isCharacterDataExpired($c('rejected', $now - 31 * $day), $now), 'expire: closed applications are deleted by the retention rule instead');
 $check(R::EXPIRE_AGE > R::REFRESH_AGE + R::RETRY_AFTER, 'expire: at least one retry before removal');
 
+// Vor- und Nachname (0.1.1)
+$check(R::fullName('Testtroll', 'Steinfaust') === 'Testtroll Steinfaust', 'name: first and last name');
+$check(R::fullName('Testtroll', '') === 'Testtroll' && R::fullName('Testtroll', '  ') === 'Testtroll', 'name: without surname no trailing space');
+$check(R::fullName('Testtroll', ' Steinfaust ') === 'Testtroll Steinfaust', 'name: surname trimmed');
+
 // Schlüssellisten
 $check(R::joinKeys(['damage', 'tank', 'bogus', 'tank'], R::ROLES) === 'tank,damage', 'join: allowed keys in fixed order, unique');
 $check(R::joinKeys([], R::DAYS) === '' && R::splitKeys('', R::DAYS) === [], 'join/split: empty');

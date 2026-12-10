@@ -22,6 +22,7 @@ use wcf\system\WCF;
  * @property-read int|null $blizzardCharacterID
  * @property-read string $characterSlug
  * @property-read string $characterName
+ * @property-read string $characterSurname
  * @property-read int $level
  * @property-read int $classID
  * @property-read int $raceID
@@ -59,12 +60,12 @@ class Application extends DatabaseObject implements IRouteController, ILinkableO
     protected static $databaseTableIndexName = 'applicationID';
 
     /**
-     * Charaktername (für Links, Listen und Benachrichtigungen; nicht HTML-kodiert).
+     * Vor- und Nachname des Charakters (für Links, Listen und Benachrichtigungen; nicht HTML-kodiert).
      */
     #[\Override]
     public function getTitle(): string
     {
-        return $this->characterName;
+        return ApplicationRules::fullName($this->characterName, $this->characterSurname);
     }
 
     /**
