@@ -210,6 +210,10 @@ Je Stufe gilt wie bisher: lokal testen, dokumentieren, Freigabe für die Testins
 
 ### 6.9 Umstellung im Forum (E9)
 
+**Auf der Testinstanz durchgeführt am 2026-12-10** (Freigabe: „Ja, Forenumstellung (E9) auf der Testinstanz
+durchführen.“): Forum 18 mit Testthema 11 gelöscht, Verweis „Bewerbung einreichen“ als Forum 32, Themenformular 1
+gelöscht, Beschreibungen und Blaupause angepasst. Protokoll in `docs/guild-forum-structure.md` „Umstellung E9“.
+
 Erst wenn das Modul auf der Testinstanz installiert und geprüft ist, jeweils mit eigener Freigabe:
 - Forum „Bewerbung einreichen“ entfernen. Dabei gehen die darin liegenden Themen verloren, auf der Testinstanz das
   Testthema 11.

@@ -1351,10 +1351,11 @@ setzen).
    bleiben soll – sie ist Inhalt für den Footer nach Mockup). Falls auf der Testinstanz angelegt: Box „Loot & Order –
    Dein Charakter“ mit `node scripts/testenv/create-character-box.cjs <baseUrl> --revert` entfernen (aktiviert „Angemeldet
    als“ wieder).
-7. Schritt 1 „Basis“ (§5c-32): Testthemen 9, 10, 11 löschen (als Moderator; verschwinden auch mit ihren Foren) und
+7. Schritt 1 „Basis“ (§5c-32): Testthemen 9 und 10 löschen (als Moderator; verschwinden auch mit ihren Foren; Thema 11 seit E9 gelöscht) und
    Benutzer 7 `lo_test_member` und 8 `lo_test_offizier` löschen (ACP → Benutzer). Nur falls die Struktur nicht bleiben
-   soll: Forum-ACP → Themenformulare: Formular 1 löschen; Forum-ACP → Foren: Foren 30, 31, 29, 18, 17, 24, 20–23, 19, 26–28, 25, 14–16, 13 löschen (Unterforen
-   zuerst); ACP → Artikel → Kategorien: 4–7, dann 3 löschen; ACP → Benutzergruppen: Gruppe 7 „Offizier“ löschen.
+   soll: Forum-ACP → Foren: Foren 30, 31, 29, 32, 17, 24, 20–23, 19, 26–28, 25, 14–16, 13 löschen (Unterforen
+   zuerst; Forum 18 und Themenformular 1 sind seit E9 am 2026-12-10 gelöscht, Forum 32 ist der Verweis auf die
+   Bewerbungsseite); ACP → Artikel → Kategorien: 4–7, dann 3 löschen; ACP → Benutzergruppen: Gruppe 7 „Offizier“ löschen.
 8. ACP → Wartung → Daten aktualisieren (Statistiken, Benutzerzähler) und Cache leeren.
 
 Kontrolle: Paketliste und Stilliste bleiben durch das Entfernen der Testdaten unverändert, sofern Schritt 4 das

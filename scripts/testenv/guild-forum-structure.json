@@ -1,5 +1,5 @@
 {
-  "_comment": "Forenstruktur für eine Feierabendgilde (Schritt 1 „Basis“, docs/guild-forum-structure.md). Reihenfolge = Anlage-Reihenfolge; parent = Titel des übergeordneten Eintrags. type: category | board. acl: Rechte je Benutzergruppe auf diesem Eintrag (grant/deny), nicht genannte Rechte bleiben auf „Standard“ (Gruppenrechte bzw. Vererbung). Achtung: Hat im Forum mindestens eine Gruppe des Benutzers einen Eintrag für ein Recht, zählen nur diese Einträge (eines davon „Ja“ genügt); die allgemeinen Gruppenrechte der übrigen Gruppen zählen dann nicht. Ein „Nein“ für „Registrierte Benutzer“ oder „Jeder“ braucht deshalb ein „Ja“ für Offizier und Administratoren.",
+  "_comment": "Forenstruktur für eine Feierabendgilde (Schritt 1 „Basis“, docs/guild-forum-structure.md). Reihenfolge = Anlage-Reihenfolge; parent = Titel des übergeordneten Eintrags. type: category | board | link (Externer Verweis, Feld externalURL; {base} wird durch die Basisadresse ersetzt). acl: Rechte je Benutzergruppe auf diesem Eintrag (grant/deny), nicht genannte Rechte bleiben auf „Standard“ (Gruppenrechte bzw. Vererbung). Achtung: Hat im Forum mindestens eine Gruppe des Benutzers einen Eintrag für ein Recht, zählen nur diese Einträge (eines davon „Ja“ genügt); die allgemeinen Gruppenrechte der übrigen Gruppen zählen dann nicht. Ein „Nein“ für „Registrierte Benutzer“ oder „Jeder“ braucht deshalb ein „Ja“ für Offizier und Administratoren.",
   "boards": [
     {
       "title": "Willkommen bei Loot & Order",
@@ -55,14 +55,14 @@
     {
       "title": "Bewerbungen",
       "type": "category",
-      "description": "Der Weg in die Gilde. Zum Bewerben bitte registrieren und anmelden; danach erscheint hier das Forum „Bewerbung einreichen“."
+      "description": "Der Weg in die Gilde. Bewerben kannst du dich ohne Benutzerkonto, mit deinem Battle.net-Konto."
     },
     {
       "title": "Bewerbung einreichen",
-      "type": "board",
+      "type": "link",
       "parent": "Bewerbungen",
-      "description": "Du möchtest zu uns? Bewirb dich hier über das Formular. Dein Thema sehen nur du und die Offiziere.",
-      "isPrivate": true
+      "description": "Du möchtest zu uns? Hier geht es zum Bewerbungsformular: Anmeldung mit Battle.net, Charakter auswählen, fertig. Ein Benutzerkonto im Forum brauchst du nicht.",
+      "externalURL": "{base}/index.php?loot-and-order-apply/"
     },
     {
       "title": "Gildenleben",
@@ -158,7 +158,7 @@
       "title": "Bewerbungsbesprechung",
       "type": "board",
       "parent": "Offiziersbereich",
-      "description": "Einschätzungen zu laufenden Bewerbungen. Die Bewerbung selbst bleibt im Forum „Bewerbung einreichen“."
+      "description": "Einschätzungen zu laufenden Bewerbungen. Die Bewerbungen selbst stehen unter „Mitglieder“ → „Bewerbungen“."
     }
   ]
 }

@@ -4,7 +4,8 @@
 // Vorgabe: scripts/testenv/guild-forum-structure.json (Aufbau dort beschrieben). Einträge, deren Titel es schon gibt,
 // werden übersprungen (wiederaufnehmbar). Je Eintrag: Seite laden, ggf. Rechte (ACL) je Gruppe setzen (eine Suche je
 // Gruppe), absenden. Formularfelder auf der Testinstanz 2026-12-09 nur lesend ausgelesen: boardType (0 Forum,
-// 1 Kategorie, 2 Link), title, description, parentID, isPrivate („Themen sind privat“), enableBestAnswer; Rechte im
+// 1 Kategorie, 2 Link), title, description, externalURL (nur Link), parentID, isPrivate („Themen sind privat“),
+// enableBestAnswer; Rechte im
 // Reiter „Berechtigungen“ (#userPermissionsContainer: Suchfeld .aclSearchInput, Optionen .aclOption[data-option-name]
 // mit label.grant / label.deny). Anmeldung wie acp-login.cjs, LO_POST_GAP_MS wie install-package.cjs.
 // Nur mit Freigabe auf einer fremden Instanz einsetzen.
@@ -22,7 +23,7 @@ if (!baseArg) {
 const BASE = baseArg.replace(/\/$/, '');
 const GAP = Number(process.env.LO_POST_GAP_MS || 0);
 const spec = JSON.parse(fs.readFileSync(specArg || path.join(__dirname, 'guild-forum-structure.json'), 'utf8'));
-const TYPES = { board: '0', category: '1' };
+const TYPES = { board: '0', category: '1', link: '2' };
 // LO_DRY_RUN=<Titel>: nur diesen Eintrag ausfüllen (ohne übergeordnetes Forum), nicht absenden – prüft die Selektoren
 const DRY = process.env.LO_DRY_RUN || '';
 
@@ -55,6 +56,10 @@ const DRY = process.env.LO_DRY_RUN || '';
     await page.check(`input[name=boardType][value="${TYPES[entry.type]}"]`);
     await page.fill('input[name=title]', entry.title);
     await page.fill('textarea[name=description]', entry.description || '');
+    if (entry.type === 'link') {
+      // Zieladresse; {base} = Basisadresse der Instanz (Bewerbungsseite des Bewerbungs-Pakets, E9 2026-12-10)
+      await page.fill('input[name=externalURL]', (entry.externalURL || '').replace('{base}', BASE));
+    }
     if (entry.parent && !DRY) {
       const value = await page.$eval('select[name=parentID]', (s, title) => {
         const o = [...s.options].find((x) => x.textContent.replace(/ /g, ' ').trim() === title);

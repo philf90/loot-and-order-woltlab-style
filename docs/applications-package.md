@@ -171,8 +171,8 @@ Gruppen, die bei der Installation bestehen. Eine später angelegte Offiziersgrup
   Bewerber soll die Entscheidung und die Nachricht der Gilde weiter lesen können. Ebenso stellt die erneute Anmeldung
   einen neuen Link für jede gespeicherte Bewerbung aus, nicht nur für offene. Ändern lässt sich das, wenn der Inhaber
   es anders möchte.
-- **Kein Menüeintrag für die Seite „Bewerbung“.** Der Zugang folgt mit der Umstellung im Forum (E9), die erst nach der
-  Prüfung auf der Testinstanz und mit eigener Freigabe erfolgt.
+- **Kein Menüeintrag für die Seite „Bewerbung“.** Der Zugang ist der Verweis „Bewerbung einreichen“ im Forum (E9; auf
+  der Testinstanz seit 2026-12-10, Abschnitt „Forenumstellung E9“).
 - **Stufe 2 nicht enthalten:** keine Einladung zur Registrierung in der Nachricht beim Annehmen, keine Zuordnung nach
   einer späteren Registrierung (Konzept 6.5).
 - Die Detailseite heißt `LootAndOrderApplicationDetailPage`, weil eine Seite `LootAndOrderApplicationPage` dieselbe
@@ -278,7 +278,7 @@ Der Inhaber hat sich in einem privaten Fenster (ohne Forenanmeldung) über
 `https://woltlab.pf90.de/index.php?loot-and-order-apply/` mit Battle.net angemeldet: Die Charakterauswahl zeigte
 6 Charaktere seines Kontos (alle Horde, Volk, Klasse und Stufe aus der API). Damit sind die Weiterleitungs-URL beim
 Blizzard-Client, die Anmeldung ohne Benutzerkonto und `/profile/user/wow` mit Fraktionsfilter belegt (Konzept 8,
-erster Prüfpunkt). Befund: nur Vornamen → 0.1.1. Den Weg zur Einstiegsseite gibt es bewusst noch nicht im Menü (E9).
+erster Prüfpunkt). Befund: nur Vornamen → 0.1.1. Den Weg zur Einstiegsseite gab es damals bewusst noch nicht (seit E9: Verweis im Forum).
 
 ## Testbewerbung des Inhabers (0.1.1, 2026-12-10)
 
@@ -288,6 +288,14 @@ Status „In Prüfung“, Eingangszeit und letzter Aktivität; Detailseite mit a
 beiden Nachrichten und Verlauf (eingegangen, 2× Nachricht, In Prüfung, jeweils mit Namen des Bearbeiters);
 Benachrichtigung „Neue Bewerbung von …“ beim Administrator; keine Seitenfehler. Damit ist der Ablauf mit echten Daten
 von der Anmeldung bis zur Ansicht der Gilde belegt. Rückmeldung: Status deutlicher → 0.1.2.
+
+## Forenumstellung E9 (Testinstanz, 2026-12-10)
+
+Freigabe: „Ja, Forenumstellung (E9) auf der Testinstanz durchführen.“ Das private Forum „Bewerbung einreichen“
+(Forum 18, mit Testthema 11) und das Themenformular „Bewerbung“ sind gelöscht; an ihrer Stelle steht der Verweis
+„Bewerbung einreichen“ (Forum 32, Typ „Externer Verweis“) auf `index.php?loot-and-order-apply/`. Gäste sehen ihn und
+kommen mit einem Klick auf die Bewerbungsseite. Protokoll, Texte und Prüfung: `docs/guild-forum-structure.md`
+„Umstellung E9“. Befund dabei (Stil-Paket): Das Symbol von Verweis-Foren ist auf Pergament kaum sichtbar.
 
 ## Offen
 

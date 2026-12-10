@@ -1,4 +1,4 @@
-# Forenstruktur, Gruppe „Offizier“ und Bewerbungsformular (Schritt 1 „Basis“)
+# Forenstruktur, Gruppe „Offizier“ und Bewerbung (Schritt 1 „Basis“)
 
 Schritt 1 des Fahrplans der Gilden-Plugins (`docs/guild-plugins-evaluation.md` §5): Einrichtung mit Bordmitteln von
 Core 6.2.9 und Forum 6.2.9, ohne Eigenentwicklung. Freigegeben vom Projektverantwortlichen am 2026-12-09: „Ja, mit
@@ -18,7 +18,8 @@ Stand: siehe Abschnitt „Testinstanz“.
 - **Öffentlich, was neugierig macht** (Ankündigungen, Gildeninfo, Vorstellungen, Gildenleben, Taverne): Gäste dürfen
   lesen, schreiben nur angemeldete Benutzer. Das entspricht der Entscheidung vom 2026-12-09, dass alle das Roster
   sehen dürfen.
-- **Privat, was Personen betrifft:** Bewerbungen sind private Themen (nur Verfasser und Offiziere), Abwesenheiten nur
+- **Privat, was Personen betrifft:** Bewerbungen sieht nur die Gilde (Bewerbungs-Paket seit E9; vorher private Themen),
+  Abwesenheiten nur
   für angemeldete Benutzer, der Offiziersbereich nur für Offiziere und Administratoren.
 - **Rechte über Gruppen, nicht über Einzelbenutzer;** möglichst wenige Ausnahmen je Forum. Alles, was nicht genannt
   ist, kommt aus den Gruppenrechten der Instanz.
@@ -73,8 +74,8 @@ Forum-Quelltext haben wir nicht eingesehen):
 | – Ankündigungen | Neuigkeiten der Gildenleitung. Themen starten die Offiziere, antworten dürfen alle Mitglieder. | Registrierte Benutzer: „Kann Themen starten“ Nein; Offizier, Administratoren: Ja |
 | – Gildeninfo & Regeln | Wer wir sind und wie wir spielen: entspannt nach Feierabend, ohne Pflichttermine. Gepflegt von den Offizieren. | Registrierte Benutzer: Themen starten, antworten, auf eigene Themen antworten jeweils Nein; Offizier, Administratoren: jeweils Ja |
 | – Vorstellungen | Neu dabei? Erzähl kurz, wer du bist, was du spielst und wann du meistens online bist. | |
-| **Bewerbungen** | Der Weg in die Gilde. Zum Bewerben bitte registrieren und anmelden; danach erscheint hier das Forum „Bewerbung einreichen“. | Hinweis ergänzt, weil Gäste das private Forum nicht sehen (siehe Testinstanz) |
-| – Bewerbung einreichen | Du möchtest zu uns? Bewirb dich hier über das Formular. Dein Thema sehen nur du und die Offiziere. | „Themen sind privat“; Themenformular „Bewerbung“ |
+| **Bewerbungen** | Der Weg in die Gilde. Bewerben kannst du dich ohne Benutzerkonto, mit deinem Battle.net-Konto. | seit E9 (2026-12-10) |
+| – Bewerbung einreichen | Du möchtest zu uns? Hier geht es zum Bewerbungsformular: Anmeldung mit Battle.net, Charakter auswählen, fertig. Ein Benutzerkonto im Forum brauchst du nicht. | Forentyp „Externer Verweis“ auf `<Seite>/index.php?loot-and-order-apply/` (Bewerbungs-Paket, `docs/applications-package.md`); seit E9, vorher privates Forum mit Themenformular |
 | **Gildenleben** | Raids, Gruppen, Klassen und Berufe. | |
 | – Raids & Termine | Absprachen zu Raids und Gildenabenden. Die Termine selbst stehen im Kalender. | |
 | – Dungeons & Gruppensuche | Spontan eine Gruppe für heute Abend? Hier findest du Mitspieler für Dungeons, Quests und zum Leveln. | |
@@ -87,41 +88,26 @@ Forum-Quelltext haben wir nicht eingesehen):
 | – Feedback & Vorschläge | Ideen und Kritik zur Gilde und zum Forum. | |
 | **Offiziersbereich** | Nur für Offiziere. | Jeder: „Kann Forum sehen“ und „Kann Forum betreten“ Nein; Offizier, Administratoren: jeweils Ja |
 | – Offiziersbesprechung | Interne Absprachen der Gildenleitung. | Rechte vom Offiziersbereich |
-| – Bewerbungsbesprechung | Einschätzungen zu laufenden Bewerbungen. Die Bewerbung selbst bleibt im Forum „Bewerbung einreichen“. | Rechte vom Offiziersbereich |
+| – Bewerbungsbesprechung | Einschätzungen zu laufenden Bewerbungen. Die Bewerbungen selbst stehen unter „Mitglieder“ → „Bewerbungen“. | Rechte vom Offiziersbereich |
 
 Entscheidungen beim Anlegen (bei Bedarf ändern):
 - „Moderatoren“ sehen den Offiziersbereich nicht (sie fallen unter das „Nein“ für „Jeder“): Offiziere übernehmen die
   Moderation der Gilde. Administratoren haben dort ausdrücklich „Ja“.
-- Bewerber brauchen ein Benutzerkonto. Gäste sehen das Forum „Bewerbung einreichen“ gar nicht (Forum 6.2.9 blendet
-  Foren mit „Themen sind privat“ für Gäste aus, HTTP 403); die Kategorie „Bewerbungen“ weist deshalb auf die
-  Registrierung hin.
+- Bewerbungen laufen seit E9 (2026-12-10) über die Bewerbungsseite des Bewerbungs-Pakets, ohne Benutzerkonto und mit
+  Anmeldung über Battle.net (`docs/application-concept.md`). Das Forum „Bewerbung einreichen“ ist nur noch ein Verweis
+  dorthin; für Gäste sichtbar (keine eigenen Rechte, Vererbung von „Bewerbungen“). Vorher: privates Forum mit
+  Themenformular; Gäste sahen es nicht (Forum 6.2.9 blendet Foren mit „Themen sind privat“ für Gäste aus, HTTP 403).
+- Der Verweis setzt das installierte Bewerbungs-Paket voraus, sonst führt er ins Leere.
 - Eine eigene Gruppe „Gildenmitglied“ gibt es noch nicht. Bereiche „nur für Mitglieder“ sind daher „nur für angemeldete
   Benutzer“. Eine Mitgliedergruppe ergibt sich mit „Gildenrang → Benutzergruppe“ (Fahrplan Schritt 5).
 
-## Themenformular „Bewerbung“
+## Themenformular „Bewerbung“ (entfallen)
 
-Forum-ACP → Themenformulare, zugewiesen dem Forum „Bewerbung einreichen“. Feldtypen laut
-`docs/guild-plugins-evaluation.md` §2.2. Volk und Klasse wie im Avatar-Paket (`CharacterRules`, 5 Völker, 9 Klassen).
-
-Skript: `node scripts/testenv/create-application-form.cjs <baseUrl>`. Auswahlwerte stehen als `schlüssel:Bezeichnung`
-im Feld „Auswahlmöglichkeiten“; die Schlüssel entsprechen denen des Avatar-Pakets, damit Schritt 4 (Charakter-Check)
-sie vergleichen kann.
-
-| Nr. | Feld | Typ | Pflicht | Auswahl |
-|---:|---|---|---|---|
-| 1 | Charaktername | Textfeld | ja | |
-| 2 | Volk | Auswahlliste | ja | `orc` Orc, `skyborne` Himmelsgeborenen, `tauren` Tauren, `troll` Troll, `undead` Untote |
-| 3 | Klasse | Auswahlliste | ja | `druid` Druide, `hunter` Jäger, `mage` Magier, `paladin` Paladin, `priest` Priester, `rogue` Schurke, `shaman` Schamane, `warlock` Hexenmeister, `warrior` Krieger |
-| 4 | Stufe | Ganzzahl | ja | |
-| 5 | Gewünschte Rolle | Mehrfachauswahl (Kontrollkästchen) | ja | `tank` Tank, `healer` Heiler, `damage` Schaden |
-| 6 | An welchen Abenden spielst du meistens? | Mehrfachauswahl (Kontrollkästchen) | nein | Montag bis Sonntag |
-| 7 | Ab wann bist du abends meistens online? | Textfeld | nein | |
-| 8 | Bisherige Erfahrung und Gilden | Textbereich | nein | |
-| 9 | Warum möchtest du zu Loot & Order? | Textbereich | ja | |
-| 10 | Gildenregeln | Mehrfachauswahl (ein Kontrollkästchen) | ja | „Ich habe „Gildeninfo & Regeln“ gelesen.“ |
-
-Grenzen: Das Themenformular prüft nur Pflichtfelder und Typ. Die Klasse wird nicht nach Volk gefiltert (anders als im
-Avatar-Paket 1.1.0), und ob der Charakter existiert, prüft erst Schritt 4.
+Bis 2026-12-10 lief die Bewerbung über ein Themenformular mit 10 Feldern im privaten Forum „Bewerbung einreichen“.
+Es erfüllte die Anforderungen des Inhabers nicht (Bewerbung nur mit Benutzerkonto, Klasse nicht nach Volk gefiltert,
+Charakter nicht geprüft; `docs/guild-plugins-evaluation.md` §7). Mit E9 wurde es auf der Testinstanz gelöscht und ist
+nicht mehr Teil der Blaupause; das Skript `create-application-form.cjs` ist entfernt (frühere Fassung in der
+Git-Historie). Nachfolger: Bewerbungs-Paket `de.pf90.lootandorder.applications`.
 
 ## Artikel-Kategorien für Guides
 
@@ -203,6 +189,9 @@ Ergebnis: alle Felder wie vorgesehen. Nicht geprüft: ein Benutzer nur in „Mod
 Verrechnung oben fällt er unter das „Nein“ für „Jeder“ im Offiziersbereich) und das Verhalten beim Antworten selbst
 (geprüft wurde, ob Schnellantwort bzw. „Antworten“ angeboten wird, abgeschickt wurde nichts).
 
+Hinweis: Die folgenden Prüfungen sind Stand 2026-12-09. Forum 18, Thema 11 und Themenformular 1 gibt es seit der
+Umstellung E9 (2026-12-10, unten) nicht mehr.
+
 ### Erste Prüfung als Gast (2026-12-09, 19:45 UTC, Stand vor der Korrektur)
 
 `node scripts/testenv/check-guild-permissions.cjs https://woltlab.pf90.de --guest`, nur GET:
@@ -223,18 +212,40 @@ Ergebnis: wie vorgesehen. Die Unterforen 30 und 31 haben keine eigenen Rechte un
 Forum 18 zeigt „Thema erstellen“; das Formular „Thema erstellen“ enthält die 10 Felder in der Reihenfolge der Tabelle
 oben, Pflichtfelder mit Stern, Auswahlwerte wie angegeben. Nicht abgeschickt.
 
+## Umstellung E9 auf der Testinstanz (2026-12-10)
+
+Freigabe: „Ja, Forenumstellung (E9) auf der Testinstanz durchführen.“ Über die ACP-Formulare (Forum-ACP), Anmeldung
+`claude_test`, Schreibanfragen mit mindestens 20 s Abstand, keine Sperre der Firewall. Vorher nur lesend erfasst:
+Forum 18 „Bewerbung einreichen“ unter 17 mit genau einem Thema (11, Testbewerbung von `lo_test_member`),
+Themenformular 1 „Bewerbung“, „Bewerbungsbesprechung“ = Forum 31.
+
+| Was | Zeit (UTC) | Ergebnis |
+|---|---|---|
+| Forum 18 gelöscht (Forenliste → Löschen → OK) | 12:08:29 | Forum nicht mehr in der Liste; Thema 11 mitgelöscht (als Administrator HTTP 404) |
+| Verweis „Bewerbung einreichen“ angelegt (Forum hinzufügen, Typ „Externer Verweis“) | 12:09:49 | **Forum 32** unter 17; zurückgelesen: Typ 2, Ziel `https://woltlab.pf90.de/index.php?loot-and-order-apply/`, Beschreibung gleich |
+| Beschreibung „Bewerbungen“ (17) | 12:12:25 | zurückgelesen: gleich der Tabelle oben |
+| Beschreibung „Bewerbungsbesprechung“ (31) | 12:14:45 | zurückgelesen: gleich der Tabelle oben |
+| Themenformular 1 gelöscht (Themenformulare → Löschen → OK) | 12:16:25 | Liste danach leer |
+
+Prüfung danach (nur GET): Als Gast zeigt die Forenübersicht unter „Bewerbungen“ die neue Beschreibung und den Verweis
+„Bewerbung einreichen“ (`forum/index.php?board/32-…`); ein Klick führt auf `index.php?loot-and-order-apply/`
+(Überschrift „Bewerbung“). Forum 18 liefert 404, den Offiziersbereich sehen Gäste weiterhin nicht. Als Administrator
+dasselbe, „Bewerbungsbesprechung“ mit neuer Beschreibung sichtbar. Keine Skriptfehler.
+
+**Befund (Stil-Paket, nicht E9):** Das Symbol des Verweises (Globus) ist weiß auf Pergament (rechnerisch etwa 1,8 : 1;
+WCAG 1.4.11 verlangt für Grafiken 3 : 1). Ursache in `src/scss/_forum.scss`: Die Farbe Weiß gilt für jedes
+Forensymbol, die dunkle Plakette dahinter hängt aber an `.wbbBoardNode__markAsRead`, das Verweise nicht haben.
+
 ## Offene Punkte (Stand 2026-12-10)
 
 - **Übertragung auf die Zielseite** (vom Inhaber am 2026-12-10 für später vorgemerkt): mit denselben Skripten über die
-  ACP-Formulare, Reihenfolge Bestandsaufnahme (nur lesend) → Gruppe „Offizier“ → Foren (vorher Probelauf
-  `LO_DRY_RUN`) → Themenformular → Artikel-Kategorien → Prüfung als Gast und Administrator. Voraussetzungen:
+  ACP-Formulare, Reihenfolge Bestandsaufnahme (nur lesend) → Gruppe „Offizier“ → Bewerbungs-Paket (für den Verweis
+  „Bewerbung einreichen“) → Foren (vorher Probelauf `LO_DRY_RUN`) → Artikel-Kategorien → Prüfung als Gast und
+  Administrator. Voraussetzungen:
   ausdrückliche Freigabe, Adresse der Zielseite in den Netzwerkeinstellungen der Umgebung, eigenes Administratorkonto
   (Passwort als Umgebungs-Secret), deutsche ACP-Oberfläche und gleiche Gruppennamen (sonst Skripte anpassen), für die
   Rechte der Gruppe „Offizier“ das installierte Roster-Paket (sonst Gruppe vorher von Hand anlegen; die Foren brauchen
-  sie). Keine Testkonten und Testthemen auf der Zielseite ohne gesonderte Freigabe. Ob das Themenformular übertragen
-  wird, hängt vom nächsten Punkt ab.
-- **Bewerbung ohne Benutzerkonto:** Das Themenformular erfüllt die Anforderungen des Inhabers nicht (Gäste sind im
-  privaten Forum ausgesperrt, Volk und Klasse nicht abhängig). Entschieden am 2026-12-10: eigene Bewerbungsseite
-  als Eigenentwicklung (`docs/guild-plugins-evaluation.md` §7), Ausarbeitung nach Abschluss des Rosters, Umsetzung
-  erst nach Freigabe.
-
+  sie). Keine Testkonten und Testthemen auf der Zielseite ohne gesonderte Freigabe. Das Themenformular entfällt (E9).
+- **Bewerbung ohne Benutzerkonto:** erledigt. Eigene Bewerbungsseite (Bewerbungs-Paket, `docs/applications-package.md`),
+  auf der Testinstanz seit 2026-12-10; Forum „Bewerbung einreichen“ ist ein Verweis dorthin (E9, oben).
+- **Symbol der Verweis-Foren** kaum sichtbar (Befund oben): Behebung im Stil-Paket (neue Version) nach Freigabe.
