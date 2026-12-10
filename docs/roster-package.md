@@ -172,8 +172,10 @@ Zuordnung bestätigt: „Ja, die 7 Mitglieder sind im Spiel Mitglied.“ (Inhabe
 für beide besetzten Ränge belegt (API 0 = Rang 1 Gildenmeister, API 3 = Rang 4 Mitglied); für unbesetzte Ränge folgt
 sie aus derselben Reihenfolge.
 
-Offen für den Inhaber: Rang 5 „Initiand“, Rang 6 „Twink Offizier“, Rang 7 „Twink“ und optional Rang 1
-„Gildenmeister“ eintragen.
+Der Inhaber hat danach Rang 5–7 eingetragen. Nachprüfung nur lesend um 08:29 UTC: Rang 2 „Offizier“, 3 „Veteran“,
+4 „Mitglied“, 5 „Initiand“, 6 „Twink Offizier“, 7 „Twink“, Rang 1 und 8–10 leer. Das entspricht dem Rangdialog im
+Spiel (Rang 1 erscheint über den Rückfall als „Gildenmeister“). Gilden-Roster 1× „Gildenmeister“, 7× „Mitglied“,
+keine Skriptfehler.
 
 ## 0.7.1 auf der Testinstanz (2026-12-10)
 
