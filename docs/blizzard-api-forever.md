@@ -70,6 +70,10 @@ Inhabers:
 - Ein Charakter ist der Gildenmeister. Stufe, Klasse und Volk stimmen mit dem Roster-Mitglied mit Rang 0 überein
   (Fixture `M01`). Damit ist belegt: **Rang 0 = Gildenmeister** (Angabe des Inhabers, die API liefert keine
   Rangnamen).
+- Zählung (2026-12-10): Die API zählt Ränge ab 0, der Rangdialog im Spiel ab 1. Belegt für beide besetzten Ränge:
+  API 0 = Spiel „Rang 1“ (Gildenmeister, s. o.) und API 3 = Spiel „Rang 4“ („Mitglied“; Bild des Rangdialogs und
+  Bestätigung des Inhabers: „Ja, die 7 Mitglieder sind im Spiel Mitglied.“). Für unbesetzte Ränge liefert die API
+  nichts; dort folgt die Zuordnung aus derselben Reihenfolge. Umgesetzt in Roster 0.7.2.
 - Feldaufbau: 0.1.0 speichert die Antwort bewusst nicht. Ab 0.1.1 hält die ACP-Übersicht den Aufbau ohne Werte fest
   (Feldnamen, Typen, Anzahl; `ResponseShape`). Ergebnis siehe unten.
 

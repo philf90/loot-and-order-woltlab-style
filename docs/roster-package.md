@@ -168,6 +168,10 @@ Danach nur lesend geprüft (08:05 UTC, nichts gespeichert):
   7 Mitglieder“.
 - Gilden-Roster: 8 Zeilen, 1× „Gildenmeister“ (Rückfall für Rang 1), 7× „Mitglied“, keine Skriptfehler.
 
+Zuordnung bestätigt: „Ja, die 7 Mitglieder sind im Spiel Mitglied.“ (Inhaber, 2026-12-10). Damit ist „Spiel = API + 1“
+für beide besetzten Ränge belegt (API 0 = Rang 1 Gildenmeister, API 3 = Rang 4 Mitglied); für unbesetzte Ränge folgt
+sie aus derselben Reihenfolge.
+
 Offen für den Inhaber: Rang 5 „Initiand“, Rang 6 „Twink Offizier“, Rang 7 „Twink“ und optional Rang 1
 „Gildenmeister“ eintragen.
 
