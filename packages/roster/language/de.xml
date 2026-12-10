@@ -100,6 +100,13 @@
 			<item name="wcf.acp.lootandorder.profileRefresh.backlog"><![CDATA[Offen]]></item>
 			<item name="wcf.acp.lootandorder.profileRefresh.backlogValue"><![CDATA[{#$due} Charaktere mit Daten älter als {#$refreshDays} Tage, davon {#$expiringSoon} in höchstens {#$warningDays} Tagen zur Löschung fällig]]></item>
 			<item name="wcf.acp.lootandorder.profileRefresh.armoryExpired"><![CDATA[{#$armoryExpired} Armory-Einträge (Daten und Bilder) älter als {#$expireDays} Tage gelöscht]]></item>
+			<item name="wcf.acp.lootandorder.armoryRefresh"><![CDATA[Armory im Hintergrund]]></item>
+			<item name="wcf.acp.lootandorder.armoryRefresh.description"><![CDATA[Alle 15 Minuten werden bis zu {#$batch} Charaktere, deren Armory-Daten älter als {#$refreshMinutes} Minuten sind oder fehlen, bei Blizzard abgerufen (höchstens {#$timeBudget} Sekunden je Lauf); die Armory-Seite zeigt den gespeicherten Stand ohne Wartezeit. Findet Blizzard einen Charakter nicht, folgt der nächste Versuch nach {#$retryHours} Stunden. Ist ein Stand älter als {#$maxAgeHours} Stunden, ruft die Seite selbst ab.]]></item>
+			<item name="wcf.acp.lootandorder.armoryRefresh.result.ok"><![CDATA[erfolgreich]]></item>
+			<item name="wcf.acp.lootandorder.armoryRefresh.result.error"><![CDATA[Fehler der Blizzard-API, Lauf abgebrochen]]></item>
+			<item name="wcf.acp.lootandorder.armoryRefresh.result.notConfigured"><![CDATA[API-Zugangsdaten fehlen]]></item>
+			<item name="wcf.acp.lootandorder.armoryRefresh.counts"><![CDATA[{#$checked} abgefragt: {#$updated} aktualisiert, {#$notFound} nicht gefunden oder mit anderer ID]]></item>
+			<item name="wcf.acp.lootandorder.armoryRefresh.backlogValue"><![CDATA[{#$due} {if $due == 1}Charakter{else}Charaktere{/if} ohne Armory-Daten oder mit Daten älter als {#$refreshMinutes} Minuten]]></item>
 		</category>
 		<category name="wcf.user.menu">
 			<item name="wcf.user.menu.profile.lootAndOrderCharacters"><![CDATA[Meine Charaktere]]></item>
@@ -180,7 +187,7 @@
 			<item name="wcf.lootandorder.armory.talentTreePoints"><![CDATA[{#$points} {if $points == 1}Punkt{else}Punkte{/if}]]></item>
 			<item name="wcf.lootandorder.armory.professions"><![CDATA[Berufe]]></item>
 			<item name="wcf.lootandorder.armory.professionSkill"><![CDATA[{#$skill} / {#$max}]]></item>
-			<item name="wcf.lootandorder.armory.source"><![CDATA[Daten: Blizzard-API (World of Warcraft: Forever), höchstens eine Stunde alt. Bilder werden über dieses Forum ausgeliefert, nicht direkt von Blizzard.]]></item>
+			<item name="wcf.lootandorder.armory.source"><![CDATA[Daten: Blizzard-API (World of Warcraft: Forever), im Hintergrund etwa stündlich aufgefrischt; der Stand steht oben. Bilder werden über dieses Forum ausgeliefert, nicht direkt von Blizzard.]]></item>
 			<item name="wcf.lootandorder.armory.emptySlot"><![CDATA[leer]]></item>
 			<item name="wcf.lootandorder.armory.emptySocket"><![CDATA[freier Sockel]]></item>
 			<item name="wcf.lootandorder.armory.gold"><![CDATA[g]]></item>

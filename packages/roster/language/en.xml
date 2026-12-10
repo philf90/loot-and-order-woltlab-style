@@ -100,6 +100,13 @@
 			<item name="wcf.acp.lootandorder.profileRefresh.backlog"><![CDATA[Pending]]></item>
 			<item name="wcf.acp.lootandorder.profileRefresh.backlogValue"><![CDATA[{#$due} characters with data older than {#$refreshDays} days, {#$expiringSoon} of them due for deletion within {#$warningDays} days]]></item>
 			<item name="wcf.acp.lootandorder.profileRefresh.armoryExpired"><![CDATA[{#$armoryExpired} armory entries (data and images) older than {#$expireDays} days deleted]]></item>
+			<item name="wcf.acp.lootandorder.armoryRefresh"><![CDATA[Armory in the background]]></item>
+			<item name="wcf.acp.lootandorder.armoryRefresh.description"><![CDATA[Every 15 minutes, up to {#$batch} characters whose armory data is missing or older than {#$refreshMinutes} minutes are fetched from Blizzard (at most {#$timeBudget} seconds per run); the armory page shows the stored data without waiting. If Blizzard does not find a character, the next attempt follows after {#$retryHours} hours. If the data is older than {#$maxAgeHours} hours, the page fetches it itself.]]></item>
+			<item name="wcf.acp.lootandorder.armoryRefresh.result.ok"><![CDATA[successful]]></item>
+			<item name="wcf.acp.lootandorder.armoryRefresh.result.error"><![CDATA[Blizzard API error, run aborted]]></item>
+			<item name="wcf.acp.lootandorder.armoryRefresh.result.notConfigured"><![CDATA[API credentials missing]]></item>
+			<item name="wcf.acp.lootandorder.armoryRefresh.counts"><![CDATA[{#$checked} queried: {#$updated} refreshed, {#$notFound} not found or with a different ID]]></item>
+			<item name="wcf.acp.lootandorder.armoryRefresh.backlogValue"><![CDATA[{#$due} {if $due == 1}character{else}characters{/if} without armory data or with data older than {#$refreshMinutes} minutes]]></item>
 		</category>
 		<category name="wcf.user.menu">
 			<item name="wcf.user.menu.profile.lootAndOrderCharacters"><![CDATA[My Characters]]></item>
@@ -180,7 +187,7 @@
 			<item name="wcf.lootandorder.armory.talentTreePoints"><![CDATA[{#$points} {if $points == 1}point{else}points{/if}]]></item>
 			<item name="wcf.lootandorder.armory.professions"><![CDATA[Professions]]></item>
 			<item name="wcf.lootandorder.armory.professionSkill"><![CDATA[{#$skill} / {#$max}]]></item>
-			<item name="wcf.lootandorder.armory.source"><![CDATA[Data: Blizzard API (World of Warcraft: Forever), at most one hour old. Images are served by this forum, not directly by Blizzard.]]></item>
+			<item name="wcf.lootandorder.armory.source"><![CDATA[Data: Blizzard API (World of Warcraft: Forever), refreshed in the background about every hour; the date is shown above. Images are served by this forum, not directly by Blizzard.]]></item>
 			<item name="wcf.lootandorder.armory.emptySlot"><![CDATA[empty]]></item>
 			<item name="wcf.lootandorder.armory.emptySocket"><![CDATA[empty socket]]></item>
 			<item name="wcf.lootandorder.armory.gold"><![CDATA[g]]></item>

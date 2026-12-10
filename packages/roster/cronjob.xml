@@ -13,5 +13,11 @@
 			<description language="de">Frischt Charakterdaten älter als 7 Tage gestaffelt auf und löscht Daten ohne Aktualisierung seit 30 Tagen</description>
 			<expression type="random">@hourly</expression>
 		</cronjob>
+		<cronjob name="de.pf90.lootandorder.roster.armoryRefresh">
+			<classname>wcf\system\cronjob\LootAndOrderArmoryRefreshCronjob</classname>
+			<description>Refreshes armory data older than 45 minutes in the background (at most 10 characters per run)</description>
+			<description language="de">Frischt Armory-Daten älter als 45 Minuten im Hintergrund auf (höchstens 10 Charaktere je Lauf)</description>
+			<expression>*/15 * * * *</expression>
+		</cronjob>
 	</import>
 </data>

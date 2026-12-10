@@ -74,6 +74,22 @@
 
 <section class="section">
 	<header class="sectionHeader">
+		<h2 class="sectionTitle">{lang}wcf.acp.lootandorder.armoryRefresh{/lang}</h2>
+		<p class="sectionDescription">{lang batch=$armoryRefreshRules[batch] timeBudget=$armoryRefreshRules[timeBudget] refreshMinutes=$armoryRefreshRules[refreshMinutes] retryHours=$armoryRefreshRules[retryHours] maxAgeHours=$armoryRefreshRules[maxAgeHours]}wcf.acp.lootandorder.armoryRefresh.description{/lang}</p>
+	</header>
+
+	<dl>
+		<dt>{lang}wcf.acp.lootandorder.guildSync.lastRun{/lang}</dt>
+		<dd>{if $armoryRefresh === null}{lang}wcf.acp.lootandorder.guildSync.never{/lang}{else}{time time=$armoryRefresh[time]} – {lang}wcf.acp.lootandorder.armoryRefresh.result.{$armoryRefresh[result]}{/lang}{if $armoryRefresh[message] !== ''} <small>({$armoryRefresh[message]})</small>{/if}<br>{lang checked=$armoryRefresh[checked] updated=$armoryRefresh[updated] notFound=$armoryRefresh[notFound]}wcf.acp.lootandorder.armoryRefresh.counts{/lang}{/if}</dd>
+	</dl>
+	<dl>
+		<dt>{lang}wcf.acp.lootandorder.profileRefresh.backlog{/lang}</dt>
+		<dd>{lang due=$armoryBacklog refreshMinutes=$armoryRefreshRules[refreshMinutes]}wcf.acp.lootandorder.armoryRefresh.backlogValue{/lang}</dd>
+	</dl>
+</section>
+
+<section class="section">
+	<header class="sectionHeader">
 		<h2 class="sectionTitle">{lang}wcf.acp.lootandorder.profileReport{/lang}</h2>
 		<p class="sectionDescription">{lang}wcf.acp.lootandorder.profileReport.description{/lang}</p>
 	</header>

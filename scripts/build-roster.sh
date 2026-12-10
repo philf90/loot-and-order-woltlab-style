@@ -95,6 +95,7 @@ for f in "$STAGE"/package/language/*.xml; do xmllint --noout --schema "$XSD_DIR/
 find "$STAGE/files" -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
 php -l tests/roster/character-store-test.php > /dev/null
 php -l tests/roster/api-client-test.php > /dev/null
+php -l tests/roster/armory-refresh-test.php > /dev/null
 php tests/roster/character-data-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/response-shape-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/slug-check-test.php "$STAGE/files/lib" | tail -1
@@ -225,6 +226,17 @@ for p in list((stage / "acptemplates").glob("*.tpl")):
     for t in re.findall(r"\{include file='([A-Za-z0-9_]+)'", p.read_text(encoding="utf-8")):
         if t not in CORE_TEMPLATES:
             assert (stage / "acptemplates" / (t + ".tpl")).is_file(), (p.name, t)
+# Ergebnis des Armory-Hintergrundabrufs ("wcf.acp.lootandorder.armoryRefresh.result.{$…[result]}", ab 0.8.1)
+armoryRefresh = (stage / "files/lib/system/lootandorder/ArmoryRefresh.class.php").read_text()
+armoryResults = re.findall(r"const RESULT_[A-Z_]+ = '([A-Za-z]+)'", armoryRefresh)
+assert sorted(armoryResults) == ["error", "notConfigured", "ok"], armoryResults
+needed.discard("wcf.acp.lootandorder.armoryRefresh.result")
+needed |= {"wcf.acp.lootandorder.armoryRefresh.result." + r for r in armoryResults}
+# Cronjobs: Klasse muss im Paket liegen
+for c in ET.parse(stage / "package/cronjob.xml").getroot().iter(W + "cronjob"):
+    cls = c.find(W + "classname").text
+    assert cls.startswith("wcf\\"), cls
+    assert (stage / "files/lib" / (cls[4:].replace("\\", "/") + ".class.php")).is_file(), cls
 classes = [c["id"] for c in json.load(open(fixtures / "classes.json"))["classes"]]
 races = [r["id"] for r in json.load(open(fixtures / "races.json"))["races"]]
 needed |= {f"wcf.lootandorder.class.{i}" for i in classes} | {f"wcf.lootandorder.race.{i}" for i in races}

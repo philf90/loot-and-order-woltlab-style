@@ -11,8 +11,10 @@ use wcf\util\JSON;
  * Armory-Daten eines Charakters (Roster 0.8.0): Abruf bei der Blizzard-API, Zwischenspeicher, lokale Bilder,
  * Sichtbarkeit. Die Seite LootAndOrderCharacterPage zeigt sie an.
  *
- * Abruf beim Aufruf der Seite, wenn der gespeicherte Stand älter als TTL ist (und der letzte erfolglose Versuch älter
- * als RETRY_AFTER):
+ * Abruf im Hintergrund (ab 0.8.1, ArmoryRefresh, Cronjob alle 15 Minuten): Stände älter als
+ * ArmoryRefresh::REFRESH_AGE werden gestaffelt erneuert, die Seite zeigt den gespeicherten Stand ohne Wartezeit. Die
+ * Seite ruft selbst nur noch ab, wenn kein brauchbarer Stand vorliegt (keiner, andere Sprache, älter als MAX_AGE, z. B.
+ * nach einem Ausfall des Cronjobs) und der letzte erfolglose Versuch älter als RETRY_AFTER ist. Ablauf eines Abrufs:
  * 1. Profil `/profile/wow/character/{slug}`; nur bei derselben Blizzard-ID werden die Daten genommen
  *    (ProfileRefresh::applyProfile(): aktualisiert dabei auch Stufe, Klasse usw. in der Roster-Tabelle und damit
  *    die 30-Tage-Frist des Charakters).
@@ -22,7 +24,8 @@ use wcf\util\JSON;
  * Schlägt ein Abruf fehl, bleibt der letzte gespeicherte Stand sichtbar (mit Hinweis).
  *
  * 30-Tage-Regel (wie die Charakterdaten, docs/guild-plugins-evaluation.md §2.6): deleteExpired() löscht Daten und
- * Bilder, die 30 Tage nicht neu abgerufen wurden; ProfileRefresh::run() ruft es stündlich auf. Mit dem Charakter
+ * Bilder, die 30 Tage nicht neu abgerufen wurden (z. B. Charaktere, die Blizzard nicht mehr findet);
+ * ProfileRefresh::run() ruft es stündlich auf. Mit dem Charakter
  * verschwinden beide über den Fremdschlüssel.
  *
  * Sichtbarkeit (canView()): Gildenmitglieder laut letztem Gildenabgleich für alle mit dem Recht, das Roster zu sehen;
@@ -34,7 +37,10 @@ use wcf\util\JSON;
  */
 final class CharacterArmory
 {
-    public const TTL = 3600;
+    /**
+     * Ab diesem Alter ruft die Seite selbst ab (Rückfall, wenn der Hintergrundabruf ausfällt oder nicht nachkommt).
+     */
+    public const MAX_AGE = 3 * 3600;
 
     public const RETRY_AFTER = 600;
 
@@ -57,6 +63,11 @@ final class CharacterArmory
     public const LOCALES = ['de' => 'de_DE', 'en' => 'en_US'];
 
     public const DEFAULT_LOCALE = 'en_US';
+
+    /**
+     * Text der letzten BlizzardApiException in refresh() (nur Methode, URL ohne Query, HTTP-Status), sonst null.
+     */
+    public ?string $lastError = null;
 
     public function __construct(private readonly ?BlizzardApiClient $client = null)
     {
@@ -100,7 +111,7 @@ final class CharacterArmory
     }
 
     /**
-     * Gespeicherter Stand, bei Bedarf vorher neu abgerufen.
+     * Gespeicherter Stand; nur ohne brauchbaren Stand vorher neu abgerufen (sonst erneuert ihn ArmoryRefresh).
      *
      * @return array{data: ?array, lastFetch: int, status: string, refreshed: bool}
      */
@@ -108,10 +119,10 @@ final class CharacterArmory
     {
         $time ??= \TIME_NOW;
         $row = self::read($character->characterID);
-        // ein Stand in einer anderen Sprache (Standardsprache des Forums geändert) gilt als veraltet
+        // ein Stand in einer anderen Sprache (Standardsprache des Forums geändert) gilt als unbrauchbar
         $fresh = $row !== null
             && $row['data'] !== null
-            && $row['lastFetch'] > $time - self::TTL
+            && $row['lastFetch'] > $time - self::MAX_AGE
             && ($row['data']['locale'] ?? null) === self::getLocale();
         $retryBlocked = $row !== null
             && $row['status'] !== self::STATUS_OK
@@ -136,6 +147,7 @@ final class CharacterArmory
      */
     public function refresh(Character $character, int $time): string
     {
+        $this->lastError = null;
         $client = $this->client;
         if ($client === null) {
             if (!BlizzardApiClient::isConfigured()) {
@@ -167,6 +179,7 @@ final class CharacterArmory
                 $locale
             );
         } catch (BlizzardApiException $e) {
+            $this->lastError = $e->getMessage();
             self::saveAttempt($character->characterID, self::STATUS_ERROR, $time);
 
             return self::STATUS_ERROR;
