@@ -235,7 +235,7 @@ dasselbe, „Bewerbungsbesprechung“ mit neuer Beschreibung sichtbar. Keine Skr
 **Befund (Stil-Paket, nicht E9):** Das Symbol des Verweises (Globus) ist weiß auf Pergament (rechnerisch etwa 1,8 : 1;
 WCAG 1.4.11 verlangt für Grafiken 3 : 1). Ursache in `src/scss/_forum.scss`: Die Farbe Weiß gilt für jedes
 Forensymbol, die dunkle Plakette dahinter hängt aber an `.wbbBoardNode__markAsRead`, das Verweise nicht haben.
-Behoben in Stil 1.0.2 (lokal getestet 2026-12-10, 9,67 : 1; `docs/release-notes.md`); auf der Testinstanz noch 1.0.1.
+Behoben in Stil 1.0.2 (9,67 : 1; `docs/release-notes.md`), auf der Testinstanz installiert 2026-12-10.
 
 ## Offene Punkte (Stand 2026-12-10)
 
@@ -249,5 +249,5 @@ Behoben in Stil 1.0.2 (lokal getestet 2026-12-10, 9,67 : 1; `docs/release-notes.
   sie). Keine Testkonten und Testthemen auf der Zielseite ohne gesonderte Freigabe. Das Themenformular entfällt (E9).
 - **Bewerbung ohne Benutzerkonto:** erledigt. Eigene Bewerbungsseite (Bewerbungs-Paket, `docs/applications-package.md`),
   auf der Testinstanz seit 2026-12-10; Forum „Bewerbung einreichen“ ist ein Verweis dorthin (E9, oben).
-- **Symbol der Verweis-Foren** kaum sichtbar (Befund oben): behoben in Stil 1.0.2 (lokal getestet); Installation
-  auf der Testinstanz nach Freigabe.
+- **Symbol der Verweis-Foren** kaum sichtbar (Befund oben): behoben in Stil 1.0.2 (auf der Testinstanz seit
+  2026-12-10); Zielseite mit dem nächsten Stil-Update.

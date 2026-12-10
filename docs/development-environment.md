@@ -1194,11 +1194,12 @@ Angelegt über die regulären ACP-Formulare (Skripte unter `scripts/testenv/`), 
   alles wie vorgesehen.
 - Einzelheiten, Zeiten und Prüfergebnisse: `docs/guild-forum-structure.md`, Abschnitt „Testinstanz“.
 
-### 5c-33. Stil 1.0.2: Symbol der Verweis-Foren (2026-12-10, lokal; Testinstanz nur lesend)
+### 5c-33. Stil 1.0.2: Symbol der Verweis-Foren (2026-12-10, lokal und Testinstanz)
 
 Freigabe: „Ja, Symbolfarbe im Stil-Paket korrigieren und lokal testen.“ Anlass: Befund bei E9
 (`docs/guild-forum-structure.md`, „Umstellung E9“). Testinstanz nicht verändert (nur GET als Gast), Zielseite nicht
-berührt.
+berührt. Installation auf der Testinstanz danach mit eigener Freigabe („Ja, Stil 1.0.2 auf der Testinstanz
+installieren.“, Tabelle unten).
 
 Markup im Forum 6.2.9 (Forenübersicht der Testinstanz, GET): normale Foren `.wbbBoardNode__icon >
 .wbbBoardNode__markAsRead > …__unreadIcon/__defaultIcon > fa-icon`; Verweis-Foren (`.wbbBoardNode--externalLink`,
@@ -1222,6 +1223,15 @@ die Plakette selbst, deren abgerundete Ecken (6 px) Pergament zeigen; bei 44 px 
 Skript wertet das ungünstigste 1. Perzentil (Ergebnis dort 2,41 : 1 bei 390 px, 1440 px darüber). Diese Pixel liegen
 nicht unter der Glyphe, deshalb oben die Messung der Glyphenfläche. Lokal gibt es kein Forum (lizenziert); die
 Darstellung im Forum ist bis zur Installation auf der Testinstanz nur als Vorschau belegt.
+
+Testinstanz (`claude_test`, `LO_POST_GAP_MS=20000`, eine Anmeldung, Konto 1 nicht verändert):
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 13:04–13:06:23 | `install-package.cjs` (Paket 14: 1.0.1 → 1.0.2, Archiv `ddc5f60f…`) | 5 POST HTTP 200, `step=success`, keine WAF-403, keine Seitenfehler |
+| 13:07 | ausgeliefertes `style-4.css` (GET) | Plakettenregel mit `.wbbBoardNode--externalLink .wbbBoardNode__icon>fa-icon` enthalten |
+| 13:07 | Glyphenfläche und Geometrie am installierten Stil (Gast, ohne eingefügtes CSS) | Forum 12 und 32: 9,67 : 1 bei 1440 und 390 px; 52 × 52 bei x = 64 (44 × 44 bei x = 32), Titel x = 126 (81) wie Forum 2; keine Skriptfehler |
+| 13:08–13:11:31 | QS Chromium nur GET: Gast 12 Seiten (Dashboard, Forum, Board 5, Thema 7, Profil 4, Mitglieder, Mitglieder-Filter, Suche, Suche geöffnet, Menü geöffnet, Anmeldung, Registrierung) × 5 Breiten | 60 Läufe, 0 Befunde (eingeordnet wie bisher: `aria-prohibited-attr` markup 51, `target-size` inline 86 und verdeckt 1, `label-content-name-mismatch` core 14, `button-name` core 1) |
 
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 

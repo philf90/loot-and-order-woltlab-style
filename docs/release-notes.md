@@ -2,7 +2,8 @@
 
 ## 1.0.2 (2026-12-10) – Symbol der Verweis-Foren
 
-Stand: gebaut und lokal getestet (2026-12-10); Testinstanz und Zielseite: noch nicht (Freigabe offen). Anlass: Befund
+Stand: gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-10, Paket 14: 1.0.1 → 1.0.2, Freigabe „Ja,
+Stil 1.0.2 auf der Testinstanz installieren.“); Zielseite: Projektverantwortlicher. Anlass: Befund
 bei der Forenumstellung E9 (`docs/guild-forum-structure.md`), Freigabe „Ja, Symbolfarbe im Stil-Paket korrigieren und
 lokal testen.“
 
@@ -21,7 +22,9 @@ lokal testen.“
   1.0.1 (aus `releases/`) → Update 1.0.2 `step=success`, Regel im kompilierten Stil-CSS, Frontend-Prüfung 0 Probleme,
   danach deinstalliert. Darstellung im Forum vorab ohne Installation auf der Testinstanz (nur GET, neues CSS im Browser
   eingefügt; lokal gibt es kein Forum): Forum 12 und 32 bei 1440/390 px, Lage und Größe gleich den normalen Foren,
-  keine Skriptfehler. Einzelheiten `docs/development-environment.md` §5c-33.
+  keine Skriptfehler. Testinstanz: Update `step=success` (alle POST HTTP 200, keine WAF-403), Regel im ausgelieferten
+  `style-4.css`, Glyphenfläche 9,67 : 1 und Geometrie wie in der Vorschau, QS Gast 12 Seiten × 5 Breiten 60 Läufe,
+  0 Befunde. Einzelheiten `docs/development-environment.md` §5c-33.
 
 ## Avatar-Paket 1.1.0 (2026-12-09) – Stil bleibt 1.0.1
 
