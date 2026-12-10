@@ -1233,9 +1233,9 @@ Testinstanz (`claude_test`, `LO_POST_GAP_MS=20000`, eine Anmeldung, Konto 1 nich
 | 13:07 | Glyphenfläche und Geometrie am installierten Stil (Gast, ohne eingefügtes CSS) | Forum 12 und 32: 9,67 : 1 bei 1440 und 390 px; 52 × 52 bei x = 64 (44 × 44 bei x = 32), Titel x = 126 (81) wie Forum 2; keine Skriptfehler |
 | 13:08–13:11:31 | QS Chromium nur GET: Gast 12 Seiten (Dashboard, Forum, Board 5, Thema 7, Profil 4, Mitglieder, Mitglieder-Filter, Suche, Suche geöffnet, Menü geöffnet, Anmeldung, Registrierung) × 5 Breiten | 60 Läufe, 0 Befunde (eingeordnet wie bisher: `aria-prohibited-attr` markup 51, `target-size` inline 86 und verdeckt 1, `label-content-name-mismatch` core 14, `button-name` core 1) |
 
-### 5c-34. Bewerbungen 0.2.0 und Roster 0.8.3: Stufe 2 (2026-12-10, nur lokal)
+### 5c-34. Bewerbungen 0.2.0 und Roster 0.8.3: Stufe 2 (2026-12-10, lokal und Testinstanz)
 
-Freigabe: „Ja zu allen drei Empfehlungen, Stufe 2 umsetzen.“ Testinstanz und Zielseite nicht berührt. Einzelheiten und
+Freigabe: „Ja zu allen drei Empfehlungen, Stufe 2 umsetzen.“ Installation auf der Testinstanz mit eigener Freigabe („Ja“); Zielseite nicht berührt. Einzelheiten und
 alle Zählungen in `docs/applications-package.md` („Tests 0.2.0“) und `docs/roster-package.md` („Tests 0.8.3“).
 
 | Schritt | Ergebnis |
@@ -1247,6 +1247,7 @@ alle Zählungen in `docs/applications-package.md` („Tests 0.2.0“) und `docs/
 | Browser-Ablauf (Übernahme, Armory mit Fixtures, Bildzugriff, Missbrauchsfälle) | 51/51 |
 | Wartung mit verschobener Zeit; echter Cronjob-Lauf | 9/9; HTTP 200 mit neuen Zählern |
 | Roster-Armory nach Installation von 0.2.0 | HTML weiter gleich |
+| Testinstanz (Freigabe „Ja“): Roster 0.8.3, dann Bewerbungen 0.2.0 aus dem CI-Artefakt | beide `step=success`; Prüfung nur lesend ohne Befund (Einzelheiten in den Paket-Dokumenten, Abschnitte „… auf der Testinstanz“) |
 
 Hilfsmittel nur in der lokalen Instanz (nicht im Repository): ein Test-Client mit erfundenen Fixtures, der das
 App-Token nur im Speicher setzt, und ein vorübergehendes PHP-Skript unter dem Web-Verzeichnis für Zeitverschiebung und

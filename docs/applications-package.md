@@ -5,8 +5,8 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 2026-12-10: „Ja, Stufe 1 nach diesem Konzept umsetzen.“ Quelle `packages/applications/`, Build
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
-Stand: **0.2.0 (Stufe 2: Übernahme ins Benutzerkonto, Armory des Charakters) gebaut und lokal getestet (2026-12-10),
-nicht auf der Testinstanz**; braucht Roster 0.8.3. Zuletzt veröffentlicht: 0.1.2, auf der Testinstanz installiert
+Stand: **0.2.0 (Stufe 2: Übernahme ins Benutzerkonto, Armory des Charakters) gebaut, lokal getestet und auf der
+Testinstanz installiert (2026-12-10, Update von Paket 19; Abschnitt „0.2.0 auf der Testinstanz“)**; braucht Roster 0.8.3. Zuletzt veröffentlicht: 0.1.2, auf der Testinstanz installiert
 (2026-12-10, Update von Paket 19) und abgenommen (2026-12-10: „Bewerbungen 0.1.2 abgenommen, PR mergen“), mit PR #8
 (Merge `decddcb`): Bot-Commit `58d49d0`, `releases/applications/0.1.2/`, Tag `applications-v0.1.2`, Prüfsumme
 `08068220…` = getestetes Archiv. Die echte Anmeldung mit Battle.net hat der Inhaber unter 0.1.0 bis zur
@@ -128,6 +128,27 @@ M99) gefüllt, der nur im Speicher eines Test-Skripts lief.
   einen Administrator oder per E-Mail (lokal Aktivierungsart 1). Laut Core-Code ruft `RegisterForm::save()` das
   Ereignis `saved` in allen Aktivierungsarten auf (Zeile 492, nach `changeUser()` in Zeile 446); die Zuordnung sollte
   also auch dort beim Speichern der Registrierung geschehen – nur gelesen, nicht getestet.
+
+## 0.2.0 auf der Testinstanz (2026-12-10)
+
+Freigabe: „Ja“ (2026-12-10) auf die Frage, Roster 0.8.3 und danach Bewerbungen 0.2.0 auf der Testinstanz zu
+installieren. Archiv aus dem CI-Lauf 48654044066 (Commit `0b1cfb1`), SHA-256 `dbc6d074…` = lokaler Build. Konto
+`claude_test`, `LO_POST_GAP_MS=20000`. Vorher Roster 0.8.3 (`docs/roster-package.md`).
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 21:52:02–21:55:15 | `install-package.cjs` (Paket 19: 0.1.2 → 0.2.0) | 10 POST (Anmeldung, Hochladen, 8 Installationsschritte) ohne Fehler, `step=success`, keine Seitenfehler (die Paketbeschreibung passt in die Spalte) |
+| 21:55 | Gast, nur GET | „Bewerbung“ 200; Statusseite mit falschem Schlüssel 404; Armory-Bild ohne Berechtigung 404 |
+| 21:55 | `claude_test`, nur GET | Liste 200 (1 Bewerbung, Status „angenommen“); Detailseite 200 mit Armory-Bereich und Hinweis „noch keine Armory abgerufen“; 0 Skriptfehler, 0 HTTP-5xx; einzige fremde Anfrage `newsfeed.woltlab.com` (Nachrichten im ACP-Dashboard des Core beim Login, nicht aus dem Paket) |
+| 21:56 | ACP-Cronjobs (nur lesen) | Bewerbungs-Cronjob mit neuer Beschreibung, Lauf stündlich zur Minute 35 |
+
+Einordnung: Die vorhandene Bewerbung wurde vor 0.2.0 abgeschickt und ist angenommen. Nach der Entscheidung
+(„beim Absenden und mit der 7-Tage-Auffrischung“, die nur offene Bewerbungen betrifft) bekommt sie keine Armory mehr;
+der Hinweis ist also erwartet. Der Zähler „Armory: …“ unter der Liste erscheint erst nach dem nächsten Wartungslauf.
+
+Auf der Testinstanz noch nicht geprüft (braucht eine neue Bewerbung bzw. den geheimen Link, den nur der Bewerber
+hat): echter Armory-Abruf beim Absenden, Übernahme mit Registrierung oder bestehendem Konto, Benachrichtigung
+„übernommen“.
 
 ## Versionshinweise 0.1.2 (2026-12-10)
 

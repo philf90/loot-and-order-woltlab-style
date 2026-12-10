@@ -5,9 +5,9 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.8.3 (geteilte Armory-Bausteine für das Bewerbungs-Paket) gebaut und lokal getestet (2026-12-10), nicht auf
-der Testinstanz**. Zuletzt auf der Testinstanz: 0.8.2 (Armory im Hintergrund, Korrektur der ACP-Übersicht, 2026-12-10,
-Update von Paket 18); erster Lauf des Armory-Cronjobs dort erfolgreich (Abschnitt „0.8.2 auf der Testinstanz“).
+Stand: **0.8.3 (geteilte Armory-Bausteine für das Bewerbungs-Paket) gebaut, lokal getestet und auf der Testinstanz
+installiert (2026-12-10, Update von Paket 18; Abschnitt „0.8.3 auf der Testinstanz“)**. Erster Lauf des
+Armory-Cronjobs dort unter 0.8.2 erfolgreich (Abschnitt „0.8.2 auf der Testinstanz“).
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
 Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
 (Abschnitt „Auswertung der Verknüpfung“).
@@ -93,6 +93,22 @@ Danach nur lesend geprüft.
 
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
+
+## 0.8.3 auf der Testinstanz (2026-12-10)
+
+Freigabe: „Ja“ (2026-12-10) auf die Frage, Roster 0.8.3 und danach Bewerbungen 0.2.0 auf der Testinstanz zu
+installieren. Archiv aus dem CI-Lauf 48654044066 (Commit `0b1cfb1`), SHA-256 `a5be8873…` = lokaler Build.
+Konto `claude_test`, `LO_POST_GAP_MS=20000`.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 21:48:43–21:50:57 | `install-package.cjs` (Paket 18: 0.8.2 → 0.8.3) | 7 POST (Anmeldung, Hochladen, 5 Installationsschritte) ohne Fehler, `step=success`, keine Seitenfehler |
+| 21:51 | Gast, nur GET: alle 8 Namen im Gilden-Roster angeklickt, Name in der Box „Main-Charakter“ (Profil von Konto 1) angeklickt | jede Armory geöffnet: 19 Slots (einmal 20, s. u.), alle Bilder geladen (17/17 … 8/8), 3 Bereiche (Werte, Talente, Berufe), Tooltip-Dialog öffnet; 0 Skriptfehler, 0 HTTP-5xx, 0 Anfragen an fremde Hosts |
+| 21:55 | dieselbe Prüfung nach der Installation von Bewerbungen 0.2.0 | Ergebnis gleich |
+
+20 Slots bei einem Charakter: `ArmoryData::layout()` hängt Gegenstands-Slots, die nicht zu den 19 Standard-Slots
+gehören, unten an (seit 0.8.0; `ArmoryData` in 0.8.3 unverändert, die alte Seite nutzte dieselbe Logik). Kein
+Vorher-Abbild auf der Testinstanz; die Gleichheit vor/nach dem Update ist lokal belegt („Tests 0.8.3“).
 
 ## 0.8.2 auf der Testinstanz (2026-12-10)
 
