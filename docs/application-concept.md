@@ -302,7 +302,16 @@ voraus (`requiredpackage minversion`).
 
 ### 9.2 Offene Teilfragen zu E17
 
-1. Wo erscheint die Armory: nur auf der Detailseite der Gilde (Offiziere) oder auch auf der Statusseite des Bewerbers?
+1. ~~Wo erscheint die Armory?~~ **Entschieden 2026-12-10** (wörtlich): „Stand heute erscheint das Armory, wenn ich in
+   meinem Profil auf in der Box "Main-Charakter" auf den Namen klicke. Es erscheint ebenso, wenn ich im Gilden Roster
+   auf einen Namen klicke. Das muss zwingend erhalten bleiben. Zusätzlich muss das Armory natürlich in der Statusseite
+   der Bewerbung erscheinen.“ Folge:
+   - **Pflicht, unverändert:** die Armory-Seite des Roster-Pakets mit ihren Zugängen (Name in der Box „Main-Charakter“
+     im Profil, Namen im Gilden-Roster). Stufe 2 ändert daran nichts; jede Änderung am Roster-Paket (etwa für
+     Charakterbilder) wird an beiden Zugängen als Regression geprüft.
+   - **Pflicht, neu:** Armory auf der Statusseite des Bewerbers.
+   - Detailseite der Gilde: nach dem Vorschlag ebenfalls (Offiziere beurteilen den Charakter); nicht ausdrücklich
+     genannt, bei der Rückmeldung bestätigen lassen.
 2. Umsetzung: eigener Stand im Bewerbungs-Paket (Vorschlag) oder Roster-Paket erweitern (Armory für Charaktere ohne
    Roster-Eintrag, neue Roster-Version)?
 3. Auffrischen: nur beim Absenden und mit der 7-Tage-Auffrischung (Vorschlag) oder häufiger, solange die Bewerbung
