@@ -1,0 +1,96 @@
+<?php
+// Logiktest für ApplicationRules (Bewerbungspaket 0.1.0, docs/application-concept.md E5, E10, E11), ohne Core.
+// Aufruf: php tests/applications/application-rules-test.php [<lib-Verzeichnis>]   (Exit-Code 0 = alle Prüfungen bestanden)
+declare(strict_types=1);
+
+$lib = $argv[1] ?? __DIR__ . '/../../packages/applications/files/lib';
+require $lib . '/system/lootandorder/application/ApplicationRules.class.php';
+
+use wcf\system\lootandorder\application\ApplicationRules as R;
+
+$checks = 0;
+$failed = 0;
+$check = static function (bool $ok, string $label) use (&$checks, &$failed): void {
+    $checks++;
+    if (!$ok) {
+        $failed++;
+        echo "FAIL: {$label}\n";
+    }
+};
+$day = 86400;
+$now = 1_800_000_000;
+
+// Zugangslink: mindestens 128 Bit, Kleinbuchstaben-Hex, jedes Mal anders; gespeichert nur der SHA-256
+$token = R::generateToken();
+$check(strlen($token) === 40 && R::TOKEN_BYTES * 8 >= 128, 'token: 40 hex chars = 160 bit (>= 128)');
+$check(R::isTokenFormat($token), 'token: own format accepted');
+$check($token !== R::generateToken(), 'token: random per call');
+$check(!R::isTokenFormat(strtoupper($token)) && !R::isTokenFormat(substr($token, 1)) && !R::isTokenFormat($token . '0')
+    && !R::isTokenFormat(str_repeat('g', 40)) && !R::isTokenFormat(''), 'token: wrong case, length or characters rejected');
+$check(R::hashToken($token) === hash('sha256', $token) && R::hashToken($token) !== $token, 'token hash: sha256, not the token');
+
+// Konto-ID: HMAC mit Schlüssel, abhängig von Region, ID und Schlüssel
+$h = R::hashAccount('eu', '12345', 'secret-a');
+$check(strlen($h) === 64 && ctype_xdigit($h), 'account hash: 64 hex chars');
+$check($h === hash_hmac('sha256', 'lootandorder.application.account|eu|12345', 'secret-a'), 'account hash: HMAC-SHA-256');
+$check($h !== R::hashAccount('eu', '12345', 'secret-b'), 'account hash: depends on secret');
+$check($h !== R::hashAccount('us', '12345', 'secret-a') && $h !== R::hashAccount('eu', '12346', 'secret-a'), 'account hash: depends on region and id');
+$check($h !== hash('sha256', '12345') && !str_contains($h, '12345'), 'account hash: no plain id');
+$threw = false;
+try {
+    R::hashAccount('eu', '1', '');
+} catch (InvalidArgumentException) {
+    $threw = true;
+}
+$check($threw, 'account hash: empty secret rejected');
+
+// Status
+$check(R::isOpen('new') && R::isOpen('review') && !R::isOpen('accepted') && !R::isOpen('rejected'), 'open: new and review');
+$check(R::canChangeStatus('new', 'review') && R::canChangeStatus('new', 'accepted') && R::canChangeStatus('review', 'rejected')
+    && R::canChangeStatus('rejected', 'accepted') && R::canChangeStatus('accepted', 'review'), 'status change: allowed transitions');
+$check(!R::canChangeStatus('new', 'new') && !R::canChangeStatus('review', 'review') && !R::canChangeStatus('accepted', 'accepted'), 'status change: not to same status');
+$check(!R::canChangeStatus('review', 'new') && !R::canChangeStatus('new', 'deleted') && !R::canChangeStatus('bogus', 'review'), 'status change: unknown or back to new rejected');
+
+// Fraktion der Gilde
+$chars = [
+    ['name' => 'A', 'faction' => 'HORDE'],
+    ['name' => 'B', 'faction' => 'ALLIANCE'],
+    ['name' => 'C', 'faction' => 'HORDE'],
+    ['name' => 'D', 'faction' => ''],
+    ['name' => 'E'],
+];
+$check(array_column(R::filterByFaction($chars, 'HORDE'), 'name') === ['A', 'C'], 'faction: only guild faction, reindexed');
+$check(R::filterByFaction($chars, '') === [], 'faction: unknown guild faction -> none');
+$check(R::filterByFaction([], 'HORDE') === [], 'faction: no characters');
+
+// Löschfristen (E5)
+$app = static fn (string $status, int $lastActivity, int $decisionTime = 0): array
+    => ['status' => $status, 'lastActivity' => $lastActivity, 'decisionTime' => $decisionTime];
+$check(!R::isDue($app('rejected', $now, $now - 30 * $day), $now), 'rejected: exactly 30 days kept');
+$check(R::isDue($app('rejected', $now, $now - 30 * $day - 1), $now), 'rejected: 30 days + 1 s deleted');
+$check(!R::isDue($app('rejected', $now - 100 * $day, $now - 29 * $day), $now), 'rejected: decision counts, not activity');
+$check(!R::isDue($app('accepted', $now, $now - 30 * $day), $now) && R::isDue($app('accepted', $now, $now - 31 * $day), $now), 'accepted: at most 30 days');
+$check(!R::isDue($app('new', $now - 90 * $day), $now) && R::isDue($app('new', $now - 90 * $day - 1), $now), 'new: 90 days of inactivity');
+$check(!R::isDue($app('review', $now - 89 * $day), $now) && R::isDue($app('review', $now - 91 * $day), $now), 'review: 90 days of inactivity');
+
+// 30-Tage-Regel (E10)
+$c = static fn (string $status, int $updated, int $attempt = 0, int $expired = 0, string $slug = 'name'): array
+    => ['status' => $status, 'characterExpired' => $expired, 'characterSlug' => $slug, 'characterUpdated' => $updated, 'characterAttempt' => $attempt];
+$check(!R::needsRefresh($c('new', $now - 7 * $day), $now) && R::needsRefresh($c('new', $now - 7 * $day - 1), $now), 'refresh: after 7 days');
+$check(!R::needsRefresh($c('review', $now - 8 * $day, $now - $day + 1), $now) && R::needsRefresh($c('review', $now - 8 * $day, $now - $day - 1), $now), 'refresh: retry after 1 day');
+$check(!R::needsRefresh($c('accepted', $now - 8 * $day), $now) && !R::needsRefresh($c('rejected', $now - 8 * $day), $now), 'refresh: only open applications');
+$check(!R::needsRefresh($c('new', $now - 8 * $day, 0, 1), $now) && !R::needsRefresh($c('new', $now - 8 * $day, 0, 0, ''), $now), 'refresh: not when expired or without slug');
+$check(!R::isCharacterDataExpired($c('new', $now - 30 * $day), $now) && R::isCharacterDataExpired($c('new', $now - 30 * $day - 1), $now), 'expire: after 30 days without refresh');
+$check(!R::isCharacterDataExpired($c('new', $now - 31 * $day, 0, 1), $now), 'expire: only once');
+$check(!R::isCharacterDataExpired($c('rejected', $now - 31 * $day), $now), 'expire: closed applications are deleted by the retention rule instead');
+$check(R::EXPIRE_AGE > R::REFRESH_AGE + R::RETRY_AFTER, 'expire: at least one retry before removal');
+
+// Schlüssellisten
+$check(R::joinKeys(['damage', 'tank', 'bogus', 'tank'], R::ROLES) === 'tank,damage', 'join: allowed keys in fixed order, unique');
+$check(R::joinKeys([], R::DAYS) === '' && R::splitKeys('', R::DAYS) === [], 'join/split: empty');
+$check(R::splitKeys('sun,mon,xyz', R::DAYS) === ['mon', 'sun'], 'split: allowed keys in fixed order');
+$check(R::splitKeys(R::joinKeys(R::DAYS, R::DAYS), R::DAYS) === R::DAYS, 'join/split: roundtrip');
+$check(strlen(R::joinKeys(R::DAYS, R::DAYS)) <= 50 && strlen(R::joinKeys(R::ROLES, R::ROLES)) <= 50, 'join: fits varchar(50)');
+
+echo $failed === 0 ? "application-rules: {$checks}/{$checks} checks passed\n" : "application-rules: {$failed} of {$checks} checks FAILED\n";
+exit($failed === 0 ? 0 : 1);

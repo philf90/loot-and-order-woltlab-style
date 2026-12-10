@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ACP-Optionen des Bewerbungsmoduls unter „Loot & Order“ (Kategorie aus dem Roster-Paket): Hinweistext im Formular
+     (Datenschutz, Text liefert der Inhaber) und vorbereitete Nachrichten beim Annehmen und Ablehnen (§6.3). -->
+<data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/option.xsd">
+	<import>
+		<categories>
+			<category name="lootandorder.applications">
+				<parent>lootandorder</parent>
+				<showorder>3</showorder>
+			</category>
+		</categories>
+		<options>
+			<option name="lootandorder_application_notice">
+				<categoryname>lootandorder.applications</categoryname>
+				<optiontype>textarea</optiontype>
+				<showorder>1</showorder>
+			</option>
+			<option name="lootandorder_application_accept_text">
+				<categoryname>lootandorder.applications</categoryname>
+				<optiontype>textarea</optiontype>
+				<showorder>2</showorder>
+			</option>
+			<option name="lootandorder_application_reject_text">
+				<categoryname>lootandorder.applications</categoryname>
+				<optiontype>textarea</optiontype>
+				<showorder>3</showorder>
+			</option>
+		</options>
+	</import>
+</data>

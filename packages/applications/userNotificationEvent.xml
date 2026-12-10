@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/userNotificationEvent.xsd">
+	<import>
+		<event>
+			<name>application</name>
+			<objecttype>de.pf90.lootandorder.application.notification</objecttype>
+			<classname>wcf\system\user\notification\event\LootAndOrderApplicationUserNotificationEvent</classname>
+			<permissions>mod.lootandorder.canViewApplications</permissions>
+			<preset>1</preset>
+		</event>
+		<event>
+			<name>reply</name>
+			<objecttype>de.pf90.lootandorder.application.notification</objecttype>
+			<classname>wcf\system\user\notification\event\LootAndOrderApplicationUserNotificationEvent</classname>
+			<permissions>mod.lootandorder.canViewApplications</permissions>
+			<preset>1</preset>
+		</event>
+	</import>
+</data>
