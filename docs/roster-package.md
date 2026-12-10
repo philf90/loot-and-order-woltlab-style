@@ -5,8 +5,7 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.7.2 gebaut und lokal getestet (2026-12-10), noch nicht auf der Testinstanz; dort läuft 0.7.1 (Update von
-Paket 18)**.
+Stand: **0.7.2 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-10, Update von Paket 18)**.
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
 Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
 (Abschnitt „Auswertung der Verknüpfung“).
@@ -152,6 +151,25 @@ stehen; nicht genutzte Rangplätze leer lassen.
 - **Nicht geprüft:** der Hinweis ohne Gildenabgleich im Browser (lokale Testdaten hätten gelöscht werden müssen; die
   Bedingung ist „keine Mitgliederzahlen“), `character-store-test.php` (Speicherschicht unverändert, braucht leere
   Testdaten), Rangfilter des Gilden-Rosters einzeln (nutzt `getGuildRankLabel()` wie die Spalte).
+
+## 0.7.2 auf der Testinstanz (2026-12-10)
+
+Freigabe: „Ja, 0.7.2 auf der Testinstanz installieren.“ Update von Paket 18 über das ACP mit
+`scripts/testenv/install-package.cjs`, Anmeldung `claude_test`, `LO_POST_GAP_MS=20000`: 08:02:51–08:05:02 UTC,
+7 POST-Anfragen, keine Sperre der Firewall, Paketliste danach 0.7.2, keine Seitenfehler. Archiv byte-gleich mit dem
+lokal getesteten (SHA-256 `bffccb8f…`); CI-Lauf auf `868b678` grün.
+
+Danach nur lesend geprüft (08:05 UTC, nichts gespeichert):
+- Option „Rangnamen“: 10 Felder „Rang 1“ bis „Rang 10“ (Beschriftung als `label`), Mitgliederzahlen 1 bei Rang 1 und 7
+  bei Rang 4, sonst „derzeit kein Mitglied“. Der Inhaber hatte unter 0.7.1 bereits Namen gespeichert (API-Nummern
+  1, 2, 3); sie stehen jetzt in den Feldern Rang 2 „Offizier“, Rang 3 „Veteran“ und Rang 4 „Mitglied“ und passen
+  damit zum Rangdialog im Spiel. Rang 1 und Rang 5–10 sind leer.
+- ACP-Übersicht „Ränge im Roster“: „Rang 1: Gildenmeister – 1 Mitglied (kein Name hinterlegt)“, „Rang 4: Mitglied –
+  7 Mitglieder“.
+- Gilden-Roster: 8 Zeilen, 1× „Gildenmeister“ (Rückfall für Rang 1), 7× „Mitglied“, keine Skriptfehler.
+
+Offen für den Inhaber: Rang 5 „Initiand“, Rang 6 „Twink Offizier“, Rang 7 „Twink“ und optional Rang 1
+„Gildenmeister“ eintragen.
 
 ## 0.7.1 auf der Testinstanz (2026-12-10)
 
