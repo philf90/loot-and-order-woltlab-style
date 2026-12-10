@@ -5,8 +5,8 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.8.0 (Armory) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-10, Update von
-Paket 18)**.
+Stand: **0.8.1 (Armory im Hintergrund) gebaut und lokal getestet (2026-12-10), noch nicht auf der Testinstanz**;
+dort ist 0.8.0 installiert (2026-12-10, Update von Paket 18).
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
 Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
 (Abschnitt „Auswertung der Verknüpfung“).
@@ -24,6 +24,7 @@ Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 C
 - 0.7.1: Rangnamen mit einem Eingabefeld je Rang statt Freitext.
 - 0.7.2: Rangnummern wie im Spiel (ab 1) und immer 10 Felder für die Rangnamen.
 - 0.8.0: Armory-Seite je Charakter; jeder angezeigte Charaktername verlinkt darauf.
+- 0.8.1: Armory-Daten per Cronjob im Hintergrund; die Seite lädt ohne Wartezeit.
 
 Entscheidungen des Projektverantwortlichen vom 2026-12-09 zu den offenen Punkten:
 - Gastzugriff: „Es ist richtig, dass jeder das Roster sehen kann“. Der Wert „ja“ für die Gruppe „Jeder“ auf der
@@ -89,6 +90,89 @@ Danach nur lesend geprüft.
 
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
+
+## Versionshinweise 0.8.1 (2026-12-10)
+
+Auftrag des Projektverantwortlichen (2026-12-10): „Ja, Hintergrundabruf per Cronjob bauen“. Mit 0.8.0 rief die
+Armory-Seite selbst bei Blizzard ab, wenn der Stand älter als 1 Stunde war; der Besucher wartete dann auf 8 Anfragen
+(Profil und 7 Unterseiten) und das Laden der Bilder.
+
+Neu:
+- **Cronjob** `de.pf90.lootandorder.roster.armoryRefresh` (`LootAndOrderArmoryRefreshCronjob`, Ausdruck
+  `*/15 * * * *`) mit `ArmoryRefresh::run()`: Je Lauf höchstens 10 Charaktere der eingestellten Region
+  (`BATCH_SIZE`) und höchstens 20 Sekunden (`TIME_BUDGET`, geprüft vor jedem Charakter). Damit höchstens
+  40 Charaktere je Stunde mit je 8 API-Anfragen (Bilder zusätzlich, Charakterbilder höchstens täglich, Symbole nach
+  29 Tagen).
+- **Fällig** ist ein Charakter ohne Armory-Daten oder mit Daten älter als 45 Minuten (`REFRESH_AGE`), damit bei einem
+  Lauf alle 15 Minuten jeder Stand etwa stündlich erneuert wird. Reihenfolge: ältester Stand zuerst.
+- **Wartezeiten nach Fehlern** (gemessen an `lastAttempt`): Netzwerk- oder API-Fehler und fehlende Zugangsdaten
+  10 Minuten (`CharacterArmory::RETRY_AFTER`, wie die Seite); Charakter nicht gefunden oder andere Blizzard-ID
+  6 Stunden (`ArmoryRefresh::RETRY_AFTER`), damit ein gelöschter oder umbenannter Charakter nicht jeden Lauf belegt.
+- **Abbruch beim ersten API-Fehler** oder bei fehlenden Zugangsdaten: Ist Blizzard nicht erreichbar, scheitern die
+  übrigen Charaktere ebenso; der Lauf hört auf, statt das Zeitbudget mit Fehlversuchen zu füllen. Der letzte Stand
+  jedes Charakters bleibt erhalten.
+- **Seite ohne Wartezeit:** Sie ruft nur noch selbst ab, wenn kein brauchbarer Stand vorliegt: keiner, älter als
+  3 Stunden (`CharacterArmory::MAX_AGE`, Rückfall bei ausgefallenem Cronjob oder großer Gilde) oder in einer anderen
+  Sprache. Der Satz unter der Armory sagt jetzt „im Hintergrund etwa stündlich aufgefrischt“.
+- **ACP-Übersicht**, neuer Abschnitt „Armory im Hintergrund“: Regeln mit den Werten aus den Konstanten, letzter Lauf
+  (Zeit, Ergebnis, abgefragt/aktualisiert/nicht gefunden, bei einem Fehler die Meldung) und Zahl der fälligen
+  Charaktere.
+- 7 neue Sprachvariablen je Sprache; geändert `wcf.lootandorder.armory.source`.
+- Build: `armory-refresh-test.php` im Syntax-Check, Ergebnis-Sprachvariablen aus den `RESULT_*`-Konstanten geprüft,
+  jede Klasse aus `cronjob.xml` muss im Paket liegen.
+
+Keine Tabellenänderung; der Status des letzten Laufs liegt in der Registry (`armoryRefresh`).
+Paket (lokaler Build) 71 886 Byte, SHA-256 `b8086db1105d3f1331d71c7a65b778f4dbb88b4ea39b57dbd39e2c14d9175c7e`.
+
+Bekannte Einschränkung (Nebenwirkung, nicht behoben): Jeder erfolgreiche Armory-Abruf übernimmt wie seit 0.8.0 das
+Profil (`ProfileRefresh::applyProfile` → `CharacterStore::upsertCharacters`) und setzt dabei `lastUpdate`. Mit dem
+Cronjob geschieht das für jedes Gildenmitglied etwa stündlich, der Gildenabgleich läuft ebenfalls stündlich. Die
+Slug-Prüfung der Kontoantwort (0.1.2) vergleicht aber nur Charaktere mit `lastRosterSeen >= lastUpdate`. Die Zahl
+„Slug laut Gildenabgleich“ in der ACP-Übersicht wird deshalb meist 0 von 0 zeigen. Die Frage, die diese Zahl klären
+sollte, ist seit 2026-12-09 beantwortet (`docs/blizzard-api-forever.md` §4, Befund 2); die Regelzählung
+(`lowercase(name-surname)`) ist nicht betroffen. Eine Korrektur bräuchte eine Spalte für die Quelle des Slugs und
+ist eine Entscheidung des Projektverantwortlichen.
+
+## Tests 0.8.1 (lokal, 2026-12-10)
+
+- **Integrationstest** `tests/roster/armory-refresh-test.php` (neu; läuft als `www-data` in einer zurückgerollten
+  Transaktion, Guzzle-Handler statt Blizzard, Antworten aus den bereinigten Fixtures `armory-*-mNN.json`, Bilder mit GD
+  erzeugt): **29/29**. Geprüft: Kandidaten und Reihenfolge, Obergrenze, nur eingestellte Region, Rückstand, Lauf 1
+  (gespeicherter Status, Bilder lokal), Seite danach ohne Anfrage, Lauf 2 ohne Fälligkeit, Fälligkeit nach
+  45 Minuten, Zeitbudget, API-Fehler (Abbruch, alter Stand bleibt, nächster Versuch nach 10 Minuten), nicht gefunden
+  (6 Stunden), Rückfall der Seite nach 3 Stunden, andere Sprache. Registry-Einträge werden wiederhergestellt; nach
+  dem Test unverändert 8 Charaktere und 102 Bilder.
+- **Mutationsprüfung** des Integrationstests: 5 von 6 Mutationen erkannt (Seite ruft schon nach 45 Minuten selbst ab,
+  kein Zeitbudget, kurze Wartezeit auch für „nicht gefunden“, kein Abbruch beim Fehler, Sprache ignoriert). Nicht
+  erkannt: `<=` statt `<` an der Altersgrenze (1 Sekunde Unterschied, ohne Bedeutung).
+- `api-client-test.php` 94/94 und 5/5 (ohne Zugangsdaten), `armory-data-test.php` 53/53, `armory-image-test.php`
+  12/12; Build mit allen Prüfungen grün, Lint ohne Befund.
+- `character-store-test.php` 91/91 mit leeren Roster-Tabellen (vorher gesichert, danach wieder eingespielt, Zeilen
+  je Tabelle vorher und nachher gleich). 91 statt 92 wie bis 0.6.1: Die Prüfung „ohne Zugangsdaten: notConfigured“
+  läuft nur, wenn keine Zugangsdaten eingetragen sind; die lokale Instanz hat seit 0.8.0 Platzhalter-Zugangsdaten.
+- **Update** 0.8.0 → 0.8.1 auf der lokalen Instanz ohne Fehler; Cronjob registriert (`*/15`).
+- **Echter Cron-Lauf** über den WoltLab-Mechanismus (Stände künstlich auf etwa 50 Minuten gealtert, nächste
+  Ausführung vorgezogen, Startseite im Browser aufgerufen):
+  - Erster Versuch: Ergebnis „Fehler“ nach 1 Charakter (cURL-Fehler 7: der lokale Proxy der Testumgebung lief nach
+    einem Neustart auf einem anderen Port). Der Abbruch griff wie vorgesehen: 1 Charakter mit Status `error`, die
+    übrigen 7 behielten ihren Stand. Nebenbefund: Die Fehlermeldung enthält wie beim Profil-Cronjob die Adresse
+    ohne Query, also den Slug des Charakters; sie steht nur in der Registry und in der ACP-Übersicht.
+  - Nach Korrektur der Proxy-Option: Ergebnis „erfolgreich“, 7 abgefragt, 7 aktualisiert, 0 nicht gefunden. Der
+    Charakter mit Status `error` wurde richtig übersprungen (letzter Versuch 216 Sekunden zuvor, Wartezeit
+    600 Sekunden).
+  - Zweiter Lauf nach Ablauf der 600 Sekunden: Ergebnis „erfolgreich“, 1 abgefragt, 1 aktualisiert. Erneuert wurde
+    nur der Charakter mit Status `error`; die übrigen 7 (507 Sekunden alt) blieben unberührt. Seine Armory-Seite
+    zeigte danach keinen Hinweis mehr (240 ms, 16 belegte Plätze).
+- **Seite ohne Abruf:** Armory-Seiten von 3 Charakteren mit frischem Stand angemeldet geladen in 103–162 ms,
+  `lastFetch` und `lastAttempt` aller Charaktere vorher und nachher gleich (kein Abruf). Der Charakter mit Status
+  `error` und einem 55 Minuten alten Stand lud in 672 ms ohne Abruf und zeigte den Stand mit dem Hinweis, dass das
+  Auffrischen fehlgeschlagen ist.
+- **Browser-Regression** (`armory-browser`-Ablauf: 19 Plätze, Symbole geladen, Tooltip und Dialog, 5 Breiten ohne
+  Überlauf): 0 Anfragen an fremde Hosts; keine Antwort ≥ 400 und kein Konsolenfehler außer dem erwarteten 404 für
+  eine unbekannte ID (das Skript blendet nur diesen aus).
+- **ACP-Abschnitt** „Armory im Hintergrund“ im Browser: Regeltext mit 10/20 s/45 min/6 h/3 h, „Vor 2 Minuten –
+  erfolgreich“, „7 abgefragt: 7 aktualisiert, 0 nicht gefunden oder mit anderer ID“, „1 Charakter … älter als
+  45 Minuten“.
 
 ## Versionshinweise 0.8.0 (2026-12-10)
 
