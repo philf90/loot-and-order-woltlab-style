@@ -180,6 +180,9 @@ kommen. Vorher entscheiden, welche Quelle gilt (manuelles Profilfeld oder API).
    im Zielsystem eingerichtet.
 4. **Bewerbung:** Charakter-Check und Live-Anzeige zum Themenformular. Vorher prüfen, ob das Themenformular eine
    serverseitige Prüfung erlaubt. Fertig, wenn Offiziere ohne Rückfragen bewerten können.
+   **Stand 2026-12-10:** Der Inhaber verlangt Bewerbungen ohne Benutzerkonto und zuverlässige Kombinationen von Volk
+   und Klasse; Bewertung in §7. Entschieden: eigene Bewerbungsseite (Weg C) als Eigenentwicklung, Ausarbeitung nach
+   Abschluss des Rosters, Umsetzung erst nach Freigabe der finalen Ausformulierung.
 5. **Danach:** Rang → Gruppe (danach Discord-Sync), Raid-Rolle im Kalender, Prio-3-Anzeigen.
 
 ## 6. Entscheidungen des Inhabers (getroffen 2026-12-09)
@@ -195,7 +198,63 @@ auch auf dem Zielsystem installiert und lizensiert / zu 5: ja“.
 | 4 | Kalender auf der Zielseite | **installiert und lizenziert** → Raid-Rolle als Kalender-Erweiterung ist auf beiden Systemen möglich |
 | 5 | Kalender-Erweiterungspunkte lokal prüfen | **ja**; Download vom Paketserver scheiterte (HTTP 401 „Please enter a valid WoltLab license number and serial.“, Kalender und Forum, auch nach neuem Speichern der Lizenzangaben). Inhaber 2026-12-09: „kann und darf direkt in der Testinstanz gearbeitet werden“ → **geprüft**, Ergebnis 2.7: machbar ohne Änderung an Kalender-Dateien |
 
-## 7. Quellen
+## 7. Bewerbung ohne Benutzerkonto (Bewertung 2026-12-10, Richtung entschieden)
+
+Rückmeldung des Inhabers am 2026-12-10: „Gäste zu zwingen sich zu registrieren für eine Bewerbung endet meistens in
+Ablehnung und in keiner Bewerbung. Zusätzlich gibt es dann vermutlich viele ungenutzte Accounts in Zukunft. Bewerbungen
+sollten anonym ohne Account erstellt werden können. Account-Pflicht besteht erst später für Mitglieder. Das
+Themenformular … bildet zum Beispiel die Völker-Klassen-Kombinationen nicht zuverlässig ab, wie es im Profil und der
+Registrierung ist.“
+
+**Anforderungen:** (1) Bewerbung ohne Konto, (2) nur gültige Kombinationen von Volk und Klasse wie im Avatar-Paket
+(`CharacterRules`, Prüfung im Browser und auf dem Server), (3) Bewerbung nur für Offiziere sichtbar, (4) Offiziere
+können dem Bewerber antworten.
+
+**Was das Themenformular kann (geprüft):**
+- Feldtypen im ACP-Dialog (Testinstanz): Ja/Nein, Kontrollkästchen, Datum, Ganzzahl, Gleitkommazahl, Mehrfachauswahl,
+  Optionsfelder, Auswahlliste, Text, Textbereich, URL. Auswahlwerte sind feste Listen je Feld; es gibt keine
+  Abhängigkeit zwischen Feldern. Anforderung (2) ist mit Bordmitteln **nicht** erfüllbar.
+- Mit „Themen sind privat“ sperrt das Forum Gäste vollständig aus (Forum 18: HTTP 403 und nicht in der Liste, obwohl
+  Gäste dieselben Gruppenrechte haben wie in den offenen Foren; `docs/guild-forum-structure.md`). Anforderungen (1) und
+  (3) schließen sich damit im privaten Forum aus.
+
+**Nicht geprüft:** ob Gäste in einem nicht privaten Forum Themen starten dürfen, ohne Themen lesen zu dürfen („Kann
+Themen starten“ ja, „Kann Themen lesen“ nein), und ob die Themenliste dann Titel anderer Bewerbungen zeigt. Selbst wenn
+das geht, bleibt (4) offen: Ein Gast hat kein Konto, an das Antworten oder Benachrichtigungen gehen; er sieht sein
+eigenes Thema danach nicht.
+
+**Möglichkeiten:**
+
+| | Weg | (1) ohne Konto | (2) Volk/Klasse | (3) nur Offiziere | (4) Antwort | Aufwand / Risiko |
+|---|---|---|---|---|---|---|
+| A | Themenformular + kleine Erweiterung (Klassenfilter per JavaScript, Prüfung über das Ereignis „validate“ des Formulars) | nur mit der ungeprüften Rechte-Variante oben | ja, mit Code | nur mit der ungeprüften Variante | nein | klein bis mittel; hängt an Interna des Forum-Pakets, deren Quelltext wir nicht haben (Namen der Formularwerte) |
+| B | Kontaktformular des Core 6.2.9 (`wcf\form\ContactForm`, eigene Felder, Empfänger per E-Mail) + Prüfung über „validate“ | ja | ja, mit Code (Core-Quelltext vorhanden) | ja (nur Empfänger) | per E-Mail außerhalb des Forums | klein; aber Bewerbungen nur als E-Mail, kein Status, keine Ablage im Forum, und das allgemeine Kontaktformular wird zum Bewerbungsformular |
+| C | **Eigene Bewerbungsseite** als Teil der Gilden-Plugins (Fahrplan Schritt 4) | ja | ja (`CharacterRules`, Server und Browser) | ja (eigenes Recht für Offiziere) | ja (Kontaktangabe des Bewerbers, Status-Link ohne Konto) | mittel bis groß; dafür alles in eigener Hand und Grundlage für den Charakter-Check |
+
+**Empfehlung: C.** Nur C erfüllt alle vier Anforderungen ohne ungeprüfte Annahmen. Sie passt zu Schritt 4 des
+Fahrplans („Charakter-Check und Live-Anzeige“), der damit nicht mehr auf dem Themenformular aufsetzt, sondern auf
+eigenen Daten. Umrisse (vor der Umsetzung abzustimmen):
+- Seite „Bewerbung“, für Gäste erreichbar, Captcha des Core, Felder wie das heutige Themenformular; Klasse nach Volk
+  gefiltert und auf dem Server geprüft; Zustimmung zur Datenschutzerklärung.
+- Pflichtangabe eines Kontaktwegs (z. B. E-Mail-Adresse mit Bestätigungslink gegen Missbrauch, oder Battle.net-/
+  Discord-Name). Ablage in einer eigenen Tabelle, nicht als Forenthema.
+- Offiziere (eigenes Gruppenrecht) sehen eine Liste mit Status (neu, in Prüfung, angenommen, abgelehnt) und internen
+  Notizen; optional Benachrichtigung der Offiziere und ein Thema in „Bewerbungsbesprechung“.
+- Bewerber erhält einen persönlichen Link zum Status ohne Konto; nach der Annahme Einladung zur Registrierung und
+  Verknüpfung der Bewerbung mit dem neuen Konto.
+- Löschfrist für abgelehnte und alte Bewerbungen (Datenschutz), später Charakter-Check über den Blizzard-API-Client
+  des Roster-Pakets.
+
+**Entscheidung des Inhabers (2026-12-10):** „Ja, Weg C als Eigenentwicklung festhalten, aber noch mit Anpassungen und
+eventuellen Diskussionen und Erklärungen, nachdem das Roster abgeschlossen ist. Umsetzung erst nach Freigabe und
+finaler Ausformulierung.“ Die Umrisse oben sind damit ein Entwurf, keine Vorgabe. Offene Fragen für die
+Ausformulierung: Pflicht-Kontaktweg (E-Mail mit Bestätigung, Battle.net- oder Discord-Name), Ansicht der Offiziere
+(eigene Seite, zusätzlich Thema in „Bewerbungsbesprechung“), Löschfrist, Paket (eigenes Paket oder Teil des
+Roster-Pakets), Abhängigkeit von `CharacterRules` aus dem Avatar-Paket.
+
+Bis dahin bleibt das Themenformular „Bewerbung“ auf der Testinstanz unverändert.
+
+## 8. Quellen
 
 - Blizzard-Forum: [WoW: Forever API – what works so far](https://us.forums.blizzard.com/en/blizzard/t/wow-forever-api-what-works-so-far-plus-a-ts-client/60334),
   [World of Warcraft: Forever API Namespace?](https://us.forums.blizzard.com/en/blizzard/t/world-of-warcraft-forever-api-namespace/59774),

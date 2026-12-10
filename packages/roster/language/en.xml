@@ -19,6 +19,11 @@
 			<item name="wcf.acp.option.lootandorder_namespace_static"><![CDATA[Static data namespace]]></item>
 			<item name="wcf.acp.option.lootandorder_namespace_static.description"><![CDATA[For World of Warcraft: Forever (EU): <kbd>static-forever-eu</kbd>.]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_slug"><![CDATA[Guild slug]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_rank_names"><![CDATA[Rank names]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_rank_names.description"><![CDATA[The Blizzard API only returns the guild rank as a number and only for ranks with members; it has no list of all ranks. There is therefore one field for each of the 10 rank slots in the game. The numbers match the rank dialog in the game (rank 1 = guild master); behind each field is the number of members from the last guild sync. An empty field shows “Rank n” in the roster (rank 1: “Guild Master”); simply leave unused rank slots empty.]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_rank_names.rank"><![CDATA[Rank {#$rank}]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_rank_names.members"><![CDATA[{if $members == 0}currently no member{elseif $members == 1}1 member{else}{#$members} members{/if}]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_rank_names.noRanks"><![CDATA[No guild sync yet: the member counts appear after the first successful sync (overview “Characters (Loot & Order)”). Names can already be entered.]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_slug.description"><![CDATA[Lowercase guild name with hyphens, e.g. <kbd>loot-and-order</kbd>. Leave empty to disable the guild sync.]]></item>
 		</category>
 		<category name="wcf.acp.menu">
@@ -40,6 +45,10 @@
 			<item name="wcf.acp.lootandorder.guildSync.lastRun"><![CDATA[Last fetch]]></item>
 			<item name="wcf.acp.lootandorder.guildSync.lastSuccess"><![CDATA[Last successful sync]]></item>
 			<item name="wcf.acp.lootandorder.guildSync.never"><![CDATA[never]]></item>
+			<item name="wcf.acp.lootandorder.guildRanks"><![CDATA[Ranks in the roster]]></item>
+			<item name="wcf.acp.lootandorder.guildRanks.item"><![CDATA[Rank {#$rank}: {$label} – {#$members} member{if $members != 1}s{/if}{if !$named} <small>(no name set)</small>{/if}]]></item>
+			<item name="wcf.acp.lootandorder.guildRanks.invalid"><![CDATA[{#$invalid} line{if $invalid != 1}s{/if} of the option “Rank names” not recognised (input from 0.7.0). They have no effect and are removed the next time the option is saved.]]></item>
+			<item name="wcf.acp.lootandorder.guildRanks.description"><![CDATA[Rank names under Options → Loot & Order → Guild → “Rank names” (one field per rank).]]></item>
 			<item name="wcf.acp.lootandorder.guildSync.members"><![CDATA[{#$members} member{if $members != 1}s{/if}]]></item>
 			<item name="wcf.acp.lootandorder.guildSync.button"><![CDATA[Sync guild now]]></item>
 			<item name="wcf.acp.lootandorder.guildSync.result.ok"><![CDATA[Sync successful.]]></item>
@@ -128,7 +137,7 @@
 			<item name="wcf.lootandorder.roster.show"><![CDATA[Show guild roster]]></item>
 			<item name="wcf.lootandorder.roster.player.linked"><![CDATA[with player]]></item>
 			<item name="wcf.lootandorder.roster.player.notLinked"><![CDATA[without player]]></item>
-			<item name="wcf.lootandorder.character.guildRank"><![CDATA[{if $rank == 0}Guild Master{else}Rank {#$rank}{/if}]]></item>
+			<item name="wcf.lootandorder.character.guildRank"><![CDATA[{if $rank == 0}Guild Master{else}Rank {#$number}{/if}]]></item>
 			<item name="wcf.lootandorder.character.guildUnknown"><![CDATA[not synced yet]]></item>
 			<item name="wcf.lootandorder.character.notInGuild"><![CDATA[not in the guild]]></item>
 			<item name="wcf.lootandorder.character.verification"><![CDATA[Proof]]></item>

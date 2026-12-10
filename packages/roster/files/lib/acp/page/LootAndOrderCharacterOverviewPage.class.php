@@ -7,6 +7,7 @@ use wcf\data\lootandorder\character\Character;
 use wcf\page\AbstractPage;
 use wcf\system\lootandorder\AccountProfileReport;
 use wcf\system\lootandorder\BlizzardApiClient;
+use wcf\system\lootandorder\GuildRankNames;
 use wcf\system\lootandorder\GuildRosterSync;
 use wcf\system\lootandorder\ProfileRefresh;
 use wcf\system\lootandorder\ResponseShape;
@@ -15,7 +16,7 @@ use wcf\system\WCF;
 
 /**
  * ACP-Übersicht „Charaktere (Loot & Order)“, nur lesend: Status des Gildenabgleichs (mit Knopf „jetzt abgleichen“)
- * und der 30-Tage-Aktualisierung,
+ * mit den Rängen der Mitglieder (ab 0.7.0) und der 30-Tage-Aktualisierung,
  * Aufbau der letzten Antwort von /profile/user/wow (ohne Werte), verknüpfte Battle.net-Konten und alle gespeicherten
  * Charaktere mit Benutzer und Nachweis. Konto-IDs werden nicht angezeigt.
  *
@@ -57,6 +58,18 @@ final class LootAndOrderCharacterOverviewPage extends AbstractPage
      * Slug-Prüfung der letzten Kontoantwort (AccountProfileReport::checkSlugs()), null bei Antworten vor 0.1.2.
      */
     public ?array $slugCheck = null;
+
+    /**
+     * Ränge der Gildenmitglieder mit Anzahl und Anzeigename (ab 0.7.0).
+     *
+     * @var list<array{rank: int, label: string, named: bool, members: int}>
+     */
+    public array $guildRanks = [];
+
+    /**
+     * Nicht erkannte Zeilen der Option „Rangnamen“.
+     */
+    public int $rankNamesInvalid = 0;
 
     #[\Override]
     public function readData()
@@ -100,6 +113,27 @@ final class LootAndOrderCharacterOverviewPage extends AbstractPage
             $this->accounts[] = $row;
         }
 
+        $sql = "SELECT      guildRank, COUNT(*) AS members
+                FROM        wcf1_lootandorder_character
+                WHERE       guildRank IS NOT NULL
+                GROUP BY    guildRank
+                ORDER BY    guildRank";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute();
+        $named = GuildRankNames::getConfigured();
+        while ($row = $statement->fetchArray()) {
+            $rank = (int)$row['guildRank'];
+            $this->guildRanks[] = [
+                'rank' => $rank,
+                'number' => GuildRankNames::displayNumber($rank),
+                'label' => GuildRankNames::getLabel($rank),
+                'named' => isset($named[$rank]),
+                'members' => (int)$row['members'],
+            ];
+        }
+        $rawRankNames = \defined('LOOTANDORDER_GUILD_RANK_NAMES') ? (string)\LOOTANDORDER_GUILD_RANK_NAMES : '';
+        $this->rankNamesInvalid = GuildRankNames::parse($rawRankNames)['invalid'];
+
         $this->guildSync = GuildRosterSync::getStatus();
         $result = WCF::getSession()->getVar(LootAndOrderGuildSyncAction::SESSION_RESULT);
         if (\is_string($result)) {
@@ -140,6 +174,8 @@ final class LootAndOrderCharacterOverviewPage extends AbstractPage
             'profileReport' => $this->profileReport,
             'profileShape' => $this->profileShape,
             'slugCheck' => $this->slugCheck,
+            'guildRanks' => $this->guildRanks,
+            'rankNamesInvalid' => $this->rankNamesInvalid,
             'syncLink' => LinkHandler::getInstance()->getControllerLink(LootAndOrderGuildSyncAction::class),
         ]);
     }
