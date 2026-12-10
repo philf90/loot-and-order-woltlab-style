@@ -234,6 +234,7 @@ oben, Pflichtfelder mit Stern, Auswahlwerte wie angegeben. Nicht abgeschickt.
   sie). Keine Testkonten und Testthemen auf der Zielseite ohne gesonderte Freigabe. Ob das Themenformular übertragen
   wird, hängt vom nächsten Punkt ab.
 - **Bewerbung ohne Benutzerkonto:** Das Themenformular erfüllt die Anforderungen des Inhabers nicht (Gäste sind im
-  privaten Forum ausgesperrt, Volk und Klasse nicht abhängig). Bewertung und Empfehlung in
-  `docs/guild-plugins-evaluation.md` §7; Entscheidung offen.
+  privaten Forum ausgesperrt, Volk und Klasse nicht abhängig). Entschieden am 2026-12-10: eigene Bewerbungsseite
+  als Eigenentwicklung (`docs/guild-plugins-evaluation.md` §7), Ausarbeitung nach Abschluss des Rosters, Umsetzung
+  erst nach Freigabe.
 

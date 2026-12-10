@@ -5,8 +5,7 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.7.0 gebaut und lokal getestet (2026-12-10), noch nicht auf der Testinstanz** (dort 0.6.1, Update von
-Paket 18 am 2026-12-09).
+Stand: **0.7.0 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-10, Update von Paket 18)**.
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
 Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
 (Abschnitt „Auswertung der Verknüpfung“).
@@ -86,6 +85,28 @@ Danach nur lesend geprüft.
 
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
+
+## 0.7.0 auf der Testinstanz (2026-12-10)
+
+Freigabe: „zu 1: Ja, 0.7.0 auf der Testinstanz installieren.“ Update von Paket 18 über das ACP mit
+`scripts/testenv/install-package.cjs`, Anmeldung `claude_test`, `LO_POST_GAP_MS=20000`: 07:21:26–07:22:27 UTC,
+7 POST-Anfragen, keine Sperre der Firewall, Paketliste danach 0.7.0, keine Seitenfehler. Archiv byte-gleich mit dem
+lokal getesteten (SHA-256 `27d6974f…`).
+
+Danach nur lesend geprüft:
+- ACP-Übersicht, „Ränge im Roster“: Rang 0 „Gildenmeister“ mit 1 Mitglied, Rang 3 „Rang 3“ mit 7 Mitgliedern, beide
+  „kein Name hinterlegt“.
+- Gilden-Roster: 8 Zeilen, 1× „Gildenmeister“, 7× „Rang 3“, keine Skriptfehler.
+
+Das entspricht dem Verhalten ohne Rangnamen. Die Namen trägt der Inhaber unter Optionen → Loot & Order → Gilde →
+„Rangnamen“ ein (z. B. `0=…` und `3=…`).
+
+Frage des Inhabers am 2026-12-10: „Kommen die Rangnamen nicht direkt über die API?“ Antwort: nein, belegt durch die
+gespeicherten echten Antworten vom 2026-12-09 (`tests/fixtures/blizzard-forever/`; das Bereinigungsskript ersetzt nur
+Namen und IDs und entfernt keine Felder): Das Gildenobjekt hat 13 Felder (u. a. `id`, `name`, `faction`, `ruleset`,
+`member_count` und Links zu Roster, Erfolgen und Aktivität), aber keines zu Rängen; im Roster hat jedes Mitglied nur
+`rank` als Zahl; Erfolge und Aktivität enthalten nichts zu Rängen. Einen Link auf einen Endpunkt für Rangnamen gibt es
+im Gildenobjekt nicht.
 
 ## Versionshinweise 0.7.0 (2026-12-10)
 

@@ -181,7 +181,8 @@ kommen. Vorher entscheiden, welche Quelle gilt (manuelles Profilfeld oder API).
 4. **Bewerbung:** Charakter-Check und Live-Anzeige zum Themenformular. Vorher prüfen, ob das Themenformular eine
    serverseitige Prüfung erlaubt. Fertig, wenn Offiziere ohne Rückfragen bewerten können.
    **Stand 2026-12-10:** Der Inhaber verlangt Bewerbungen ohne Benutzerkonto und zuverlässige Kombinationen von Volk
-   und Klasse; Bewertung und Empfehlung (eigene Bewerbungsseite) in §7, Entscheidung offen.
+   und Klasse; Bewertung in §7. Entschieden: eigene Bewerbungsseite (Weg C) als Eigenentwicklung, Ausarbeitung nach
+   Abschluss des Rosters, Umsetzung erst nach Freigabe der finalen Ausformulierung.
 5. **Danach:** Rang → Gruppe (danach Discord-Sync), Raid-Rolle im Kalender, Prio-3-Anzeigen.
 
 ## 6. Entscheidungen des Inhabers (getroffen 2026-12-09)
@@ -197,7 +198,7 @@ auch auf dem Zielsystem installiert und lizensiert / zu 5: ja“.
 | 4 | Kalender auf der Zielseite | **installiert und lizenziert** → Raid-Rolle als Kalender-Erweiterung ist auf beiden Systemen möglich |
 | 5 | Kalender-Erweiterungspunkte lokal prüfen | **ja**; Download vom Paketserver scheiterte (HTTP 401 „Please enter a valid WoltLab license number and serial.“, Kalender und Forum, auch nach neuem Speichern der Lizenzangaben). Inhaber 2026-12-09: „kann und darf direkt in der Testinstanz gearbeitet werden“ → **geprüft**, Ergebnis 2.7: machbar ohne Änderung an Kalender-Dateien |
 
-## 7. Bewerbung ohne Benutzerkonto (Bewertung 2026-12-10, Entscheidung offen)
+## 7. Bewerbung ohne Benutzerkonto (Bewertung 2026-12-10, Richtung entschieden)
 
 Rückmeldung des Inhabers am 2026-12-10: „Gäste zu zwingen sich zu registrieren für eine Bewerbung endet meistens in
 Ablehnung und in keiner Bewerbung. Zusätzlich gibt es dann vermutlich viele ungenutzte Accounts in Zukunft. Bewerbungen
@@ -244,7 +245,14 @@ eigenen Daten. Umrisse (vor der Umsetzung abzustimmen):
 - Löschfrist für abgelehnte und alte Bewerbungen (Datenschutz), später Charakter-Check über den Blizzard-API-Client
   des Roster-Pakets.
 
-Bis zur Entscheidung bleibt das Themenformular „Bewerbung“ auf der Testinstanz unverändert.
+**Entscheidung des Inhabers (2026-12-10):** „Ja, Weg C als Eigenentwicklung festhalten, aber noch mit Anpassungen und
+eventuellen Diskussionen und Erklärungen, nachdem das Roster abgeschlossen ist. Umsetzung erst nach Freigabe und
+finaler Ausformulierung.“ Die Umrisse oben sind damit ein Entwurf, keine Vorgabe. Offene Fragen für die
+Ausformulierung: Pflicht-Kontaktweg (E-Mail mit Bestätigung, Battle.net- oder Discord-Name), Ansicht der Offiziere
+(eigene Seite, zusätzlich Thema in „Bewerbungsbesprechung“), Löschfrist, Paket (eigenes Paket oder Teil des
+Roster-Pakets), Abhängigkeit von `CharacterRules` aus dem Avatar-Paket.
+
+Bis dahin bleibt das Themenformular „Bewerbung“ auf der Testinstanz unverändert.
 
 ## 8. Quellen
 
