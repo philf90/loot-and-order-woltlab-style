@@ -6,7 +6,8 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
 Stand: **0.8.4 (Klassen- und Volks-Symbole für das Bewerbungsformular) gebaut, lokal getestet und auf der Testinstanz
-installiert (2026-12-11, Update von Paket 18; Abschnitt „0.8.4 auf der Testinstanz“)**.
+installiert (2026-12-11, Update von Paket 18; Abschnitt „0.8.4 auf der Testinstanz“), veröffentlicht mit PR #11
+(`releases/roster/0.8.4/`, Tag `roster-v0.8.4`)**.
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
 Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
 (Abschnitt „Auswertung der Verknüpfung“).

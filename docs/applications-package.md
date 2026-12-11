@@ -7,8 +7,8 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 
 Stand: **0.2.2 (Status-Schnellaktion in der Plakette der Detailseite) gebaut, lokal getestet und auf der Testinstanz
 installiert (2026-12-11, Update von Paket 19; Abschnitt „0.2.2 auf der Testinstanz“), vom Inhaber abgenommen
-(2026-12-11: „Bewerbungen 0.2.2 abgenommen, PR vorbereiten“)**; braucht Roster 0.8.4. Zuletzt veröffentlicht: 0.1.2
-(PR #8, `releases/applications/0.1.2/`, Tag `applications-v0.1.2`); auf der Zielseite ist 0.1.2 installiert
+(2026-12-11: „Bewerbungen 0.2.2 abgenommen, PR vorbereiten“) und veröffentlicht (PR #11, `releases/applications/0.2.2/`,
+Tag `applications-v0.2.2`)**; braucht Roster 0.8.4 (mit PR #11 veröffentlicht). Auf der Zielseite ist 0.1.2 installiert
 (2026-12-10, Paket 14; Abschnitt „0.1.2 auf der Zielseite“). Die echte Anmeldung mit Battle.net hat der Inhaber unter
 0.1.0 bis zur Charakterauswahl durchlaufen (Abschnitt „Rückmeldung zu 0.1.0“).
 
