@@ -220,7 +220,9 @@ Auswahl: „Feiertage und Jahrmarkt, Plan festhalten und Format prüfen“.
     (`15 * * * *`) von Hand ausgeführt → beide Termine angelegt, Zeiten richtig (`2026-12-07T04:00:00+01:00` bis
     `2026-12-14T04:00:00+01:00`), Titel aus `SUMMARY`, Text aus `DESCRIPTION`, Autor und Kategorie wie im Import.
   - **Mindestabstand:** Ein zweiter Lauf zwei Minuten später ließ denselben Import aus („Letzter Durchlauf“ unverändert,
-    Datei nicht abgerufen); ein neu angelegter Import lief sofort. Wie groß der Abstand ist, ist nicht belegt.
+    Datei nicht abgerufen); ein neu angelegter Import lief sofort. Auch der reguläre Lauf um 21:17 ließ einen Import
+    aus, dessen letzter Durchlauf 21:00 war → Abstand **mehr als 17 Minuten**; genauer Wert nicht belegt. Bearbeiten
+    des Imports setzt den letzten Durchlauf nicht zurück.
   - Aktualisierung (gleiche `UID`, geänderter Titel und Endzeit): Ergebnis siehe unten.
 
 ### Vorschlag (nicht freigegeben)
