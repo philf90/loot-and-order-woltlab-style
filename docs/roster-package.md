@@ -44,7 +44,8 @@ Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 C
 - 0.10.0: Seite „Berufe“ (Verzeichnis nach Beruf), Stufe mit Balken zur Höchststufe im Roster, Aufstiege mit Box
   auf Dashboard und Roster; deutsche Berufsnamen in der Armory.
 - 0.11.0: Seite „Rezepte“: wer in der Gilde was herstellen kann, mit Suche nach Rezept oder Gegenstand, Symbolen und
-  Reagenzien; deutsche Rezeptnamen werden im Hintergrund nachgeladen.
+  Reagenzien; deutsche Rezeptnamen werden im Hintergrund nachgeladen. Gilden-Roster mit 25 Einträgen je Seite, Box
+  „Aufstiege“ dort unter der Liste statt in der Seitenleiste; Abstand über dem Filter.
 
 Entscheidungen des Projektverantwortlichen vom 2026-12-09 zu den offenen Punkten:
 - Gastzugriff: „Es ist richtig, dass jeder das Roster sehen kann“. Der Wert „ja“ für die Gruppe „Jeder“ auf der
@@ -374,8 +375,29 @@ Nur das Roster-Paket ändert sich.
 - **Sprachen:** Seite, Spalten, ACP-Abschnitt, Cronjob; die Beschreibung des Rechts nennt die Seite „Rezepte“.
 - **Fixtures:** `recipes-de.json` (197 Antworten `/data/wow/recipe/{id}`, de_DE, 2026-12-11) und
   `media-item-3577.json`; Spieldaten ohne Personenbezug (`tests/fixtures/blizzard-forever/README.md`).
+- **Schönheitskorrekturen** (Wunsch des Inhabers 2026-12-11, nach Screenshots der Zielseite mit 0.10.0, vor der
+  Installation auf der Testinstanz; noch in 0.11.0, weil diese Version nirgends installiert war):
+  - **Abstand über dem Filter:** Auf „Berufe“ stand der Filter-Knopf (aktiver Filter) direkt unter dem Text, weil
+    `.gridView__filterBar` im Core nur einen Abstand nach unten hat. Text und Verweis über einer Grid View haben jetzt
+    10 px Abstand nach unten (`.lootAndOrderRoster__hint`, `.lootAndOrderRoster__link`); gilt auch für Roster und
+    Rezepte.
+  - **Gilden-Roster ohne Seitenleiste:** Die Box „Aufstiege“ in der rechten Seitenleiste verschmälerte die Tabelle so,
+    dass sie waagerecht scrollte. Regel ab jetzt: **Boxen für das Gilden-Roster stehen unter der Mitgliederliste**
+    (Position `contentBottom`); der Build bricht ab, wenn eine Box des Pakets dem Roster mit einer anderen Position
+    zugeordnet ist. Umsetzung: zweite Systembox `de.pf90.lootandorder.roster.LevelUpsRoster` mit demselben Controller
+    (contentBottom, nur Roster; dort als Raster mit mindestens 220 px je Eintrag); die erste Box bleibt in der rechten
+    Seitenleiste, Vorgabe nur noch Dashboard. Weil der Core bei einem Update Position und Sichtbarkeit vorhandener
+    Systemboxen nicht ändert (`BoxPackageInstallationPlugin::import()` verwirft `position`, `visibleEverywhere`,
+    `visibilityExceptions`, 6.2.9), nimmt das einmalige Skript
+    `acp/update_de.pf90.lootandorder.roster_levelUpBox.php` (PIP `script` nach `box`) die erste Box vom Roster:
+    Zuordnung entfernen bei „nur ausgewählte Seiten“, Ausnahme eintragen bei „überall“. Danach steht die Markierung
+    `levelUpBoxMoved` in der Registry; spätere Updates ändern dann nichts mehr, auch nicht an einer Zuordnung, die ein
+    Administrator wieder einrichtet. Andere Seiten, die ein Administrator der Box zugeordnet hat, bleiben.
+  - **Seitenweise Anzeige im Roster:** höchstens 25 Einträge je Seite (bisher 50), ab dem 26. blättert die
+    Pagination des Core um.
+- **Build:** zusätzlich: jede Datei einer `script`-Anweisung liegt im Paket.
 - Keine neuen Bilder; die Lizenz bleibt.
-- Paket (lokaler Build) 137 156 Byte, SHA-256 `e461e097b913ad4fb93c3fcff0fb0f3d78b948cebb5a4811f9b600c187842985`
+- Paket (lokaler Build) 138 326 Byte, SHA-256 `895c458591d799a42458cc638ddc6b23c1c38ac252b2e27ba44f36ed95d9fed4`
   (= zuletzt lokal installiert und getestet).
 
 ## Tests 0.11.0 (lokal, 2026-12-11)
@@ -403,8 +425,24 @@ Beim Testen gefunden und behoben:
 - Im UI-Skript selbst: Seite 5 gibt es nicht, der Core zeigt dann die letzte Seite (zählte doppelt); der
   MySQL-Client lieferte Umlaute ohne UTF-8. Beides im Skript korrigiert.
 
+Schönheitskorrekturen (Build `895c45…`, wieder als Update 0.10.0 → 0.11.0 eingespielt, `step=success`):
+
+| Prüfung | Ergebnis |
+|---|---|
+| Update-Skript, Zustand wie nach 0.10.0 (Box auf Dashboard und Roster, „nur ausgewählte Seiten“) | danach Box 1 nur Dashboard (sidebarRight), Box 2 nur Roster (contentBottom), Markierung `1` |
+| Update-Skript, Box 1 „überall“ ohne Ausnahmen | Ausnahme für das Roster eingetragen (`visible = 0`), Markierung `1` |
+| Update-Skript mit Markierung, Box 1 vom Administrator wieder dem Roster zugeordnet; zweites Update ohne Änderung | Zuordnung bleibt bzw. nichts geändert |
+| Build-Prüfungen, Gegenprobe | Box 2 auf `sidebarRight` gesetzt → Abbruch „Roster-Box nicht unter der Liste“; Skriptdatei entfernt → Abbruch |
+| Oberfläche (Playwright, 18/18, 1440 px; 30 erfundene Mitglieder, Berufe, Rezepte und 12 Aufstiege eingespielt, danach Sicherung zurückgespielt, Zeilen je Tabelle gleich) | Berufe, Rezepte und Roster mit aktivem Filter: 10 px zwischen Text bzw. Verweis und Filterleiste; Roster ohne rechte Seitenleiste, Box „Aufstiege“ in `.boxesContentBottom` unter der Tabelle, Tabelle ohne waagerechtes Scrollen (1318 ≤ 1318 px); Dashboard: Box weiter rechts, nicht unten; Roster Seite 1 25 Zeilen, Pagination 2 Seiten, Seite 2 5 Zeilen, alle 30 Namen genau einmal; keine Skriptfehler |
+| Gegenprobe Scrollen | gleiche Daten mit Rolle, Spezialisierung, Spieler und langem Nachnamen, Box 1 wieder rechts auf dem Roster: Tabelle 1092 px in 978 px (scrollt); ohne Seitenleiste 1318 ≤ 1318 px |
+| Regression | `recipe-refresh-test` 48/48, `armory-refresh-test` 44/44, `game-icons-test` 25/25, UI Rezepte 29/29, Build-Tests grün |
+
+Die Pagination des Core klebt beim Scrollen am unteren Fensterrand (`.gridView__footer { position: sticky }`); in
+einem Bildschirmfoto der ganzen Seite steht sie deshalb mitten in der Tabelle. Das ist Verhalten des Core.
+
 **Nicht geprüft:** echte Abrufe bei Blizzard (lokal Platzhalter, Antworten aus den Fixtures); Neuinstallation ohne
-Vorversion (nur Update); Safari auf einem echten iPhone; Laufzeit mit der echten Datenmenge der Zielseite.
+Vorversion (nur Update; das Skript setzt dann nur die Markierung, weil Box 1 dem Roster nicht zugeordnet ist);
+Safari auf einem echten iPhone; Laufzeit mit der echten Datenmenge der Zielseite.
 
 ## Versionshinweise 0.10.0 (2026-12-11)
 

@@ -36,7 +36,8 @@ final class LootAndOrderRosterGridView extends AbstractGridView
 {
     public const PERMISSION = 'user.lootandorder.canViewRoster';
 
-    private const ROWS_PER_PAGE = 50;
+    // 25 Einträge je Seite, ab dem 26. wird umgeblättert (Wunsch des Inhabers 2026-12-11, für das Wachstum der Gilde)
+    private const ROWS_PER_PAGE = 25;
 
     /**
      * Zeitpunkte der gespeicherten Klassen- und Volks-Symbole, beim ersten Symbol einer Seite geladen (gameIcon()).

@@ -34,6 +34,8 @@
 		<instruction type="menuItem">menuItem.xml</instruction>
 		<instruction type="objectType">objectType.xml</instruction>
 		<instruction type="box">box.xml</instruction>
+		<!-- ab 0.11.0: Box „Aufstiege“ einmalig vom Gilden-Roster nehmen (dort ab 0.11.0 unter der Liste), siehe box.xml -->
+		<instruction type="script">acp/update_de.pf90.lootandorder.roster_levelUpBox.php</instruction>
 		<instruction type="userMenu">userMenu.xml</instruction>
 		<instruction type="eventListener">eventListener.xml</instruction>
 		<instruction type="templateListener">templateListener.xml</instruction>
@@ -51,6 +53,8 @@
 		<instruction type="menuItem">menuItem.xml</instruction>
 		<instruction type="objectType">objectType.xml</instruction>
 		<instruction type="box">box.xml</instruction>
+		<!-- ab 0.11.0: Box „Aufstiege“ einmalig vom Gilden-Roster nehmen (dort ab 0.11.0 unter der Liste), siehe box.xml -->
+		<instruction type="script">acp/update_de.pf90.lootandorder.roster_levelUpBox.php</instruction>
 		<instruction type="userMenu">userMenu.xml</instruction>
 		<instruction type="eventListener">eventListener.xml</instruction>
 		<instruction type="templateListener">templateListener.xml</instruction>

@@ -92,11 +92,26 @@
 	}
 }
 
+/* Hinweistext über den Grid Views (Roster, Berufe, Rezepte) und der Verweis auf „Rezepte“: Abstand zur Filterleiste des
+   Core, die oben keinen Abstand hat (`.gridView__filterBar`, style/ui/gridView.scss, 6.2.9). Ohne ihn stößt ein aktiver
+   Filter direkt an den Text (Rückmeldung des Inhabers 2026-12-11). */
+.lootAndOrderRoster__hint,
+.lootAndOrderRoster__link {
+	margin-bottom: 10px;
+}
+
 /* Box „Aufstiege“ (ab 0.10.0, Template boxLootAndOrderLevelUps) */
 .lootAndOrderLevelUps {
 	display: flex;
 	flex-direction: column;
 	gap: 8px;
+}
+
+/* ab 0.11.0 auf dem Gilden-Roster unter der Liste (Position contentBottom): Einträge nebeneinander statt einer langen
+   Spalte über die ganze Breite */
+.boxesContentBottom .lootAndOrderLevelUps {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
 }
 
 .lootAndOrderLevelUps__item {

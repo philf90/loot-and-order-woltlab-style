@@ -256,6 +256,13 @@ for b in ET.parse(stage / "package/box.xml").getroot().iter(W + "box"):
     assert b.find(W + "objectType").text in otypes, b.get("identifier")
     for pg in b.iter(W + "page"):
         assert pg.text in pages, pg.text
+    # ab 0.11.0 (Wunsch des Inhabers 2026-12-11): Boxen auf dem Gilden-Roster stehen unter der Mitgliederliste
+    if b.find(W + "visibleEverywhere").text == "0" and "de.pf90.lootandorder.roster.Roster" in {pg.text for pg in b.iter(W + "page")}:
+        assert b.find(W + "position").text == "contentBottom", ("Roster-Box nicht unter der Liste", b.get("identifier"))
+# Skripte (ab 0.11.0): Datei liegt im Paket (Pfad relativ zum WCF-Verzeichnis, also unter files/)
+for ins in ET.parse(stage / "package/package.xml").getroot().iter(W + "instruction"):
+    if ins.get("type") == "script":
+        assert (stage / "files" / ins.text).is_file(), ins.text
 for cls in otypes.values():
     src = (stage / "files/lib" / (cls[4:].replace("\\", "/") + ".class.php")).read_text(encoding="utf-8")
     for t in re.findall(r"render\('wcf', '(\w+)'", src):

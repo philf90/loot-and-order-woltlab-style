@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Box „Aufstiege“ (ab 0.10.0, docs/roster-0.10.0-plan.md L2). Per Vorgabe auf dem Dashboard des Core und auf dem
-     Gilden-Roster (wie die Core-Box „Letzte Aktivitäten“ nur auf ausgewählten Seiten); im ACP über die Box-Verwaltung des
-     Core anderen Seiten zuordenbar. Inhalt nur mit dem Recht user.lootandorder.canViewRoster. -->
+<!-- Box „Aufstiege“ (ab 0.10.0, docs/roster-0.10.0-plan.md L2), Inhalt nur mit dem Recht user.lootandorder.canViewRoster;
+     im ACP über die Box-Verwaltung des Core anderen Seiten zuordenbar.
+     Ab 0.11.0 zwei Boxen mit demselben Controller (Wunsch des Inhabers 2026-12-11): rechte Seitenleiste auf dem
+     Dashboard; auf dem Gilden-Roster unter der Mitgliederliste (contentBottom), weil eine Seitenleiste dort die Tabelle
+     verschmälert und waagerecht scrollen lässt. Regel: Boxen für das Gilden-Roster stehen unter der Liste.
+     Der Core ändert bei einem Update Position und Sichtbarkeit vorhandener Systemboxen nicht
+     (BoxPackageInstallationPlugin::import(), 6.2.9); die Zuordnung der ersten Box zum Roster entfernt beim Update von
+     0.10.x einmalig acp/update_de.pf90.lootandorder.roster_levelUpBox.php. -->
 <data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/box.xsd">
 	<import>
 		<box identifier="de.pf90.lootandorder.roster.LevelUps">
@@ -14,6 +19,24 @@
 			<visibleEverywhere>0</visibleEverywhere>
 			<visibilityExceptions>
 				<page>com.woltlab.wcf.Dashboard</page>
+			</visibilityExceptions>
+			<limit>10</limit>
+			<content language="de">
+				<title>Aufstiege</title>
+			</content>
+			<content language="en">
+				<title>Level-ups</title>
+			</content>
+		</box>
+		<box identifier="de.pf90.lootandorder.roster.LevelUpsRoster">
+			<name language="de">Aufstiege unter dem Gilden-Roster (Loot &amp; Order)</name>
+			<name language="en">Level-ups below the guild roster (Loot &amp; Order)</name>
+			<boxType>system</boxType>
+			<position>contentBottom</position>
+			<objectType>de.pf90.lootandorder.roster.levelUps</objectType>
+			<showHeader>1</showHeader>
+			<visibleEverywhere>0</visibleEverywhere>
+			<visibilityExceptions>
 				<page>de.pf90.lootandorder.roster.Roster</page>
 			</visibilityExceptions>
 			<limit>10</limit>
