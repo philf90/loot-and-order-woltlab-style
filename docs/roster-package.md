@@ -9,7 +9,7 @@ Stand: **0.9.0 (Spezialisierung und Rolle je Charakter, Symbole im Gilden-Roster
 lokal getestet (2026-12-11; Abschnitte „Versionshinweise 0.9.0“ und „Tests 0.9.0“) und auf der Testinstanz installiert
 (2026-12-11, Update von Paket 18; Abschnitt „0.9.0 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-11: „Roster 0.9.0 und Bewerbungen 0.2.3 abgenommen, PR vorbereiten“), veröffentlicht (PR #13, `releases/roster/0.9.0/`,
 Tag `roster-v0.9.0`) und auf der Zielseite installiert (2026-12-11, Update von Paket 13; Abschnitt „0.9.0 auf der
-Zielseite“; Klassen- und Volks-Symbole dort erst nach dem nächsten Gildenabgleich, der im Wartungsmodus nicht läuft).**
+Zielseite“; Klassen- und Volks-Symbole seit dem Gildenabgleich bei kurz abgeschaltetem Wartungsmodus um 13:10 UTC).**
 Davor auf der Zielseite: 0.8.4 (PR #11, `releases/roster/0.8.4/`, Tag `roster-v0.8.4`; Update von Paket 13, Abschnitt „0.8.4 auf der
 Zielseite“).
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
@@ -129,8 +129,26 @@ an ist: kein Gildenabgleich, keine Auffrischung von Charakterdaten und Armory, k
 neu mit 0.9.0, kein Abruf der Klassen- und Volks-Symbole; daher die Platzhalter. Nicht geändert: Der Wartungsmodus
 bleibt an, bis der Inhaber anders entscheidet.
 
-**Nicht geprüft auf der Zielseite:** Symbole nach einem Gildenabgleich; Bearbeiten von Spezialisierung und Rolle
-(`lao_bot` hat keine Charaktere); Anzeige von Rolle und Spezialisierung.
+### Gildenabgleich bei kurz abgeschaltetem Wartungsmodus (2026-12-11)
+
+Freigabe: „Ja, kurz ausschalten für den Gildenabgleich, danach wieder einschalten“ (2026-12-11). Mit
+`scripts/testenv/set-offline-mode.cjs`, Anmeldung `lao_bot`, `LO_POST_GAP_MS=20000`.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 13:09:55 | Wartungsmodus aus | neu geladen und nachgelesen: 0; Startseite als Gast 200 |
+| 13:10:05 | überfällige Cronjobs, vom Core beim Gastaufruf angestoßen | laut ACP-Cronjob-Liste alle vier Loot-&-Order-Cronjobs um 13:10:05 gelaufen; Protokoll Gildenabgleich „Erfolgreich“ |
+| 13:10:10 | Gast, nur GET: Gilden-Roster | 200; 15 Klassen- und Volks-Symbole, 1 Platzhalter (Volk 96, kein bekanntes Symbol) |
+| 13:10:32 | Wartungsmodus wieder an | neu geladen und nachgelesen: 1; Startseite als Gast 503 |
+| 13:11–13:13 | Administrator, nur GET (zwei Läufe) | Gast weiter 503; Roster 8 Zeilen, 15 Symbole (`class-2/3/5/8/11`, `race-5/6/8`) + 1 Platzhalter, 0 kaputte Bilder; alle 8 Armory-Seiten 200 mit Symbolen im Kopf (7× zwei Symbole, 1× Symbol + Platzhalter); 0 Skriptfehler, 0 HTTP-Fehler |
+
+Der Wartungsmodus war 37 s aus (13:09:55–13:10:32). Gespeichert wurde nur die Option `offline`. Nebenbefund: Auf der
+Zielseite ist inzwischen bei einem Charakter eine Rolle gesetzt (nicht von mir); Roster und Armory-Kopf zeigen dafür je
+1 Rollen-Symbol. Damit ist die Anzeige der Rolle auf der Zielseite belegt. Im zweiten Administratorlauf gab es einen
+POST `/background-queue-perform/` ohne Inhalt (Core, s. o.). Solange der Wartungsmodus an ist, laufen die Cronjobs
+weiterhin nicht (Befund oben); die nächsten Läufe sind wieder überfällig.
+
+**Nicht geprüft auf der Zielseite:** Bearbeiten von Spezialisierung und Rolle selbst (`lao_bot` hat keine Charaktere).
 
 ## 0.9.0 auf der Testinstanz (2026-12-11)
 
