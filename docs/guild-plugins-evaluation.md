@@ -186,6 +186,7 @@ kommen. Vorher entscheiden, welche Quelle gilt (manuelles Profilfeld oder API).
    freigegeben 2026-12-10; Stufe 1 umgesetzt als Paket `de.pf90.lootandorder.applications` 0.1.0, lokal getestet
    (`docs/applications-package.md`).
 5. **Danach:** Rang → Gruppe (danach Discord-Sync), Raid-Rolle im Kalender, Prio-3-Anzeigen.
+   **Stand 2026-12-11:** keiner dieser Punkte umgesetzt; offene Punkte gesammelt in `docs/guild-plugins-open-items.md`.
 
 ## 6. Entscheidungen des Inhabers (getroffen 2026-12-09)
 

@@ -1,0 +1,161 @@
+# Gilden-Plugins: offene Punkte (Planung)
+
+Stand: **2026-12-11**, nach Roster 0.9.0 und Bewerbungen 0.2.3 (veröffentlicht mit PR #13, auf Testinstanz und
+Zielseite installiert). Sammelt alles, was aus der ursprünglichen Ideensammlung (`docs/guild-plugins-evaluation.md`,
+Backlog §4, Fahrplan §5) und aus den Paket-Dokus noch offen ist. Neue Arbeit beginnt hier; jeder Punkt braucht vor der
+Umsetzung eine eigene Freigabe des Inhabers (AGENTS.md).
+
+Kennzeichnung wie in den übrigen Dokus: **geprüft** = selbst belegt (Quelltext, Testinstanz, API-Antwort), **offen** =
+nicht geprüft oder nicht entschieden.
+
+## Übersicht
+
+| Nr. | Punkt | Priorität (§4) | Stand | Nächster Schritt |
+|---|---|---|---|---|
+| O1 | Raid-Anmeldung mit Rolle im Kalender | 2 | Machbarkeit geprüft (§2.7), kein Code | technische Restfragen lesend klären, Plan zur Freigabe |
+| O2 | Gildenrang → Benutzergruppe | 2 | nicht begonnen | Konzept (Zuordnung, Entfernen, Schutz privilegierter Gruppen) |
+| O3 | Discord-Anbindung | 3 (kaufen) | vermutlich hinfällig | Bestätigung durch den Inhaber |
+| O4 | Anzeigen: Level-Fortschritt, Berufe-Verzeichnis, Gilden-Erfolge/-Aktivität | 3 | bewertet (2026-12-11) | sechs Entscheidungen des Inhabers, dann Plan zur Freigabe |
+| O5 | Bewerbungen: Battle.net-Registrierung (E7), Rechte für registrierte Bewerber (E8) | – | „später“ entschieden | erst auf Wunsch des Inhabers |
+| O6 | Avatar-Paket: Klasse aus der API statt aus dem Profilfeld | – | nicht entschieden (§3) | Entscheidung, welche Quelle gilt |
+| O7 | Guides als Artikel | 1 | Kategorien angelegt | Inhalte (Redaktion, kein Code) |
+| O8 | Ungetestete Fälle | – | offen | bei Gelegenheit mit echten Konten |
+| O9 | Betrieb der Zielseite im Wartungsmodus | – | Wartungsmodus seit 2026-12-11 aus | prüfen, ob alle Cronjobs wieder regelmäßig laufen |
+
+## O1 Raid-Anmeldung mit Rolle im Kalender
+
+- **Ausgangslage (geprüft, §2.5):** Der Kalender 6.2.9 hat Teilnehmerliste, maximale Teilnehmer, Begleiter und
+  Anmeldeschluss, aber **keine Rolle** (Tank/Heiler/Schaden). Geplant ist eine kleine Kalender-Erweiterung, kein eigener
+  Raidplaner. Kalender auf beiden Systemen installiert und lizenziert (§6 Nr. 4).
+- **Erweiterungspunkte (geprüft 2026-12-09, §2.7):** Template-Event `eventDateParticipation` im Teilnahme-Dialog;
+  JS-Ereignis `validate` vor dem Speichern; Template-Events `eventData`/`eventBoxes` auf der Terminseite. Die
+  Teilnehmerliste (`eventDateParticipationListItems`) hat **kein** Template-Event: Rolle je Teilnehmer nur in einer
+  eigenen Übersicht.
+- **Entwurf (nicht freigegeben):** Rollenauswahl im Teilnahme-Dialog, Speichern über eigenen Endpunkt in eigener Tabelle
+  (Termin-Datum × Benutzer), Anzeige nur für Teilnehmer mit „ja“/„vielleicht“, Übersicht auf der Terminseite. Keine
+  Änderung an Kalender-Dateien.
+- **Neu seit Roster 0.9.0:** Rolle und Spezialisierung je Charakter sind gespeichert (`wcf1_lootandorder_character_to_user`)
+  und können die Auswahl vorbelegen (Main-Charakter).
+- **Offen:** Erbt `calendar\data\event\date\EventDateAction` von `AbstractDatabaseObjectAction`? Name der
+  Teilnahmetabelle? Aktualisierung der Übersicht ohne Neuladen? Ob auf der Zielseite schon Raid-Termine oder
+  Kalender-Kategorien bestehen (nicht geprüft). Kalender-Quelltexte nicht ins Repository übernehmen (Lizenz).
+
+## O2 Gildenrang → Benutzergruppe
+
+- **Ausgangslage (geprüft, §2.3):** `UserGroupAssignmentCronjob` des Core fügt nur hinzu (`deleteOldGroups => false`);
+  bei Rangverlust oder Gildenaustritt entfernt er niemanden → eigene Logik nötig.
+- **Vorgaben aus der Bewertung (§3 Punkt 5):** nur nach **nachgewiesener** Verknüpfung (Battle.net oder ACP-Zuordnung);
+  nur für Gruppen ohne Moderations- oder Admin-Rechte.
+- **Offen:** Zuordnung Rang → Gruppe (ACP-Option je Rang wie die Rangnamen?), Verhalten bei mehreren Charakteren eines
+  Benutzers (höchster Rang? Main?), Entfernen bei Austritt, Umgang mit manuell gesetzten Gruppen.
+
+## O3 Discord-Anbindung
+
+- Vorschlag 2026-12-09: kaufen („Discord-Sync“ für 6.2, braucht „Discord API“; §2.4), sinnvoll erst nach O2.
+- **Wahrscheinlich hinfällig:** Vorgabe des Inhabers zu den Gildenregeln (2026-12-11, `docs/guild-forum-structure.md`):
+  „kein Discord und kein TeamSpeak im Einsatz“. **Offen:** Bestätigung, dass der Punkt entfällt.
+
+## O4 Anzeigen mit Priorität 3
+
+| Teil | Stand heute |
+|---|---|
+| Level-Fortschritt | Stufe steht im Roster (Spalte „Stufe“) und in der Armory; kein Verlauf gespeichert |
+| Berufe-Verzeichnis | Berufe je Charakter in der Armory (seit 0.8.0, `ArmoryData::professions()`); kein gildenweites Verzeichnis |
+| Gilden-Erfolge und -Aktivität | zurückgestellt: Endpunkte antworten 200, lieferten in Phase 2 für die Gilde keine Einträge |
+
+### Bewertung vom 2026-12-11
+
+Auftrag: „Punkt 4 … gründlich prüfen und evaluieren, wie sich das umsetzen lässt“. Grundlage: Code und Fixtures im
+Repository, Core-Quelltext 6.2.9 und 29 lesende Abrufe der Blizzard-API (Region EU, WoW Forever). Ergebnisse nur als
+Summen, keine Charakternamen. Ausführliche Darstellung im Artefakt „Prio-3-Anzeigen bewertet“ (privat beim Inhaber).
+
+**Befunde (geprüft):**
+
+- **Roster:** 7 Mitglieder, Stufen zwischen 10 und 51. Die Stufe kommt mit jedem Gildenabgleich und steht schon in
+  `wcf1_lootandorder_character`.
+- **Erfahrung:** Das Profil liefert `experience` als Ganzzahl, aber keinen Wert für die nächste Stufe. Einen Endpunkt mit
+  Erfahrungstabelle habe ich nicht gefunden (nicht gezielt geprüft).
+- **Höchststufe:** Die Klassen-Erfolge enden bei Stufe 60 (z. B. Erfolg 61999 „Meisterpaladin“, davor 25 und 45). Das
+  ist ein Indiz, keine Bestätigung von Blizzard.
+- **Berufe:** `/professions` liefert für alle 7 Mitglieder Daten: 10 Berufe in Gebrauch, 347 Rezept-Einträge,
+  202 verschiedene Rezepte. `ArmoryData::professions()` speichert nur Name, Skill, Maximum und Hauptberuf; Berufs-ID
+  und Rezepte werden verworfen.
+- **Sprache:** Berufs-, Rezept- und Erfolgsnamen kommen aus der Charakter-API trotz `locale=de_DE` englisch. Die
+  statischen Endpunkte liefern Deutsch (`/data/wow/profession/index`: 12 Berufe; `/data/wow/recipe/1846`: „Gold
+  verhütten“ → „Goldbarren“; `/data/wow/achievement/{id}`).
+- **Nebenbefund:** Die Armory zeigt Berufsnamen deshalb heute englisch an (z. B. „Mining“ statt „Bergbau“).
+- **Gilden-Erfolge und -Aktivität:** `/achievements` und `/activity` der Gilde antworten weiterhin 200 ohne Listen (wie
+  in Phase 2).
+- **Charakter-Erfolge:** gefüllt und mit Zeitstempel: 68 abgeschlossene Erfolge, davon 60 in den letzten 30 Tagen,
+  35 verschiedene. Dazu je Charakter höchstens 10 letzte Ereignisse. `total_points` ist 0, Erfolgspunkte gibt es nicht.
+
+**Varianten:**
+
+| Nr. | Variante | Bewertung | Zusätzliche Abrufe |
+|---|---|---|---|
+| L1 | Stufe im Verhältnis zur Höchststufe im Roster | empfohlen | keine |
+| L2 | Aufstiege: Gildenabgleich vergleicht neue und gespeicherte Stufe (Genauigkeit eine Stunde) | empfohlen | keine |
+| L3 | Erfahrungsbalken innerhalb der Stufe | nicht empfohlen (keine belegte Erfahrungstabelle) | – |
+| B1 | Seite „Berufe“: Verzeichnis nach Beruf als Grid View | empfohlen | keine; Berufs-ID zusätzlich speichern |
+| B2 | Rezeptsuche („Wer kann Goldbarren herstellen?“) | danach | einmalig 202 statische Abrufe, danach nur neue Rezepte |
+| E1 | offizielle Gilden-Erfolge und -Aktivität | nicht umsetzbar (Endpunkte ohne Inhalt) | – |
+| E2 | Gildenchronik aus Charakter-Erfolgen | später, auf Wunsch | ein Abruf je Mitglied, z. B. täglich; 35 statische einmalig |
+| E3 | Einträge in „Letzte Aktivitäten“ des Core | optional, nur für verknüpfte Konten | wie E2 |
+
+**Folgen für den Code (offen, nicht umgesetzt):** B1 braucht ein erweitertes Armory-Format. `ArmoryData::VERSION` steht
+auf 1, und `CharacterArmory` behandelt gespeicherte Daten einer anderen Version wie keinen Stand; bis der neue Stand
+abgerufen ist, fehlen die Armory-Daten. Der Armory-Cronjob läuft alle 15 Minuten mit höchstens 10 Charakteren je Lauf
+und holt Stände, die älter als 45 Minuten sind (`ArmoryRefresh`); wie schnell nach einem Update alle Stände wieder da
+sind, ist bei der Umsetzung zu prüfen. Mit B1 wären die englischen Berufsnamen nebenbei behoben.
+Alle Varianten hängen an Cronjobs (O9).
+
+**Empfehlung:** Roster 0.10.0 mit B1, L1 und L2 (nur vorhandene Abrufe; geschätzter Umfang kleiner als 0.9.0, kein
+Formular). Danach B2. E2 und E3 nur auf Wunsch. L3 und E1 nicht bauen; E1 beobachten.
+
+**Offen, Entscheidungen des Inhabers:**
+
+1. Reihenfolge (Vorschlag: B1 + L1 + L2, dann B2).
+2. Höchststufe als ACP-Option (Vorschlag: Vorgabe 60).
+3. Aufbewahrung der Aufstiege (Vorschlag: 30 Tage).
+4. Sichtbarkeit (Vorschlag: wie das Roster, für alle).
+5. Deutsche Rezeptnamen über die einmaligen 202 statischen Abrufe (Vorschlag: ja, mit B2).
+6. Ort (Vorschlag: Seite „Berufe“ unter „Mitglieder“; Aufstiege im Roster und als Box im Dashboard).
+
+## O5 Bewerbungen: spätere Bausteine
+
+- **E7** Battle.net-Registrierung und -Anmeldung für Mitglieder: „ja, gerne später als eigener Baustein“
+  (`docs/application-concept.md`).
+- **E8** mehr Möglichkeiten oder Rechte für registrierte Bewerber: „später zu prüfen“.
+
+## O6 Avatar-Paket und API
+
+Das Avatar-Paket fragt Volk und Klasse manuell ab; mit verknüpftem Main-Charakter könnten beide aus der API kommen
+(§3, „Synergie“). **Offen:** welche Quelle gilt (Profilfeld, API oder API als Vorschlag).
+
+## O7 Guides als Artikel
+
+Artikel-Kategorien 3–7 (Guides, Einsteiger, Klassen, Dungeons & Raids, Berufe) auf Testinstanz und Zielseite angelegt
+(`docs/guild-forum-structure.md`). Inhalte sind Redaktionsarbeit; ob schon Artikel bestehen, ist **nicht geprüft**.
+
+## O8 Ungetestete Fälle
+
+| Fall | Quelle |
+|---|---|
+| Bearbeiten von Spezialisierung und Rolle auf Testinstanz und Zielseite (eigene Konten ohne Charaktere; lokal 27/27; auf der Zielseite ist eine gesetzte Rolle sichtbar) | `docs/roster-package.md` „0.9.0 auf der Testinstanz/Zielseite“ |
+| Rollen-Symbole und Hinweis „Armory erst ab Stufe 10“ in der Charakterauswahl mit echter Battle.net-Anmeldung; ob das Armory unter Stufe 10 wirklich fehlt | `docs/applications-package.md` „Tests 0.2.3“ |
+| Übernahme einer Bewerbung mit einem bestehenden Konto; Captcha; E-Mail-Benachrichtigungen des Bewerbungs-Pakets | `docs/applications-package.md` |
+| Echte Bewerbung auf der Zielseite; Sicht als Offizier und Mitglied dort (keine Konten) | `docs/guild-forum-structure.md` „Zielseite“ |
+| Safari auf einem echten iPhone (nur Emulation) | Paket-Dokus |
+| Battle.net-Weg beim Besitzerwechsel leert Rolle und Spezialisierung (nur durch Lesen des Codes geprüft) | `docs/roster-package.md` „Tests 0.9.0“ |
+
+## O9 Betrieb der Zielseite im Wartungsmodus
+
+**Geprüft 2026-12-11:** Im Wartungsmodus stößt der Core keine Cronjobs an (`lib/bootstrap/com.woltlab.wcf.php` setzt
+`executeCronjobs` nur bei `!OFFLINE`). Folge: kein Gildenabgleich, keine Auffrischung von Charakterdaten und Armory,
+keine Löschfristen der Bewerbungen, kein Abruf neuer Symbole. Einmal kurz ausgeschaltet am 2026-12-11 (13:09:55–13:10:32
+UTC) für einen Gildenabgleich (`docs/roster-package.md` „0.9.0 auf der Zielseite“).
+
+**Seit 2026-12-11, 13:36:58 UTC ist der Wartungsmodus aus** (Auftrag des Inhabers; `docs/guild-forum-structure.md`,
+„Wartungsmodus aus und Prüfung als Gast“). Laut ACP-Cronjob-Liste um 13:40 UTC liefen „Armory“ und „Charakterdaten“ um
+13:37:07 UTC; „Gildenabgleich“ und „Bewerbungen“ waren noch nicht wieder fällig (`docs/roster-package.md`). **Offen:**
+ob alle vier Cronjobs danach regelmäßig laufen (nicht geprüft).
