@@ -106,7 +106,14 @@ class LootAndOrderApplicationForm extends AbstractFormBuilderForm
                     ]
                 ),
                 'optionImages' => $icons,
-                'optionIcon' => null,
+                'optionRole' => null,
+                // unter Stufe 10 gibt es laut Inhaber noch kein Armory-Profil (ab 0.2.3, nicht selbst geprüft)
+                'optionHint' => (int)$character['level'] < ApplicationRules::ARMORY_MIN_LEVEL
+                    ? WCF::getLanguage()->getDynamicVariable(
+                        'wcf.lootandorder.application.characterOption.armoryMinLevel',
+                        ['level' => ApplicationRules::ARMORY_MIN_LEVEL]
+                    )
+                    : null,
             ]);
         }
 
@@ -115,8 +122,8 @@ class LootAndOrderApplicationForm extends AbstractFormBuilderForm
             $roleOptions[$role] = WCF::getTPL()->render('wcf', '__lootAndOrderApplicationOption', [
                 'optionLabel' => StringUtil::encodeHTML(WCF::getLanguage()->get('wcf.lootandorder.application.role.' . $role)),
                 'optionImages' => [],
-                'optionIcon' => ApplicationRules::ROLE_ICONS[$role],
                 'optionRole' => $role,
+                'optionHint' => null,
             ]);
         }
         $dayOptions = [];

@@ -31,13 +31,19 @@ final class ApplicationRules
 
     public const STATUSES = [self::STATUS_NEW, self::STATUS_REVIEW, self::STATUS_ACCEPTED, self::STATUS_REJECTED];
 
+    /**
+     * Gleiche Werte und Reihenfolge wie GameData::ROLES des Roster-Pakets (ab Roster 0.9.0, geprüft in
+     * scripts/build-applications.sh): Symbole und Template __lootAndOrderRoleIcon kommen von dort (ab 0.2.3; bis
+     * 0.2.2 Font-Awesome-Symbole des Core).
+     */
     public const ROLES = ['tank', 'healer', 'damage'];
 
     /**
-     * Symbole der Rollen im Formular (ab 0.2.1): Font Awesome 6 des Core (Free, solid; in WoltLab Suite 6.2.9
-     * enthalten). Die Blizzard-API liefert keine Rollen-Symbole.
+     * Ab dieser Stufe legt das offizielle WoW-Armory laut Inhaber (2026-12-11) ein Profil an, das dann vermutlich über
+     * die API abrufbar ist; nicht selbst geprüft. Darunter zeigt das Formular einen Hinweis, der Charakter bleibt
+     * wählbar (ab 0.2.3).
      */
-    public const ROLE_ICONS = ['tank' => 'shield-halved', 'healer' => 'kit-medical', 'damage' => 'burst'];
+    public const ARMORY_MIN_LEVEL = 10;
 
     public const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
