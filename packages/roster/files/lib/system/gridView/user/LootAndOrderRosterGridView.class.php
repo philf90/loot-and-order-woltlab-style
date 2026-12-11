@@ -36,7 +36,8 @@ final class LootAndOrderRosterGridView extends AbstractGridView
 {
     public const PERMISSION = 'user.lootandorder.canViewRoster';
 
-    private const ROWS_PER_PAGE = 50;
+    // 25 Einträge je Seite, ab dem 26. wird umgeblättert (Wunsch des Inhabers 2026-12-11, für das Wachstum der Gilde)
+    private const ROWS_PER_PAGE = 25;
 
     /**
      * Zeitpunkte der gespeicherten Klassen- und Volks-Symbole, beim ersten Symbol einer Seite geladen (gameIcon()).
@@ -71,7 +72,9 @@ final class LootAndOrderRosterGridView extends AbstractGridView
                         \assert($row instanceof Character);
 
                         return '<a href="' . StringUtil::encodeHTML($row->getLink()) . '">'
-                            . StringUtil::encodeHTML($row->getTitle()) . '</a>';
+                            . StringUtil::encodeHTML($row->getTitle()) . '</a>'
+                            // ab 0.12.0: Rang-Badge GL/Offi
+                            . $row->getRankBadgeHtml();
                     }
                 }),
             // Stufe mit Balken im Verhältnis zur Höchststufe (ab 0.10.0, ACP-Option lootandorder_max_level)

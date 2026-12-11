@@ -5,9 +5,26 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.10.0 (Seite „Berufe“, Stufenbalken, Box „Aufstiege“) gebaut und lokal getestet (2026-12-11; Abschnitte
+Stand: **0.12.0 (Rang-Badges „GL“ und „Offi“ an den Charakternamen, Zuordnung je Rang im ACP) gebaut und lokal
+getestet (2026-12-11; Abschnitte „Versionshinweise 0.12.0“ und „Tests 0.12.0“) und auf der Testinstanz installiert
+(2026-12-11, Update von Paket 18; Abschnitt „0.12.0 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-11,
+„Beide Versionen sind abgenommen“ auf die Bitte um Abnahme von 0.11.2 und 0.12.0); noch nicht veröffentlicht, nicht auf der Zielseite;
+Offiziersränge auf der Testinstanz noch nicht gewählt.**
+Davor: **0.11.2 („Bekannt bei“ mit höchstens drei Namen, der Rest hinter „und N weitere“) gebaut und lokal getestet
+(2026-12-11; Abschnitte „Versionshinweise 0.11.2“ und „Tests 0.11.2“) und auf der Testinstanz installiert (2026-12-11,
+Update von Paket 18; Abschnitt „0.11.2 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-11, mit 0.12.0; 0.12.0
+enthält 0.11.0–0.11.2).** Davor:
+**0.11.1 („Bekannt bei“ auf den Rezepten nur mit dem Charakternamen) gebaut und lokal getestet (2026-12-11;
+Abschnitte „Versionshinweise 0.11.1“ und „Tests 0.11.1“) und auf der Testinstanz installiert (2026-12-11, Update von
+Paket 18; Abschnitt „0.11.1 auf der Testinstanz“), noch nicht abgenommen.** Davor: **0.11.0 (Seite
+„Rezepte“ mit Suche nach Rezept und Gegenstand; Roster mit 25 Einträgen je Seite, Box „Aufstiege“ dort unter der
+Liste) gebaut und lokal getestet (2026-12-11; Abschnitte „Versionshinweise 0.11.0“ und „Tests 0.11.0“) und auf der
+Testinstanz installiert (2026-12-11, Update von Paket 18; Abschnitt „0.11.0 auf der Testinstanz“).** Davor:
+**0.10.0 (Seite „Berufe“, Stufenbalken, Box „Aufstiege“) gebaut und lokal getestet (2026-12-11; Abschnitte
 „Versionshinweise 0.10.0“ und „Tests 0.10.0“) und auf der Testinstanz installiert (2026-12-11, Update von Paket 18;
-Abschnitt „0.10.0 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-11: „Freigegeben“ auf die Bitte um Abnahme).** Davor: **0.9.0 (Spezialisierung und Rolle je Charakter, Symbole im Gilden-Roster und auf der Armory-Seite) gebaut und
+Abschnitt „0.10.0 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-11: „Freigegeben“ auf die Bitte um Abnahme), veröffentlicht (PR #20,
+`releases/roster/0.10.0/`, Tag `roster-v0.10.0`) und auf der Zielseite installiert (2026-12-11, Update von Paket 13;
+Abschnitt „0.10.0 auf der Zielseite“; die Zielseite ist dabei im Wartungsmodus).** Davor: **0.9.0 (Spezialisierung und Rolle je Charakter, Symbole im Gilden-Roster und auf der Armory-Seite) gebaut und
 lokal getestet (2026-12-11; Abschnitte „Versionshinweise 0.9.0“ und „Tests 0.9.0“) und auf der Testinstanz installiert
 (2026-12-11, Update von Paket 18; Abschnitt „0.9.0 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-11: „Roster 0.9.0 und Bewerbungen 0.2.3 abgenommen, PR vorbereiten“), veröffentlicht (PR #13, `releases/roster/0.9.0/`,
 Tag `roster-v0.9.0`) und auf der Zielseite installiert (2026-12-11, Update von Paket 13; Abschnitt „0.9.0 auf der
@@ -39,6 +56,13 @@ Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 C
   Klasse und Volk im Gilden-Roster und auf der Armory-Seite; Rollen-Symbole des Inhabers.
 - 0.10.0: Seite „Berufe“ (Verzeichnis nach Beruf), Stufe mit Balken zur Höchststufe im Roster, Aufstiege mit Box
   auf Dashboard und Roster; deutsche Berufsnamen in der Armory.
+- 0.11.0: Seite „Rezepte“: wer in der Gilde was herstellen kann, mit Suche nach Rezept oder Gegenstand, Symbolen und
+  Reagenzien; deutsche Rezeptnamen werden im Hintergrund nachgeladen. Gilden-Roster mit 25 Einträgen je Seite, Box
+  „Aufstiege“ dort unter der Liste statt in der Seitenleiste; Abstand über dem Filter.
+- 0.11.1: „Bekannt bei“ auf der Seite „Rezepte“ zeigt nur noch die Charakternamen.
+- 0.11.2: „Bekannt bei“ zeigt höchstens drei Namen; die übrigen klappt „und N weitere“ auf.
+- 0.12.0: Badges „GL“ (Gildenleitung) und „Offi“ (Offizier) hinter den Charakternamen an sieben Stellen; welche Ränge
+  sie bekommen, legt ein Administrator unter „Rangnamen“ im ACP fest.
 
 Entscheidungen des Projektverantwortlichen vom 2026-12-09 zu den offenen Punkten:
 - Gastzugriff: „Es ist richtig, dass jeder das Roster sehen kann“. Der Wert „ja“ für die Gruppe „Jeder“ auf der
@@ -104,6 +128,100 @@ Danach nur lesend geprüft.
 
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
+
+## 0.12.0 auf der Testinstanz (2026-12-11)
+
+Freigabe: „Ja“ auf die Frage nach Installation und lesender Prüfung ohne Speichern von Badge-Einstellungen
+(2026-12-11). Archiv `dist/` = CI-Lauf 48873139069 (Commit `da1a87f`), SHA-256 `1fd31e62…` (140 980 Byte, lokal
+getesteter Build). Konto `claude_test`, `LO_POST_GAP_MS=20000`. Ausgegeben wurden nur Zählwerte und Farben, keine
+Charakternamen; im ACP wurde nichts gespeichert.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 20:59:16–21:01:20 | `install-package.cjs` (Paket 18: 0.11.2 → 0.12.0) | Installationsschritte je mit HTTP 200 und 20 s Abstand, `step=success`; Paketliste 0.12.0; 0 Seitenfehler |
+| ab 21:02 | Gast, nur GET (16/16, 1440 px und iPhone 13) | Roster 7 Zeilen: „GL“ genau beim Gildenmeister (alle Mitglieder dieses Rangs), kein „Offi“ (noch keine Zuordnung); Box „Aufstiege“ unter dem Roster und auf dem Dashboard mit „GL“ neben dem Namen (höchstens 29 px); Profil-Seitenleiste des verknüpften Spielers ohne Abweichung; Armory des Gildenmeisters mit „GL“ in der Überschrift, nicht im Seitentitel; Berufe 29 Namen (5× GL); Rezepte 4 Seiten, 335 Namen einschließlich der zugeklappten (84× GL), kein waagerechtes Scrollen; Kürzel, Tooltip, Langform verborgen; keine Überbreite auf dem iPhone 13; 0 Skriptfehler, 0 HTTP-5xx, keine fremden Hosts |
+| ab 21:02 | Farben im Horde-Stil (im Browser gemessen) | GL Tinte auf Gold 8,80:1; `wcfContentDimmedLink` = `rgba(185, 178, 168, 1)` (Silber), für „Offi“ damit 8,49:1 auf dem Zellhintergrund `rgb(26, 23, 22)` (berechnet; ein „Offi“ gibt es dort noch nicht) |
+| ab 21:05 | `claude_test`, ACP „Loot & Order“ → „Gilde“ (nur ansehen) | 10 Auswahlfelder „Badge“ mit „keins / Gildenleitung (GL) / Offizier (Offi)“, Werte Rang 1 GL, sonst keins (Vorgabe, kein `badge:`-Eintrag gespeichert); Rangnamen unverändert; keine Überbreite; 0 Skriptfehler, 0 HTTP-5xx; außer dem Anmelde-POST keine POST-Anfrage |
+
+Als Gast schickte der Browser zweimal `POST /index.php?background-queue-perform/` (von der Profilseite und von
+„Berufe“ aus; Hintergrund-Warteschlange des Core, s. „0.11.1 auf der Testinstanz“). Datenlage: Rang 2 („Offizier“)
+hat auf der Testinstanz derzeit kein Mitglied; „Offi“ erscheint erst, wenn ein Charakter einen als Offizier gewählten
+Rang hat (Auswahl durch den Inhaber im ACP).
+
+## 0.11.2 auf der Testinstanz (2026-12-11)
+
+Freigabe: „ja“ auf die Frage nach Installation und lesender Prüfung (2026-12-11). Archiv aus dem CI-Lauf 48863256904
+(Commit `2e64d80`), SHA-256 `9db3a64d…` = lokal getesteter Build (138 572 Byte). Konto `claude_test`,
+`LO_POST_GAP_MS=20000`. Ausgegeben wurden nur Zählwerte, keine Charakternamen.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 19:59–20:00:58 | `install-package.cjs` (Paket 18: 0.11.1 → 0.11.2) | Installationsschritte je mit HTTP 200 und 20 s Abstand, `step=success`; Paketliste 0.11.2; 0 Seitenfehler |
+| ab 20:01 | Gast, nur GET: Rezepte, alle Seiten (1440 px, iPhone 13; 8/8) | „Deutsche Namen: 75 von 202 geladen“, 4 Seiten, 200 Zeilen; Rezepte mit 1/2/3/mehr als 3 Charakteren: 94/82/17/7 (höchstens 6). Bis 3 alle Namen ohne „weitere“; die 7 Zeilen mit mehr als 3: genau 3 Namen und „und N weitere“ mit N versteckten Namen; Aufklappen per Klick (ohne Anfrage); jeder Name ein Verweis auf die Armory, kein Benutzer, kein Kennzeichen; neue Seitenbeschreibung; kein waagerechtes Scrollen, keine Überbreite auf dem iPhone 13; 0 Skriptfehler, 0 HTTP-5xx, keine fremden Hosts |
+| ab 20:02 | Gast und `claude_test` (Regression wie unter 0.11.0) | Roster ohne Seitenleiste, Box unter der Liste, Dashboard Box rechts, Abstand über dem Filter, ACP-Box-Liste mit beiden Boxen, Paketliste 0.11.2; 0 Skriptfehler, 0 HTTP-5xx |
+
+Nach der Anmeldung schickte der Browser wieder ein `POST /index.php?background-queue-perform/` (diesmal von der Seite
+„Berufe“ aus; Hintergrund-Warteschlange des Core, s. „0.11.1 auf der Testinstanz“); `newsfeed.woltlab.com` von der
+ACP-Startseite (Core).
+
+## 0.11.1 auf der Testinstanz (2026-12-11)
+
+Freigabe: „ja“ auf die Frage nach Installation und lesender Prüfung (2026-12-11). Archiv aus dem CI-Lauf 48860089293
+(Commit `e9c40cb`), SHA-256 `3f019143…` = lokal getesteter Build (138 152 Byte). Konto `claude_test`,
+`LO_POST_GAP_MS=20000`. Ausgegeben wurden nur Zählwerte, keine Charakternamen.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 19:42–19:44:22 | `install-package.cjs` (Paket 18: 0.11.0 → 0.11.1) | Installationsschritte je mit HTTP 200 und 20 s Abstand, `step=success`; Paketliste 0.11.1; 0 Seitenfehler |
+| ab 19:45 | Gast, nur GET: Rezepte, alle Seiten (1440 px, iPhone 13; 6/6) | „Deutsche Namen: 25 von 148 geladen“, 3 Seiten, 147 Zeilen, 197 Einträge „Bekannt bei“: jeder genau ein Verweis auf eine Armory-Seite, 0 Verweise auf Benutzer, 0 Kennzeichen, 0 Klammern; Tabelle auf keiner Seite mit waagerechtem Scrollen; keine Überbreite auf dem iPhone 13; 0 Skriptfehler, 0 HTTP-5xx, keine fremden Hosts |
+| ab 19:46 | Gast und `claude_test` (Regression wie unter 0.11.0, zweimal ausgeführt) | Roster 7 Zeilen ohne Seitenleiste, Box „Aufstiege“ unter der Liste, Dashboard Box rechts, 10 px Abstand über dem Filter, ACP-Box-Liste mit beiden Boxen, Paketliste 0.11.1; 0 Skriptfehler, 0 HTTP-5xx |
+
+Nach der Anmeldung schickte der Browser in je einem Lauf **ein bzw. zwei** `POST /index.php?background-queue-perform/`
+(im zweiten Lauf protokolliert: von der Roster-Seite aus). Das ist das JavaScript des Core, das bei Seitenaufrufen
+fällige Aufgaben der Hintergrund-Warteschlange anstößt (wie die Gast-POSTs unter 0.9.0 und 0.10.0); ich habe keine
+Formulare abgeschickt. Ein weiterer Lauf hatte 0 POST. Die Anfrage an `newsfeed.woltlab.com` kommt wie unter 0.11.0
+von der ACP-Startseite (Core).
+
+## 0.11.0 auf der Testinstanz (2026-12-11)
+
+Freigabe: „ja“ auf die Frage nach Installation und lesender Prüfung (2026-12-11). Archiv aus dem CI-Lauf 48855102011
+(Commit `1894dce`), SHA-256 `895c4585…` = lokal getesteter Build (138 326 Byte). Konto `claude_test`,
+`LO_POST_GAP_MS=20000`. Ausgegeben wurden nur Zählwerte, keine Charakternamen.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 19:17:22–19:19:22 | `install-package.cjs` (Paket 18: 0.10.0 → 0.11.0) | Installationsschritte je mit HTTP 200 und 20 s Abstand, `step=success`; Paketliste 0.11.0; 0 Seitenfehler |
+| ab 19:20 | Gast und `claude_test`, nach der Anmeldung nur GET (1440 px und iPhone 13; 30/30 Prüfungen außer „fremde Hosts“, s. u.) | Roster 200, 7 Zeilen, 1 Seite (Pagination `count="1"`, unter 26 Einträgen kein Umblättern prüfbar); **keine rechte Seitenleiste**, Box „Aufstiege“ (1 Eintrag) in `.boxesContentBottom` unter der Tabelle; Tabelle bei 1440 px ohne waagerechtes Scrollen (1326 ≤ 1326 px), keine Überbreite auf dem iPhone 13. Dashboard: Box rechts, nicht unten. Mit aktivem Filter (per URL) 10 px Abstand zwischen Text und Filterleiste auf Roster und Berufe (Berufe 29 Zeilen). Rezepte 200 mit dem Hinweis „Noch keine Rezeptdaten …“, 0 Zeilen; ACP-Abschnitt „Rezepte im Hintergrund“: letzter Abruf „noch nie“, 0 von 0 Rezepten. ACP-Box-Liste mit beiden Boxen, Paketliste 0.11.0. **0 POST nach der Anmeldung**, 0 Skriptfehler, 0 HTTP-5xx |
+
+Die einzige Anfrage an einen fremden Host (`newsfeed.woltlab.com`) kommt von der ACP-Startseite (`/acp/`), auf der die
+Anmeldung landet: Newsfeed des Core, nicht das Paket. Die Seiten im Frontend riefen keine fremden Hosts auf.
+
+Rezepte erscheinen erst nach dem nächsten Armory-Abruf (Cronjob des Rosters, läuft über die Hintergrund-Warteschlange des
+Core bei Seitenaufrufen); die deutschen Namen danach mit bis zu 25 je Lauf alle 15 Minuten.
+
+## 0.10.0 auf der Zielseite (2026-12-11)
+
+Freigabe: „Ja“ auf die Frage, Roster 0.10.0 als Update auf der Zielseite zu installieren und nur lesend zu prüfen
+(2026-12-11). Update auf `https://lootandorder.de` mit `scripts/testenv/install-package.cjs`, Anmeldung `lao_bot`,
+`LO_POST_GAP_MS=20000`. Archiv aus `releases/roster/0.10.0/` (Release nach PR #20), SHA-256 `c19f7f27…` = auf der
+Testinstanz installiertes und abgenommenes Archiv. Ausgegeben wurden nur Zählwerte, keine Charakternamen.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 16:28:38–16:31:32 | Update Paket 13: 0.9.0 → 0.10.0 | 8 POST (Anmeldung, Hochladen, 6 Installationsschritte) mit HTTP 200, `step=success`; Paketliste 0.10.0; 0 Seitenfehler |
+| 16:31:40–16:31:48 | Gast, nur GET | alle Seiten HTTP 503 mit der Vorlage `offline`: **Die Zielseite ist wieder im Wartungsmodus** (s. u.) |
+| 16:32:31–16:33:09 | Administrator, nur GET (1440 px und iPhone 13, ACP) | Erster Aufruf der Berufe: 200 mit dem Hinweis „Noch keine Berufsdaten …“. Während dieser Aufrufe lief der Armory-Cronjob über die Hintergrund-Warteschlange des Core (Zeitpunkt des letzten Abrufs 16:32:50); danach Berufe 30 Zeilen mit 30 Balken, nur deutsche Namen (11 Berufe), 14 Haupt- und 16 Nebenberufe, Fertigkeit absteigend, Filter Hauptberuf 14 Zeilen. Roster 8 Zeilen, 8 Stufenbalken mit Breite = Stufe ÷ 60. Box „Aufstiege“ auf Dashboard und Roster mit 1 echten Eintrag („Stufe 51 → 52“, 16:32:41, derselbe Aufstieg wie auf der Testinstanz), Klassensymbol geladen. Armory: 8 Seiten mit Berufen, 7 deutsch, 1 noch englisch. ACP: Option „Höchststufe“ 60 (Grenzen 1/255), Box in der Box-Liste. 0 Skript- und HTTP-Fehler, keine fremden Hosts, **0 POST nach der Anmeldung** im ACP |
+| 16:48:50–16:49:30 | Administrator, nur GET (Nachprüfung) | alle 8 Armory-Seiten mit deutschen Berufsnamen; Berufe 34 Zeilen für alle 8 Charaktere |
+
+**Wartungsmodus:** Laut `docs/guild-forum-structure.md` war er seit 13:36:58 UTC aus (Anordnung des Inhabers in einer
+anderen Sitzung). Um 16:31 war er wieder an; wer ihn eingeschaltet hat, ist im Repository nicht festgehalten. Die
+Paketinstallation des Core schaltet ihn nicht ein (`PackageInstallationDispatcher`, 6.2.9: `offline` wird nur bei der
+Entwickler-Einrichtung gesetzt, und zwar auf 0). Nicht geändert. Gäste sehen Berufe, Roster und Box erst, wenn er
+aus ist. Die Cronjobs liefen bei dieser Prüfung trotzdem, weil die Aufrufe eines angemeldeten Administrators die
+Hintergrund-Warteschlange anstoßen.
+
+**Entscheidung des Inhabers (2026-12-11):** „Wartungsmodus bleibt an“. Folge: Berufe und Aufstiege werden nur
+aufgefrischt, wenn ein angemeldeter Administrator Seiten aufruft (Hintergrund-Warteschlange des Core).
 
 ## 0.10.0 auf der Testinstanz (2026-12-11)
 
@@ -293,6 +411,251 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.12.0 (2026-12-11)
+
+Wunsch des Inhabers (2026-12-11): Badges für Gildenleitung und Offiziere an den Charakteren, „um so die wichtigsten
+Ränge und Charaktere durchgängig sauber anzuzeigen“, mit Abkürzungen, damit sie kurz bleiben. Vorschläge als Artefakt
+(drei Varianten, Abkürzungen, Stellen); Entscheidung: „Variante A, GL und Offi, alle sieben Stellen“.
+
+- **Aussehen (Variante A):** „GL“ golden gefüllt (Tinte #1e0e0a auf Gold #e9a52b, 8,80:1), „Offi“ mit Silberrand
+  (Rand und Schrift in `wcfContentDimmedLink`, im Horde-Stil das Silber #b9b2a8: 9,17:1 auf dem Seitenhintergrund,
+  8,49:1 auf Containern, 7,53:1 in der Seitenleiste). Über die Stilvariable statt fest #b9b2a8, damit das Badge auch in
+  anderen Stilen lesbar bleibt (Core 6.2.9 hell #34495e auf Weiß 9,29:1, dunkel 4,88:1; fest Silber auf Weiß wären
+  etwa 2:1). Core-Badge (`.badge`) mit eigenen Farben, kein eigenes Layout.
+- **Inhalt:** sichtbar das Kürzel, als Tooltip (`title`) der volle Begriff, für Screenreader zusätzlich „(Gildenleitung)“
+  bzw. „(Offizier)“ als visuell verborgener Text (der Core hat dafür keine Klasse, deshalb eigene Regel mit
+  `clip-path`). Kürzel und Begriffe sind Sprachvariablen (`wcf.lootandorder.rankBadge.leadership[.title]`,
+  `wcf.lootandorder.rankBadge.officer[.title]`) und damit im ACP unter „Sprachen“ änderbar.
+- **Zuordnung im ACP:** Die Option „Rangnamen“ hat je Rang zusätzlich eine Auswahl „Badge“ (keins, Gildenleitung (GL),
+  Offizier (Offi)). Vorgabe: Rang 1 im Spiel (API 0) Gildenleitung, alle anderen keins. Gespeichert wird im selben
+  Optionswert als Zeile `badge:Nummer=leadership|officer|none`, nur wo die Auswahl von der Vorgabe abweicht; ohne
+  solche Zeilen verhält sich alles wie bisher plus „GL“ am Gildenmeister. Bestehende Werte bleiben gültig, ein
+  Datenbank-Update ist nicht nötig. Die Offiziersränge müssen auf der Testinstanz und der Zielseite einmal gewählt
+  werden (der Spielrang allein sagt nicht, wer Offizier ist).
+- **Stellen (alle sieben aus dem Vorschlag):** Gilden-Roster (Spalte Name), Seite „Berufe“ (Charakter), Seite
+  „Rezepte“ („Bekannt bei“, auch in „und N weitere“), Box „Aufstiege“ (Dashboard und unter dem Roster), Armory-Kopf
+  (Überschrift; nicht im Seitentitel des Browsers), „Meine Charaktere“ (vor dem Main-Kennzeichen), Profil-Seitenleiste
+  „Main-Charakter“. Ohne Gildenrang (nicht in der Gilde) nie ein Badge.
+- **Technik:** `GuildRankNames` (`parseBadges()`, `badgeFor()`, `getBadge()`; `parse()` überspringt Badge-Zeilen, ohne
+  sie als ungültig zu zählen), `Character::getRankBadge()`/`getRankBadgeHtml()`; `GuildProfessionList` und
+  `GuildRecipeList` lesen dafür zusätzlich `guildRank`. Box „Aufstiege“: Name und Badge in einem gemeinsamen Element
+  (`lootAndOrderLevelUps__name`), sonst würde das Badge in der Flex-Spalte auf volle Breite gezogen.
+- **Build:** Die Sprachprüfung in `scripts/build-roster.sh` leitet die zusammengesetzten Schlüssel der Badges aus den
+  Konstanten in `GuildRankNames` ab (sonst hätte sie nur das Präfix gesehen und den Build abgebrochen).
+- Paket (lokaler Build) 140 980 Byte, SHA-256 `1fd31e627b2392185ac7ce456a3e894fccf69b85a4b58bb0ed76f9d19e1266f5`
+  (= lokal installiert und getestet).
+
+## Tests 0.12.0 (lokal, 2026-12-11)
+
+Update 0.11.2 → 0.12.0 auf der lokalen Instanz `step=success` (für jeden Zwischenbuild Version in `wcf1_package` auf
+0.11.2 zurückgesetzt und neu eingespielt). Testdaten: Ränge 0 (M01), 1 (M03, M05) und 3 (übrige), Berufe für drei und
+Aufstiege für alle acht erfundenen Charaktere, Fixture-Rezepte von M01/M03/M07 und die Rezepte von M01 für fünf weitere;
+`badge:1=officer` über das ACP-Formular gespeichert. Danach Sicherung zurückgespielt (Zeilen je Tabelle gleich) und die
+Auswahl im ACP wieder auf „keins“ gestellt (Optionswert wieder ohne `badge:`-Zeile).
+
+| Prüfung | Ergebnis |
+|---|---|
+| `guild-rank-names-test` (Build, 51/51, vorher 33) | Badge-Zeilen: Lesen, Vorgabe, Abweichungen, ungültige Werte, doppelte Nummern, Grenze 99, Rundlauf Formular → Option → Lesen; Badge-Zeilen nicht als ungültige Rangnamen gezählt. Gegenprobe: mit vertauschtem Vergleich in `fromFormInput()` 5 Fehler, ohne Überspringen in `parse()` 2 Fehler |
+| ACP-Formular (Playwright) | 10 Auswahlfelder „Badge“ mit „keins / Gildenleitung (GL) / Offizier (Offi)“, Vorgabe Rang 1 = GL; Rang 2 auf „Offizier“ gespeichert: Erfolgsmeldung, Wert `…\nbadge:1=officer`, Namen unverändert; zurück auf „keins“: Zeile wieder entfernt; keine Überbreite |
+| Badges an allen sieben Stellen (Playwright, 27/27) | Roster 8 Namen (1 GL, 2 Offi), Box unter dem Roster und in der Dashboard-Seitenleiste je 8 (1/2), Berufe 3 (1/1), Rezepte 3254 Namen auf allen Seiten einschließlich der zugeklappten (0 falsch), Armory M01 „GL“, M03 „Offi“, M02 keins, Seitentitel ohne Kürzel, „Meine Charaktere“ Offi vor „Main“, Profil-Seitenleiste „Offi“; Kürzel, Tooltip und Screenreader-Text; Langform visuell verborgen; Badges höchstens 33 px breit und auf Höhe des Namens; kein waagerechter Überlauf auf dem iPhone 13 (Roster, Rezepte, Berufe, Armory, Meine Charaktere); keine Skriptfehler |
+| Kontrast (berechnet aus den Farben im Browser, Core-Stil lokal) | GL 8,80:1, Offi 9,29:1 (Horde-Werte s. Versionshinweise, aus `src/style/variables.base.xml` berechnet; der Horde-Stil ist lokal nicht installiert) |
+| Regression „Bekannt bei“ (6/6) | Prüfung aus 0.11.1 an 0.12.0 angepasst: genau ein Verweis je Name, außer dem Rang-Badge kein Kennzeichen, kein Benutzer, kein „Main“; Einträge von M03 mit „Offi“ |
+| Regression „weitere“ (13/13), Kosmetik 0.11.0 (16/16), Rezepte (29/29) | grün; Zeilen mit mehr als drei Namen 104 px gegenüber 91 px wie unter 0.11.2 |
+| `recipe-refresh-test` 49/49 (neu: „Bekannt bei“ liefert den Gildenrang), `armory-refresh-test` 44/44, `game-icons-test` 25/25, Build-Tests | grün |
+
+Beim Testen gefunden und behoben:
+- Im ersten Build stand das Badge in der Box „Aufstiege“ als eigene Zeile über die volle Breite (173 px, Flex-Spalte).
+  Korrigiert mit einem gemeinsamen Element für Name und Badge. Die Breitenprüfung kam danach dazu; Gegenprobe mit der
+  alten Vorlage: 2 Fehler (173 px, 3 Badges nicht neben dem Namen), mit der Korrektur 0.
+- Die erste Farbwahl für „Offi“ (`wcfContentDimmedText`, im Horde-Stil #a39b90) wich von Variante A (Silber) ab; ersetzt
+  durch `wcfContentDimmedLink` (s. o.).
+- Prüfannahmen, keine Fehler des Pakets: Lokal haben Gäste das Recht „Roster sehen“ nicht (403), die Gastprüfung entfiel
+  deshalb (die Ausgabe der Badges hängt nicht vom Besucher ab). Die Zeilenhöhenprüfung aus 0.11.2 vergleicht mit der
+  höchsten Zeile mit höchstens drei Namen und hängt davon ab, wie viele deutsche Texte geladen sind (1 Lauf: 64 px,
+  alle geladen: 91 px); mit allen Texten wie unter 0.11.2 grün. `ui-cosmetic` braucht die Zahl der Charaktere als
+  Argument.
+
+## Versionshinweise 0.11.2 (2026-12-11)
+
+Frage des Inhabers nach 0.11.1 auf der Testinstanz (2026-12-11, mit Screenshot): „Wie wird damit umgegangen, wenn eine
+Vielzahl an Charaktere ein Rezept beherrschen? Werden alle angezeigt, sprengt das die Anzeige. Ich würde nur maximal 3
+Charaktere anzeigen und danach darunter ein "mehr" Button oder Link zeigen, der eine Liste öffnet mit den restlichen
+Charakteren.“ Bis 0.11.1 standen alle Charaktere untereinander (keine Obergrenze).
+
+- **„Bekannt bei“** zeigt höchstens drei Namen (`LootAndOrderRecipeGridView::KNOWN_BY_VISIBLE`, Reihenfolge wie bisher
+  alphabetisch); bei mehr Charakteren steht darunter „und N weitere“, das die übrigen Namen darunter aufklappt (HTML
+  `<details>`, ohne JavaScript; funktioniert deshalb auch, wenn der Core die Zeilen beim Sortieren, Filtern oder Blättern
+  nachlädt). Alle Namen verweisen weiter auf die Armory. Die Spalte „Anzahl“ nennt wie bisher die Gesamtzahl.
+- **Beschreibung der Seite:** Der Satz „Ein Spieler steht nur bei Charakteren, die …“ war seit 0.11.1 falsch (keine
+  Spieler mehr in der Liste) und ist ersetzt durch „Bei vielen Charakteren stehen die ersten drei; „weitere“ zeigt den
+  Rest.“ (englisch entsprechend).
+- **Sprachen:** neu `wcf.lootandorder.recipe.knownBy.more` („und {#$count} weitere“ / „and {#$count} more“).
+- Paket (lokaler Build) 138 572 Byte, SHA-256 `9db3a64dad26b2e5d6e22b13219e4afcc8a9e8cf98c39d5d8d804e522aec473c`
+  (= lokal installiert und getestet).
+
+## Tests 0.11.2 (lokal, 2026-12-11)
+
+Update 0.11.1 → 0.11.2 auf der lokalen Instanz `step=success` (nach der Korrektur der Beschreibung Version in
+`wcf1_package` auf 0.11.1 zurückgesetzt und der endgültige Build erneut eingespielt). Testdaten: Fixture-Rezepte von
+M01/M03/M07, dazu die Rezepte von M01 vorübergehend für 5 weitere erfundene Charaktere (Rezepte mit 1/2/6/7 Charakteren:
+100/10/61/26); danach Sicherung zurückgespielt (Zeilen je Tabelle gleich).
+
+| Prüfung | Ergebnis |
+|---|---|
+| Oberfläche „weitere“ (Playwright, 13/13, 1440 px und iPhone 13) | 192 Zeilen, 84 mit mehr als 3 Charakteren (höchstens 7): genau 3 Namen und „und N weitere“ mit N = Anzahl − 3 versteckten Namen; bis 3 Charaktere alle Namen ohne „weitere“; Zeilenhöhe begrenzt (104 px gegenüber 91 px); zugeklappt unsichtbar, nach Klick sichtbar, versteckte Namen verweisen auf die Armory; nach Sortieren über die Kopfzeile (Nachladen per AJAX) weiter vorhanden und aufklappbar; kein waagerechtes Scrollen; keine Überbreite auf dem iPhone 13; keine Skriptfehler |
+| Oberfläche „Bekannt bei“ aus 0.11.1 (6/6, Prüfung auf Namenseinträge ohne den Aufklapp-Eintrag angepasst) | 647 Namenseinträge (alle, auch zugeklappte), je genau ein Verweis auf die Armory, kein Benutzer, kein Kennzeichen; Einträge von M03 nur mit dem Charakternamen |
+| Oberfläche Rezepte (29/29), `recipe-refresh-test` 48/48, `armory-refresh-test` 44/44, `game-icons-test` 25/25, Build-Tests | grün |
+
+Beim Testen gefunden: die veraltete Beschreibung der Seite (s. o.); das Prüfskript aus 0.11.1 zählte den Eintrag mit
+`<details>` als einen Namen mit mehreren Verweisen (84 Abweichungen = genau die Zeilen mit mehr als 3 Charakteren) und
+wurde angepasst.
+
+## Versionshinweise 0.11.1 (2026-12-11)
+
+Rückmeldung des Inhabers nach der Installation von 0.11.0 auf der Testinstanz (2026-12-11, mit Screenshot): In der
+Spalte „Bekannt bei“ standen Charakter, Benutzer und das Main-Kennzeichen hintereinander; „Die Anordnung passt hier
+leider nicht und lässt es äußerst unruhig wirken. Die reine Anzeige des Charakter Namen ist ausreichend.“
+
+- **„Bekannt bei“** zeigt je Charakter nur noch den Namen mit Verweis auf seine Armory-Seite, ohne Spieler und ohne
+  Main-Kennzeichen (`LootAndOrderRecipeGridView`). Wer welchen Charakter spielt, steht weiter im Gilden-Roster und auf
+  der Seite „Berufe“.
+- `GuildRecipeList` liest dafür keine Besitzer mehr (kein Join auf `wcf1_lootandorder_character_to_user` und
+  `wcf1_user`, kein Vorladen der Benutzerprofile); `Recipe::getKnownBy()` liefert eine Liste von `Character`.
+- Sonst unverändert; das Update-Skript der Box läuft bei 0.11.0 → 0.11.1 mit und ändert wegen der Markierung nichts.
+- Paket (lokaler Build) 138 152 Byte, SHA-256 `3f0191434d98df30f56d793986dc2e47ed2ae476bbf14ebed837079c0c80e057`
+  (= lokal installiert und getestet).
+
+## Tests 0.11.1 (lokal, 2026-12-11)
+
+Update 0.11.0 → 0.11.1 auf der lokalen Instanz `step=success`; Daten mit Attrappe eingespielt, danach Sicherung
+zurückgespielt (Zeilen je Tabelle gleich).
+
+| Prüfung | Ergebnis |
+|---|---|
+| Oberfläche „Bekannt bei“ (Playwright, 6/6, 1440 px, alle 197 Namen geladen, Seiten 1–4) | 227 Einträge, davon 119 von M03 (mit einem Benutzer als Main verknüpft): Text nur „M03 Surname“; jeder Eintrag genau ein Verweis auf die Armory, kein Kennzeichen, kein Benutzername, keine Klammern; Tabelle ohne waagerechtes Scrollen (1318 ≤ 1318 px); keine Skriptfehler |
+| Oberfläche Rezepte (bestehendes Skript, 29/29) | unverändert grün, darunter „Bekannt bei: Verweis auf die Armory“ |
+| `recipe-refresh-test.php`, `armory-refresh-test.php` | 48/48 (Prüfung „1846 bekannt bei m01“ auf die neue Liste angepasst), 44/44 |
+| Build-Tests | grün |
+
+## Versionshinweise 0.11.0 (2026-12-11)
+
+Plan `docs/roster-0.11.0-plan.md` (B2 Rezeptsuche), freigegeben am 2026-12-11 („Ja“ auf die Frage nach R4 = ja und den
+Vorschlägen R1, R2, R3 und R5); R4 hatte der Inhaber vorher entschieden: „Ich möchte die Symbole der Gegenstände haben.“
+Nur das Roster-Paket ändert sich.
+
+- **Seite „Rezepte“** (`LootAndOrderRecipeListPage`, Grid View `LootAndOrderRecipeGridView`) unter „Mitglieder“: je
+  Rezept, das ein Gildenmitglied kennt, eine Zeile mit Rezept, Gegenstand (Symbol, Menge ab 2, darunter die
+  Reagenzien), Beruf, „Bekannt bei“ (Charaktere mit Verweis auf die Armory, Spieler mit Main-Kennzeichen) und Anzahl.
+  Suche über Rezept- **und** Gegenstandsnamen („Goldbarren“ findet „Gold verhütten“), Filter Beruf; sortierbar nach
+  Rezept (Vorgabe), Beruf (alphabetisch nach dem angezeigten Namen) und Anzahl. Im Kopf „Deutsche Namen: X von Y
+  geladen“; ohne Daten ein Hinweis. Recht `user.lootandorder.canViewRoster` wie Roster und Berufe (Prüfung in
+  `isAccessible()`). Verweis von der Seite „Berufe“.
+- **Welche Rezepte:** solche mit Reagenzien (192 von 197 Rezepten der Fixtures). Die 5 übrigen sind die Berufszauber
+  selbst (2 × Angeln, 2 × Bergbau, Entzaubern) und erscheinen nicht. Der Plan sah zunächst „nur mit hergestelltem
+  Gegenstand“ vor; das hätte 21 Verzauberungen versteckt, die Reagenzien, aber keinen Gegenstand haben. Sie zeigen
+  jetzt die Beschreibung des Rezepts und einen leeren Symbolrahmen. Noch nicht abgerufene Rezepte erscheinen mit dem
+  englischen Namen und „Noch nicht geladen“.
+- **Erfassen** (neue Tabelle `wcf1_lootandorder_character_recipe`): Der Armory-Abruf des Rosters ersetzt nach den
+  Berufszeilen auch die Rezeptzeilen des Charakters in einer Transaktion (`CharacterArmory::storeRecipes()`, aus
+  `ArmoryData::knownRecipes()`); 404 bei den Berufen = keine Rezepte, ein Fehler der API lässt die alten Zeilen. Neue
+  Rezepte kommen mit `status = pending` und dem englischen Namen in den Katalog (neue Tabelle
+  `wcf1_lootandorder_recipe`, Spieldaten ohne Personenbezug). Löschung der Rezeptzeilen nach 30 Tagen ohne Abruf
+  (`deleteExpired()`) und mit dem Charakter; der Katalog bleibt. Die Armory der Bewerbungen schreibt nicht hinein.
+  **Abweichung vom Plan:** Die Rezept-IDs stehen nicht in `ArmoryData::professions()`, sondern kommen aus der eigenen
+  Methode `knownRecipes()`; der gespeicherte Armory-Stand bleibt dadurch unverändert (die Anzeige braucht sie nicht).
+- **Nachladen** (neuer Cronjob `LootAndOrderRecipeRefreshCronjob` alle 15 Minuten, Klasse `RecipeRefresh`): je Lauf
+  bis zu 25 Rezepte gleichzeitig über `/data/wow/recipe/{id}` in der Forensprache (`BlizzardApiClient::getRecipes()`):
+  Name, Beschreibung, Gegenstand, Menge, Reagenzien (`RecipeData::parse()`). Fällig: `pending`, Name in anderer
+  Sprache, oder `notFound` nach 7 Tagen. Ein Fehler der API beendet den Lauf ohne Änderung. Danach bis zu 25 Symbole
+  hergestellter Gegenstände (fehlend oder älter als 29 Tage) über `CharacterArmory::storeItemIcons()`, gleicher
+  Speicher wie die Armory-Symbole; je Gegenstand höchstens ein Versuch pro Tag (Spalte `lastIconAttempt`), damit ein
+  Gegenstand ohne Symbol bei Blizzard nicht jeden Lauf erneut abgefragt wird. Ein Fehler bei den Symbolen lässt die
+  Namen stehen. Nur Rezepte, die ein Gildenmitglied der eingestellten Region kennt. Beim Seitenaufruf keine Abrufe.
+- **Abrufe bei Blizzard (berechnet, Fixtures):** einmalig je bekanntem Rezept einer (bei den 7 Mitgliedern laut Plan
+  etwa 202, bei 25 je Lauf rund 2 Stunden), dazu je Gegenstand ein Medienabruf und ein Bild (Fixtures: 171 Gegenstände);
+  danach nur neu gelernte Rezepte und Symbole alle 29 Tage.
+- **ACP** (Übersicht der Charaktere): Abschnitt „Rezepte im Hintergrund“ mit letztem Lauf (Ergebnis, abgefragt,
+  gespeichert, nicht gefunden, Symbole) und Stand (Namen geladen, offen, Gegenstände ohne aktuelles Symbol).
+- **Befund aus den echten Antworten:** Rezept 55455 nennt „Große Astralessenz“ mit Menge 0. Die Bedeutung ist nicht
+  dokumentiert; der Eintrag bleibt wie geliefert und steht ohne Menge in der Liste.
+- **Darstellung:** Die Zellen der Grid View brechen im Core nicht um (`white-space: nowrap`, `max-width: 400px`);
+  Gegenstand/Beschreibung/Reagenzien und „Bekannt bei“ dürfen umbrechen. Auf schmalen Bildschirmen scrollt die
+  Tabelle waagerecht in ihrem Rahmen (Verhalten des Core, `.gridView__tableContainer { overflow: auto }`), die Seite
+  selbst hat keine Überbreite.
+- **Build:** neuer Logiktest `recipe-data-test.php` (35 Prüfungen gegen 197 echte Antworten); `cronjob.xml`,
+  `page.xml`, `menuItem.xml` gegen die XSD des Core.
+- **Sprachen:** Seite, Spalten, ACP-Abschnitt, Cronjob; die Beschreibung des Rechts nennt die Seite „Rezepte“.
+- **Fixtures:** `recipes-de.json` (197 Antworten `/data/wow/recipe/{id}`, de_DE, 2026-12-11) und
+  `media-item-3577.json`; Spieldaten ohne Personenbezug (`tests/fixtures/blizzard-forever/README.md`).
+- **Schönheitskorrekturen** (Wunsch des Inhabers 2026-12-11, nach Screenshots der Zielseite mit 0.10.0, vor der
+  Installation auf der Testinstanz; noch in 0.11.0, weil diese Version nirgends installiert war):
+  - **Abstand über dem Filter:** Auf „Berufe“ stand der Filter-Knopf (aktiver Filter) direkt unter dem Text, weil
+    `.gridView__filterBar` im Core nur einen Abstand nach unten hat. Text und Verweis über einer Grid View haben jetzt
+    10 px Abstand nach unten (`.lootAndOrderRoster__hint`, `.lootAndOrderRoster__link`); gilt auch für Roster und
+    Rezepte.
+  - **Gilden-Roster ohne Seitenleiste:** Die Box „Aufstiege“ in der rechten Seitenleiste verschmälerte die Tabelle so,
+    dass sie waagerecht scrollte. Regel ab jetzt: **Boxen für das Gilden-Roster stehen unter der Mitgliederliste**
+    (Position `contentBottom`); der Build bricht ab, wenn eine Box des Pakets dem Roster mit einer anderen Position
+    zugeordnet ist. Umsetzung: zweite Systembox `de.pf90.lootandorder.roster.LevelUpsRoster` mit demselben Controller
+    (contentBottom, nur Roster; dort als Raster mit mindestens 220 px je Eintrag); die erste Box bleibt in der rechten
+    Seitenleiste, Vorgabe nur noch Dashboard. Weil der Core bei einem Update Position und Sichtbarkeit vorhandener
+    Systemboxen nicht ändert (`BoxPackageInstallationPlugin::import()` verwirft `position`, `visibleEverywhere`,
+    `visibilityExceptions`, 6.2.9), nimmt das einmalige Skript
+    `acp/update_de.pf90.lootandorder.roster_levelUpBox.php` (PIP `script` nach `box`) die erste Box vom Roster:
+    Zuordnung entfernen bei „nur ausgewählte Seiten“, Ausnahme eintragen bei „überall“. Danach steht die Markierung
+    `levelUpBoxMoved` in der Registry; spätere Updates ändern dann nichts mehr, auch nicht an einer Zuordnung, die ein
+    Administrator wieder einrichtet. Andere Seiten, die ein Administrator der Box zugeordnet hat, bleiben.
+  - **Seitenweise Anzeige im Roster:** höchstens 25 Einträge je Seite (bisher 50), ab dem 26. blättert die
+    Pagination des Core um.
+- **Build:** zusätzlich: jede Datei einer `script`-Anweisung liegt im Paket.
+- Keine neuen Bilder; die Lizenz bleibt.
+- Paket (lokaler Build) 138 326 Byte, SHA-256 `895c458591d799a42458cc638ddc6b23c1c38ac252b2e27ba44f36ed95d9fed4`
+  (= zuletzt lokal installiert und getestet).
+
+## Tests 0.11.0 (lokal, 2026-12-11)
+
+Lokale Instanz mit Core 6.2.9, Roster 0.10.0 und Bewerbungen 0.2.3; erfundene Charaktere (M01–M08), Platzhalter als
+API-Zugangsdaten (keine echten; Abrufe nur mit Attrappe). Update 0.10.0 → 0.11.0 `step=success` (beide Tabellen,
+Cronjob alle 15 Minuten). Nach der CSS-Korrektur unten und der Ergänzung der Rechtebeschreibung wurde die
+Versionsnummer in `wcf1_package` auf 0.10.0 zurückgesetzt und der endgültige Build erneut als Update eingespielt
+(`step=success`); danach alle 59 Dateien und 18 Templates byte-gleich mit dem Paket, UI-Prüfung (29/29) und
+`recipe-refresh-test` (48/48) darauf wiederholt.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `recipe-data-test.php` (Build) | 35/35: `knownRecipes()` m01 87, m03 121, m07 25, zusammen genau die 197 Fixture-Rezepte; alle 197 auswertbar, 192 mit Reagenzien, 171 mit Gegenstand, 21 Verzauberungen ohne Gegenstand (alle mit Beschreibung), nicht herstellbar genau 1570, 2036, 4344, 4346, 7316; 427 Reagenzien; 1846 vollständig; Menge 0/1/2/3 = 5/183/7/2; Reagenz mit Menge 0 bleibt; Fraktionsvarianten als Rückfall; Fehlerfälle und Längen |
+| `armory-data-test.php`, übrige Build-Tests | 64/64 und unverändert grün |
+| `recipe-refresh-test.php` (neu, Guzzle-Handler mit den 197 Antworten, Transaktion zurückgerollt) | 48/48: Katalog nach dem Erfassen 197 Einträge `pending` mit englischem Namen; Kandidaten genau die 196 Rezepte der Gildenmitglieder (nicht 7425 des Charakters ohne Gildenrang), Obergrenze 25; Lauf 1: 25 Abrufe in der Forensprache, Symbole der dabei gefundenen Gegenstände; alle Namen in 8 Läufen; danach 171 Symbole, 191 herstellbar, 20 Verzauberungen; nichts fällig = kein Abruf; Liste 191 Zeilen ohne Berufszauber, 1846 „bekannt bei“ m01, Symbol vom eigenen Server; Suche „Goldbarren“ findet 1846; API-Fehler bricht ohne Änderung ab; 404 → `notFound`, nach 7 Tagen erneut; Symbol älter als 29 Tage erneuert; andere Sprache erneut geladen; Gegenstand ohne Symbol höchstens einmal je Tag; Fehler bei Symbolen lässt Namen; Zeitbudget; Löschregel, Fremdschlüssel, leere Antwort |
+| `armory-refresh-test.php` (erweitert) | 44/44: zusätzlich Rezeptzeilen nach Lauf 1 (87/121/25, m99 keine), 197 Katalogeinträge `pending`; erneuter Abruf ersetzt; API-Fehler lässt alte Zeilen; Berufe 404 leert, Katalog bleibt; `deleteExpired` löscht nur ältere |
+| Mutationsprüfung (9 gültige Änderungen am installierten Code) | 9/9 erkannt: ohne Gildenfilter, ohne Wartezeit der Symbole, ohne Sprachwechsel, ohne Wartezeit `notFound`, ohne Zeitbudget, ohne 30-Tage-Löschung, ohne Löschen vor dem Einfügen, alles herstellbar. Zwei erste Versuche waren ungültig (Text kam zweimal vor bzw. ergab ungültiges SQL) und wurden mit eindeutiger bzw. gültiger Änderung wiederholt |
+| `character-store-test.php`, `game-icons-test.php`, `api-client-test.php` | 99/99 (mit leeren Charaktertabellen; vorher gesichert, danach eingespielt, Zeilen je Tabelle gleich); 25/25; 94/94 und 5/5 |
+| Oberfläche (Playwright, 29/29, 1440 px und iPhone 13; Daten mit Attrappe eingespielt, danach Sicherung zurückgespielt) | nach 1 Lauf „Deutsche Namen: 25 von 197 geladen“ und „Noch nicht geladen“, Suche funktioniert; nach allen Läufen 197 von 197, 192 Zeilen auf 4 Seiten, „Angeln“ nicht gelistet; „Goldbarren“ → 1 Zeile „Gold verhütten“, „1 × Golderz“, Bergbau, Anzahl 1, Symbol vom eigenen Server geladen, Verweis auf die Armory; Verzauberung mit Beschreibung (nicht abgeschnitten) und leerem Rahmen; 55455 ohne „0 ×“; Menge 2 angezeigt; Filter Bergbau 9 Zeilen; Sortierung nach Anzahl und Beruf; Menüpunkt, Verweis von „Berufe“, ACP-Abschnitt; Gast wie Roster (lokal 403); keine Überbreite; keine kaputten Bilder, keine Skriptfehler |
+
+Beim Testen gefunden und behoben:
+- Die Beschreibung der Verzauberungen war mitten im Wort abgeschnitten (Core-Zellen ohne Umbruch). Jetzt darf der
+  Inhalt der Zelle umbrechen; die UI-Prüfung vergleicht Breite und Inhalt der Zelle.
+- Im UI-Skript selbst: Seite 5 gibt es nicht, der Core zeigt dann die letzte Seite (zählte doppelt); der
+  MySQL-Client lieferte Umlaute ohne UTF-8. Beides im Skript korrigiert.
+
+Schönheitskorrekturen (Build `895c45…`, wieder als Update 0.10.0 → 0.11.0 eingespielt, `step=success`):
+
+| Prüfung | Ergebnis |
+|---|---|
+| Update-Skript, Zustand wie nach 0.10.0 (Box auf Dashboard und Roster, „nur ausgewählte Seiten“) | danach Box 1 nur Dashboard (sidebarRight), Box 2 nur Roster (contentBottom), Markierung `1` |
+| Update-Skript, Box 1 „überall“ ohne Ausnahmen | Ausnahme für das Roster eingetragen (`visible = 0`), Markierung `1` |
+| Update-Skript mit Markierung, Box 1 vom Administrator wieder dem Roster zugeordnet; zweites Update ohne Änderung | Zuordnung bleibt bzw. nichts geändert |
+| Build-Prüfungen, Gegenprobe | Box 2 auf `sidebarRight` gesetzt → Abbruch „Roster-Box nicht unter der Liste“; Skriptdatei entfernt → Abbruch |
+| Oberfläche (Playwright, 18/18, 1440 px; 30 erfundene Mitglieder, Berufe, Rezepte und 12 Aufstiege eingespielt, danach Sicherung zurückgespielt, Zeilen je Tabelle gleich) | Berufe, Rezepte und Roster mit aktivem Filter: 10 px zwischen Text bzw. Verweis und Filterleiste; Roster ohne rechte Seitenleiste, Box „Aufstiege“ in `.boxesContentBottom` unter der Tabelle, Tabelle ohne waagerechtes Scrollen (1318 ≤ 1318 px); Dashboard: Box weiter rechts, nicht unten; Roster Seite 1 25 Zeilen, Pagination 2 Seiten, Seite 2 5 Zeilen, alle 30 Namen genau einmal; keine Skriptfehler |
+| Gegenprobe Scrollen | gleiche Daten mit Rolle, Spezialisierung, Spieler und langem Nachnamen, Box 1 wieder rechts auf dem Roster: Tabelle 1092 px in 978 px (scrollt); ohne Seitenleiste 1318 ≤ 1318 px |
+| Regression | `recipe-refresh-test` 48/48, `armory-refresh-test` 44/44, `game-icons-test` 25/25, UI Rezepte 29/29, Build-Tests grün |
+
+Die Pagination des Core klebt beim Scrollen am unteren Fensterrand (`.gridView__footer { position: sticky }`); in
+einem Bildschirmfoto der ganzen Seite steht sie deshalb mitten in der Tabelle. Das ist Verhalten des Core.
+
+**Nicht geprüft:** echte Abrufe bei Blizzard (lokal Platzhalter, Antworten aus den Fixtures); Neuinstallation ohne
+Vorversion (nur Update; das Skript setzt dann nur die Markierung, weil Box 1 dem Roster nicht zugeordnet ist);
+Safari auf einem echten iPhone; Laufzeit mit der echten Datenmenge der Zielseite.
 
 ## Versionshinweise 0.10.0 (2026-12-11)
 

@@ -14,7 +14,12 @@ use wcf\system\WCF;
  * API-Nummer; angezeigt wird ab 0.7.2 die Nummer wie im Spiel (displayNumber()). Ränge ohne Namen zeigen
  * „Gildenmeister“ (API 0) bzw. „Rang n“ mit n wie im Spiel.
  *
- * parse(), formRanks() und fromFormInput() sind ohne Core aufrufbar (Logiktest tests/roster/guild-rank-names-test.php).
+ * Rang-Badges (ab 0.12.0, Entscheidung des Inhabers 2026-12-11: „GL“ für die Gildenleitung, „Offi“ für Offiziere):
+ * im selben Optionswert je Rang eine Zeile „badge:Nummer=leadership|officer|none“. Ohne Zeile gilt die Vorgabe
+ * (API-Rang 0 = Gildenleitung, alle anderen ohne Badge); gespeichert werden nur Abweichungen davon.
+ *
+ * parse(), parseBadges(), badgeFor(), formRanks() und fromFormInput() sind ohne Core aufrufbar (Logiktest
+ * tests/roster/guild-rank-names-test.php).
  */
 final class GuildRankNames
 {
@@ -28,10 +33,25 @@ final class GuildRankNames
      */
     public const GAME_RANKS = 10;
 
+    public const BADGE_LEADERSHIP = 'leadership';
+
+    public const BADGE_OFFICER = 'officer';
+
+    public const BADGE_NONE = 'none';
+
+    public const BADGES = [self::BADGE_NONE, self::BADGE_LEADERSHIP, self::BADGE_OFFICER];
+
+    private const BADGE_LINE = '/^badge\s*:\s*(\d{1,3})\s*=\s*(\w+)$/u';
+
     /**
      * @var array<int, string>|null
      */
     private static ?array $configured = null;
+
+    /**
+     * @var array<int, string>|null
+     */
+    private static ?array $configuredBadges = null;
 
     /**
      * Zerlegt den Optionswert. Leere Zeilen und Zeilen mit „#“ am Anfang werden übersprungen; als ungültig zählen
@@ -47,6 +67,10 @@ final class GuildRankNames
         foreach (\preg_split('/\R/u', $raw) ?: [] as $line) {
             $line = \trim($line);
             if ($line === '' || \str_starts_with($line, '#')) {
+                continue;
+            }
+            // Badge-Zeilen (ab 0.12.0) liest parseBadges()
+            if (\preg_match(self::BADGE_LINE, $line)) {
                 continue;
             }
             if (!\preg_match('/^(\d{1,3})\s*[=:]\s*(.*)$/u', $line, $match)) {
@@ -67,6 +91,41 @@ final class GuildRankNames
     }
 
     /**
+     * Badge-Zeilen des Optionswerts (ab 0.12.0): API-Rangnummer => leadership, officer oder none. Unbekannte Werte,
+     * Nummern über MAX_RANK und doppelte Nummern (es gilt die erste Zeile) entfallen.
+     *
+     * @return array<int, string>
+     */
+    public static function parseBadges(string $raw): array
+    {
+        $badges = [];
+        foreach (\preg_split('/\R/u', $raw) ?: [] as $line) {
+            if (!\preg_match(self::BADGE_LINE, \trim($line), $match)) {
+                continue;
+            }
+            $rank = (int)$match[1];
+            if ($rank <= self::MAX_RANK && \in_array($match[2], self::BADGES, true) && !isset($badges[$rank])) {
+                $badges[$rank] = $match[2];
+            }
+        }
+        \ksort($badges);
+
+        return $badges;
+    }
+
+    /**
+     * Badge eines Rangs: Eintrag der Option, sonst die Vorgabe (API-Rang 0 = Gildenleitung). null = kein Badge.
+     *
+     * @param array<int, string> $badges aus parseBadges()
+     */
+    public static function badgeFor(array $badges, int $rank): ?string
+    {
+        $badge = $badges[$rank] ?? ($rank === 0 ? self::BADGE_LEADERSHIP : self::BADGE_NONE);
+
+        return $badge === self::BADGE_NONE ? null : $badge;
+    }
+
+    /**
      * Rangnummer wie im Spiel (ab 1) zur API-Nummer (ab 0).
      */
     public static function displayNumber(int $rank): int
@@ -81,9 +140,10 @@ final class GuildRankNames
      *
      * @param array<int, string> $names
      * @param array<int, int> $memberCounts API-Rangnummer => Mitglieder
-     * @return list<array{rank: int, number: int, name: string, members: int}>
+     * @param array<int, string> $badges aus parseBadges() (ab 0.12.0)
+     * @return list<array{rank: int, number: int, name: string, members: int, badge: string}>
      */
-    public static function formRanks(array $names, array $memberCounts): array
+    public static function formRanks(array $names, array $memberCounts, array $badges = []): array
     {
         $max = \max([self::GAME_RANKS - 1, ...\array_keys($names), ...\array_keys($memberCounts)]);
         $ranks = [];
@@ -93,6 +153,7 @@ final class GuildRankNames
                 'number' => self::displayNumber($rank),
                 'name' => $names[$rank] ?? '',
                 'members' => $memberCounts[$rank] ?? 0,
+                'badge' => self::badgeFor($badges, $rank) ?? self::BADGE_NONE,
             ];
         }
 
@@ -103,11 +164,31 @@ final class GuildRankNames
      * Wandelt die Felder des Formulars (Rangnummer => Name) in den gespeicherten Optionswert um („Nummer=Name“ je
      * Zeile, aufsteigend). Leere Felder entfallen (Rang ohne Namen); Zeilenumbrüche und Leerraum werden zu einem
      * Leerzeichen, Namen auf MAX_NAME_LENGTH gekürzt; Nummern außerhalb 0–MAX_RANK und Nicht-Texte werden ignoriert.
+     * Ab 0.12.0 enthält $input['badge'] die Auswahl je Rang (Rangnummer => leadership|officer|none); gespeichert als
+     * „badge:Nummer=…“ nach den Namen, nur wo die Auswahl von der Vorgabe abweicht.
      *
      * @param array<mixed> $input
      */
     public static function fromFormInput(array $input): string
     {
+        $badgeLines = [];
+        $badgeInput = \is_array($input['badge'] ?? null) ? $input['badge'] : [];
+        \ksort($badgeInput);
+        foreach ($badgeInput as $rank => $badge) {
+            if (
+                !\is_string($badge)
+                || !\in_array($badge, self::BADGES, true)
+                || !\preg_match('/^\d{1,3}$/', (string)$rank)
+                || (int)$rank > self::MAX_RANK
+            ) {
+                continue;
+            }
+            if ((self::badgeFor([], (int)$rank) ?? self::BADGE_NONE) !== $badge) {
+                $badgeLines[] = 'badge:' . (int)$rank . '=' . $badge;
+            }
+        }
+        unset($input['badge']);
+
         $names = [];
         foreach ($input as $rank => $name) {
             if (!\is_string($name) || !\preg_match('/^\d{1,3}$/', (string)$rank) || (int)$rank > self::MAX_RANK) {
@@ -120,7 +201,10 @@ final class GuildRankNames
         }
         \ksort($names);
 
-        return \implode("\n", \array_map(static fn (int $rank, string $name): string => "{$rank}={$name}", \array_keys($names), $names));
+        return \implode("\n", [
+            ...\array_map(static fn (int $rank, string $name): string => "{$rank}={$name}", \array_keys($names), $names),
+            ...$badgeLines,
+        ]);
     }
 
     /**
@@ -153,6 +237,29 @@ final class GuildRankNames
         }
 
         return self::$configured;
+    }
+
+    /**
+     * Badges aus der Option LOOTANDORDER_GUILD_RANK_NAMES (ab 0.12.0).
+     *
+     * @return array<int, string>
+     */
+    public static function getConfiguredBadges(): array
+    {
+        if (self::$configuredBadges === null) {
+            $raw = \defined('LOOTANDORDER_GUILD_RANK_NAMES') ? (string)\LOOTANDORDER_GUILD_RANK_NAMES : '';
+            self::$configuredBadges = self::parseBadges($raw);
+        }
+
+        return self::$configuredBadges;
+    }
+
+    /**
+     * Badge eines Rangs laut Option (ab 0.12.0): leadership, officer oder null.
+     */
+    public static function getBadge(int $rank): ?string
+    {
+        return self::badgeFor(self::getConfiguredBadges(), $rank);
     }
 
     /**

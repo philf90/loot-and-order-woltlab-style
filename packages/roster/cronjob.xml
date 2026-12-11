@@ -19,5 +19,11 @@
 			<description language="de">Frischt Armory-Daten älter als 45 Minuten im Hintergrund auf (höchstens 10 Charaktere je Lauf)</description>
 			<expression>*/15 * * * *</expression>
 		</cronjob>
+		<cronjob name="de.pf90.lootandorder.roster.recipeRefresh">
+			<classname>wcf\system\cronjob\LootAndOrderRecipeRefreshCronjob</classname>
+			<description>Loads recipe names, crafted items and reagents in the forum language and the icons of crafted items (at most 25 recipes and 25 icons per run)</description>
+			<description language="de">Lädt Rezeptnamen, hergestellte Gegenstände und Reagenzien in der Forensprache sowie die Symbole hergestellter Gegenstände (höchstens 25 Rezepte und 25 Symbole je Lauf)</description>
+			<expression>*/15 * * * *</expression>
+		</cronjob>
 	</import>
 </data>

@@ -20,10 +20,14 @@
 			<item name="wcf.acp.option.lootandorder_namespace_static.description"><![CDATA[For World of Warcraft: Forever (EU): <kbd>static-forever-eu</kbd>.]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_slug"><![CDATA[Guild slug]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_rank_names"><![CDATA[Rank names]]></item>
-			<item name="wcf.acp.option.lootandorder_guild_rank_names.description"><![CDATA[The Blizzard API only returns the guild rank as a number and only for ranks with members; it has no list of all ranks. There is therefore one field for each of the 10 rank slots in the game. The numbers match the rank dialog in the game (rank 1 = guild master); behind each field is the number of members from the last guild sync. An empty field shows “Rank n” in the roster (rank 1: “Guild Master”); simply leave unused rank slots empty.]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_rank_names.description"><![CDATA[The Blizzard API only returns the guild rank as a number and only for ranks with members; it has no list of all ranks. There is therefore one field for each of the 10 rank slots in the game. The numbers match the rank dialog in the game (rank 1 = guild master); behind each field is the number of members from the last guild sync. An empty field shows “Rank n” in the roster (rank 1: “Guild Master”); simply leave unused rank slots empty. With “Badge”, the characters of a rank get a short label next to their name everywhere: “GL” for guild leadership, “Offi” for officers (default: rank 1 = guild leadership, all others none). The labels can be changed under “Languages”.]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_rank_names.rank"><![CDATA[Rank {#$rank}]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_rank_names.members"><![CDATA[{if $members == 0}currently no member{elseif $members == 1}1 member{else}{#$members} members{/if}]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_rank_names.noRanks"><![CDATA[No guild sync yet: the member counts appear after the first successful sync (overview “Characters (Loot & Order)”). Names can already be entered.]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_rank_names.badge"><![CDATA[Badge]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_rank_names.badge.none"><![CDATA[none]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_rank_names.badge.leadership"><![CDATA[Guild leadership (GL)]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_rank_names.badge.officer"><![CDATA[Officer (Offi)]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_slug.description"><![CDATA[Lowercase guild name with hyphens, e.g. <kbd>loot-and-order</kbd>. Leave empty to disable the guild sync.]]></item>
 			<item name="wcf.acp.option.lootandorder_max_level"><![CDATA[Level cap]]></item>
 			<item name="wcf.acp.option.lootandorder_max_level.description"><![CDATA[Reference for the bar in the “Level” column of the guild roster. The Blizzard API does not state a level cap; the class achievements in World of Warcraft: Forever end at level 60.]]></item>
@@ -35,7 +39,7 @@
 		<category name="wcf.acp.group">
 			<item name="wcf.acp.group.option.category.user.lootandorder"><![CDATA[Loot & Order]]></item>
 			<item name="wcf.acp.group.option.user.lootandorder.canViewRoster"><![CDATA[Can view the guild roster]]></item>
-			<item name="wcf.acp.group.option.user.lootandorder.canViewRoster.description"><![CDATA[Page “Guild Roster”: all guild members with level, class, race and rank, and the username for linked characters. From 0.10.0 also the page “Professions” and the box “Level-ups”.]]></item>
+			<item name="wcf.acp.group.option.user.lootandorder.canViewRoster.description"><![CDATA[Page “Guild Roster”: all guild members with level, class, race and rank, and the username for linked characters. From 0.10.0 also the page “Professions” and the box “Level-ups”, from 0.11.0 the page “Recipes”.]]></item>
 			<item name="wcf.acp.group.option.category.admin.user.lootandorder"><![CDATA[Loot & Order]]></item>
 			<item name="wcf.acp.group.option.admin.lootandorder.canAssignCharacters"><![CDATA[Can assign characters to users]]></item>
 			<item name="wcf.acp.group.option.admin.lootandorder.canAssignCharacters.description"><![CDATA[Fallback for members without a Battle.net link: ACP page “Assign characters (Loot & Order)”. Requires access to the administration panel.]]></item>
@@ -108,6 +112,10 @@
 			<item name="wcf.acp.lootandorder.armoryRefresh.result.error"><![CDATA[Blizzard API error, run aborted]]></item>
 			<item name="wcf.acp.lootandorder.armoryRefresh.result.notConfigured"><![CDATA[API credentials missing]]></item>
 			<item name="wcf.acp.lootandorder.armoryRefresh.counts"><![CDATA[{#$checked} queried: {#$updated} refreshed, {#$notFound} not found or with a different ID]]></item>
+			<item name="wcf.acp.lootandorder.recipeRefresh"><![CDATA[Recipes in the background]]></item>
+			<item name="wcf.acp.lootandorder.recipeRefresh.description"><![CDATA[Every 15 minutes, for recipes known by a guild member, up to {#$batch} names with crafted item and reagents are fetched from Blizzard in the forum language, then up to {#$iconBatch} missing or expiring icons of crafted items. If Blizzard does not find a recipe, the next attempt follows after {#$notFoundRetryDays} days.]]></item>
+			<item name="wcf.acp.lootandorder.recipeRefresh.counts"><![CDATA[{#$checked} recipes queried: {#$updated} stored, {#$notFound} not found; {#$icons} {if $icons == 1}icon{else}icons{/if} stored]]></item>
+			<item name="wcf.acp.lootandorder.recipeRefresh.backlogValue"><![CDATA[{#$loaded} of {#$total} recipes with names in the forum language, {#$pending} still open; {#$iconsMissing} {if $iconsMissing == 1}item{else}items{/if} without a current icon]]></item>
 			<item name="wcf.acp.lootandorder.armoryRefresh.backlogValue"><![CDATA[{#$due} {if $due == 1}character{else}characters{/if} without armory data or with data older than {#$refreshMinutes} minutes]]></item>
 		</category>
 		<category name="wcf.user.menu">
@@ -133,6 +141,10 @@
 			<item name="wcf.lootandorder.character.rank"><![CDATA[Rank]]></item>
 			<item name="wcf.lootandorder.character.player"><![CDATA[Player]]></item>
 			<item name="wcf.lootandorder.character.main"><![CDATA[Main]]></item>
+			<item name="wcf.lootandorder.rankBadge.leadership"><![CDATA[GL]]></item>
+			<item name="wcf.lootandorder.rankBadge.leadership.title"><![CDATA[Guild leadership]]></item>
+			<item name="wcf.lootandorder.rankBadge.officer"><![CDATA[Offi]]></item>
+			<item name="wcf.lootandorder.rankBadge.officer.title"><![CDATA[Officer]]></item>
 			<item name="wcf.lootandorder.character.main.description"><![CDATA[Your main is your primary character. It is shown with the note “Main” next to your username in the guild roster; all others count as alts.]]></item>
 			<item name="wcf.lootandorder.character.main.saved"><![CDATA[Your main character has been saved.]]></item>
 			<item name="wcf.lootandorder.character.main.removed"><![CDATA[You no longer have a main character.]]></item>
@@ -210,8 +222,19 @@
 			<item name="wcf.lootandorder.profession.type"><![CDATA[Type]]></item>
 			<item name="wcf.lootandorder.profession.type.primary"><![CDATA[Primary]]></item>
 			<item name="wcf.lootandorder.profession.type.secondary"><![CDATA[Secondary]]></item>
-			<item name="wcf.lootandorder.professions.description"><![CDATA[Professions of all guild members according to Battle.net, with the skill of the current tier. The data comes from the armory and is refreshed about every 45 minutes. A player is only shown for characters a member of this forum has linked.]]></item>
+			<item name="wcf.lootandorder.professions.description"><![CDATA[Professions of all guild members according to Battle.net, with the skill of the current tier. The data comes from the armory and is refreshed about every 45 minutes. With many characters the first three are shown; “more” shows the rest.]]></item>
 			<item name="wcf.lootandorder.professions.lastUpdate"><![CDATA[Last armory fetch:]]></item>
+			<item name="wcf.lootandorder.recipe"><![CDATA[Recipe]]></item>
+			<item name="wcf.lootandorder.recipe.search"><![CDATA[Recipe or item]]></item>
+			<item name="wcf.lootandorder.recipe.item"><![CDATA[Item]]></item>
+			<item name="wcf.lootandorder.recipe.knownBy"><![CDATA[Known by]]></item>
+			<item name="wcf.lootandorder.recipe.knownBy.more"><![CDATA[and {#$count} more]]></item>
+			<item name="wcf.lootandorder.recipe.knownCount"><![CDATA[Count]]></item>
+			<item name="wcf.lootandorder.recipe.pending"><![CDATA[Not loaded yet]]></item>
+			<item name="wcf.lootandorder.recipes.description"><![CDATA[Recipes known by guild members according to Battle.net, with the crafted item and the reagents. The search finds recipes and items. The data comes from the armory; new recipes first appear with their English name, the name in the forum language is loaded in the background. With many characters the first three are shown; “more” shows the rest.]]></item>
+			<item name="wcf.lootandorder.recipes.progress"><![CDATA[Names in the forum language: {#$loaded} of {#$total} loaded]]></item>
+			<item name="wcf.lootandorder.recipes.noData"><![CDATA[No recipe data yet. It appears once the armory of the guild members has been fetched (in the background every 15 minutes).]]></item>
+			<item name="wcf.lootandorder.professions.recipes"><![CDATA[Who can craft what? Go to the recipe search]]></item>
 			<item name="wcf.lootandorder.professions.noData"><![CDATA[No profession data yet. It appears once the armory of the guild members has been fetched (in the background every 15 minutes).]]></item>
 			<item name="wcf.lootandorder.levelUps.item"><![CDATA[Level {#$oldLevel} → {#$newLevel}]]></item>
 			<item name="wcf.lootandorder.class.1"><![CDATA[Warrior]]></item>

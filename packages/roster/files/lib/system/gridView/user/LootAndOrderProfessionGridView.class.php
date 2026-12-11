@@ -72,7 +72,9 @@ final class LootAndOrderProfessionGridView extends AbstractGridView
                         $character = $row->getCharacter();
 
                         return '<a href="' . StringUtil::encodeHTML($character->getLink()) . '">'
-                            . StringUtil::encodeHTML($character->getTitle()) . '</a>';
+                            . StringUtil::encodeHTML($character->getTitle()) . '</a>'
+                            // ab 0.12.0: Rang-Badge GL/Offi
+                            . $character->getRankBadgeHtml();
                     }
                 }),
             GridViewColumn::for('skill')

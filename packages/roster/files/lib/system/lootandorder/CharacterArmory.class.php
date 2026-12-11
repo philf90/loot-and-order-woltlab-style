@@ -233,6 +233,7 @@ final class CharacterArmory
             self::STATUS_OK,
         ]);
         self::storeProfessions($character->characterID, $data['professions'], $time);
+        self::storeRecipes($character->characterID, ArmoryData::knownRecipes($responses['professions'] ?? null), $time);
 
         return self::STATUS_OK;
     }
@@ -281,8 +282,52 @@ final class CharacterArmory
     }
 
     /**
-     * Löscht Armory-Daten, Bilder und (ab 0.10.0) Berufszeilen, die seit `$before` nicht neu abgerufen wurden; liefert
-     * die Anzahl gelöschter Datensätze (Daten + Bilder + Berufszeilen).
+     * Ersetzt die Rezeptzeilen eines Charakters für das Rezept-Verzeichnis (ab 0.11.0) wie storeProfessions(): eine
+     * fehlende Antwort (404) ergibt keine Rezepte, ein Fehler der API erreicht diese Stelle nicht. Rezepte, die noch
+     * nicht im Katalog stehen, legt sie dort mit `status = pending` und dem Namen aus der API (englisch) als Rückfall
+     * an; RecipeRefresh lädt Namen, Gegenstand und Reagenzien nach. Vorhandene Katalogeinträge bleiben unverändert.
+     *
+     * @param array<int, array{professionID: int, name: string}> $recipes ArmoryData::knownRecipes()
+     */
+    public static function storeRecipes(int $characterID, array $recipes, int $time): void
+    {
+        WCF::getDB()->beginTransaction();
+        try {
+            $sql = "DELETE FROM wcf1_lootandorder_character_recipe
+                    WHERE       characterID = ?";
+            WCF::getDB()->prepare($sql)->execute([$characterID]);
+
+            if ($recipes !== []) {
+                $sql = "INSERT IGNORE INTO  wcf1_lootandorder_character_recipe
+                                            (characterID, recipeID, professionID, time)
+                        VALUES              (?, ?, ?, ?)";
+                $statement = WCF::getDB()->prepare($sql);
+                $sql = "INSERT IGNORE INTO  wcf1_lootandorder_recipe
+                                            (recipeID, professionID, name, status)
+                        VALUES              (?, ?, ?, ?)";
+                $catalog = WCF::getDB()->prepare($sql);
+                foreach ($recipes as $recipeID => $recipe) {
+                    $statement->execute([$characterID, $recipeID, $recipe['professionID'], $time]);
+                    $catalog->execute([
+                        $recipeID,
+                        $recipe['professionID'],
+                        \mb_substr($recipe['name'], 0, RecipeData::NAME_LENGTH),
+                        RecipeRefresh::STATUS_PENDING,
+                    ]);
+                }
+            }
+
+            WCF::getDB()->commitTransaction();
+        } catch (\Throwable $e) {
+            WCF::getDB()->rollBackTransaction();
+
+            throw $e;
+        }
+    }
+
+    /**
+     * Löscht Armory-Daten, Bilder, (ab 0.10.0) Berufszeilen und (ab 0.11.0) Rezeptzeilen, die seit `$before` nicht neu
+     * abgerufen wurden; liefert die Anzahl gelöschter Datensätze. Der Rezept-Katalog bleibt (Spieldaten).
      */
     public static function deleteExpired(int $before): int
     {
@@ -292,6 +337,8 @@ final class CharacterArmory
             'wcf1_lootandorder_armory_image' => 'time',
             // ab 0.10.0: Berufe-Verzeichnis, Zeitpunkt des letzten erfolgreichen Armory-Abrufs
             'wcf1_lootandorder_character_profession' => 'time',
+            // ab 0.11.0: Rezept-Verzeichnis, ebenso
+            'wcf1_lootandorder_character_recipe' => 'time',
         ] as $table => $column) {
             $statement = WCF::getDB()->prepare("DELETE FROM {$table} WHERE {$column} < ?");
             $statement->execute([$before]);

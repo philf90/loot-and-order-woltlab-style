@@ -41,6 +41,20 @@
 				<title>Professions</title>
 			</content>
 		</page>
+		<!-- Rezept-Verzeichnis (ab 0.11.0), sichtbar wie Roster und Berufe -->
+		<page identifier="de.pf90.lootandorder.roster.RecipeList">
+			<pageType>system</pageType>
+			<controller>wcf\page\LootAndOrderRecipeListPage</controller>
+			<name language="de">Rezepte</name>
+			<name language="en">Recipes</name>
+			<permissions>user.lootandorder.canViewRoster</permissions>
+			<content language="de">
+				<title>Rezepte</title>
+			</content>
+			<content language="en">
+				<title>Recipes</title>
+			</content>
+		</page>
 		<!-- Spezialisierung und Rolle eines eigenen Charakters (ab 0.9.0); nur der verknüpfte Benutzer, prüft
 		     LootAndOrderCharacterEditForm -->
 		<page identifier="de.pf90.lootandorder.roster.CharacterEdit">

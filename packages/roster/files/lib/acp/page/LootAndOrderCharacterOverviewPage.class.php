@@ -9,6 +9,7 @@ use wcf\system\lootandorder\AccountProfileReport;
 use wcf\system\lootandorder\ArmoryRefresh;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterArmory;
+use wcf\system\lootandorder\RecipeRefresh;
 use wcf\system\lootandorder\GuildRankNames;
 use wcf\system\lootandorder\GuildRosterSync;
 use wcf\system\lootandorder\ProfileRefresh;
@@ -172,6 +173,13 @@ final class LootAndOrderCharacterOverviewPage extends AbstractPage
                 'retryHours' => intdiv(ProfileRefresh::RETRY_AFTER, 3600),
                 'expireDays' => intdiv(ProfileRefresh::EXPIRE_AGE, 86400),
                 'warningDays' => intdiv(ProfileRefresh::EXPIRE_WARNING, 86400),
+            ],
+            'recipeRefresh' => RecipeRefresh::getStatus(),
+            'recipeProgress' => RecipeRefresh::getProgress(CharacterArmory::getLocale(), \TIME_NOW),
+            'recipeRefreshRules' => [
+                'batch' => RecipeRefresh::BATCH_SIZE,
+                'iconBatch' => RecipeRefresh::ICON_BATCH_SIZE,
+                'notFoundRetryDays' => intdiv(RecipeRefresh::NOT_FOUND_RETRY, 86400),
             ],
             'armoryRefresh' => ArmoryRefresh::getStatus(),
             'armoryBacklog' => ArmoryRefresh::getBacklog(BlizzardApiClient::getRegion(), \TIME_NOW),

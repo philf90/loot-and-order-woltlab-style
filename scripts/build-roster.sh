@@ -102,11 +102,13 @@ php -l tests/roster/character-store-test.php > /dev/null
 php -l tests/roster/api-client-test.php > /dev/null
 php -l tests/roster/armory-refresh-test.php > /dev/null
 php -l tests/roster/game-icons-test.php > /dev/null
+php -l tests/roster/recipe-refresh-test.php > /dev/null
 php tests/roster/character-data-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/response-shape-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/slug-check-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/guild-rank-names-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/armory-data-test.php "$STAGE/files/lib" | tail -1
+php tests/roster/recipe-data-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/armory-image-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/game-data-test.php "$STAGE/files/lib" | tail -1
 # Stil-Dateien: der StyleCompiler nimmt nur style/<name>.scss aus dem Datei-Log (StyleCompiler::getFiles, 6.2.9)
@@ -208,6 +210,15 @@ assert len(armory["slots"]) == 19 and len(armory["stats"]) == 28 and len(armory[
 needed |= {"wcf.lootandorder.armory.slot." + s.replace("_", "").lower() for s in armory["slots"]}
 needed |= {"wcf.lootandorder.armory.stat." + s for s in armory["stats"]}
 needed |= {"wcf.lootandorder.armory.statGroup." + g for g in armory["statGroups"]}
+# Rang-Badges (ab 0.12.0): "wcf.lootandorder.rankBadge.{badge}[.title]" (Character::getRankBadgeHtml()) und die Auswahl
+# im ACP ("wcf.acp.option.lootandorder_guild_rank_names.badge.{$badge}"), Werte aus GuildRankNames::BADGES
+rankNames = (stage / "files/lib/system/lootandorder/GuildRankNames.class.php").read_text()
+badgeConsts = dict(re.findall(r"const BADGE_([A-Z]+) = '([a-z]+)'", rankNames))
+assert badgeConsts == {"LEADERSHIP": "leadership", "OFFICER": "officer", "NONE": "none"}, badgeConsts
+assert "BADGES = [self::BADGE_NONE, self::BADGE_LEADERSHIP, self::BADGE_OFFICER]" in rankNames
+needed.discard("wcf.lootandorder.rankBadge")
+needed |= {"wcf.lootandorder.rankBadge." + b + suffix for b in ("leadership", "officer") for suffix in ("", ".title")}
+needed |= {"wcf.acp.option.lootandorder_guild_rank_names.badge." + b for b in badgeConsts.values()}
 armoryClass = (stage / "files/lib/system/lootandorder/CharacterArmory.class.php").read_text()
 statuses = re.findall(r"const STATUS_[A-Z_]+ = '([A-Za-z]+)'", armoryClass)
 assert sorted(statuses) == ["error", "idMismatch", "notConfigured", "notFound", "ok"], statuses
@@ -254,6 +265,13 @@ for b in ET.parse(stage / "package/box.xml").getroot().iter(W + "box"):
     assert b.find(W + "objectType").text in otypes, b.get("identifier")
     for pg in b.iter(W + "page"):
         assert pg.text in pages, pg.text
+    # ab 0.11.0 (Wunsch des Inhabers 2026-12-11): Boxen auf dem Gilden-Roster stehen unter der Mitgliederliste
+    if b.find(W + "visibleEverywhere").text == "0" and "de.pf90.lootandorder.roster.Roster" in {pg.text for pg in b.iter(W + "page")}:
+        assert b.find(W + "position").text == "contentBottom", ("Roster-Box nicht unter der Liste", b.get("identifier"))
+# Skripte (ab 0.11.0): Datei liegt im Paket (Pfad relativ zum WCF-Verzeichnis, also unter files/)
+for ins in ET.parse(stage / "package/package.xml").getroot().iter(W + "instruction"):
+    if ins.get("type") == "script":
+        assert (stage / "files" / ins.text).is_file(), ins.text
 for cls in otypes.values():
     src = (stage / "files/lib" / (cls[4:].replace("\\", "/") + ".class.php")).read_text(encoding="utf-8")
     for t in re.findall(r"render\('wcf', '(\w+)'", src):

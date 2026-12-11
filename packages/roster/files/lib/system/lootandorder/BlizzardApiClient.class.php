@@ -204,6 +204,30 @@ final class BlizzardApiClient
     }
 
     /**
+     * Mehrere Rezepte gleichzeitig (`/data/wow/recipe/{id}`, statischer Namespace, in der angegebenen Sprache; Felder
+     * geprüft 2026-12-11 an 197 Antworten, tests/fixtures/blizzard-forever/recipes-de.json); null je Rezept bei 404.
+     * Ein anderer Fehler wirft eine BlizzardApiException (erst nach Abschluss aller Anfragen). Seit 0.11.0.
+     *
+     * @param list<int> $recipeIDs
+     * @return array<int, ?array>
+     */
+    public function getRecipes(array $recipeIDs, string $locale): array
+    {
+        $token = $this->getAppToken();
+        $requests = [];
+        foreach ($recipeIDs as $recipeID) {
+            $requests[(int)$recipeID] = $this->buildGet(
+                '/data/wow/recipe/' . (int)$recipeID,
+                self::getStaticNamespace(),
+                $token,
+                $locale
+            );
+        }
+
+        return $this->requestMany($requests);
+    }
+
+    /**
      * Medien mehrerer Klassen gleichzeitig (`/data/wow/media/playable-class/{id}`, statischer Namespace; Symbol unter
      * `assets[key=icon]`, geprüft 2026-12-11 für alle 9 Klassen von WoW Forever); null je Klasse bei 404. Seit 0.8.4.
      *

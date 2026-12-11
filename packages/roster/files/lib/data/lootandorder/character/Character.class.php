@@ -10,6 +10,7 @@ use wcf\system\request\LinkHandler;
 use wcf\system\WCF;
 use wcf\system\lootandorder\GameData;
 use wcf\system\lootandorder\GuildRankNames;
+use wcf\util\StringUtil;
 
 /**
  * Ein Charakter aus der Blizzard-API (Tabelle wcf1_lootandorder_character).
@@ -152,6 +153,33 @@ class Character extends DatabaseObject implements IRouteController, ILinkableObj
         }
 
         return GuildRankNames::getLabel((int)$this->guildRank);
+    }
+
+    /**
+     * Rang-Badge laut Option „Rangnamen“ (ab 0.12.0): leadership („GL“), officer („Offi“) oder null; ohne Rang (nicht
+     * in der Gilde) nie ein Badge.
+     */
+    public function getRankBadge(): ?string
+    {
+        return $this->guildRank !== null ? GuildRankNames::getBadge((int)$this->guildRank) : null;
+    }
+
+    /**
+     * HTML des Rang-Badges (ab 0.12.0), an allen Stellen gleich: Kürzel sichtbar, voller Begriff als Tooltip und als
+     * Text für Screenreader; leer ohne Badge. Steht hinter dem Charakternamen, mit führendem Leerzeichen.
+     */
+    public function getRankBadgeHtml(): string
+    {
+        $badge = $this->getRankBadge();
+        if ($badge === null) {
+            return '';
+        }
+        $language = WCF::getLanguage();
+        $title = StringUtil::encodeHTML($language->get('wcf.lootandorder.rankBadge.' . $badge . '.title'));
+
+        return ' <span class="badge lootAndOrderRankBadge lootAndOrderRankBadge--' . $badge . '" title="' . $title . '">'
+            . StringUtil::encodeHTML($language->get('wcf.lootandorder.rankBadge.' . $badge))
+            . '<span class="lootAndOrderRankBadge__text"> (' . $title . ')</span></span>';
     }
 
     /**

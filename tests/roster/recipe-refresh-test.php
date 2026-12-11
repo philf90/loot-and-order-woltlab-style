@@ -1,0 +1,337 @@
+<?php
+// Integrationstest für das Rezept-Verzeichnis (Roster 0.11.0): CharacterArmory::storeRecipes(), RecipeRefresh (Namen,
+// Gegenstände, Reagenzien, Symbole) und GuildRecipeList, gegen eine lokale Testinstanz mit installiertem Roster-Paket
+// und gesetzten API-Optionen. Aufruf (als Webserver-Benutzer, z. B. www-data):
+//   php tests/roster/recipe-refresh-test.php /var/www/wsc
+// HTTP über einen Guzzle-Handler, der nach URL antwortet (197 echte Rezept-Antworten aus recipes-de.json,
+// media-item-3577.json, mit GD erzeugte Bilder): es geht keine Anfrage an Blizzard. Alles läuft in einer Transaktion,
+// die am Ende zurückgerollt wird; die Registry-Einträge `appToken` und `recipeRefresh` werden auf den vorherigen Stand
+// zurückgesetzt. Nur für lokale Testinstanzen, nie gegen eine Instanz mit echten Daten.
+//
+// Erwartete Werte unabhängig aus den Fixtures ermittelt (Python, 2026-12-11): m01 und m03 (Gilde) kennen zusammen 196
+// Rezepte, davon 191 mit Reagenzien und 171 mit 171 verschiedenen Gegenständen; m07 (hier ohne Gildenrang) kennt
+// zusätzlich nur 7425; 1846 („Gold verhütten“) kennt nur m01.
+declare(strict_types=1);
+
+use GuzzleHttp\Client;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Promise\Create;
+use GuzzleHttp\Psr7\Response;
+use Psr\Http\Message\RequestInterface;
+use wcf\data\lootandorder\recipe\GuildRecipeList;
+use wcf\system\lootandorder\ArmoryData;
+use wcf\system\lootandorder\BlizzardApiClient;
+use wcf\system\lootandorder\CharacterArmory;
+use wcf\system\lootandorder\ProfileRefresh;
+use wcf\system\lootandorder\RecipeRefresh;
+use wcf\system\registry\RegistryHandler;
+use wcf\system\WCF;
+
+$wscDir = rtrim($argv[1] ?? '', '/');
+if ($wscDir === '' || !is_file($wscDir . '/global.php')) {
+    fwrite(STDERR, "usage: php tests/roster/recipe-refresh-test.php <wsc-dir>\n");
+    exit(2);
+}
+$fixtures = __DIR__ . '/../fixtures/blizzard-forever/';
+chdir($wscDir);
+$completed = false;
+register_shutdown_function(static function () use (&$completed): void {
+    if (!$completed) {
+        fwrite(STDERR, "recipe-refresh-test: aborted before the summary\n");
+        exit(1);
+    }
+});
+require $wscDir . '/global.php';
+
+$checks = 0;
+$failed = 0;
+$check = static function (bool $ok, string $label) use (&$checks, &$failed): void {
+    $checks++;
+    if (!$ok) {
+        $failed++;
+        echo "FAIL: {$label}\n";
+    }
+};
+if (!BlizzardApiClient::isConfigured() || BlizzardApiClient::getRegion() !== 'eu') {
+    fwrite(STDERR, "recipe-refresh-test: needs API options set and region eu on the test instance\n");
+    $completed = true;
+    exit(2);
+}
+
+$db = WCF::getDB();
+$scalar = static function (string $sql, array $params = []) use ($db) {
+    $statement = $db->prepare($sql);
+    $statement->execute($params);
+
+    return $statement->fetchSingleColumn();
+};
+$exec = static function (string $sql, array $params = []) use ($db): void {
+    $db->prepare($sql)->execute($params);
+};
+$load = static fn (string $f): array => json_decode(file_get_contents($fixtures . $f), true, 512, JSON_THROW_ON_ERROR);
+
+$recipes = [];
+foreach ($load('recipes-de.json')['recipes'] as $response) {
+    $recipes[$response['id']] = $response;
+}
+$jpeg = (static function (): string {
+    ob_start();
+    imagejpeg(imagecreatetruecolor(56, 56));
+
+    return (string)ob_get_clean();
+})();
+
+// Antworten nach URL. $mode['recipeStatus'] / ['mediaStatus'] erzwingen einen HTTP-Status für alle Rezept- bzw.
+// Medienabrufe; ['notFound'] Rezept-IDs mit 404; ['noIcon'] Gegenstände, deren Medien kein Symbol haben.
+$requests = [];
+$locales = [];
+$mode = ['recipeStatus' => null, 'mediaStatus' => null, 'notFound' => [], 'noIcon' => []];
+$json = static fn (int $status, mixed $body): Response
+    => new Response($status, ['Content-Type' => 'application/json'], is_string($body) ? $body : json_encode($body));
+$handler = static function (RequestInterface $request) use (&$requests, &$locales, &$mode, $recipes, $load, $json, $jpeg) {
+    $uri = $request->getUri();
+    $path = $uri->getPath();
+    $requests[] = $path;
+    if (str_contains($uri->getHost(), 'battle.net') && str_contains($path, 'token')) {
+        return Create::promiseFor($json(200, ['access_token' => 'test-token', 'token_type' => 'bearer', 'expires_in' => 86399]));
+    }
+    if ($uri->getHost() === 'render.worldofwarcraft.com') {
+        return Create::promiseFor(new Response(200, ['Content-Type' => 'image/jpeg'], $jpeg));
+    }
+    if (preg_match('~^/data/wow/recipe/(\d+)$~', $path, $m)) {
+        parse_str($uri->getQuery(), $query);
+        $locales[] = $query['locale'] ?? null;
+        if ($mode['recipeStatus'] !== null) {
+            return Create::promiseFor($json($mode['recipeStatus'], ['code' => $mode['recipeStatus']]));
+        }
+        if (isset($recipes[(int)$m[1]]) && !in_array((int)$m[1], $mode['notFound'], true)) {
+            return Create::promiseFor($json(200, $recipes[(int)$m[1]]));
+        }
+    }
+    if (preg_match('~^/data/wow/media/item/(\d+)$~', $path, $m)) {
+        if ($mode['mediaStatus'] !== null) {
+            return Create::promiseFor($json($mode['mediaStatus'], ['code' => $mode['mediaStatus']]));
+        }
+        if (in_array((int)$m[1], $mode['noIcon'], true)) {
+            return Create::promiseFor($json(200, ['assets' => [], 'id' => (int)$m[1]]));
+        }
+        if ($m[1] === '3577') {
+            return Create::promiseFor($json(200, $load('media-item-3577.json')));
+        }
+
+        return Create::promiseFor($json(200, ['assets' => [[
+            'key' => 'icon', 'value' => "https://render.worldofwarcraft.com/forever-eu/icons/56/{$m[1]}.jpg",
+            'file_data_id' => (int)$m[1],
+        ]], 'id' => (int)$m[1]]));
+    }
+
+    return Create::promiseFor($json(404, ['code' => 404, 'type' => 'BLZWEBAPI00000404', 'detail' => 'Not Found']));
+};
+$client = new BlizzardApiClient();
+(new ReflectionProperty(BlizzardApiClient::class, 'httpClient'))->setValue($client, new Client(['handler' => HandlerStack::create($handler)]));
+$noClock = static fn (): float => 0.0;
+$count = static fn (array $paths, string $prefix): int => count(array_filter($paths, static fn (string $p) => str_starts_with($p, $prefix)));
+
+$registry = RegistryHandler::getInstance();
+$savedRegistry = [];
+foreach (['appToken', 'recipeRefresh'] as $field) {
+    $savedRegistry[$field] = $registry->get('de.pf90.lootandorder.roster', $field);
+}
+$statusCache = new ReflectionProperty(RecipeRefresh::class, 'status');
+
+$db->beginTransaction();
+try {
+    $now = TIME_NOW;
+    $locale = CharacterArmory::getLocale();
+    $exec("DELETE FROM wcf1_lootandorder_character");
+    $exec("DELETE FROM wcf1_lootandorder_recipe");
+    $exec("DELETE FROM wcf1_lootandorder_armory_image");
+    $ids = [];
+    $known = [];
+    // m07 ohne Gildenrang (verknüpfter Charakter außerhalb der Gilde): seine Rezepte zählen nicht
+    foreach (['m01' => [900001, 3], 'm03' => [900003, 5], 'm07' => [900007, null]] as $n => [$blizzardID, $rank]) {
+        $exec(
+            "INSERT INTO wcf1_lootandorder_character (region, blizzardCharacterID, slug, name, level, classID, raceID, faction, guildRank, lastUpdate, time)
+             VALUES ('eu', ?, ?, ?, 1, 1, 2, 'HORDE', ?, ?, ?)",
+            [$blizzardID, "{$n}-surname", strtoupper($n), $rank, $now, $now]
+        );
+        $ids[$n] = (int)$scalar("SELECT characterID FROM wcf1_lootandorder_character WHERE blizzardCharacterID = ?", [$blizzardID]);
+        $known[$n] = ArmoryData::knownRecipes($load("armory-professions-{$n}.json"));
+        CharacterArmory::storeRecipes($ids[$n], $known[$n], $now);
+    }
+    $guildIDs = array_keys($known['m01'] + $known['m03']);
+    sort($guildIDs);
+    $row = static fn (int $recipeID): array|false => (function () use ($db, $recipeID) {
+        $statement = $db->prepare("SELECT * FROM wcf1_lootandorder_recipe WHERE recipeID = ?");
+        $statement->execute([$recipeID]);
+
+        return $statement->fetchArray();
+    })();
+
+    // 1) Katalog nach dem Erfassen: alle Rezepte pending mit englischem Namen; Gildenbezug
+    $check(count($guildIDs) === 196, 'fixture: m01+m03 know 196 recipes');
+    $check((int)$scalar("SELECT COUNT(*) FROM wcf1_lootandorder_recipe") === 197, 'catalog: 197 entries (incl. m07)');
+    $check((int)$scalar("SELECT COUNT(*) FROM wcf1_lootandorder_recipe WHERE status = 'pending' AND locale = ''") === 197, 'catalog: all pending');
+    $r = $row(1846);
+    $check($r && $r['name'] === 'Smelt Gold' && (int)$r['professionID'] === 186 && (int)$r['isCraftable'] === 0, 'catalog: 1846 English name, Mining');
+    $check(RecipeRefresh::getCandidates($locale, $now, 500) === $guildIDs, 'candidates: exactly the 196 guild recipes, by ID (7425 of m07 not)');
+    $check(RecipeRefresh::getCandidates($locale, $now, 25) === array_slice($guildIDs, 0, 25), 'candidates: limit 25');
+    $check(RecipeRefresh::getProgress($locale, $now) === ['total' => 196, 'loaded' => 0, 'pending' => 196, 'iconsMissing' => 0], 'progress before: 0 of 196');
+    $check(RecipeRefresh::getIconCandidates($now, 25) === [], 'icon candidates before: none (items unknown)');
+    CharacterArmory::storeRecipes($ids['m01'], $known['m01'], $now);
+    $check((int)$scalar("SELECT COUNT(*) FROM wcf1_lootandorder_character_recipe WHERE characterID = ?", [$ids['m01']]) === 87,
+        'storeRecipes again: 87 rows, no duplicates');
+
+    // 2) erster Lauf: 25 Rezepte in der Forensprache, danach Symbole der dabei gefundenen Gegenstände
+    $requests = $locales = [];
+    $status = RecipeRefresh::run($client, $now, $noClock);
+    $first = array_slice($guildIDs, 0, 25);
+    $itemsFirst = count(array_filter($first, static fn (int $id) => isset($recipes[$id]['crafted_item'])));
+    $check($status['result'] === 'ok' && $status['checked'] === 25 && $status['updated'] === 25 && $status['notFound'] === 0,
+        'run 1: 25 checked and stored (' . json_encode($status) . ')');
+    $check($count($requests, '/data/wow/recipe/') === 25 && array_unique($locales) === [$locale], 'run 1: 25 recipe requests with forum locale');
+    $check($status['icons'] === $itemsFirst && $count($requests, '/data/wow/media/item/') === $itemsFirst,
+        "run 1: {$itemsFirst} icons of the crafted items fetched and stored");
+    $check(RecipeRefresh::getStatus() === $status, 'run 1: status stored');
+    $check(RecipeRefresh::getCandidates($locale, $now, 500) === array_slice($guildIDs, 25), 'run 1: stored ones leave the candidates');
+
+    // 3) weitere Läufe bis alles geladen ist: 196 Rezepte in 8 Läufen, Symbole folgen
+    $runs = 1;
+    while (RecipeRefresh::getCandidates($locale, $now, 1) !== [] && $runs < 20) {
+        RecipeRefresh::run($client, $now, $noClock);
+        $runs++;
+    }
+    $check($runs === 8, "names: 196 recipes in 8 runs of 25 ({$runs})");
+    while (RecipeRefresh::getIconCandidates($now, 1) !== [] && $runs < 30) {
+        RecipeRefresh::run($client, $now, $noClock);
+        $runs++;
+    }
+    $check(RecipeRefresh::getProgress($locale, $now) === ['total' => 196, 'loaded' => 196, 'pending' => 0, 'iconsMissing' => 0],
+        'progress after: 196 of 196, all icons');
+    $check((int)$scalar("SELECT COUNT(*) FROM wcf1_lootandorder_armory_image WHERE imageKey LIKE 'item-%'") === 171, '171 item icons stored');
+    $check($row(7425)['status'] === 'pending', 'recipe known only outside the guild (m07): not fetched');
+    $r = $row(1846);
+    $check($r['name'] === 'Gold verhütten' && (int)$r['craftedItemID'] === 3577 && $r['craftedItemName'] === 'Goldbarren'
+        && (int)$r['craftedQuantity'] === 1 && (int)$r['isCraftable'] === 1 && $r['locale'] === $locale && $r['status'] === 'ok'
+        && json_decode($r['reagents'], true) === [['id' => 2776, 'name' => 'Golderz', 'quantity' => 1]]
+        && (int)$r['lastFetch'] === $now, '1846: German name, item 3577, reagents');
+    $check((int)$scalar("SELECT COUNT(*) FROM wcf1_lootandorder_recipe WHERE status = 'ok' AND isCraftable = 1") === 191, '191 craftable');
+    $check((int)$scalar("SELECT COUNT(*) FROM wcf1_lootandorder_recipe WHERE status = 'ok' AND isCraftable = 1 AND craftedItemID = 0 AND description <> ''") === 20,
+        '20 guild enchantments without item, with description (21st is 7425 of m07)');
+
+    // 4) nichts fällig: kein Abruf
+    $requests = [];
+    $status = RecipeRefresh::run($client, $now + 60, $noClock);
+    $check($requests === [] && $status['checked'] === 0 && $status['icons'] === 0, 'run: nothing due, no request');
+
+    // 5) Rezeptliste der Seite: herstellbare Rezepte der Gilde, Bekannt bei, Anzahl
+    $list = new GuildRecipeList('eu');
+    $check($list->countObjects() === 191, 'list: 191 craftable guild recipes (profession spells excluded)');
+    $list->getConditionBuilder()->add('lootandorder_recipe.recipeID IN (?)', [[1846, 4344, 7425]]);
+    $list->readObjects();
+    $objects = $list->getObjects();
+    $check(array_keys($objects) === [1846], 'list: 1846 shown, 4344 (Fishing) and 7425 (outside guild) not');
+    $known1846 = $objects[1846]->getKnownBy();
+    $check((int)$objects[1846]->knownCount === 1 && count($known1846) === 1 && $known1846[0]->characterID === $ids['m01'],
+        'list: 1846 known by m01 only');
+    // ab 0.12.0: der Gildenrang kommt mit, damit „Bekannt bei“ das Rang-Badge zeigen kann
+    $check($known1846[0]->guildRank !== null && (int)$known1846[0]->guildRank === 3, 'list: knownBy carries guildRank (rank badge, 0.12.0)');
+    $check($objects[1846]->getIconUrl() !== null && str_contains($objects[1846]->getIconUrl(), 'key=item-3577'),
+        'list: 1846 icon from own server');
+    $check($objects[1846]->getProfessionName() === WCF::getLanguage()->get('wcf.lootandorder.profession.186'), 'list: profession name from language');
+    $search = new GuildRecipeList('eu');
+    $search->getConditionBuilder()->add('(lootandorder_recipe.name LIKE ? OR lootandorder_recipe.craftedItemName LIKE ?)', ['%Goldbarren%', '%Goldbarren%']);
+    $search->readObjects();
+    $check(array_keys($search->getObjects()) === [1846], 'search condition: "Goldbarren" finds "Gold verhütten"');
+
+    // 6) Fehler der API: Lauf bricht ab, nichts geändert, keine Symbole
+    $exec("UPDATE wcf1_lootandorder_recipe SET status = 'pending' WHERE recipeID IN (1846, 1847)");
+    // Symbol von 3577 abgelaufen (älter als 29 Tage, letzter Versuch ebenso lange her)
+    $exec("UPDATE wcf1_lootandorder_armory_image SET time = ? WHERE imageKey = 'item-3577'", [$now - ProfileRefresh::EXPIRE_AGE]);
+    $exec("UPDATE wcf1_lootandorder_recipe SET lastIconAttempt = 0 WHERE recipeID = 1846");
+    $mode['recipeStatus'] = 503;
+    $requests = [];
+    $status = RecipeRefresh::run($client, $now + 120, $noClock);
+    $check($status['result'] === 'error' && str_contains($status['message'], 'HTTP 503') && $status['checked'] === 0
+        && $count($requests, '/data/wow/media/') === 0, 'API error: aborted, message HTTP 503, no icon requests (' . json_encode($status) . ')');
+    $check($row(1846)['status'] === 'pending' && $row(1846)['name'] === 'Gold verhütten' && (int)$row(1846)['lastAttempt'] === $now,
+        'API error: entry unchanged');
+    $mode['recipeStatus'] = null;
+
+    // 7) nicht gefunden: notFound, Name bleibt; nach 7 Tagen erneut
+    $mode['notFound'] = [1847];
+    $status = RecipeRefresh::run($client, $now + 180, $noClock);
+    $check($status['checked'] === 2 && $status['updated'] === 1 && $status['notFound'] === 1, 'notFound: 1 of 2 (' . json_encode($status) . ')');
+    $check($row(1847)['status'] === 'notFound' && $row(1847)['name'] !== '' && (int)$row(1847)['lastAttempt'] === $now + 180, 'notFound: status set, name kept');
+    $check(RecipeRefresh::getCandidates($locale, $now + 180 + RecipeRefresh::NOT_FOUND_RETRY - 60, 500) === [], 'notFound: waits 7 days');
+    $check(RecipeRefresh::getCandidates($locale, $now + 180 + RecipeRefresh::NOT_FOUND_RETRY + 1, 500) === [1847], 'notFound: due after 7 days');
+    $check(RecipeRefresh::getProgress($locale, $now)['loaded'] === 195, 'progress: notFound not counted as loaded');
+    $mode['notFound'] = [];
+    // das abgelaufene Symbol von 3577 wurde im selben Lauf erneuert
+    $check((int)$scalar("SELECT time FROM wcf1_lootandorder_armory_image WHERE imageKey = 'item-3577'") === $now + 180,
+        'icons: icon older than 29 days renewed');
+
+    // 8) andere Forensprache: Einträge erneut fällig
+    $exec("UPDATE wcf1_lootandorder_recipe SET locale = 'xx_XX' WHERE recipeID = 1984");
+    $check(RecipeRefresh::getCandidates($locale, $now + 240, 500) === [1984], 'other locale: due again');
+    RecipeRefresh::run($client, $now + 240, $noClock);
+    $check($row(1984)['locale'] === $locale, 'other locale: reloaded');
+
+    // 9) Gegenstand ohne Symbol bei Blizzard: höchstens ein Versuch je ICON_RETRY
+    $item1984 = (int)$row(1984)['craftedItemID'];
+    $exec("DELETE FROM wcf1_lootandorder_armory_image WHERE imageKey = ?", ["item-{$item1984}"]);
+    $exec("UPDATE wcf1_lootandorder_recipe SET lastIconAttempt = 0 WHERE craftedItemID = ?", [$item1984]);
+    $mode['noIcon'] = [$item1984];
+    $check(RecipeRefresh::getIconCandidates($now + 300, 25) === [$item1984], 'no icon: missing icon is a candidate');
+    $status = RecipeRefresh::run($client, $now + 300, $noClock);
+    $check($status['icons'] === 0 && (int)$row(1984)['lastIconAttempt'] === $now + 300, 'no icon: attempt recorded, nothing stored');
+    $check(RecipeRefresh::getIconCandidates($now + 360, 25) === [], 'no icon: not retried within ICON_RETRY');
+    $check(RecipeRefresh::getIconCandidates($now + 301 + RecipeRefresh::ICON_RETRY, 25) === [$item1984], 'no icon: retried after ICON_RETRY');
+    $mode['noIcon'] = [];
+
+    // 10) Fehler bei den Symbolen ändert die Namen nicht
+    $exec("UPDATE wcf1_lootandorder_recipe SET status = 'pending' WHERE recipeID = 1846");
+    $mode['mediaStatus'] = 503;
+    $t = $now + 301 + RecipeRefresh::ICON_RETRY;
+    $status = RecipeRefresh::run($client, $t, $noClock);
+    $check($status['result'] === 'ok' && $status['updated'] === 1 && $status['icons'] === 0 && str_contains($status['message'], 'HTTP 503')
+        && $row(1846)['status'] === 'ok', 'icon error: names stored, message set (' . json_encode($status) . ')');
+    $mode['mediaStatus'] = null;
+
+    // 11) Zeitbudget erschöpft nach den Namen: keine Symbole in diesem Lauf
+    $exec("UPDATE wcf1_lootandorder_recipe SET status = 'pending' WHERE recipeID = 1846");
+    $calls = 0;
+    $requests = [];
+    $status = RecipeRefresh::run($client, $t + 60 + RecipeRefresh::ICON_RETRY, static function () use (&$calls): float {
+        return $calls++ < 1 ? 0.0 : (float)RecipeRefresh::TIME_BUDGET;
+    });
+    $check($status['updated'] === 1 && $count($requests, '/data/wow/media/') === 0, 'time budget: names only, no icon requests');
+
+    // 12) leere Antwort (404) leert; Löschregel: Rezeptzeilen nach 30 Tagen ohne Abruf, Katalog bleibt; mit dem Charakter
+    CharacterArmory::storeRecipes($ids['m07'], [], $now);
+    $check((int)$scalar("SELECT COUNT(*) FROM wcf1_lootandorder_character_recipe WHERE characterID = ?", [$ids['m07']]) === 0,
+        'storeRecipes with no recipes (404): rows removed');
+    CharacterArmory::storeRecipes($ids['m03'], $known['m03'], $now + 1000);
+    CharacterArmory::deleteExpired($now + 1);
+    $check((int)$scalar("SELECT COUNT(*) FROM wcf1_lootandorder_character_recipe WHERE characterID = ?", [$ids['m01']]) === 0
+        && (int)$scalar("SELECT COUNT(*) FROM wcf1_lootandorder_character_recipe WHERE characterID = ?", [$ids['m03']]) === 121,
+        'deleteExpired: old recipe rows removed, newer kept');
+    $check((int)$scalar("SELECT COUNT(*) FROM wcf1_lootandorder_recipe") === 197, 'deleteExpired: catalog kept');
+    $exec("DELETE FROM wcf1_lootandorder_character WHERE characterID = ?", [$ids['m03']]);
+    $check((int)$scalar("SELECT COUNT(*) FROM wcf1_lootandorder_character_recipe WHERE characterID = ?", [$ids['m03']]) === 0,
+        'character deleted: recipe rows removed (foreign key)');
+} finally {
+    $db->rollBackTransaction();
+    foreach ($savedRegistry as $field => $value) {
+        if ($value === null) {
+            $registry->delete('de.pf90.lootandorder.roster', $field);
+        } else {
+            $registry->set('de.pf90.lootandorder.roster', $field, $value);
+        }
+    }
+    $statusCache->setValue(null, null);
+}
+
+$completed = true;
+echo "recipe-refresh-test: {$checks} checks, {$failed} failed\n";
+exit($failed === 0 ? 0 : 1);
