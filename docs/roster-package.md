@@ -148,6 +148,11 @@ Zielseite ist inzwischen bei einem Charakter eine Rolle gesetzt (nicht von mir);
 POST `/background-queue-perform/` ohne Inhalt (Core, s. o.). Solange der Wartungsmodus an ist, laufen die Cronjobs
 weiterhin nicht (Befund oben); die nächsten Läufe sind wieder überfällig.
 
+**Wartungsmodus seit 2026-12-11, 13:36:58 UTC aus** (Auftrag des Inhabers; `docs/guild-forum-structure.md`, Abschnitt
+„Wartungsmodus aus und Prüfung als Gast“). Laut ACP-Cronjob-Liste (13:40 UTC, nur lesen) liefen „Armory“ und
+„Charakterdaten“ um 13:37:07 UTC; „Gildenabgleich“ und „Bewerbungen“ waren zu dem Zeitpunkt noch nicht wieder fällig
+(nächste Läufe 14:11 bzw. 13:48 UTC). Ob sie zu diesen Zeiten laufen, ist nicht geprüft.
+
 **Nicht geprüft auf der Zielseite:** Bearbeiten von Spezialisierung und Rolle selbst (`lao_bot` hat keine Charaktere).
 
 ## 0.9.0 auf der Testinstanz (2026-12-11)
