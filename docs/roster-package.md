@@ -6,7 +6,9 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
 Stand: **0.12.0 (Rang-Badges „GL“ und „Offi“ an den Charakternamen, Zuordnung je Rang im ACP) gebaut und lokal
-getestet (2026-12-11; Abschnitte „Versionshinweise 0.12.0“ und „Tests 0.12.0“), noch nicht auf der Testinstanz.**
+getestet (2026-12-11; Abschnitte „Versionshinweise 0.12.0“ und „Tests 0.12.0“) und auf der Testinstanz installiert
+(2026-12-11, Update von Paket 18; Abschnitt „0.12.0 auf der Testinstanz“), noch nicht abgenommen; Offiziersränge dort
+noch nicht gewählt.**
 Davor: **0.11.2 („Bekannt bei“ mit höchstens drei Namen, der Rest hinter „und N weitere“) gebaut und lokal getestet
 (2026-12-11; Abschnitte „Versionshinweise 0.11.2“ und „Tests 0.11.2“) und auf der Testinstanz installiert (2026-12-11,
 Update von Paket 18; Abschnitt „0.11.2 auf der Testinstanz“), noch nicht abgenommen.** Davor:
@@ -124,6 +126,25 @@ Danach nur lesend geprüft.
 
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
+
+## 0.12.0 auf der Testinstanz (2026-12-11)
+
+Freigabe: „Ja“ auf die Frage nach Installation und lesender Prüfung ohne Speichern von Badge-Einstellungen
+(2026-12-11). Archiv `dist/` = CI-Lauf 48873139069 (Commit `da1a87f`), SHA-256 `1fd31e62…` (140 980 Byte, lokal
+getesteter Build). Konto `claude_test`, `LO_POST_GAP_MS=20000`. Ausgegeben wurden nur Zählwerte und Farben, keine
+Charakternamen; im ACP wurde nichts gespeichert.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 20:59:16–21:01:20 | `install-package.cjs` (Paket 18: 0.11.2 → 0.12.0) | Installationsschritte je mit HTTP 200 und 20 s Abstand, `step=success`; Paketliste 0.12.0; 0 Seitenfehler |
+| ab 21:02 | Gast, nur GET (16/16, 1440 px und iPhone 13) | Roster 7 Zeilen: „GL“ genau beim Gildenmeister (alle Mitglieder dieses Rangs), kein „Offi“ (noch keine Zuordnung); Box „Aufstiege“ unter dem Roster und auf dem Dashboard mit „GL“ neben dem Namen (höchstens 29 px); Profil-Seitenleiste des verknüpften Spielers ohne Abweichung; Armory des Gildenmeisters mit „GL“ in der Überschrift, nicht im Seitentitel; Berufe 29 Namen (5× GL); Rezepte 4 Seiten, 335 Namen einschließlich der zugeklappten (84× GL), kein waagerechtes Scrollen; Kürzel, Tooltip, Langform verborgen; keine Überbreite auf dem iPhone 13; 0 Skriptfehler, 0 HTTP-5xx, keine fremden Hosts |
+| ab 21:02 | Farben im Horde-Stil (im Browser gemessen) | GL Tinte auf Gold 8,80:1; `wcfContentDimmedLink` = `rgba(185, 178, 168, 1)` (Silber), für „Offi“ damit 8,49:1 auf dem Zellhintergrund `rgb(26, 23, 22)` (berechnet; ein „Offi“ gibt es dort noch nicht) |
+| ab 21:05 | `claude_test`, ACP „Loot & Order“ → „Gilde“ (nur ansehen) | 10 Auswahlfelder „Badge“ mit „keins / Gildenleitung (GL) / Offizier (Offi)“, Werte Rang 1 GL, sonst keins (Vorgabe, kein `badge:`-Eintrag gespeichert); Rangnamen unverändert; keine Überbreite; 0 Skriptfehler, 0 HTTP-5xx; außer dem Anmelde-POST keine POST-Anfrage |
+
+Als Gast schickte der Browser zweimal `POST /index.php?background-queue-perform/` (von der Profilseite und von
+„Berufe“ aus; Hintergrund-Warteschlange des Core, s. „0.11.1 auf der Testinstanz“). Datenlage: Rang 2 („Offizier“)
+hat auf der Testinstanz derzeit kein Mitglied; „Offi“ erscheint erst, wenn ein Charakter einen als Offizier gewählten
+Rang hat (Auswahl durch den Inhaber im ACP).
 
 ## 0.11.2 auf der Testinstanz (2026-12-11)
 
