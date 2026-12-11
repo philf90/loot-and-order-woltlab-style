@@ -1275,6 +1275,15 @@ Text unter den Auswahlknopf; danach wurde ein Auswahlknopf neben langem Text ges
 der Sitzung, echter Abruf) lagen nur vorübergehend in der lokalen Instanz und sind gelöscht. Der echte Abruf brauchte
 den Token im Prozessspeicher: Beim Token-Abruf aus PHP setzte der Proxy die Zugangsdaten nicht ein (HTTP 401).
 
+### 5c-36. Bewerbungen 0.2.2: Status-Schnellaktion (2026-12-11, nur lokal)
+
+Auftrag: Wunsch des Inhabers vom 2026-12-11 (Pfeil mit Dropdown in der Status-Plakette für Berechtigte). Nur lokal
+gebaut und getestet; Testinstanz und Zielseite nicht berührt. Einzelheiten in `docs/applications-package.md`
+(„Versionshinweise 0.2.2“, „Tests 0.2.2“). Das Hilfsskript für den Testzustand (vorbereitete Texte, Recht einer
+Testgruppe) lag nur vorübergehend außerhalb des Webverzeichnisses und ist gelöscht; Texte und Recht sind
+zurückgesetzt, Stil 1.0.2 wieder deinstalliert. Um 0.2.2 nach einer Korrektur erneut einzuspielen, wurde lokal die
+Versionsnummer in `wcf1_package` auf 0.2.1 zurückgesetzt (gleiche Version lässt sich nicht erneut installieren).
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die

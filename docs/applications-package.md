@@ -5,8 +5,9 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 2026-12-10: „Ja, Stufe 1 nach diesem Konzept umsetzen.“ Quelle `packages/applications/`, Build
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
-Stand: **0.2.1 (Umbruch des Links auf dem Handy, Symbole im Formular) gebaut, lokal getestet und auf der Testinstanz
-installiert (2026-12-11, Update von Paket 19; Abschnitt „0.2.1 auf der Testinstanz“)**; braucht Roster 0.8.4. Zuletzt veröffentlicht: 0.1.2 (PR #8, `releases/applications/0.1.2/`, Tag
+Stand: **0.2.2 (Status-Schnellaktion in der Plakette der Detailseite) gebaut und lokal getestet, noch nicht auf der
+Testinstanz (2026-12-11; Abschnitte „Versionshinweise 0.2.2“, „Tests 0.2.2“)**; 0.2.1 ist auf der Testinstanz installiert
+(Abschnitt „0.2.1 auf der Testinstanz“); braucht Roster 0.8.4. Zuletzt veröffentlicht: 0.1.2 (PR #8, `releases/applications/0.1.2/`, Tag
 `applications-v0.1.2`). Die echte Anmeldung mit Battle.net hat der Inhaber unter 0.1.0 bis zur Charakterauswahl
 durchlaufen (Abschnitt „Rückmeldung zu 0.1.0“).
 
@@ -15,6 +16,59 @@ durchlaufen (Abschnitt „Rückmeldung zu 0.1.0“).
 - 0.1.2: Status als farbige Plakette (Badge) im Stil der Seite.
 - 0.2.0: Stufe 2: Übernahme einer angenommenen Bewerbung ins Benutzerkonto (E13–E16) und Armory des Charakters (E17).
 - 0.2.1: Link in der Erfolgsmeldung bricht auf dem Handy um; Klassen-, Volks- und Rollen-Symbole im Formular.
+- 0.2.2: Status-Schnellaktion: Pfeil mit Auswahlmenü in der Status-Plakette der Detailseite.
+
+## Versionshinweise 0.2.2 (2026-12-11)
+
+Wunsch des Inhabers vom 2026-12-11 (mit Bildschirmfoto der Detailseite): „Quick Actions im Status Badge. Im Status
+Badge sollte für die Admins und Offiziere, Rollen die Bewerbungen bearbeiten dürfen, ein Pfeil mit Dropdown in der
+rechten Seite des Badges sein um per Quick Action den Status zu ändern.“
+
+- **Wer:** nur mit dem Recht „Kann Status ändern“ (`mod.lootandorder.canChangeApplicationStatus`; auf der Testinstanz
+  Administratoren, Moderatoren und Offiziere). Alle anderen sehen die Plakette wie bisher; die Statusseite des
+  Bewerbers und die Liste sind unverändert.
+- **Wo:** Plakette im Kopf der Detailseite der Gilde. Rechts in der Plakette ein abgetrennter Pfeil
+  (`chevron-down`, Font Awesome des Core); die ganze Plakette öffnet das Menü, damit die Fläche auf dem Handy groß
+  genug ist. Menü (Dropdown des Core, `WoltLabSuite/Core/Ui/Dropdown/Simple`): In Prüfung, Angenommen, Abgelehnt mit
+  farbigem Punkt; der aktuelle Status ist markiert und bewirkt nichts. „Eingegangen“ ist kein Ziel (wie bisher,
+  `ApplicationRules::canChangeStatus`).
+- **Ablauf:** „In Prüfung“ wird sofort gespeichert (wie die Schaltfläche unter „Aktionen“, ohne Nachricht).
+  „Angenommen“ und „Abgelehnt“ fragen nach (Bestätigungsdialog des Core, `confirmationFactory().custom()`); ist ein
+  vorbereiteter Text im ACP hinterlegt und darf der Benutzer dem Bewerber schreiben, zeigt der Dialog den Text und
+  ein vorbelegtes Häkchen „Vorbereitete Nachricht an den Bewerber senden“ (wie das Formular unter „Aktionen“). Eine
+  eigene Nachricht schreibt man weiterhin unter „Aktionen“; darauf weist der Dialog hin.
+- **Technik:** Kein neuer Server-Code für das Speichern: Die Schnellaktion sendet dasselbe POST-Formular mit
+  Sicherheitstoken an `LootAndOrderApplicationManageAction` (`do=status`), die Rechte und Regeln dort gelten
+  unverändert. Der Core gibt die Beschreibung im Seitenkopf als `<p>` aus; ein `<ul>` darin wäre ungültig und würde
+  vom Browser aus dem Absatz geschoben. Plakette mit Menü stehen deshalb in einem `<template>` und ersetzen per
+  Skript die normale Plakette; ohne JavaScript bleibt die normale Plakette, die Aktionen unten funktionieren weiter.
+- Build: Die Prüfung der Sprachvariablen kennt die zusammengesetzten Namen `…status.quick.confirm.accepted|rejected`.
+
+## Tests 0.2.2 (lokal, 2026-12-11)
+
+Lokale Instanz mit Core 6.2.9, Roster 0.8.4; Update 0.2.1 → 0.2.2 `step=success`. Erfundene Bewerbungen (M01, M02).
+Für die Tests vorübergehend gesetzt und danach zurückgesetzt: vorbereitete Texte für Annahme/Ablehnung (lokal leer)
+und „Kann Bewerbungen sehen“ für eine lokale Testgruppe ohne „Kann Status ändern“; Stil Loot & Order 1.0.2 aus
+`releases/` (Prüfsumme gleich) für die Darstellungsprüfung installiert und wieder deinstalliert.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Administrator, 1440 px (Core-Stil und Loot-&-Order-Stil) | 30/30: Plakette ist Schaltfläche mit Pfeil, `aria-haspopup`/`aria-expanded`, `aria-label` „Status ändern: …“; Menü mit 3 Zielen; „In Prüfung“ ohne Rückfrage gespeichert (Verlauf +1, keine Nachricht); Klick auf den aktuellen Status ohne Wirkung; „Bewerbung annehmen?“ mit vorbelegtem Häkchen und Vorschau (Zeilenumbruch erhalten); Abbrechen ändert nichts; Annehmen ohne Häkchen: Status ohne Nachricht; Ablehnen mit Häkchen: Nachricht = vorbereiteter Text; Verlauf vollständig; 0 Skriptfehler, 0 HTTP-Fehler |
+| iPhone 13 (Emulation) | Plakette 28 px hoch, innerhalb 390 px; Menü innerhalb des Bildschirms; kein waagrechtes Scrollen |
+| Tastatur | Enter öffnet, Fokus auf dem aktuellen Status; Escape schließt, Fokus zurück auf der Plakette; Pfeiltasten + Enter wählt einen Eintrag und speichert |
+| Benutzer ohne „Kann Status ändern“ | 7/7: normale Plakette, kein Menü, kein Formular, kein Template |
+| Ohne JavaScript | 7/7: normale Plakette, Template inert, Absatz im Seitenkopf vollständig |
+| Formular „Ablehnen“ unter „Aktionen“, Liste | vorbelegt, eigener Text gespeichert; Plaketten der Liste unverändert |
+| Build | Regeltest 57/57, Sprachvariablen 147/147, SCSS kompiliert; Archiv 45 914 B, SHA-256 `1decf618…` (= getestete Installation) |
+
+Beim Testen gefunden und behoben: `line-height: inherit` auf der Schaltfläche machte die Plakette 31 statt 28 px hoch
+(höher als die normale Plakette); entfernt, beide jetzt 27,9 px. Der hellblaue Schleier über der Plakette in der
+iPhone-Emulation war die Touch-Hervorhebung von Chromium (`-webkit-tap-highlight-color`), nach 1,5 s verschwunden;
+kein Stil des Pakets.
+
+**Nicht geprüft:** Safari auf einem echten iPhone; der vorhandene Ende-zu-Ende-Test aus 0.2.0 lief nicht (sein
+Hilfsskript liegt nicht mehr in der lokalen Instanz; ein Fehlstart löschte die lokalen Testbewerbungen, danach neu
+angelegt). Die unveränderten Formulare unter „Aktionen“ sind einzeln geprüft (oben).
 
 ## 0.2.1 auf der Testinstanz (2026-12-11)
 
