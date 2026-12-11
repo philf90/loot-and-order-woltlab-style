@@ -16,8 +16,12 @@ use wcf\system\form\builder\field\RadioButtonFormField;
 use wcf\system\form\builder\field\TextFormField;
 use wcf\system\form\builder\TemplateFormNode;
 use wcf\data\page\PageCache;
+use wcf\system\lootandorder\application\ApplicationArmory;
 use wcf\system\lootandorder\application\ApplicationRules;
 use wcf\system\lootandorder\application\ApplicationService;
+use wcf\system\lootandorder\ArmoryView;
+use wcf\system\lootandorder\BlizzardApiClient;
+use wcf\system\lootandorder\CharacterArmory;
 use wcf\system\request\LinkHandler;
 use wcf\system\WCF;
 use wcf\util\HtmlString;
@@ -76,22 +80,44 @@ class LootAndOrderApplicationForm extends AbstractFormBuilderForm
     {
         parent::createForm();
 
+        // Klassen- und Volks-Symbole (ab 0.2.1): Labels mit HTML, die Texte darin sind maskiert
+        $iconTimes = self::loadGameIcons(
+            \array_column($this->selection['characters'], 'classID'),
+            \array_column($this->selection['characters'], 'raceID')
+        );
         $characterOptions = [];
         foreach ($this->selection['characters'] as $character) {
-            $characterOptions[$character['blizzardCharacterID']] = WCF::getLanguage()->getDynamicVariable(
-                'wcf.lootandorder.application.characterOption',
-                [
-                    'name' => ApplicationRules::fullName($character['name'], $character['surname'] ?? ''),
-                    'level' => $character['level'],
-                    'className' => WCF::getLanguage()->get('wcf.lootandorder.class.' . $character['classID'], true),
-                    'raceName' => WCF::getLanguage()->get('wcf.lootandorder.race.' . $character['raceID'], true),
-                ]
-            );
+            $className = WCF::getLanguage()->get('wcf.lootandorder.class.' . $character['classID'], true);
+            $raceName = WCF::getLanguage()->get('wcf.lootandorder.race.' . $character['raceID'], true);
+            $icons = [];
+            foreach (["class-{$character['classID']}" => $className, "race-{$character['raceID']}" => $raceName] as $key => $title) {
+                if (isset($iconTimes[$key])) {
+                    $icons[] = ['url' => ArmoryView::imageUrl($key, $iconTimes), 'title' => $title];
+                }
+            }
+            $characterOptions[$character['blizzardCharacterID']] = WCF::getTPL()->render('wcf', '__lootAndOrderApplicationOption', [
+                'optionLabel' => WCF::getLanguage()->getDynamicVariable(
+                    'wcf.lootandorder.application.characterOption',
+                    [
+                        'name' => ApplicationRules::fullName($character['name'], $character['surname'] ?? ''),
+                        'level' => $character['level'],
+                        'className' => $className,
+                        'raceName' => $raceName,
+                    ]
+                ),
+                'optionImages' => $icons,
+                'optionIcon' => null,
+            ]);
         }
 
         $roleOptions = [];
         foreach (ApplicationRules::ROLES as $role) {
-            $roleOptions[$role] = 'wcf.lootandorder.application.role.' . $role;
+            $roleOptions[$role] = WCF::getTPL()->render('wcf', '__lootAndOrderApplicationOption', [
+                'optionLabel' => StringUtil::encodeHTML(WCF::getLanguage()->get('wcf.lootandorder.application.role.' . $role)),
+                'optionImages' => [],
+                'optionIcon' => ApplicationRules::ROLE_ICONS[$role],
+                'optionRole' => $role,
+            ]);
         }
         $dayOptions = [];
         foreach (ApplicationRules::DAYS as $day) {
@@ -115,7 +141,7 @@ class LootAndOrderApplicationForm extends AbstractFormBuilderForm
                     MultipleSelectionFormField::create('roles')
                         ->label('wcf.lootandorder.application.roles')
                         ->required()
-                        ->options($roleOptions),
+                        ->options($roleOptions, false, false),
                     MultipleSelectionFormField::create('playDays')
                         ->label('wcf.lootandorder.application.playDays')
                         ->options($dayOptions),
@@ -206,6 +232,14 @@ class LootAndOrderApplicationForm extends AbstractFormBuilderForm
         ]);
         FloodControl::getInstance()->registerContent(ApplicationService::FLOOD_CONTROL_APPLICATION);
 
+        // Armory des gewählten Charakters (E17, ab 0.2.0): einmal beim Absenden, danach mit der Auffrischung (E10).
+        // Ein Fehler dabei verhindert die Bewerbung nicht; die Seiten zeigen dann einen Hinweis.
+        try {
+            (new ApplicationArmory())->refresh($application, \TIME_NOW);
+        } catch (\Throwable $e) {
+            \wcf\functions\exception\logThrowable($e);
+        }
+
         WCF::getSession()->unregister(ApplicationService::SESSION_SELECTION);
         WCF::getSession()->register(ApplicationService::SESSION_ISSUED, $application->applicationID);
 
@@ -221,5 +255,30 @@ class LootAndOrderApplicationForm extends AbstractFormBuilderForm
     public function saved()
     {
         AbstractForm::saved();
+    }
+
+    /**
+     * Gespeicherte Klassen- und Volks-Symbole; fehlende holt das Roster-Paket über die API (ab 0.2.1, Roster 0.8.4).
+     * Ein Fehler beim Abruf wird protokolliert, das Formular erscheint dann ohne die fehlenden Symbole.
+     *
+     * @param list<mixed> $classIDs
+     * @param list<mixed> $raceIDs
+     * @return array<string, int>
+     */
+    private static function loadGameIcons(array $classIDs, array $raceIDs): array
+    {
+        $classIDs = \array_map('intval', $classIDs);
+        $raceIDs = \array_map('intval', $raceIDs);
+        if (BlizzardApiClient::isConfigured()) {
+            try {
+                $client = new BlizzardApiClient();
+
+                return (new CharacterArmory($client))->storeGameIcons($client, $classIDs, $raceIDs, \TIME_NOW);
+            } catch (\Throwable $e) {
+                \wcf\functions\exception\logThrowable($e);
+            }
+        }
+
+        return CharacterArmory::getImageTimes(CharacterArmory::gameIconKeys($classIDs, $raceIDs));
     }
 }

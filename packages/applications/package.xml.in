@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Bewerbungspaket (Stufe 1, docs/application-concept.md, docs/applications-package.md): Bewerbung ohne Benutzerkonto
-     mit Battle.net-Anmeldung, Statusseite mit geheimem Link, Liste und Detailseite für die Gilde. -->
+<!-- Bewerbungspaket (docs/application-concept.md, docs/applications-package.md): Bewerbung ohne Benutzerkonto
+     mit Battle.net-Anmeldung, Statusseite mit geheimem Link, Liste und Detailseite für die Gilde (Stufe 1); ab 0.2.0
+     Übernahme ins Benutzerkonto (E13–E16) und Armory des gewählten Charakters (E17). -->
 <package name="@@AP_PACKAGE@@" xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/package.xsd">
 	<packageinformation>
 		<packagename><![CDATA[@@AP_NAME@@]]></packagename>
-		<packagedescription><![CDATA[Bewerbungen ohne Benutzerkonto: Anmeldung mit Battle.net, Charakter aus dem eigenen Konto, persönlicher Link zur Statusseite; Liste, Nachrichten, interne Kommentare und Status für die Gilde.]]></packagedescription>
-		<packagedescription language="en"><![CDATA[Applications without a user account: sign-in with Battle.net, character from the own account, personal link to the status page; list, messages, internal comments and status for the guild.]]></packagedescription>
+		<packagedescription><![CDATA[Bewerbungen ohne Benutzerkonto: Anmeldung mit Battle.net, Statusseite mit geheimem Link und Armory des Charakters; Liste, Nachrichten, Kommentare und Status für die Gilde; Übernahme ins Benutzerkonto.]]></packagedescription>
+		<packagedescription language="en"><![CDATA[Applications without a user account: sign-in with Battle.net, status page with a secret link and the character's armory; list, messages, comments and status for the guild; takeover into a user account.]]></packagedescription>
 		<version>@@AP_VERSION@@</version>
 		<date>@@AP_DATE@@</date>
 		<license><![CDATA[Code: MIT (LICENSE). World of Warcraft und Battle.net sind Marken von Blizzard Entertainment; kein Bezug zu Blizzard.]]></license>
@@ -17,8 +18,10 @@
 	<requiredpackages>
 		<requiredpackage minversion="6.2.9">com.woltlab.wcf</requiredpackage>
 		<!-- API-Client, Battle.net-Einstellungen, CharacterData, Übersetzungen von Volk und Klasse, Kategorien
-		     lootandorder (Optionen) und user.lootandorder (Gruppenrechte) -->
-		<requiredpackage minversion="0.7.2">de.pf90.lootandorder.roster</requiredpackage>
+		     lootandorder (Optionen) und user.lootandorder (Gruppenrechte); ab 0.2.0 die Armory-Bausteine (ArmoryView,
+		     CharacterArmory::storeItemIcons(), Templates __lootAndOrderArmoryDoll/-Panels) aus Roster 0.8.3; ab 0.2.1 die
+		     Klassen- und Volks-Symbole (CharacterArmory::storeGameIcons()) aus Roster 0.8.4 -->
+		<requiredpackage minversion="0.8.4">de.pf90.lootandorder.roster</requiredpackage>
 	</requiredpackages>
 	<excludedpackages>
 		<excludedpackage version="7.0.0 Alpha 1">com.woltlab.wcf</excludedpackage>
@@ -35,6 +38,7 @@
 		<instruction type="page">page.xml</instruction>
 		<instruction type="menuItem">menuItem.xml</instruction>
 		<instruction type="cronjob">cronjob.xml</instruction>
+		<instruction type="eventListener">eventListener.xml</instruction>
 	</instructions>
 	<instructions type="update" fromversion="0.*">
 		<instruction type="file">files.tar</instruction>
@@ -48,5 +52,6 @@
 		<instruction type="page">page.xml</instruction>
 		<instruction type="menuItem">menuItem.xml</instruction>
 		<instruction type="cronjob">cronjob.xml</instruction>
+		<instruction type="eventListener">eventListener.xml</instruction>
 	</instructions>
 </package>

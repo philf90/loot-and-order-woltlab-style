@@ -15,5 +15,13 @@
 			<permissions>mod.lootandorder.canViewApplications</permissions>
 			<preset>1</preset>
 		</event>
+		<!-- Übernahme ins Benutzerkonto (E15, ab 0.2.0) -->
+		<event>
+			<name>claimed</name>
+			<objecttype>de.pf90.lootandorder.application.notification</objecttype>
+			<classname>wcf\system\user\notification\event\LootAndOrderApplicationUserNotificationEvent</classname>
+			<permissions>mod.lootandorder.canViewApplications</permissions>
+			<preset>1</preset>
+		</event>
 	</import>
 </data>

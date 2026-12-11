@@ -3,6 +3,7 @@
 namespace wcf\form;
 
 use Laminas\Diactoros\Response\RedirectResponse;
+use wcf\action\LootAndOrderApplicationClaimAction;
 use wcf\action\LootAndOrderApplicationWithdrawAction;
 use wcf\data\lootandorder\application\Application;
 use wcf\data\lootandorder\application\message\ApplicationMessageList;
@@ -11,6 +12,7 @@ use wcf\system\exception\NamedUserException;
 use wcf\system\flood\FloodControl;
 use wcf\system\form\builder\field\CaptchaFormField;
 use wcf\system\form\builder\field\MultilineTextFormField;
+use wcf\system\lootandorder\application\ApplicationArmory;
 use wcf\system\lootandorder\application\ApplicationRules;
 use wcf\system\lootandorder\application\ApplicationService;
 use wcf\system\request\LinkHandler;
@@ -19,8 +21,9 @@ use wcf\util\HtmlString;
 use wcf\util\StringUtil;
 
 /**
- * Statusseite des Bewerbers (docs/application-concept.md §6.2): eigene Angaben, Status, Nachrichten der Gilde; Antwort
- * (Klartext, Captcha für Gäste, Flood Control) und Zurückziehen. Zugang über den geheimen Link (`key`) oder, für
+ * Statusseite des Bewerbers (docs/application-concept.md §6.2): eigene Angaben, Status, Armory des Charakters (E17, ab
+ * 0.2.0), Nachrichten der Gilde; Antwort (Klartext, Captcha für Gäste, Flood Control) und Zurückziehen. Nach der
+ * Annahme die Übernahme ins Benutzerkonto (E13, LootAndOrderApplicationClaimAction). Zugang über den geheimen Link (`key`) oder, für
  * angemeldete Bewerber (E8), über das eigene Konto. Interne Kommentare der Gilde werden hier nie geladen.
  *
  * Unbekannte oder ungültige Links ergeben „Seite nicht gefunden“, damit sich nicht erkennen lässt, ob es einen Link gab.
@@ -56,6 +59,10 @@ class LootAndOrderApplicationStatusForm extends AbstractFormBuilderForm
         }
 
         $this->application = $application;
+        if ($this->key !== '') {
+            // Bilder der Armory ohne den Link in ihrer Adresse (ApplicationArmory::canViewImages())
+            ApplicationArmory::grantAccess($application);
+        }
     }
 
     #[\Override]
@@ -131,7 +138,11 @@ class LootAndOrderApplicationStatusForm extends AbstractFormBuilderForm
             'statusLink' => $this->getOwnLink(),
             'key' => $this->key,
             'withdrawAction' => LinkHandler::getInstance()->getControllerLink(LootAndOrderApplicationWithdrawAction::class),
-        ]);
+            // Übernahme ins Benutzerkonto (E13): nur über den geheimen Link
+            'canClaim' => $this->key !== '' && $this->application->canBeClaimed(),
+            'claimAction' => LinkHandler::getInstance()->getControllerLink(LootAndOrderApplicationClaimAction::class),
+            'registerDisabled' => (bool)\REGISTER_DISABLED,
+        ] + ApplicationArmory::getTemplateVariables($this->application));
     }
 
     private function getOwnLink(): string

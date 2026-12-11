@@ -150,3 +150,29 @@ Echte Abrufe für drei Gildenmitglieder, alle HTTP 200; bereinigt in `tests/fixt
   `https://render.worldofwarcraft.com/forever-eu/icons/56/<fileDataID>.jpg`; `/data/wow/item/{id}` liefert 404.
 - Ganzkörperbild `main-raw`: PNG 1600 × 1200 mit transparentem Grund; Figur des Gildenmeisters bei x 497–940,
   y 414–975 (333 954 Byte). Das Roster schneidet es auf die Figur zu (516 × 628, WebP 22 770 Byte).
+
+## 6. Klassen-, Volks- und Rollen-Symbole (Roster 0.8.4, 2026-12-11)
+
+Eigene Abrufe für die Symbole im Bewerbungsformular (Bewerbungen 0.2.1). Zugangsdaten wie in Abschnitt 1
+(Netzwerk-Secret für `oauth.battle.net`, Token nur im Scratchpad); Namespace `static-forever-eu`.
+- `GET /data/wow/media/playable-class/{id}` → **200 für alle 9 Klassen**, je ein Asset `key: icon` unter
+  `https://render.worldofwarcraft.com/forever-eu/icons/56/<fileDataID>.jpg` (1 → 626008, 2 → 626003, 3 → 626000,
+  4 → 626005, 5 → 626004, 7 → 626006, 8 → 626001, 9 → 626007, 11 → 625999), JPEG 56 × 56. Bereinigt in
+  `tests/fixtures/blizzard-forever/playable-class-media-1.json`.
+- `GET /data/wow/media/playable-race/2` → **404**; `/data/wow/playable-race/{id}` enthält keinen Medienverweis.
+  Die API liefert also **keine Volks-Symbole**.
+- Volks-Symbole liegen auf Blizzards Bildserver unter den Dateinamen der Spieldateien, im selben Verzeichnis wie die
+  Klassensymbole (`…/forever-eu/icons/56/`). Einzeln geprüft (GET ohne Anmeldung): **200** für `race_human_male`,
+  `race_orc_male`, `race_dwarf_male`, `race_undead_male`, `race_tauren_male`, `race_gnome_male`, `race_troll_male`;
+  **403** (Bildserver-Antwort für unbekannte Dateien) für `race_scourge_male`, `race_orc_female`,
+  `race_nightelf_male`, `race_night_elf_male`, `race_nightelf_female`, `race_night-elf_male`, `race_skyborne_male`,
+  `race_skyborn_male`, `race_skyborne`, `race_windformer_male`, `race_skyborne_windshaper_male`,
+  `race_highborne_male`. Für Nachtelf (4) und die beiden Himmelsgeborenen-Völker (95, 96) ist **kein Symbol
+  belegt**; weibliche Varianten fehlen unter `forever-eu`.
+- `GET /data/wow/playable-specialization/375` enthält **kein Feld `role`**; `/data/wow/media/playable-specialization/{id}`
+  liefert nur das Symbol der Spezialisierung. **Rollen-Symbole (Tank/Heiler/Schaden) gibt es in der API nicht**;
+  im Spiel sind sie Teil einer Oberflächen-Textur, nicht der Symboldateien unter `icons/56/`.
+- Fraktion der Völker (`/data/wow/playable-race/{id}`): Horde 2 Orc, 5 Untoter, 6 Tauren, 8 Troll,
+  96 „Himmelsgeborener der Windformer“; Allianz u. a. 95 „Himmelsgeborener des Hohen Ordens“.
+- Anzahl Abrufe: 1 Token, 22 API-Abrufe (dazu 1 ohne Token → 404), 29 Bildserver-Abrufe (≥ 0,5 s Abstand); dazu ein Lauf von
+  `CharacterArmory::storeGameIcons()` in der lokalen Instanz (9 Klassenmedien, 16 Bilder).

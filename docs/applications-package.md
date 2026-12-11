@@ -5,13 +5,384 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 2026-12-10: „Ja, Stufe 1 nach diesem Konzept umsetzen.“ Quelle `packages/applications/`, Build
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
-Stand: **0.1.2 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-10, Update von Paket 19)**, auf der Zielseite installiert (2026-12-10, Paket 14; Abschnitt „0.1.2 auf der Zielseite“). Die echte
-Anmeldung mit Battle.net hat der Inhaber unter 0.1.0 bis zur Charakterauswahl durchlaufen (Abschnitt „Rückmeldung zu
-0.1.0“).
+Stand: **0.2.2 (Status-Schnellaktion in der Plakette der Detailseite) gebaut, lokal getestet und auf der Testinstanz
+installiert (2026-12-11, Update von Paket 19; Abschnitt „0.2.2 auf der Testinstanz“), vom Inhaber abgenommen
+(2026-12-11: „Bewerbungen 0.2.2 abgenommen, PR vorbereiten“)**; braucht Roster 0.8.4. Zuletzt veröffentlicht: 0.1.2
+(PR #8, `releases/applications/0.1.2/`, Tag `applications-v0.1.2`); auf der Zielseite ist 0.1.2 installiert
+(2026-12-10, Paket 14; Abschnitt „0.1.2 auf der Zielseite“). Die echte Anmeldung mit Battle.net hat der Inhaber unter
+0.1.0 bis zur Charakterauswahl durchlaufen (Abschnitt „Rückmeldung zu 0.1.0“).
 
 - 0.1.0: Grundumfang (Konzept 6.8 Stufe 1).
 - 0.1.1: Charaktere mit Vor- und Nachnamen.
 - 0.1.2: Status als farbige Plakette (Badge) im Stil der Seite.
+- 0.2.0: Stufe 2: Übernahme einer angenommenen Bewerbung ins Benutzerkonto (E13–E16) und Armory des Charakters (E17).
+- 0.2.1: Link in der Erfolgsmeldung bricht auf dem Handy um; Klassen-, Volks- und Rollen-Symbole im Formular.
+- 0.2.2: Status-Schnellaktion: Pfeil mit Auswahlmenü in der Status-Plakette der Detailseite.
+
+## 0.2.2 auf der Testinstanz (2026-12-11)
+
+Freigabe: „ja, installieren“ (2026-12-11). Archiv aus dem CI-Lauf 48738443496 (Commit `b629113`), SHA-256 `1decf618…` =
+lokal getesteter Build. Konto `claude_test`, `LO_POST_GAP_MS=20000`.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 07:43:30–07:45:42 | `install-package.cjs` (Paket 19: 0.2.1 → 0.2.2) | POST 200, `step=success`; Paketliste 0.2.2; 0 Seitenfehler |
+| 07:46 | `claude_test`, nur GET; Menü nur geöffnet, nichts ausgewählt | Liste 200, Plakette dort unverändert (`span`); Detailseite der Testbewerbung 200: Plakette mit Pfeil (Status „Eingegangen“, 28 px), normale Plakette im Kopf ersetzt; Menü mit In Prüfung, Angenommen, Abgelehnt, Rückfrage bei Annehmen/Ablehnen; Formulare unter „Aktionen“ vorhanden; iPhone 13: Plakette endet bei 226 px, kein waagrechtes Scrollen; 0 Skriptfehler, 0 HTTP-Fehler, **0 POST nach der Anmeldung** |
+
+Kein Status geändert. `claude_test` darf dem Bewerber schreiben (Nachrichtenformular vorhanden), aber die
+vorbereiteten Texte für Annahme und Ablehnung sind auf der Testinstanz leer (Länge 0, ACP-Optionen unverändert). Der
+Dialog zeigt das Häkchen „Vorbereitete Nachricht …“ daher erst, wenn im ACP ein Text eingetragen ist; ohne Text ändert
+er nur den Status.
+
+Befund beim Prüfen (Core-Verhalten, nicht geändert): Wird das Menü **mit der Maus** geöffnet, schließt Escape es nicht.
+`WoltLabSuite/Core/Ui/Dropdown/Simple` setzt bei Mausklicks `disableAutoFocus`, der Fokus bleibt auf dem Umschalter,
+und Escape wird nur ausgewertet, wenn ein Menüeintrag den Fokus hat; das gilt für alle einfachen Dropdowns des Core.
+Mit der Maus schließt ein Klick daneben (lokal geprüft), mit der Tastatur Escape (Tests 0.2.2).
+
+### Annahme und Übernahme durch den Inhaber; Aktivierungsmail (2026-12-11, geprüft 07:57–08:00 UTC, nur GET)
+
+Der Inhaber hat seine Testbewerbung angenommen und über den Statuslink „Konto anlegen und Bewerbung übernehmen“ ein
+Konto registriert.
+
+- **Bewerbung:** Status „Angenommen“; Verlauf „Bewerbung eingegangen – Angenommen – In ein Benutzerkonto übernommen“;
+  Hinweis „Übernommen in das Benutzerkonto …“, Charakterdaten und Armory entfernt (E16). Übernahme mit
+  Registrierung damit auf der Testinstanz belegt.
+- **Konto:** neue Benutzer-ID 9, registriert am 2026-12-11, **nicht aktiviert**, E-Mail nicht bestätigt
+  (ACP-Benutzerliste `data-enabled=false`, `data-email-confirmed=false`). Aktivierung laut Option
+  „Benutzer aktiviert sich durch E-Mail-Bestätigung“ (`REGISTER_ACTIVATION_METHOD` = 1).
+- **Aktivierungsmail:** vom Core erzeugt und **nicht zugestellt**. E-Mail-Protokoll des ACP (einziger Eintrag der
+  Instanz): Betreff „Aktivierung der Reg…“ (der Core kürzt im Protokoll auf 20 Zeichen), Empfänger = Konto 9, erzeugt
+  2026-12-11 08:53:26 MEZ, Status **„Vorübergehendes Problem“**, Meldung **`mail() returned false`**.
+  Versandart `php` (PHP-Funktion `mail()`, `sendmail_path = /usr/sbin/sendmail -t -i`, `mail` nicht in
+  `disable_functions`), Parameter `-f` mit der Absenderadresse eingeschaltet; die Absenderadresse liegt nicht unter
+  der Domain der Website.
+- **Einordnung:** `PhpEmailTransport` meldet `mail() returned false`, wenn der Aufruf des Mailprogramms des Servers
+  scheitert. Warum, steht nur in den Protokollen des Servers (nicht lesbar). Mögliche Ursachen, nicht belegt: Das
+  Mailprogramm lehnt die Absenderadresse mit `-f` ab, oder es funktioniert in diesem Hosting nicht. Das Paket ist
+  nicht beteiligt: `RegisterForm::save()` schickt die Mail vor dem Ereignis `saved`, in dem
+  `LootAndOrderApplicationRegisterListener` die Bewerbung übernimmt, und das Protokoll zeigt, dass die Mail erzeugt
+  und versucht wurde. Da es der einzige Eintrag im Protokoll ist (Aufbewahrung 30 Tage, Instanz seit 2026-12-07),
+  ist auf der Testinstanz bisher kein Mailversand belegt; Benachrichtigungen per E-Mail (auch des Pakets) sind
+  ebenso betroffen.
+- **Wiederholung:** Der Core versucht die Zustellung bis zu 25-mal mit wachsenden Abständen (15 min, 45 min, 1 h,
+  2 h, … bis 24 h; `EmailDeliveryBackgroundJob`). Wird der Versand repariert, kann die Mail noch ankommen.
+
+### Konto 9 freigeschaltet; SMTP-Versand (2026-12-11, 08:01–08:03 UTC)
+
+Freigabe: „Ja, Konto 9 freischalten“ (2026-12-11). Der Inhaber hatte die Versandart inzwischen auf SMTP umgestellt.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 08:01:17 | ACP-Benutzerliste → Konto 9 → „Aktivieren“ (`UserAction::enable`, 1 POST `ajax-proxy`, HTTP 200) | `data-enabled` false → true; „E-Mail bestätigt“ bleibt false (bei Aktivierung durch E-Mail setzt `enable` sie nicht); 0 Skriptfehler |
+| 08:01:15 (Zeit des Protokolleintrags) | Core erzeugt die Mail „Benutzerkonto … wurde freigeschaltet“ (`email_adminActivation`) | E-Mail-Protokoll Eintrag 2, „Wartend“ |
+| 08:02:38 | Frontend-Seite aufgerufen; die Seite löste die Hintergrund-Warteschlange selbst aus (`background-queue-perform`, HTTP 200) | Eintrag 2 **„Endgültig fehlgeschlagen“**: SMTP-Antwort **553 5.7.1 „Sender address rejected: not owned by user“** auf `RCPT TO` |
+
+**Ursache belegt:** Der SMTP-Server nimmt nur Absenderadressen an, die dem angemeldeten SMTP-Benutzer gehören. In den
+ACP-Optionen ist die Absenderadresse nicht gleich dem SMTP-Benutzer und liegt nicht unter dessen Domain (Vergleich nur
+als Ja/Nein ausgelesen; Port 587, Verschlüsselung `encrypt`). Abhilfe: im ACP (Optionen → Allgemein → E-Mail) als
+Absenderadresse die Adresse des SMTP-Kontos oder eine Adresse eintragen, die diesem Konto gehört (Alias). Ein
+SMTP-Fehler der Klasse 5xx ist endgültig: Der Core versucht solche Mails nicht erneut (Eintrag 2 ist verloren). Die
+Aktivierungsmail (Eintrag 1, noch „Vorübergehendes Problem“ vom `mail()`-Versuch) ist für den nächsten Versuch fällig
+und scheitert mit derselben Einstellung ebenso endgültig; nach der Freischaltung wird sie nicht mehr gebraucht.
+
+### Absenderadresse angepasst (2026-12-11, 08:14–08:16 UTC)
+
+Der Inhaber hat die Absenderadresse angepasst. Prüfung: Absenderadresse = SMTP-Benutzer (vorher nein). Warteschlange
+um 08:15:06 einmal über einen Frontend-Seitenaufruf ausgelöst (`background-queue-perform`, HTTP 200): Die
+Aktivierungsmail (Eintrag 1) ist beim fälligen Wiederholungsversuch über SMTP ebenfalls mit **553 5.7.1** endgültig
+gescheitert. Die abgelehnte Absenderadresse in der Meldung ist **nicht** die aktuelle (auch andere Domain; Vergleich nur
+als Ja/Nein). Grund: `Email::getSender()` übernimmt `MAIL_FROM_ADDRESS` beim Erzeugen der Mail, und der
+Warteschlangen-Auftrag behält diesen Absender bei jedem Versuch. Die Korrektur wirkt nur auf neu erzeugte Mails und ist
+damit noch nicht geprüft; dafür braucht es eine neue Mail.
+
+### Testmail an Konto 9 (2026-12-11, 08:18–08:21 UTC)
+
+Freigabe: „Ja, Testmail an Konto 9 schicken“ (2026-12-11). ACP „E-Mail senden“ (`UserMailForm`, `user-mail/&id=9`),
+Empfängerfeld vor dem Absenden geprüft (genau 1 Empfänger), Betreff „Testmail (Loot & Order)“, Text ohne Inhalt von
+Belang. 3 POST im Abstand von 20 s (08:18:48 Formular, 08:19:08 und 08:19:28 Worker), Worker 100 %, 0 Skriptfehler.
+
+Ergebnis im E-Mail-Protokoll: Eintrag 3, erzeugt 09:19:29 MEZ, Betreff „Testmail (Loot & Or…“, Empfänger-Link auf
+Benutzer 9, Status **„Versand erfolgt“**, Antwort des SMTP-Servers **„2.0.0 Ok: queued as …“**. Der SMTP-Versand mit der
+angepassten Absenderadresse ist damit belegt. Der Inhaber hat bestätigt: „Testmail ist angekommen“ (2026-12-11).
+
+### E-Mail-Bestätigung für Konto 9 (2026-12-11, 08:23 UTC)
+
+Freigabe: „Ja, E-Mail-Bestätigung für Konto 9 setzen“ (2026-12-11). ACP-Benutzerliste → Konto 9 → „E-Mail-Adresse
+bestätigen“ (`UserAction::confirmEmail`, 1 POST `ajax-proxy`, HTTP 200): `data-email-confirmed` false → true, Konto
+weiter aktiv, 0 Skriptfehler. Nebenwirkung des Core: `confirmEmail` ruft bei Aktivierung ohne Administrator
+anschließend `enable()` auf, das erneut die Mail „Benutzerkonto … wurde freigeschaltet“ erzeugt (E-Mail-Protokoll
+Eintrag 4, 09:23:16 MEZ, zunächst „Wartend“; beim nächsten Abarbeiten der Warteschlange durch einen Seitenaufruf
+verschickt, von mir nicht ausgelöst). Stand 08:26 UTC: Eintrag 4 „Versand erfolgt“ („2.0.0 Ok: queued as …“); der
+Inhaber hat die Ankunft bestätigt („Jetzt kam die Mail an“). Die Verzögerung kam daher, dass die Warteschlange erst bei
+einem Seitenaufruf läuft (`BootstrapFrontend`: etwa jeder zehnte Aufruf oder erzwungen in der erzeugenden Sitzung).
+
+## Versionshinweise 0.2.2 (2026-12-11)
+
+Wunsch des Inhabers vom 2026-12-11 (mit Bildschirmfoto der Detailseite): „Quick Actions im Status Badge. Im Status
+Badge sollte für die Admins und Offiziere, Rollen die Bewerbungen bearbeiten dürfen, ein Pfeil mit Dropdown in der
+rechten Seite des Badges sein um per Quick Action den Status zu ändern.“
+
+- **Wer:** nur mit dem Recht „Kann Status ändern“ (`mod.lootandorder.canChangeApplicationStatus`; auf der Testinstanz
+  Administratoren, Moderatoren und Offiziere). Alle anderen sehen die Plakette wie bisher; die Statusseite des
+  Bewerbers und die Liste sind unverändert.
+- **Wo:** Plakette im Kopf der Detailseite der Gilde. Rechts in der Plakette ein abgetrennter Pfeil
+  (`chevron-down`, Font Awesome des Core); die ganze Plakette öffnet das Menü, damit die Fläche auf dem Handy groß
+  genug ist. Menü (Dropdown des Core, `WoltLabSuite/Core/Ui/Dropdown/Simple`): In Prüfung, Angenommen, Abgelehnt mit
+  farbigem Punkt; der aktuelle Status ist markiert und bewirkt nichts. „Eingegangen“ ist kein Ziel (wie bisher,
+  `ApplicationRules::canChangeStatus`).
+- **Ablauf:** „In Prüfung“ wird sofort gespeichert (wie die Schaltfläche unter „Aktionen“, ohne Nachricht).
+  „Angenommen“ und „Abgelehnt“ fragen nach (Bestätigungsdialog des Core, `confirmationFactory().custom()`); ist ein
+  vorbereiteter Text im ACP hinterlegt und darf der Benutzer dem Bewerber schreiben, zeigt der Dialog den Text und
+  ein vorbelegtes Häkchen „Vorbereitete Nachricht an den Bewerber senden“ (wie das Formular unter „Aktionen“). Eine
+  eigene Nachricht schreibt man weiterhin unter „Aktionen“; darauf weist der Dialog hin.
+- **Technik:** Kein neuer Server-Code für das Speichern: Die Schnellaktion sendet dasselbe POST-Formular mit
+  Sicherheitstoken an `LootAndOrderApplicationManageAction` (`do=status`), die Rechte und Regeln dort gelten
+  unverändert. Der Core gibt die Beschreibung im Seitenkopf als `<p>` aus; ein `<ul>` darin wäre ungültig und würde
+  vom Browser aus dem Absatz geschoben. Plakette mit Menü stehen deshalb in einem `<template>` und ersetzen per
+  Skript die normale Plakette; ohne JavaScript bleibt die normale Plakette, die Aktionen unten funktionieren weiter.
+- Build: Die Prüfung der Sprachvariablen kennt die zusammengesetzten Namen `…status.quick.confirm.accepted|rejected`.
+
+## Tests 0.2.2 (lokal, 2026-12-11)
+
+Lokale Instanz mit Core 6.2.9, Roster 0.8.4; Update 0.2.1 → 0.2.2 `step=success`. Erfundene Bewerbungen (M01, M02).
+Für die Tests vorübergehend gesetzt und danach zurückgesetzt: vorbereitete Texte für Annahme/Ablehnung (lokal leer)
+und „Kann Bewerbungen sehen“ für eine lokale Testgruppe ohne „Kann Status ändern“; Stil Loot & Order 1.0.2 aus
+`releases/` (Prüfsumme gleich) für die Darstellungsprüfung installiert und wieder deinstalliert.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Administrator, 1440 px (Core-Stil und Loot-&-Order-Stil) | 30/30: Plakette ist Schaltfläche mit Pfeil, `aria-haspopup`/`aria-expanded`, `aria-label` „Status ändern: …“; Menü mit 3 Zielen; „In Prüfung“ ohne Rückfrage gespeichert (Verlauf +1, keine Nachricht); Klick auf den aktuellen Status ohne Wirkung; „Bewerbung annehmen?“ mit vorbelegtem Häkchen und Vorschau (Zeilenumbruch erhalten); Abbrechen ändert nichts; Annehmen ohne Häkchen: Status ohne Nachricht; Ablehnen mit Häkchen: Nachricht = vorbereiteter Text; Verlauf vollständig; 0 Skriptfehler, 0 HTTP-Fehler |
+| iPhone 13 (Emulation) | Plakette 28 px hoch, innerhalb 390 px; Menü innerhalb des Bildschirms; kein waagrechtes Scrollen |
+| Tastatur | Enter öffnet, Fokus auf dem aktuellen Status; Escape schließt, Fokus zurück auf der Plakette; Pfeiltasten + Enter wählt einen Eintrag und speichert |
+| Benutzer ohne „Kann Status ändern“ | 7/7: normale Plakette, kein Menü, kein Formular, kein Template |
+| Ohne JavaScript | 7/7: normale Plakette, Template inert, Absatz im Seitenkopf vollständig |
+| Formular „Ablehnen“ unter „Aktionen“, Liste | vorbelegt, eigener Text gespeichert; Plaketten der Liste unverändert |
+| Build | Regeltest 57/57, Sprachvariablen 147/147, SCSS kompiliert; Archiv 45 914 B, SHA-256 `1decf618…` (= getestete Installation) |
+
+Beim Testen gefunden und behoben: `line-height: inherit` auf der Schaltfläche machte die Plakette 31 statt 28 px hoch
+(höher als die normale Plakette); entfernt, beide jetzt 27,9 px. Der hellblaue Schleier über der Plakette in der
+iPhone-Emulation war die Touch-Hervorhebung von Chromium (`-webkit-tap-highlight-color`), nach 1,5 s verschwunden;
+kein Stil des Pakets.
+
+**Nicht geprüft:** Safari auf einem echten iPhone; der vorhandene Ende-zu-Ende-Test aus 0.2.0 lief nicht (sein
+Hilfsskript liegt nicht mehr in der lokalen Instanz; ein Fehlstart löschte die lokalen Testbewerbungen, danach neu
+angelegt). Die unveränderten Formulare unter „Aktionen“ sind einzeln geprüft (oben).
+
+## 0.2.1 auf der Testinstanz (2026-12-11)
+
+Freigabe: „Ja“ (2026-12-11). Archiv aus dem CI-Lauf 48731606409 (Commit `e886cc9`), SHA-256 `06599dc0…` = lokaler
+Build. Konto `claude_test`, `LO_POST_GAP_MS=20000`. Vorher Roster 0.8.4 (`docs/roster-package.md`).
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 07:07:07–07:09:16 | `install-package.cjs` (Paket 19: 0.2.0 → 0.2.1) | 7 POST; Paketliste danach (GET) 0.2.1, ebenso Roster 0.8.4, Stil 1.0.2, Avatare 1.1.0 |
+| 07:10 | Gast, nur GET | „Bewerbung“ 200; Statusseite mit falschem Schlüssel 404; Armory-Bild ohne Berechtigung 404 |
+| 07:10 | `claude_test`, nur GET | Liste 200, **0 Bewerbungen** (am 2026-12-10 noch 1, angenommen); Ergebnis des Wartungslaufs mit „Armory: …“; 0 Skriptfehler, 0 HTTP-5xx |
+
+Die Bewerbung vom 2026-12-10 ist nicht mehr vorhanden. Warum, lässt sich nur lesend nicht belegen (eine gelöschte
+Bewerbung hinterlässt keinen Verlauf; Fristablauf scheidet aus, angenommene Bewerbungen werden erst 30 Tage nach der
+Entscheidung gelöscht). Symbole, Formular und Umbruch auf dem Handy prüft der Inhaber mit einer neuen Testbewerbung;
+die Symbole werden dabei beim ersten Aufruf des Formulars über die API geholt.
+
+**Testbewerbung des Inhabers (2026-12-11, geprüft 07:21–07:30 UTC, `claude_test`, nur GET und Klicks ohne Speichern):**
+
+| Prüfung | Ergebnis |
+|---|---|
+| Liste | 1 Bewerbung, Plakette „Eingegangen“ (`new`); Wartungslauf „Armory: 0 abgerufen, 0 ohne Ergebnis, 0 Einträge gelöscht“ |
+| Detailseite der Gilde | 200; Armory-Abschnitt mit Avatar und Ganzkörperbild, 19 Plätze, Bilder 18/18 geladen, **kein Hinweis** (Status `ok`, also echter Abruf beim Absenden); Werte, Talente, Berufe (3 Panels, 7 Wertegruppen, 28 Werte, 5 Berufe); 16 Tooltip-Plätze, Tooltip bei Mausberührung und Dialog beim Klick öffnen sich; 0 Skriptfehler, 0 HTTP-Fehler, 0 fremde Hosts |
+| Symbole (beim Aufruf des Formulars über die echte API geholt) | Klasse 1, 2, 3, 7, 8, 11 → 200; Volk 2, 5, 6, 8 → 200; Klasse 4, 5, 9 → 404 (kommen unter den Charakteren des Kontos nicht vor, werden nur bei Bedarf geholt); Volk 96 → 404 (kein Symbol vorhanden, erwartet) |
+
+Nicht von mir geprüft: Darstellung von Erfolgsmeldung und Formular auf dem iPhone (sieht nur der Inhaber) und die
+Statusseite selbst (braucht den geheimen Link aus der Erfolgsmeldung).
+
+## Versionshinweise 0.2.1 (2026-12-11)
+
+Rückmeldung des Inhabers vom 2026-12-11 mit zwei iPhone-Bildschirmfotos der Testinstanz (0.2.0): „Der Text in der
+grünen Box bricht nicht sauber um, betrifft sowohl Text als auch den Link. Visuell muss noch ein bisschen
+nachgearbeitet werden bei der Auswahl der Charakter und der Rollen. Es sollen unterstützende Icons eingebaut werden.
+Suche und implementiere im besten Fall kleine offizielle Icons für die Rollen (Tank, Heiler, Schaden) und für die
+jeweiligen Klassen und Rassen. Die Icons für Klasse und Rasse sollen bei der Charakterauswahl stehen, Rolle bei der
+gewünschten Rolle.“
+
+- **Umbruch der Erfolgsmeldung** (Statusseite nach dem Absenden): Ursache war der Core-Baustein
+  `woltlab-core-notice` – ein Raster `grid-template-columns: max-content auto`, dessen Textspalte so breit wird wie
+  das längste nicht trennbare Wort, hier der Link mit dem 40-stelligen Schlüssel. Der Link (`.lootAndOrderApplication__link`)
+  darf jetzt an jeder Stelle umbrechen (`overflow-wrap: anywhere`, `word-break: break-all`); damit passt sich auch
+  der Text der Box an.
+- **Charakterauswahl:** vor jedem Charakter das **Klassen-Symbol** (offiziell über die Blizzard-API) und das
+  **Volks-Symbol** (Blizzards Bildserver; die API hat keinen Endpunkt dafür), beide 24 px, lokal gespeichert und
+  ausgeliefert vom Roster-Paket 0.8.4 (der Browser lädt nichts von Blizzard). Fehlende Symbole holt das Formular beim
+  Aufruf einmalig über die API; ein Fehler wird protokolliert, das Formular erscheint dann ohne diese Symbole.
+  **Für Nachtelf und beide Himmelsgeborenen-Völker gibt es kein belegtes Symbol** (`docs/blizzard-api-forever.md`
+  Abschnitt 6); dort steht nur das Klassen-Symbol, der Platz des Volks-Symbols bleibt frei, damit die Texte bündig
+  sind. Die Symbole sind Schmuck (`alt=""`, Klasse und Volk stehen im Text; `title` mit dem Namen).
+- **Rollen:** Symbole aus Font Awesome 6 des Core (Free, solid): Tank `shield-halved`, Heiler `kit-medical`,
+  Schaden `burst` (`ApplicationRules::ROLE_ICONS`), Farbe `--wcfContentLink` des Stils. **Keine offiziellen
+  Rollen-Symbole:** Die Blizzard-API liefert keine (auch kein Rollenfeld in den Spezialisierungen von WoW Forever),
+  und Bilder aus Spieldateien von Drittseiten werden nicht verwendet.
+- Neues Template `__lootAndOrderApplicationOption.tpl` für die Beschriftungen (Texte maskiert); Layout in
+  `style/lootAndOrderApplication.scss` (Auswahlknopf, Symbole und Text nebeneinander, Text bricht um).
+- **Befund beim Testen und behoben:** Die Core-Regel `dl:not(.plain) > dd > label { display: block }` ist spezifischer
+  als ein einfacher Selektor; Symbole und Text standen deshalb unter dem Auswahlknopf. Danach wurde ein Auswahlknopf
+  neben einem langen Text gestaucht. Beides im SCSS behoben (längerer Selektor, `flex: 0 0 auto` für den Knopf).
+- Keine Sprach-, Tabellen- oder Rechteänderung. Paket (lokaler Build) 43 607 Byte, SHA-256
+  `06599dc0f0d9297d0ac88ed82da26d25a1ac99d5af0fb616b918a48c39a75882`.
+
+## Tests 0.2.1 (lokal, 2026-12-11)
+
+Lokale Instanz mit Core 6.2.9, Stil Loot & Order 1.0.2 (aus `releases/`, Prüfsumme gleich), Roster 0.8.4. Erfundene
+Charakterauswahl in der Sitzung (M01–M06 mit denselben Klasse/Volk-Paaren wie auf dem Bildschirmfoto des Inhabers:
+Paladin/Untoter, Schamane/Orc, Jäger/Windformer, Magier/Troll, Druide/Tauren, Krieger/Tauren) über ein vorübergehendes
+Hilfsskript, danach gelöscht.
+
+- **Vorher (0.2.0), iPhone 13 (390 px):** Erfolgsmeldung bis 378 px breit, Text und Link reichen bis 496 px –
+  Fehlerbild des Inhabers nachgestellt.
+- **Nachher (0.2.1):** Text und Link enden bei 367 px innerhalb der Box (378 px), kein waagrechtes Scrollen; am
+  Desktop (1440 px) ebenfalls innerhalb der Box (1383 von 1404 px).
+- Formular (iPhone 13 und 1440 px): 6 Charaktere, 11/11 Symbole geladen (5 × Klasse + Volk, 1 × nur Klasse für
+  Windformer), 3 Rollen-Symbole (`shield-halved`, `kit-medical`, `burst`), Auswahlknopf, Symbole und Text in einer
+  Zeile, lange Texte umbrochen und bündig; 0 Skriptfehler, 0 HTTP-Fehler, 0 Anfragen an fremde Hosts. Absenden mit
+  der Rolle Heiler: gespeichert `healer`, Weiterleitung zur Statusseite mit Link.
+- Update-Pfad: 0.1.2 aus `releases/` (Prüfsumme gleich) → 0.2.1 (Endstand) `step=success`; davor lief auch 0.2.0 →
+  0.2.1 (Zwischenstand vor den beiden SCSS-Korrekturen) durch.
+- Build: Regeltest 57/57, Sprachvariablen 142/142, SCSS kompiliert.
+- **Nicht geprüft:** der Abruf fehlender Symbole durch das Formular selbst mit eingetragenem API-Client (lokal ist
+  keiner eingetragen; geprüft sind `storeGameIcons()` mit Testdaten und einmal echt, siehe Roster „Tests 0.8.4“, und
+  der Weg ohne API-Client, der nur gespeicherte Symbole zeigt); Safari auf einem echten iPhone (nur Chromium mit
+  iPhone-13-Emulation).
+
+## Versionshinweise 0.2.0 (2026-12-10)
+
+Auftrag des Inhabers vom 2026-12-10: „Ja zu allen drei Empfehlungen, Stufe 2 umsetzen.“ Grundlage:
+`docs/application-concept.md` §9 (E13–E17). Voraussetzung: **Roster-Paket ab 0.8.3** (geteilte Armory-Bausteine,
+`docs/roster-package.md` „Versionshinweise 0.8.3“). Das Update kommt aus jeder 0.1.x (`fromversion="0.*"`).
+
+### Übernahme ins Benutzerkonto (E13–E16)
+
+- Auf der Statusseite einer **angenommenen** Bewerbung ohne Konto erscheint ein Kasten „Bewerbung übernehmen“, nur
+  beim Aufruf über den geheimen Link (E13):
+  - **Gast:** Schaltfläche „Konto anlegen und Bewerbung übernehmen“. Die Bewerbung wird in der Sitzung vorgemerkt
+    (Bewerbungs-ID und Hash des Links), dann geht es zur Registrierung des Core. Nach erfolgreicher Registrierung
+    ordnet ein Listener auf `RegisterForm`/`saved` die Bewerbung dem neuen Konto zu. Damit die Vormerkung den
+    Benutzerwechsel der Registrierung übersteht, meldet das Paket den Sitzungsschlüssel über das Core-Ereignis
+    `PreserveVariablesCollecting` an (Bootstrap-Datei). Nach der Registrierung leitet der Core zurück zur Statusseite
+    (ohne Link-Schlüssel; Parameter `url` der Registrierung). Ist die Registrierung im ACP abgeschaltet, erscheint
+    stattdessen ein Hinweis.
+  - **Angemeldet:** Schaltfläche „Bewerbung meinem Konto zuordnen“ mit Pflicht-Bestätigung.
+- Die Übernahme ist **einmalig** und hat keine eigene Frist (E14): Die Zuordnung ist eine einzelne, bedingte
+  Datenbank-Änderung (nur „angenommen“, ohne Konto, noch nicht übernommen); der geheime Link wird dabei ungültig
+  (neuer, nie angezeigter Hash). Danach sieht der Bewerber seine Bewerbung über sein Konto. Eine erneute Anmeldung mit
+  Battle.net stellt für eine übernommene Bewerbung **keinen** neuen Link mehr aus: Der Besitzer wird angemeldet zur
+  Statusseite geleitet, alle anderen bekommen den Hinweis, sich mit dem Benutzerkonto anzumelden.
+- **Keine automatische Gruppe** (E15). Benachrichtigung an alle mit „Kann Bewerbungen sehen“: „X hat sich
+  registriert und die Bewerbung von Y übernommen“ bzw. bei einem bestehenden Konto „X hat die Bewerbung von Y dem
+  eigenen Benutzerkonto zugeordnet“; der Link der Benachrichtigung führt zum Profil des Benutzers. Neuer
+  Verlaufseintrag „übernommen“.
+- **Daten** (E16): Bei der Übernahme werden die Charakterdaten der Bewerbung (Blizzard-ID, Slug, Stufe, Klasse, Volk)
+  und die Armory entfernt; Name, Freitext, Nachrichten, interne Kommentare und Verlauf bleiben. Die Bewerbung wird
+  **30 Tage nach der Übernahme** gelöscht (neue Spalte `claimTime`). Die Status- und die Detailseite zeigen den Hinweis,
+  dass die Charakterdaten mit der Übernahme entfernt wurden; die Detailseite verlinkt das Benutzerkonto.
+
+### Armory des Charakters (E17)
+
+- Die Statusseite (Bewerber) und die Detailseite (Gilde) zeigen die Armory des gewählten Charakters: Ausrüstungspuppe
+  mit 19 Slots und Tooltips, Figur, Kennzahlen, Werte, Talente, Berufe – dieselbe Darstellung wie im Roster (Bausteine
+  `__lootAndOrderArmoryDoll`/`__lootAndOrderArmoryPanels` aus Roster 0.8.3). Dazu ein Kopf mit Avatar, Abrufzeit und
+  Hinweisen (nicht eingerichtet, Fehler, noch kein Abruf, Charakter nicht gefunden, veraltet).
+- **Eigener Armory-Stand je Bewerbung** (Entscheidung „Ja zu allen drei Empfehlungen“): neue Tabellen
+  `wcf1_lootandorder_application_armory` (Daten, Abrufzeiten, Status) und `wcf1_lootandorder_application_image`
+  (Avatar und Figur). **Keine** Zeilen in der Charaktertabelle des Rosters; das Gilden-Roster bleibt unverändert.
+  Gegenstandssymbole liegen im gemeinsamen Bildspeicher des Rosters (sie enthalten keine personenbezogenen Daten).
+- **Abruf:** beim Absenden der Bewerbung (Fehler werden protokolliert, die Bewerbung wird trotzdem gespeichert), danach
+  durch den stündlichen Cronjob mit der Auffrischung nach E10: offene Bewerbungen alle 7 Tage, nach einem Fehler
+  frühestens nach einem Tag, höchstens 5 Abrufe je Lauf, Abbruch beim ersten API-Fehler. Daten werden nur übernommen,
+  wenn die Blizzard-Charakter-ID gleich ist.
+- **Bilder** über eine eigene Aktion `LootAndOrderApplicationArmoryImageAction` (`id`, `type`): nur für Benutzer mit
+  „Kann Bewerbungen sehen“, den Besitzer (Konto) oder eine Sitzung, die die Statusseite mit gültigem Link geöffnet hat
+  (die letzten 10 Bewerbungen je Sitzung); sonst 404. Der geheime Link steht nie in einer Bild-URL. Nach der Übernahme
+  404. Eine Stunde Browser-Cache (`private`), ETag, `nosniff`, `noindex`.
+- **Löschen:** mit der Bewerbung (Fremdschlüssel), bei der Übernahme (E16), mit dem Entfernen der Charakterdaten
+  (E10) und nach 30 Tagen ohne erfolgreichen Abruf.
+- Das Ergebnis des Wartungslaufs unter der Liste nennt zusätzlich „Armory: n abgerufen, n ohne Ergebnis, n Einträge
+  gelöscht“.
+
+### Abweichungen und bewusste Entscheidungen
+
+- **Bildzugriff über die Sitzung statt über den Link in der URL.** Der Schlüssel in Bild-URLs würde in Browser-Verlauf,
+  Cache und Protokollen landen. Stattdessen merkt sich die Sitzung, welche Statusseiten mit gültigem Link geöffnet
+  wurden.
+- **Zwei Texte der Benachrichtigung** (registriert / bestehendes Konto zugeordnet). Das Konzept nennt nur den ersten;
+  für ein bestehendes Konto wäre „hat sich registriert“ falsch gewesen (Befund beim Testen).
+- **Befund beim Testen und behoben:** Die Paketbeschreibung (de/en je 262 Zeichen) war länger als die Spalte
+  `wcf1_package.packageDescription` (varchar 255); das Update brach im letzten Schritt mit HTTP 500 ab. Beide Texte
+  gekürzt (200/201 Zeichen); neue Build-Prüfung: Paketname und -beschreibung höchstens 255 Zeichen (Gegenprobe mit 256
+  Zeichen bricht ab).
+- **Weitere Build-Prüfungen** (`scripts/build-applications.sh`): `eventListener.xml` gegen das XSD, Klasse des
+  Listeners vorhanden, eingebundene Roster-Templates müssen im Roster-Paket liegen, Sprachvariablen
+  `wcf.lootandorder.armory.*` und `wcf.lootandorder.character.*` müssen in den Sprachdateien des Rosters stehen,
+  9 Verlaufsaktionen.
+- Sprachdateien: 142 Einträge je Sprache. Paket (lokaler Build) 42 063 Byte, SHA-256
+  `dbc6d0746663c4a699b71dc8beac79993617667d24dade66efee5d62da6d4b1e`.
+
+## Tests 0.2.0 (lokal, 2026-12-10)
+
+Lokale Instanz mit WoltLab Suite Core 6.2.9 und Roster 0.8.3. Ohne Blizzard-Zugangsdaten: Abrufe beim Absenden
+liefern dort „nicht eingerichtet“; die Armory wurde mit einem Test-Client aus erfundenen Fixtures (Charaktere M03,
+M99) gefüllt, der nur im Speicher eines Test-Skripts lief.
+
+- **Build:** alle Prüfungen grün (XSD, Längen, Sprachvariablen 142/142, SCSS); Regeltest
+  `tests/applications/application-rules-test.php` 57/57 (neu: Fristen nach der Übernahme, `canClaim`,
+  Armory-Auffrischung und -Ablauf).
+- **Update-Pfad:** Bewerbungen deinstalliert, 0.1.2 aus `releases/` installiert (Prüfsumme gleich), unter 0.1.2 eine
+  Gast-Bewerbung angelegt und angenommen, dann Update auf 0.2.0 (`step=success`, keine hängende Warteschlange). Die alte
+  Bewerbung hat `claimTime` 0; über den alten Link: HTTP 200, Schaltfläche „Konto anlegen und Bewerbung übernehmen“,
+  Armory-Hinweis „noch keine Armory abgerufen“, 0 JavaScript-Fehler.
+- **Browser-Ablauf (Playwright) 51/51:** Absenden speichert den Armory-Stand (lokal „nicht eingerichtet“); mit
+  Fixtures: Armory „ok“ (10 Abrufe an den Test-Client), 2 Bilder gespeichert, keine zusätzliche Zeile in der
+  Charaktertabelle des Rosters, 19 Slots, 18 Bilder geladen, keine Bild-URL enthält den Link-Schlüssel, Tooltip öffnet;
+  Bildzugriff: andere Gast-Sitzung 404, eigene Sitzung 200 (`private`), Offizier 200; Detailseite mit Armory;
+  Annehmen; Klick auf „Konto anlegen …“ führt zur Registrierung ohne Datenänderung; nach der Registrierung: Konto und
+  `claimTime` gesetzt, Charakterdaten und Armory entfernt, Name bleibt, Verlaufseintrag „übernommen“,
+  Benachrichtigung an den Administrator (Text „hat sich registriert“, Link führt zum Profil), keine zusätzliche
+  Gruppe, Weiterleitung zur Statusseite ohne Schlüssel; alter Link 404; das Mitglied sieht die Bewerbung über sein
+  Konto ohne Übernahme-Kasten und ohne Armory; Bild nach der Übernahme 404; erneute Battle.net-Anmeldung: Gast bekommt
+  den Hinweis, der Besitzer die Statusseite, kein neuer Link; Charakter nicht gefunden (M99) zeigt den Hinweis;
+  gefälschte Übernahme vor dem Annehmen, ohne Sicherheitstoken und per GET abgelehnt; angemeldete Zuordnung nur mit
+  Bestätigung, danach alter Link 404, Benachrichtigung „dem eigenen Benutzerkonto zugeordnet“; Roster-Seite weiter
+  19 Slots; 0 JavaScript-Fehler, 0 HTTP-5xx.
+- **Wartung 9/9** (Zeit verschoben): sofort nichts fällig; nach 8 Tagen Charakterdaten und Armory aufgefrischt; nach
+  29 Tagen zwei übernommene Bewerbungen noch da, nach 31 Tagen gelöscht, die Armory der offenen Bewerbung bleibt;
+  Armory-Stand 31 Tage ohne Abruf gelöscht.
+- **Echter Cronjob-Lauf** (lokal nicht eingerichtet): Ergebnis mit den neuen Zählern, Liste zeigt „…; Armory: 0
+  abgerufen, 0 ohne Ergebnis, 0 Einträge gelöscht“, HTTP 200.
+- **Regression Roster:** siehe `docs/roster-package.md` „Tests 0.8.3“ (Armory über Profil-Box und Roster unverändert,
+  auch nach der Installation von 0.2.0).
+- **Nicht geprüft:** echter Armory-Abruf bei Blizzard für einen Bewerber (lokal keine Zugangsdaten), Captcha und
+  E-Mail bei der Registrierung (lokal kein Captcha-Typ, kein Mailversand), Registrierung mit Freischaltung durch
+  einen Administrator oder per E-Mail (lokal Aktivierungsart 1). Laut Core-Code ruft `RegisterForm::save()` das
+  Ereignis `saved` in allen Aktivierungsarten auf (Zeile 492, nach `changeUser()` in Zeile 446); die Zuordnung sollte
+  also auch dort beim Speichern der Registrierung geschehen – nur gelesen, nicht getestet.
+
+## 0.2.0 auf der Testinstanz (2026-12-10)
+
+Freigabe: „Ja“ (2026-12-10) auf die Frage, Roster 0.8.3 und danach Bewerbungen 0.2.0 auf der Testinstanz zu
+installieren. Archiv aus dem CI-Lauf 48654044066 (Commit `0b1cfb1`), SHA-256 `dbc6d074…` = lokaler Build. Konto
+`claude_test`, `LO_POST_GAP_MS=20000`. Vorher Roster 0.8.3 (`docs/roster-package.md`).
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 21:52:02–21:55:15 | `install-package.cjs` (Paket 19: 0.1.2 → 0.2.0) | 10 POST (Anmeldung, Hochladen, 8 Installationsschritte) ohne Fehler, `step=success`, keine Seitenfehler (die Paketbeschreibung passt in die Spalte) |
+| 21:55 | Gast, nur GET | „Bewerbung“ 200; Statusseite mit falschem Schlüssel 404; Armory-Bild ohne Berechtigung 404 |
+| 21:55 | `claude_test`, nur GET | Liste 200 (1 Bewerbung, Status „angenommen“); Detailseite 200 mit Armory-Bereich und Hinweis „noch keine Armory abgerufen“; 0 Skriptfehler, 0 HTTP-5xx; einzige fremde Anfrage `newsfeed.woltlab.com` (Nachrichten im ACP-Dashboard des Core beim Login, nicht aus dem Paket) |
+| 21:56 | ACP-Cronjobs (nur lesen) | Bewerbungs-Cronjob mit neuer Beschreibung, Lauf stündlich zur Minute 35 |
+
+Einordnung: Die vorhandene Bewerbung wurde vor 0.2.0 abgeschickt und ist angenommen. Nach der Entscheidung
+(„beim Absenden und mit der 7-Tage-Auffrischung“, die nur offene Bewerbungen betrifft) bekommt sie keine Armory mehr;
+der Hinweis ist also erwartet. Der Zähler „Armory: …“ unter der Liste erscheint erst nach dem nächsten Wartungslauf.
+
+Auf der Testinstanz noch nicht geprüft (braucht eine neue Bewerbung bzw. den geheimen Link, den nur der Bewerber
+hat): echter Armory-Abruf beim Absenden, Übernahme mit Registrierung oder bestehendem Konto, Benachrichtigung
+„übernommen“.
 
 ## Versionshinweise 0.1.2 (2026-12-10)
 
@@ -186,8 +557,8 @@ Gruppen, die bei der Installation bestehen. Eine später angelegte Offiziersgrup
   es anders möchte.
 - **Kein Menüeintrag für die Seite „Bewerbung“.** Der Zugang ist der Verweis „Bewerbung einreichen“ im Forum (E9; auf
   der Testinstanz seit 2026-12-10, Abschnitt „Forenumstellung E9“).
-- **Stufe 2 nicht enthalten:** keine Einladung zur Registrierung in der Nachricht beim Annehmen, keine Zuordnung nach
-  einer späteren Registrierung (Konzept 6.5).
+- **Stufe 2 nicht enthalten** (in 0.1.x): keine Einladung zur Registrierung in der Nachricht beim Annehmen, keine
+  Zuordnung nach einer späteren Registrierung (Konzept 6.5). Umgesetzt in 0.2.0.
 - Die Detailseite heißt `LootAndOrderApplicationDetailPage`, weil eine Seite `LootAndOrderApplicationPage` dieselbe
   Adresse wie das Formular `LootAndOrderApplicationForm` (`loot-and-order-application`) hätte; das Formular war lokal
   damit nicht erreichbar (404).
@@ -315,6 +686,7 @@ kommen mit einem Klick auf die Bewerbungsseite. Protokoll, Texte und Prüfung: `
 - **Profil-API für Charaktere außerhalb der Gilde** (Konzept 8, E10): nicht geprüft. Antwortet sie nicht, greift der
   Rückfall (Charakterdaten nach 30 Tagen entfernen).
 - **Captcha**: lokal nicht geprüft, weil lokal kein Captcha-Typ eingestellt ist.
-- **E-Mail-Benachrichtigungen**: nicht geprüft.
+- **E-Mail-Benachrichtigungen des Pakets**: nicht geprüft. Der Mailversand der Testinstanz selbst ist seit 2026-12-11
+  belegt (SMTP, Testmail angekommen; Abschnitt „Testmail an Konto 9“).
 - **Text der Datenschutzerklärung und des Hinweistexts**: liefert der Inhaber.
 - Aktueller Wortlaut der Blizzard-API-Nutzungsbedingungen zur Datenhaltung (bisher nur die Datenschutz-FAQ von 2019).

@@ -3,7 +3,8 @@
 ## 1.0.2 (2026-12-10) – Symbol der Verweis-Foren
 
 Stand: gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-10, Paket 14: 1.0.1 → 1.0.2, Freigabe „Ja,
-Stil 1.0.2 auf der Testinstanz installieren.“); Zielseite: Projektverantwortlicher. Anlass: Befund
+Stil 1.0.2 auf der Testinstanz installieren.“); veröffentlicht mit PR #8 (Merge `decddcb`, Bot-Commit `58d49d0`,
+`releases/style/1.0.2/`, Tag `style-v1.0.2`, Prüfsummen = Tabelle); Zielseite: Projektverantwortlicher. Anlass: Befund
 bei der Forenumstellung E9 (`docs/guild-forum-structure.md`), Freigabe „Ja, Symbolfarbe im Stil-Paket korrigieren und
 lokal testen.“
 

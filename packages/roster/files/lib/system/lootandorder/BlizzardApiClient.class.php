@@ -204,6 +204,28 @@ final class BlizzardApiClient
     }
 
     /**
+     * Medien mehrerer Klassen gleichzeitig (`/data/wow/media/playable-class/{id}`, statischer Namespace; Symbol unter
+     * `assets[key=icon]`, geprüft 2026-12-11 für alle 9 Klassen von WoW Forever); null je Klasse bei 404. Seit 0.8.4.
+     *
+     * @param list<int> $classIDs
+     * @return array<int, ?array>
+     */
+    public function getPlayableClassMedia(array $classIDs): array
+    {
+        $token = $this->getAppToken();
+        $requests = [];
+        foreach ($classIDs as $classID) {
+            $requests[(int)$classID] = $this->buildGet(
+                '/data/wow/media/playable-class/' . (int)$classID,
+                self::getStaticNamespace(),
+                $token
+            );
+        }
+
+        return $this->requestMany($requests);
+    }
+
+    /**
      * Lädt Bilder von Blizzards Bildserver (nur Adressen, die ArmoryData::isRenderUrl() erlaubt), gleichzeitig.
      * Ergebnis je Adresse: Bytes und MIME-Typ (nur PNG, JPEG, WebP; geprüft mit getimagesizefromstring) oder null
      * bei 404, zu großer oder ungültiger Antwort. Andere HTTP-Fehler werfen eine BlizzardApiException.

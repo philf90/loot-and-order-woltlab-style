@@ -9,6 +9,12 @@
  *   und characterExpired 1, wenn sie nach 30 Tagen ohne erfolgreiche Auffrischung entfernt wurden (E10).
  * - lootandorder_application_message: Nachrichten zwischen Gilde und Bewerber (sichtbar auf der Statusseite).
  * - lootandorder_application_log: Statusverlauf (wer hat wann was getan).
+ * - lootandorder_application_armory (ab 0.2.0, E17): Armory des gewählten Charakters (ArmoryData des Roster-Pakets
+ *   als JSON), je Bewerbung höchstens ein Stand; keine Zeile in der Charaktertabelle des Rosters.
+ * - lootandorder_application_image (ab 0.2.0): Avatar und Ganzkörperbild dieser Armory; Zugriff nur wie auf die
+ *   Bewerbung (LootAndOrderApplicationArmoryImageAction). Item-Symbole liegen ohne Personenbezug im Roster-Paket.
+ * Beide verschwinden mit der Bewerbung (Fremdschlüssel), bei der Übernahme ins Benutzerkonto (E16) und nach 30 Tagen
+ * ohne erfolgreichen Abruf (E10).
  *
  * Interne Kommentare liegen in den Kommentartabellen des Core (Objekttyp de.pf90.lootandorder.application.comment).
  * Wird bei Installation und Update ausgeführt (idempotent); die Tabellen entfernt der Core bei der Deinstallation.
@@ -18,6 +24,7 @@
 
 use wcf\system\database\table\column\DefaultFalseBooleanDatabaseTableColumn;
 use wcf\system\database\table\column\IntDatabaseTableColumn;
+use wcf\system\database\table\column\MediumblobDatabaseTableColumn;
 use wcf\system\database\table\column\MediumtextDatabaseTableColumn;
 use wcf\system\database\table\column\NotNullInt10DatabaseTableColumn;
 use wcf\system\database\table\column\ObjectIdDatabaseTableColumn;
@@ -105,6 +112,9 @@ return [
             NotNullInt10DatabaseTableColumn::create('lastActivity')
                 ->defaultValue(0),
             NotNullInt10DatabaseTableColumn::create('decisionTime')
+                ->defaultValue(0),
+            // Übernahme ins Benutzerkonto (E13, ab 0.2.0); 0 = nicht übernommen
+            NotNullInt10DatabaseTableColumn::create('claimTime')
                 ->defaultValue(0),
             NotNullInt10DatabaseTableColumn::create('comments')
                 ->defaultValue(0),
@@ -202,5 +212,58 @@ return [
                 ->referencedTable('wcf1_user')
                 ->referencedColumns(['userID'])
                 ->onDelete('SET NULL'),
+        ]),
+    DatabaseTable::create('wcf1_lootandorder_application_armory')
+        ->columns([
+            NotNullInt10DatabaseTableColumn::create('applicationID'),
+            // ArmoryData::fromResponses() des Roster-Pakets als JSON; leer, solange noch kein Abruf gelungen ist
+            MediumtextDatabaseTableColumn::create('data'),
+            NotNullInt10DatabaseTableColumn::create('lastFetch')
+                ->defaultValue(0),
+            NotNullInt10DatabaseTableColumn::create('lastAttempt')
+                ->defaultValue(0),
+            // ApplicationArmory::STATUS_*
+            VarcharDatabaseTableColumn::create('status')
+                ->length(20)
+                ->notNull()
+                ->defaultValue(''),
+        ])
+        ->indices([
+            DatabaseTablePrimaryIndex::create()
+                ->columns(['applicationID']),
+        ])
+        ->foreignKeys([
+            DatabaseTableForeignKey::create()
+                ->columns(['applicationID'])
+                ->referencedTable('wcf1_lootandorder_application')
+                ->referencedColumns(['applicationID'])
+                ->onDelete('CASCADE'),
+        ]),
+
+    DatabaseTable::create('wcf1_lootandorder_application_image')
+        ->columns([
+            NotNullInt10DatabaseTableColumn::create('applicationID'),
+            // avatar oder main (ApplicationArmory::IMAGE_TYPES)
+            VarcharDatabaseTableColumn::create('imageType')
+                ->length(10)
+                ->notNull(),
+            VarcharDatabaseTableColumn::create('mimeType')
+                ->length(20)
+                ->notNull()
+                ->defaultValue(''),
+            MediumblobDatabaseTableColumn::create('data'),
+            NotNullInt10DatabaseTableColumn::create('time')
+                ->defaultValue(0),
+        ])
+        ->indices([
+            DatabaseTablePrimaryIndex::create()
+                ->columns(['applicationID', 'imageType']),
+        ])
+        ->foreignKeys([
+            DatabaseTableForeignKey::create()
+                ->columns(['applicationID'])
+                ->referencedTable('wcf1_lootandorder_application')
+                ->referencedColumns(['applicationID'])
+                ->onDelete('CASCADE'),
         ]),
 ];

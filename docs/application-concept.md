@@ -1,8 +1,10 @@
 # Konzept: Bewerbung ohne Benutzerkonto (Weg C)
 
-Stand: **Freigegeben (2026-12-10).** Alle Entscheidungen E1–E12 getroffen (Abschnitt 5 und 7). Freigabe des Inhabers:
-„Ja, Stufe 1 nach diesem Konzept umsetzen.“ Stufe 1 ist als Paket `de.pf90.lootandorder.applications` 0.1.0 umgesetzt
-und lokal getestet, Abweichungen und Testnachweise in `docs/applications-package.md`. Vorgeschichte und Entscheidung für Weg C: `docs/guild-plugins-evaluation.md` §7. Auftrag des Inhabers vom
+Stand: **Freigegeben (2026-12-10).** Alle Entscheidungen E1–E12 getroffen (Abschnitt 5 und 7). Für Stufe 2 E13–E16
+entschieden und Anforderung E17 (Armory) samt Teilfragen entschieden, Abschnitt 9 (2026-12-10). Freigabe des Inhabers:
+„Ja, Stufe 1 nach diesem Konzept umsetzen.“ Stufe 1 ist als Paket `de.pf90.lootandorder.applications` 0.1.0 umgesetzt,
+Stufe 2 (E13–E17) als 0.2.0 mit Roster 0.8.3 (beide lokal getestet, 2026-12-10); Abweichungen und Testnachweise in
+`docs/applications-package.md`. Vorgeschichte und Entscheidung für Weg C: `docs/guild-plugins-evaluation.md` §7. Auftrag des Inhabers vom
 2026-12-10: „Ja, mit dem Konzept für Weg C beginnen.“ Dazu zwei Ideen des Inhabers (Abschnitt 3 und 4).
 
 Kennzeichnung in diesem Dokument: **geprüft** = im Quelltext von WoltLab Suite Core 6.2.9, auf der Testinstanz oder in
@@ -98,6 +100,8 @@ Menüpunkt, Liste, Detailseite, Rechten, Kommentaren und Aktionen.
 
 ## 6. Entwurf des Moduls
 
+Stufe 2 (Übergang zum Mitglied) und das Armory auf der Bewerbung: Abschnitt 9.
+
 ### 6.1 Ablauf für den Bewerber
 
 1. Seite „Bewerbung“, ohne Konto erreichbar. Kurzer Text, was mit den Daten geschieht, und dass eine Anmeldung mit
@@ -166,6 +170,8 @@ Rechte je einzelner Bewerbung (wie Objektrechte im Forum) sind nicht vorgesehen.
 und machen das Modul deutlich größer.
 
 ### 6.5 Nach der Annahme
+
+Präzisiert durch E13–E16 (Abschnitt 9).
 
 - Die Nachricht an den Bewerber enthält einen Link zur Registrierung.
 - Nach der Registrierung wird die Bewerbung dem neuen Konto zugeordnet; die Charaktere verknüpft der Bewerber wie jedes
@@ -240,3 +246,81 @@ dein Vorschlag“); eingearbeitet in 6.2, 6.4 und 6.6.
 - Text der Datenschutzerklärung (liefert der Inhaber).
 
 Erledigt: Forentyp „Externer Verweis“ im Forum der Testinstanz vorhanden (6.9).
+
+## 9. Stufe 2 und Armory (entschieden 2026-12-10)
+
+Vorschläge vom 2026-12-10 zu den in 6.5 offenen Punkten, Entscheidung des Inhabers: „Ja, so entscheiden, E13-E16
+eintragen.“ Grundlage (**geprüft**):
+
+- Core 6.2.9 `lib/form/RegisterForm.class.php::save()`: legt das Konto über `UserAction::create` an, stellt die Sitzung
+  mit `WCF::getSession()->changeUser($user)` auf das neue Konto um und löst danach das Ereignis `saved` aus
+  (`AbstractForm::saved()`). Ein Listener des Pakets kann dort zuordnen, ohne Core-Dateien zu ändern.
+- Paket 0.1.2: Spalte `userID` in `wcf1_lootandorder_application` (E8) mit Fremdschlüssel `ON DELETE SET NULL`;
+  angenommene Bewerbungen werden 30 Tage nach der Entscheidung gelöscht, unabhängig von einer Zuordnung
+  (`ApplicationRules::isDue`, `DELETE_ACCEPTED_AFTER`).
+
+| Nr. | Frage | Entscheidung | Folge für den Entwurf |
+|---|---|---|---|
+| E13 | Woran erkennt die Zuordnung das richtige Konto? | Vorschlag angenommen | Über den geheimen Statuslink: Auf der Statusseite einer angenommenen Bewerbung erscheint „Konto anlegen und Bewerbung übernehmen“; die Seite prüft den Link, merkt sich die Bewerbung in der Sitzung und leitet zur Registrierung des Core; ein Listener auf `RegisterForm` (`saved`) ordnet zu. Angemeldet: „Bewerbung meinem Konto zuordnen“ mit Bestätigung. Kein zusätzlicher Schlüssel; der Knopf erscheint automatisch, nicht im Nachrichtentext der Offiziere. Verlorener Link: wie E11 (neuer Link nach erneuter Battle.net-Anmeldung) |
+| E14 | Gültigkeit des Einladungslinks | Vorschlag angenommen | Keine eigene Frist: möglich, solange die Bewerbung angenommen ist und besteht (E5). Einmalig: nach der Zuordnung keine weitere Übernahme, der Statuslink wird ungültig; das Mitglied sieht die Bewerbung über sein Konto (wie E8) |
+| E15 | Automatische Gruppe für das neue Konto | Vorschlag angenommen | Keine automatische Gruppe. Benachrichtigung an alle mit „Kann Bewerbungen sehen“: „‚X‘ hat sich registriert und die Bewerbung übernommen“ mit Link zum Benutzer; die Gruppe tragen Offiziere ein. Eine Option „Gruppe nach Übernahme“ nur auf späteren Wunsch (dann vorher klären, wie der Core Gruppen bei nicht freigeschalteten Konten behandelt, `REGISTER_ACTIVATION_METHOD`) |
+| E16 | Daten nach der Zuordnung | Vorschlag angenommen | Bei der Zuordnung die Kopie der Charakterdaten in der Bewerbung löschen (das Roster führt die aktuellen Daten, 30-Tage-Regel); Text, Nachrichten, interne Kommentare und Verlauf bleiben. Löschen 30 Tage nach der Zuordnung statt nach der Entscheidung. Ohne Registrierung unverändert 30 Tage nach der Annahme. Die Frist gehört in den Datenschutztext des Inhabers |
+
+**Restrisiko zu E13/E14:** Wer den Statuslink kennt, kann die Bewerbung einem fremden Konto zuordnen – dasselbe
+Vertrauensniveau wie heute (der Link erlaubt Lesen und Zurückziehen). Ohne automatische Gruppe (E15) bringt das keine
+Rechte.
+
+### 9.1 E17: Armory des gewählten Charakters auf der Bewerbung
+
+Anforderung des Inhabers (2026-12-10, wörtlich): „Zusätzlich möchte ich auf der Seite der Bewerbung, dass das Armory des
+ausgewählten Charakters erscheint. Das Armory ist bereits im roster Plugin enthalten und kann verwendet werden.“
+
+Stand des Roster-Pakets 0.8.2 (**geprüft**, `packages/roster/`):
+
+- Die Armory hängt an der Charaktertabelle des Rosters: Daten in `wcf1_lootandorder_character_armory` mit Fremdschlüssel
+  auf `wcf1_lootandorder_character`; `CharacterArmory::get()/refresh()` erwarten ein Roster-`Character`-Objekt, und
+  `refresh()` schreibt über `ProfileRefresh::applyProfile()` Stufe, Klasse usw. in die Roster-Tabelle. Sichtbarkeit
+  (`canView()`): Gildenmitglieder für alle mit „Roster sehen“, andere Charaktere nur für den verknüpften Benutzer und
+  die ACP-Übersicht.
+- Ein Bewerbercharakter steht in der Regel nicht in dieser Tabelle (weder Gildenmitglied noch verknüpft). Die Klasse
+  `CharacterArmory` ist daher nicht unverändert nutzbar.
+- Ohne Bindung an die Roster-Tabelle nutzbar: `BlizzardApiClient::getCharacterProfile()` und
+  `getCharacterResources()`, `ArmoryData::fromResponses()` (Aufbereitung), die Item-Symbole in
+  `wcf1_lootandorder_armory_image` (Schlüssel `item-<mediaID>`, ohne Charakter) samt Auslieferung
+  (`LootAndOrderArmoryImageAction`), die Vorlagen `__lootAndOrderArmorySlot`/`__lootAndOrderArmoryTooltip` und
+  `style/lootAndOrderArmory.scss`.
+- Profil-API außerhalb der Gilde (Testinstanz, Roster 0.8.2): ein Charakter außerhalb der Gilde (Stufe 26) mit
+  vollständiger Armory, vier (Stufe 1–8) ohne Profil, Ursache **nicht belegt** (`docs/roster-package.md`). Die Anzeige
+  braucht also den Zustand „kein Profil“.
+
+**Vorschlag (zur Entscheidung, Abschnitt 9.2):** eigener Armory-Stand je Bewerbung im Bewerbungs-Paket, aufgebaut aus
+den oben genannten Bausteinen des Roster-Pakets; keine Einträge in der Roster-Tabelle (sonst erschienen Bewerber im
+Roster und in der ACP-Übersicht und fielen unter dessen Abgleich- und Löschregeln). Abruf beim Absenden der
+Bewerbung und mit der 7-Tage-Auffrischung (E10); gelöscht mit der Bewerbung, bei der Zuordnung (E16) und nach der
+30-Tage-Regel. Charakterbilder (Avatar, Ganzkörperbild) nur, wenn das Roster-Paket dafür einen Schlüssel ohne
+Roster-Charakter anbietet, sonst Ausrüstung ohne Ganzkörperbild (bei der Umsetzung zu prüfen). Setzt Roster ≥ 0.8.2
+voraus (`requiredpackage minversion`).
+
+### 9.2 Teilfragen zu E17 (entschieden 2026-12-10)
+
+1. ~~Wo erscheint die Armory?~~ **Entschieden 2026-12-10** (wörtlich): „Stand heute erscheint das Armory, wenn ich in
+   meinem Profil auf in der Box "Main-Charakter" auf den Namen klicke. Es erscheint ebenso, wenn ich im Gilden Roster
+   auf einen Namen klicke. Das muss zwingend erhalten bleiben. Zusätzlich muss das Armory natürlich in der Statusseite
+   der Bewerbung erscheinen.“ Folge:
+   - **Pflicht, unverändert:** die Armory-Seite des Roster-Pakets mit ihren Zugängen (Name in der Box „Main-Charakter“
+     im Profil, Namen im Gilden-Roster). Stufe 2 ändert daran nichts; jede Änderung am Roster-Paket (etwa für
+     Charakterbilder) wird an beiden Zugängen als Regression geprüft.
+   - **Pflicht, neu:** Armory auf der Statusseite des Bewerbers.
+   - Detailseite der Gilde (`LootAndOrderApplicationDetailPage`, erreichbar über „Mitglieder“ → „Bewerbungen“, nur
+     mit „Kann Bewerbungen sehen“): ebenfalls, **entschieden 2026-12-10** („Ja zu allen drei Empfehlungen“).
+2. ~~Umsetzung~~ **Entschieden 2026-12-10:** eigener Stand im Bewerbungs-Paket (Vorschlag), aus den Bausteinen des
+   Rosters; keine Zeilen in der Charaktertabelle des Rosters.
+3. ~~Auffrischen~~ **Entschieden 2026-12-10:** beim Absenden und mit der 7-Tage-Auffrischung (Vorschlag, E10).
+
+**Umsetzung (2026-12-10):** Bewerbungen 0.2.0 mit Roster 0.8.3, lokal getestet (`docs/applications-package.md`
+„Versionshinweise 0.2.0“, `docs/roster-package.md` „Versionshinweise 0.8.3“). Der im Vorschlag offene Punkt
+Charakterbilder ist gelöst: Avatar und Ganzkörperbild speichert das Bewerbungs-Paket in einer eigenen Tabelle je
+Bewerbung (Zuschnitt mit dem Roster-Code), die Gegenstandssymbole im gemeinsamen Speicher des Rosters. Abweichung vom
+Vorschlag: Voraussetzung ist Roster ≥ 0.8.3 statt 0.8.2, weil die Darstellung dafür in geteilte Bausteine
+(`ArmoryView`, `__lootAndOrderArmoryDoll`, `__lootAndOrderArmoryPanels`) ausgelagert wurde. Beide bisherigen Zugänge
+(Profil-Box, Gilden-Roster) sind unverändert (Regression in `docs/roster-package.md` „Tests 0.8.3“).

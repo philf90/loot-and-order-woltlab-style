@@ -14,7 +14,13 @@
 	</woltlab-core-notice>
 {/if}
 
+{if $canClaim}
+	{include file='__lootAndOrderApplicationClaim'}
+{/if}
+
 {include file='__lootAndOrderApplicationData'}
+
+{include file='__lootAndOrderApplicationArmory'}
 
 {include file='__lootAndOrderApplicationMessages' showMessageAuthor=false}
 

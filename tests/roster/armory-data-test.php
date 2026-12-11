@@ -107,6 +107,15 @@ $check(ArmoryData::itemIcon(['assets' => [['key' => 'icon', 'value' => 'https://
 $check(ArmoryData::itemIcon(['assets' => [['key' => 'other', 'value' => 'https://render.worldofwarcraft.com/a/icons/56/77.jpg']]]) === ['url' => 'https://render.worldofwarcraft.com/a/icons/56/77.jpg', 'fileDataID' => 77], 'icon: first asset, id from file name');
 $check(ArmoryData::itemIcon(null) === null, 'icon: no media');
 
+// Klassensymbol (Roster 0.8.4): dieselbe Struktur wie Item-Medien; Volkssymbol im selben Verzeichnis
+$classIcon = ArmoryData::itemIcon($load('playable-class-media-1.json'));
+$check($classIcon === ['url' => 'https://render.worldofwarcraft.com/forever-eu/icons/56/626008.jpg', 'fileDataID' => 626008], 'class icon');
+$check(ArmoryData::siblingIconUrl($classIcon['url'], 'race_orc_male.jpg') === 'https://render.worldofwarcraft.com/forever-eu/icons/56/race_orc_male.jpg', 'race icon: same directory');
+foreach (['../x.jpg', 'race_orc_male.png', 'Race_Orc.jpg', 'a/b.jpg', '.jpg', ''] as $bad) {
+    $check(ArmoryData::siblingIconUrl($classIcon['url'], $bad) === null, "race icon: bad file name rejected: {$bad}");
+}
+$check(ArmoryData::siblingIconUrl('https://example.com/icons/56/1.jpg', 'race_orc_male.jpg') === null, 'race icon: foreign base rejected');
+
 // Bildadressen nur von render.worldofwarcraft.com
 $check(ArmoryData::isRenderUrl('https://render.worldofwarcraft.com/forever-eu/character/1/2/3-avatar.jpg'), 'render url ok');
 foreach (['http://render.worldofwarcraft.com/a.jpg', 'https://render.worldofwarcraft.com.evil.example/a.jpg',

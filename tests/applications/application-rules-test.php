@@ -1,5 +1,6 @@
 <?php
-// Logiktest für ApplicationRules (Bewerbungspaket 0.1.0, docs/application-concept.md E5, E10, E11), ohne Core.
+// Logiktest für ApplicationRules (Bewerbungspaket 0.1.0, ab 0.2.0 mit E13–E17; docs/application-concept.md E5, E10, E11,
+// E13–E17), ohne Core.
 // Aufruf: php tests/applications/application-rules-test.php [<lib-Verzeichnis>]   (Exit-Code 0 = alle Prüfungen bestanden)
 declare(strict_types=1);
 
@@ -84,6 +85,33 @@ $check(!R::isCharacterDataExpired($c('new', $now - 30 * $day), $now) && R::isCha
 $check(!R::isCharacterDataExpired($c('new', $now - 31 * $day, 0, 1), $now), 'expire: only once');
 $check(!R::isCharacterDataExpired($c('rejected', $now - 31 * $day), $now), 'expire: closed applications are deleted by the retention rule instead');
 $check(R::EXPIRE_AGE > R::REFRESH_AGE + R::RETRY_AFTER, 'expire: at least one retry before removal');
+
+// Übernahme ins Benutzerkonto (E13, E14, E16; 0.2.0)
+$check(R::canClaim('accepted', null, 0) && R::canClaim('accepted', 0, 0), 'claim: accepted without account');
+$check(!R::canClaim('new', null, 0) && !R::canClaim('review', null, 0) && !R::canClaim('rejected', null, 0), 'claim: only accepted');
+$check(!R::canClaim('accepted', 7, 0), 'claim: not when an account is already assigned');
+$check(!R::canClaim('accepted', null, $now), 'claim: only once');
+$claimed = static fn (string $status, int $claimTime, int $decisionTime): array
+    => ['status' => $status, 'lastActivity' => $decisionTime, 'decisionTime' => $decisionTime, 'claimTime' => $claimTime];
+$check(!R::isDue($claimed('accepted', $now - 30 * $day, $now - 60 * $day), $now), 'claimed: 30 days after claim kept, even if decision older');
+$check(R::isDue($claimed('accepted', $now - 30 * $day - 1, $now - 31 * $day), $now), 'claimed: 30 days + 1 s after claim deleted');
+$check(!R::isDue($claimed('accepted', 0, $now - 30 * $day), $now) && R::isDue($claimed('accepted', 0, $now - 31 * $day), $now), 'not claimed: accepted rule unchanged (claimTime 0)');
+$check(!R::isDue($claimed('rejected', $now - 10 * $day, $now - 40 * $day), $now), 'claimed: claim time counts after a later status change too');
+$check(R::DELETE_CLAIMED_AFTER === 30 * $day, 'claimed: 30 days');
+
+// Armory (E17; 0.2.0)
+$a = static fn (string $status, int $claimTime = 0, int $expired = 0, string $slug = 'name'): array
+    => ['status' => $status, 'claimTime' => $claimTime, 'characterExpired' => $expired, 'characterSlug' => $slug];
+$state = static fn (int $lastFetch, int $lastAttempt): array => ['lastFetch' => $lastFetch, 'lastAttempt' => $lastAttempt];
+$check(R::needsArmoryRefresh($a('new'), null, $now) && R::needsArmoryRefresh($a('review'), null, $now), 'armory: open without state -> fetch');
+$check(!R::needsArmoryRefresh($a('accepted'), null, $now) && !R::needsArmoryRefresh($a('rejected'), null, $now), 'armory: only open applications');
+$check(!R::needsArmoryRefresh($a('new', $now), null, $now), 'armory: not after claim');
+$check(!R::needsArmoryRefresh($a('new', 0, 1), null, $now) && !R::needsArmoryRefresh($a('new', 0, 0, ''), null, $now), 'armory: not without character data');
+$check(!R::needsArmoryRefresh($a('new'), $state($now - 7 * $day, $now - 7 * $day), $now)
+    && R::needsArmoryRefresh($a('new'), $state($now - 7 * $day - 1, $now - 7 * $day - 1), $now), 'armory: refresh after 7 days');
+$check(!R::needsArmoryRefresh($a('new'), $state(0, $now - $day + 1), $now) && R::needsArmoryRefresh($a('new'), $state(0, $now - $day - 1), $now), 'armory: retry after 1 day');
+$check(!R::isArmoryExpired($state($now - 30 * $day, $now), $now) && R::isArmoryExpired($state($now - 30 * $day - 1, $now), $now), 'armory: expired 30 days after last success');
+$check(!R::isArmoryExpired($state(0, $now - 30 * $day), $now) && R::isArmoryExpired($state(0, $now - 30 * $day - 1), $now), 'armory: without success 30 days after last attempt');
 
 // Vor- und Nachname (0.1.1)
 $check(R::fullName('Testtroll', 'Steinfaust') === 'Testtroll Steinfaust', 'name: first and last name');

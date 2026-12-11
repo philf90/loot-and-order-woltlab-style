@@ -38,6 +38,7 @@ use wcf\util\StringUtil;
  * @property-read int $time
  * @property-read int $lastActivity
  * @property-read int $decisionTime
+ * @property-read int $claimTime
  * @property-read int $comments
  *
  * @license MIT
@@ -81,6 +82,22 @@ class Application extends DatabaseObject implements IRouteController, ILinkableO
     public function isOpen(): bool
     {
         return ApplicationRules::isOpen($this->status);
+    }
+
+    /**
+     * In ein Benutzerkonto übernommen (E13, ab 0.2.0)?
+     */
+    public function isClaimed(): bool
+    {
+        return $this->claimTime > 0;
+    }
+
+    /**
+     * Kann die Bewerbung noch übernommen werden (angenommen, ohne Konto, nicht übernommen; E13, E14)?
+     */
+    public function canBeClaimed(): bool
+    {
+        return ApplicationRules::canClaim($this->status, $this->userID ? (int)$this->userID : null, (int)$this->claimTime);
     }
 
     public function getStatusLabel(): string

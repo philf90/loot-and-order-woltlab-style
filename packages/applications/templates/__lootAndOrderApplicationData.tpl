@@ -3,7 +3,9 @@
 		<h2 class="sectionTitle">{lang}wcf.lootandorder.application.section.character{/lang}</h2>
 	</header>
 
-	{if $application->characterExpired}
+	{if $application->isClaimed()}
+		<woltlab-core-notice type="info">{lang}wcf.lootandorder.application.characterRemovedOnClaim{/lang}</woltlab-core-notice>
+	{elseif $application->characterExpired}
 		<woltlab-core-notice type="warning">{lang}wcf.lootandorder.application.characterExpired{/lang}</woltlab-core-notice>
 	{/if}
 

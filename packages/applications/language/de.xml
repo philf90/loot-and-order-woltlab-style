@@ -34,6 +34,9 @@
 			<item name="wcf.user.notification.de.pf90.lootandorder.application.notification.application.message"><![CDATA[Neue Bewerbung von {$application->getTitle()}.]]></item>
 			<item name="wcf.user.notification.de.pf90.lootandorder.application.notification.reply.title"><![CDATA[Neue Antwort eines Bewerbers]]></item>
 			<item name="wcf.user.notification.de.pf90.lootandorder.application.notification.reply.message"><![CDATA[{$application->getTitle()} hat auf die Bewerbung geantwortet.]]></item>
+			<item name="wcf.user.notification.de.pf90.lootandorder.application.notification.claimed"><![CDATA[Bewerbung in ein Benutzerkonto übernommen]]></item>
+			<item name="wcf.user.notification.de.pf90.lootandorder.application.notification.claimed.title"><![CDATA[Bewerbung übernommen]]></item>
+			<item name="wcf.user.notification.de.pf90.lootandorder.application.notification.claimed.message"><![CDATA[„{if $author->userID}{$author->username}{else}?{/if}“ {if $registered}hat sich registriert und die Bewerbung von {$application->getTitle()} übernommen{else}hat die Bewerbung von {$application->getTitle()} dem eigenen Benutzerkonto zugeordnet{/if}.]]></item>
 		</category>
 		<category name="wcf.lootandorder">
 			<item name="wcf.lootandorder.application.status"><![CDATA[Status]]></item>
@@ -41,6 +44,11 @@
 			<item name="wcf.lootandorder.application.status.review"><![CDATA[In Prüfung]]></item>
 			<item name="wcf.lootandorder.application.status.accepted"><![CDATA[Angenommen]]></item>
 			<item name="wcf.lootandorder.application.status.rejected"><![CDATA[Abgelehnt]]></item>
+			<item name="wcf.lootandorder.application.status.quick"><![CDATA[Status ändern]]></item>
+			<item name="wcf.lootandorder.application.status.quick.confirm.accepted"><![CDATA[Bewerbung annehmen?]]></item>
+			<item name="wcf.lootandorder.application.status.quick.confirm.rejected"><![CDATA[Bewerbung ablehnen?]]></item>
+			<item name="wcf.lootandorder.application.status.quick.message"><![CDATA[Vorbereitete Nachricht an den Bewerber senden]]></item>
+			<item name="wcf.lootandorder.application.status.quick.hint"><![CDATA[Eine eigene Nachricht kannst du unter „Aktionen“ weiter unten auf der Seite schreiben.]]></item>
 			<item name="wcf.lootandorder.application.role.tank"><![CDATA[Tank]]></item>
 			<item name="wcf.lootandorder.application.role.healer"><![CDATA[Heiler]]></item>
 			<item name="wcf.lootandorder.application.role.damage"><![CDATA[Schaden]]></item>
@@ -105,7 +113,7 @@
 			<item name="wcf.lootandorder.application.callbackUrl.description"><![CDATA[Im Blizzard-API-Client zusätzlich zur Redirect-URL des Roster-Pakets eintragen, sonst lehnt Battle.net die Anmeldung ab.]]></item>
 			<item name="wcf.lootandorder.application.maintenance"><![CDATA[Letzter Lauf des Cronjobs]]></item>
 			<item name="wcf.lootandorder.application.maintenance.never"><![CDATA[noch nicht gelaufen]]></item>
-			<item name="wcf.lootandorder.application.maintenance.result"><![CDATA[{#$maintenance[deleted]} gelöscht, {#$maintenance[expired]} Charakterdaten entfernt, {#$maintenance[updated]} von {#$maintenance[checked]} aufgefrischt]]></item>
+			<item name="wcf.lootandorder.application.maintenance.result"><![CDATA[{#$maintenance[deleted]} gelöscht, {#$maintenance[expired]} Charakterdaten entfernt, {#$maintenance[updated]} von {#$maintenance[checked]} aufgefrischt{if $maintenance[armoryUpdated]|isset}; Armory: {#$maintenance[armoryUpdated]} abgerufen, {#$maintenance[armoryFailed]} ohne Ergebnis, {#$maintenance[armoryDeleted]} Einträge gelöscht{/if}]]></item>
 			<item name="wcf.lootandorder.application.maintenance.error"><![CDATA[Fehler der Blizzard-API]]></item>
 			<item name="wcf.lootandorder.application.detail.title"><![CDATA[Bewerbung von {$application->getTitle()}]]></item>
 			<item name="wcf.lootandorder.application.actions"><![CDATA[Aktionen]]></item>
@@ -129,6 +137,24 @@
 			<item name="wcf.lootandorder.application.manage.messageSent"><![CDATA[Die Nachricht wurde gesendet.]]></item>
 			<item name="wcf.lootandorder.application.manage.statusChanged"><![CDATA[Der Status wurde geändert.]]></item>
 			<item name="wcf.lootandorder.application.manage.deleted"><![CDATA[Die Bewerbung wurde gelöscht.]]></item>
+			<item name="wcf.lootandorder.application.section.armory"><![CDATA[Armory]]></item>
+			<item name="wcf.lootandorder.application.armory.description"><![CDATA[Ausrüstung, Werte, Talente und Berufe des gewählten Charakters aus der Blizzard-API; aufgefrischt alle 7 Tage, solange die Bewerbung offen ist.]]></item>
+			<item name="wcf.lootandorder.application.armory.none"><![CDATA[Für diese Bewerbung wurde noch keine Armory abgerufen.]]></item>
+			<item name="wcf.lootandorder.application.armory.notFound"><![CDATA[Die Blizzard-API liefert für diesen Charakter derzeit kein Armory-Profil. Das kommt bei Charakteren vor, die länger nicht gespielt wurden; nach dem nächsten Einloggen im Spiel kann es wieder erscheinen.]]></item>
+			<item name="wcf.lootandorder.application.claim"><![CDATA[Benutzerkonto]]></item>
+			<item name="wcf.lootandorder.application.claim.description.guest"><![CDATA[Deine Bewerbung wurde angenommen. Lege ein Benutzerkonto im Forum an; die Bewerbung wird dabei deinem Konto zugeordnet. Danach siehst du sie nach der Anmeldung, dieser Link ist dann nicht mehr gültig.]]></item>
+			<item name="wcf.lootandorder.application.claim.description.user"><![CDATA[Deine Bewerbung wurde angenommen. Du kannst sie deinem Benutzerkonto „{$__wcf->user->username}“ zuordnen. Danach siehst du sie nach der Anmeldung, dieser Link ist dann nicht mehr gültig.]]></item>
+			<item name="wcf.lootandorder.application.claim.button.guest"><![CDATA[Konto anlegen und Bewerbung übernehmen]]></item>
+			<item name="wcf.lootandorder.application.claim.button.user"><![CDATA[Bewerbung meinem Konto zuordnen]]></item>
+			<item name="wcf.lootandorder.application.claim.confirm"><![CDATA[Ja, diese Bewerbung meinem Konto „{$__wcf->user->username}“ zuordnen. Das lässt sich nicht rückgängig machen.]]></item>
+			<item name="wcf.lootandorder.application.claim.success"><![CDATA[Die Bewerbung ist jetzt deinem Benutzerkonto zugeordnet.]]></item>
+			<item name="wcf.lootandorder.application.claim.loginRequired"><![CDATA[Diese Bewerbung wurde in ein Benutzerkonto übernommen. Melde dich mit diesem Konto im Forum an, um sie zu sehen.]]></item>
+			<item name="wcf.lootandorder.application.claim.error.notPossible"><![CDATA[Diese Bewerbung kann nicht (mehr) in ein Benutzerkonto übernommen werden.]]></item>
+			<item name="wcf.lootandorder.application.claim.error.registerDisabled"><![CDATA[Die Registrierung ist derzeit abgeschaltet. Bitte wende dich an die Gilde.]]></item>
+			<item name="wcf.lootandorder.application.claimed.notice"><![CDATA[Übernommen in das Benutzerkonto {if $applicant !== null}<a href="{$applicant->getLink()}" class="userLink" data-object-id="{$applicant->userID}">{$applicant->username}</a>{else}(gelöscht){/if} am {time time=$application->claimTime}. Charakterdaten und Armory wurden dabei entfernt; die Bewerbung wird 30 Tage nach der Übernahme gelöscht.]]></item>
+			<item name="wcf.lootandorder.application.account.notice"><![CDATA[Eingereicht mit dem Benutzerkonto <a href="{$applicant->getLink()}" class="userLink" data-object-id="{$applicant->userID}">{$applicant->username}</a>.]]></item>
+			<item name="wcf.lootandorder.application.characterRemovedOnClaim"><![CDATA[Die Charakterdaten wurden bei der Übernahme ins Benutzerkonto entfernt; aktuelle Daten zeigt das Roster.]]></item>
+			<item name="wcf.lootandorder.application.log.claimed"><![CDATA[In ein Benutzerkonto übernommen]]></item>
 		</category>
 	</import>
 </language>

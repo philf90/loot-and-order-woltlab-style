@@ -3,8 +3,8 @@
 	<import>
 		<cronjob name="de.pf90.lootandorder.applications.maintenance">
 			<classname>wcf\system\cronjob\LootAndOrderApplicationCronjob</classname>
-			<description>Deletes applications after their retention period and refreshes or removes character data of open applications</description>
-			<description language="de">Löscht Bewerbungen nach Ablauf der Fristen und frischt Charakterdaten offener Bewerbungen auf oder entfernt sie</description>
+			<description>Deletes applications after their retention period and refreshes or removes character data and armory of open applications</description>
+			<description language="de">Löscht Bewerbungen nach Ablauf der Fristen und frischt Charakterdaten und Armory offener Bewerbungen auf oder entfernt sie</description>
 			<expression type="random">@hourly</expression>
 		</cronjob>
 	</import>
