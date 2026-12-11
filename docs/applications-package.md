@@ -93,6 +93,17 @@ als Ja/Nein). Grund: `Email::getSender()` übernimmt `MAIL_FROM_ADDRESS` beim Er
 Warteschlangen-Auftrag behält diesen Absender bei jedem Versuch. Die Korrektur wirkt nur auf neu erzeugte Mails und ist
 damit noch nicht geprüft; dafür braucht es eine neue Mail.
 
+### Testmail an Konto 9 (2026-12-11, 08:18–08:21 UTC)
+
+Freigabe: „Ja, Testmail an Konto 9 schicken“ (2026-12-11). ACP „E-Mail senden“ (`UserMailForm`, `user-mail/&id=9`),
+Empfängerfeld vor dem Absenden geprüft (genau 1 Empfänger), Betreff „Testmail (Loot & Order)“, Text ohne Inhalt von
+Belang. 3 POST im Abstand von 20 s (08:18:48 Formular, 08:19:08 und 08:19:28 Worker), Worker 100 %, 0 Skriptfehler.
+
+Ergebnis im E-Mail-Protokoll: Eintrag 3, erzeugt 09:19:29 MEZ, Betreff „Testmail (Loot & Or…“, Empfänger-Link auf
+Benutzer 9, Status **„Versand erfolgt“**, Antwort des SMTP-Servers **„2.0.0 Ok: queued as …“**. Der SMTP-Versand mit der
+angepassten Absenderadresse ist damit belegt (Annahme durch den Mailserver; ob die Mail im Postfach ankam, sieht nur
+der Inhaber).
+
 ## Versionshinweise 0.2.2 (2026-12-11)
 
 Wunsch des Inhabers vom 2026-12-11 (mit Bildschirmfoto der Detailseite): „Quick Actions im Status Badge. Im Status
