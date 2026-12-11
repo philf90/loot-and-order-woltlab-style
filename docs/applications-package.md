@@ -37,6 +37,34 @@ Befund beim Prüfen (Core-Verhalten, nicht geändert): Wird das Menü **mit der 
 und Escape wird nur ausgewertet, wenn ein Menüeintrag den Fokus hat; das gilt für alle einfachen Dropdowns des Core.
 Mit der Maus schließt ein Klick daneben (lokal geprüft), mit der Tastatur Escape (Tests 0.2.2).
 
+### Annahme und Übernahme durch den Inhaber; Aktivierungsmail (2026-12-11, geprüft 07:57–08:00 UTC, nur GET)
+
+Der Inhaber hat seine Testbewerbung angenommen und über den Statuslink „Konto anlegen und Bewerbung übernehmen“ ein
+Konto registriert.
+
+- **Bewerbung:** Status „Angenommen“; Verlauf „Bewerbung eingegangen – Angenommen – In ein Benutzerkonto übernommen“;
+  Hinweis „Übernommen in das Benutzerkonto …“, Charakterdaten und Armory entfernt (E16). Übernahme mit
+  Registrierung damit auf der Testinstanz belegt.
+- **Konto:** neue Benutzer-ID 9, registriert am 2026-12-11, **nicht aktiviert**, E-Mail nicht bestätigt
+  (ACP-Benutzerliste `data-enabled=false`, `data-email-confirmed=false`). Aktivierung laut Option
+  „Benutzer aktiviert sich durch E-Mail-Bestätigung“ (`REGISTER_ACTIVATION_METHOD` = 1).
+- **Aktivierungsmail:** vom Core erzeugt und **nicht zugestellt**. E-Mail-Protokoll des ACP (einziger Eintrag der
+  Instanz): Betreff „Aktivierung der Reg…“ (der Core kürzt im Protokoll auf 20 Zeichen), Empfänger = Konto 9, erzeugt
+  2026-12-11 08:53:26 MEZ, Status **„Vorübergehendes Problem“**, Meldung **`mail() returned false`**.
+  Versandart `php` (PHP-Funktion `mail()`, `sendmail_path = /usr/sbin/sendmail -t -i`, `mail` nicht in
+  `disable_functions`), Parameter `-f` mit der Absenderadresse eingeschaltet; die Absenderadresse liegt nicht unter
+  der Domain der Website.
+- **Einordnung:** `PhpEmailTransport` meldet `mail() returned false`, wenn der Aufruf des Mailprogramms des Servers
+  scheitert. Warum, steht nur in den Protokollen des Servers (nicht lesbar). Mögliche Ursachen, nicht belegt: Das
+  Mailprogramm lehnt die Absenderadresse mit `-f` ab, oder es funktioniert in diesem Hosting nicht. Das Paket ist
+  nicht beteiligt: `RegisterForm::save()` schickt die Mail vor dem Ereignis `saved`, in dem
+  `LootAndOrderApplicationRegisterListener` die Bewerbung übernimmt, und das Protokoll zeigt, dass die Mail erzeugt
+  und versucht wurde. Da es der einzige Eintrag im Protokoll ist (Aufbewahrung 30 Tage, Instanz seit 2026-12-07),
+  ist auf der Testinstanz bisher kein Mailversand belegt; Benachrichtigungen per E-Mail (auch des Pakets) sind
+  ebenso betroffen.
+- **Wiederholung:** Der Core versucht die Zustellung bis zu 25-mal mit wachsenden Abständen (15 min, 45 min, 1 h,
+  2 h, … bis 24 h; `EmailDeliveryBackgroundJob`). Wird der Versand repariert, kann die Mail noch ankommen.
+
 ## Versionshinweise 0.2.2 (2026-12-11)
 
 Wunsch des Inhabers vom 2026-12-11 (mit Bildschirmfoto der Detailseite): „Quick Actions im Status Badge. Im Status
