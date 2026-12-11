@@ -7,11 +7,13 @@ Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster
 
 Stand: **0.12.0 (Rang-Badges „GL“ und „Offi“ an den Charakternamen, Zuordnung je Rang im ACP) gebaut und lokal
 getestet (2026-12-11; Abschnitte „Versionshinweise 0.12.0“ und „Tests 0.12.0“) und auf der Testinstanz installiert
-(2026-12-11, Update von Paket 18; Abschnitt „0.12.0 auf der Testinstanz“), noch nicht abgenommen; Offiziersränge dort
-noch nicht gewählt.**
+(2026-12-11, Update von Paket 18; Abschnitt „0.12.0 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-11,
+„Beide Versionen sind abgenommen“ auf die Bitte um Abnahme von 0.11.2 und 0.12.0); noch nicht veröffentlicht, nicht auf der Zielseite;
+Offiziersränge auf der Testinstanz noch nicht gewählt.**
 Davor: **0.11.2 („Bekannt bei“ mit höchstens drei Namen, der Rest hinter „und N weitere“) gebaut und lokal getestet
 (2026-12-11; Abschnitte „Versionshinweise 0.11.2“ und „Tests 0.11.2“) und auf der Testinstanz installiert (2026-12-11,
-Update von Paket 18; Abschnitt „0.11.2 auf der Testinstanz“), noch nicht abgenommen.** Davor:
+Update von Paket 18; Abschnitt „0.11.2 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-11, mit 0.12.0; 0.12.0
+enthält 0.11.0–0.11.2).** Davor:
 **0.11.1 („Bekannt bei“ auf den Rezepten nur mit dem Charakternamen) gebaut und lokal getestet (2026-12-11;
 Abschnitte „Versionshinweise 0.11.1“ und „Tests 0.11.1“) und auf der Testinstanz installiert (2026-12-11, Update von
 Paket 18; Abschnitt „0.11.1 auf der Testinstanz“), noch nicht abgenommen.** Davor: **0.11.0 (Seite
