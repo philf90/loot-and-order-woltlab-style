@@ -325,7 +325,43 @@ Optionstexte und Captcha des Bewerbungs-Pakets (Einrichtung durch den Inhaber, `
 übrigen Felder der Optionsseite 8 vor und nach dem Speichern (gespeichert wurde das Formular unverändert bis auf
 `offline`).
 
-## Offene Punkte (Stand 2026-12-10)
+### Foren- und Gildenregeln als Entwurf (2026-12-11)
+
+Auftrag des Inhabers am 2026-12-11: „Bitte die Forenregeln und Gildenregeln jeweils als separates Topic im Entwurf im
+Livesystem hinterlegen im passenden Forum“; Vorgabe dazu: kein Discord und kein TeamSpeak im Einsatz (Gildenregel 3
+deshalb „Ton im Gildenchat“, ohne Sprachchat). Texte: Entwurf von Claude, vorher vom Inhaber als Vorschau gesehen.
+Anmeldung `lao_bot` im Frontend (Wartungsmodus an; Administratoren dürfen die Seite trotzdem benutzen). Zeiten in UTC.
+
+**„Entwurf“ in WBB 6.2.9:** Das Formular „Thema erstellen“ hat keine Entwurfsfunktion (Felder am 2026-12-11 in Forum 5
+ausgelesen, nur lesend: Themenstatus Normal/Angepinnt/Ankündigung, Titel, Tags, „Thema zu einem späteren Zeitpunkt
+veröffentlichen“ `disableThread` mit optionalem Veröffentlichungsdatum `enableTime`, Nachricht, im Reiter
+„Einstellungen“ „Thema abonnieren“, „Thema schließen“, „Als ‚Offiziell‘ markieren“, Umfrage). Als Entwurf dient deshalb
+`disableThread` **ohne** Datum: Das Thema bleibt deaktiviert, bis es von Hand freigeschaltet wird.
+
+| Was | Zeit | Ergebnis |
+|---|---|---|
+| Formular auslesen (nur lesend; jeder POST außer der Anmeldung gesperrt) | vor 12:18 | Forum 5 = „Gildeninfo & Regeln“, leer (HTTP 404 wie bei leeren Foren üblich); Felder wie oben |
+| Probeläufe (Formular ausgefüllt, nicht abgeschickt) | 12:18–12:29 | Text als HTML eingefügt; Editor danach: Forenregeln 8 × `h3`, 14 Listenpunkte; Gildenregeln 3 × `h2`, 10 × `h3`, 8 Listenpunkte; „Angepinnt“ und `disableThread` gesetzt, `enableTime` leer |
+| Anlage Forenregeln (POST gedrosselt, 20 s Abstand) | 12:29:48–12:31:27 | **Thema 2** „Forenregeln – unser Wohnzimmer“; `POST /forum/thread-add/5/` HTTP 200. Das Skript meldete einen Fehler, weil WBB nach einem deaktivierten Thema nicht zum Thema weiterleitet; nachgeprüft (nur lesend): Thema angelegt, nicht wiederholt |
+| Anlage Gildenregeln | 12:35:23–12:36:31 | **Thema 3** „Gildenregeln – so spielen wir“; Thema 2 am Titel erkannt und nicht doppelt angelegt |
+| Prüfung (nur lesend) | 12:37 | siehe unten |
+
+Prüfung: Forenliste Forum 5 mit Thema 2 und 3, beide `data-is-disabled="1"`, `data-is-sticky="1"`, `data-is-closed="0"`;
+im Beitrag die Kennzeichen „Deaktiviert“ und „Offizieller Beitrag“. Gespeicherter Inhalt wie im Editor (Anzahl
+Überschriften und Listenpunkte gleich, Thema 2: 3 599 Zeichen Text, Thema 3: 4 108); die kursive Schlusszeile ist
+als `<i>` gespeichert. Autor `lao_bot` (Rang „Administrator“).
+
+Befunde:
+- **„Offizieller Beitrag“** ist gesetzt, obwohl das Skript das Kästchen nicht angehakt hat; vermutlich war es für
+  diesen Benutzer im Reiter „Einstellungen“ vorbelegt (nicht ausgelesen). Inhaber am 2026-12-11: Kennzeichen bleibt.
+- „Thema abonnieren“ war vorbelegt; das Skript hat es abgewählt.
+- Fettschrift (`strong`, berechnet `font-weight: 600`, Inter) war im Screenshot (Chromium, 1440 px) kaum vom Fließtext
+  zu unterscheiden; Ursache nicht untersucht (Stilfrage, nicht Teil des Auftrags).
+
+Nicht geprüft: Ansicht als Offizier (Gruppe ohne Mitglieder) und als Gast nach der Freischaltung; der Menüpunkt zum
+Freischalten wurde nicht aufgerufen.
+
+## Offene Punkte (Stand 2026-12-11)
 
 - **Übertragung auf die Zielseite:** Schritte 1–7 erledigt am 2026-12-10 (Abschnitt „Zielseite“). Offen dort: Einrichtung des Bewerbungs-Pakets durch den Inhaber, Prüfung als Offizier, sobald die
   Gruppe Mitglieder hat. Ursprünglicher Plan: mit denselben Skripten über die
@@ -336,6 +372,11 @@ Optionstexte und Captcha des Bewerbungs-Pakets (Einrichtung durch den Inhaber, `
   (Passwort als Umgebungs-Secret), deutsche ACP-Oberfläche und gleiche Gruppennamen (sonst Skripte anpassen), für die
   Rechte der Gruppe „Offizier“ das installierte Roster-Paket (sonst Gruppe vorher von Hand anlegen; die Foren brauchen
   sie). Keine Testkonten und Testthemen auf der Zielseite ohne gesonderte Freigabe. Das Themenformular entfällt (E9).
+- **Regelthemen freischalten:** Thema 2 (Forenregeln) und Thema 3 (Gildenregeln) in „Gildeninfo & Regeln“ liegen seit
+  2026-12-11 deaktiviert als Entwurf auf der Zielseite (Abschnitt „Foren- und Gildenregeln als Entwurf“); Freischaltung
+  durch den Inhaber. Das Kästchen im Bewerbungsformular heißt „Ich habe „Gildeninfo & Regeln“ gelesen.“
+  (Sprachvariable `wcf.lootandorder.application.rules`, ohne Verweis und ohne Option für eine Adresse). Ein Verweis auf
+  die Regeln bräuchte eine Änderung der Sprachvariable (ob das Feld HTML ausgibt, ist nicht geprüft) oder des Pakets.
 - **Bewerbung ohne Benutzerkonto:** erledigt. Eigene Bewerbungsseite (Bewerbungs-Paket, `docs/applications-package.md`),
   auf der Testinstanz seit 2026-12-10; Forum „Bewerbung einreichen“ ist ein Verweis dorthin (E9, oben).
 - **Symbol der Verweis-Foren** kaum sichtbar (Befund oben): behoben in Stil 1.0.2 (auf der Testinstanz seit
