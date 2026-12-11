@@ -5,8 +5,10 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.11.0 (Seite „Rezepte“ mit Suche nach Rezept und Gegenstand) gebaut und lokal getestet (2026-12-11;
-Abschnitte „Versionshinweise 0.11.0“ und „Tests 0.11.0“), noch nicht auf der Testinstanz.** Davor:
+Stand: **0.11.0 (Seite „Rezepte“ mit Suche nach Rezept und Gegenstand; Roster mit 25 Einträgen je Seite, Box
+„Aufstiege“ dort unter der Liste) gebaut und lokal getestet (2026-12-11; Abschnitte „Versionshinweise 0.11.0“ und
+„Tests 0.11.0“) und auf der Testinstanz installiert (2026-12-11, Update von Paket 18; Abschnitt „0.11.0 auf der
+Testinstanz“), noch nicht abgenommen.** Davor:
 **0.10.0 (Seite „Berufe“, Stufenbalken, Box „Aufstiege“) gebaut und lokal getestet (2026-12-11; Abschnitte
 „Versionshinweise 0.10.0“ und „Tests 0.10.0“) und auf der Testinstanz installiert (2026-12-11, Update von Paket 18;
 Abschnitt „0.10.0 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-11: „Freigegeben“ auf die Bitte um Abnahme), veröffentlicht (PR #20,
@@ -111,6 +113,23 @@ Danach nur lesend geprüft.
 
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
+
+## 0.11.0 auf der Testinstanz (2026-12-11)
+
+Freigabe: „ja“ auf die Frage nach Installation und lesender Prüfung (2026-12-11). Archiv aus dem CI-Lauf 48855102011
+(Commit `1894dce`), SHA-256 `895c4585…` = lokal getesteter Build (138 326 Byte). Konto `claude_test`,
+`LO_POST_GAP_MS=20000`. Ausgegeben wurden nur Zählwerte, keine Charakternamen.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 19:17:22–19:19:22 | `install-package.cjs` (Paket 18: 0.10.0 → 0.11.0) | Installationsschritte je mit HTTP 200 und 20 s Abstand, `step=success`; Paketliste 0.11.0; 0 Seitenfehler |
+| ab 19:20 | Gast und `claude_test`, nach der Anmeldung nur GET (1440 px und iPhone 13; 30/30 Prüfungen außer „fremde Hosts“, s. u.) | Roster 200, 7 Zeilen, 1 Seite (Pagination `count="1"`, unter 26 Einträgen kein Umblättern prüfbar); **keine rechte Seitenleiste**, Box „Aufstiege“ (1 Eintrag) in `.boxesContentBottom` unter der Tabelle; Tabelle bei 1440 px ohne waagerechtes Scrollen (1326 ≤ 1326 px), keine Überbreite auf dem iPhone 13. Dashboard: Box rechts, nicht unten. Mit aktivem Filter (per URL) 10 px Abstand zwischen Text und Filterleiste auf Roster und Berufe (Berufe 29 Zeilen). Rezepte 200 mit dem Hinweis „Noch keine Rezeptdaten …“, 0 Zeilen; ACP-Abschnitt „Rezepte im Hintergrund“: letzter Abruf „noch nie“, 0 von 0 Rezepten. ACP-Box-Liste mit beiden Boxen, Paketliste 0.11.0. **0 POST nach der Anmeldung**, 0 Skriptfehler, 0 HTTP-5xx |
+
+Die einzige Anfrage an einen fremden Host (`newsfeed.woltlab.com`) kommt von der ACP-Startseite (`/acp/`), auf der die
+Anmeldung landet: Newsfeed des Core, nicht das Paket. Die Seiten im Frontend riefen keine fremden Hosts auf.
+
+Rezepte erscheinen erst nach dem nächsten Armory-Abruf (Cronjob des Rosters, läuft über die Hintergrund-Warteschlange des
+Core bei Seitenaufrufen); die deutschen Namen danach mit bis zu 25 je Lauf alle 15 Minuten.
 
 ## 0.10.0 auf der Zielseite (2026-12-11)
 

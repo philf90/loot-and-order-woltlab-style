@@ -2,7 +2,7 @@
 
 Stand: **2026-12-11**. Status: **freigegeben** (Inhaber 2026-12-11: „Ja“ auf die Frage nach R4 = ja und den
 Vorschlägen R1, R2, R3 und R5); **umgesetzt und lokal getestet** (2026-12-11, `docs/roster-package.md`
-„Versionshinweise 0.11.0“ mit den Abweichungen vom Plan und „Tests 0.11.0“), noch nicht auf der Testinstanz. Geändert am 2026-12-11 nach Rückmeldung des Inhabers zu R4: „Ich möchte
+„Versionshinweise 0.11.0“ mit den Abweichungen vom Plan und „Tests 0.11.0“), auf der Testinstanz installiert (2026-12-11). Geändert am 2026-12-11 nach Rückmeldung des Inhabers zu R4: „Ich möchte
 die Symbole der Gegenstände haben.“ Auftrag des Inhabers: „Ok schreibe den Plan
 dafür“ (B2 aus `docs/guild-plugins-open-items.md` O4, nach Roster 0.10.0). Bisherige Entscheidung zu B2 (2026-12-11):
 „Entscheidungen alle wie vorgeschlagen“, also nach 0.10.0 und mit deutschen Rezeptnamen über statische Abrufe.
