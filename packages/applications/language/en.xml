@@ -44,6 +44,11 @@
 			<item name="wcf.lootandorder.application.status.review"><![CDATA[In review]]></item>
 			<item name="wcf.lootandorder.application.status.accepted"><![CDATA[Accepted]]></item>
 			<item name="wcf.lootandorder.application.status.rejected"><![CDATA[Rejected]]></item>
+			<item name="wcf.lootandorder.application.status.quick"><![CDATA[Change status]]></item>
+			<item name="wcf.lootandorder.application.status.quick.confirm.accepted"><![CDATA[Accept the application?]]></item>
+			<item name="wcf.lootandorder.application.status.quick.confirm.rejected"><![CDATA[Reject the application?]]></item>
+			<item name="wcf.lootandorder.application.status.quick.message"><![CDATA[Send the prepared message to the applicant]]></item>
+			<item name="wcf.lootandorder.application.status.quick.hint"><![CDATA[You can write your own message under “Actions” further down the page.]]></item>
 			<item name="wcf.lootandorder.application.role.tank"><![CDATA[Tank]]></item>
 			<item name="wcf.lootandorder.application.role.healer"><![CDATA[Healer]]></item>
 			<item name="wcf.lootandorder.application.role.damage"><![CDATA[Damage]]></item>

@@ -135,6 +135,9 @@ needed |= {P + "status." + s for s in statuses}
 needed |= {P + "role." + r for r in const_list("ROLES")}
 needed |= {P + "day." + d for d in const_list("DAYS")}
 needed |= {P + "action." + s for s in statuses[1:]}
+# Rückfragen der Status-Schnellaktion (ab 0.2.2): nur Annehmen und Ablehnen, „In Prüfung“ ohne Rückfrage
+needed.discard(P + "status.quick.confirm")
+needed |= {P + "status.quick.confirm." + s for s in statuses[2:]}
 actions = re.findall(r"const ACTION_[A-Z_]+ = '([A-Za-z]+)'",
                      php("data/lootandorder/application/log/ApplicationLogEntry.class.php"))
 assert len(actions) == 9, actions

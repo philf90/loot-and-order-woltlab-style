@@ -91,6 +91,12 @@ class LootAndOrderApplicationDetailPage extends AbstractPage
             'canChangeStatus' => (bool)WCF::getSession()->getPermission(Application::PERMISSION_STATUS),
             'canDelete' => (bool)WCF::getSession()->getPermission(Application::PERMISSION_DELETE),
             'statusTargets' => [ApplicationRules::STATUS_ACCEPTED, ApplicationRules::STATUS_REJECTED],
+            // Status-Schnellaktion in der Plakette (ab 0.2.2); Regeln wie bei den Aktionen (ApplicationRules::canChangeStatus)
+            'quickStatusTargets' => [
+                ApplicationRules::STATUS_REVIEW,
+                ApplicationRules::STATUS_ACCEPTED,
+                ApplicationRules::STATUS_REJECTED,
+            ],
             'acceptText' => \LOOTANDORDER_APPLICATION_ACCEPT_TEXT,
             'rejectText' => \LOOTANDORDER_APPLICATION_REJECT_TEXT,
             'commentCanAdd' => $this->commentManager->canAdd($this->application->applicationID),

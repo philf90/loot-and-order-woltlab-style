@@ -52,6 +52,78 @@
 	}
 }
 
+/* Status-Schnellaktion (ab 0.2.2, Detailseite der Gilde): Die ganze Plakette öffnet das Menü (große Fläche für Touch),
+   rechts abgetrennt der Pfeil. Farben der Plakette wie oben; die Plakette ist hier ein <button>, daher die Rücksetzungen. */
+.badge.lootAndOrderApplicationStatus--quick {
+	align-items: center;
+	appearance: none;
+	cursor: pointer;
+	display: inline-flex;
+	font-family: inherit;
+	padding-right: 6px;
+	vertical-align: middle;
+
+	&:hover {
+		filter: brightness(1.12);
+	}
+
+	&:focus-visible {
+		outline: 2px solid currentColor;
+		outline-offset: 2px;
+	}
+
+	&[aria-expanded="true"] .lootAndOrderApplicationStatusQuick__arrow fa-icon {
+		transform: rotate(180deg);
+	}
+}
+
+.lootAndOrderApplicationStatusQuick__arrow {
+	align-items: center;
+	border-left: 1px solid currentColor;
+	display: inline-flex;
+	margin-left: 10px;
+	opacity: 0.85;
+	padding-left: 6px;
+}
+
+.lootAndOrderApplicationStatusQuick__dot {
+	border-radius: 50%;
+	display: inline-block;
+	flex: 0 0 auto;
+	height: 10px;
+	margin-right: 4px;
+	width: 10px;
+
+	&--review {
+		background-color: #242222;
+		box-shadow: inset 0 0 0 2px #e9a52b;
+	}
+
+	&--accepted {
+		background-color: #1b7a4c;
+		box-shadow: inset 0 0 0 1px #3fb37a;
+	}
+
+	&--rejected {
+		background-color: #9a1610;
+		box-shadow: inset 0 0 0 1px #f43012;
+	}
+}
+
+.lootAndOrderApplicationStatusQuick__preview {
+	border-left: 3px solid var(--wcfContentBorderInner);
+	color: var(--wcfContentDimmedText);
+	margin: 10px 0;
+	padding: 4px 0 4px 12px;
+	white-space: pre-line;
+}
+
+/* Ohne Core-Mixin (wcfFontSmall), damit das Testkompilat im Build ohne Core-Mixins auskommt. */
+.lootAndOrderApplicationStatusQuick__hint {
+	color: var(--wcfContentDimmedText);
+	font-size: var(--wcfFontSizeSmall);
+}
+
 /* Armory der Bewerbung (E17, ab 0.2.0): Kopf mit Avatar; Ausrüstung und Werte gestaltet das Roster-Paket
    (style/lootAndOrderArmory.scss, Klassen lootAndOrderArmory__*). */
 .lootAndOrderApplicationArmory__header {
