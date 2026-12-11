@@ -4,7 +4,7 @@
 #   scripts/build-roster.sh
 #
 # Ausgabe:
-#   dist/roster/<paket>_v<version>.tar.gz   package.xml, files.tar (acp/, lib/, style/), templates.tar, acptemplates.tar,
+#   dist/roster/<paket>_v<version>.tar.gz   package.xml, files.tar (acp/, images/, lib/, style/), templates.tar, acptemplates.tar,
 #                                          option.xml, page.xml,
 #                                          userMenu.xml, cronjob.xml, menuItem.xml, userGroupOption.xml, eventListener.xml,
 #                                          templateListener.xml, language/*.xml
@@ -104,6 +104,7 @@ php tests/roster/slug-check-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/guild-rank-names-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/armory-data-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/armory-image-test.php "$STAGE/files/lib" | tail -1
+php tests/roster/game-data-test.php "$STAGE/files/lib" | tail -1
 # Stil-Dateien: der StyleCompiler nimmt nur style/<name>.scss aus dem Datei-Log (StyleCompiler::getFiles, 6.2.9)
 for f in "$STAGE"/files/style/*; do
 	[[ "$(basename "$f")" =~ ^[a-zA-Z0-9.-]+\.scss$ ]] || fail "style file not compiled by WoltLab: $f"
@@ -150,7 +151,8 @@ for p in sources:
         needed.add(m)
 # keine Sprachvariablen: Core-Elternknoten des Benutzermenüs; Präfixe aus "wcf.lootandorder.{$type}.{$id}" und dem
 # Kommentar dazu (die vollständigen Namen kommen unten aus den Fixtures)
-needed -= {"wcf.user.menu.profile", "wcf.lootandorder", "wcf.lootandorder.class", "wcf.lootandorder.race"}
+needed -= {"wcf.user.menu.profile", "wcf.lootandorder", "wcf.lootandorder.class", "wcf.lootandorder.race",
+           "wcf.lootandorder.specialization", "wcf.lootandorder.role"}
 # Phrasen des Core (Elternknoten im ACP-Menü, Spaltentitel); Präfix der dynamischen Abgleich-Ergebnisse
 needed -= {"wcf.acp.menu.link.user.management", "wcf.user.username", "wcf.acp.lootandorder.guildSync.result", "wcf.page.pageNo"}
 # Optionen: Kategorien, Optionen, Auswahlwerte
@@ -244,6 +246,25 @@ for c in ET.parse(stage / "package/cronjob.xml").getroot().iter(W + "cronjob"):
     assert cls.startswith("wcf\\"), cls
     assert (stage / "files/lib" / (cls[4:].replace("\\", "/") + ".class.php")).is_file(), cls
 classes = [c["id"] for c in json.load(open(fixtures / "classes.json"))["classes"]]
+# Spezialisierungen (ab 0.9.0): Namen je Sprache genau wie in der API (de_DE bzw. en_US), Rollen aus GameData::ROLES;
+# jedes Rollen-Symbol in 32 und 64 px
+specNames = {"de.xml": {s["id"]: s["name"] for s in json.load(open(fixtures / "specializations.json"))["character_specializations"]},
+             "en.xml": {s["id"]: s["name"] for s in json.load(open(fixtures / "specializations-en.json"))["character_specializations"]}}
+assert len(specNames["de.xml"]) == 27 and specNames["de.xml"].keys() == specNames["en.xml"].keys()
+needed |= {f"wcf.lootandorder.specialization.{i}" for i in specNames["de.xml"]}
+for lf, names in specNames.items():
+    texts = {i.get("name"): i.text for i in ET.parse(stage / "package/language" / lf).getroot().iter(W + "item")}
+    for i, n in names.items():
+        assert texts.get(f"wcf.lootandorder.specialization.{i}") == n, (lf, i, n)
+gamedata = (stage / "files/lib/system/lootandorder/GameData.class.php").read_text(encoding="utf-8")
+roles = re.findall(r"const ROLE_[A-Z]+ = '([a-z]+)'", gamedata)
+assert roles == ["tank", "healer", "damage"], roles
+needed |= {f"wcf.lootandorder.role.{r}" for r in roles}
+for r in roles:
+    for size in (32, 64):
+        png = stage / "files/images/lootandorder/roles" / f"{r}-{size}.png"
+        head = png.read_bytes()[:24]
+        assert head[:8] == b"\x89PNG\r\n\x1a\n" and int.from_bytes(head[16:20], "big") == size == int.from_bytes(head[20:24], "big"), png
 races = [r["id"] for r in json.load(open(fixtures / "races.json"))["races"]]
 needed |= {f"wcf.lootandorder.class.{i}" for i in classes} | {f"wcf.lootandorder.race.{i}" for i in races}
 # Listener: Klasse und eingebundenes Template müssen im Paket liegen
@@ -269,9 +290,21 @@ for p in (stage / "files/lib").rglob("*.class.php"):
     s = p.read_text(encoding="utf-8")
     cls = p.name[:-len(".class.php")]
     m = re.search(r"\$templateName\s*=\s*'(\w+)'", s)
-    tpl = m.group(1) if m else (cls[0].lower() + re.sub(r"(Page|Form)$", "", cls[1:]) if re.search(r"(Page|Form)$", cls) else None)
-    if tpl is None:
+    if m:
+        tpl = m.group(1)
+    elif re.search(r"(Page|Form)$", cls):
+        # wie AbstractPage::show() (6.2.9): Endung Page/Form weg, „…Edit“ wird zu „…Add“ (0.9.0 lokal mit HTTP 500 gefunden)
+        base = re.sub(r"(Page|Form)$", "", cls)
+        base = base[:-4] + "Add" if base.endswith("Edit") else base
+        tpl = base[0].lower() + base[1:]
+    else:
         continue
+    # Seiten und Formulare (nicht abstrakt): ihr Template liegt im Paket (Frontend templates/, ACP acptemplates/)
+    rel = p.relative_to(stage / "files/lib").parts
+    if rel[0] in ("page", "form") or rel[:2] in (("acp", "page"), ("acp", "form")):
+        if not re.search(r"^abstract class ", s, re.M):
+            tdir = "acptemplates" if rel[0] == "acp" else "templates"
+            assert (stage / tdir / (tpl + ".tpl")).is_file(), (p.name, tdir, tpl)
     keys = assigned.setdefault(tpl, set())
     for start in [m.end() for m in re.finditer(r"assign(?:Variables)?\(\s*\[", s)]:
         depth, i = 0, start
@@ -312,7 +345,7 @@ print(f"roster: {len(needed)} phrases referenced, {len(langs['de.xml'])} per lan
 PY
 
 # 4) Paket
-(cd "$STAGE/files" && "${TAR[@]}" -cf "$STAGE/package/files.tar" acp lib style)
+(cd "$STAGE/files" && "${TAR[@]}" -cf "$STAGE/package/files.tar" acp images lib style)
 (cd "$STAGE/templates" && "${TAR[@]}" -cf "$STAGE/package/templates.tar" -- *.tpl)
 (cd "$STAGE/acptemplates" && "${TAR[@]}" -cf "$STAGE/package/acptemplates.tar" -- *.tpl)
 OUT="${RO_PACKAGE}_v${RO_VERSION}.tar.gz"

@@ -324,6 +324,19 @@ final class CharacterArmory
     }
 
     /**
+     * Talentbäume aus dem gespeicherten Armory-Stand (ArmoryData::talents()), ohne Abruf bei Blizzard; leer ohne
+     * Stand. Für den Vorschlag der Spezialisierung auf „Meine Charaktere“ (ab 0.9.0).
+     *
+     * @return list<array{name: string, points: int, id?: int}>
+     */
+    public static function getCachedTalents(int $characterID): array
+    {
+        $talents = self::read($characterID)['data']['talents'] ?? [];
+
+        return \is_array($talents) ? \array_values(\array_filter($talents, 'is_array')) : [];
+    }
+
+    /**
      * @return array{data: ?array, lastFetch: int, lastAttempt: int, status: string}|null
      */
     private static function read(int $characterID): ?array

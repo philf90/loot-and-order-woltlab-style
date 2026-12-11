@@ -7,7 +7,8 @@ use wcf\system\lootandorder\GuildRosterSync;
 
 /**
  * Stündlicher Abgleich der Gildenzugehörigkeit mit dem Gilden-Roster der Blizzard-API (GuildRosterSync).
- * Ein Abruf je Lauf; Fehler der API landen im Status (ACP-Übersicht), nicht im Fehlerprotokoll.
+ * Ein Roster-Abruf je Lauf; Fehler der API landen im Status (ACP-Übersicht), nicht im Fehlerprotokoll. Seit 0.9.0 holt
+ * ein erfolgreicher Lauf zusätzlich fehlende Klassen- und Volks-Symbole (Fehler dabei im Fehlerprotokoll).
  *
  * @license MIT
  */

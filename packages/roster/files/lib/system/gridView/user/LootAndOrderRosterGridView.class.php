@@ -12,7 +12,10 @@ use wcf\system\gridView\renderer\DefaultColumnRenderer;
 use wcf\system\gridView\renderer\ILinkColumnRenderer;
 use wcf\system\gridView\renderer\NumberColumnRenderer;
 use wcf\system\gridView\renderer\UserLinkColumnRenderer;
+use wcf\system\lootandorder\ArmoryView;
 use wcf\system\lootandorder\BlizzardApiClient;
+use wcf\system\lootandorder\CharacterArmory;
+use wcf\system\lootandorder\GameData;
 use wcf\system\view\filter\IntegerFilter;
 use wcf\system\view\filter\SelectFilter;
 use wcf\system\view\filter\TextFilter;
@@ -21,7 +24,8 @@ use wcf\util\StringUtil;
 
 /**
  * Gilden-Roster: alle Mitglieder laut letztem Gildenabgleich mit Stufe, Klasse, Volk, Rang und – falls verknüpft – dem
- * Benutzer. Sortier- und filterbar (Grid View des Core, ab 6.2). Sichtbar mit dem Gruppenrecht
+ * Benutzer sowie (ab 0.9.0) der vom Besitzer gewählten Rolle und Spezialisierung. Klasse und Volk mit Symbol (ab 0.9.0,
+ * gespeichert vom Gildenabgleich, CharacterArmory::storeGameIcons()). Sortier- und filterbar (Grid View des Core, ab 6.2). Sichtbar mit dem Gruppenrecht
  * `user.lootandorder.canViewRoster`; die Prüfung steht in isAccessible(), weil der Core die Zeilen auch über eine
  * eigene Schnittstelle nachlädt (`core/grid-views/…`).
  *
@@ -34,8 +38,16 @@ final class LootAndOrderRosterGridView extends AbstractGridView
 
     private const ROWS_PER_PAGE = 50;
 
+    /**
+     * Zeitpunkte der gespeicherten Klassen- und Volks-Symbole, beim ersten Symbol einer Seite geladen (gameIcon()).
+     *
+     * @var array<string, int>|null
+     */
+    private ?array $gameIconTimes = null;
+
     public function __construct()
     {
+        $gameIcon = $this->gameIcon(...);
         $this->addColumns([
             GridViewColumn::for('name')
                 ->label('wcf.lootandorder.character.name')
@@ -70,25 +82,63 @@ final class LootAndOrderRosterGridView extends AbstractGridView
             GridViewColumn::for('classID')
                 ->label('wcf.lootandorder.character.class')
                 ->filter(new SelectFilter($this->getOptions('classID', 'class'), 'classID', 'wcf.lootandorder.character.class', '', false))
-                ->renderer(new class extends DefaultColumnRenderer {
+                ->renderer(new class($gameIcon) extends DefaultColumnRenderer {
+                    public function __construct(private readonly \Closure $gameIcon)
+                    {
+                    }
+
                     #[\Override]
                     public function render(mixed $value, DatabaseObject $row): string
                     {
                         \assert($row instanceof Character);
 
-                        return StringUtil::encodeHTML($row->getClassName());
+                        return ($this->gameIcon)('class-' . $row->classID, $row->getClassName());
                     }
                 }),
             GridViewColumn::for('raceID')
                 ->label('wcf.lootandorder.character.race')
                 ->filter(new SelectFilter($this->getOptions('raceID', 'race'), 'raceID', 'wcf.lootandorder.character.race', '', false))
-                ->renderer(new class extends DefaultColumnRenderer {
+                ->renderer(new class($gameIcon) extends DefaultColumnRenderer {
+                    public function __construct(private readonly \Closure $gameIcon)
+                    {
+                    }
+
                     #[\Override]
                     public function render(mixed $value, DatabaseObject $row): string
                     {
                         \assert($row instanceof Character);
 
-                        return StringUtil::encodeHTML($row->getRaceName());
+                        return ($this->gameIcon)('race-' . $row->raceID, $row->getRaceName());
+                    }
+                }),
+            // Rolle und Spezialisierung, vom Besitzer auf „Meine Charaktere“ gewählt (ab 0.9.0); ohne Besitzer leer
+            GridViewColumn::for('role')
+                ->label('wcf.lootandorder.character.role')
+                ->filter(new SelectFilter(
+                    \array_combine(
+                        GameData::ROLES,
+                        \array_map(static fn (string $role) => 'wcf.lootandorder.role.' . $role, GameData::ROLES)
+                    ),
+                    'role',
+                    'wcf.lootandorder.character.role',
+                    'character_to_user.role'
+                ))
+                ->renderer(new class extends DefaultColumnRenderer {
+                    #[\Override]
+                    public function render(mixed $value, DatabaseObject $row): string
+                    {
+                        \assert($row instanceof Character);
+                        $role = $row->getRole();
+                        $specialization = $row->getSpecializationName();
+                        if ($role === null && $specialization === '') {
+                            return '';
+                        }
+
+                        return WCF::getTPL()->render('wcf', '__lootAndOrderRoleText', [
+                            'role' => $role,
+                            'roleLabel' => $row->getRoleLabel(),
+                            'specialization' => $specialization,
+                        ]);
                     }
                 }),
             GridViewColumn::for('guildRank')
@@ -153,6 +203,24 @@ final class LootAndOrderRosterGridView extends AbstractGridView
         $this->setRowsPerPage(self::ROWS_PER_PAGE);
         $this->setDefaultSortField('guildRank');
         $this->setDefaultSortOrder('ASC');
+    }
+
+    /**
+     * Klassen- bzw. Volks-Symbol mit Namen (Template __lootAndOrderGameIcons); ohne gespeichertes Symbol ein Platzhalter.
+     */
+    private function gameIcon(string $key, string $title): string
+    {
+        $this->gameIconTimes ??= CharacterArmory::getImageTimes(CharacterArmory::gameIconKeys(
+            \array_keys(GameData::SPECIALIZATIONS),
+            \array_keys(CharacterArmory::RACE_ICONS)
+        ));
+
+        return '<span class="lootAndOrderGameIconText">'
+            . WCF::getTPL()->render('wcf', '__lootAndOrderGameIcons', [
+                'gameIconUrl' => ArmoryView::imageUrl($key, $this->gameIconTimes),
+                'gameIconTitle' => $title,
+            ])
+            . StringUtil::encodeHTML($title) . '</span>';
     }
 
     #[\Override]

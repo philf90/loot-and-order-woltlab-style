@@ -15,7 +15,7 @@ class RosterCharacterList extends CharacterList
         parent::__construct();
 
         $alias = $this->getDatabaseTableAlias();
-        $this->sqlSelects = 'character_to_user.userID, character_to_user.isMain, user_table.username';
+        $this->sqlSelects = 'character_to_user.userID, character_to_user.isMain, character_to_user.specializationID, character_to_user.role, user_table.username';
         // ein Besitzer je Charakter (Primärschlüssel characterID); Join auch für Zählen und Filter (Spieler, Sortierung)
         $this->sqlJoins = $this->sqlConditionJoins = "
             LEFT JOIN   wcf1_lootandorder_character_to_user character_to_user

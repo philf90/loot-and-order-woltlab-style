@@ -11,6 +11,9 @@
 {if $mainResult !== null}
 	<woltlab-core-notice type="success">{lang}wcf.lootandorder.character.main.{$mainResult}{/lang}</woltlab-core-notice>
 {/if}
+{if $editedCharacter !== null}
+	<woltlab-core-notice type="success">{lang name=$editedCharacter->getTitle()}wcf.lootandorder.character.edit.saved{/lang}</woltlab-core-notice>
+{/if}
 
 <section class="section">
 	<header class="sectionHeader">
@@ -48,6 +51,7 @@
 						<th class="columnDigits">{lang}wcf.lootandorder.character.level{/lang}</th>
 						<th>{lang}wcf.lootandorder.character.class{/lang}</th>
 						<th>{lang}wcf.lootandorder.character.race{/lang}</th>
+						<th>{lang}wcf.lootandorder.character.role{/lang}</th>
 						<th>{lang}wcf.lootandorder.character.guild{/lang}</th>
 						<th>{lang}wcf.lootandorder.character.verification{/lang}</th>
 						<th>{lang}wcf.lootandorder.character.main{/lang}</th>
@@ -60,6 +64,12 @@
 							<td class="columnDigits">{#$character->level}</td>
 							<td>{$character->getClassName()}</td>
 							<td>{$character->getRaceName()}</td>
+							<td class="lootAndOrderCharacterList__role">
+								{if $character->getRole() !== null || $character->getSpecializationName() !== ''}
+									{include file='__lootAndOrderRoleText' role=$character->getRole() roleLabel=$character->getRoleLabel() specialization=$character->getSpecializationName()}
+								{/if}
+								<a href="{link controller='LootAndOrderCharacterEdit' id=$character->characterID}{/link}" class="button small" aria-label="{lang name=$character->getTitle()}wcf.lootandorder.character.edit.label{/lang}">{lang}wcf.lootandorder.character.edit.button{/lang}</a>
+							</td>
 							<td>{if $character->isInGuild()}{$character->getGuildRankLabel()}{elseif !$guildSynced}{lang}wcf.lootandorder.character.guildUnknown{/lang}{else}{lang}wcf.lootandorder.character.notInGuild{/lang}{/if}</td>
 							<td>{lang}wcf.lootandorder.character.verification.{$character->verification}{/lang}</td>
 							<td>

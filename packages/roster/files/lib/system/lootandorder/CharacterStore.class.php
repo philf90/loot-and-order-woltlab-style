@@ -284,13 +284,16 @@ final class CharacterStore
             $statement = WCF::getDB()->prepare($sql);
             $statement->execute($conditions->getParameters());
 
-            // Besitznachweis hat Vorrang: Zuordnung übernehmen; Main-Kennzeichen nur beim selben Benutzer behalten.
-            // Reihenfolge der Zuweisungen ist wichtig (isMain/time vergleichen noch den alten userID-Wert).
+            // Besitznachweis hat Vorrang: Zuordnung übernehmen; Main-Kennzeichen, Spezialisierung und Rolle nur beim
+            // selben Benutzer behalten. Reihenfolge der Zuweisungen ist wichtig (die IF vergleichen noch den alten
+            // userID-Wert).
             $sql = "INSERT INTO wcf1_lootandorder_character_to_user
                                 (characterID, userID, verification, isMain, time)
                     VALUES      (?, ?, ?, 0, ?)
                     ON DUPLICATE KEY UPDATE
                                 isMain = IF(userID = VALUES(userID), isMain, 0),
+                                specializationID = IF(userID = VALUES(userID), specializationID, NULL),
+                                role = IF(userID = VALUES(userID), role, NULL),
                                 time = IF(userID = VALUES(userID), time, VALUES(time)),
                                 userID = VALUES(userID),
                                 verification = VALUES(verification),
@@ -350,6 +353,76 @@ final class CharacterStore
         }
 
         return true;
+    }
+
+    /**
+     * Speichert Spezialisierung und Rolle eines eigenen Charakters (ab 0.9.0). Nur für Charaktere, die dem Benutzer
+     * zugeordnet sind, und nur gültige Kombinationen (GameData::normalize(), Klasse aus der Datenbank); sonst ändert
+     * sich nichts.
+     *
+     * @return array{specializationID: ?int, role: ?string}|null gespeicherte Werte; null, wenn nicht erlaubt
+     */
+    public static function setCharacterRole(int $userID, int $characterID, ?int $specializationID, ?string $role): ?array
+    {
+        WCF::getDB()->beginTransaction();
+        try {
+            $sql = "SELECT      c.classID
+                    FROM        wcf1_lootandorder_character_to_user character_to_user
+                    INNER JOIN  wcf1_lootandorder_character c
+                    ON          c.characterID = character_to_user.characterID
+                    WHERE       character_to_user.userID = ?
+                            AND character_to_user.characterID = ?
+                    FOR UPDATE";
+            $statement = WCF::getDB()->prepare($sql);
+            $statement->execute([$userID, $characterID]);
+            $classID = $statement->fetchSingleColumn();
+            $values = $classID === false ? null : GameData::normalize((int)$classID, $specializationID, $role);
+            if ($values === null) {
+                WCF::getDB()->commitTransaction();
+
+                return null;
+            }
+
+            $sql = "UPDATE  wcf1_lootandorder_character_to_user
+                    SET     specializationID = ?,
+                            role = ?
+                    WHERE   userID = ?
+                        AND characterID = ?";
+            $statement = WCF::getDB()->prepare($sql);
+            $statement->execute([$values['specializationID'], $values['role'], $userID, $characterID]);
+
+            WCF::getDB()->commitTransaction();
+        } catch (\Throwable $e) {
+            WCF::getDB()->rollBackTransaction();
+
+            throw $e;
+        }
+
+        return $values;
+    }
+
+    /**
+     * Spezialisierung und Rolle eines Charakters (ab 0.9.0); null ohne Besitzer.
+     *
+     * @return array{userID: int, specializationID: ?int, role: ?string}|null
+     */
+    public static function getRoleSelection(int $characterID): ?array
+    {
+        $sql = "SELECT  userID, specializationID, role
+                FROM    wcf1_lootandorder_character_to_user
+                WHERE   characterID = ?";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute([$characterID]);
+        $row = $statement->fetchArray();
+        if ($row === false) {
+            return null;
+        }
+
+        return [
+            'userID' => (int)$row['userID'],
+            'specializationID' => $row['specializationID'] !== null ? (int)$row['specializationID'] : null,
+            'role' => $row['role'] !== null && GameData::isRole($row['role']) ? $row['role'] : null,
+        ];
     }
 
     /**
@@ -431,12 +504,15 @@ final class CharacterStore
                 return false;
             }
 
-            // Reihenfolge der Zuweisungen ist wichtig (isMain/time/assignedBy vergleichen noch den alten userID-Wert)
+            // Reihenfolge der Zuweisungen ist wichtig (die IF vergleichen noch den alten userID-Wert); Spezialisierung
+            // und Rolle gehören dem bisherigen Benutzer und entfallen beim Wechsel
             $sql = "INSERT INTO wcf1_lootandorder_character_to_user
                                 (characterID, userID, verification, isMain, time, assignedBy)
                     VALUES      (?, ?, ?, 0, ?, ?)
                     ON DUPLICATE KEY UPDATE
                                 isMain = IF(userID = VALUES(userID), isMain, 0),
+                                specializationID = IF(userID = VALUES(userID), specializationID, NULL),
+                                role = IF(userID = VALUES(userID), role, NULL),
                                 time = IF(userID = VALUES(userID), time, VALUES(time)),
                                 assignedBy = IF(userID = VALUES(userID), assignedBy, VALUES(assignedBy)),
                                 userID = VALUES(userID)";
