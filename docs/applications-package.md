@@ -109,8 +109,10 @@ Freigabe: „Ja, E-Mail-Bestätigung für Konto 9 setzen“ (2026-12-11). ACP-Be
 bestätigen“ (`UserAction::confirmEmail`, 1 POST `ajax-proxy`, HTTP 200): `data-email-confirmed` false → true, Konto
 weiter aktiv, 0 Skriptfehler. Nebenwirkung des Core: `confirmEmail` ruft bei Aktivierung ohne Administrator
 anschließend `enable()` auf, das erneut die Mail „Benutzerkonto … wurde freigeschaltet“ erzeugt (E-Mail-Protokoll
-Eintrag 4, 09:23:16 MEZ, „Wartend“; verschickt beim nächsten Abarbeiten der Warteschlange durch einen Seitenaufruf,
-von mir nicht ausgelöst).
+Eintrag 4, 09:23:16 MEZ, zunächst „Wartend“; beim nächsten Abarbeiten der Warteschlange durch einen Seitenaufruf
+verschickt, von mir nicht ausgelöst). Stand 08:26 UTC: Eintrag 4 „Versand erfolgt“ („2.0.0 Ok: queued as …“); der
+Inhaber hat die Ankunft bestätigt („Jetzt kam die Mail an“). Die Verzögerung kam daher, dass die Warteschlange erst bei
+einem Seitenaufruf läuft (`BootstrapFrontend`: etwa jeder zehnte Aufruf oder erzwungen in der erzeugenden Sitzung).
 
 ## Versionshinweise 0.2.2 (2026-12-11)
 
