@@ -19,8 +19,9 @@
 		<requiredpackage minversion="6.2.9">com.woltlab.wcf</requiredpackage>
 		<!-- API-Client, Battle.net-Einstellungen, CharacterData, Übersetzungen von Volk und Klasse, Kategorien
 		     lootandorder (Optionen) und user.lootandorder (Gruppenrechte); ab 0.2.0 die Armory-Bausteine (ArmoryView,
-		     CharacterArmory::storeItemIcons(), Templates __lootAndOrderArmoryDoll/-Panels) aus Roster 0.8.3 -->
-		<requiredpackage minversion="0.8.3">de.pf90.lootandorder.roster</requiredpackage>
+		     CharacterArmory::storeItemIcons(), Templates __lootAndOrderArmoryDoll/-Panels) aus Roster 0.8.3; ab 0.2.1 die
+		     Klassen- und Volks-Symbole (CharacterArmory::storeGameIcons()) aus Roster 0.8.4 -->
+		<requiredpackage minversion="0.8.4">de.pf90.lootandorder.roster</requiredpackage>
 	</requiredpackages>
 	<excludedpackages>
 		<excludedpackage version="7.0.0 Alpha 1">com.woltlab.wcf</excludedpackage>

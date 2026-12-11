@@ -59,3 +59,58 @@
 	display: flex;
 	gap: 16px;
 }
+
+/* Persönlicher Link in der Erfolgsmeldung (ab 0.2.1): Der Core legt woltlab-core-notice als Raster
+   (grid-template-columns: max-content auto) an; ohne Trennstellen bestimmt der lange Link die Mindestbreite der
+   Textspalte, und Text und Link liefen auf schmalen Bildschirmen über den Rand. */
+.lootAndOrderApplication__link {
+	overflow-wrap: anywhere;
+	word-break: break-all;
+}
+
+/* Auswahl im Bewerbungsformular (ab 0.2.1): Klassen- und Volks-Symbol (Bilder von Blizzard, lokal gespeichert vom
+   Roster-Paket) bzw. Rollen-Symbol (Font Awesome des Core) vor dem Text. Farben nur über Stilvariablen.
+   Der Core setzt dl:not(.plain) > dd > label auf display: block (Spezifität 0,1,3); ohne den längeren Selektor stand
+   die Beschriftung unter dem Auswahlknopf statt daneben (Befund beim Testen). */
+dl:not(.plain) > dd > label:has(> .lootAndOrderApplicationOption),
+label:has(> .lootAndOrderApplicationOption) {
+	align-items: center;
+	display: flex;
+	gap: 8px;
+
+	> input {
+		flex: 0 0 auto;
+	}
+}
+
+.lootAndOrderApplicationOption {
+	align-items: center;
+	display: inline-flex;
+	gap: 8px;
+	min-width: 0;
+}
+
+/* Platz für Klassen- und Volks-Symbol (2 × 24 px + 4 px), auch wenn das Volk kein Symbol hat: Texte bleiben bündig */
+.lootAndOrderApplicationOption__icons {
+	display: inline-flex;
+	flex: 0 0 52px;
+	gap: 4px;
+}
+
+.lootAndOrderApplicationOption__image {
+	border: 1px solid var(--wcfContentBorderInner);
+	border-radius: 3px;
+	display: block;
+	height: 24px;
+	width: 24px;
+}
+
+.lootAndOrderApplicationOption__role {
+	color: var(--wcfContentLink);
+	display: inline-flex;
+	flex: 0 0 auto;
+}
+
+.lootAndOrderApplicationOption__label {
+	min-width: 0;
+}

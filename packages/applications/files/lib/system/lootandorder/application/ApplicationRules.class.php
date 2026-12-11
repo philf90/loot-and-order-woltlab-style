@@ -33,6 +33,12 @@ final class ApplicationRules
 
     public const ROLES = ['tank', 'healer', 'damage'];
 
+    /**
+     * Symbole der Rollen im Formular (ab 0.2.1): Font Awesome 6 des Core (Free, solid; in WoltLab Suite 6.2.9
+     * enthalten). Die Blizzard-API liefert keine Rollen-Symbole.
+     */
+    public const ROLE_ICONS = ['tank' => 'shield-halved', 'healer' => 'kit-medical', 'damage' => 'burst'];
+
     public const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
     public const DAY = 86400;
