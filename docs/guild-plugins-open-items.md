@@ -21,6 +21,7 @@ nicht geprüft oder nicht entschieden.
 | O7 | Guides als Artikel | 1 | Kategorien angelegt | Inhalte (Redaktion, kein Code) |
 | O8 | Ungetestete Fälle | – | offen | bei Gelegenheit mit echten Konten |
 | O9 | Betrieb der Zielseite im Wartungsmodus | – | Wartungsmodus seit 2026-12-11 aus | prüfen, ob alle Cronjobs wieder regelmäßig laufen |
+| O10 | Weltereignisse (Feiertage, Dunkelmond-Jahrmarkt) im Kalender | – | Machbarkeit geprüft, iCal-Import auf der Testinstanz belegt, kein Code | Entscheidungen des Inhabers (§O10 „Offen“), danach Plan zur Freigabe |
 
 ## O1 Raid-Anmeldung mit Rolle im Kalender
 
@@ -167,3 +168,79 @@ UTC) für einen Gildenabgleich (`docs/roster-package.md` „0.9.0 auf der Zielse
 „Wartungsmodus aus und Prüfung als Gast“). Laut ACP-Cronjob-Liste um 13:40 UTC liefen „Armory“ und „Charakterdaten“ um
 13:37:07 UTC; „Gildenabgleich“ und „Bewerbungen“ waren noch nicht wieder fällig (`docs/roster-package.md`). **Offen:**
 ob alle vier Cronjobs danach regelmäßig laufen (nicht geprüft).
+
+## O10 Weltereignisse im Kalender (Feiertage, Dunkelmond-Jahrmarkt)
+
+Wunsch des Inhabers (2026-12-11): globale Events wie den Dunkelmond-Jahrmarkt in den Kalender der Webseite übernehmen.
+Auswahl: „Feiertage und Jahrmarkt, Plan festhalten und Format prüfen“.
+
+### Befunde (geprüft 2026-12-11)
+
+- **Blizzard-API ohne Termine.** Die Dokumentation (im Browser geladen) listet 38 Game-Data-, 20 Profile- und 13
+  Classic-Gruppen; keine heißt „holiday“, „calendar“, „event“ oder „schedule“ (0 Treffer). Eigene Abrufe (EU): `holiday`,
+  `world-event`, `event`, `calendar` → 404 in `static-forever-eu`, `dynamic-forever-eu` und `static-eu`/`dynamic-eu`;
+  Gegenprobe `playable-class/index`, `achievement-category/index`, `quest/category/index` → 200. Die API kennt die
+  Feste nur als Quest-Kategorien ohne Termine (z. B. 364 „Dunkelmond-Jahrmarkt“, 366 „Mondfest“, 369 „Sonnenwendfest“).
+  14 API-Abrufe, 1 Token.
+- **Termine stehen im Spielclient**, Tabellen `Holidays`, `HolidayNames`, `HolidayDescriptions` (Zweig `wowf`,
+  bezogen als CSV über den Datenbank-Betrachter wago.tools, Build 1.60.1.71346 (neuester gelistet am 2026-12-11; CSV
+  ohne Build-Angabe byte-gleich); keine Veröffentlichung von Blizzard). Kodierung des Feldes
+  `Date_n` (selbst dekodiert): Bits 0–5 Minute, 6–10 Stunde, 14–19 Tag − 1, 20–23 Monat − 1, 24–28 Jahr − 2000
+  (31 = jedes Jahr); `Duration_n` in Stunden.
+- **Dunkelmond-Jahrmarkt:** zwei Einträge im Wechsel, je 168 h ab Montag 04:00. Der Ort steht in der Beschreibung:
+  ID 263 „diesmal im Wald von Elwynn“, ID 264 „diesmal am Fuße von Donnerfels“. Die Termine lassen sich **nicht
+  berechnen**: Die Regel „Montag nach dem ersten Freitag“ trifft für 2026-08-03 und 2027-05-03 nicht zu. Die Tabelle
+  reicht für Elwynn bis 2027-11-08 und für Donnerfels bis 2028-02-07; der Termin im Januar 2028 fehlt noch.
+- **Feiertage im Zeitraum 12/2026–12/2027** (Serverzeit laut Tabelle):
+
+  | Fest (ID) | Beginn | Ende |
+  |---|---|---|
+  | Winterhauchfest (141, jährlich) | 15.12.2026 06:00 (ebenso 15.12.2027) | 02.01.2027 06:00 |
+  | Mondfest (327) | 02.02.2027 10:00 | 16.02.2027 10:00 |
+  | Liebe liegt in der Luft (335, jährlich) | 11.02.2027 06:00 | 16.02.2027 06:00 |
+  | Nobelgartenfest (181) | 29.03.2027 10:00 | **keine Dauer in der Tabelle** |
+  | Sonnenwendfest (341, jährlich) | 21.06.2027 04:00 | 05.07.2027 04:00 |
+  | Feuerwerksspektakel (62, Region 1) | 04.07.2027 06:00 | 05.07.2027 00:00 |
+  | Erntedankfest (321) | 11.09.2027 10:00 | 18.09.2027 10:00 |
+  | Schlotternächte (324, jährlich) | 18.10.2027 04:00 | 02.11.2027 04:00 |
+
+  Nicht übernommen: „Zu den Waffen“ (Schlachtfelder, wöchentlich), das Angelturnier im Schlingendorntal (jeden Sonntag
+  14–16 Uhr), Einträge ohne Namen (IDs 1, 161, 281, 1879, 1896) und die Kinderwoche (letzter Termin 2025).
+  Feuerwerksspektakel hat als einziger Eintrag `Region` 1; die Fanseite undying.app nennt es „Americas only“ → für EU
+  vermutlich nicht relevant (abgeleitet, nicht belegt).
+- **Abgleich:** undying.app nennt dieselben Jahrmarkt- und Festtermine und dieselbe Quelle. warcraftmaps.com führt den
+  Jahrmarkt im November 2026 nicht, die Tabelle enthält ihn (09.11.2026, ID 263).
+- **Kalender-Import (Testinstanz, WoltLab Suite Calendar 6.2.9):**
+  - ACP „Termin-Importe“: Titel, URL, Kategorie, Autor, Deaktivieren. Sprachvariable
+    `calendar.event.import.description`: „Unterstützt den Import von Terminen im vCalendar- und iCalendar-Format.“
+  - Speichern prüft den Inhalt nicht (Import mit einer HTML-Seite als URL wurde ohne Fehler gespeichert und lief ohne
+    Fehlermeldung).
+  - **iCalendar belegt:** Testdatei mit zwei Terminen (`UID`, `DTSTART`/`DTEND` mit `TZID=Europe/Berlin` und
+    `VTIMEZONE`), über die Mediathek öffentlich abrufbar (`text/calendar`). Cronjob „Importiert Kalender-Termine“
+    (`15 * * * *`) von Hand ausgeführt → beide Termine angelegt, Zeiten richtig (`2026-12-07T04:00:00+01:00` bis
+    `2026-12-14T04:00:00+01:00`), Titel aus `SUMMARY`, Text aus `DESCRIPTION`, Autor und Kategorie wie im Import.
+  - **Mindestabstand:** Ein zweiter Lauf zwei Minuten später ließ denselben Import aus („Letzter Durchlauf“ unverändert,
+    Datei nicht abgerufen); ein neu angelegter Import lief sofort. Wie groß der Abstand ist, ist nicht belegt.
+  - Aktualisierung (gleiche `UID`, geänderter Titel und Endzeit): Ergebnis siehe unten.
+
+### Vorschlag (nicht freigegeben)
+
+1. **Neues kleines Paket „Weltereignisse“** (statt Roster-Paket: kein Bezug zu Charakteren, unabhängig installierbar;
+   braucht nur den Core, nicht den Kalender).
+2. **Daten im Paket:** ein Build-Skript wandelt die drei Tabellen eines Client-Builds in eine JSON-Datei (nur Feiertage
+   und Jahrmarkt, Region 0); kein Abruf von Drittanbietern zur Laufzeit. Je Patch mit neuen Terminen eine neue
+   Paketversion. Testdaten unter `tests/fixtures/`.
+3. **Feed:** öffentliche Seite des Pakets liefert `text/calendar` mit Terminen von −30 bis +400 Tagen. Je Termin eine
+   feste `UID` aus Tabellen-ID und Beginn (z. B. `holiday-264-20261207@<Domain>`), Titel deutsch („Dunkelmond-Jahrmarkt
+   (Donnerfels)“), Beschreibung aus `HolidayDescriptions`.
+4. **Kalender:** eigene Kategorie (z. B. „Weltereignisse“) und ein Termin-Import mit der Feed-URL, auf Testinstanz und
+   Zielseite von Hand im ACP (jeweils mit Freigabe). Keine Änderung an Kalender-Dateien.
+
+### Offen
+
+- Zeitzone der Serverzeit (EU): Die Tabelle speichert Zeiten ohne Zone. Prüfung durch den Inhaber im Spiel: Endet der
+  laufende Jahrmarkt am Montag, 14.12.2026, um 04:00 deutscher Zeit?
+- Nobelgartenfest ohne Dauer: als ganztägiger Termin am Starttag eintragen oder weglassen?
+- Name der Kategorie, Autor der Termine (eigenes Benutzerkonto oder Administrator), Sichtbarkeit (Vorschlag: für alle).
+- Ob ein Termin gelöscht wird, wenn er aus dem Feed verschwindet (nicht geprüft).
+- Rechtliches: Nutzungsbedingungen von wago.tools und Übernahme von Daten aus dem Spielclient nicht geprüft.
