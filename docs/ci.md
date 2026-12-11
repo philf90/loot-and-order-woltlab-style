@@ -73,7 +73,10 @@ Testinstanz getesteten und abgenommenen Archiven. Erster Lauf auf GitHub (Commit
 `style-v1.0.1` und `avatars-v1.1.0`; `sha256sum -c` in beiden Ordnern OK, Prüfsummen wie oben. Release nach dem Merge
 von #8 (`decddcb`, 2026-12-10): grün, Bot-Commit `58d49d0` mit `releases/style/1.0.2/` und
 `releases/applications/0.1.2/`, Tags `style-v1.0.2` und `applications-v0.1.2`; Prüfsummen `ddc5f60f…`, `07752360…`,
-`08068220…` = die lokal und auf der Testinstanz getesteten Archive. Die Regeln oben wurden in einem Sandkasten-Repository mit zehn Fällen
+`08068220…` = die lokal und auf der Testinstanz getesteten Archive. Release nach dem Merge von #11 (`f117764`,
+2026-12-11, Lauf 48750723099): grün, Bot-Commit `3b796ce` mit `releases/roster/0.8.4/` und
+`releases/applications/0.2.2/`, Tags `roster-v0.8.4` und `applications-v0.2.2`; `sha256sum -c` in beiden Ordnern OK,
+Prüfsummen `612deb09…` und `1decf618…` = die lokal und auf der Testinstanz getesteten Archive. Die Regeln oben wurden in einem Sandkasten-Repository mit zehn Fällen
 geprüft (neu, Veröffentlichung, erneuter Lauf ohne Änderung, Prüfung gegen veröffentlichten Stand; Inhalt geändert ohne
 Version, neue Version ohne Versionshinweise, mit Versionshinweisen, niedrigere Version, Änderung an `releases/`,
 Version mit Leerzeichen) – Ergebnis jeweils wie erwartet (`docs/development-environment.md` §5c-30).

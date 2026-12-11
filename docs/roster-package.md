@@ -6,7 +6,9 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
 Stand: **0.8.4 (Klassen- und Volks-Symbole für das Bewerbungsformular) gebaut, lokal getestet und auf der Testinstanz
-installiert (2026-12-11, Update von Paket 18; Abschnitt „0.8.4 auf der Testinstanz“)**.
+installiert (2026-12-11, Update von Paket 18; Abschnitt „0.8.4 auf der Testinstanz“), veröffentlicht mit PR #11
+(`releases/roster/0.8.4/`, Tag `roster-v0.8.4`) und auf der Zielseite installiert (2026-12-11, Update von Paket 13;
+Abschnitt „0.8.4 auf der Zielseite“)**.
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
 Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
 (Abschnitt „Auswertung der Verknüpfung“).
@@ -93,6 +95,23 @@ Danach nur lesend geprüft.
 
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
+
+## 0.8.4 auf der Zielseite (2026-12-11)
+
+Freigabe: „Roster 0.8.4 und Bewerbungen 0.2.2 auf der Zielseite installieren“ (2026-12-11). Update auf
+`https://lootandorder.de` mit `scripts/testenv/install-package.cjs`, Anmeldung `lao_bot`, `LO_POST_GAP_MS=20000`.
+Archiv aus `releases/roster/0.8.4/`, SHA-256 gegen `SHA256SUMS` geprüft (`612deb09…`). Vorher (nur lesend, 09:08 UTC):
+Paket 13 Roster 0.8.2, Paket 14 Bewerbungen 0.1.2.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 09:09:00–09:11:11 | Update Paket 13: 0.8.2 → 0.8.4 (direkt, ohne 0.8.3) | 7 POST (Anmeldung, Hochladen, 5 Installationsschritte; alle protokollierten Antworten HTTP 200); `step=success`; Paketliste danach 0.8.4; keine Seitenfehler |
+| 09:17 | Administrator, nur GET (die Zielseite ist im Wartungsmodus, Gäste bekommen HTTP 503 mit der Vorlage `offline`) | Gilden-Roster 200 mit 8 Armory-Verweisen; zwei Armory-Seiten 200: 19 Slots mit 18/18 Bildern bzw. 20 Slots mit 14/14 Bildern (20 Slots s. „0.8.3 auf der Testinstanz“); 0 Skriptfehler, 0 HTTP-5xx; einzige fremde Anfrage `newsfeed.woltlab.com` (ACP-Dashboard des Core) |
+| 09:17 | ACP-Cronjobs (nur lesen) | 3 Roster-Cronjobs vorhanden (Armory alle 15 Minuten, Charakterdaten stündlich zur Minute 35, Gildenabgleich stündlich zur Minute 11) |
+| 09:36 | Gast, nur GET, bei kurz abgeschaltetem Wartungsmodus (`docs/applications-package.md` „0.2.2 auf der Zielseite“) | Gilden-Roster 200 mit 8 Armory-Verweisen; zwei Armory-Seiten 200 mit 19 Slots und 18/18 Bildern bzw. 20 Slots und 14/14 Bildern; 0 Skriptfehler, 0 HTTP-5xx, 0 fremde Hosts |
+
+Damit ist das direkte Update 0.8.2 → 0.8.4 belegt (im PR #11 noch als ungetestet genannt). Nicht geprüft: Klassen- und
+Volks-Symbole (werden erst beim Aufruf des Bewerbungsformulars nach der Battle.net-Anmeldung geholt).
 
 ## 0.8.4 auf der Testinstanz (2026-12-11)
 
