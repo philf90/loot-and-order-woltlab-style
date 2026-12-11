@@ -6,7 +6,6 @@ use wcf\data\DatabaseObject;
 use wcf\data\DatabaseObjectList;
 use wcf\data\lootandorder\recipe\GuildRecipeList;
 use wcf\data\lootandorder\recipe\Recipe;
-use wcf\system\cache\runtime\UserProfileRuntimeCache;
 use wcf\system\gridView\AbstractGridView;
 use wcf\system\gridView\GridViewColumn;
 use wcf\system\gridView\renderer\DefaultColumnRenderer;
@@ -90,19 +89,12 @@ final class LootAndOrderRecipeGridView extends AbstractGridView
                     public function render(mixed $value, DatabaseObject $row): string
                     {
                         \assert($row instanceof Recipe);
+                        // nur der Charaktername mit Verweis auf die Armory (ab 0.11.1, Wunsch des Inhabers 2026-12-11:
+                        // Spieler und Main-Kennzeichen daneben wirkten unruhig)
                         $entries = [];
-                        foreach ($row->getKnownBy() as $entry) {
-                            $html = '<a href="' . StringUtil::encodeHTML($entry['character']->getLink()) . '">'
-                                . StringUtil::encodeHTML($entry['character']->getTitle()) . '</a>';
-                            $user = $entry['userID'] !== null
-                                ? UserProfileRuntimeCache::getInstance()->getObject($entry['userID'])
-                                : null;
-                            if ($user !== null) {
-                                $html .= ' (' . $user->getAnchorTag()
-                                    . ($entry['isMain'] ? ' <span class="badge">' . WCF::getLanguage()->get('wcf.lootandorder.character.main') . '</span>' : '')
-                                    . ')';
-                            }
-                            $entries[] = '<li>' . $html . '</li>';
+                        foreach ($row->getKnownBy() as $character) {
+                            $entries[] = '<li><a href="' . StringUtil::encodeHTML($character->getLink()) . '">'
+                                . StringUtil::encodeHTML($character->getTitle()) . '</a></li>';
                         }
 
                         return '<ul class="lootAndOrderRecipe__knownBy">' . \implode('', $entries) . '</ul>';

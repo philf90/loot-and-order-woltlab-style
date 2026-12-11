@@ -232,7 +232,7 @@ try {
     $objects = $list->getObjects();
     $check(array_keys($objects) === [1846], 'list: 1846 shown, 4344 (Fishing) and 7425 (outside guild) not');
     $known1846 = $objects[1846]->getKnownBy();
-    $check((int)$objects[1846]->knownCount === 1 && count($known1846) === 1 && $known1846[0]['character']->characterID === $ids['m01'],
+    $check((int)$objects[1846]->knownCount === 1 && count($known1846) === 1 && $known1846[0]->characterID === $ids['m01'],
         'list: 1846 known by m01 only');
     $check($objects[1846]->getIconUrl() !== null && str_contains($objects[1846]->getIconUrl(), 'key=item-3577'),
         'list: 1846 icon from own server');

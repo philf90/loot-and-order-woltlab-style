@@ -39,7 +39,7 @@ class Recipe extends DatabaseObject
     protected static $databaseTableIndexName = 'recipeID';
 
     /**
-     * @var list<array{character: Character, userID: ?int, username: ?string, isMain: bool}>
+     * @var list<Character>
      */
     private array $knownBy = [];
 
@@ -84,7 +84,7 @@ class Recipe extends DatabaseObject
     }
 
     /**
-     * @param list<array{character: Character, userID: ?int, username: ?string, isMain: bool}> $knownBy
+     * @param list<Character> $knownBy
      */
     public function setKnownBy(array $knownBy): void
     {
@@ -92,7 +92,7 @@ class Recipe extends DatabaseObject
     }
 
     /**
-     * @return list<array{character: Character, userID: ?int, username: ?string, isMain: bool}>
+     * @return list<Character>
      */
     public function getKnownBy(): array
     {

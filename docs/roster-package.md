@@ -5,10 +5,11 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.11.0 (Seite „Rezepte“ mit Suche nach Rezept und Gegenstand; Roster mit 25 Einträgen je Seite, Box
-„Aufstiege“ dort unter der Liste) gebaut und lokal getestet (2026-12-11; Abschnitte „Versionshinweise 0.11.0“ und
-„Tests 0.11.0“) und auf der Testinstanz installiert (2026-12-11, Update von Paket 18; Abschnitt „0.11.0 auf der
-Testinstanz“), noch nicht abgenommen.** Davor:
+Stand: **0.11.1 („Bekannt bei“ auf den Rezepten nur mit dem Charakternamen) gebaut und lokal getestet (2026-12-11;
+Abschnitte „Versionshinweise 0.11.1“ und „Tests 0.11.1“), noch nicht auf der Testinstanz.** Davor: **0.11.0 (Seite
+„Rezepte“ mit Suche nach Rezept und Gegenstand; Roster mit 25 Einträgen je Seite, Box „Aufstiege“ dort unter der
+Liste) gebaut und lokal getestet (2026-12-11; Abschnitte „Versionshinweise 0.11.0“ und „Tests 0.11.0“) und auf der
+Testinstanz installiert (2026-12-11, Update von Paket 18; Abschnitt „0.11.0 auf der Testinstanz“).** Davor:
 **0.10.0 (Seite „Berufe“, Stufenbalken, Box „Aufstiege“) gebaut und lokal getestet (2026-12-11; Abschnitte
 „Versionshinweise 0.10.0“ und „Tests 0.10.0“) und auf der Testinstanz installiert (2026-12-11, Update von Paket 18;
 Abschnitt „0.10.0 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-11: „Freigegeben“ auf die Bitte um Abnahme), veröffentlicht (PR #20,
@@ -48,6 +49,7 @@ Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 C
 - 0.11.0: Seite „Rezepte“: wer in der Gilde was herstellen kann, mit Suche nach Rezept oder Gegenstand, Symbolen und
   Reagenzien; deutsche Rezeptnamen werden im Hintergrund nachgeladen. Gilden-Roster mit 25 Einträgen je Seite, Box
   „Aufstiege“ dort unter der Liste statt in der Seitenleiste; Abstand über dem Filter.
+- 0.11.1: „Bekannt bei“ auf der Seite „Rezepte“ zeigt nur noch die Charakternamen.
 
 Entscheidungen des Projektverantwortlichen vom 2026-12-09 zu den offenen Punkten:
 - Gastzugriff: „Es ist richtig, dass jeder das Roster sehen kann“. Der Wert „ja“ für die Gruppe „Jeder“ auf der
@@ -343,6 +345,33 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.11.1 (2026-12-11)
+
+Rückmeldung des Inhabers nach der Installation von 0.11.0 auf der Testinstanz (2026-12-11, mit Screenshot): In der
+Spalte „Bekannt bei“ standen Charakter, Benutzer und das Main-Kennzeichen hintereinander; „Die Anordnung passt hier
+leider nicht und lässt es äußerst unruhig wirken. Die reine Anzeige des Charakter Namen ist ausreichend.“
+
+- **„Bekannt bei“** zeigt je Charakter nur noch den Namen mit Verweis auf seine Armory-Seite, ohne Spieler und ohne
+  Main-Kennzeichen (`LootAndOrderRecipeGridView`). Wer welchen Charakter spielt, steht weiter im Gilden-Roster und auf
+  der Seite „Berufe“.
+- `GuildRecipeList` liest dafür keine Besitzer mehr (kein Join auf `wcf1_lootandorder_character_to_user` und
+  `wcf1_user`, kein Vorladen der Benutzerprofile); `Recipe::getKnownBy()` liefert eine Liste von `Character`.
+- Sonst unverändert; das Update-Skript der Box läuft bei 0.11.0 → 0.11.1 mit und ändert wegen der Markierung nichts.
+- Paket (lokaler Build) 138 152 Byte, SHA-256 `3f0191434d98df30f56d793986dc2e47ed2ae476bbf14ebed837079c0c80e057`
+  (= lokal installiert und getestet).
+
+## Tests 0.11.1 (lokal, 2026-12-11)
+
+Update 0.11.0 → 0.11.1 auf der lokalen Instanz `step=success`; Daten mit Attrappe eingespielt, danach Sicherung
+zurückgespielt (Zeilen je Tabelle gleich).
+
+| Prüfung | Ergebnis |
+|---|---|
+| Oberfläche „Bekannt bei“ (Playwright, 6/6, 1440 px, alle 197 Namen geladen, Seiten 1–4) | 227 Einträge, davon 119 von M03 (mit einem Benutzer als Main verknüpft): Text nur „M03 Surname“; jeder Eintrag genau ein Verweis auf die Armory, kein Kennzeichen, kein Benutzername, keine Klammern; Tabelle ohne waagerechtes Scrollen (1318 ≤ 1318 px); keine Skriptfehler |
+| Oberfläche Rezepte (bestehendes Skript, 29/29) | unverändert grün, darunter „Bekannt bei: Verweis auf die Armory“ |
+| `recipe-refresh-test.php`, `armory-refresh-test.php` | 48/48 (Prüfung „1846 bekannt bei m01“ auf die neue Liste angepasst), 44/44 |
+| Build-Tests | grün |
 
 ## Versionshinweise 0.11.0 (2026-12-11)
 
