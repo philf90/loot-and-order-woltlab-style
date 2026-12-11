@@ -5,9 +5,8 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 2026-12-10: „Ja, Stufe 1 nach diesem Konzept umsetzen.“ Quelle `packages/applications/`, Build
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
-Stand: **0.2.2 (Status-Schnellaktion in der Plakette der Detailseite) gebaut und lokal getestet, noch nicht auf der
-Testinstanz (2026-12-11; Abschnitte „Versionshinweise 0.2.2“, „Tests 0.2.2“)**; 0.2.1 ist auf der Testinstanz installiert
-(Abschnitt „0.2.1 auf der Testinstanz“); braucht Roster 0.8.4. Zuletzt veröffentlicht: 0.1.2 (PR #8, `releases/applications/0.1.2/`, Tag
+Stand: **0.2.2 (Status-Schnellaktion in der Plakette der Detailseite) gebaut, lokal getestet und auf der Testinstanz
+installiert (2026-12-11, Update von Paket 19; Abschnitt „0.2.2 auf der Testinstanz“)**; braucht Roster 0.8.4. Zuletzt veröffentlicht: 0.1.2 (PR #8, `releases/applications/0.1.2/`, Tag
 `applications-v0.1.2`). Die echte Anmeldung mit Battle.net hat der Inhaber unter 0.1.0 bis zur Charakterauswahl
 durchlaufen (Abschnitt „Rückmeldung zu 0.1.0“).
 
@@ -17,6 +16,26 @@ durchlaufen (Abschnitt „Rückmeldung zu 0.1.0“).
 - 0.2.0: Stufe 2: Übernahme einer angenommenen Bewerbung ins Benutzerkonto (E13–E16) und Armory des Charakters (E17).
 - 0.2.1: Link in der Erfolgsmeldung bricht auf dem Handy um; Klassen-, Volks- und Rollen-Symbole im Formular.
 - 0.2.2: Status-Schnellaktion: Pfeil mit Auswahlmenü in der Status-Plakette der Detailseite.
+
+## 0.2.2 auf der Testinstanz (2026-12-11)
+
+Freigabe: „ja, installieren“ (2026-12-11). Archiv aus dem CI-Lauf 48738443496 (Commit `b629113`), SHA-256 `1decf618…` =
+lokal getesteter Build. Konto `claude_test`, `LO_POST_GAP_MS=20000`.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 07:43:30–07:45:42 | `install-package.cjs` (Paket 19: 0.2.1 → 0.2.2) | POST 200, `step=success`; Paketliste 0.2.2; 0 Seitenfehler |
+| 07:46 | `claude_test`, nur GET; Menü nur geöffnet, nichts ausgewählt | Liste 200, Plakette dort unverändert (`span`); Detailseite der Testbewerbung 200: Plakette mit Pfeil (Status „Eingegangen“, 28 px), normale Plakette im Kopf ersetzt; Menü mit In Prüfung, Angenommen, Abgelehnt, Rückfrage bei Annehmen/Ablehnen; Formulare unter „Aktionen“ vorhanden; iPhone 13: Plakette endet bei 226 px, kein waagrechtes Scrollen; 0 Skriptfehler, 0 HTTP-Fehler, **0 POST nach der Anmeldung** |
+
+Kein Status geändert. `claude_test` darf dem Bewerber schreiben (Nachrichtenformular vorhanden), aber die
+vorbereiteten Texte für Annahme und Ablehnung sind auf der Testinstanz leer (Länge 0, ACP-Optionen unverändert). Der
+Dialog zeigt das Häkchen „Vorbereitete Nachricht …“ daher erst, wenn im ACP ein Text eingetragen ist; ohne Text ändert
+er nur den Status.
+
+Befund beim Prüfen (Core-Verhalten, nicht geändert): Wird das Menü **mit der Maus** geöffnet, schließt Escape es nicht.
+`WoltLabSuite/Core/Ui/Dropdown/Simple` setzt bei Mausklicks `disableAutoFocus`, der Fokus bleibt auf dem Umschalter,
+und Escape wird nur ausgewertet, wenn ein Menüeintrag den Fokus hat; das gilt für alle einfachen Dropdowns des Core.
+Mit der Maus schließt ein Klick daneben (lokal geprüft), mit der Tastatur Escape (Tests 0.2.2).
 
 ## Versionshinweise 0.2.2 (2026-12-11)
 
