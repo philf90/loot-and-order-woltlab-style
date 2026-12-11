@@ -325,7 +325,7 @@ Optionstexte und Captcha des Bewerbungs-Pakets (Einrichtung durch den Inhaber, `
 übrigen Felder der Optionsseite 8 vor und nach dem Speichern (gespeichert wurde das Formular unverändert bis auf
 `offline`).
 
-### Foren- und Gildenregeln als Entwurf (2026-12-11)
+### Foren- und Gildenregeln als Entwurf und Freischaltung (2026-12-11)
 
 Auftrag des Inhabers am 2026-12-11: „Bitte die Forenregeln und Gildenregeln jeweils als separates Topic im Entwurf im
 Livesystem hinterlegen im passenden Forum“; Vorgabe dazu: kein Discord und kein TeamSpeak im Einsatz (Gildenregel 3
@@ -358,8 +358,26 @@ Befunde:
 - Fettschrift (`strong`, berechnet `font-weight: 600`, Inter) war im Screenshot (Chromium, 1440 px) kaum vom Fließtext
   zu unterscheiden; Ursache nicht untersucht (Stilfrage, nicht Teil des Auftrags).
 
-Nicht geprüft: Ansicht als Offizier (Gruppe ohne Mitglieder) und als Gast nach der Freischaltung; der Menüpunkt zum
-Freischalten wurde nicht aufgerufen.
+**Freischaltung** (Auftrag des Inhabers am 2026-12-11: „mergen, wenn grün. Schalte danach die beiden Regelthemen frei“;
+gemergt als PR #15, `83a815b`). Weg im Frontend: Thema → „Thema bearbeiten“ → „Freischalten“. Der Eintrag öffnet
+einen Dialog (`prepareEnable`) mit „Sofort veröffentlichen“ (vorbelegt: an) und „Erstellungsdatum auf die aktuelle
+Uhrzeit setzen“ (vorbelegt: aus) und „Absenden“; erst „Absenden“ schaltet frei. Vorbelegung unverändert gelassen,
+die Themen behalten also ihr Erstellungsdatum. POST gedrosselt (20 s), Anmeldung `lao_bot`.
+
+| Was | Zeit | Ergebnis |
+|---|---|---|
+| Menü auslesen (nur lesend; jeder POST außer der Anmeldung gesperrt) | 13:20:37–13:20:46 | Thema 2 und 3: „Schließen“, „Nicht mehr anpinnen“, „Freischalten“, „Verschieben“, „Löschen“, „Thema markieren“, „Alle Beiträge markieren“, „Erweitert“ |
+| Erster Lauf | 13:21:00–13:22:45 | nur `prepareEnable` (Dialog geöffnet, nicht bestätigt); danach beide Themen weiter deaktiviert |
+| Dialog auslesen, nicht bestätigt | 13:23:05–13:24:44 | Inhalt wie oben, mit Escape geschlossen; nichts geändert |
+| Freischalten Thema 2 | 13:24:58–13:25:56 | `enable` HTTP 200; das Skript brach danach ab (Antwort nach dem Neuladen der Seite nicht mehr lesbar) |
+| Freischalten Thema 3 | 13:26:10–13:27:15 | Thema 2 als freigeschaltet erkannt und übersprungen; Thema 3 `enable` HTTP 200 |
+
+Prüfung (nur lesend, 13:27): Forenliste Forum 5, Thema 2 und 3 mit `data-is-disabled="0"`, `data-is-sticky="1"`,
+`data-is-closed="0"`; im Beitrag kein Kennzeichen „Deaktiviert“ mehr; Inhalt unverändert (Überschriften,
+Listenpunkte und Zeichenzahl wie bei der Anlage).
+
+Nicht geprüft: Ansicht als Gast und als Mitglied. Die Seite ist im Wartungsmodus (Gast: HTTP 503 für Forum 5); sichtbar
+werden die Themen erst nach dem Ausschalten. Ansicht als Offizier nicht geprüft (Gruppe ohne Mitglieder).
 
 ## Offene Punkte (Stand 2026-12-11)
 
@@ -372,9 +390,9 @@ Freischalten wurde nicht aufgerufen.
   (Passwort als Umgebungs-Secret), deutsche ACP-Oberfläche und gleiche Gruppennamen (sonst Skripte anpassen), für die
   Rechte der Gruppe „Offizier“ das installierte Roster-Paket (sonst Gruppe vorher von Hand anlegen; die Foren brauchen
   sie). Keine Testkonten und Testthemen auf der Zielseite ohne gesonderte Freigabe. Das Themenformular entfällt (E9).
-- **Regelthemen freischalten:** Thema 2 (Forenregeln) und Thema 3 (Gildenregeln) in „Gildeninfo & Regeln“ liegen seit
-  2026-12-11 deaktiviert als Entwurf auf der Zielseite (Abschnitt „Foren- und Gildenregeln als Entwurf“); Freischaltung
-  durch den Inhaber. Das Kästchen im Bewerbungsformular heißt „Ich habe „Gildeninfo & Regeln“ gelesen.“
+- **Regelthemen:** Thema 2 (Forenregeln) und Thema 3 (Gildenregeln) in „Gildeninfo & Regeln“ am 2026-12-11
+  freigeschaltet (Abschnitt „Foren- und Gildenregeln als Entwurf und Freischaltung“). Offen: Prüfung als Gast nach
+  dem Ausschalten des Wartungsmodus. Das Kästchen im Bewerbungsformular heißt „Ich habe „Gildeninfo & Regeln“ gelesen.“
   (Sprachvariable `wcf.lootandorder.application.rules`, ohne Verweis und ohne Option für eine Adresse). Ein Verweis auf
   die Regeln bräuchte eine Änderung der Sprachvariable (ob das Feld HTML ausgibt, ist nicht geprüft) oder des Pakets.
 - **Bewerbung ohne Benutzerkonto:** erledigt. Eigene Bewerbungsseite (Bewerbungs-Paket, `docs/applications-package.md`),
