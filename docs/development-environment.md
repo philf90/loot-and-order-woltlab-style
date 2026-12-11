@@ -1254,10 +1254,10 @@ App-Token nur im Speicher setzt, und ein vorübergehendes PHP-Skript unter dem W
 Armory-Abruf; das Skript wurde nach den Tests gelöscht. Nebenbefund lokal: eine Protokolldatei unter `log/` gehörte
 `root` und verhinderte das Protokollieren durch den Webserver; Eigentümer auf `www-data` gesetzt.
 
-### 5c-35. Bewerbungen 0.2.1 und Roster 0.8.4: Umbruch und Symbole (2026-12-11, nur lokal)
+### 5c-35. Bewerbungen 0.2.1 und Roster 0.8.4: Umbruch und Symbole (2026-12-11, lokal und Testinstanz)
 
 Auftrag: Rückmeldung des Inhabers vom 2026-12-11 (Umbruch der grünen Box, Symbole für Klasse, Volk und Rolle).
-Testinstanz und Zielseite nicht berührt. Einzelheiten in `docs/applications-package.md` („Tests 0.2.1“),
+Installation auf der Testinstanz mit eigener Freigabe („Ja“, Abschnitte „… auf der Testinstanz“ der Paket-Dokumente); Zielseite nicht berührt. Einzelheiten in `docs/applications-package.md` („Tests 0.2.1“),
 `docs/roster-package.md` („Tests 0.8.4“) und `docs/blizzard-api-forever.md` Abschnitt 6.
 
 | Schritt | Ergebnis |

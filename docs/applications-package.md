@@ -5,9 +5,8 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 2026-12-10: „Ja, Stufe 1 nach diesem Konzept umsetzen.“ Quelle `packages/applications/`, Build
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
-Stand: **0.2.1 (Umbruch des Links auf dem Handy, Symbole im Formular) gebaut und lokal getestet (2026-12-11), nicht
-auf der Testinstanz**; braucht Roster 0.8.4. Auf der Testinstanz: 0.2.0 (2026-12-10, Update von Paket 19; Abschnitt
-„0.2.0 auf der Testinstanz“). Zuletzt veröffentlicht: 0.1.2 (PR #8, `releases/applications/0.1.2/`, Tag
+Stand: **0.2.1 (Umbruch des Links auf dem Handy, Symbole im Formular) gebaut, lokal getestet und auf der Testinstanz
+installiert (2026-12-11, Update von Paket 19; Abschnitt „0.2.1 auf der Testinstanz“)**; braucht Roster 0.8.4. Zuletzt veröffentlicht: 0.1.2 (PR #8, `releases/applications/0.1.2/`, Tag
 `applications-v0.1.2`). Die echte Anmeldung mit Battle.net hat der Inhaber unter 0.1.0 bis zur Charakterauswahl
 durchlaufen (Abschnitt „Rückmeldung zu 0.1.0“).
 
@@ -16,6 +15,22 @@ durchlaufen (Abschnitt „Rückmeldung zu 0.1.0“).
 - 0.1.2: Status als farbige Plakette (Badge) im Stil der Seite.
 - 0.2.0: Stufe 2: Übernahme einer angenommenen Bewerbung ins Benutzerkonto (E13–E16) und Armory des Charakters (E17).
 - 0.2.1: Link in der Erfolgsmeldung bricht auf dem Handy um; Klassen-, Volks- und Rollen-Symbole im Formular.
+
+## 0.2.1 auf der Testinstanz (2026-12-11)
+
+Freigabe: „Ja“ (2026-12-11). Archiv aus dem CI-Lauf 48731606409 (Commit `e886cc9`), SHA-256 `06599dc0…` = lokaler
+Build. Konto `claude_test`, `LO_POST_GAP_MS=20000`. Vorher Roster 0.8.4 (`docs/roster-package.md`).
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 07:07:07–07:09:16 | `install-package.cjs` (Paket 19: 0.2.0 → 0.2.1) | 7 POST; Paketliste danach (GET) 0.2.1, ebenso Roster 0.8.4, Stil 1.0.2, Avatare 1.1.0 |
+| 07:10 | Gast, nur GET | „Bewerbung“ 200; Statusseite mit falschem Schlüssel 404; Armory-Bild ohne Berechtigung 404 |
+| 07:10 | `claude_test`, nur GET | Liste 200, **0 Bewerbungen** (am 2026-12-10 noch 1, angenommen); Ergebnis des Wartungslaufs mit „Armory: …“; 0 Skriptfehler, 0 HTTP-5xx |
+
+Die Bewerbung vom 2026-12-10 ist nicht mehr vorhanden. Warum, lässt sich nur lesend nicht belegen (eine gelöschte
+Bewerbung hinterlässt keinen Verlauf; Fristablauf scheidet aus, angenommene Bewerbungen werden erst 30 Tage nach der
+Entscheidung gelöscht). Symbole, Formular und Umbruch auf dem Handy prüft der Inhaber mit einer neuen Testbewerbung;
+die Symbole werden dabei beim ersten Aufruf des Formulars über die API geholt.
 
 ## Versionshinweise 0.2.1 (2026-12-11)
 

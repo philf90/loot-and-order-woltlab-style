@@ -5,9 +5,8 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.8.4 (Klassen- und Volks-Symbole für das Bewerbungsformular) gebaut und lokal getestet (2026-12-11), nicht
-auf der Testinstanz**. Auf der Testinstanz: 0.8.3 (2026-12-10, Update von Paket 18; Abschnitt „0.8.3 auf der
-Testinstanz“).
+Stand: **0.8.4 (Klassen- und Volks-Symbole für das Bewerbungsformular) gebaut, lokal getestet und auf der Testinstanz
+installiert (2026-12-11, Update von Paket 18; Abschnitt „0.8.4 auf der Testinstanz“)**.
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
 Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
 (Abschnitt „Auswertung der Verknüpfung“).
@@ -94,6 +93,18 @@ Danach nur lesend geprüft.
 
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
+
+## 0.8.4 auf der Testinstanz (2026-12-11)
+
+Freigabe: „Ja“ (2026-12-11) auf die Frage, Roster 0.8.4 und danach Bewerbungen 0.2.1 auf der Testinstanz zu
+installieren. Archiv aus dem CI-Lauf 48731606409 (Commit `e886cc9`), SHA-256 `612deb09…` = lokaler Build. Konto
+`claude_test`, `LO_POST_GAP_MS=20000`.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 07:04:44–07:06:59 | `install-package.cjs` (Paket 18: 0.8.3 → 0.8.4) | 7 POST (Anmeldung, Hochladen, 5 Installationsschritte) ohne Fehler, `step=success`, keine Seitenfehler |
+| 07:10 | Gast, nur GET: alle 8 Namen im Gilden-Roster und der Name in der Box „Main-Charakter“ angeklickt (nach der Installation von Bewerbungen 0.2.1) | Ergebnis gleich wie unter 0.8.3: je 19 Slots (einmal 20, s. „0.8.3 auf der Testinstanz“), alle Bilder geladen, 3 Bereiche, Tooltip öffnet; 0 Skriptfehler, 0 HTTP-5xx, 0 fremde Hosts |
+| 07:10 | Symbole `class-1`, `race-2` (GET) | 404 – erwartet: Die Symbole werden erst beim ersten Aufruf des Bewerbungsformulars mit einer Charakterauswahl über die API geholt |
 
 ## 0.8.3 auf der Testinstanz (2026-12-10)
 
