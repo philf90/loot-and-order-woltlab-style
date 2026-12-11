@@ -7,7 +7,9 @@ Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster
 
 Stand: **0.10.0 (Seite „Berufe“, Stufenbalken, Box „Aufstiege“) gebaut und lokal getestet (2026-12-11; Abschnitte
 „Versionshinweise 0.10.0“ und „Tests 0.10.0“) und auf der Testinstanz installiert (2026-12-11, Update von Paket 18;
-Abschnitt „0.10.0 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-11: „Freigegeben“ auf die Bitte um Abnahme).** Davor: **0.9.0 (Spezialisierung und Rolle je Charakter, Symbole im Gilden-Roster und auf der Armory-Seite) gebaut und
+Abschnitt „0.10.0 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-11: „Freigegeben“ auf die Bitte um Abnahme), veröffentlicht (PR #20,
+`releases/roster/0.10.0/`, Tag `roster-v0.10.0`) und auf der Zielseite installiert (2026-12-11, Update von Paket 13;
+Abschnitt „0.10.0 auf der Zielseite“; die Zielseite ist dabei im Wartungsmodus).** Davor: **0.9.0 (Spezialisierung und Rolle je Charakter, Symbole im Gilden-Roster und auf der Armory-Seite) gebaut und
 lokal getestet (2026-12-11; Abschnitte „Versionshinweise 0.9.0“ und „Tests 0.9.0“) und auf der Testinstanz installiert
 (2026-12-11, Update von Paket 18; Abschnitt „0.9.0 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-11: „Roster 0.9.0 und Bewerbungen 0.2.3 abgenommen, PR vorbereiten“), veröffentlicht (PR #13, `releases/roster/0.9.0/`,
 Tag `roster-v0.9.0`) und auf der Zielseite installiert (2026-12-11, Update von Paket 13; Abschnitt „0.9.0 auf der
@@ -104,6 +106,27 @@ Danach nur lesend geprüft.
 
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
+
+## 0.10.0 auf der Zielseite (2026-12-11)
+
+Freigabe: „Ja“ auf die Frage, Roster 0.10.0 als Update auf der Zielseite zu installieren und nur lesend zu prüfen
+(2026-12-11). Update auf `https://lootandorder.de` mit `scripts/testenv/install-package.cjs`, Anmeldung `lao_bot`,
+`LO_POST_GAP_MS=20000`. Archiv aus `releases/roster/0.10.0/` (Release nach PR #20), SHA-256 `c19f7f27…` = auf der
+Testinstanz installiertes und abgenommenes Archiv. Ausgegeben wurden nur Zählwerte, keine Charakternamen.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 16:28:38–16:31:32 | Update Paket 13: 0.9.0 → 0.10.0 | 8 POST (Anmeldung, Hochladen, 6 Installationsschritte) mit HTTP 200, `step=success`; Paketliste 0.10.0; 0 Seitenfehler |
+| 16:31:40–16:31:48 | Gast, nur GET | alle Seiten HTTP 503 mit der Vorlage `offline`: **Die Zielseite ist wieder im Wartungsmodus** (s. u.) |
+| 16:32:31–16:33:09 | Administrator, nur GET (1440 px und iPhone 13, ACP) | Erster Aufruf der Berufe: 200 mit dem Hinweis „Noch keine Berufsdaten …“. Während dieser Aufrufe lief der Armory-Cronjob über die Hintergrund-Warteschlange des Core (Zeitpunkt des letzten Abrufs 16:32:50); danach Berufe 30 Zeilen mit 30 Balken, nur deutsche Namen (11 Berufe), 14 Haupt- und 16 Nebenberufe, Fertigkeit absteigend, Filter Hauptberuf 14 Zeilen. Roster 8 Zeilen, 8 Stufenbalken mit Breite = Stufe ÷ 60. Box „Aufstiege“ auf Dashboard und Roster mit 1 echten Eintrag („Stufe 51 → 52“, 16:32:41, derselbe Aufstieg wie auf der Testinstanz), Klassensymbol geladen. Armory: 8 Seiten mit Berufen, 7 deutsch, 1 noch englisch. ACP: Option „Höchststufe“ 60 (Grenzen 1/255), Box in der Box-Liste. 0 Skript- und HTTP-Fehler, keine fremden Hosts, **0 POST nach der Anmeldung** im ACP |
+| 16:48:50–16:49:30 | Administrator, nur GET (Nachprüfung) | alle 8 Armory-Seiten mit deutschen Berufsnamen; Berufe 34 Zeilen für alle 8 Charaktere |
+
+**Wartungsmodus:** Laut `docs/guild-forum-structure.md` war er seit 13:36:58 UTC aus (Anordnung des Inhabers in einer
+anderen Sitzung). Um 16:31 war er wieder an; wer ihn eingeschaltet hat, ist im Repository nicht festgehalten. Die
+Paketinstallation des Core schaltet ihn nicht ein (`PackageInstallationDispatcher`, 6.2.9: `offline` wird nur bei der
+Entwickler-Einrichtung gesetzt, und zwar auf 0). Nicht geändert. Gäste sehen Berufe, Roster und Box erst, wenn er
+aus ist. Die Cronjobs liefen bei dieser Prüfung trotzdem, weil die Aufrufe eines angemeldeten Administrators die
+Hintergrund-Warteschlange anstoßen.
 
 ## 0.10.0 auf der Testinstanz (2026-12-11)
 
