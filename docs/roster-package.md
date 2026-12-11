@@ -5,10 +5,11 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.8.4 (Klassen- und Volks-Symbole für das Bewerbungsformular) gebaut, lokal getestet und auf der Testinstanz
-installiert (2026-12-11, Update von Paket 18; Abschnitt „0.8.4 auf der Testinstanz“), veröffentlicht mit PR #11
-(`releases/roster/0.8.4/`, Tag `roster-v0.8.4`) und auf der Zielseite installiert (2026-12-11, Update von Paket 13;
-Abschnitt „0.8.4 auf der Zielseite“)**.
+Stand: **0.9.0 (Spezialisierung und Rolle je Charakter, Symbole im Gilden-Roster und auf der Armory-Seite) gebaut und
+lokal getestet (2026-12-11; Abschnitte „Versionshinweise 0.9.0“ und „Tests 0.9.0“), noch nicht veröffentlicht und
+weder auf der Testinstanz noch auf der Zielseite installiert.** Veröffentlicht und auf der Zielseite installiert ist
+0.8.4 (PR #11, `releases/roster/0.8.4/`, Tag `roster-v0.8.4`; Update von Paket 13, Abschnitt „0.8.4 auf der
+Zielseite“).
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
 Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
 (Abschnitt „Auswertung der Verknüpfung“).
@@ -30,6 +31,8 @@ Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 C
 - 0.8.2: Korrektur: ACP-Übersicht HTTP 500 nach einem Profil-Lauf (Fehler seit 0.8.0); neue Build-Prüfung.
 - 0.8.3: Armory-Darstellung in geteilte Bausteine ausgelagert (für die Armory der Bewerbung); Anzeige unverändert.
 - 0.8.4: Klassen-Symbole (Blizzard-API) und Volks-Symbole (Blizzards Bildserver) lokal speichern und ausliefern.
+- 0.9.0: Spezialisierung und Rolle je Charakter (nur gültige Kombinationen, nur der Besitzer); Rolle und Symbole von
+  Klasse und Volk im Gilden-Roster und auf der Armory-Seite; Rollen-Symbole des Inhabers.
 
 Entscheidungen des Projektverantwortlichen vom 2026-12-09 zu den offenen Punkten:
 - Gastzugriff: „Es ist richtig, dass jeder das Roster sehen kann“. Der Wert „ja“ für die Gruppe „Jeder“ auf der
@@ -186,6 +189,91 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.9.0 (2026-12-11)
+
+Wunsch des Inhabers vom 2026-12-11 (mit Bildschirmfotos von Gilden-Roster und Armory-Seite): Rollen-Symbole aus dem
+Repository statt der bisherigen Symbole in der Bewerbung; Klassen- und Volks-Symbole im Gilden-Roster und auf der
+Armory-Seite; dort auch Tank, Heiler oder Schaden; „die eigenen Charaktere müssen eine Art Bearbeitung bekommen in der
+die Rolle ausgewählt werden kann. Zusätzlich brauche ich in der Charakterbearbeitung noch eine Auswahl der
+Spezialisierung des Charakters. Es sollen nur valide Kombinationen möglich sein.“ Plan freigegeben am 2026-12-11
+(„Ja, Plan freigegeben, mit Hinweis ab Stufe 10“); Entscheidungen: Rollen wie vorgeschlagen, „Verstärkung Schamane ist
+kein Tank“; bearbeiten darf „nur Besitzer“; die Symbole sind „selbst erstellt“. Recherche:
+`docs/blizzard-api-forever.md` Abschnitt 7.
+
+- **Spezialisierungen und Rollen** (`GameData`, ohne WCF-Abhängigkeit): je Klasse die 3 Spezialisierungen der API
+  (27, IDs aus `static-forever-eu`) und ihre erlaubten Rollen. Nur „Wilder Kampf“ (Druide) erlaubt Tank oder Schaden,
+  jede andere Spezialisierung genau eine Rolle. `GameData::normalize()` prüft jede Kombination und setzt bei einer
+  eindeutigen Spezialisierung die Rolle selbst; eine Rolle ohne Spezialisierung ist erlaubt, wenn die Klasse sie hat.
+- **Datenbank:** `wcf1_lootandorder_character_to_user` bekommt `specializationID` und `role` (beide optional, über das
+  bestehende Datenbankskript, auch beim Update). Die Wahl gehört zur Zuordnung: Wechselt der Besitzer eines Charakters
+  (Battle.net oder ACP-Zuordnung), werden beide Werte geleert; beim selben Besitzer bleiben sie.
+- **Neue Seite „Charakter bearbeiten“** (`LootAndOrderCharacterEditForm`, Form-Builder des Core), erreichbar über
+  „Bearbeiten“ in „Meine Charaktere“ (Benutzermenü bleibt markiert). Nur für eigene Charaktere; fremde und unbekannte
+  IDs ergeben 404, Gäste 403 (Core, vor dem Laden des Charakters). Auswahl „Spezialisierung“ (nur die der Klasse) und
+  „Rolle“ (nur die der Klasse, mit Symbol). Ein kleines Skript sperrt Rollen, die nicht zur gewählten Spezialisierung
+  passen, und wählt eine eindeutige Rolle aus; geprüft wird auf dem Server. Ohne gespeicherte Wahl ist die
+  Spezialisierung mit den meisten Talentpunkten aus dem gespeicherten Armory-Stand vorausgewählt (kein API-Abruf;
+  Beschreibung nennt den Vorschlag); gespeichert wird erst mit „Absenden“. Danach Erfolgsmeldung in „Meine
+  Charaktere“.
+- **„Meine Charaktere“:** neue Spalte „Rolle“ mit Rollen-Symbol, Spezialisierung und Schaltfläche „Bearbeiten“.
+- **Gilden-Roster:** Klasse und Volk mit Symbol (Platzhalter gleicher Größe für Völker ohne Symbol: Nachtelf,
+  Himmelsgeborene); neue Spalte „Rolle“ mit Symbol und Spezialisierung, Filter „Rolle“ (Tank, Heiler, Schaden). Die
+  Spalte ist nicht sortierbar. Auf schmalen Bildschirmen scrollt die Tabelle wie bisher waagrecht im Container des
+  Core, mit der 7. Spalte etwas weiter.
+- **Armory-Seite:** im Kopf Volk und Klasse mit Symbol, dazu Rolle und Spezialisierung des Besitzers.
+- **Gildenabgleich:** Nach einem erfolgreichen Abgleich holt er fehlende oder veraltete Klassen- und Volks-Symbole der
+  Mitglieder (`CharacterArmory::storeGameIcons()`); sind alle aktuell, gibt es keine Anfrage. Ein Fehler dabei landet
+  im Fehlerprotokoll und ändert den Status des Abgleichs nicht.
+- **Rollen-Symbole:** PNG des Inhabers (`assets/icons/roles/`, „selbst erstellt“) unverändert als
+  `images/lootandorder/roles/{tank,healer,damage}-{32,64}.png` im Paket (32 px, für hohe Pixeldichte 64 px). Template
+  `__lootAndOrderRoleIcon` und Stile `lootAndOrderCharacter.scss`, auch für das Bewerbungspaket ab 0.2.3.
+- **Armory-Daten:** `ArmoryData::talents()` übernimmt die Spezialisierungs-ID (`ArmoryData::VERSION` bleibt 1; ältere
+  Stände werden über die Namen der Spezialisierungen in allen installierten Sprachen zugeordnet).
+- **Sprachen:** 27 Spezialisierungen (Namen aus der API, de/en), 3 Rollen, Texte der Bearbeitung.
+- **Build:** prüft `GameData` gegen die Fixtures (`tests/roster/game-data-test.php`, 148 Prüfungen), die Namen der
+  Spezialisierungen in beiden Sprachen gegen die API-Antworten, die Rollen gegen `GameData`, Format und Größe der
+  6 PNG. Neu: Jede Seite und jedes Formular hat ihr Template im Paket, mit der Namensregel des Core (`…Edit` → `…Add`);
+  diese Regel hätte den unten genannten HTTP-500-Fehler vor dem Test gefunden. `files.tar` enthält jetzt `images/`.
+- **Lizenztext** des Pakets nennt jetzt auch die Rollen-Symbole („alle Rechte vorbehalten, Nutzung nur für Loot &
+  Order“, LICENSE Teil 2, wie beim Avatar-Paket).
+- Paket (lokaler Build) 117 082 Byte, SHA-256 `1b4d36fc0e7f707341ac4934c90d641400698ce67c2484d259a0a624614812b5`
+  (= zuletzt lokal installiert und getestet).
+
+## Tests 0.9.0 (lokal, 2026-12-11)
+
+Lokale Instanz mit Core 6.2.9; Update 0.8.4 → 0.9.0 `step=success` (Spalten angelegt, 6 PNG unter
+`images/lootandorder/roles/`, Seite registriert). Erfundene Charaktere (M01–M08). Für den Druiden-Fall wurde Charakter
+M07 lokal vorübergehend dem Testadministrator zugeordnet; danach Zuordnung entfernt und alle Rollen geleert. Zum
+erneuten Einspielen nach Korrekturen wurde lokal die Versionsnummer in `wcf1_package` auf 0.8.4 zurückgesetzt (wie
+in `docs/development-environment.md` 5c-36).
+
+| Prüfung | Ergebnis |
+|---|---|
+| Einheitstests | `game-data-test` 148/148 (Tabelle gegen 9 Klassen-Antworten, alle 27 × 3 Kombinationen, Vorschlag inkl. Gleichstand); `armory-data-test` 62/62 (Talente mit ID) |
+| `game-icons-test.php` (lokale Instanz, Guzzle-Handler, Rücksetzen) | 25/25; neu: Gildenabgleich mit Fixture holt Medien der 5 Klassen der Mitglieder und speichert 5 Klassen- und 3 Volks-Symbole (Volk 96 ohne Anfrage); bei HTTP 500 der Klassenmedien bleibt der Status „ok“, nichts gespeichert, ein Eintrag im Fehlerprotokoll. Registry, Charaktertabelle und Symbole danach unverändert (Prüfsummen) |
+| Besitzerwechsel (PHP in der lokalen Instanz, Transaktion zurückgerollt, 8/8) | ACP-Zuordnung an Benutzer 1, Wahl 134/Tank gespeichert; ungültige Kombination und fremder Benutzer abgelehnt; erneute Zuordnung an denselben Benutzer behält die Wahl; Zuordnung an einen anderen Benutzer leert sie, der alte Besitzer kann nichts mehr setzen. Der Battle.net-Weg (`linkBattleNetAccount`) hat dieselben zwei SQL-Zeilen, dort nur durch Lesen des Codes geprüft |
+| Bearbeitung (Playwright, 27/27) | Priester: nur Disziplin/Heilig/Schattenmagie, nur Heiler/Schaden; Vorschlag Disziplin aus altem Armory-Stand (Namensabgleich) samt Beschreibung; vor dem Absenden nichts gespeichert; Schattenmagie → Schaden automatisch, Heiler gesperrt; gespeichert, Erfolgsmeldung, Liste zeigt Symbol und Spezialisierung. Manipulierter Wert „tank“ abgelehnt. Druide: Wilder Kampf erlaubt Tank und Schaden (vorher gewählter Schaden bleibt), gespeichert als Tank; Server lehnt Wiederherstellung + Tank ab (Sperre im DOM aufgehoben); Wiederherstellung ohne Rolle → Heiler. Fremder und unbekannter Charakter 404; Gast 403 für vorhandene und unbekannte ID; 0 Skript- und Serverfehler |
+| Gilden-Roster, Armory, Breite (30/30, 1440 px und iPhone 13) | Spalte „Rolle“; 8 Zeilen mit 15 Symbolen + 1 Platzhalter (Volk 96); 0 defekte Bilder; Rollen-Symbole mit Alternativtext; Filter Heiler → 1 Zeile; Armory-Kopf mit 2 Symbolen, Rolle und Spezialisierung, ohne Rolle nur Platzhalter; keine Überbreite auf 4 Seiten; iPhone: Tabelle im Core-Container waagrecht scrollbar (962 px Inhalt in 348 px) |
+| Bewerbungen 0.2.3 mit Roster 0.9.0 | siehe `docs/applications-package.md` „Tests 0.2.3“ (24/24) |
+| Build, Lint, Releases | `build-roster.sh` grün (Sprachvariablen 273 referenziert; die 6 übrigen sind Beschreibungen von ACP-Optionen, die der Core selbst nutzt), `lint.sh` ok; `releases.sh check` grün bis auf die Versionshinweise, die mit diesem Abschnitt kommen |
+
+Beim Testen gefunden und behoben:
+- HTTP 500 beim Aufruf der Bearbeitung: Der Core leitet aus `…EditForm` das Template `…Add` ab
+  (`AbstractPage::show()`, 6.2.9). Template-Name jetzt ausdrücklich gesetzt; neue Build-Prüfung (Gegenprobe: ohne
+  Korrektur schlägt der Build an).
+- Absenden landete bei 404: Ohne `formObject` setzt der Core die Formular-Aktion ohne ID
+  (`AbstractFormBuilderForm::setFormAction()`); jetzt mit der Charakter-ID.
+- Doppelter Titel „Spezialisierung und Rolle“ (Seite und Abschnitt): Seitentitel jetzt „Charakter bearbeiten“.
+- Rolle im Armory-Kopf saß 3 px höher als die übrigen Angaben; jetzt gleiche Ausrichtung (Textmitte je 284,9 px).
+- Im Testskript selbst: Die Prüfung des manipulierten Werts wartete nicht auf die Navigation und schlug einmal fehl;
+  mit Warten auf die Antwort des POST 3 von 3 Läufen grün (Meldung des Core „Wählen Sie eine der angebotenen Optionen
+  aus.“).
+
+**Nicht geprüft:** echter Gildenabgleich und echter Symbolabruf mit der Blizzard-API (lokal ist kein API-Client
+eingetragen; der Abgleich ist mit Attrappe getestet, `storeGameIcons()` selbst mit echtem Abruf unter 0.8.4); Safari
+auf einem echten iPhone; Absenden ohne JavaScript (der Core setzt das Sicherheitstoken per Skript, das gilt für alle
+Formulare des Core).
 
 ## Versionshinweise 0.8.4 (2026-12-11)
 

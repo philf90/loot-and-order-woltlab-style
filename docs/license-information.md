@@ -27,6 +27,13 @@ gilt entsprechend). Die Phase-7-Ableitungen `header-background-md.webp` (verklei
 `corner-top-left-160.webp` (zugeschnitten, skaliert, gespiegelt) teilen den Rechtestatus ihrer Quellen
 `header-background.webp` bzw. `corner-top-right.webp`. Das Original-Gildenlogo (`reference/guild-logo-original.webp`) wird nicht verwendet oder verändert.
 
+**Rollen-Symbole (Roster 0.9.0, 2026-12-11):** `assets/icons/roles/{tank,healer,dps}-{16x16,32x32,48x48,64x64}.png`,
+vom Inhaber „selbst erstellt“ (Aussage vom 2026-12-11) und mit Commit `bf72c2d` hochgeladen. Die Größen 32 und 64 px
+liegen byte-gleich im Roster-Paket (`images/lootandorder/roles/`, `dps` als `damage`) und gelten nach LICENSE Teil 2
+(„alle daraus erzeugten Bilder in den Paketen“); der `<license>`-Text des Roster-Pakets nennt das seit 0.9.0. Die
+Klassen- und Volks-Symbole (ab Roster 0.8.4) sind Spieldateien von Blizzard; das Paket enthält sie nicht, sondern holt
+sie zur Laufzeit von Blizzard und liefert sie aus dem eigenen Forum aus (`docs/blizzard-api-forever.md` Abschnitt 6).
+
 ## Übernommene Farbwerte
 
 Die Farben der Syntaxhervorhebung in Codeblöcken (`src/scss/_messages.scss`, 8 Hex-Werte) entsprechen den Werten,

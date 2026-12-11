@@ -155,3 +155,18 @@ ist nicht betroffen (nach dem Merge gebaut: Prüfsummen von 1.0.0 unverändert).
 (Entscheidung des Projektverantwortlichen „Ja, nur die 10 Medaillons“). Die 28 Volk-Klasse-Bilder
 `assets/avatars/horde/*/` und alle 128-/512-px-Fassungen bleiben unverändert im Repository, werden aber nicht mehr
 ausgeliefert; beim Update aus 0.x löscht das Paket die installierten Volk-Klasse-Bilder (`docs/avatar-package.md`).
+
+## Rollen-Symbole im Roster-Paket (Roster 0.9.0, 2026-12-11)
+
+Quelle: `assets/icons/roles/` (Upload des Inhabers, Commit `bf72c2d`, 2026-12-11; laut Inhaber „selbst erstellt“). Ins
+Roster-Paket kopiert, byte-gleich (SHA-256 geprüft), nur umbenannt (`dps` → `damage`, `-32x32` → `-32`). Die Größen 16 und
+48 px werden nicht ausgeliefert.
+
+| Paketdatei (`packages/roster/files/images/lootandorder/roles/`) | Quelle | Größe | SHA-256 |
+|---|---|---|---|
+| `tank-32.png` | `assets/icons/roles/tank-32x32.png` | 32 × 32 px, 2402 B | `41c25058b29a922b0980da08a9d11fe472cef6e005f1a6621594c66ac402860f` |
+| `tank-64.png` | `assets/icons/roles/tank-64x64.png` | 64 × 64 px, 7371 B | `5d57039deffa7347fac195d6ed5d09bb8a0b7122ae42755974104ed75a7d07b7` |
+| `healer-32.png` | `assets/icons/roles/healer-32x32.png` | 32 × 32 px, 2384 B | `777511dd98a8eb3dd55f9dd8b3e62b226784b01e5f0f3a51c3029940cf53fc12` |
+| `healer-64.png` | `assets/icons/roles/healer-64x64.png` | 64 × 64 px, 7454 B | `cc16cc80b4bae8684a68ddc2e270f122dc38435e62947f2d5f73e1b4831de73a` |
+| `damage-32.png` | `assets/icons/roles/dps-32x32.png` | 32 × 32 px, 2399 B | `c9ca90d7b1fd4315a39ad6d7b08764c9edcaa9af6b23bf997589de3f7e9d9d91` |
+| `damage-64.png` | `assets/icons/roles/dps-64x64.png` | 64 × 64 px, 7413 B | `98de2f3d4b80ba3fdec5e6666cbe99d63673c2d35279807469e6aa513f513640` |

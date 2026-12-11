@@ -5,7 +5,9 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 2026-12-10: „Ja, Stufe 1 nach diesem Konzept umsetzen.“ Quelle `packages/applications/`, Build
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
-Stand: **0.2.2 (Status-Schnellaktion in der Plakette der Detailseite) gebaut, lokal getestet und auf der Testinstanz
+Stand: **0.2.3 (Rollen-Symbole des Inhabers, Hinweis unter Stufe 10) gebaut und lokal getestet (2026-12-11; Abschnitte
+„Versionshinweise 0.2.3“ und „Tests 0.2.3“), braucht Roster 0.9.0; beide noch nicht veröffentlicht und weder auf der
+Testinstanz noch auf der Zielseite installiert.** Davor: **0.2.2 (Status-Schnellaktion in der Plakette der Detailseite) gebaut, lokal getestet und auf der Testinstanz
 installiert (2026-12-11, Update von Paket 19; Abschnitt „0.2.2 auf der Testinstanz“), vom Inhaber abgenommen
 (2026-12-11: „Bewerbungen 0.2.2 abgenommen, PR vorbereiten“) und veröffentlicht (PR #11, `releases/applications/0.2.2/`,
 Tag `applications-v0.2.2`)**; braucht Roster 0.8.4 (mit PR #11 veröffentlicht). Auf der Zielseite ist 0.2.2 installiert
@@ -18,6 +20,8 @@ Tag `applications-v0.2.2`)**; braucht Roster 0.8.4 (mit PR #11 veröffentlicht).
 - 0.2.0: Stufe 2: Übernahme einer angenommenen Bewerbung ins Benutzerkonto (E13–E16) und Armory des Charakters (E17).
 - 0.2.1: Link in der Erfolgsmeldung bricht auf dem Handy um; Klassen-, Volks- und Rollen-Symbole im Formular.
 - 0.2.2: Status-Schnellaktion: Pfeil mit Auswahlmenü in der Status-Plakette der Detailseite.
+- 0.2.3: Rollen-Symbole des Inhabers (aus Roster 0.9.0) im Formular und auf der Detailseite; Hinweis „Armory erst ab
+  Stufe 10“.
 
 ## 0.2.2 auf der Zielseite (2026-12-11)
 
@@ -149,6 +153,42 @@ Eintrag 4, 09:23:16 MEZ, zunächst „Wartend“; beim nächsten Abarbeiten der 
 verschickt, von mir nicht ausgelöst). Stand 08:26 UTC: Eintrag 4 „Versand erfolgt“ („2.0.0 Ok: queued as …“); der
 Inhaber hat die Ankunft bestätigt („Jetzt kam die Mail an“). Die Verzögerung kam daher, dass die Warteschlange erst bei
 einem Seitenaufruf läuft (`BootstrapFrontend`: etwa jeder zehnte Aufruf oder erzwungen in der erzeugenden Sitzung).
+
+## Versionshinweise 0.2.3 (2026-12-11)
+
+Wunsch des Inhabers vom 2026-12-11: „Im Repo liegen noch Icons für Heiler, Tank und DD. Diese sollen die bestehenden
+Icons in der Bewerbung ersetzen.“ Zur Armory in der Bewerbung: „dafür wird nur mindestens LVL10 vorausgesetzt“; Plan
+freigegeben „mit Hinweis ab Stufe 10“.
+
+- **Rollen-Symbole:** Die PNG des Inhabers (mit Roster 0.9.0 ausgeliefert, Template `__lootAndOrderRoleIcon`)
+  ersetzen die Font-Awesome-Symbole des Core (`shield-halved`, `kit-medical`, `burst`) im Formular (24 px). Neu auch
+  auf der Detailseite der Gilde in der Zeile „Gewünschte Rolle“ (Symbol und Name je Rolle). Die Liste zeigt die Rollen
+  weiter als Text. `ApplicationRules::ROLE_ICONS` entfällt.
+- **Hinweis unter Stufe 10:** Charaktere unter Stufe 10 tragen im Formular den Zusatz „Armory erst ab Stufe 10“
+  (`ApplicationRules::ARMORY_MIN_LEVEL`) und bleiben wählbar. Grundlage ist die Aussage des Inhabers, dass das
+  offizielle Armory erst ab Stufe 10 ein Profil anlegt, „dass dann vermutlich über die API abrufbar ist“ – **nicht
+  selbst geprüft** (`docs/blizzard-api-forever.md` Abschnitt 7).
+- **Voraussetzung:** Roster ab 0.9.0 (`requiredpackage minversion="0.9.0"`).
+- **Build:** prüft, dass `ApplicationRules::ROLES` mit `GameData::ROLES` des Rosters übereinstimmt, dass alle 6 PNG und
+  das Template im Roster-Paket liegen und dass die Voraussetzung 0.9.0 lautet.
+- Neue Sprachvariable `wcf.lootandorder.application.characterOption.armoryMinLevel` (de/en).
+- Paket (lokaler Build) 46 420 Byte, SHA-256 `a0e16583cf3d044605e98f878992f6115a09e94bc90c06da184a3b1f99f46629`.
+
+## Tests 0.2.3 (lokal, 2026-12-11)
+
+Lokale Instanz mit Core 6.2.9 und Roster 0.9.0; Update 0.2.2 → 0.2.3 `step=success`. Die Charakterauswahl der
+Battle.net-Anmeldung setzte ein Hilfsskript, das nur während der Tests in der lokalen Instanz lag und danach gelöscht
+wurde (erfundene Charaktere „Testeins“, Stufe 5, und „Testzwei“, Stufe 17).
+
+| Prüfung | Ergebnis |
+|---|---|
+| Formular als Gast (1440 px, iPhone 13) und als Administrator, 24/24 | Hinweis nur bei Stufe 5; 3 Rollen-PNG (32 px geladen, Anzeige 24 px), kein Font-Awesome-Symbol bei den Rollen; keine Überbreite; 0 Skript- und HTTP-Fehler |
+| Detailseite einer vorhandenen Bewerbung (Heiler) | Zeile „Gewünschte Rolle“ mit Heiler-Symbol und Text |
+| Liste | Rollen als Text wie bisher |
+| Build | Regeltest 57/57, Sprachvariablen 148/148, SCSS kompiliert, neue Prüfungen grün |
+
+**Nicht geprüft:** echte Battle.net-Anmeldung (nur mit synthetischer Auswahl in der Sitzung); ob das Armory unter
+Stufe 10 wirklich fehlt; Safari auf einem echten iPhone.
 
 ## Versionshinweise 0.2.2 (2026-12-11)
 

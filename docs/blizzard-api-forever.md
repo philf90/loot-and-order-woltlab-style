@@ -176,3 +176,47 @@ Eigene Abrufe für die Symbole im Bewerbungsformular (Bewerbungen 0.2.1). Zugang
   96 „Himmelsgeborener der Windformer“; Allianz u. a. 95 „Himmelsgeborener des Hohen Ordens“.
 - Anzahl Abrufe: 1 Token, 22 API-Abrufe (dazu 1 ohne Token → 404), 29 Bildserver-Abrufe (≥ 0,5 s Abstand); dazu ein Lauf von
   `CharacterArmory::storeGameIcons()` in der lokalen Instanz (9 Klassenmedien, 16 Bilder).
+
+## 7. Spezialisierungen und Rollen (Roster 0.9.0, 2026-12-11)
+
+Eigene Abrufe für die Auswahl von Spezialisierung und Rolle (Wunsch des Inhabers vom 2026-12-11: „Es sollen nur
+valide Kombinationen möglich sein. Am Beispiel meines Paladins sollen als Spezialisierung nur Heilig, Vergeltung oder
+Schutz auswählbar sein.“). Zugangsdaten wie in Abschnitt 1; Namespace `static-forever-eu`.
+
+- `GET /data/wow/playable-specialization/index` (`locale=de_DE` und `en_US`) → **27 Spezialisierungen**;
+  `GET /data/wow/playable-class/{id}` für die 9 Klassen → je **3 Spezialisierungen** unter `specializations`.
+  Inhaltlich unverändert gespeichert in `tests/fixtures/blizzard-forever/specializations*.json` und `playable-class-<id>.json`;
+  `GameData::SPECIALIZATIONS` und die Sprachvariablen `wcf.lootandorder.specialization.<id>` prüft der Build dagegen.
+
+  | Klasse | Spezialisierungen (ID Name) |
+  |---|---|
+  | 1 Krieger | 26 Waffen, 256 Furor, 257 Schutz |
+  | 2 Paladin | 594 Heilig, 267 Schutz, 184 Vergeltung |
+  | 3 Jäger | 50 Tierherrschaft, 163 Treffsicherheit, 51 Überleben |
+  | 4 Schurke | 253 Meucheln, 38 Kampf, 39 Feingefühl |
+  | 5 Priester | 613 Disziplin, 56 Heilig, 78 Schattenmagie |
+  | 7 Schamane | 375 Elementarkampf, 373 Verstärkung, 374 Wiederherstellung |
+  | 8 Magier | 237 Arkan, 8 Feuer, 6 Frost |
+  | 9 Hexenmeister | 355 Gebrechen, 354 Dämonologie, 593 Zerstörung |
+  | 11 Druide | 574 Gleichgewicht, 134 Wilder Kampf, 573 Wiederherstellung |
+
+- `GET /data/wow/playable-specialization/{id}` für 134, 267 und 594 (wie 375 in Abschnitt 6): **kein Feld `role`**.
+  Die API liefert also **keine Rolle je Spezialisierung**.
+- Rollen aus anderen Quellen (gelesen 2026-12-11):
+  - Blizzard nennt Rollen nur je Klasse und nur für Jäger und Druide („Hunters only have one combat role, damage“;
+    Druiden „are fully capable tanks and damage dealers“), nicht je Spezialisierung:
+    https://news.blizzard.com/en-us/article/24301515/. Der Artikel zu den Himmelsgeborenen
+    (https://worldofwarcraft.blizzard.com/en-us/news/24302071/wow-forever-meet-the-new-skyborne) nennt keine Rollen.
+  - Je Spezialisierung nur bei einem Drittanbieter: Tabelle „Specializations & Roles“ von Warcraft Tavern
+    (https://www.warcrafttavern.com/forever/guides/classes/). Dort zwei Rollen nur bei Wilder Kampf („Tank/Melee DPS“),
+    Verstärkung („Melee DPS/Tank“) und Überleben („Melee DPS/Ranged DPS“, beides Schaden).
+- **Entscheidung des Inhabers** (2026-12-11): „dein Vorschlag. Verstärkung Schamane ist kein Tank“. Umsetzung in
+  `GameData::SPECIALIZATIONS`: Schutz (Krieger, Paladin) Tank; Heilig (Paladin, Priester), Disziplin und beide
+  Wiederherstellungen Heiler; Wilder Kampf **Tank oder Schaden**; alle übrigen Schaden.
+- Armory: `specialization_groups` nennt je Baum `specialization.id` (seit Roster 0.9.0 in `ArmoryData::talents()`
+  übernommen); daraus der Vorschlag mit den meisten Talentpunkten. Ältere gespeicherte Stände ohne ID werden über die
+  Namen in allen installierten Sprachen zugeordnet.
+- **Stufe 10 (Bewerbungen 0.2.3):** Laut Inhaber (2026-12-11) legt das offizielle Armory erst ab Stufe 10 ein Profil
+  an, „dass dann vermutlich über die API abrufbar ist“. **Nicht selbst geprüft** (kein Charakter unter Stufe 10
+  abgefragt); das Formular zeigt deshalb nur einen Hinweis, der Charakter bleibt wählbar.
+- Anzahl Abrufe: 2 Index-, 9 Klassen- und 3 Spezialisierungs-Abrufe (Antworten im Scratchpad belegt; Token wie in Abschnitt 1).
