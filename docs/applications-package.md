@@ -101,8 +101,7 @@ Belang. 3 POST im Abstand von 20 s (08:18:48 Formular, 08:19:08 und 08:19:28 Wor
 
 Ergebnis im E-Mail-Protokoll: Eintrag 3, erzeugt 09:19:29 MEZ, Betreff „Testmail (Loot & Or…“, Empfänger-Link auf
 Benutzer 9, Status **„Versand erfolgt“**, Antwort des SMTP-Servers **„2.0.0 Ok: queued as …“**. Der SMTP-Versand mit der
-angepassten Absenderadresse ist damit belegt (Annahme durch den Mailserver; ob die Mail im Postfach ankam, sieht nur
-der Inhaber).
+angepassten Absenderadresse ist damit belegt. Der Inhaber hat bestätigt: „Testmail ist angekommen“ (2026-12-11).
 
 ## Versionshinweise 0.2.2 (2026-12-11)
 
