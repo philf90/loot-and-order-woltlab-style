@@ -72,6 +72,23 @@ $exists = static fn (int $blizzardID): bool => (int)$scalar(
     [$blizzardID]
 ) === 1;
 
+$col0 = static fn (int $blizzardID) => $scalar(
+    "SELECT level FROM wcf1_lootandorder_character WHERE region = 'eu' AND blizzardCharacterID = ?",
+    [$blizzardID]
+);
+
+// Aufstiege ohne Datenbank (0.10.0): nur bekannte Charaktere mit 0 < alt < neu
+$known = [100 => ['characterID' => 1, 'level' => 10], 200 => ['characterID' => 2, 'level' => 0], 300 => ['characterID' => 3, 'level' => 20]];
+$detected = CharacterStore::detectLevelUps($known, [
+    ['blizzardCharacterID' => 100, 'level' => 12],
+    ['blizzardCharacterID' => 200, 'level' => 5],
+    ['blizzardCharacterID' => 300, 'level' => 19],
+    ['blizzardCharacterID' => 400, 'level' => 30],
+    ['blizzardCharacterID' => 300, 'level' => 20],
+]);
+$check($detected === [['characterID' => 1, 'oldLevel' => 10, 'newLevel' => 12]], 'detectLevelUps: only known, 0 < old < new');
+$check(CharacterStore::detectLevelUps([], [['blizzardCharacterID' => 1, 'level' => 2]]) === [], 'detectLevelUps: new character, no entry');
+
 // Kontoprofil wie /profile/user/wow aus den Roster-Fixtures (Feldstruktur laut WoW-Profil-API: wow_accounts[].characters[])
 $roster = $load('guild-roster.json')['members'];
 $asAccountCharacter = static fn (array $m): array => [
@@ -151,11 +168,11 @@ try {
     $check((int)$scalar("SELECT ctu.isMain FROM wcf1_lootandorder_character_to_user ctu JOIN wcf1_lootandorder_character c USING (characterID) WHERE c.blizzardCharacterID = ?", [$c3['id']]) === 1, 'refresh A: isMain kept');
     $check((int)$scalar("SELECT ctu.time FROM wcf1_lootandorder_character_to_user ctu JOIN wcf1_lootandorder_character c USING (characterID) WHERE c.blizzardCharacterID = ?", [$c3['id']]) === 1000, 'refresh A: link time kept');
 
-    // 3) Offiziers-Zuordnung von c4 an A; Battle.net-Nachweis von B übernimmt c3 und c4 (Vorrang), Main geht verloren
+    // 3) Offiziers-Zuordnung von c4 an A (mit der Stufe aus den Fixtures, sonst wäre der Battle.net-Abgleich ein Aufstieg); Battle.net-Nachweis von B übernimmt c3 und c4 (Vorrang), Main geht verloren
     $exec(
-        "INSERT INTO wcf1_lootandorder_character (region, blizzardCharacterID, slug, name, level, classID, raceID, faction, guildRank, lastUpdate, time) VALUES ('eu', ?, ?, ?, 1, 1, 2, 'HORDE', 3, 0, 0)
+        "INSERT INTO wcf1_lootandorder_character (region, blizzardCharacterID, slug, name, level, classID, raceID, faction, guildRank, lastUpdate, time) VALUES ('eu', ?, ?, ?, ?, 1, 2, 'HORDE', 3, 0, 0)
          ON DUPLICATE KEY UPDATE guildRank = 3",
-        [$c4['id'], $c4['slug'], $c4['name']]
+        [$c4['id'], $c4['slug'], $c4['name'], $c4['level']]
     );
     $exec(
         "INSERT INTO wcf1_lootandorder_character_to_user (characterID, userID, verification, isMain, time, assignedBy) SELECT characterID, ?, ?, 0, 1500, ? FROM wcf1_lootandorder_character WHERE blizzardCharacterID = ?",
@@ -217,6 +234,31 @@ try {
     $otherRegion = new RosterCharacterList('us');
     $otherRegion->getConditionBuilder()->add('lootandorder_character.blizzardCharacterID IN (?)', [$allIDs]);
     $check($otherRegion->countObjects() === 0, 'roster list: other region excluded');
+
+    // Aufstiege (0.10.0): der erste Abgleich legt keine an (neue Charaktere, c2 mit unveränderter Stufe); ein Sprung
+    // über zwei Stufen ergibt einen Eintrag; dieselbe oder eine niedrigere Stufe ergibt keinen
+    $levelUps = static fn (): array => $fetchAll(
+        "SELECT c.blizzardCharacterID, l.oldLevel, l.newLevel, l.time FROM wcf1_lootandorder_character_level_up l
+         JOIN wcf1_lootandorder_character c ON c.characterID = l.characterID
+         WHERE c.region = 'eu' AND c.blizzardCharacterID IN (?, ?, ?, ?, ?, ?, ?, ?) ORDER BY l.levelUpID",
+        $allIDs
+    );
+    $check($levelUps() === [], 'level-ups: none after the first sync');
+    $c8 = $roster[7]['character'];
+    $bumped = $rosterResponse;
+    foreach ($bumped['members'] as &$member) {
+        if ($member['character']['id'] === $c8['id']) {
+            $member['character']['level'] += 2;
+        }
+    }
+    unset($member);
+    GuildRosterSync::applyResponse($bumped, 'eu', 5500);
+    $rows = $levelUps();
+    $check(count($rows) === 1 && (int)$rows[0]['blizzardCharacterID'] === $c8['id'] && (int)$rows[0]['oldLevel'] === $c8['level'] && (int)$rows[0]['newLevel'] === $c8['level'] + 2 && (int)$rows[0]['time'] === 5500, 'level-ups: guild sync, two levels at once = one entry');
+    GuildRosterSync::applyResponse($bumped, 'eu', 5600);
+    $check(count($levelUps()) === 1, 'level-ups: same level again, no new entry');
+    GuildRosterSync::applyResponse($rosterResponse, 'eu', 5700);
+    $check(count($levelUps()) === 1 && (int)$col0($c8['id']) === $c8['level'], 'level-ups: lower level stored, no entry');
 
     // c1 (ohne Besitzer) und c2 (Besitzer A) verlassen die Gilde: erstes Fehlen zählt nur
     $reduced = $rosterResponse;
@@ -340,6 +382,8 @@ try {
     $check(count($calls) === 8 && ProfileRefresh::getStatus() === $status, 'refresh 1: 8 calls, status stored');
     $check((int)$col($m2['id'], 'level') === $m2['level'] + 1 && (int)$col($m2['id'], 'lastUpdate') === $t1 && $col($m2['id'], 'profileStatus') === 'ok', 'refresh 1: m2 updated (level, lastUpdate, status)');
     $check($guildRank($m2['id']) === $rank2 && (int)$owner($m2['id']) === $userA, 'refresh 1: rank and owner untouched');
+    $m2Up = array_values(array_filter($levelUps(), static fn (array $r): bool => (int)$r['blizzardCharacterID'] === $m2['id']));
+    $check(count($m2Up) === 1 && (int)$m2Up[0]['oldLevel'] === $m2['level'] && (int)$m2Up[0]['newLevel'] === $m2['level'] + 1 && (int)$m2Up[0]['time'] === $t1, 'level-ups: profile refresh (upsertCharacters) records m2');
     $check((int)$col($m5['id'], 'lastUpdate') === 8800 && (int)$col($m5['id'], 'lastProfileAttempt') === $t1 && $col($m5['id'], 'profileStatus') === 'notFound', 'refresh 1: 404 keeps data, records attempt');
     $check($col($m6['id'], 'profileStatus') === 'idMismatch' && $col($m6['id'], 'name') === $m6['name'] && (int)$col($m6['id'], 'lastUpdate') === 8800, 'refresh 1: ID mismatch changes nothing');
     $check($col($m7['id'], 'profileStatus') === 'invalid', 'refresh 1: unreadable profile marked invalid');
@@ -372,6 +416,8 @@ try {
     $check(!$exists($m5['id']) && !$exists($m6['id']) && !$exists($m7['id']), 'expire: m5, m6, m7 deleted');
     $check((int)$scalar("SELECT COUNT(*) FROM wcf1_lootandorder_character_to_user ctu LEFT JOIN wcf1_lootandorder_character c USING (characterID) WHERE c.characterID IS NULL") === 0 && $owner($m5['id']) === false, 'expire: assignment of m5 removed with it');
     $check($exists($m2['id']) && (int)$owner($m2['id']) === $userA && $exists($c4['id']), 'expire: refreshed characters kept');
+    $remaining = array_map(static fn (array $r): int => (int)$r['blizzardCharacterID'], $levelUps());
+    $check(!in_array($c8['id'], $remaining, true) && in_array($m2['id'], $remaining, true), 'level-ups: entry older than 30 days deleted, newer kept');
 
     // 7) Benutzer löschen → Fremdschlüssel entfernen Konto und Zuordnungen
     $exec("DELETE FROM wcf1_user WHERE userID = ?", [$userA]);

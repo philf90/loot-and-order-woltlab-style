@@ -8,5 +8,12 @@
 			<title language="en">Guild Roster</title>
 			<page>de.pf90.lootandorder.roster.Roster</page>
 		</item>
+		<!-- ab 0.10.0, ebenfalls unter „Mitglieder“ -->
+		<item identifier="de.pf90.lootandorder.roster.ProfessionList">
+			<parent>com.woltlab.wcf.MembersList</parent>
+			<title language="de">Berufe</title>
+			<title language="en">Professions</title>
+			<page>de.pf90.lootandorder.roster.ProfessionList</page>
+		</item>
 	</import>
 </data>

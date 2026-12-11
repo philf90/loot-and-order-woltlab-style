@@ -25,6 +25,8 @@
 			<item name="wcf.acp.option.lootandorder_guild_rank_names.members"><![CDATA[{if $members == 0}derzeit kein Mitglied{elseif $members == 1}1 Mitglied{else}{#$members} Mitglieder{/if}]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_rank_names.noRanks"><![CDATA[Noch kein Gildenabgleich: Die Mitgliederzahlen erscheinen nach dem ersten erfolgreichen Abgleich (Übersicht „Charaktere (Loot & Order)“). Die Namen lassen sich schon jetzt eintragen.]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_slug.description"><![CDATA[Kleingeschriebener Gildenname mit Bindestrichen, z. B. <kbd>loot-and-order</kbd>. Leer lassen, um den Gildenabgleich abzuschalten.]]></item>
+			<item name="wcf.acp.option.lootandorder_max_level"><![CDATA[Höchststufe]]></item>
+			<item name="wcf.acp.option.lootandorder_max_level.description"><![CDATA[Bezugsgröße für den Balken in der Spalte „Stufe“ des Gilden-Rosters. Die Blizzard-API nennt keine Höchststufe; die Klassen-Erfolge in World of Warcraft: Forever enden bei Stufe 60.]]></item>
 		</category>
 		<category name="wcf.acp.menu">
 			<item name="wcf.acp.menu.link.lootandorder.characters"><![CDATA[Charaktere (Loot & Order)]]></item>
@@ -33,7 +35,7 @@
 		<category name="wcf.acp.group">
 			<item name="wcf.acp.group.option.category.user.lootandorder"><![CDATA[Loot & Order]]></item>
 			<item name="wcf.acp.group.option.user.lootandorder.canViewRoster"><![CDATA[Kann das Gilden-Roster sehen]]></item>
-			<item name="wcf.acp.group.option.user.lootandorder.canViewRoster.description"><![CDATA[Seite „Gilden-Roster“: alle Mitglieder der Gilde mit Stufe, Klasse, Volk und Rang, bei verknüpften Charakteren mit dem Benutzernamen.]]></item>
+			<item name="wcf.acp.group.option.user.lootandorder.canViewRoster.description"><![CDATA[Seite „Gilden-Roster“: alle Mitglieder der Gilde mit Stufe, Klasse, Volk und Rang, bei verknüpften Charakteren mit dem Benutzernamen. Ab 0.10.0 ebenso die Seite „Berufe“ und die Box „Aufstiege“.]]></item>
 			<item name="wcf.acp.group.option.category.admin.user.lootandorder"><![CDATA[Loot & Order]]></item>
 			<item name="wcf.acp.group.option.admin.lootandorder.canAssignCharacters"><![CDATA[Kann Charaktere Benutzern zuordnen]]></item>
 			<item name="wcf.acp.group.option.admin.lootandorder.canAssignCharacters.description"><![CDATA[Rückfallweg für Mitglieder ohne Battle.net-Verknüpfung: ACP-Seite „Charaktere zuordnen (Loot & Order)“. Setzt den Zugriff auf die Administrationsoberfläche voraus.]]></item>
@@ -99,7 +101,7 @@
 			<item name="wcf.acp.lootandorder.profileRefresh.counts"><![CDATA[{#$checked} abgefragt: {#$updated} aktualisiert, {#$notFound} nicht gefunden, {#$idMismatch} mit anderer ID, {#$invalid} unlesbar; {#$expired} gelöscht]]></item>
 			<item name="wcf.acp.lootandorder.profileRefresh.backlog"><![CDATA[Offen]]></item>
 			<item name="wcf.acp.lootandorder.profileRefresh.backlogValue"><![CDATA[{#$due} Charaktere mit Daten älter als {#$refreshDays} Tage, davon {#$expiringSoon} in höchstens {#$warningDays} Tagen zur Löschung fällig]]></item>
-			<item name="wcf.acp.lootandorder.profileRefresh.armoryExpired"><![CDATA[{#$armoryExpired} Armory-Einträge (Daten und Bilder) älter als {#$expireDays} Tage gelöscht]]></item>
+			<item name="wcf.acp.lootandorder.profileRefresh.armoryExpired"><![CDATA[{#$armoryExpired} Armory-Einträge (Daten, Bilder und Berufe) älter als {#$expireDays} Tage gelöscht]]></item>
 			<item name="wcf.acp.lootandorder.armoryRefresh"><![CDATA[Armory im Hintergrund]]></item>
 			<item name="wcf.acp.lootandorder.armoryRefresh.description"><![CDATA[Alle 15 Minuten werden bis zu {#$batch} Charaktere, deren Armory-Daten älter als {#$refreshMinutes} Minuten sind oder fehlen, bei Blizzard abgerufen (höchstens {#$timeBudget} Sekunden je Lauf); die Armory-Seite zeigt den gespeicherten Stand ohne Wartezeit. Findet Blizzard einen Charakter nicht, folgt der nächste Versuch nach {#$retryHours} Stunden. Ist ein Stand älter als {#$maxAgeHours} Stunden, ruft die Seite selbst ab.]]></item>
 			<item name="wcf.acp.lootandorder.armoryRefresh.result.ok"><![CDATA[erfolgreich]]></item>
@@ -191,6 +193,27 @@
 			<item name="wcf.lootandorder.specialization.574"><![CDATA[Gleichgewicht]]></item>
 			<item name="wcf.lootandorder.specialization.134"><![CDATA[Wilder Kampf]]></item>
 			<item name="wcf.lootandorder.specialization.573"><![CDATA[Wiederherstellung]]></item>
+			<item name="wcf.lootandorder.profession.197"><![CDATA[Schneiderei]]></item>
+			<item name="wcf.lootandorder.profession.185"><![CDATA[Kochkunst]]></item>
+			<item name="wcf.lootandorder.profession.165"><![CDATA[Lederverarbeitung]]></item>
+			<item name="wcf.lootandorder.profession.393"><![CDATA[Kürschnerei]]></item>
+			<item name="wcf.lootandorder.profession.333"><![CDATA[Verzauberkunst]]></item>
+			<item name="wcf.lootandorder.profession.186"><![CDATA[Bergbau]]></item>
+			<item name="wcf.lootandorder.profession.164"><![CDATA[Schmiedekunst]]></item>
+			<item name="wcf.lootandorder.profession.202"><![CDATA[Ingenieurskunst]]></item>
+			<item name="wcf.lootandorder.profession.356"><![CDATA[Angeln]]></item>
+			<item name="wcf.lootandorder.profession.171"><![CDATA[Alchimie]]></item>
+			<item name="wcf.lootandorder.profession.182"><![CDATA[Kräuterkunde]]></item>
+			<item name="wcf.lootandorder.profession.129"><![CDATA[Erste Hilfe]]></item>
+			<item name="wcf.lootandorder.profession"><![CDATA[Beruf]]></item>
+			<item name="wcf.lootandorder.profession.skill"><![CDATA[Fertigkeit]]></item>
+			<item name="wcf.lootandorder.profession.type"><![CDATA[Art]]></item>
+			<item name="wcf.lootandorder.profession.type.primary"><![CDATA[Hauptberuf]]></item>
+			<item name="wcf.lootandorder.profession.type.secondary"><![CDATA[Nebenberuf]]></item>
+			<item name="wcf.lootandorder.professions.description"><![CDATA[Berufe aller Mitglieder der Gilde laut Battle.net, mit der Fertigkeit der aktuellen Stufe. Die Daten kommen aus der Armory und werden etwa alle 45 Minuten aufgefrischt. Ein Spieler steht nur bei Charakteren, die ein Mitglied hier im Forum verknüpft hat.]]></item>
+			<item name="wcf.lootandorder.professions.lastUpdate"><![CDATA[Letzter Armory-Abruf:]]></item>
+			<item name="wcf.lootandorder.professions.noData"><![CDATA[Noch keine Berufsdaten. Sie erscheinen, sobald die Armory der Gildenmitglieder abgerufen wurde (im Hintergrund alle 15 Minuten).]]></item>
+			<item name="wcf.lootandorder.levelUps.item"><![CDATA[Stufe {#$oldLevel} → {#$newLevel}]]></item>
 			<item name="wcf.lootandorder.class.1"><![CDATA[Krieger]]></item>
 			<item name="wcf.lootandorder.class.2"><![CDATA[Paladin]]></item>
 			<item name="wcf.lootandorder.class.3"><![CDATA[Jäger]]></item>

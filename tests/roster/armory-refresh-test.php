@@ -83,9 +83,10 @@ $jpeg = (static function (): string {
     return (string)ob_get_clean();
 })();
 
-// Antworten nach URL; $mode['profileStatus'] erzwingt einen HTTP-Status für alle Profilabrufe
+// Antworten nach URL; $mode['profileStatus'] erzwingt einen HTTP-Status für alle Profilabrufe,
+// $mode['professionsStatus'] für alle Berufsabrufe (Roster 0.10.0)
 $requests = [];
-$mode = ['profileStatus' => null];
+$mode = ['profileStatus' => null, 'professionsStatus' => null];
 $resources = [
     'equipment' => 'equipment', 'character-media' => 'character-media', 'statistics' => 'statistics',
     'pvp-summary' => 'pvp-summary', 'specializations' => 'specializations', 'professions' => 'professions',
@@ -115,6 +116,9 @@ $handler = static function (RequestInterface $request) use (&$requests, &$mode, 
         $file = isset($m[2]) ? ($resources[$m[2]] ?? null) : 'profile';
         if ($file === 'profile' && $mode['profileStatus'] !== null) {
             return Create::promiseFor($json($mode['profileStatus'], ['code' => $mode['profileStatus']]));
+        }
+        if ($file === 'professions' && $mode['professionsStatus'] !== null) {
+            return Create::promiseFor($json($mode['professionsStatus'], ['code' => $mode['professionsStatus']]));
         }
         if ($file !== null && is_file($fixtures . "armory-{$file}-{$m[1]}.json")) {
             return Create::promiseFor($json(200, file_get_contents($fixtures . "armory-{$file}-{$m[1]}.json")));
@@ -155,6 +159,27 @@ try {
 
         return $statement->fetchArray();
     })();
+    // Berufszeilen des Berufe-Verzeichnisses (0.10.0): [Beruf-ID, Name, Fertigkeit, Höchstwert, Hauptberuf, Zeit]
+    $professionRows = static fn (int $id): array => (function () use ($db, $id) {
+        $statement = $db->prepare("SELECT professionID, name, skill, maxSkill, isPrimary, time FROM wcf1_lootandorder_character_profession
+            WHERE characterID = ? ORDER BY professionID");
+        $statement->execute([$id]);
+        $rows = [];
+        while ($row = $statement->fetchArray()) {
+            $rows[] = [(int)$row['professionID'], $row['name'], (int)$row['skill'], (int)$row['maxSkill'], (int)$row['isPrimary'], (int)$row['time']];
+        }
+
+        return $rows;
+    })();
+    // erwartet laut armory-professions-m01/m03/m07.json (jeweils letzte Stufe), nach Beruf-ID sortiert
+    $expectedProfessions = static fn (string $n, int $time): array => array_map(
+        static fn (array $r): array => [...$r, $time],
+        [
+            'm01' => [[129, 'First Aid', 50, 150, 0], [164, 'Blacksmithing', 150, 225, 1], [185, 'Cooking', 30, 75, 0], [186, 'Mining', 192, 225, 1], [356, 'Fishing', 20, 75, 0]],
+            'm03' => [[129, 'First Aid', 84, 150, 0], [185, 'Cooking', 225, 225, 0], [197, 'Tailoring', 134, 225, 1], [333, 'Enchanting', 120, 150, 1], [356, 'Fishing', 159, 225, 0]],
+            'm07' => [[164, 'Blacksmithing', 150, 150, 1], [333, 'Enchanting', 150, 150, 1]],
+        ][$n]
+    );
 
     // 1) ohne Stand: alle fällig, Reihenfolge nach ID; Obergrenze greift
     $check(ArmoryRefresh::getCandidates('eu', $now, 10) === array_values($ids), 'candidates: all 4 without data, by ID');
@@ -180,6 +205,10 @@ try {
     $check($row && $row['status'] === 'notFound' && (int)$row['lastFetch'] === 0, 'run 1: m99 notFound, no data');
     $check((int)$scalar("SELECT COUNT(*) FROM wcf1_lootandorder_armory_image WHERE imageKey LIKE 'item-%'") > 0, 'run 1: item icons stored');
     $check(ArmoryRefresh::getBacklog('eu', $now) === 1, 'backlog after run 1: 1 (m99 without data)');
+    foreach (['m01', 'm03', 'm07'] as $n) {
+        $check($professionRows($ids[$n]) === $expectedProfessions($n, $now), "run 1: {$n} profession rows stored");
+    }
+    $check($professionRows($ids['m99']) === [], 'run 1: m99 (not found) no profession rows');
 
     // 3) Seite: gespeicherter Stand ohne Abruf
     $requests = [];
@@ -205,6 +234,7 @@ try {
     });
     $check($status['checked'] === 1 && $status['updated'] === 1, 'time budget: stops after 1 character (' . json_encode($status) . ')');
     $check(ArmoryRefresh::getCandidates('eu', $t, 10) === [$ids['m03'], $ids['m07']], 'time budget: refreshed one leaves the list');
+    $check($professionRows($ids['m01']) === $expectedProfessions('m01', $t), 'time budget: m01 profession rows replaced (new time, no duplicates)');
 
     // 7) Fehler der API: Lauf bricht beim ersten ab, alter Stand bleibt, kurze Wartezeit
     $mode['profileStatus'] = 503;
@@ -216,6 +246,7 @@ try {
     $check($row && $row['status'] === 'error' && (int)$row['lastFetch'] === $now && json_decode((string)$row['data'], true) !== null,
         'API error: m03 keeps old data, status error');
     $check(ArmoryRefresh::getCandidates('eu', $t + 60, 10) === [$ids['m07']], 'API error: m03 waits');
+    $check($professionRows($ids['m03']) === $expectedProfessions('m03', $now), 'API error: m03 keeps old profession rows');
     $check(in_array($ids['m03'], ArmoryRefresh::getCandidates('eu', $t + CharacterArmory::RETRY_AFTER + 1, 10), true),
         'API error: m03 due again after CharacterArmory::RETRY_AFTER');
     $mode['profileStatus'] = null;
@@ -233,6 +264,18 @@ try {
     $requests = [];
     $result = $armory->get(new Character($ids['m01']), $t);
     $check($requests !== [] && $result['refreshed'] === true, 'page: other locale fetched on view');
+
+    // 10) Berufe-Verzeichnis (0.10.0): Antwort 404 = keine Berufe, die Zeilen verschwinden; die Löschregel greift
+    // nach der Zeit des letzten erfolgreichen Abrufs
+    $mode['professionsStatus'] = 404;
+    $check($armory->refresh(new Character($ids['m07']), $t + 120) === CharacterArmory::STATUS_OK && $professionRows($ids['m07']) === [],
+        'professions 404: refresh ok, m07 profession rows removed');
+    $mode['professionsStatus'] = null;
+    $check($armory->refresh(new Character($ids['m07']), $t + 180) === CharacterArmory::STATUS_OK
+        && $professionRows($ids['m07']) === $expectedProfessions('m07', $t + 180), 'professions again: m07 rows back');
+    CharacterArmory::deleteExpired($t);
+    $check($professionRows($ids['m03']) === [] && $professionRows($ids['m01']) === $expectedProfessions('m01', $t)
+        && count($professionRows($ids['m07'])) === 2, 'deleteExpired: rows older than the limit removed, newer kept');
 } finally {
     $db->rollBackTransaction();
     foreach ($savedRegistry as $field => $value) {

@@ -14,6 +14,10 @@
  *   ArmoryData, kein Rohabruf); Löschung mit dem Charakter und spätestens nach 30 Tagen ohne Abruf.
  * - lootandorder_armory_image (ab 0.8.0): lokal zwischengespeicherte Bilder der Armory (Charakterbilder, Item-Symbole),
  *   damit der Browser keine Bilder von Blizzard-Servern lädt; Löschung wie oben.
+ * - lootandorder_character_level_up (ab 0.10.0): Aufstiege (alte und neue Stufe, Zeitpunkt des Abrufs, der die neue
+ *   Stufe zuerst sah), geschrieben von CharacterStore; Löschung mit dem Charakter und nach 30 Tagen (ProfileRefresh).
+ * - lootandorder_character_profession (ab 0.10.0): Berufe je Roster-Charakter aus dem Armory-Abruf (CharacterArmory)
+ *   für das Berufe-Verzeichnis; Löschung mit dem Charakter und nach 30 Tagen ohne Abruf (wie die Armory).
  *
  * Wird bei Installation und Update ausgeführt (idempotent, DatabaseTableChangeProcessor); die Tabellen entfernt der
  * Core bei der Deinstallation über das SQL-Log des Pakets.
@@ -239,6 +243,83 @@ return [
                 ->columns(['imageKey']),
             DatabaseTableIndex::create('characterID')
                 ->columns(['characterID']),
+            DatabaseTableIndex::create('time')
+                ->columns(['time']),
+        ])
+        ->foreignKeys([
+            DatabaseTableForeignKey::create()
+                ->columns(['characterID'])
+                ->referencedTable('wcf1_lootandorder_character')
+                ->referencedColumns(['characterID'])
+                ->onDelete('CASCADE'),
+        ]),
+
+    DatabaseTable::create('wcf1_lootandorder_character_level_up')
+        ->columns([
+            ObjectIdDatabaseTableColumn::create('levelUpID'),
+            NotNullInt10DatabaseTableColumn::create('characterID'),
+            TinyintDatabaseTableColumn::create('oldLevel')
+                ->length(3)
+                ->notNull()
+                ->defaultValue(0),
+            TinyintDatabaseTableColumn::create('newLevel')
+                ->length(3)
+                ->notNull()
+                ->defaultValue(0),
+            NotNullInt10DatabaseTableColumn::create('time')
+                ->defaultValue(0),
+        ])
+        ->indices([
+            DatabaseTablePrimaryIndex::create()
+                ->columns(['levelUpID']),
+            // je Charakter und erreichter Stufe ein Eintrag (INSERT IGNORE): zwei gleichzeitige Abrufe, die denselben
+            // Aufstieg sehen (Armory-Seite und Cronjob), schreiben ihn nur einmal
+            DatabaseTableIndex::create('characterLevel')
+                ->type(DatabaseTableIndex::UNIQUE_TYPE)
+                ->columns(['characterID', 'newLevel']),
+            DatabaseTableIndex::create('time')
+                ->columns(['time']),
+        ])
+        ->foreignKeys([
+            DatabaseTableForeignKey::create()
+                ->columns(['characterID'])
+                ->referencedTable('wcf1_lootandorder_character')
+                ->referencedColumns(['characterID'])
+                ->onDelete('CASCADE'),
+        ]),
+
+    DatabaseTable::create('wcf1_lootandorder_character_profession')
+        ->columns([
+            ObjectIdDatabaseTableColumn::create('characterProfessionID'),
+            NotNullInt10DatabaseTableColumn::create('characterID'),
+            // Blizzard-Berufs-ID (GameData::PROFESSIONS, Sprachvariable wcf.lootandorder.profession.<id>)
+            NotNullInt10DatabaseTableColumn::create('professionID'),
+            // Name aus der API (englisch), nur für Berufe ohne Sprachvariable
+            VarcharDatabaseTableColumn::create('name')
+                ->length(100)
+                ->notNull()
+                ->defaultValue(''),
+            SmallintDatabaseTableColumn::create('skill')
+                ->length(5)
+                ->notNull()
+                ->defaultValue(0),
+            SmallintDatabaseTableColumn::create('maxSkill')
+                ->length(5)
+                ->notNull()
+                ->defaultValue(0),
+            DefaultFalseBooleanDatabaseTableColumn::create('isPrimary'),
+            // letzter erfolgreicher Armory-Abruf (30-Tage-Löschung wie lootandorder_character_armory.lastFetch)
+            NotNullInt10DatabaseTableColumn::create('time')
+                ->defaultValue(0),
+        ])
+        ->indices([
+            DatabaseTablePrimaryIndex::create()
+                ->columns(['characterProfessionID']),
+            DatabaseTableIndex::create('characterProfession')
+                ->type(DatabaseTableIndex::UNIQUE_TYPE)
+                ->columns(['characterID', 'professionID']),
+            DatabaseTableIndex::create('professionID')
+                ->columns(['professionID']),
             DatabaseTableIndex::create('time')
                 ->columns(['time']),
         ])

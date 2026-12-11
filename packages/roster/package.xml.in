@@ -32,6 +32,8 @@
 		<instruction type="userGroupOption">userGroupOption.xml</instruction>
 		<instruction type="page">page.xml</instruction>
 		<instruction type="menuItem">menuItem.xml</instruction>
+		<instruction type="objectType">objectType.xml</instruction>
+		<instruction type="box">box.xml</instruction>
 		<instruction type="userMenu">userMenu.xml</instruction>
 		<instruction type="eventListener">eventListener.xml</instruction>
 		<instruction type="templateListener">templateListener.xml</instruction>
@@ -47,6 +49,8 @@
 		<instruction type="userGroupOption">userGroupOption.xml</instruction>
 		<instruction type="page">page.xml</instruction>
 		<instruction type="menuItem">menuItem.xml</instruction>
+		<instruction type="objectType">objectType.xml</instruction>
+		<instruction type="box">box.xml</instruction>
 		<instruction type="userMenu">userMenu.xml</instruction>
 		<instruction type="eventListener">eventListener.xml</instruction>
 		<instruction type="templateListener">templateListener.xml</instruction>

@@ -66,6 +66,9 @@ $check(array_map(static fn ($p) => [$p['name'], $p['skill'], $p['max'], $p['prim
     ['Mining', 192, 225, true], ['Blacksmithing', 150, 225, true],
     ['Cooking', 30, 75, false], ['Fishing', 20, 75, false], ['First Aid', 50, 150, false],
 ], 'm01: professions');
+$check(array_column($a['professions'], 'id') === [186, 164, 185, 356, 129], 'm01: profession ids (0.10.0)');
+$check(ArmoryData::professions(['primaries' => [['profession' => ['name' => 'Mining'], 'skill_points' => 1, 'max_skill_points' => 75]]])
+    === [['id' => null, 'name' => 'Mining', 'skill' => 1, 'max' => 75, 'primary' => true]], 'profession without id: id null');
 $check($a['honorableKills'] === 1 && $a['mounts'] === 4, 'm01: honorable kills, mounts');
 $check(array_keys($a['stats']) === ['general', 'attributes', 'melee', 'ranged', 'spell', 'defense', 'resistances'], 'm01: stat groups');
 $byKey = [];

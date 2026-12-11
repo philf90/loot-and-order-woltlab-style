@@ -24,7 +24,8 @@ use wcf\util\JSON;
  * Schlägt ein Abruf fehl, bleibt der letzte gespeicherte Stand sichtbar (mit Hinweis).
  *
  * 30-Tage-Regel (wie die Charakterdaten, docs/guild-plugins-evaluation.md §2.6): deleteExpired() löscht Daten und
- * Bilder, die 30 Tage nicht neu abgerufen wurden (z. B. Charaktere, die Blizzard nicht mehr findet);
+ * Bilder (ab 0.10.0 auch die Berufszeilen des Berufe-Verzeichnisses), die 30 Tage nicht neu abgerufen wurden (z. B.
+ * Charaktere, die Blizzard nicht mehr findet);
  * ProfileRefresh::run() ruft es stündlich auf. Mit dem Charakter
  * verschwinden beide über den Fremdschlüssel.
  *
@@ -231,18 +232,67 @@ final class CharacterArmory
             $time,
             self::STATUS_OK,
         ]);
+        self::storeProfessions($character->characterID, $data['professions'], $time);
 
         return self::STATUS_OK;
     }
 
     /**
-     * Löscht Armory-Daten und Bilder, die seit `$before` nicht neu abgerufen wurden; liefert die Anzahl gelöschter
-     * Datensätze (Daten + Bilder).
+     * Ersetzt die Berufszeilen eines Charakters für das Berufe-Verzeichnis (ab 0.10.0) durch den eben abgerufenen Stand.
+     * Eine fehlende Antwort (404) ergibt eine leere Liste; ein Fehler der API erreicht diese Stelle nicht (refresh()
+     * bricht vorher ab), die alten Zeilen bleiben dann. Berufe ohne ID werden übergangen.
+     *
+     * @param list<array{id?: ?int, name: string, skill: int, max: int, primary: bool}> $professions ArmoryData::professions()
+     */
+    public static function storeProfessions(int $characterID, array $professions, int $time): void
+    {
+        WCF::getDB()->beginTransaction();
+        try {
+            $sql = "DELETE FROM wcf1_lootandorder_character_profession
+                    WHERE       characterID = ?";
+            WCF::getDB()->prepare($sql)->execute([$characterID]);
+
+            $sql = "INSERT IGNORE INTO  wcf1_lootandorder_character_profession
+                                        (characterID, professionID, name, skill, maxSkill, isPrimary, time)
+                    VALUES              (?, ?, ?, ?, ?, ?, ?)";
+            $statement = WCF::getDB()->prepare($sql);
+            foreach ($professions as $profession) {
+                $id = $profession['id'] ?? null;
+                if (!\is_int($id) || $id <= 0) {
+                    continue;
+                }
+                $statement->execute([
+                    $characterID,
+                    $id,
+                    \mb_substr($profession['name'], 0, 100),
+                    \max(0, \min(65535, $profession['skill'])),
+                    \max(0, \min(65535, $profession['max'])),
+                    $profession['primary'] ? 1 : 0,
+                    $time,
+                ]);
+            }
+
+            WCF::getDB()->commitTransaction();
+        } catch (\Throwable $e) {
+            WCF::getDB()->rollBackTransaction();
+
+            throw $e;
+        }
+    }
+
+    /**
+     * Löscht Armory-Daten, Bilder und (ab 0.10.0) Berufszeilen, die seit `$before` nicht neu abgerufen wurden; liefert
+     * die Anzahl gelöschter Datensätze (Daten + Bilder + Berufszeilen).
      */
     public static function deleteExpired(int $before): int
     {
         $count = 0;
-        foreach (['wcf1_lootandorder_character_armory' => 'lastFetch', 'wcf1_lootandorder_armory_image' => 'time'] as $table => $column) {
+        foreach ([
+            'wcf1_lootandorder_character_armory' => 'lastFetch',
+            'wcf1_lootandorder_armory_image' => 'time',
+            // ab 0.10.0: Berufe-Verzeichnis, Zeitpunkt des letzten erfolgreichen Armory-Abrufs
+            'wcf1_lootandorder_character_profession' => 'time',
+        ] as $table => $column) {
             $statement = WCF::getDB()->prepare("DELETE FROM {$table} WHERE {$column} < ?");
             $statement->execute([$before]);
             $count += $statement->getAffectedRows();
