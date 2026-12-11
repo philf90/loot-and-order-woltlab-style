@@ -15,7 +15,7 @@ nicht geprüft oder nicht entschieden.
 | O1 | Raid-Anmeldung mit Rolle im Kalender | 2 | Machbarkeit geprüft (§2.7), kein Code | technische Restfragen lesend klären, Plan zur Freigabe |
 | O2 | Gildenrang → Benutzergruppe | 2 | nicht begonnen | Konzept (Zuordnung, Entfernen, Schutz privilegierter Gruppen) |
 | O3 | Discord-Anbindung | 3 (kaufen) | vermutlich hinfällig | Bestätigung durch den Inhaber |
-| O4 | Anzeigen: Level-Fortschritt, Berufe-Verzeichnis, Gilden-Erfolge/-Aktivität | 3 | Roster 0.10.0 (B1, L1, L2) veröffentlicht (PR #20) und auf der Zielseite installiert (2026-12-11) | B2 (Rezeptsuche), eigener Plan |
+| O4 | Anzeigen: Level-Fortschritt, Berufe-Verzeichnis, Gilden-Erfolge/-Aktivität | 3 | Roster 0.10.0 (B1, L1, L2) veröffentlicht (PR #20) und auf der Zielseite installiert (2026-12-11) | Plan B2 Rezeptsuche (Roster 0.11.0) zur Freigabe: `docs/roster-0.11.0-plan.md` |
 | O5 | Bewerbungen: Battle.net-Registrierung (E7), Rechte für registrierte Bewerber (E8) | – | „später“ entschieden | erst auf Wunsch des Inhabers |
 | O6 | Avatar-Paket: Klasse aus der API statt aus dem Profilfeld | – | nicht entschieden (§3) | Entscheidung, welche Quelle gilt |
 | O7 | Guides als Artikel | 1 | Kategorien angelegt | Inhalte (Redaktion, kein Code) |
@@ -128,7 +128,8 @@ Formular). Danach B2. E2 und E3 nur auf Wunsch. L3 und E1 nicht bauen; E1 beobac
 mit Seite „Berufe“, Stufenbalken (Option `lootandorder_max_level`, Vorgabe 60) und Box „Aufstiege“; lokal getestet
 (`docs/roster-package.md` „Tests 0.10.0“) und auf der Testinstanz installiert („0.10.0 auf der Testinstanz“). Vom Inhaber
 abgenommen (2026-12-11, „Freigegeben“). Veröffentlicht mit PR #20
-und auf der Zielseite installiert (2026-12-11; dort im Wartungsmodus, der laut Inhaber an bleibt, „0.10.0 auf der Zielseite“). Offen: B2.
+und auf der Zielseite installiert (2026-12-11; dort im Wartungsmodus, der laut Inhaber an bleibt, „0.10.0 auf der Zielseite“). Offen: B2, Plan
+`docs/roster-0.11.0-plan.md` (2026-12-11, zur Freigabe; Entscheidungen R1–R5).
 
 ## O5 Bewerbungen: spätere Bausteine
 
