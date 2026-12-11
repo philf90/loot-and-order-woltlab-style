@@ -5,7 +5,9 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.10.0 (Seite „Berufe“, Stufenbalken, Box „Aufstiege“) gebaut und lokal getestet (2026-12-11; Abschnitte
+Stand: **0.11.0 (Seite „Rezepte“ mit Suche nach Rezept und Gegenstand) gebaut und lokal getestet (2026-12-11;
+Abschnitte „Versionshinweise 0.11.0“ und „Tests 0.11.0“), noch nicht auf der Testinstanz.** Davor:
+**0.10.0 (Seite „Berufe“, Stufenbalken, Box „Aufstiege“) gebaut und lokal getestet (2026-12-11; Abschnitte
 „Versionshinweise 0.10.0“ und „Tests 0.10.0“) und auf der Testinstanz installiert (2026-12-11, Update von Paket 18;
 Abschnitt „0.10.0 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-11: „Freigegeben“ auf die Bitte um Abnahme), veröffentlicht (PR #20,
 `releases/roster/0.10.0/`, Tag `roster-v0.10.0`) und auf der Zielseite installiert (2026-12-11, Update von Paket 13;
@@ -41,6 +43,8 @@ Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 C
   Klasse und Volk im Gilden-Roster und auf der Armory-Seite; Rollen-Symbole des Inhabers.
 - 0.10.0: Seite „Berufe“ (Verzeichnis nach Beruf), Stufe mit Balken zur Höchststufe im Roster, Aufstiege mit Box
   auf Dashboard und Roster; deutsche Berufsnamen in der Armory.
+- 0.11.0: Seite „Rezepte“: wer in der Gilde was herstellen kann, mit Suche nach Rezept oder Gegenstand, Symbolen und
+  Reagenzien; deutsche Rezeptnamen werden im Hintergrund nachgeladen.
 
 Entscheidungen des Projektverantwortlichen vom 2026-12-09 zu den offenen Punkten:
 - Gastzugriff: „Es ist richtig, dass jeder das Roster sehen kann“. Der Wert „ja“ für die Gruppe „Jeder“ auf der
@@ -319,6 +323,88 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.11.0 (2026-12-11)
+
+Plan `docs/roster-0.11.0-plan.md` (B2 Rezeptsuche), freigegeben am 2026-12-11 („Ja“ auf die Frage nach R4 = ja und den
+Vorschlägen R1, R2, R3 und R5); R4 hatte der Inhaber vorher entschieden: „Ich möchte die Symbole der Gegenstände haben.“
+Nur das Roster-Paket ändert sich.
+
+- **Seite „Rezepte“** (`LootAndOrderRecipeListPage`, Grid View `LootAndOrderRecipeGridView`) unter „Mitglieder“: je
+  Rezept, das ein Gildenmitglied kennt, eine Zeile mit Rezept, Gegenstand (Symbol, Menge ab 2, darunter die
+  Reagenzien), Beruf, „Bekannt bei“ (Charaktere mit Verweis auf die Armory, Spieler mit Main-Kennzeichen) und Anzahl.
+  Suche über Rezept- **und** Gegenstandsnamen („Goldbarren“ findet „Gold verhütten“), Filter Beruf; sortierbar nach
+  Rezept (Vorgabe), Beruf (alphabetisch nach dem angezeigten Namen) und Anzahl. Im Kopf „Deutsche Namen: X von Y
+  geladen“; ohne Daten ein Hinweis. Recht `user.lootandorder.canViewRoster` wie Roster und Berufe (Prüfung in
+  `isAccessible()`). Verweis von der Seite „Berufe“.
+- **Welche Rezepte:** solche mit Reagenzien (192 von 197 Rezepten der Fixtures). Die 5 übrigen sind die Berufszauber
+  selbst (2 × Angeln, 2 × Bergbau, Entzaubern) und erscheinen nicht. Der Plan sah zunächst „nur mit hergestelltem
+  Gegenstand“ vor; das hätte 21 Verzauberungen versteckt, die Reagenzien, aber keinen Gegenstand haben. Sie zeigen
+  jetzt die Beschreibung des Rezepts und einen leeren Symbolrahmen. Noch nicht abgerufene Rezepte erscheinen mit dem
+  englischen Namen und „Noch nicht geladen“.
+- **Erfassen** (neue Tabelle `wcf1_lootandorder_character_recipe`): Der Armory-Abruf des Rosters ersetzt nach den
+  Berufszeilen auch die Rezeptzeilen des Charakters in einer Transaktion (`CharacterArmory::storeRecipes()`, aus
+  `ArmoryData::knownRecipes()`); 404 bei den Berufen = keine Rezepte, ein Fehler der API lässt die alten Zeilen. Neue
+  Rezepte kommen mit `status = pending` und dem englischen Namen in den Katalog (neue Tabelle
+  `wcf1_lootandorder_recipe`, Spieldaten ohne Personenbezug). Löschung der Rezeptzeilen nach 30 Tagen ohne Abruf
+  (`deleteExpired()`) und mit dem Charakter; der Katalog bleibt. Die Armory der Bewerbungen schreibt nicht hinein.
+  **Abweichung vom Plan:** Die Rezept-IDs stehen nicht in `ArmoryData::professions()`, sondern kommen aus der eigenen
+  Methode `knownRecipes()`; der gespeicherte Armory-Stand bleibt dadurch unverändert (die Anzeige braucht sie nicht).
+- **Nachladen** (neuer Cronjob `LootAndOrderRecipeRefreshCronjob` alle 15 Minuten, Klasse `RecipeRefresh`): je Lauf
+  bis zu 25 Rezepte gleichzeitig über `/data/wow/recipe/{id}` in der Forensprache (`BlizzardApiClient::getRecipes()`):
+  Name, Beschreibung, Gegenstand, Menge, Reagenzien (`RecipeData::parse()`). Fällig: `pending`, Name in anderer
+  Sprache, oder `notFound` nach 7 Tagen. Ein Fehler der API beendet den Lauf ohne Änderung. Danach bis zu 25 Symbole
+  hergestellter Gegenstände (fehlend oder älter als 29 Tage) über `CharacterArmory::storeItemIcons()`, gleicher
+  Speicher wie die Armory-Symbole; je Gegenstand höchstens ein Versuch pro Tag (Spalte `lastIconAttempt`), damit ein
+  Gegenstand ohne Symbol bei Blizzard nicht jeden Lauf erneut abgefragt wird. Ein Fehler bei den Symbolen lässt die
+  Namen stehen. Nur Rezepte, die ein Gildenmitglied der eingestellten Region kennt. Beim Seitenaufruf keine Abrufe.
+- **Abrufe bei Blizzard (berechnet, Fixtures):** einmalig je bekanntem Rezept einer (bei den 7 Mitgliedern laut Plan
+  etwa 202, bei 25 je Lauf rund 2 Stunden), dazu je Gegenstand ein Medienabruf und ein Bild (Fixtures: 171 Gegenstände);
+  danach nur neu gelernte Rezepte und Symbole alle 29 Tage.
+- **ACP** (Übersicht der Charaktere): Abschnitt „Rezepte im Hintergrund“ mit letztem Lauf (Ergebnis, abgefragt,
+  gespeichert, nicht gefunden, Symbole) und Stand (Namen geladen, offen, Gegenstände ohne aktuelles Symbol).
+- **Befund aus den echten Antworten:** Rezept 55455 nennt „Große Astralessenz“ mit Menge 0. Die Bedeutung ist nicht
+  dokumentiert; der Eintrag bleibt wie geliefert und steht ohne Menge in der Liste.
+- **Darstellung:** Die Zellen der Grid View brechen im Core nicht um (`white-space: nowrap`, `max-width: 400px`);
+  Gegenstand/Beschreibung/Reagenzien und „Bekannt bei“ dürfen umbrechen. Auf schmalen Bildschirmen scrollt die
+  Tabelle waagerecht in ihrem Rahmen (Verhalten des Core, `.gridView__tableContainer { overflow: auto }`), die Seite
+  selbst hat keine Überbreite.
+- **Build:** neuer Logiktest `recipe-data-test.php` (35 Prüfungen gegen 197 echte Antworten); `cronjob.xml`,
+  `page.xml`, `menuItem.xml` gegen die XSD des Core.
+- **Sprachen:** Seite, Spalten, ACP-Abschnitt, Cronjob; die Beschreibung des Rechts nennt die Seite „Rezepte“.
+- **Fixtures:** `recipes-de.json` (197 Antworten `/data/wow/recipe/{id}`, de_DE, 2026-12-11) und
+  `media-item-3577.json`; Spieldaten ohne Personenbezug (`tests/fixtures/blizzard-forever/README.md`).
+- Keine neuen Bilder; die Lizenz bleibt.
+- Paket (lokaler Build) 137 156 Byte, SHA-256 `e461e097b913ad4fb93c3fcff0fb0f3d78b948cebb5a4811f9b600c187842985`
+  (= zuletzt lokal installiert und getestet).
+
+## Tests 0.11.0 (lokal, 2026-12-11)
+
+Lokale Instanz mit Core 6.2.9, Roster 0.10.0 und Bewerbungen 0.2.3; erfundene Charaktere (M01–M08), Platzhalter als
+API-Zugangsdaten (keine echten; Abrufe nur mit Attrappe). Update 0.10.0 → 0.11.0 `step=success` (beide Tabellen,
+Cronjob alle 15 Minuten). Nach der CSS-Korrektur unten und der Ergänzung der Rechtebeschreibung wurde die
+Versionsnummer in `wcf1_package` auf 0.10.0 zurückgesetzt und der endgültige Build erneut als Update eingespielt
+(`step=success`); danach alle 59 Dateien und 18 Templates byte-gleich mit dem Paket, UI-Prüfung (29/29) und
+`recipe-refresh-test` (48/48) darauf wiederholt.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `recipe-data-test.php` (Build) | 35/35: `knownRecipes()` m01 87, m03 121, m07 25, zusammen genau die 197 Fixture-Rezepte; alle 197 auswertbar, 192 mit Reagenzien, 171 mit Gegenstand, 21 Verzauberungen ohne Gegenstand (alle mit Beschreibung), nicht herstellbar genau 1570, 2036, 4344, 4346, 7316; 427 Reagenzien; 1846 vollständig; Menge 0/1/2/3 = 5/183/7/2; Reagenz mit Menge 0 bleibt; Fraktionsvarianten als Rückfall; Fehlerfälle und Längen |
+| `armory-data-test.php`, übrige Build-Tests | 64/64 und unverändert grün |
+| `recipe-refresh-test.php` (neu, Guzzle-Handler mit den 197 Antworten, Transaktion zurückgerollt) | 48/48: Katalog nach dem Erfassen 197 Einträge `pending` mit englischem Namen; Kandidaten genau die 196 Rezepte der Gildenmitglieder (nicht 7425 des Charakters ohne Gildenrang), Obergrenze 25; Lauf 1: 25 Abrufe in der Forensprache, Symbole der dabei gefundenen Gegenstände; alle Namen in 8 Läufen; danach 171 Symbole, 191 herstellbar, 20 Verzauberungen; nichts fällig = kein Abruf; Liste 191 Zeilen ohne Berufszauber, 1846 „bekannt bei“ m01, Symbol vom eigenen Server; Suche „Goldbarren“ findet 1846; API-Fehler bricht ohne Änderung ab; 404 → `notFound`, nach 7 Tagen erneut; Symbol älter als 29 Tage erneuert; andere Sprache erneut geladen; Gegenstand ohne Symbol höchstens einmal je Tag; Fehler bei Symbolen lässt Namen; Zeitbudget; Löschregel, Fremdschlüssel, leere Antwort |
+| `armory-refresh-test.php` (erweitert) | 44/44: zusätzlich Rezeptzeilen nach Lauf 1 (87/121/25, m99 keine), 197 Katalogeinträge `pending`; erneuter Abruf ersetzt; API-Fehler lässt alte Zeilen; Berufe 404 leert, Katalog bleibt; `deleteExpired` löscht nur ältere |
+| Mutationsprüfung (9 gültige Änderungen am installierten Code) | 9/9 erkannt: ohne Gildenfilter, ohne Wartezeit der Symbole, ohne Sprachwechsel, ohne Wartezeit `notFound`, ohne Zeitbudget, ohne 30-Tage-Löschung, ohne Löschen vor dem Einfügen, alles herstellbar. Zwei erste Versuche waren ungültig (Text kam zweimal vor bzw. ergab ungültiges SQL) und wurden mit eindeutiger bzw. gültiger Änderung wiederholt |
+| `character-store-test.php`, `game-icons-test.php`, `api-client-test.php` | 99/99 (mit leeren Charaktertabellen; vorher gesichert, danach eingespielt, Zeilen je Tabelle gleich); 25/25; 94/94 und 5/5 |
+| Oberfläche (Playwright, 29/29, 1440 px und iPhone 13; Daten mit Attrappe eingespielt, danach Sicherung zurückgespielt) | nach 1 Lauf „Deutsche Namen: 25 von 197 geladen“ und „Noch nicht geladen“, Suche funktioniert; nach allen Läufen 197 von 197, 192 Zeilen auf 4 Seiten, „Angeln“ nicht gelistet; „Goldbarren“ → 1 Zeile „Gold verhütten“, „1 × Golderz“, Bergbau, Anzahl 1, Symbol vom eigenen Server geladen, Verweis auf die Armory; Verzauberung mit Beschreibung (nicht abgeschnitten) und leerem Rahmen; 55455 ohne „0 ×“; Menge 2 angezeigt; Filter Bergbau 9 Zeilen; Sortierung nach Anzahl und Beruf; Menüpunkt, Verweis von „Berufe“, ACP-Abschnitt; Gast wie Roster (lokal 403); keine Überbreite; keine kaputten Bilder, keine Skriptfehler |
+
+Beim Testen gefunden und behoben:
+- Die Beschreibung der Verzauberungen war mitten im Wort abgeschnitten (Core-Zellen ohne Umbruch). Jetzt darf der
+  Inhalt der Zelle umbrechen; die UI-Prüfung vergleicht Breite und Inhalt der Zelle.
+- Im UI-Skript selbst: Seite 5 gibt es nicht, der Core zeigt dann die letzte Seite (zählte doppelt); der
+  MySQL-Client lieferte Umlaute ohne UTF-8. Beides im Skript korrigiert.
+
+**Nicht geprüft:** echte Abrufe bei Blizzard (lokal Platzhalter, Antworten aus den Fixtures); Neuinstallation ohne
+Vorversion (nur Update); Safari auf einem echten iPhone; Laufzeit mit der echten Datenmenge der Zielseite.
 
 ## Versionshinweise 0.10.0 (2026-12-11)
 

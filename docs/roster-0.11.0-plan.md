@@ -1,7 +1,8 @@
 # Roster 0.11.0: Plan (Rezeptsuche B2)
 
 Stand: **2026-12-11**. Status: **freigegeben** (Inhaber 2026-12-11: „Ja“ auf die Frage nach R4 = ja und den
-Vorschlägen R1, R2, R3 und R5), in Umsetzung. Geändert am 2026-12-11 nach Rückmeldung des Inhabers zu R4: „Ich möchte
+Vorschlägen R1, R2, R3 und R5); **umgesetzt und lokal getestet** (2026-12-11, `docs/roster-package.md`
+„Versionshinweise 0.11.0“ mit den Abweichungen vom Plan und „Tests 0.11.0“), noch nicht auf der Testinstanz. Geändert am 2026-12-11 nach Rückmeldung des Inhabers zu R4: „Ich möchte
 die Symbole der Gegenstände haben.“ Auftrag des Inhabers: „Ok schreibe den Plan
 dafür“ (B2 aus `docs/guild-plugins-open-items.md` O4, nach Roster 0.10.0). Bisherige Entscheidung zu B2 (2026-12-11):
 „Entscheidungen alle wie vorgeschlagen“, also nach 0.10.0 und mit deutschen Rezeptnamen über statische Abrufe.
@@ -31,9 +32,9 @@ welche Charaktere der Gilde das Rezept kennen. Deutsche Namen, gleiche Sichtbark
    mit 507 Rezepten, je Rezept `id` und deutscher Name, Kategorie (z. B. „Waffensteine“). Alle 97 Schmiederezepte der
    Mitglieder sind enthalten. **Kein** hergestellter Gegenstand, keine Reagenzien. 23 Namen kommen doppelt vor.
 5. **Nicht-Herstellungs-Einträge (geprüft, Namen in den Antworten der Mitglieder):** `known_recipes` enthält auch die
-   Berufe selbst („Herbalism“, „Skinning“, „Fishing“, „Mining“). **Offen:** ob deren Einzelabruf ein `crafted_item`
+   Berufe selbst („Herbalism“, „Skinning“, „Fishing“, „Mining“). **Geklärt (Abschnitt 4, Nachtrag):** ob deren Einzelabruf ein `crafted_item`
    hat; Vorschlag: Rezepte ohne hergestellten Gegenstand nicht in der Suche zeigen.
-6. **Fraktionsvarianten (offen):** In der Retail-API gibt es neben `crafted_item` auch `alliance_crafted_item` und
+6. **Fraktionsvarianten (geklärt, kommen nicht vor; Abschnitt 4, Nachtrag):** In der Retail-API gibt es neben `crafted_item` auch `alliance_crafted_item` und
    `horde_crafted_item`. In der Antwort für 1846 kommt nur `crafted_item` vor; ob andere Rezepte in Forever die
    Varianten haben, ist nicht geprüft. Vorschlag: `crafted_item`, sonst `horde_crafted_item`, sonst
    `alliance_crafted_item`.
@@ -55,11 +56,11 @@ welche Charaktere der Gilde das Rezept kennen. Deutsche Namen, gleiche Sichtbark
 10. **Abrufkontingent (laut Doku, nicht selbst geprüft):** 36 000 je Stunde und 100 je Sekunde
    (`docs/guild-plugins-evaluation.md`).
 
-## 3. Entscheidungen des Inhabers (offen)
+## 3. Entscheidungen des Inhabers (alle freigegeben 2026-12-11)
 
 | Nr. | Frage | Vorschlag |
 |---|---|---|
-| R1 | Datenquelle der deutschen Namen (**freigegeben**) | **Einzelabruf je bekanntem Rezept** (202 einmalig, danach nur neu gelernte). Bringt Gegenstand und Reagenzien. Alternative: Katalog je Berufsstufe (etwa 12 Abrufe, alle Rezepte, aber ohne Gegenstand, die Suche nach „Goldbarren“ fände dann nichts) |
+| R1 | Datenquelle der deutschen Namen | **Einzelabruf je bekanntem Rezept** (202 einmalig, danach nur neu gelernte). Bringt Gegenstand und Reagenzien. Alternative: Katalog je Berufsstufe (etwa 12 Abrufe, alle Rezepte, aber ohne Gegenstand, die Suche nach „Goldbarren“ fände dann nichts) |
 | R2 | Ort | eigene Seite „Rezepte“ unter „Mitglieder“, mit Verweis von der Seite „Berufe“ |
 | R3 | Reagenzien anzeigen | ja, als Zeile unter dem Gegenstand („1 × Golderz“); kostet keinen weiteren Abruf |
 | R4 | Gegenstandssymbole | **entschieden: ja** (Inhaber 2026-12-11) |
@@ -112,7 +113,7 @@ als Rückfall.
 ### 4.4 Seite „Rezepte“
 
 - `LootAndOrderRecipeListPage` mit Grid View `LootAndOrderRecipeGridView`; eine Zeile je Rezept, das mindestens ein
-  Gildenmitglied (`guildRank IS NOT NULL`) kennt und das einen hergestellten Gegenstand hat.
+  Gildenmitglied (`guildRank IS NOT NULL`) kennt und das Reagenzien hat (siehe Nachtrag oben).
 - Spalten: Rezept, Gegenstand (mit Symbol wie in der Armory, mit Menge, darunter Reagenzien; ohne gespeichertes
   Symbol ein leerer Rahmen gleicher Größe), Beruf (deutscher Name aus 0.10.0), „Bekannt bei“
   (Charaktere mit Verweis auf die Armory, Spieler mit Main-Kennzeichen; nachgeladen für die sichtbaren Zeilen),
@@ -162,8 +163,8 @@ als Rückfall.
 
 ## 8. Offen
 
-- Ob Einträge wie „Herbalism“ im Einzelabruf ein `crafted_item` haben (Befund 5) und ob es Fraktionsvarianten gibt
-  (Befund 6); beides klärt der Fixture-Abruf.
+- ~~Ob Einträge wie „Herbalism“ im Einzelabruf ein `crafted_item` haben (Befund 5) und ob es Fraktionsvarianten gibt
+  (Befund 6).~~ Geklärt durch den Fixture-Abruf 2026-12-11, siehe Nachtrag in Abschnitt 4.
 - Die Zielseite ist im Wartungsmodus (Entscheidung des Inhabers 2026-12-11). Dort laufen die Hintergrundabrufe nur,
   wenn ein angemeldeter Administrator Seiten aufruft; das Nachladen der Namen dauert dann länger.
 - Ob Symbole von Gegenständen, die kein Gildenmitglied mehr herstellen kann, gelöscht werden: Vorschlag ja, über die
