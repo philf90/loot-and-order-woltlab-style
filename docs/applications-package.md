@@ -32,6 +32,17 @@ Bewerbung hinterlässt keinen Verlauf; Fristablauf scheidet aus, angenommene Bew
 Entscheidung gelöscht). Symbole, Formular und Umbruch auf dem Handy prüft der Inhaber mit einer neuen Testbewerbung;
 die Symbole werden dabei beim ersten Aufruf des Formulars über die API geholt.
 
+**Testbewerbung des Inhabers (2026-12-11, geprüft 07:21–07:30 UTC, `claude_test`, nur GET und Klicks ohne Speichern):**
+
+| Prüfung | Ergebnis |
+|---|---|
+| Liste | 1 Bewerbung, Plakette „Eingegangen“ (`new`); Wartungslauf „Armory: 0 abgerufen, 0 ohne Ergebnis, 0 Einträge gelöscht“ |
+| Detailseite der Gilde | 200; Armory-Abschnitt mit Avatar und Ganzkörperbild, 19 Plätze, Bilder 18/18 geladen, **kein Hinweis** (Status `ok`, also echter Abruf beim Absenden); Werte, Talente, Berufe (3 Panels, 7 Wertegruppen, 28 Werte, 5 Berufe); 16 Tooltip-Plätze, Tooltip bei Mausberührung und Dialog beim Klick öffnen sich; 0 Skriptfehler, 0 HTTP-Fehler, 0 fremde Hosts |
+| Symbole (beim Aufruf des Formulars über die echte API geholt) | Klasse 1, 2, 3, 7, 8, 11 → 200; Volk 2, 5, 6, 8 → 200; Klasse 4, 5, 9 → 404 (kommen unter den Charakteren des Kontos nicht vor, werden nur bei Bedarf geholt); Volk 96 → 404 (kein Symbol vorhanden, erwartet) |
+
+Nicht von mir geprüft: Darstellung von Erfolgsmeldung und Formular auf dem iPhone (sieht nur der Inhaber) und die
+Statusseite selbst (braucht den geheimen Link aus der Erfolgsmeldung).
+
 ## Versionshinweise 0.2.1 (2026-12-11)
 
 Rückmeldung des Inhabers vom 2026-12-11 mit zwei iPhone-Bildschirmfotos der Testinstanz (0.2.0): „Der Text in der
