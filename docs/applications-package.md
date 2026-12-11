@@ -8,8 +8,8 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 Stand: **0.2.2 (Status-Schnellaktion in der Plakette der Detailseite) gebaut, lokal getestet und auf der Testinstanz
 installiert (2026-12-11, Update von Paket 19; Abschnitt „0.2.2 auf der Testinstanz“), vom Inhaber abgenommen
 (2026-12-11: „Bewerbungen 0.2.2 abgenommen, PR vorbereiten“) und veröffentlicht (PR #11, `releases/applications/0.2.2/`,
-Tag `applications-v0.2.2`)**; braucht Roster 0.8.4 (mit PR #11 veröffentlicht). Auf der Zielseite ist 0.1.2 installiert
-(2026-12-10, Paket 14; Abschnitt „0.1.2 auf der Zielseite“). Die echte Anmeldung mit Battle.net hat der Inhaber unter
+Tag `applications-v0.2.2`)**; braucht Roster 0.8.4 (mit PR #11 veröffentlicht). Auf der Zielseite ist 0.2.2 installiert
+(2026-12-11, Update von Paket 14 aus 0.1.2; Abschnitt „0.2.2 auf der Zielseite“). Die echte Anmeldung mit Battle.net hat der Inhaber unter
 0.1.0 bis zur Charakterauswahl durchlaufen (Abschnitt „Rückmeldung zu 0.1.0“).
 
 - 0.1.0: Grundumfang (Konzept 6.8 Stufe 1).
@@ -18,6 +18,25 @@ Tag `applications-v0.2.2`)**; braucht Roster 0.8.4 (mit PR #11 veröffentlicht).
 - 0.2.0: Stufe 2: Übernahme einer angenommenen Bewerbung ins Benutzerkonto (E13–E16) und Armory des Charakters (E17).
 - 0.2.1: Link in der Erfolgsmeldung bricht auf dem Handy um; Klassen-, Volks- und Rollen-Symbole im Formular.
 - 0.2.2: Status-Schnellaktion: Pfeil mit Auswahlmenü in der Status-Plakette der Detailseite.
+
+## 0.2.2 auf der Zielseite (2026-12-11)
+
+Freigabe: „Roster 0.8.4 und Bewerbungen 0.2.2 auf der Zielseite installieren“ (2026-12-11). Update auf
+`https://lootandorder.de` mit `scripts/testenv/install-package.cjs`, Anmeldung `lao_bot`, `LO_POST_GAP_MS=20000`, direkt
+nach Roster 0.8.4 (`docs/roster-package.md` „0.8.4 auf der Zielseite“). Archiv aus `releases/applications/0.2.2/`,
+SHA-256 gegen `SHA256SUMS` geprüft (`1decf618…`).
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 09:11:35–09:14:47 | Update Paket 14: 0.1.2 → 0.2.2 (direkt, ohne 0.2.0 und 0.2.1) | 10 POST (Anmeldung, Hochladen, 8 Installationsschritte; alle protokollierten Antworten HTTP 200); `step=success`; Paketliste danach 0.2.2; keine Seitenfehler (die Paketbeschreibung passt in die Spalte, vgl. Befund 0.2.0) |
+| 09:15 | Gast, nur GET | HTTP 503 auf allen Frontend-Seiten: **Wartungsmodus** (Vorlage `offline`, „Die Seite befindet sich zurzeit im Wartungsmodus.“), wie am 2026-12-10 hinterlassen; nicht ausgeschaltet |
+| 09:16–09:17 | Administrator, nur GET | „Bewerbung“ 200 mit Anmelde-Verweis zu Battle.net; Liste der Bewerbungen 200, 0 Bewerbungen; 0 Skriptfehler, 0 HTTP-5xx |
+| 09:17 | ACP-Cronjobs (nur lesen) | Bewerbungs-Cronjob mit der Beschreibung aus 0.2.0 („… frischt Charakterdaten und Armory offener Bewerbungen auf …“), stündlich zur Minute 48 |
+
+Lese-Skripte mit Sperre für jeden POST außer der ACP-Anmeldung. Im ersten Prüflauf (09:15) wurde ein POST aus dem
+Frontend der angemeldeten Sitzung gesperrt; welcher, hat das Skript nicht festgehalten (im zweiten Lauf mit
+Protokollierung trat keiner auf). Nicht geprüft: Status-Schnellaktion, Übernahme und Armory einer Bewerbung (es gibt
+auf der Zielseite keine Bewerbung; keine Testbewerbung ohne gesonderte Freigabe), Ansicht als Gast.
 
 ## 0.2.2 auf der Testinstanz (2026-12-11)
 
