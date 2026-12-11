@@ -6,9 +6,11 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
 Stand: **0.2.2 (Status-Schnellaktion in der Plakette der Detailseite) gebaut, lokal getestet und auf der Testinstanz
-installiert (2026-12-11, Update von Paket 19; Abschnitt „0.2.2 auf der Testinstanz“)**; braucht Roster 0.8.4. Zuletzt veröffentlicht: 0.1.2 (PR #8, `releases/applications/0.1.2/`, Tag
-`applications-v0.1.2`). Die echte Anmeldung mit Battle.net hat der Inhaber unter 0.1.0 bis zur Charakterauswahl
-durchlaufen (Abschnitt „Rückmeldung zu 0.1.0“).
+installiert (2026-12-11, Update von Paket 19; Abschnitt „0.2.2 auf der Testinstanz“), vom Inhaber abgenommen
+(2026-12-11: „Bewerbungen 0.2.2 abgenommen, PR vorbereiten“)**; braucht Roster 0.8.4. Zuletzt veröffentlicht: 0.1.2
+(PR #8, `releases/applications/0.1.2/`, Tag `applications-v0.1.2`); auf der Zielseite ist 0.1.2 installiert
+(2026-12-10, Paket 14; Abschnitt „0.1.2 auf der Zielseite“). Die echte Anmeldung mit Battle.net hat der Inhaber unter
+0.1.0 bis zur Charakterauswahl durchlaufen (Abschnitt „Rückmeldung zu 0.1.0“).
 
 - 0.1.0: Grundumfang (Konzept 6.8 Stufe 1).
 - 0.1.1: Charaktere mit Vor- und Nachnamen.
@@ -414,6 +416,19 @@ hervorkommen. Gerne mit Badges im passenden Stil der Seite arbeiten.“
   angewendete Farben wie vorgesehen (Schrift, Verlauf, Kontur je Status), Schriftstärke 600; bei 390 px Breite kein
   waagerechtes Überlaufen; keine Skriptfehler. Bildschirmfoto im Loot-&-Order-Stil:
   `docs/images/applications-status-badges.png`.
+
+## 0.1.2 auf der Zielseite (2026-12-10)
+
+Freigabe: „Ja, Bewerbungs-Paket 0.1.2 installieren und weitermachen.“ Neuinstallation auf `https://lootandorder.de` über
+das ACP mit `scripts/testenv/install-package.cjs`, Anmeldung `lao_bot`, `LO_POST_GAP_MS=20000`: 14:13:31–14:16:30 UTC,
+`step=success`, **Paket 14**, keine Seitenfehler. Archiv aus `releases/applications/0.1.2/`, SHA-256 gegen
+`SHA256SUMS` geprüft. Roster 0.8.2 war installiert (Voraussetzung ab 0.7.2).
+
+Danach geprüft (nur lesend bzw. als Gast bei kurz abgeschaltetem Wartungsmodus): Seite „Bewerbung“ 200 mit
+Anmelde-Verweis zu Battle.net und ohne Hinweis auf fehlende Zugangsdaten; Verweis-Forum 8 „Bewerbung einreichen“ führt
+dorthin; Gruppenrechte wie vorgesehen (bewerben: alle Gruppen; Moderationsrechte: Administratoren, Moderatoren,
+Offizier). Nicht geprüft: Weiterleitungs-URL im Blizzard-Entwicklerportal, echte Bewerbung, Optionstexte, Captcha
+(Schritte 2, 3 und 5 der Einrichtung durch den Inhaber). Einzelheiten: `docs/guild-forum-structure.md` „Zielseite“.
 
 ## 0.1.2 auf der Testinstanz (2026-12-10)
 
