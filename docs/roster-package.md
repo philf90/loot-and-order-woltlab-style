@@ -7,9 +7,10 @@ Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster
 
 Stand: **0.9.0 (Spezialisierung und Rolle je Charakter, Symbole im Gilden-Roster und auf der Armory-Seite) gebaut und
 lokal getestet (2026-12-11; Abschnitte „Versionshinweise 0.9.0“ und „Tests 0.9.0“) und auf der Testinstanz installiert
-(2026-12-11, Update von Paket 18; Abschnitt „0.9.0 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-11: „Roster 0.9.0 und Bewerbungen 0.2.3 abgenommen, PR vorbereiten“); noch nicht veröffentlicht und nicht auf der
-Zielseite installiert.** Veröffentlicht und auf der Zielseite installiert ist
-0.8.4 (PR #11, `releases/roster/0.8.4/`, Tag `roster-v0.8.4`; Update von Paket 13, Abschnitt „0.8.4 auf der
+(2026-12-11, Update von Paket 18; Abschnitt „0.9.0 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-11: „Roster 0.9.0 und Bewerbungen 0.2.3 abgenommen, PR vorbereiten“), veröffentlicht (PR #13, `releases/roster/0.9.0/`,
+Tag `roster-v0.9.0`) und auf der Zielseite installiert (2026-12-11, Update von Paket 13; Abschnitt „0.9.0 auf der
+Zielseite“; Klassen- und Volks-Symbole dort erst nach dem nächsten Gildenabgleich, der im Wartungsmodus nicht läuft).**
+Davor auf der Zielseite: 0.8.4 (PR #11, `releases/roster/0.8.4/`, Tag `roster-v0.8.4`; Update von Paket 13, Abschnitt „0.8.4 auf der
 Zielseite“).
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
 Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
@@ -99,6 +100,37 @@ Danach nur lesend geprüft.
 
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
+
+## 0.9.0 auf der Zielseite (2026-12-11)
+
+Freigabe: „Roster 0.9.0 und Bewerbungen 0.2.3 auf der Zielseite installieren“ (2026-12-11). Update auf
+`https://lootandorder.de` mit `scripts/testenv/install-package.cjs`, Anmeldung `lao_bot`, `LO_POST_GAP_MS=20000`.
+Archiv aus `releases/roster/0.9.0/` (Release nach PR #13), SHA-256 gegen `SHA256SUMS` geprüft (`1b4d36fc…`, gleich dem
+auf der Testinstanz installierten Archiv). Vorher (nur lesend, 11:44 UTC): Paket 13 Roster 0.8.4, Paket 14 Bewerbungen
+0.2.2.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 11:44:46–11:47:18 | Update Paket 13: 0.8.4 → 0.9.0 | 8 POST (Anmeldung, Hochladen, 6 Installationsschritte; alle protokollierten Antworten HTTP 200); `step=success`; Paketliste danach 0.9.0; keine Seitenfehler |
+| 11:47:42–11:49:54 | danach Bewerbungen 0.2.3 (`docs/applications-package.md` „0.2.3 auf der Zielseite“) | `step=success` |
+| 11:50–11:53 | Gast, nur GET | Roster 503: Wartungsmodus wie zuvor, nicht ausgeschaltet |
+| 11:50–11:53 | Administrator, nur GET (zwei Läufe) | Gilden-Roster 200 mit den Spalten Name, Stufe, Klasse, Volk, **Rolle**, Rang, Spieler; 8 Zeilen; **16 Platzhalter, 0 Klassen- und Volks-Symbole** (s. u.); Rollenspalte leer (noch keine Rolle gesetzt); alle 8 Armory-Seiten 200 mit 2 Platzhaltern im Kopf, 0 kaputte Bilder; Rollen-PNG `tank/healer/damage-32/64` je 200, Größen byte-gleich mit dem Paket; „Meine Charaktere“ von `lao_bot` 200 mit 0 Charakteren (keine Bearbeitungsseite prüfbar); 0 Skriptfehler, 0 HTTP-Fehler; einzige fremde Anfrage `newsfeed.woltlab.com` (ACP-Dashboard des Core) |
+
+POST nach der Anmeldung: im ersten Lauf einer, `/background-queue-perform/` ohne Inhalt (Hintergrund-Warteschlange des
+Core bei Seitenaufrufen, s. „0.9.0 auf der Testinstanz“), im zweiten Lauf keiner.
+
+**Befund: Im Wartungsmodus laufen keine Cronjobs.** Laut ACP-Cronjob-Liste (11:53 UTC, nur lesen) liefen alle vier
+Loot-&-Order-Cronjobs (Gildenabgleich, Charakterdaten, Armory, Bewerbungen) zuletzt um 09:36:05 UTC, also in der Minute,
+in der der Wartungsmodus für die Gastprüfung kurz aus war (`docs/applications-package.md` „0.2.2 auf der Zielseite“).
+Die nächsten Läufe (ab 09:45 UTC) sind seither überfällig. Ursache im Core 6.2.9: `lib/bootstrap/com.woltlab.wcf.php`
+setzt `executeCronjobs` nur, wenn `!OFFLINE`; nur dann stößt das Frontend fällige Cronjobs an. Ein Cronjob auf dem Server,
+der `CronjobPerformAction` aufruft, ist nicht zu erkennen (keine Läufe seit 09:36). Folge, solange der Wartungsmodus
+an ist: kein Gildenabgleich, keine Auffrischung von Charakterdaten und Armory, keine Löschfristen der Bewerbungen und,
+neu mit 0.9.0, kein Abruf der Klassen- und Volks-Symbole; daher die Platzhalter. Nicht geändert: Der Wartungsmodus
+bleibt an, bis der Inhaber anders entscheidet.
+
+**Nicht geprüft auf der Zielseite:** Symbole nach einem Gildenabgleich; Bearbeiten von Spezialisierung und Rolle
+(`lao_bot` hat keine Charaktere); Anzeige von Rolle und Spezialisierung.
 
 ## 0.9.0 auf der Testinstanz (2026-12-11)
 
