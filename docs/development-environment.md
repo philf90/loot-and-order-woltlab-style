@@ -1254,6 +1254,27 @@ App-Token nur im Speicher setzt, und ein vorübergehendes PHP-Skript unter dem W
 Armory-Abruf; das Skript wurde nach den Tests gelöscht. Nebenbefund lokal: eine Protokolldatei unter `log/` gehörte
 `root` und verhinderte das Protokollieren durch den Webserver; Eigentümer auf `www-data` gesetzt.
 
+### 5c-35. Bewerbungen 0.2.1 und Roster 0.8.4: Umbruch und Symbole (2026-12-11, nur lokal)
+
+Auftrag: Rückmeldung des Inhabers vom 2026-12-11 (Umbruch der grünen Box, Symbole für Klasse, Volk und Rolle).
+Testinstanz und Zielseite nicht berührt. Einzelheiten in `docs/applications-package.md` („Tests 0.2.1“),
+`docs/roster-package.md` („Tests 0.8.4“) und `docs/blizzard-api-forever.md` Abschnitt 6.
+
+| Schritt | Ergebnis |
+|---|---|
+| Recherche über die Blizzard-API und Blizzards Bildserver (Token über das Netzwerk-Secret der Umgebung) | Klassen: Medien-Endpunkt 200 (9/9); Völker: kein Endpunkt (404), 7 Dateinamen auf dem Bildserver belegt, Nachtelf und 95/96 nicht; Rollen: keine Quelle |
+| Stil 1.0.2 aus `releases/` lokal installiert (Prüfsumme gleich) | `step=success`, danach wieder deinstalliert |
+| Fehlerbild mit 0.2.0 (iPhone-13-Emulation) | Text bis 496 px bei 378 px Boxbreite |
+| `build-roster.sh`, `build-applications.sh` | grün; Roster `612deb09…`, Bewerbungen `06599dc0…` |
+| Update Roster 0.8.3 → 0.8.4; Bewerbungen 0.1.2 → 0.2.1 | `step=success` |
+| `game-icons-test.php`, `api-client-test.php`, echter Abruf `storeGameIcons()` | 21/21, 94/94; 9 + 7 Symbole gespeichert, kein Token in der Registry |
+| Formular und Statusseite (iPhone 13, 1440 px) | 11/11 Symbole, 3 Rollen-Symbole, Text 367 px in 378 px Box, 0 Fehler |
+
+Beim Testen gefunden und behoben: Core-Regel `dl:not(.plain) > dd > label { display: block }` schob Symbole und
+Text unter den Auswahlknopf; danach wurde ein Auswahlknopf neben langem Text gestaucht. Die Hilfsskripte (Auswahl in
+der Sitzung, echter Abruf) lagen nur vorübergehend in der lokalen Instanz und sind gelöscht. Der echte Abruf brauchte
+den Token im Prozessspeicher: Beim Token-Abruf aus PHP setzte der Proxy die Zugangsdaten nicht ein (HTTP 401).
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die

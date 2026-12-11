@@ -5,17 +5,73 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 2026-12-10: „Ja, Stufe 1 nach diesem Konzept umsetzen.“ Quelle `packages/applications/`, Build
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
-Stand: **0.2.0 (Stufe 2: Übernahme ins Benutzerkonto, Armory des Charakters) gebaut, lokal getestet und auf der
-Testinstanz installiert (2026-12-10, Update von Paket 19; Abschnitt „0.2.0 auf der Testinstanz“)**; braucht Roster 0.8.3. Zuletzt veröffentlicht: 0.1.2, auf der Testinstanz installiert
-(2026-12-10, Update von Paket 19) und abgenommen (2026-12-10: „Bewerbungen 0.1.2 abgenommen, PR mergen“), mit PR #8
-(Merge `decddcb`): Bot-Commit `58d49d0`, `releases/applications/0.1.2/`, Tag `applications-v0.1.2`, Prüfsumme
-`08068220…` = getestetes Archiv. Die echte Anmeldung mit Battle.net hat der Inhaber unter 0.1.0 bis zur
-Charakterauswahl durchlaufen (Abschnitt „Rückmeldung zu 0.1.0“).
+Stand: **0.2.1 (Umbruch des Links auf dem Handy, Symbole im Formular) gebaut und lokal getestet (2026-12-11), nicht
+auf der Testinstanz**; braucht Roster 0.8.4. Auf der Testinstanz: 0.2.0 (2026-12-10, Update von Paket 19; Abschnitt
+„0.2.0 auf der Testinstanz“). Zuletzt veröffentlicht: 0.1.2 (PR #8, `releases/applications/0.1.2/`, Tag
+`applications-v0.1.2`). Die echte Anmeldung mit Battle.net hat der Inhaber unter 0.1.0 bis zur Charakterauswahl
+durchlaufen (Abschnitt „Rückmeldung zu 0.1.0“).
 
 - 0.1.0: Grundumfang (Konzept 6.8 Stufe 1).
 - 0.1.1: Charaktere mit Vor- und Nachnamen.
 - 0.1.2: Status als farbige Plakette (Badge) im Stil der Seite.
 - 0.2.0: Stufe 2: Übernahme einer angenommenen Bewerbung ins Benutzerkonto (E13–E16) und Armory des Charakters (E17).
+- 0.2.1: Link in der Erfolgsmeldung bricht auf dem Handy um; Klassen-, Volks- und Rollen-Symbole im Formular.
+
+## Versionshinweise 0.2.1 (2026-12-11)
+
+Rückmeldung des Inhabers vom 2026-12-11 mit zwei iPhone-Bildschirmfotos der Testinstanz (0.2.0): „Der Text in der
+grünen Box bricht nicht sauber um, betrifft sowohl Text als auch den Link. Visuell muss noch ein bisschen
+nachgearbeitet werden bei der Auswahl der Charakter und der Rollen. Es sollen unterstützende Icons eingebaut werden.
+Suche und implementiere im besten Fall kleine offizielle Icons für die Rollen (Tank, Heiler, Schaden) und für die
+jeweiligen Klassen und Rassen. Die Icons für Klasse und Rasse sollen bei der Charakterauswahl stehen, Rolle bei der
+gewünschten Rolle.“
+
+- **Umbruch der Erfolgsmeldung** (Statusseite nach dem Absenden): Ursache war der Core-Baustein
+  `woltlab-core-notice` – ein Raster `grid-template-columns: max-content auto`, dessen Textspalte so breit wird wie
+  das längste nicht trennbare Wort, hier der Link mit dem 40-stelligen Schlüssel. Der Link (`.lootAndOrderApplication__link`)
+  darf jetzt an jeder Stelle umbrechen (`overflow-wrap: anywhere`, `word-break: break-all`); damit passt sich auch
+  der Text der Box an.
+- **Charakterauswahl:** vor jedem Charakter das **Klassen-Symbol** (offiziell über die Blizzard-API) und das
+  **Volks-Symbol** (Blizzards Bildserver; die API hat keinen Endpunkt dafür), beide 24 px, lokal gespeichert und
+  ausgeliefert vom Roster-Paket 0.8.4 (der Browser lädt nichts von Blizzard). Fehlende Symbole holt das Formular beim
+  Aufruf einmalig über die API; ein Fehler wird protokolliert, das Formular erscheint dann ohne diese Symbole.
+  **Für Nachtelf und beide Himmelsgeborenen-Völker gibt es kein belegtes Symbol** (`docs/blizzard-api-forever.md`
+  Abschnitt 6); dort steht nur das Klassen-Symbol, der Platz des Volks-Symbols bleibt frei, damit die Texte bündig
+  sind. Die Symbole sind Schmuck (`alt=""`, Klasse und Volk stehen im Text; `title` mit dem Namen).
+- **Rollen:** Symbole aus Font Awesome 6 des Core (Free, solid): Tank `shield-halved`, Heiler `kit-medical`,
+  Schaden `burst` (`ApplicationRules::ROLE_ICONS`), Farbe `--wcfContentLink` des Stils. **Keine offiziellen
+  Rollen-Symbole:** Die Blizzard-API liefert keine (auch kein Rollenfeld in den Spezialisierungen von WoW Forever),
+  und Bilder aus Spieldateien von Drittseiten werden nicht verwendet.
+- Neues Template `__lootAndOrderApplicationOption.tpl` für die Beschriftungen (Texte maskiert); Layout in
+  `style/lootAndOrderApplication.scss` (Auswahlknopf, Symbole und Text nebeneinander, Text bricht um).
+- **Befund beim Testen und behoben:** Die Core-Regel `dl:not(.plain) > dd > label { display: block }` ist spezifischer
+  als ein einfacher Selektor; Symbole und Text standen deshalb unter dem Auswahlknopf. Danach wurde ein Auswahlknopf
+  neben einem langen Text gestaucht. Beides im SCSS behoben (längerer Selektor, `flex: 0 0 auto` für den Knopf).
+- Keine Sprach-, Tabellen- oder Rechteänderung. Paket (lokaler Build) 43 607 Byte, SHA-256
+  `06599dc0f0d9297d0ac88ed82da26d25a1ac99d5af0fb616b918a48c39a75882`.
+
+## Tests 0.2.1 (lokal, 2026-12-11)
+
+Lokale Instanz mit Core 6.2.9, Stil Loot & Order 1.0.2 (aus `releases/`, Prüfsumme gleich), Roster 0.8.4. Erfundene
+Charakterauswahl in der Sitzung (M01–M06 mit denselben Klasse/Volk-Paaren wie auf dem Bildschirmfoto des Inhabers:
+Paladin/Untoter, Schamane/Orc, Jäger/Windformer, Magier/Troll, Druide/Tauren, Krieger/Tauren) über ein vorübergehendes
+Hilfsskript, danach gelöscht.
+
+- **Vorher (0.2.0), iPhone 13 (390 px):** Erfolgsmeldung bis 378 px breit, Text und Link reichen bis 496 px –
+  Fehlerbild des Inhabers nachgestellt.
+- **Nachher (0.2.1):** Text und Link enden bei 367 px innerhalb der Box (378 px), kein waagrechtes Scrollen; am
+  Desktop (1440 px) ebenfalls innerhalb der Box (1383 von 1404 px).
+- Formular (iPhone 13 und 1440 px): 6 Charaktere, 11/11 Symbole geladen (5 × Klasse + Volk, 1 × nur Klasse für
+  Windformer), 3 Rollen-Symbole (`shield-halved`, `kit-medical`, `burst`), Auswahlknopf, Symbole und Text in einer
+  Zeile, lange Texte umbrochen und bündig; 0 Skriptfehler, 0 HTTP-Fehler, 0 Anfragen an fremde Hosts. Absenden mit
+  der Rolle Heiler: gespeichert `healer`, Weiterleitung zur Statusseite mit Link.
+- Update-Pfad: 0.1.2 aus `releases/` (Prüfsumme gleich) → 0.2.1 (Endstand) `step=success`; davor lief auch 0.2.0 →
+  0.2.1 (Zwischenstand vor den beiden SCSS-Korrekturen) durch.
+- Build: Regeltest 57/57, Sprachvariablen 142/142, SCSS kompiliert.
+- **Nicht geprüft:** der Abruf fehlender Symbole durch das Formular selbst mit eingetragenem API-Client (lokal ist
+  keiner eingetragen; geprüft sind `storeGameIcons()` mit Testdaten und einmal echt, siehe Roster „Tests 0.8.4“, und
+  der Weg ohne API-Client, der nur gespeicherte Symbole zeigt); Safari auf einem echten iPhone (nur Chromium mit
+  iPhone-13-Emulation).
 
 ## Versionshinweise 0.2.0 (2026-12-10)
 

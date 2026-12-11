@@ -5,9 +5,9 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.8.3 (geteilte Armory-Bausteine für das Bewerbungs-Paket) gebaut, lokal getestet und auf der Testinstanz
-installiert (2026-12-10, Update von Paket 18; Abschnitt „0.8.3 auf der Testinstanz“)**. Erster Lauf des
-Armory-Cronjobs dort unter 0.8.2 erfolgreich (Abschnitt „0.8.2 auf der Testinstanz“).
+Stand: **0.8.4 (Klassen- und Volks-Symbole für das Bewerbungsformular) gebaut und lokal getestet (2026-12-11), nicht
+auf der Testinstanz**. Auf der Testinstanz: 0.8.3 (2026-12-10, Update von Paket 18; Abschnitt „0.8.3 auf der
+Testinstanz“).
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
 Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 Charaktere aus 1 Spielkonto übernommen
 (Abschnitt „Auswertung der Verknüpfung“).
@@ -28,6 +28,7 @@ Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 C
 - 0.8.1: Armory-Daten per Cronjob im Hintergrund; die Seite lädt ohne Wartezeit.
 - 0.8.2: Korrektur: ACP-Übersicht HTTP 500 nach einem Profil-Lauf (Fehler seit 0.8.0); neue Build-Prüfung.
 - 0.8.3: Armory-Darstellung in geteilte Bausteine ausgelagert (für die Armory der Bewerbung); Anzeige unverändert.
+- 0.8.4: Klassen-Symbole (Blizzard-API) und Volks-Symbole (Blizzards Bildserver) lokal speichern und ausliefern.
 
 Entscheidungen des Projektverantwortlichen vom 2026-12-09 zu den offenen Punkten:
 - Gastzugriff: „Es ist richtig, dass jeder das Roster sehen kann“. Der Wert „ja“ für die Gruppe „Jeder“ auf der
@@ -155,6 +156,47 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.8.4 (2026-12-11)
+
+Anlass: Rückmeldung des Inhabers zum Bewerbungsformular (2026-12-11): „Es sollen unterstützende Icons eingebaut werden.
+Suche und implementiere im besten Fall kleine offizielle Icons für die Rollen (Tank, Heiler, Schaden) und für die
+jeweiligen Klassen und Rassen.“ Recherche mit eigenen Abrufen: `docs/blizzard-api-forever.md` Abschnitt 6.
+
+- **Neu `CharacterArmory::storeGameIcons()`**: holt fehlende oder über 30 Tage alte Symbole und speichert sie in
+  `wcf1_lootandorder_armory_image` (ohne Charakter, also öffentlich wie die Item-Symbole; 7 Tage Browser-Cache über
+  die bestehende `LootAndOrderArmoryImageAction`). Der Browser lädt nichts von Blizzard.
+  - **Klassen** (`class-<id>`): offiziell über `/data/wow/media/playable-class/{id}` (neue Client-Methode
+    `BlizzardApiClient::getPlayableClassMedia()`, parallel wie `getItemMedia()`).
+  - **Völker** (`race-<id>`): Die API hat dafür keinen Medien-Endpunkt (404). Die Symbole liegen aber auf Blizzards
+    Bildserver im Verzeichnis der Klassensymbole; `CharacterArmory::RACE_ICONS` nennt die einzeln geprüften
+    Dateinamen (Mensch, Orc, Zwerg, Untoter, Tauren, Gnom, Troll). Die Adresse wird aus einem Klassensymbol der
+    API-Antwort gebildet (`ArmoryData::siblingIconUrl()`, nur `render.worldofwarcraft.com`, nur `[a-z0-9_].jpg`).
+    **Ohne Symbol:** Nachtelf und beide Himmelsgeborenen-Völker (kein Dateiname gefunden); dort bleibt nur der Text.
+  - `CharacterArmory::gameIconKeys()` liefert die Schlüssel; Völker ohne bekanntes Symbol werden nie abgefragt.
+- `CharacterArmory::isValidImageKey()` erlaubt zusätzlich `class-<1–999>` und `race-<1–999>`.
+- Die 30-Tage-Löschung der Armory-Bilder (`deleteExpired()`) erfasst auch diese Symbole; sie werden beim nächsten
+  Bedarf neu geholt.
+- Keine Sprach-, Tabellen-, Recht- oder PIP-Änderung; die Armory-Seiten sind unverändert.
+- Paket (lokaler Build) 74 498 Byte, SHA-256 `612deb09c2a72dd6f23780465409a9d993ba228a8769cd2c3c0f08b5bdff8623`.
+
+## Tests 0.8.4 (lokal, 2026-12-11)
+
+- Build mit allen Prüfungen grün; Armory-Logik 62/62 (neu: Klassensymbol aus der echten Antwort, Volksadresse im
+  selben Verzeichnis, 7 abgelehnte Dateinamen bzw. Hosts), übrige Einheitstests unverändert grün.
+- **Neu `tests/roster/game-icons-test.php`** (lokale Instanz, Guzzle-Handler, Transaktion mit Rücksetzen): 21/21 –
+  Schlüsselregeln; erster Abruf 2 Klassenmedien + 3 Bilder, keine Anfrage für Volk 96; gespeichert ohne Charakter;
+  zweiter Aufruf ohne Anfrage; fehlt nur ein Volk, wird eine Klasse nur für das Verzeichnis abgefragt; nach Ablauf
+  neu geladen; fremder Host in der Antwort: nichts geladen, nichts gespeichert.
+- API-Client-Test 94/94.
+- **Echter Abruf** in der lokalen Instanz (Token nur im Speicher des Prozesses, über die Umgebung geholt; danach kein
+  Token in der Registry): `storeGameIcons()` für 9 Klassen und 10 Völker → 9 Klassen- und 7 Volks-Symbole gespeichert,
+  alle JPEG 56 × 56 (2 135–3 050 Byte); Nachtelf und 95/96 ohne Abfrage.
+- Auslieferung: `class-2` HTTP 200, `image/jpeg`, `max-age=604800`, `nosniff`; `race-96` und `class-0` 404.
+- Update 0.8.3 → 0.8.4 lokal `step=success`. Regression der Armory (Profil-Box „Main-Charakter“, Gilden-Roster,
+  3 Seiten direkt): je 19 Slots, alle Bilder, Tooltip, 0 Skriptfehler; einziger HTML-Unterschied zum Stand vom
+  2026-12-10 ist der Hinweis „Die Daten konnten nicht aufgefrischt werden“, weil die lokalen Testdaten älter als
+  3 Stunden sind und lokal kein API-Client eingetragen ist (nicht durch 0.8.4).
 
 ## Versionshinweise 0.8.3 (2026-12-10)
 
