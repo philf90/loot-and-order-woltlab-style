@@ -11,4 +11,4 @@ Status (2026-12-11): **Roster 0.9.0 and applications package 0.2.3** built and t
 
 QA suite (Playwright, axe-core locally, focus, network): docs/qa-suite.md (`cd tests/qa && npm ci` once); mockup comparison: docs/mockup-comparison.md.
 
-See ROADMAP.md, DESIGN.md, AGENTS.md, docs/implementation-plan.md and docs/development-environment.md. Licence: see LICENSE (code MIT, graphics all rights reserved, Cinzel OFL 1.1). Do not deploy to production until import and functional tests pass.
+Open items of the guild plugins: docs/guild-plugins-open-items.md. See ROADMAP.md, DESIGN.md, AGENTS.md, docs/implementation-plan.md and docs/development-environment.md. Licence: see LICENSE (code MIT, graphics all rights reserved, Cinzel OFL 1.1). Do not deploy to production until import and functional tests pass.
