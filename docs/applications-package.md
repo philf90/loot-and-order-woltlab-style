@@ -6,8 +6,9 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
 Stand: **0.2.3 (Rollen-Symbole des Inhabers, Hinweis unter Stufe 10) gebaut und lokal getestet (2026-12-11; Abschnitte
-„Versionshinweise 0.2.3“ und „Tests 0.2.3“), braucht Roster 0.9.0; beide noch nicht veröffentlicht und weder auf der
-Testinstanz noch auf der Zielseite installiert.** Davor: **0.2.2 (Status-Schnellaktion in der Plakette der Detailseite) gebaut, lokal getestet und auf der Testinstanz
+„Versionshinweise 0.2.3“ und „Tests 0.2.3“), braucht Roster 0.9.0; beide auf der Testinstanz installiert (2026-12-11,
+Update von Paket 19; Abschnitt „0.2.3 auf der Testinstanz“), noch nicht veröffentlicht und nicht auf der Zielseite
+installiert.** Davor: **0.2.2 (Status-Schnellaktion in der Plakette der Detailseite) gebaut, lokal getestet und auf der Testinstanz
 installiert (2026-12-11, Update von Paket 19; Abschnitt „0.2.2 auf der Testinstanz“), vom Inhaber abgenommen
 (2026-12-11: „Bewerbungen 0.2.2 abgenommen, PR vorbereiten“) und veröffentlicht (PR #11, `releases/applications/0.2.2/`,
 Tag `applications-v0.2.2`)**; braucht Roster 0.8.4 (mit PR #11 veröffentlicht). Auf der Zielseite ist 0.2.2 installiert
@@ -22,6 +23,21 @@ Tag `applications-v0.2.2`)**; braucht Roster 0.8.4 (mit PR #11 veröffentlicht).
 - 0.2.2: Status-Schnellaktion: Pfeil mit Auswahlmenü in der Status-Plakette der Detailseite.
 - 0.2.3: Rollen-Symbole des Inhabers (aus Roster 0.9.0) im Formular und auf der Detailseite; Hinweis „Armory erst ab
   Stufe 10“.
+
+## 0.2.3 auf der Testinstanz (2026-12-11)
+
+Freigabe: „Ja, auf der Testinstanz installieren“ (2026-12-11). Archiv aus dem CI-Lauf 48771013278 (Commit `40dcab2`),
+SHA-256 `a0e16583…` = lokal getesteter Build (46 420 Byte). Konto `claude_test`, `LO_POST_GAP_MS=20000`. Vorher Roster
+0.9.0 installiert (Abschnitt „0.9.0 auf der Testinstanz“ in `docs/roster-package.md`).
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 11:18:04–11:20:17 | `install-package.cjs` (Paket 19: 0.2.2 → 0.2.3) | 7 POST (Anmeldung, Hochladen, 5 Installationsschritte) mit HTTP 200, `step=success`; Paketliste 0.2.3; 0 Seitenfehler |
+| 11:21 | `claude_test`, nur GET | Liste 200 (1 Bewerbung); Detailseite 200: gewünschte Rolle als Liste `lootAndOrderApplicationRoles` mit PNG-Symbol `damage-32.png` und Beschriftung „Schaden“, 0 kaputte Bilder; Formular 200; 0 Skriptfehler, **0 POST nach der Anmeldung** |
+
+Nicht geprüft auf der Testinstanz: Rollen-Symbole und der Hinweis „Armory erst ab Stufe 10“ in der Charakterauswahl des
+Formulars. Die Auswahl erscheint erst nach einer Battle.net-Anmeldung, also nur mit einem echten Konto (lokal belegt,
+Tests 0.2.3).
 
 ## 0.2.2 auf der Zielseite (2026-12-11)
 

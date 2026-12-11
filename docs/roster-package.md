@@ -6,8 +6,9 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
 Stand: **0.9.0 (Spezialisierung und Rolle je Charakter, Symbole im Gilden-Roster und auf der Armory-Seite) gebaut und
-lokal getestet (2026-12-11; Abschnitte „Versionshinweise 0.9.0“ und „Tests 0.9.0“), noch nicht veröffentlicht und
-weder auf der Testinstanz noch auf der Zielseite installiert.** Veröffentlicht und auf der Zielseite installiert ist
+lokal getestet (2026-12-11; Abschnitte „Versionshinweise 0.9.0“ und „Tests 0.9.0“) und auf der Testinstanz installiert
+(2026-12-11, Update von Paket 18; Abschnitt „0.9.0 auf der Testinstanz“); noch nicht veröffentlicht und nicht auf der
+Zielseite installiert.** Veröffentlicht und auf der Zielseite installiert ist
 0.8.4 (PR #11, `releases/roster/0.8.4/`, Tag `roster-v0.8.4`; Update von Paket 13, Abschnitt „0.8.4 auf der
 Zielseite“).
 Der erste echte Gildenabgleich war erfolgreich, und der Gildenmeister wird richtig angezeigt (Abschnitt „0.1.1 auf der
@@ -98,6 +99,29 @@ Danach nur lesend geprüft.
 
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
+
+## 0.9.0 auf der Testinstanz (2026-12-11)
+
+Freigabe: „Ja, auf der Testinstanz installieren“ (2026-12-11). Archiv aus dem CI-Lauf 48771013278 (Commit `40dcab2`),
+SHA-256 `1b4d36fc…` = lokal getesteter Build (117 082 Byte). Konto `claude_test`, `LO_POST_GAP_MS=20000`. Der erste
+CI-Lauf für `82a9471` (48770655698) war rot: Die Prüfsumme von `docs/asset-manifest.md` in `SHA256SUMS` war nach dem
+Nachtrag der Rollen-Symbole nicht erneuert; mit `40dcab2` korrigiert, Lauf grün.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 11:15:07–11:17:40 | `install-package.cjs` (Paket 18: 0.8.4 → 0.9.0) | 8 POST (Anmeldung, Hochladen, 6 Installationsschritte) mit HTTP 200, `step=success`; Paketliste 0.9.0; 0 Seitenfehler |
+| 11:18:04–11:20:17 | danach Bewerbungen 0.2.3 (s. `docs/applications-package.md`) | `step=success` |
+| 11:20:32 | Gildenabgleich (Cronjob, nicht von mir ausgelöst; ACP-Cronjob-Protokoll Eintrag 2656 „Erfolgreich“) | neues Symbol `class-5` mit Zeitstempel 11:20:32 gespeichert; die übrigen 7 Symbole stammen von 07:19:48 und wurden nicht neu geholt (fehlende oder veraltete Symbole werden ergänzt) |
+| 11:21–11:24 | Gast, nur GET (Hauptprüfung 11:21:01–11:21:32, danach Nachprüfungen) | Gilden-Roster 200, Spalten Name, Stufe, Klasse, Volk, **Rolle**, Rang, Spieler; 8 Zeilen, 15 Klassen-/Volkssymbole geladen, 1 Platzhalter (Volk 96 „Himmelsgeborener der Windformer“, kein bekanntes Symbol, wie lokal), 0 kaputte Bilder; Rollenspalte leer, weil noch niemand eine Rolle eingetragen hat; Filter-URL `filters[role]=healer` 0 Zeilen, `=none` 8 Zeilen; alle 8 Armory-Seiten 200 mit Symbolen im Kopf (7× zwei Symbole, 1× Symbol + Platzhalter), beide Einträge mit `lootAndOrderGameIconText`; Rollen-PNGs `tank/healer/damage-32/64` je 200, Größen byte-gleich mit den Dateien im Paket (2 384–7 454 Byte); Bearbeitungsseite 403; iPhone 13: Seite ohne waagrechtes Scrollen, Tabelle scrollt in ihrem Container (Core); 0 Skriptfehler, außer Blizzard-Bilddiensten (nicht gezählt) 0 Anfragen an fremde Hosts |
+| 11:21; 11:22–11:24 ACP-Cronjob-Protokoll | `claude_test`, nur GET | Roster 200; „Meine Charaktere“ 200 mit 0 Charakteren (Konto ohne Battle.net-Verknüpfung), daher keine eigene Bearbeitungsseite; fremder Charakter 404 (gewollt, wie lokal); **0 POST nach der Anmeldung** |
+
+Die zwei POST-Anfragen als Gast gehen an `BackgroundQueuePerform` mit leerem Inhalt; sie kommen aus dem Core
+(`BootstrapFrontend.setup({ backgroundQueue: … })` in `headIncludeJavaScript.tpl`), nicht aus den Paketen. Im ACP lädt
+das Dashboard des Core `newsfeed.woltlab.com`.
+
+**Auf der Testinstanz nicht prüfbar** ohne Schreibzugriff oder fremdes Konto: das Bearbeiten und Speichern von
+Spezialisierung und Rolle und deren Anzeige im Roster und im Armory-Kopf. Dazu braucht es ein Konto mit verknüpften
+Charakteren (z. B. das des Inhabers). Lokal ist das mit Tests belegt (Bearbeitung 27/27, Roster/Armory 30/30).
 
 ## 0.8.4 auf der Zielseite (2026-12-11)
 
