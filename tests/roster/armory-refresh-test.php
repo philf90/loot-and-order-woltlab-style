@@ -144,6 +144,7 @@ try {
     // nur die Testcharaktere in der Tabelle (Fremdschlüssel löschen Armory-Daten und Bilder mit)
     $exec("DELETE FROM wcf1_lootandorder_character");
     $exec("DELETE FROM wcf1_lootandorder_armory_image");
+    $exec("DELETE FROM wcf1_lootandorder_recipe");
     $ids = [];
     foreach (['m01' => 900001, 'm03' => 900003, 'm07' => 900007, 'm99' => 900099] as $n => $blizzardID) {
         $exec(
@@ -170,6 +171,16 @@ try {
         }
 
         return $rows;
+    })();
+    // Rezeptzeilen des Rezept-Verzeichnisses (0.11.0): Anzahl und jüngste Zeit; erwartet laut armory-professions-*.json
+    // m01 87, m03 121, m07 25 Rezepte (zusammen 197 verschiedene)
+    $recipeRows = static fn (int $id): array => (function () use ($db, $id) {
+        $statement = $db->prepare("SELECT COUNT(*) AS n, COALESCE(MIN(time), 0) AS minTime, COALESCE(MAX(time), 0) AS maxTime
+            FROM wcf1_lootandorder_character_recipe WHERE characterID = ?");
+        $statement->execute([$id]);
+        $row = $statement->fetchArray();
+
+        return [(int)$row['n'], (int)$row['minTime'], (int)$row['maxTime']];
     })();
     // erwartet laut armory-professions-m01/m03/m07.json (jeweils letzte Stufe), nach Beruf-ID sortiert
     $expectedProfessions = static fn (string $n, int $time): array => array_map(
@@ -209,6 +220,10 @@ try {
         $check($professionRows($ids[$n]) === $expectedProfessions($n, $now), "run 1: {$n} profession rows stored");
     }
     $check($professionRows($ids['m99']) === [], 'run 1: m99 (not found) no profession rows');
+    $check($recipeRows($ids['m01']) === [87, $now, $now] && $recipeRows($ids['m03']) === [121, $now, $now]
+        && $recipeRows($ids['m07']) === [25, $now, $now] && $recipeRows($ids['m99']) === [0, 0, 0], 'run 1: recipe rows 87/121/25, m99 none');
+    $check((int)$scalar("SELECT COUNT(*) FROM wcf1_lootandorder_recipe WHERE status = 'pending'") === 197
+        && $scalar("SELECT name FROM wcf1_lootandorder_recipe WHERE recipeID = 1846") === 'Smelt Gold', 'run 1: 197 catalog entries pending with English name');
 
     // 3) Seite: gespeicherter Stand ohne Abruf
     $requests = [];
@@ -235,6 +250,7 @@ try {
     $check($status['checked'] === 1 && $status['updated'] === 1, 'time budget: stops after 1 character (' . json_encode($status) . ')');
     $check(ArmoryRefresh::getCandidates('eu', $t, 10) === [$ids['m03'], $ids['m07']], 'time budget: refreshed one leaves the list');
     $check($professionRows($ids['m01']) === $expectedProfessions('m01', $t), 'time budget: m01 profession rows replaced (new time, no duplicates)');
+    $check($recipeRows($ids['m01']) === [87, $t, $t], 'time budget: m01 recipe rows replaced (new time, no duplicates)');
 
     // 7) Fehler der API: Lauf bricht beim ersten ab, alter Stand bleibt, kurze Wartezeit
     $mode['profileStatus'] = 503;
@@ -247,6 +263,7 @@ try {
         'API error: m03 keeps old data, status error');
     $check(ArmoryRefresh::getCandidates('eu', $t + 60, 10) === [$ids['m07']], 'API error: m03 waits');
     $check($professionRows($ids['m03']) === $expectedProfessions('m03', $now), 'API error: m03 keeps old profession rows');
+    $check($recipeRows($ids['m03']) === [121, $now, $now], 'API error: m03 keeps old recipe rows');
     $check(in_array($ids['m03'], ArmoryRefresh::getCandidates('eu', $t + CharacterArmory::RETRY_AFTER + 1, 10), true),
         'API error: m03 due again after CharacterArmory::RETRY_AFTER');
     $mode['profileStatus'] = null;
@@ -270,12 +287,16 @@ try {
     $mode['professionsStatus'] = 404;
     $check($armory->refresh(new Character($ids['m07']), $t + 120) === CharacterArmory::STATUS_OK && $professionRows($ids['m07']) === [],
         'professions 404: refresh ok, m07 profession rows removed');
+    $check($recipeRows($ids['m07']) === [0, 0, 0] && (int)$scalar("SELECT COUNT(*) FROM wcf1_lootandorder_recipe") === 197,
+        'professions 404: m07 recipe rows removed, catalog kept');
     $mode['professionsStatus'] = null;
     $check($armory->refresh(new Character($ids['m07']), $t + 180) === CharacterArmory::STATUS_OK
         && $professionRows($ids['m07']) === $expectedProfessions('m07', $t + 180), 'professions again: m07 rows back');
     CharacterArmory::deleteExpired($t);
     $check($professionRows($ids['m03']) === [] && $professionRows($ids['m01']) === $expectedProfessions('m01', $t)
         && count($professionRows($ids['m07'])) === 2, 'deleteExpired: rows older than the limit removed, newer kept');
+    $check($recipeRows($ids['m03']) === [0, 0, 0] && $recipeRows($ids['m01']) === [87, $t, $t] && $recipeRows($ids['m07']) === [25, $t + 180, $t + 180],
+        'deleteExpired: recipe rows older than the limit removed, newer kept');
 } finally {
     $db->rollBackTransaction();
     foreach ($savedRegistry as $field => $value) {

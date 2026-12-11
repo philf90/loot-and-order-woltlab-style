@@ -18,6 +18,10 @@
  *   Stufe zuerst sah), geschrieben von CharacterStore; Löschung mit dem Charakter und nach 30 Tagen (ProfileRefresh).
  * - lootandorder_character_profession (ab 0.10.0): Berufe je Roster-Charakter aus dem Armory-Abruf (CharacterArmory)
  *   für das Berufe-Verzeichnis; Löschung mit dem Charakter und nach 30 Tagen ohne Abruf (wie die Armory).
+ * - lootandorder_character_recipe (ab 0.11.0): bekannte Rezepte je Roster-Charakter aus dem Armory-Abruf
+ *   (CharacterArmory) für das Rezept-Verzeichnis; Löschung mit dem Charakter und nach 30 Tagen ohne Abruf.
+ * - lootandorder_recipe (ab 0.11.0): Rezept-Katalog (Spieldaten, keine Personendaten) mit Namen in der Forensprache,
+ *   hergestelltem Gegenstand und Reagenzien aus /data/wow/recipe/{id} (RecipeRefresh); bleibt bestehen.
  *
  * Wird bei Installation und Update ausgeführt (idempotent, DatabaseTableChangeProcessor); die Tabellen entfernt der
  * Core bei der Deinstallation über das SQL-Log des Pakets.
@@ -33,6 +37,7 @@ use wcf\system\database\table\column\NotNullInt10DatabaseTableColumn;
 use wcf\system\database\table\column\NotNullVarchar191DatabaseTableColumn;
 use wcf\system\database\table\column\ObjectIdDatabaseTableColumn;
 use wcf\system\database\table\column\SmallintDatabaseTableColumn;
+use wcf\system\database\table\column\TextDatabaseTableColumn;
 use wcf\system\database\table\column\TinyintDatabaseTableColumn;
 use wcf\system\database\table\column\VarcharDatabaseTableColumn;
 use wcf\system\database\table\DatabaseTable;
@@ -329,5 +334,80 @@ return [
                 ->referencedTable('wcf1_lootandorder_character')
                 ->referencedColumns(['characterID'])
                 ->onDelete('CASCADE'),
+        ]),
+
+    DatabaseTable::create('wcf1_lootandorder_character_recipe')
+        ->columns([
+            NotNullInt10DatabaseTableColumn::create('characterID'),
+            NotNullInt10DatabaseTableColumn::create('recipeID'),
+            // Blizzard-Berufs-ID, unter der der Charakter das Rezept kennt (wie lootandorder_character_profession)
+            NotNullInt10DatabaseTableColumn::create('professionID'),
+            // letzter erfolgreicher Armory-Abruf (30-Tage-Löschung wie lootandorder_character_profession.time)
+            NotNullInt10DatabaseTableColumn::create('time')
+                ->defaultValue(0),
+        ])
+        ->indices([
+            DatabaseTablePrimaryIndex::create()
+                ->columns(['characterID', 'recipeID']),
+            DatabaseTableIndex::create('recipeID')
+                ->columns(['recipeID']),
+            DatabaseTableIndex::create('time')
+                ->columns(['time']),
+        ])
+        ->foreignKeys([
+            DatabaseTableForeignKey::create()
+                ->columns(['characterID'])
+                ->referencedTable('wcf1_lootandorder_character')
+                ->referencedColumns(['characterID'])
+                ->onDelete('CASCADE'),
+        ]),
+
+    DatabaseTable::create('wcf1_lootandorder_recipe')
+        ->columns([
+            NotNullInt10DatabaseTableColumn::create('recipeID'),
+            NotNullInt10DatabaseTableColumn::create('professionID')
+                ->defaultValue(0),
+            // Name in der Sprache `locale`; bis zum ersten Abruf der englische Name aus /professions
+            NotNullVarchar191DatabaseTableColumn::create('name')
+                ->defaultValue(''),
+            // Beschreibung (bei Verzauberungen anstelle eines Gegenstands angezeigt)
+            TextDatabaseTableColumn::create('description'),
+            // hergestellter Gegenstand (0 = keiner, z. B. Verzauberungen); zugleich Medien-ID des Symbols
+            NotNullInt10DatabaseTableColumn::create('craftedItemID')
+                ->defaultValue(0),
+            NotNullVarchar191DatabaseTableColumn::create('craftedItemName')
+                ->defaultValue(''),
+            SmallintDatabaseTableColumn::create('craftedQuantity')
+                ->length(5)
+                ->notNull()
+                ->defaultValue(0),
+            // RecipeData::parse()['reagents'] als JSON
+            TextDatabaseTableColumn::create('reagents'),
+            // mindestens ein Reagenz (RecipeData::parse()['isCraftable']); nur solche Rezepte zeigt das Verzeichnis
+            DefaultFalseBooleanDatabaseTableColumn::create('isCraftable'),
+            // Sprache des Namens (CharacterArmory::LOCALES); leer = noch nicht abgerufen
+            VarcharDatabaseTableColumn::create('locale')
+                ->length(5)
+                ->notNull()
+                ->defaultValue(''),
+            // RecipeRefresh::STATUS_* („pending“, „ok“, „notFound“)
+            VarcharDatabaseTableColumn::create('status')
+                ->length(20)
+                ->notNull()
+                ->defaultValue('pending'),
+            NotNullInt10DatabaseTableColumn::create('lastFetch')
+                ->defaultValue(0),
+            NotNullInt10DatabaseTableColumn::create('lastAttempt')
+                ->defaultValue(0),
+            // letzter Versuch, das Symbol des Gegenstands zu holen (RecipeRefresh; verhindert, dass ein Gegenstand ohne
+            // Symbol bei Blizzard jeden Lauf erneut abgefragt wird)
+            NotNullInt10DatabaseTableColumn::create('lastIconAttempt')
+                ->defaultValue(0),
+        ])
+        ->indices([
+            DatabaseTablePrimaryIndex::create()
+                ->columns(['recipeID']),
+            DatabaseTableIndex::create('status')
+                ->columns(['status']),
         ]),
 ];

@@ -116,3 +116,36 @@
 	color: var(--wcfContentDimmedText);
 	font-size: var(--wcfFontSizeSmall);
 }
+
+/* Rezept-Verzeichnis (ab 0.11.0, Template __lootAndOrderRecipeItem): Symbol wie in der Armory, daneben Gegenstand bzw.
+   Beschreibung und darunter die Reagenzien. Die Zellen der Grid View brechen im Core nicht um (`white-space: nowrap`,
+   `max-width: 400px`, Auslassung; style/ui/gridView.scss, 6.2.9); Beschreibung und Reagenzien dürfen hier umbrechen,
+   sonst wären sie mitten im Wort abgeschnitten. */
+.lootAndOrderRecipe__item {
+	align-items: flex-start;
+	display: flex;
+	gap: 8px;
+	min-width: 220px;
+	white-space: normal;
+}
+
+.lootAndOrderRecipe__itemText {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.lootAndOrderRecipe__reagents,
+.lootAndOrderRecipe__description,
+.lootAndOrderRecipe__pending {
+	color: var(--wcfContentDimmedText);
+	font-size: var(--wcfFontSizeSmall);
+}
+
+.lootAndOrderRecipe__knownBy {
+	list-style: none;
+	white-space: normal;
+	margin: 0;
+	padding: 0;
+}

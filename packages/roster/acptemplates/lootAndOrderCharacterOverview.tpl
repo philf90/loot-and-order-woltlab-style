@@ -90,6 +90,22 @@
 
 <section class="section">
 	<header class="sectionHeader">
+		<h2 class="sectionTitle">{lang}wcf.acp.lootandorder.recipeRefresh{/lang}</h2>
+		<p class="sectionDescription">{lang batch=$recipeRefreshRules[batch] iconBatch=$recipeRefreshRules[iconBatch] notFoundRetryDays=$recipeRefreshRules[notFoundRetryDays]}wcf.acp.lootandorder.recipeRefresh.description{/lang}</p>
+	</header>
+
+	<dl>
+		<dt>{lang}wcf.acp.lootandorder.guildSync.lastRun{/lang}</dt>
+		<dd>{if $recipeRefresh === null}{lang}wcf.acp.lootandorder.guildSync.never{/lang}{else}{time time=$recipeRefresh[time]} – {lang}wcf.acp.lootandorder.armoryRefresh.result.{$recipeRefresh[result]}{/lang}{if $recipeRefresh[message] !== ''} <small>({$recipeRefresh[message]})</small>{/if}<br>{lang checked=$recipeRefresh[checked] updated=$recipeRefresh[updated] notFound=$recipeRefresh[notFound] icons=$recipeRefresh[icons]}wcf.acp.lootandorder.recipeRefresh.counts{/lang}{/if}</dd>
+	</dl>
+	<dl>
+		<dt>{lang}wcf.acp.lootandorder.profileRefresh.backlog{/lang}</dt>
+		<dd>{lang total=$recipeProgress[total] loaded=$recipeProgress[loaded] pending=$recipeProgress[pending] iconsMissing=$recipeProgress[iconsMissing]}wcf.acp.lootandorder.recipeRefresh.backlogValue{/lang}</dd>
+	</dl>
+</section>
+
+<section class="section">
+	<header class="sectionHeader">
 		<h2 class="sectionTitle">{lang}wcf.acp.lootandorder.profileReport{/lang}</h2>
 		<p class="sectionDescription">{lang}wcf.acp.lootandorder.profileReport.description{/lang}</p>
 	</header>

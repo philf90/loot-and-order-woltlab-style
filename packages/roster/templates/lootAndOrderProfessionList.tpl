@@ -6,6 +6,7 @@
 
 <div class="section">
 	<p class="lootAndOrderRoster__hint">{lang}wcf.lootandorder.professions.description{/lang}</p>
+	<p><a href="{link controller='LootAndOrderRecipeList'}{/link}">{lang}wcf.lootandorder.professions.recipes{/lang}</a></p>
 	{if !$lastProfessionUpdate}
 		<woltlab-core-notice type="info">{lang}wcf.lootandorder.professions.noData{/lang}</woltlab-core-notice>
 	{else}

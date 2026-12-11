@@ -102,11 +102,13 @@ php -l tests/roster/character-store-test.php > /dev/null
 php -l tests/roster/api-client-test.php > /dev/null
 php -l tests/roster/armory-refresh-test.php > /dev/null
 php -l tests/roster/game-icons-test.php > /dev/null
+php -l tests/roster/recipe-refresh-test.php > /dev/null
 php tests/roster/character-data-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/response-shape-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/slug-check-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/guild-rank-names-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/armory-data-test.php "$STAGE/files/lib" | tail -1
+php tests/roster/recipe-data-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/armory-image-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/game-data-test.php "$STAGE/files/lib" | tail -1
 # Stil-Dateien: der StyleCompiler nimmt nur style/<name>.scss aus dem Datei-Log (StyleCompiler::getFiles, 6.2.9)

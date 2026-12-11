@@ -15,5 +15,12 @@
 			<title language="en">Professions</title>
 			<page>de.pf90.lootandorder.roster.ProfessionList</page>
 		</item>
+		<!-- ab 0.11.0, ebenfalls unter „Mitglieder“ -->
+		<item identifier="de.pf90.lootandorder.roster.RecipeList">
+			<parent>com.woltlab.wcf.MembersList</parent>
+			<title language="de">Rezepte</title>
+			<title language="en">Recipes</title>
+			<page>de.pf90.lootandorder.roster.RecipeList</page>
+		</item>
 	</import>
 </data>

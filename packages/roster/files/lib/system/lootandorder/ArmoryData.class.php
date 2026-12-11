@@ -404,6 +404,42 @@ final class ArmoryData
     }
 
     /**
+     * Bekannte Rezepte aus der Antwort `/professions` (`known_recipes` aller Stufen) für das Rezept-Verzeichnis (ab
+     * 0.11.0), je Rezept-ID der Beruf und der Name aus der API (englisch, auch mit `locale=de_DE`, Befund 1 in
+     * docs/roster-0.11.0-plan.md; nur Rückfall, bis RecipeRefresh den Namen in der Forensprache geladen hat).
+     * Bewusst nicht Teil von fromResponses(): die Armory-Anzeige braucht die Rezepte nicht, der gespeicherte Stand
+     * bleibt unverändert. Einträge ohne gültige Rezept- oder Berufs-ID werden übergangen.
+     *
+     * @return array<int, array{professionID: int, name: string}>
+     */
+    public static function knownRecipes(?array $data): array
+    {
+        $result = [];
+        foreach (['primaries', 'secondaries'] as $key) {
+            foreach ($data[$key] ?? [] as $profession) {
+                $professionID = \is_array($profession) ? ($profession['profession']['id'] ?? null) : null;
+                if (!\is_int($professionID) || $professionID <= 0) {
+                    continue;
+                }
+                foreach ($profession['tiers'] ?? [] as $tier) {
+                    foreach (\is_array($tier) ? ($tier['known_recipes'] ?? []) : [] as $recipe) {
+                        $id = \is_array($recipe) ? ($recipe['id'] ?? null) : null;
+                        if (!\is_int($id) || $id <= 0 || isset($result[$id])) {
+                            continue;
+                        }
+                        $result[$id] = [
+                            'professionID' => $professionID,
+                            'name' => self::str($recipe['name'] ?? null) ?? '',
+                        ];
+                    }
+                }
+            }
+        }
+
+        return $result;
+    }
+
+    /**
      * Entfernt Steuerzeichen des Spiels und doppelten Leerraum (HA-WOW `clean_text()`); null bei leerem Text.
      */
     public static function cleanText(mixed $text): ?string
