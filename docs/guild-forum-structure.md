@@ -325,7 +325,7 @@ Optionstexte und Captcha des Bewerbungs-Pakets (Einrichtung durch den Inhaber, `
 übrigen Felder der Optionsseite 8 vor und nach dem Speichern (gespeichert wurde das Formular unverändert bis auf
 `offline`).
 
-### Foren- und Gildenregeln als Entwurf (2026-12-11)
+### Foren- und Gildenregeln als Entwurf und Freischaltung (2026-12-11)
 
 Auftrag des Inhabers am 2026-12-11: „Bitte die Forenregeln und Gildenregeln jeweils als separates Topic im Entwurf im
 Livesystem hinterlegen im passenden Forum“; Vorgabe dazu: kein Discord und kein TeamSpeak im Einsatz (Gildenregel 3
@@ -358,8 +358,52 @@ Befunde:
 - Fettschrift (`strong`, berechnet `font-weight: 600`, Inter) war im Screenshot (Chromium, 1440 px) kaum vom Fließtext
   zu unterscheiden; Ursache nicht untersucht (Stilfrage, nicht Teil des Auftrags).
 
-Nicht geprüft: Ansicht als Offizier (Gruppe ohne Mitglieder) und als Gast nach der Freischaltung; der Menüpunkt zum
-Freischalten wurde nicht aufgerufen.
+**Freischaltung** (Auftrag des Inhabers am 2026-12-11: „mergen, wenn grün. Schalte danach die beiden Regelthemen frei“;
+gemergt als PR #15, `83a815b`). Weg im Frontend: Thema → „Thema bearbeiten“ → „Freischalten“. Der Eintrag öffnet
+einen Dialog (`prepareEnable`) mit „Sofort veröffentlichen“ (vorbelegt: an) und „Erstellungsdatum auf die aktuelle
+Uhrzeit setzen“ (vorbelegt: aus) und „Absenden“; erst „Absenden“ schaltet frei. Vorbelegung unverändert gelassen,
+die Themen behalten also ihr Erstellungsdatum. POST gedrosselt (20 s), Anmeldung `lao_bot`.
+
+| Was | Zeit | Ergebnis |
+|---|---|---|
+| Menü auslesen (nur lesend; jeder POST außer der Anmeldung gesperrt) | 13:20:37–13:20:46 | Thema 2 und 3: „Schließen“, „Nicht mehr anpinnen“, „Freischalten“, „Verschieben“, „Löschen“, „Thema markieren“, „Alle Beiträge markieren“, „Erweitert“ |
+| Erster Lauf | 13:21:00–13:22:45 | nur `prepareEnable` (Dialog geöffnet, nicht bestätigt); danach beide Themen weiter deaktiviert |
+| Dialog auslesen, nicht bestätigt | 13:23:05–13:24:44 | Inhalt wie oben, mit Escape geschlossen; nichts geändert |
+| Freischalten Thema 2 | 13:24:58–13:25:56 | `enable` HTTP 200; das Skript brach danach ab (Antwort nach dem Neuladen der Seite nicht mehr lesbar) |
+| Freischalten Thema 3 | 13:26:10–13:27:15 | Thema 2 als freigeschaltet erkannt und übersprungen; Thema 3 `enable` HTTP 200 |
+
+Prüfung (nur lesend, 13:27): Forenliste Forum 5, Thema 2 und 3 mit `data-is-disabled="0"`, `data-is-sticky="1"`,
+`data-is-closed="0"`; im Beitrag kein Kennzeichen „Deaktiviert“ mehr; Inhalt unverändert (Überschriften,
+Listenpunkte und Zeichenzahl wie bei der Anlage).
+
+Bis zum Ausschalten des Wartungsmodus (unten) waren die Themen für Gäste nicht sichtbar (Gast: HTTP 503 für Forum 5).
+
+### Wartungsmodus aus und Prüfung als Gast (2026-12-11)
+
+Auftrag des Inhabers am 2026-12-11: „Wartungsmodus ausschalten und Gastansicht prüfen“. Anders als bei den früheren
+Gastprüfungen (oben, `docs/applications-package.md`, `docs/roster-package.md`) bleibt der Wartungsmodus **aus**; die
+Zielseite ist seitdem öffentlich erreichbar. Mit `scripts/testenv/set-offline-mode.cjs 0`, Anmeldung `lao_bot`,
+`LO_POST_GAP_MS=20000`. Zeiten in UTC.
+
+| Zeit | Was | Ergebnis |
+|---|---|---|
+| 13:36:40–13:37:08 | Wartungsmodus aus (ACP → Optionen, Seite 8, Option `offline`) | vorher 1; Formular gespeichert 13:36:58, nur `offline` geändert; neu geladen und nachgelesen: 0; Startseite als Gast 200 |
+| 13:37–13:40 | Gast, nur GET (jeder POST gesperrt), 1440 px und 390 px | siehe unten |
+| 13:40 | ACP-Cronjob-Liste, nur lesend | siehe unten |
+
+Prüfung als Gast: Startseite und Forenübersicht 200, „Gildeninfo & Regeln“ in der Liste; Forum 5 200 mit Thema 2 und 3
+(`data-is-disabled="0"`, `data-is-sticky="1"`); Thema 2 und 3 jeweils 200, Inhalt vollständig (Thema 2: 8 × `h3`,
+14 Listenpunkte, 3 599 Zeichen; Thema 3: 3 × `h2`, 10 × `h3`, 8 Listenpunkte, 4 108 Zeichen), kein Kennzeichen
+„Deaktiviert“, kein Hinweis auf den Wartungsmodus; weder „Thema erstellen“ noch „Antworten“ für Gäste; Abwesenheiten
+(Forum 14) 403. 0 Skriptfehler, 0 HTTP-5xx, keine Anfragen an fremde Hosts. Gesperrt wurden 4 POST des Browsers
+(Ziele nicht protokolliert; bei früheren Gastprüfungen war es `/background-queue-perform/`).
+
+Cronjobs (Befund in `docs/roster-package.md`: im Wartungsmodus laufen keine): laut ACP-Cronjob-Liste um 13:40 liefen
+„Armory“ (ID 31) und „Charakterdaten“ (ID 30) um 13:37:07, 9 s nach dem Ausschalten; „Gildenabgleich“ (ID 29) und
+„Bewerbungen“ (ID 32) zuletzt 13:10:05, nächste Läufe 14:11 bzw. 13:48 (zum Zeitpunkt der Prüfung noch nicht fällig).
+
+Nicht geprüft: Ansicht als Mitglied und als Offizier (keine Testkonten auf der Zielseite; Gruppe „Offizier“ ohne
+Mitglieder).
 
 ## Offene Punkte (Stand 2026-12-11)
 
@@ -372,9 +416,9 @@ Freischalten wurde nicht aufgerufen.
   (Passwort als Umgebungs-Secret), deutsche ACP-Oberfläche und gleiche Gruppennamen (sonst Skripte anpassen), für die
   Rechte der Gruppe „Offizier“ das installierte Roster-Paket (sonst Gruppe vorher von Hand anlegen; die Foren brauchen
   sie). Keine Testkonten und Testthemen auf der Zielseite ohne gesonderte Freigabe. Das Themenformular entfällt (E9).
-- **Regelthemen freischalten:** Thema 2 (Forenregeln) und Thema 3 (Gildenregeln) in „Gildeninfo & Regeln“ liegen seit
-  2026-12-11 deaktiviert als Entwurf auf der Zielseite (Abschnitt „Foren- und Gildenregeln als Entwurf“); Freischaltung
-  durch den Inhaber. Das Kästchen im Bewerbungsformular heißt „Ich habe „Gildeninfo & Regeln“ gelesen.“
+- **Regelthemen:** Thema 2 (Forenregeln) und Thema 3 (Gildenregeln) in „Gildeninfo & Regeln“ am 2026-12-11
+  freigeschaltet (Abschnitt „Foren- und Gildenregeln als Entwurf und Freischaltung“); seit dem Ausschalten des
+  Wartungsmodus am 2026-12-11 als Gast lesbar (Abschnitt „Wartungsmodus aus und Prüfung als Gast“). Das Kästchen im Bewerbungsformular heißt „Ich habe „Gildeninfo & Regeln“ gelesen.“
   (Sprachvariable `wcf.lootandorder.application.rules`, ohne Verweis und ohne Option für eine Adresse). Ein Verweis auf
   die Regeln bräuchte eine Änderung der Sprachvariable (ob das Feld HTML ausgibt, ist nicht geprüft) oder des Pakets.
 - **Bewerbung ohne Benutzerkonto:** erledigt. Eigene Bewerbungsseite (Bewerbungs-Paket, `docs/applications-package.md`),
