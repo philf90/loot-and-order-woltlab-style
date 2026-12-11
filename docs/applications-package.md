@@ -65,6 +65,24 @@ Konto registriert.
 - **Wiederholung:** Der Core versucht die Zustellung bis zu 25-mal mit wachsenden Abständen (15 min, 45 min, 1 h,
   2 h, … bis 24 h; `EmailDeliveryBackgroundJob`). Wird der Versand repariert, kann die Mail noch ankommen.
 
+### Konto 9 freigeschaltet; SMTP-Versand (2026-12-11, 08:01–08:03 UTC)
+
+Freigabe: „Ja, Konto 9 freischalten“ (2026-12-11). Der Inhaber hatte die Versandart inzwischen auf SMTP umgestellt.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 08:01:17 | ACP-Benutzerliste → Konto 9 → „Aktivieren“ (`UserAction::enable`, 1 POST `ajax-proxy`, HTTP 200) | `data-enabled` false → true; „E-Mail bestätigt“ bleibt false (bei Aktivierung durch E-Mail setzt `enable` sie nicht); 0 Skriptfehler |
+| 08:01:15 (Zeit des Protokolleintrags) | Core erzeugt die Mail „Benutzerkonto … wurde freigeschaltet“ (`email_adminActivation`) | E-Mail-Protokoll Eintrag 2, „Wartend“ |
+| 08:02:38 | Frontend-Seite aufgerufen; die Seite löste die Hintergrund-Warteschlange selbst aus (`background-queue-perform`, HTTP 200) | Eintrag 2 **„Endgültig fehlgeschlagen“**: SMTP-Antwort **553 5.7.1 „Sender address rejected: not owned by user“** auf `RCPT TO` |
+
+**Ursache belegt:** Der SMTP-Server nimmt nur Absenderadressen an, die dem angemeldeten SMTP-Benutzer gehören. In den
+ACP-Optionen ist die Absenderadresse nicht gleich dem SMTP-Benutzer und liegt nicht unter dessen Domain (Vergleich nur
+als Ja/Nein ausgelesen; Port 587, Verschlüsselung `encrypt`). Abhilfe: im ACP (Optionen → Allgemein → E-Mail) als
+Absenderadresse die Adresse des SMTP-Kontos oder eine Adresse eintragen, die diesem Konto gehört (Alias). Ein
+SMTP-Fehler der Klasse 5xx ist endgültig: Der Core versucht solche Mails nicht erneut (Eintrag 2 ist verloren). Die
+Aktivierungsmail (Eintrag 1, noch „Vorübergehendes Problem“ vom `mail()`-Versuch) ist für den nächsten Versuch fällig
+und scheitert mit derselben Einstellung ebenso endgültig; nach der Freischaltung wird sie nicht mehr gebraucht.
+
 ## Versionshinweise 0.2.2 (2026-12-11)
 
 Wunsch des Inhabers vom 2026-12-11 (mit Bildschirmfoto der Detailseite): „Quick Actions im Status Badge. Im Status
