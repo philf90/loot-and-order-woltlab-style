@@ -1,7 +1,8 @@
 # Roster 0.11.0: Plan (Rezeptsuche B2)
 
-Stand: **2026-12-11**. Status: **Plan zur Freigabe**, noch kein Code. Geändert am 2026-12-11 nach Rückmeldung des
-Inhabers zu R4: „Ich möchte die Symbole der Gegenstände haben.“ Auftrag des Inhabers: „Ok schreibe den Plan
+Stand: **2026-12-11**. Status: **freigegeben** (Inhaber 2026-12-11: „Ja“ auf die Frage nach R4 = ja und den
+Vorschlägen R1, R2, R3 und R5), in Umsetzung. Geändert am 2026-12-11 nach Rückmeldung des Inhabers zu R4: „Ich möchte
+die Symbole der Gegenstände haben.“ Auftrag des Inhabers: „Ok schreibe den Plan
 dafür“ (B2 aus `docs/guild-plugins-open-items.md` O4, nach Roster 0.10.0). Bisherige Entscheidung zu B2 (2026-12-11):
 „Entscheidungen alle wie vorgeschlagen“, also nach 0.10.0 und mit deutschen Rezeptnamen über statische Abrufe.
 
@@ -58,13 +59,20 @@ welche Charaktere der Gilde das Rezept kennen. Deutsche Namen, gleiche Sichtbark
 
 | Nr. | Frage | Vorschlag |
 |---|---|---|
-| R1 | Datenquelle der deutschen Namen | **Einzelabruf je bekanntem Rezept** (202 einmalig, danach nur neu gelernte). Bringt Gegenstand und Reagenzien. Alternative: Katalog je Berufsstufe (etwa 12 Abrufe, alle Rezepte, aber ohne Gegenstand, die Suche nach „Goldbarren“ fände dann nichts) |
+| R1 | Datenquelle der deutschen Namen (**freigegeben**) | **Einzelabruf je bekanntem Rezept** (202 einmalig, danach nur neu gelernte). Bringt Gegenstand und Reagenzien. Alternative: Katalog je Berufsstufe (etwa 12 Abrufe, alle Rezepte, aber ohne Gegenstand, die Suche nach „Goldbarren“ fände dann nichts) |
 | R2 | Ort | eigene Seite „Rezepte“ unter „Mitglieder“, mit Verweis von der Seite „Berufe“ |
 | R3 | Reagenzien anzeigen | ja, als Zeile unter dem Gegenstand („1 × Golderz“); kostet keinen weiteren Abruf |
 | R4 | Gegenstandssymbole | **entschieden: ja** (Inhaber 2026-12-11) |
 | R5 | Sichtbarkeit | wie Roster und Berufe (`user.lootandorder.canViewRoster`) |
 
-## 4. Umsetzung (bei Vorschlag R1–R3 und R5, R4 wie entschieden)
+## 4. Umsetzung (R1–R5 wie entschieden)
+
+**Nachtrag nach dem Fixture-Abruf (2026-12-11, 197 Rezepte, geprüft):** 21 Verzauberungen haben Reagenzien, aber
+keinen hergestellten Gegenstand. Die Regel aus Befund 5 („ohne Gegenstand nicht zeigen“) würde sie verstecken. Die
+Seite zeigt deshalb alle Rezepte **mit Reagenzien**; ausgeschlossen sind nur die 5 Berufszauber ohne Reagenzien
+(Angeln, Bergbau, Entzaubern). Bei Verzauberungen steht statt des Gegenstands die Beschreibung des Rezepts, das Symbol
+bleibt ein leerer Rahmen. Fraktionsvarianten kommen in keiner Antwort vor (Befund 6); der Code liest sie trotzdem
+als Rückfall.
 
 ### 4.1 Daten
 

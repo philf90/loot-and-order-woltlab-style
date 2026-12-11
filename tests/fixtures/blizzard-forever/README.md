@@ -63,3 +63,15 @@ ist nicht aufgenommen.
 |---|---|
 | `profession-index-de.json` | `/data/wow/profession/index`, `locale=de_DE` |
 | `profession-index-en.json` | dasselbe mit `locale=en_US` |
+
+Rezepte (Roster 0.11.0): echte Antworten vom 2026-12-11 (`static-forever-eu`, `locale=de_DE`, inhaltlich unverändert –
+Spieldaten, nichts Personenbezogenes). 197 Einzelabrufe, alle HTTP 200: genau die Rezepte, die `known_recipes` in
+`armory-professions-m01/m03/m07.json` nennt. Davon haben 192 Reagenzien und 171 einen hergestellten Gegenstand
+(`crafted_item`); 21 Verzauberungen haben Reagenzien, aber keinen Gegenstand; 5 Einträge ohne Reagenzien sind die
+Berufszauber selbst (2 × Angeln, 2 × Bergbau, Entzaubern). `horde_crafted_item` oder `alliance_crafted_item` kommt in
+keiner Antwort vor. Verwendet von `tests/roster/recipe-data-test.php` und `tests/roster/recipe-refresh-test.php`.
+
+| Datei | Abruf |
+|---|---|
+| `recipes-de.json` | `/data/wow/recipe/{id}` für die 197 Rezepte, gesammelt als `{"recipes": [...]}`, nach ID sortiert |
+| `media-item-3577.json` | `/data/wow/media/item/3577` (hergestellter Gegenstand „Goldbarren“ aus Rezept 1846) |
