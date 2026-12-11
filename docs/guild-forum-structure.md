@@ -376,8 +376,34 @@ Prüfung (nur lesend, 13:27): Forenliste Forum 5, Thema 2 und 3 mit `data-is-dis
 `data-is-closed="0"`; im Beitrag kein Kennzeichen „Deaktiviert“ mehr; Inhalt unverändert (Überschriften,
 Listenpunkte und Zeichenzahl wie bei der Anlage).
 
-Nicht geprüft: Ansicht als Gast und als Mitglied. Die Seite ist im Wartungsmodus (Gast: HTTP 503 für Forum 5); sichtbar
-werden die Themen erst nach dem Ausschalten. Ansicht als Offizier nicht geprüft (Gruppe ohne Mitglieder).
+Bis zum Ausschalten des Wartungsmodus (unten) waren die Themen für Gäste nicht sichtbar (Gast: HTTP 503 für Forum 5).
+
+### Wartungsmodus aus und Prüfung als Gast (2026-12-11)
+
+Auftrag des Inhabers am 2026-12-11: „Wartungsmodus ausschalten und Gastansicht prüfen“. Anders als bei den früheren
+Gastprüfungen (oben, `docs/applications-package.md`, `docs/roster-package.md`) bleibt der Wartungsmodus **aus**; die
+Zielseite ist seitdem öffentlich erreichbar. Mit `scripts/testenv/set-offline-mode.cjs 0`, Anmeldung `lao_bot`,
+`LO_POST_GAP_MS=20000`. Zeiten in UTC.
+
+| Zeit | Was | Ergebnis |
+|---|---|---|
+| 13:36:40–13:37:08 | Wartungsmodus aus (ACP → Optionen, Seite 8, Option `offline`) | vorher 1; Formular gespeichert 13:36:58, nur `offline` geändert; neu geladen und nachgelesen: 0; Startseite als Gast 200 |
+| 13:37–13:40 | Gast, nur GET (jeder POST gesperrt), 1440 px und 390 px | siehe unten |
+| 13:40 | ACP-Cronjob-Liste, nur lesend | siehe unten |
+
+Prüfung als Gast: Startseite und Forenübersicht 200, „Gildeninfo & Regeln“ in der Liste; Forum 5 200 mit Thema 2 und 3
+(`data-is-disabled="0"`, `data-is-sticky="1"`); Thema 2 und 3 jeweils 200, Inhalt vollständig (Thema 2: 8 × `h3`,
+14 Listenpunkte, 3 599 Zeichen; Thema 3: 3 × `h2`, 10 × `h3`, 8 Listenpunkte, 4 108 Zeichen), kein Kennzeichen
+„Deaktiviert“, kein Hinweis auf den Wartungsmodus; weder „Thema erstellen“ noch „Antworten“ für Gäste; Abwesenheiten
+(Forum 14) 403. 0 Skriptfehler, 0 HTTP-5xx, keine Anfragen an fremde Hosts. Gesperrt wurden 4 POST des Browsers
+(Ziele nicht protokolliert; bei früheren Gastprüfungen war es `/background-queue-perform/`).
+
+Cronjobs (Befund in `docs/roster-package.md`: im Wartungsmodus laufen keine): laut ACP-Cronjob-Liste um 13:40 liefen
+„Armory“ (ID 31) und „Charakterdaten“ (ID 30) um 13:37:07, 9 s nach dem Ausschalten; „Gildenabgleich“ (ID 29) und
+„Bewerbungen“ (ID 32) zuletzt 13:10:05, nächste Läufe 14:11 bzw. 13:48 (zum Zeitpunkt der Prüfung noch nicht fällig).
+
+Nicht geprüft: Ansicht als Mitglied und als Offizier (keine Testkonten auf der Zielseite; Gruppe „Offizier“ ohne
+Mitglieder).
 
 ## Offene Punkte (Stand 2026-12-11)
 
@@ -391,8 +417,8 @@ werden die Themen erst nach dem Ausschalten. Ansicht als Offizier nicht geprüft
   Rechte der Gruppe „Offizier“ das installierte Roster-Paket (sonst Gruppe vorher von Hand anlegen; die Foren brauchen
   sie). Keine Testkonten und Testthemen auf der Zielseite ohne gesonderte Freigabe. Das Themenformular entfällt (E9).
 - **Regelthemen:** Thema 2 (Forenregeln) und Thema 3 (Gildenregeln) in „Gildeninfo & Regeln“ am 2026-12-11
-  freigeschaltet (Abschnitt „Foren- und Gildenregeln als Entwurf und Freischaltung“). Offen: Prüfung als Gast nach
-  dem Ausschalten des Wartungsmodus. Das Kästchen im Bewerbungsformular heißt „Ich habe „Gildeninfo & Regeln“ gelesen.“
+  freigeschaltet (Abschnitt „Foren- und Gildenregeln als Entwurf und Freischaltung“); seit dem Ausschalten des
+  Wartungsmodus am 2026-12-11 als Gast lesbar (Abschnitt „Wartungsmodus aus und Prüfung als Gast“). Das Kästchen im Bewerbungsformular heißt „Ich habe „Gildeninfo & Regeln“ gelesen.“
   (Sprachvariable `wcf.lootandorder.application.rules`, ohne Verweis und ohne Option für eine Adresse). Ein Verweis auf
   die Regeln bräuchte eine Änderung der Sprachvariable (ob das Feld HTML ausgibt, ist nicht geprüft) oder des Pakets.
 - **Bewerbung ohne Benutzerkonto:** erledigt. Eigene Bewerbungsseite (Bewerbungs-Paket, `docs/applications-package.md`),
