@@ -27,6 +27,23 @@
 				<title>Guild Roster</title>
 			</content>
 		</page>
+		<!-- Spezialisierung und Rolle eines eigenen Charakters (ab 0.9.0); nur der verknüpfte Benutzer, prüft
+		     LootAndOrderCharacterEditForm -->
+		<page identifier="de.pf90.lootandorder.roster.CharacterEdit">
+			<pageType>system</pageType>
+			<controller>wcf\form\LootAndOrderCharacterEditForm</controller>
+			<name language="de">Charakter bearbeiten</name>
+			<name language="en">Edit Character</name>
+			<parent>de.pf90.lootandorder.roster.CharacterList</parent>
+			<requireObjectID>1</requireObjectID>
+			<excludeFromLandingPage>1</excludeFromLandingPage>
+			<content language="de">
+				<title>Charakter bearbeiten</title>
+			</content>
+			<content language="en">
+				<title>Edit Character</title>
+			</content>
+		</page>
 		<!-- Armory eines Charakters (ab 0.8.0); Sichtbarkeit prüft LootAndOrderCharacterPage (Gildenmitglieder mit Roster-Recht,
 		     sonst nur der verknüpfte Benutzer), deshalb ohne <permissions> -->
 		<page identifier="de.pf90.lootandorder.roster.Character">

@@ -8,6 +8,7 @@ use wcf\page\LootAndOrderCharacterPage;
 use wcf\system\request\IRouteController;
 use wcf\system\request\LinkHandler;
 use wcf\system\WCF;
+use wcf\system\lootandorder\GameData;
 use wcf\system\lootandorder\GuildRankNames;
 
 /**
@@ -32,6 +33,8 @@ use wcf\system\lootandorder\GuildRankNames;
  * @property-read int|null $isMain nur in UserCharacterList und RosterCharacterList
  * @property-read int|null $userID nur in RosterCharacterList (null ohne Besitzer)
  * @property-read string|null $username nur in RosterCharacterList
+ * @property-read int|null $specializationID ab 0.9.0, nur in UserCharacterList und RosterCharacterList
+ * @property-read string|null $role ab 0.9.0, nur in UserCharacterList und RosterCharacterList
  *
  * @license MIT
  */
@@ -87,6 +90,52 @@ class Character extends DatabaseObject implements IRouteController, ILinkableObj
         return $this->getLabel('race', $this->raceID);
     }
 
+    /**
+     * Gewählte Spezialisierung (ab 0.9.0), nur wenn sie zur Klasse gehört; sonst null.
+     */
+    public function getSpecializationID(): ?int
+    {
+        $id = $this->specializationID ?? null;
+        if ($id === null || !\in_array((int)$id, GameData::specializationIDs($this->classID), true)) {
+            return null;
+        }
+
+        return (int)$id;
+    }
+
+    /**
+     * Name der gewählten Spezialisierung (Sprachvariable wcf.lootandorder.specialization.<id>); leer ohne Auswahl.
+     */
+    public function getSpecializationName(): string
+    {
+        $id = $this->getSpecializationID();
+
+        return $id !== null ? $this->getLabel('specialization', $id) : '';
+    }
+
+    /**
+     * Gewählte Rolle (GameData::ROLES, ab 0.9.0), nur wenn sie zur Klasse bzw. Spezialisierung passt; sonst null.
+     */
+    public function getRole(): ?string
+    {
+        $role = $this->role ?? null;
+        if ($role === null || !\in_array($role, GameData::roles($this->classID, $this->getSpecializationID()), true)) {
+            return null;
+        }
+
+        return $role;
+    }
+
+    /**
+     * Name der Rolle (Sprachvariable wcf.lootandorder.role.<rolle>); leer ohne Rolle. Nicht HTML-kodiert.
+     */
+    public function getRoleLabel(): string
+    {
+        $role = $this->getRole();
+
+        return $role !== null ? WCF::getLanguage()->get('wcf.lootandorder.role.' . $role) : '';
+    }
+
     public function isInGuild(): bool
     {
         return $this->guildRank !== null;
@@ -106,8 +155,8 @@ class Character extends DatabaseObject implements IRouteController, ILinkableObj
     }
 
     /**
-     * Sprachvariable wcf.lootandorder.class.<id> / wcf.lootandorder.race.<id> (IDs aus dem statischen Index,
-     * docs/blizzard-api-forever.md); unbekannte IDs als Zahl.
+     * Sprachvariable wcf.lootandorder.class.<id> / wcf.lootandorder.race.<id> / wcf.lootandorder.specialization.<id>
+     * (IDs aus dem statischen Index, docs/blizzard-api-forever.md); unbekannte IDs als Zahl.
      */
     private function getLabel(string $type, int $id): string
     {

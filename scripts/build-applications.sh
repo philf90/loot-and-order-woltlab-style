@@ -177,11 +177,23 @@ for o in ugo.iter(W + "option"):
 # Event-Listener: Klassen im Paket (ab 0.2.0)
 for l in ET.parse(stage / "package/eventListener.xml").getroot().iter(W + "eventlistener"):
     assert class_file(l.find(W + "listenerclassname").text).is_file()
-# eingebundene Templates: eigene im Paket, Armory-Templates des Roster-Pakets (ab Roster 0.8.3), sonst Core
+# eingebundene Templates: eigene im Paket, Armory-Templates des Roster-Pakets (ab Roster 0.8.3) und das Rollen-Symbol
+# (ab Roster 0.9.0), sonst Core
 core_templates = {"header", "footer", "comments"}
-roster_templates = {"__lootAndOrderArmoryDoll", "__lootAndOrderArmoryPanels"}
+roster_templates = {"__lootAndOrderArmoryDoll", "__lootAndOrderArmoryPanels", "__lootAndOrderRoleIcon"}
 for t in roster_templates:
     assert (roster / "templates" / (t + ".tpl")).is_file(), t
+# Rollen (ab 0.2.3): gleiche Werte und Reihenfolge wie GameData::ROLES des Rosters, jedes Symbol liegt dort
+roster_roles = re.findall(r"const ROLE_[A-Z]+ = '([a-z]+)'",
+                          (roster / "files/lib/system/lootandorder/GameData.class.php").read_text(encoding="utf-8"))
+assert const_list("ROLES") == roster_roles, (const_list("ROLES"), roster_roles)
+for r in roster_roles:
+    for size in (32, 64):
+        assert (roster / "files/images/lootandorder/roles" / f"{r}-{size}.png").is_file(), (r, size)
+# Voraussetzung: Roster ab 0.9.0 (Rollen-Symbole, Template __lootAndOrderRoleIcon)
+pkg = (stage / "package/package.xml").read_text(encoding="utf-8")
+m = re.search(r'<requiredpackage minversion="([0-9.]+)">de\.pf90\.lootandorder\.roster<', pkg)
+assert m and m.group(1) == "0.9.0", m and m.group(1)
 for t in (stage / "templates").glob("*.tpl"):
     for inc in re.findall(r"\{include file='([A-Za-z0-9_]+)'", t.read_text(encoding="utf-8")):
         assert inc in core_templates or inc in roster_templates or (stage / "templates" / (inc + ".tpl")).is_file(), (t.name, inc)

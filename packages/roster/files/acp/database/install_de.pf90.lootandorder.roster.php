@@ -6,7 +6,9 @@
  * - lootandorder_character: Charakterdaten aus der Blizzard-API. Schlüssel ist die Blizzard-Charakter-ID je Region
  *   (Phase 2: ID in Roster, Profil und /status identisch). Löschregeln: docs/guild-plugins-evaluation.md §2.6.
  * - lootandorder_character_to_user: Zuordnung Charakter → Forenbenutzer (höchstens ein Benutzer je Charakter),
- *   Nachweisart „battlenet“ (Besitznachweis) oder „officer“ (manuell, Rückfallweg).
+ *   Nachweisart „battlenet“ (Besitznachweis) oder „officer“ (manuell, Rückfallweg). Ab 0.9.0 mit der vom Besitzer
+ *   gewählten Spezialisierung (Blizzard-ID, GameData::SPECIALIZATIONS) und Rolle (GameData::ROLES); beides gehört zur
+ *   Zuordnung und entfällt mit ihr bzw. beim Wechsel des Benutzers.
  * - lootandorder_battlenet_account: verknüpftes Battle.net-Konto je Benutzer (nur die Konto-ID, keine BattleTag).
  * - lootandorder_character_armory (ab 0.8.0): zwischengespeicherte Armory-Daten je Charakter (aufbereitetes JSON aus
  *   ArmoryData, kein Rohabruf); Löschung mit dem Charakter und spätestens nach 30 Tagen ohne Abruf.
@@ -120,6 +122,13 @@ return [
                 ->defaultValue(0),
             // Offizier, der die Zuordnung vorgenommen hat (nur bei „officer“; NULL bei Battle.net oder gelöschtem Benutzer)
             IntDatabaseTableColumn::create('assignedBy')
+                ->length(10)
+                ->defaultValue(null),
+            // ab 0.9.0: Auswahl des Besitzers auf „Meine Charaktere“ (NULL = nicht angegeben)
+            SmallintDatabaseTableColumn::create('specializationID')
+                ->length(5)
+                ->defaultValue(null),
+            VarcharDatabaseTableColumn::create('role')
                 ->length(10)
                 ->defaultValue(null),
         ])

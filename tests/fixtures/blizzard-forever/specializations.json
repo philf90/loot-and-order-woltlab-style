@@ -1,0 +1,198 @@
+{
+ "_links": {
+  "self": {
+   "href": "https://eu.api.blizzard.com/data/wow/playable-specialization/?namespace=static-1.60.1_70399-forever-eu"
+  }
+ },
+ "character_specializations": [
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/playable-specialization/375?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Elementarkampf",
+   "id": 375
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/playable-specialization/373?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Verstärkung",
+   "id": 373
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/playable-specialization/374?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Wiederherstellung",
+   "id": 374
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/playable-specialization/574?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Gleichgewicht",
+   "id": 574
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/playable-specialization/134?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Wilder Kampf",
+   "id": 134
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/playable-specialization/573?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Wiederherstellung",
+   "id": 573
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/playable-specialization/50?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Tierherrschaft",
+   "id": 50
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/playable-specialization/163?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Treffsicherheit",
+   "id": 163
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/playable-specialization/51?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Überleben",
+   "id": 51
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/playable-specialization/594?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Heilig",
+   "id": 594
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/playable-specialization/267?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Schutz",
+   "id": 267
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/playable-specialization/184?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Vergeltung",
+   "id": 184
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/playable-specialization/253?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Meucheln",
+   "id": 253
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/playable-specialization/38?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Kampf",
+   "id": 38
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/playable-specialization/39?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Feingefühl",
+   "id": 39
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/playable-specialization/237?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Arkan",
+   "id": 237
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/playable-specialization/8?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Feuer",
+   "id": 8
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/playable-specialization/6?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Frost",
+   "id": 6
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/playable-specialization/613?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Disziplin",
+   "id": 613
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/playable-specialization/56?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Heilig",
+   "id": 56
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/playable-specialization/78?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Schattenmagie",
+   "id": 78
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/playable-specialization/355?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Gebrechen",
+   "id": 355
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/playable-specialization/354?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Dämonologie",
+   "id": 354
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/playable-specialization/593?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Zerstörung",
+   "id": 593
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/playable-specialization/26?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Waffen",
+   "id": 26
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/playable-specialization/256?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Furor",
+   "id": 256
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/playable-specialization/257?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Schutz",
+   "id": 257
+  }
+ ]
+}

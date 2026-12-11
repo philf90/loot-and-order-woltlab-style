@@ -41,3 +41,14 @@ Bildadressen zusätzlich auf `…/character/0000/000/9000NN-<art>.<ext>`. Das Sk
 | `armory-collections_mounts-mNN.json` | `…/collections/mounts` |
 | `item-media-274654.json` | `/data/wow/media/item/274654` (`static-forever-eu`; `/data/wow/item/{id}` liefert dort 404) |
 | `playable-class-media-1.json` | `/data/wow/media/playable-class/1` (`static-forever-eu`, 2026-12-11; ohne `_links`, sonst unverändert – Spieldaten, nichts Personenbezogenes). `/data/wow/media/playable-race/{id}` liefert dort 404 |
+
+Spezialisierungen (Roster 0.9.0): echte Antworten vom 2026-12-11 (`static-forever-eu`, inhaltlich unverändert und wie die übrigen Dateien eingerückt – Spieldaten,
+nichts Personenbezogenes). Grundlage von `GameData::SPECIALIZATIONS` und der Sprachvariablen
+`wcf.lootandorder.specialization.<id>`; der Build prüft beides dagegen. Die Antworten haben **kein Feld `role`**
+(`docs/blizzard-api-forever.md` Abschnitt 7).
+
+| Datei | Abruf |
+|---|---|
+| `specializations.json` | `/data/wow/playable-specialization/index`, `locale=de_DE` (27 Spezialisierungen) |
+| `specializations-en.json` | dasselbe mit `locale=en_US` |
+| `playable-class-<id>.json` | `/data/wow/playable-class/{id}`, `locale=de_DE`, für die 9 Klassen (je 3 Spezialisierungen unter `specializations`) |

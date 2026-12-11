@@ -1,12 +1,14 @@
 <?php
-// Integrationstest für die Klassen- und Volks-Symbole (CharacterArmory::storeGameIcons(), Roster 0.8.4) gegen eine
+// Integrationstest für die Klassen- und Volks-Symbole (CharacterArmory::storeGameIcons(), Roster 0.8.4; Abruf im
+// Gildenabgleich GuildRosterSync::run() ab 0.9.0, Antwort tests/fixtures/blizzard-forever/guild-roster.json) gegen eine
 // lokale Testinstanz mit installiertem Roster-Paket. Aufruf (als Webserver-Benutzer, z. B. www-data):
 //   php tests/roster/game-icons-test.php /var/www/wsc
 // Zugangsdaten und Region setzt der Test selbst als Konstanten vor dem Laden von WoltLab (erfundene Werte, wie
 // api-client-test.php); HTTP über einen Guzzle-Handler, der nach URL antwortet (Klassenmedien im Format von
 // tests/fixtures/blizzard-forever/playable-class-media-1.json, mit GD erzeugte JPEGs): es geht keine Anfrage an
 // Blizzard. Alles läuft in einer Transaktion, die am Ende zurückgerollt wird; der Registry-Eintrag `appToken` wird auf
-// den vorherigen Stand zurückgesetzt. Nur für lokale Testinstanzen.
+// den vorherigen Stand zurückgesetzt, ebenso `guildSync` (Status des Gildenabgleichs). Fall 8 schreibt absichtlich einen
+// Eintrag ins Fehlerprotokoll (fehlgeschlagener Symbolabruf). Nur für lokale Testinstanzen.
 declare(strict_types=1);
 
 use GuzzleHttp\Client;
@@ -16,6 +18,7 @@ use GuzzleHttp\Psr7\Response;
 use Psr\Http\Message\RequestInterface;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterArmory;
+use wcf\system\lootandorder\GuildRosterSync;
 use wcf\system\lootandorder\ProfileRefresh;
 use wcf\system\registry\RegistryHandler;
 use wcf\system\WCF;
@@ -28,6 +31,7 @@ if ($wscDir === '' || !is_file($wscDir . '/global.php')) {
 define('LOOTANDORDER_CLIENT_ID', 'test-client-id-4711');
 define('LOOTANDORDER_CLIENT_SECRET', 'test-secret-0815');
 define('LOOTANDORDER_REGION', 'eu');
+define('LOOTANDORDER_GUILD_SLUG', 'test-guild');
 
 chdir($wscDir);
 $completed = false;
@@ -65,10 +69,11 @@ $jpeg = (static function (): string {
 })();
 // $mode['foreignHost']: Klassenmedien mit fremder Bildadresse
 $requests = [];
-$mode = ['foreignHost' => false];
+$mode = ['foreignHost' => false, 'mediaError' => false];
+$guildRoster = (string)file_get_contents(__DIR__ . '/../fixtures/blizzard-forever/guild-roster.json');
 $json = static fn (int $status, mixed $body): Response
     => new Response($status, ['Content-Type' => 'application/json'], is_string($body) ? $body : json_encode($body));
-$handler = static function (RequestInterface $request) use (&$requests, &$mode, $json, $jpeg) {
+$handler = static function (RequestInterface $request) use (&$requests, &$mode, $json, $jpeg, $guildRoster) {
     $uri = $request->getUri();
     $path = $uri->getPath();
     if (str_ends_with($uri->getHost(), 'battle.net') && str_contains($path, 'token')) {
@@ -78,7 +83,13 @@ $handler = static function (RequestInterface $request) use (&$requests, &$mode, 
     if ($uri->getHost() === 'render.worldofwarcraft.com') {
         return Create::promiseFor(new Response(200, ['Content-Type' => 'image/jpeg'], $jpeg));
     }
+    if ($path === '/data/wow/guild/test-guild/roster') {
+        return Create::promiseFor($json(200, $guildRoster));
+    }
     if (preg_match('~^/data/wow/media/playable-class/(\d+)$~', $path, $m)) {
+        if ($mode['mediaError']) {
+            return Create::promiseFor($json(500, ['code' => 500, 'type' => 'BLZWEBAPI00000500', 'detail' => 'Internal']));
+        }
         $host = $mode['foreignHost'] ? 'example.com' : 'render.worldofwarcraft.com';
 
         return Create::promiseFor($json(200, ['assets' => [[
@@ -95,6 +106,7 @@ $armory = new CharacterArmory($client);
 
 $registry = RegistryHandler::getInstance();
 $savedToken = $registry->get('de.pf90.lootandorder.roster', 'appToken');
+$savedSync = $registry->get('de.pf90.lootandorder.roster', 'guildSync');
 
 // Schlüssel
 foreach (['class-1', 'class-11', 'race-2', 'race-96'] as $key) {
@@ -158,12 +170,35 @@ try {
     // 6) ohne bekannte IDs: keine Anfrage
     $requests = [];
     $check($armory->storeGameIcons($client, [], [96, 4], $now) === [] && $requests === [], 'no class, unknown races: no request');
+
+    // 7) Gildenabgleich (ab 0.9.0): nach erfolgreichem Abgleich die Symbole der Mitglieder (Fixture: Klassen 2, 3, 5,
+    // 8, 11; Völker 5, 6, 8, 96 – 96 ohne Symbol)
+    $db->prepare("DELETE FROM wcf1_lootandorder_armory_image WHERE imageKey LIKE 'class-%' OR imageKey LIKE 'race-%'")->execute();
+    $requests = [];
+    $status = GuildRosterSync::run($client);
+    $media = array_values(array_filter($requests, static fn (string $r) => str_contains($r, 'media/playable-class')));
+    sort($media);
+    $check($status['result'] === GuildRosterSync::RESULT_OK && $status['members'] === 8, 'sync: ok, 8 members');
+    $check($media === array_map(static fn (int $id) => "eu.api.blizzard.com/data/wow/media/playable-class/{$id}", [11, 2, 3, 5, 8]), 'sync: class media for the 5 member classes');
+    $check(array_column($rows(), 'imageKey') === ['class-11', 'class-2', 'class-3', 'class-5', 'class-8', 'race-5', 'race-6', 'race-8'], 'sync: 5 class and 3 race icons stored');
+
+    // 8) Symbolabruf scheitert (HTTP 500): Status des Abgleichs bleibt „ok“, nichts gespeichert
+    $db->prepare("DELETE FROM wcf1_lootandorder_armory_image WHERE imageKey LIKE 'class-%' OR imageKey LIKE 'race-%'")->execute();
+    $mode['mediaError'] = true;
+    $status = GuildRosterSync::run($client);
+    $mode['mediaError'] = false;
+    $check($status['result'] === GuildRosterSync::RESULT_OK && $rows() === [], 'sync: icon error does not change the status');
 } finally {
     $db->rollBackTransaction();
     if ($savedToken === null) {
         $registry->delete('de.pf90.lootandorder.roster', 'appToken');
     } else {
         $registry->set('de.pf90.lootandorder.roster', 'appToken', $savedToken);
+    }
+    if ($savedSync === null) {
+        $registry->delete('de.pf90.lootandorder.roster', 'guildSync');
+    } else {
+        $registry->set('de.pf90.lootandorder.roster', 'guildSync', $savedSync);
     }
 }
 

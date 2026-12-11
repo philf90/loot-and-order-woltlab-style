@@ -178,11 +178,22 @@ label:has(> .lootAndOrderApplicationOption) {
 }
 
 .lootAndOrderApplicationOption__role {
-	color: var(--wcfContentLink);
 	display: inline-flex;
 	flex: 0 0 auto;
 }
 
 .lootAndOrderApplicationOption__label {
 	min-width: 0;
+}
+
+/* Hinweis unter dem Charakter, z. B. „Armory erst ab Stufe 10“ (ab 0.2.3) */
+.lootAndOrderApplicationOption__hint {
+	color: var(--wcfContentDimmedText);
+	display: block;
+}
+
+/* Detailseite: Rollen mit Symbol (ab 0.2.3; Symbol und Abstände aus lootAndOrderCharacter.scss des Rosters) */
+.lootAndOrderApplicationRoles {
+	align-items: center;
+	row-gap: 4px;
 }

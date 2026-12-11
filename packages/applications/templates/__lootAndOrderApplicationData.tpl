@@ -30,7 +30,13 @@
 
 	<dl>
 		<dt>{lang}wcf.lootandorder.application.roles{/lang}</dt>
-		<dd>{$application->getRoleLabels()}</dd>
+		<dd>
+			<ul class="inlineList lootAndOrderApplicationRoles">
+				{foreach from=$application->getRoles() item=applicationRole}
+					<li class="lootAndOrderRoleText">{include file='__lootAndOrderRoleIcon' role=$applicationRole}{lang}wcf.lootandorder.application.role.{$applicationRole}{/lang}</li>
+				{/foreach}
+			</ul>
+		</dd>
 		<dt>{lang}wcf.lootandorder.application.playDays{/lang}</dt>
 		<dd>{if $application->playDays}{$application->getPlayDayLabels()}{else}–{/if}</dd>
 		<dt>{lang}wcf.lootandorder.application.onlineTime{/lang}</dt>

@@ -60,6 +60,7 @@
 			<item name="wcf.lootandorder.application.day.sat"><![CDATA[Samstag]]></item>
 			<item name="wcf.lootandorder.application.day.sun"><![CDATA[Sonntag]]></item>
 			<item name="wcf.lootandorder.application.characterOption"><![CDATA[{$name} – Stufe {#$level} {$className} ({$raceName})]]></item>
+			<item name="wcf.lootandorder.application.characterOption.armoryMinLevel"><![CDATA[Armory erst ab Stufe {#$level}]]></item>
 			<item name="wcf.lootandorder.application.section.character"><![CDATA[Charakter]]></item>
 			<item name="wcf.lootandorder.application.section.character.description"><![CDATA[Charaktere deines Battle.net-Kontos in der Fraktion der Gilde. Name, Volk, Klasse und Stufe stammen aus der Blizzard-API.]]></item>
 			<item name="wcf.lootandorder.application.section.details"><![CDATA[Angaben]]></item>

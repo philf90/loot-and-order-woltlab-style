@@ -10,6 +10,7 @@ use wcf\system\exception\PermissionDeniedException;
 use wcf\system\lootandorder\ArmoryView;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterArmory;
+use wcf\system\lootandorder\CharacterStore;
 use wcf\system\lootandorder\GuildRosterSync;
 use wcf\system\WCF;
 
@@ -18,7 +19,8 @@ use wcf\system\WCF;
  * Item-Tooltips, Werte, Talente und Berufe. Aufbau nach der Karte „WoW Arsenal“ der Home-Assistant-Integration
  * „WoW Charakter“ (HA-WOW 0.35.0), angepasst an WoW Forever und an das Forum. Seit 0.8.3 liegen Aufbereitung
  * (ArmoryView) und Markup (__lootAndOrderArmoryDoll, __lootAndOrderArmoryPanels) getrennt, damit das Bewerbungspaket
- * sie mitnutzt; Ausgabe dieser Seite unverändert.
+ * sie mitnutzt; Ausgabe dieser Seite unverändert. Seit 0.9.0 zeigt der Kopf Klassen- und Volks-Symbol sowie Rolle und
+ * Spezialisierung, die der Besitzer gewählt hat.
  *
  * Sichtbarkeit wie CharacterArmory::canView(): Gildenmitglieder mit dem Roster-Recht, Charaktere außerhalb der
  * Gilde nur für den verknüpften Benutzer. Unbekannte und fremde Charaktere außerhalb der Gilde ergeben 404, damit die
@@ -75,6 +77,14 @@ class LootAndOrderCharacterPage extends AbstractPage
             // der Abruf kann Stufe, Name usw. aktualisiert haben
             $this->character = new Character($this->characterID);
         }
+        // Rolle und Spezialisierung des Besitzers (ab 0.9.0) stehen in der Zuordnung, nicht in der Charaktertabelle
+        $selection = CharacterStore::getRoleSelection($this->characterID);
+        if ($selection !== null) {
+            $this->character = new Character(null, [
+                'specializationID' => $selection['specializationID'],
+                'role' => $selection['role'],
+            ] + $this->character->getData());
+        }
         // {user object=…} im Template verlangt ein UserProfile
         $this->owner = $this->ownerUserID !== null
             ? UserProfileRuntimeCache::getInstance()->getObject($this->ownerUserID)
@@ -91,7 +101,8 @@ class LootAndOrderCharacterPage extends AbstractPage
         $id = $this->character->characterID;
         $imageTimes = CharacterArmory::getImageTimes(\array_merge(
             ["character-{$id}-avatar", "character-{$id}-main"],
-            ArmoryView::itemImageKeys($data['items'] ?? [])
+            ArmoryView::itemImageKeys($data['items'] ?? []),
+            CharacterArmory::gameIconKeys([$this->character->classID], [$this->character->raceID])
         ));
 
         WCF::getTPL()->assign([
@@ -104,6 +115,8 @@ class LootAndOrderCharacterPage extends AbstractPage
             'armoryLastFetch' => $this->armory['lastFetch'],
             'avatarUrl' => ArmoryView::imageUrl("character-{$id}-avatar", $imageTimes),
             'figureUrl' => ArmoryView::imageUrl("character-{$id}-main", $imageTimes),
+            'classIconUrl' => ArmoryView::imageUrl('class-' . $this->character->classID, $imageTimes),
+            'raceIconUrl' => ArmoryView::imageUrl('race-' . $this->character->raceID, $imageTimes),
         ] + ArmoryView::variables($data, $imageTimes));
     }
 }

@@ -20,8 +20,10 @@
 		<!-- API-Client, Battle.net-Einstellungen, CharacterData, Übersetzungen von Volk und Klasse, Kategorien
 		     lootandorder (Optionen) und user.lootandorder (Gruppenrechte); ab 0.2.0 die Armory-Bausteine (ArmoryView,
 		     CharacterArmory::storeItemIcons(), Templates __lootAndOrderArmoryDoll/-Panels) aus Roster 0.8.3; ab 0.2.1 die
-		     Klassen- und Volks-Symbole (CharacterArmory::storeGameIcons()) aus Roster 0.8.4 -->
-		<requiredpackage minversion="0.8.4">de.pf90.lootandorder.roster</requiredpackage>
+		     Klassen- und Volks-Symbole (CharacterArmory::storeGameIcons()) aus Roster 0.8.4; ab 0.2.3 die Rollen-Symbole
+		     (images/lootandorder/roles/, Template __lootAndOrderRoleIcon, Stile lootAndOrderCharacter.scss) aus
+		     Roster 0.9.0 -->
+		<requiredpackage minversion="0.9.0">de.pf90.lootandorder.roster</requiredpackage>
 	</requiredpackages>
 	<excludedpackages>
 		<excludedpackage version="7.0.0 Alpha 1">com.woltlab.wcf</excludedpackage>

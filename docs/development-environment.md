@@ -1285,6 +1285,25 @@ Testgruppe) lag nur vorübergehend außerhalb des Webverzeichnisses und ist gel�
 zurückgesetzt, Stil 1.0.2 wieder deinstalliert. Um 0.2.2 nach einer Korrektur erneut einzuspielen, wurde lokal die
 Versionsnummer in `wcf1_package` auf 0.2.1 zurückgesetzt (gleiche Version lässt sich nicht erneut installieren).
 
+### 5c-37. Roster 0.9.0 und Bewerbungen 0.2.3: Spezialisierung, Rolle, Symbole (2026-12-11, nur lokal)
+
+Auftrag: Wunsch des Inhabers vom 2026-12-11, Plan freigegeben („Ja, Plan freigegeben, mit Hinweis ab Stufe 10“). Nur
+lokal gebaut und getestet; Testinstanz und Zielseite nicht berührt. Einzelheiten in `docs/roster-package.md`
+(„Versionshinweise 0.9.0“, „Tests 0.9.0“), `docs/applications-package.md` („… 0.2.3“) und
+`docs/blizzard-api-forever.md` Abschnitt 7.
+
+| Schritt | Ergebnis |
+|---|---|
+| Blizzard-API (Spezialisierungen, Token wie in Abschnitt 1) | 14 Abrufe; 27 Spezialisierungen, kein Feld `role` |
+| `build-roster.sh`, `build-applications.sh`, `lint.sh` | grün; Roster `1b4d36fc…` (117 082 B), Bewerbungen `a0e16583…` (46 420 B) |
+| Update Roster 0.8.4 → 0.9.0, Bewerbungen 0.2.2 → 0.2.3 | `step=success`; Roster nach Korrekturen dreimal neu eingespielt (Versionsnummer in `wcf1_package` dafür auf 0.8.4 zurückgesetzt) |
+| PHP-Tests | `game-data` 148/148, `armory-data` 62/62, `game-icons` 25/25 (mit Gildenabgleich), Besitzerwechsel 8/8 (Transaktion zurückgerollt) |
+| Browser (Playwright, 1440 px und iPhone 13) | Bearbeitung 27/27, Gilden-Roster/Armory 30/30, Bewerbungen 24/24; 0 Skript- und Serverfehler |
+
+Vorübergehend und wieder entfernt: Zuordnung von Charakter M07 an den Testadministrator (Druiden-Fall), alle
+gespeicherten Rollen; ein Hilfsskript in der lokalen Instanz für die Charakterauswahl der Bewerbung (gelöscht). Ein
+Eintrag im lokalen Fehlerprotokoll stammt absichtlich aus `game-icons-test` Fall 8 (HTTP 500 der Attrappe).
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die

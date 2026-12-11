@@ -5,7 +5,9 @@ namespace wcf\page;
 use wcf\action\LootAndOrderBattleNetAction;
 use wcf\action\LootAndOrderBattleNetDisconnectAction;
 use wcf\action\LootAndOrderCharacterMainAction;
+use wcf\data\lootandorder\character\Character;
 use wcf\data\lootandorder\character\UserCharacterList;
+use wcf\form\LootAndOrderCharacterEditForm;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterStore;
 use wcf\system\lootandorder\GuildRosterSync;
@@ -42,6 +44,11 @@ class LootAndOrderCharacterListPage extends AbstractPage
      */
     public ?string $mainResult = null;
 
+    /**
+     * Charakter, dessen Spezialisierung und Rolle gerade gespeichert wurden (ab 0.9.0).
+     */
+    public ?Character $editedCharacter = null;
+
     #[\Override]
     public function readData()
     {
@@ -66,6 +73,11 @@ class LootAndOrderCharacterListPage extends AbstractPage
             $this->mainResult = $mainResult;
             WCF::getSession()->unregister(LootAndOrderCharacterMainAction::SESSION_RESULT);
         }
+        $editedID = WCF::getSession()->getVar(LootAndOrderCharacterEditForm::SESSION_RESULT);
+        if ($editedID !== null) {
+            WCF::getSession()->unregister(LootAndOrderCharacterEditForm::SESSION_RESULT);
+            $this->editedCharacter = $this->characterList->search((int)$editedID);
+        }
     }
 
     #[\Override]
@@ -83,6 +95,7 @@ class LootAndOrderCharacterListPage extends AbstractPage
             'linkResult' => $this->linkResult,
             'unlinked' => $this->unlinked,
             'mainResult' => $this->mainResult,
+            'editedCharacter' => $this->editedCharacter,
             'mainLink' => LinkHandler::getInstance()->getControllerLink(LootAndOrderCharacterMainAction::class),
             'connectLink' => LinkHandler::getInstance()->getControllerLink(LootAndOrderBattleNetAction::class),
             'disconnectLink' => LinkHandler::getInstance()->getControllerLink(

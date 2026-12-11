@@ -3,6 +3,7 @@
 namespace wcf\system\lootandorder;
 
 use wcf\system\registry\RegistryHandler;
+use wcf\system\WCF;
 use wcf\util\JSON;
 
 /**
@@ -16,6 +17,10 @@ use wcf\util\JSON;
  * - Ein fehlgeschlagener, leerer oder unlesbarer Abruf ändert nichts (zählt nicht als „fehlt“).
  *
  * Der Status des letzten Abrufs liegt in der Registry (keine Charakterdaten, nur Zeit, Ergebnis und Anzahl).
+ *
+ * Seit 0.9.0 holt ein erfolgreicher Abruf fehlende oder veraltete Klassen- und Volks-Symbole der Gildenmitglieder
+ * (CharacterArmory::storeGameIcons(), für das Gilden-Roster); ein Fehler dabei wird protokolliert und ändert den
+ * Status nicht.
  *
  * @license MIT
  */
@@ -59,8 +64,9 @@ final class GuildRosterSync
             return self::saveStatus(self::RESULT_NOT_CONFIGURED);
         }
 
+        $client ??= new BlizzardApiClient();
         try {
-            $roster = ($client ?? new BlizzardApiClient())->getGuildRoster($slug);
+            $roster = $client->getGuildRoster($slug);
         } catch (BlizzardApiException $e) {
             return self::saveStatus(self::RESULT_ERROR, message: $e->getMessage());
         }
@@ -68,7 +74,38 @@ final class GuildRosterSync
             return self::saveStatus(self::RESULT_NOT_FOUND);
         }
 
-        return self::applyResponse($roster, BlizzardApiClient::getRegion(), \TIME_NOW);
+        $status = self::applyResponse($roster, BlizzardApiClient::getRegion(), \TIME_NOW);
+        if ($status['result'] === self::RESULT_OK) {
+            self::storeGameIcons($client, BlizzardApiClient::getRegion(), \TIME_NOW);
+        }
+
+        return $status;
+    }
+
+    /**
+     * Klassen- und Volks-Symbole der Gildenmitglieder speichern, soweit sie fehlen oder veraltet sind (ab 0.9.0).
+     * Sind alle aktuell, gibt es keine Anfrage an die API.
+     */
+    private static function storeGameIcons(BlizzardApiClient $client, string $region, int $time): void
+    {
+        try {
+            $sql = "SELECT  DISTINCT classID, raceID
+                    FROM    wcf1_lootandorder_character
+                    WHERE   region = ?
+                        AND guildRank IS NOT NULL";
+            $statement = WCF::getDB()->prepare($sql);
+            $statement->execute([$region]);
+            $classIDs = $raceIDs = [];
+            while ($row = $statement->fetchArray()) {
+                $classIDs[] = (int)$row['classID'];
+                $raceIDs[] = (int)$row['raceID'];
+            }
+            if ($classIDs !== []) {
+                (new CharacterArmory($client))->storeGameIcons($client, $classIDs, $raceIDs, $time);
+            }
+        } catch (\Throwable $e) {
+            \wcf\functions\exception\logThrowable($e);
+        }
     }
 
     /**
