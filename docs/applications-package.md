@@ -660,6 +660,7 @@ kommen mit einem Klick auf die Bewerbungsseite. Protokoll, Texte und Prüfung: `
 - **Profil-API für Charaktere außerhalb der Gilde** (Konzept 8, E10): nicht geprüft. Antwortet sie nicht, greift der
   Rückfall (Charakterdaten nach 30 Tagen entfernen).
 - **Captcha**: lokal nicht geprüft, weil lokal kein Captcha-Typ eingestellt ist.
-- **E-Mail-Benachrichtigungen**: nicht geprüft.
+- **E-Mail-Benachrichtigungen des Pakets**: nicht geprüft. Der Mailversand der Testinstanz selbst ist seit 2026-12-11
+  belegt (SMTP, Testmail angekommen; Abschnitt „Testmail an Konto 9“).
 - **Text der Datenschutzerklärung und des Hinweistexts**: liefert der Inhaber.
 - Aktueller Wortlaut der Blizzard-API-Nutzungsbedingungen zur Datenhaltung (bisher nur die Datenschutz-FAQ von 2019).
