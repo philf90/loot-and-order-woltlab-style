@@ -5,7 +5,9 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.11.2 („Bekannt bei“ mit höchstens drei Namen, der Rest hinter „und N weitere“) gebaut und lokal getestet
+Stand: **0.12.0 (Rang-Badges „GL“ und „Offi“ an den Charakternamen, Zuordnung je Rang im ACP) gebaut und lokal
+getestet (2026-12-11; Abschnitte „Versionshinweise 0.12.0“ und „Tests 0.12.0“), noch nicht auf der Testinstanz.**
+Davor: **0.11.2 („Bekannt bei“ mit höchstens drei Namen, der Rest hinter „und N weitere“) gebaut und lokal getestet
 (2026-12-11; Abschnitte „Versionshinweise 0.11.2“ und „Tests 0.11.2“) und auf der Testinstanz installiert (2026-12-11,
 Update von Paket 18; Abschnitt „0.11.2 auf der Testinstanz“), noch nicht abgenommen.** Davor:
 **0.11.1 („Bekannt bei“ auf den Rezepten nur mit dem Charakternamen) gebaut und lokal getestet (2026-12-11;
@@ -55,6 +57,8 @@ Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 C
   „Aufstiege“ dort unter der Liste statt in der Seitenleiste; Abstand über dem Filter.
 - 0.11.1: „Bekannt bei“ auf der Seite „Rezepte“ zeigt nur noch die Charakternamen.
 - 0.11.2: „Bekannt bei“ zeigt höchstens drei Namen; die übrigen klappt „und N weitere“ auf.
+- 0.12.0: Badges „GL“ (Gildenleitung) und „Offi“ (Offizier) hinter den Charakternamen an sieben Stellen; welche Ränge
+  sie bekommen, legt ein Administrator unter „Rangnamen“ im ACP fest.
 
 Entscheidungen des Projektverantwortlichen vom 2026-12-09 zu den offenen Punkten:
 - Gastzugriff: „Es ist richtig, dass jeder das Roster sehen kann“. Der Wert „ja“ für die Gruppe „Jeder“ auf der
@@ -384,6 +388,70 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.12.0 (2026-12-11)
+
+Wunsch des Inhabers (2026-12-11): Badges für Gildenleitung und Offiziere an den Charakteren, „um so die wichtigsten
+Ränge und Charaktere durchgängig sauber anzuzeigen“, mit Abkürzungen, damit sie kurz bleiben. Vorschläge als Artefakt
+(drei Varianten, Abkürzungen, Stellen); Entscheidung: „Variante A, GL und Offi, alle sieben Stellen“.
+
+- **Aussehen (Variante A):** „GL“ golden gefüllt (Tinte #1e0e0a auf Gold #e9a52b, 8,80:1), „Offi“ mit Silberrand
+  (Rand und Schrift in `wcfContentDimmedLink`, im Horde-Stil das Silber #b9b2a8: 9,17:1 auf dem Seitenhintergrund,
+  8,49:1 auf Containern, 7,53:1 in der Seitenleiste). Über die Stilvariable statt fest #b9b2a8, damit das Badge auch in
+  anderen Stilen lesbar bleibt (Core 6.2.9 hell #34495e auf Weiß 9,29:1, dunkel 4,88:1; fest Silber auf Weiß wären
+  etwa 2:1). Core-Badge (`.badge`) mit eigenen Farben, kein eigenes Layout.
+- **Inhalt:** sichtbar das Kürzel, als Tooltip (`title`) der volle Begriff, für Screenreader zusätzlich „(Gildenleitung)“
+  bzw. „(Offizier)“ als visuell verborgener Text (der Core hat dafür keine Klasse, deshalb eigene Regel mit
+  `clip-path`). Kürzel und Begriffe sind Sprachvariablen (`wcf.lootandorder.rankBadge.leadership[.title]`,
+  `wcf.lootandorder.rankBadge.officer[.title]`) und damit im ACP unter „Sprachen“ änderbar.
+- **Zuordnung im ACP:** Die Option „Rangnamen“ hat je Rang zusätzlich eine Auswahl „Badge“ (keins, Gildenleitung (GL),
+  Offizier (Offi)). Vorgabe: Rang 1 im Spiel (API 0) Gildenleitung, alle anderen keins. Gespeichert wird im selben
+  Optionswert als Zeile `badge:Nummer=leadership|officer|none`, nur wo die Auswahl von der Vorgabe abweicht; ohne
+  solche Zeilen verhält sich alles wie bisher plus „GL“ am Gildenmeister. Bestehende Werte bleiben gültig, ein
+  Datenbank-Update ist nicht nötig. Die Offiziersränge müssen auf der Testinstanz und der Zielseite einmal gewählt
+  werden (der Spielrang allein sagt nicht, wer Offizier ist).
+- **Stellen (alle sieben aus dem Vorschlag):** Gilden-Roster (Spalte Name), Seite „Berufe“ (Charakter), Seite
+  „Rezepte“ („Bekannt bei“, auch in „und N weitere“), Box „Aufstiege“ (Dashboard und unter dem Roster), Armory-Kopf
+  (Überschrift; nicht im Seitentitel des Browsers), „Meine Charaktere“ (vor dem Main-Kennzeichen), Profil-Seitenleiste
+  „Main-Charakter“. Ohne Gildenrang (nicht in der Gilde) nie ein Badge.
+- **Technik:** `GuildRankNames` (`parseBadges()`, `badgeFor()`, `getBadge()`; `parse()` überspringt Badge-Zeilen, ohne
+  sie als ungültig zu zählen), `Character::getRankBadge()`/`getRankBadgeHtml()`; `GuildProfessionList` und
+  `GuildRecipeList` lesen dafür zusätzlich `guildRank`. Box „Aufstiege“: Name und Badge in einem gemeinsamen Element
+  (`lootAndOrderLevelUps__name`), sonst würde das Badge in der Flex-Spalte auf volle Breite gezogen.
+- **Build:** Die Sprachprüfung in `scripts/build-roster.sh` leitet die zusammengesetzten Schlüssel der Badges aus den
+  Konstanten in `GuildRankNames` ab (sonst hätte sie nur das Präfix gesehen und den Build abgebrochen).
+- Paket (lokaler Build) 140 980 Byte, SHA-256 `1fd31e627b2392185ac7ce456a3e894fccf69b85a4b58bb0ed76f9d19e1266f5`
+  (= lokal installiert und getestet).
+
+## Tests 0.12.0 (lokal, 2026-12-11)
+
+Update 0.11.2 → 0.12.0 auf der lokalen Instanz `step=success` (für jeden Zwischenbuild Version in `wcf1_package` auf
+0.11.2 zurückgesetzt und neu eingespielt). Testdaten: Ränge 0 (M01), 1 (M03, M05) und 3 (übrige), Berufe für drei und
+Aufstiege für alle acht erfundenen Charaktere, Fixture-Rezepte von M01/M03/M07 und die Rezepte von M01 für fünf weitere;
+`badge:1=officer` über das ACP-Formular gespeichert. Danach Sicherung zurückgespielt (Zeilen je Tabelle gleich) und die
+Auswahl im ACP wieder auf „keins“ gestellt (Optionswert wieder ohne `badge:`-Zeile).
+
+| Prüfung | Ergebnis |
+|---|---|
+| `guild-rank-names-test` (Build, 51/51, vorher 33) | Badge-Zeilen: Lesen, Vorgabe, Abweichungen, ungültige Werte, doppelte Nummern, Grenze 99, Rundlauf Formular → Option → Lesen; Badge-Zeilen nicht als ungültige Rangnamen gezählt. Gegenprobe: mit vertauschtem Vergleich in `fromFormInput()` 5 Fehler, ohne Überspringen in `parse()` 2 Fehler |
+| ACP-Formular (Playwright) | 10 Auswahlfelder „Badge“ mit „keins / Gildenleitung (GL) / Offizier (Offi)“, Vorgabe Rang 1 = GL; Rang 2 auf „Offizier“ gespeichert: Erfolgsmeldung, Wert `…\nbadge:1=officer`, Namen unverändert; zurück auf „keins“: Zeile wieder entfernt; keine Überbreite |
+| Badges an allen sieben Stellen (Playwright, 27/27) | Roster 8 Namen (1 GL, 2 Offi), Box unter dem Roster und in der Dashboard-Seitenleiste je 8 (1/2), Berufe 3 (1/1), Rezepte 3254 Namen auf allen Seiten einschließlich der zugeklappten (0 falsch), Armory M01 „GL“, M03 „Offi“, M02 keins, Seitentitel ohne Kürzel, „Meine Charaktere“ Offi vor „Main“, Profil-Seitenleiste „Offi“; Kürzel, Tooltip und Screenreader-Text; Langform visuell verborgen; Badges höchstens 33 px breit und auf Höhe des Namens; kein waagerechter Überlauf auf dem iPhone 13 (Roster, Rezepte, Berufe, Armory, Meine Charaktere); keine Skriptfehler |
+| Kontrast (berechnet aus den Farben im Browser, Core-Stil lokal) | GL 8,80:1, Offi 9,29:1 (Horde-Werte s. Versionshinweise, aus `src/style/variables.base.xml` berechnet; der Horde-Stil ist lokal nicht installiert) |
+| Regression „Bekannt bei“ (6/6) | Prüfung aus 0.11.1 an 0.12.0 angepasst: genau ein Verweis je Name, außer dem Rang-Badge kein Kennzeichen, kein Benutzer, kein „Main“; Einträge von M03 mit „Offi“ |
+| Regression „weitere“ (13/13), Kosmetik 0.11.0 (16/16), Rezepte (29/29) | grün; Zeilen mit mehr als drei Namen 104 px gegenüber 91 px wie unter 0.11.2 |
+| `recipe-refresh-test` 49/49 (neu: „Bekannt bei“ liefert den Gildenrang), `armory-refresh-test` 44/44, `game-icons-test` 25/25, Build-Tests | grün |
+
+Beim Testen gefunden und behoben:
+- Im ersten Build stand das Badge in der Box „Aufstiege“ als eigene Zeile über die volle Breite (173 px, Flex-Spalte).
+  Korrigiert mit einem gemeinsamen Element für Name und Badge. Die Breitenprüfung kam danach dazu; Gegenprobe mit der
+  alten Vorlage: 2 Fehler (173 px, 3 Badges nicht neben dem Namen), mit der Korrektur 0.
+- Die erste Farbwahl für „Offi“ (`wcfContentDimmedText`, im Horde-Stil #a39b90) wich von Variante A (Silber) ab; ersetzt
+  durch `wcfContentDimmedLink` (s. o.).
+- Prüfannahmen, keine Fehler des Pakets: Lokal haben Gäste das Recht „Roster sehen“ nicht (403), die Gastprüfung entfiel
+  deshalb (die Ausgabe der Badges hängt nicht vom Besucher ab). Die Zeilenhöhenprüfung aus 0.11.2 vergleicht mit der
+  höchsten Zeile mit höchstens drei Namen und hängt davon ab, wie viele deutsche Texte geladen sind (1 Lauf: 64 px,
+  alle geladen: 91 px); mit allen Texten wie unter 0.11.2 grün. `ui-cosmetic` braucht die Zahl der Charaktere als
+  Argument.
 
 ## Versionshinweise 0.11.2 (2026-12-11)
 
