@@ -103,6 +103,15 @@ Ergebnis im E-Mail-Protokoll: Eintrag 3, erzeugt 09:19:29 MEZ, Betreff „Testma
 Benutzer 9, Status **„Versand erfolgt“**, Antwort des SMTP-Servers **„2.0.0 Ok: queued as …“**. Der SMTP-Versand mit der
 angepassten Absenderadresse ist damit belegt. Der Inhaber hat bestätigt: „Testmail ist angekommen“ (2026-12-11).
 
+### E-Mail-Bestätigung für Konto 9 (2026-12-11, 08:23 UTC)
+
+Freigabe: „Ja, E-Mail-Bestätigung für Konto 9 setzen“ (2026-12-11). ACP-Benutzerliste → Konto 9 → „E-Mail-Adresse
+bestätigen“ (`UserAction::confirmEmail`, 1 POST `ajax-proxy`, HTTP 200): `data-email-confirmed` false → true, Konto
+weiter aktiv, 0 Skriptfehler. Nebenwirkung des Core: `confirmEmail` ruft bei Aktivierung ohne Administrator
+anschließend `enable()` auf, das erneut die Mail „Benutzerkonto … wurde freigeschaltet“ erzeugt (E-Mail-Protokoll
+Eintrag 4, 09:23:16 MEZ, „Wartend“; verschickt beim nächsten Abarbeiten der Warteschlange durch einen Seitenaufruf,
+von mir nicht ausgelöst).
+
 ## Versionshinweise 0.2.2 (2026-12-11)
 
 Wunsch des Inhabers vom 2026-12-11 (mit Bildschirmfoto der Detailseite): „Quick Actions im Status Badge. Im Status
