@@ -15,7 +15,7 @@ nicht geprüft oder nicht entschieden.
 | O1 | Raid-Anmeldung mit Rolle im Kalender | 2 | Machbarkeit geprüft (§2.7), kein Code | technische Restfragen lesend klären, Plan zur Freigabe |
 | O2 | Gildenrang → Benutzergruppe | 2 | nicht begonnen | Konzept (Zuordnung, Entfernen, Schutz privilegierter Gruppen) |
 | O3 | Discord-Anbindung | 3 (kaufen) | vermutlich hinfällig | Bestätigung durch den Inhaber |
-| O4 | Anzeigen: Level-Fortschritt, Berufe-Verzeichnis, Gilden-Erfolge/-Aktivität | 3 | Roster 0.10.0 (B1, L1, L2) veröffentlicht (PR #20) und auf der Zielseite installiert (2026-12-11); Roster 0.11.0 (B2 Rezeptsuche) umgesetzt, lokal getestet und auf der Testinstanz installiert (2026-12-11); 0.11.1 („Bekannt bei“ nur Charaktername) lokal getestet und auf der Testinstanz installiert | Abnahme von 0.11.1 auf der Testinstanz |
+| O4 | Anzeigen: Level-Fortschritt, Berufe-Verzeichnis, Gilden-Erfolge/-Aktivität | 3 | Roster 0.10.0 (B1, L1, L2) veröffentlicht (PR #20) und auf der Zielseite installiert (2026-12-11); Roster 0.11.0 (B2 Rezeptsuche) umgesetzt, lokal getestet und auf der Testinstanz installiert (2026-12-11); 0.11.1 („Bekannt bei“ nur Charaktername) lokal getestet und auf der Testinstanz installiert; 0.11.2 (höchstens drei Namen, Rest aufklappbar) lokal getestet | Installation von 0.11.2 auf der Testinstanz, Abnahme |
 | O5 | Bewerbungen: Battle.net-Registrierung (E7), Rechte für registrierte Bewerber (E8) | – | „später“ entschieden | erst auf Wunsch des Inhabers |
 | O6 | Avatar-Paket: Klasse aus der API statt aus dem Profilfeld | – | nicht entschieden (§3) | Entscheidung, welche Quelle gilt |
 | O7 | Guides als Artikel | 1 | Kategorien angelegt | Inhalte (Redaktion, kein Code) |

@@ -164,3 +164,14 @@
 	margin: 0;
 	padding: 0;
 }
+
+/* ab 0.11.2: „und N weitere“ unter den ersten drei Namen, klappt die übrigen auf */
+.lootAndOrderRecipe__knownByMore > summary {
+	color: var(--wcfContentDimmedText);
+	cursor: pointer;
+	font-size: var(--wcfFontSizeSmall);
+}
+
+.lootAndOrderRecipe__knownByMore > summary:hover {
+	color: var(--wcfContentLinkActive);
+}

@@ -34,6 +34,10 @@ final class LootAndOrderRecipeGridView extends AbstractGridView
 
     private const ROWS_PER_PAGE = 50;
 
+    // „Bekannt bei“: höchstens so viele Namen sichtbar, der Rest hinter „und N weitere“ (ab 0.11.2, Wunsch des Inhabers
+    // 2026-12-11, damit Rezepte vieler Charaktere die Zeile nicht sprengen)
+    public const KNOWN_BY_VISIBLE = 3;
+
     public function __construct()
     {
         $professions = $this->getProfessionOptions();
@@ -95,6 +99,17 @@ final class LootAndOrderRecipeGridView extends AbstractGridView
                         foreach ($row->getKnownBy() as $character) {
                             $entries[] = '<li><a href="' . StringUtil::encodeHTML($character->getLink()) . '">'
                                 . StringUtil::encodeHTML($character->getTitle()) . '</a></li>';
+                        }
+                        // ab 0.11.2: höchstens KNOWN_BY_VISIBLE Namen, der Rest in einem aufklappbaren <details> (ohne
+                        // JavaScript, funktioniert auch nach dem Nachladen der Zeilen durch den Core)
+                        $more = \array_splice($entries, LootAndOrderRecipeGridView::KNOWN_BY_VISIBLE);
+                        if ($more !== []) {
+                            $entries[] = '<li><details class="lootAndOrderRecipe__knownByMore"><summary>'
+                                . WCF::getLanguage()->getDynamicVariable(
+                                    'wcf.lootandorder.recipe.knownBy.more',
+                                    ['count' => \count($more)]
+                                )
+                                . '</summary><ul class="lootAndOrderRecipe__knownBy">' . \implode('', $more) . '</ul></details></li>';
                         }
 
                         return '<ul class="lootAndOrderRecipe__knownBy">' . \implode('', $entries) . '</ul>';

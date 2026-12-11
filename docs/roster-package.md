@@ -5,7 +5,9 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.11.1 („Bekannt bei“ auf den Rezepten nur mit dem Charakternamen) gebaut und lokal getestet (2026-12-11;
+Stand: **0.11.2 („Bekannt bei“ mit höchstens drei Namen, der Rest hinter „und N weitere“) gebaut und lokal getestet
+(2026-12-11; Abschnitte „Versionshinweise 0.11.2“ und „Tests 0.11.2“), noch nicht auf der Testinstanz.** Davor:
+**0.11.1 („Bekannt bei“ auf den Rezepten nur mit dem Charakternamen) gebaut und lokal getestet (2026-12-11;
 Abschnitte „Versionshinweise 0.11.1“ und „Tests 0.11.1“) und auf der Testinstanz installiert (2026-12-11, Update von
 Paket 18; Abschnitt „0.11.1 auf der Testinstanz“), noch nicht abgenommen.** Davor: **0.11.0 (Seite
 „Rezepte“ mit Suche nach Rezept und Gegenstand; Roster mit 25 Einträgen je Seite, Box „Aufstiege“ dort unter der
@@ -51,6 +53,7 @@ Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 C
   Reagenzien; deutsche Rezeptnamen werden im Hintergrund nachgeladen. Gilden-Roster mit 25 Einträgen je Seite, Box
   „Aufstiege“ dort unter der Liste statt in der Seitenleiste; Abstand über dem Filter.
 - 0.11.1: „Bekannt bei“ auf der Seite „Rezepte“ zeigt nur noch die Charakternamen.
+- 0.11.2: „Bekannt bei“ zeigt höchstens drei Namen; die übrigen klappt „und N weitere“ auf.
 
 Entscheidungen des Projektverantwortlichen vom 2026-12-09 zu den offenen Punkten:
 - Gastzugriff: „Es ist richtig, dass jeder das Roster sehen kann“. Der Wert „ja“ für die Gruppe „Jeder“ auf der
@@ -364,6 +367,41 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.11.2 (2026-12-11)
+
+Frage des Inhabers nach 0.11.1 auf der Testinstanz (2026-12-11, mit Screenshot): „Wie wird damit umgegangen, wenn eine
+Vielzahl an Charaktere ein Rezept beherrschen? Werden alle angezeigt, sprengt das die Anzeige. Ich würde nur maximal 3
+Charaktere anzeigen und danach darunter ein "mehr" Button oder Link zeigen, der eine Liste öffnet mit den restlichen
+Charakteren.“ Bis 0.11.1 standen alle Charaktere untereinander (keine Obergrenze).
+
+- **„Bekannt bei“** zeigt höchstens drei Namen (`LootAndOrderRecipeGridView::KNOWN_BY_VISIBLE`, Reihenfolge wie bisher
+  alphabetisch); bei mehr Charakteren steht darunter „und N weitere“, das die übrigen Namen darunter aufklappt (HTML
+  `<details>`, ohne JavaScript; funktioniert deshalb auch, wenn der Core die Zeilen beim Sortieren, Filtern oder Blättern
+  nachlädt). Alle Namen verweisen weiter auf die Armory. Die Spalte „Anzahl“ nennt wie bisher die Gesamtzahl.
+- **Beschreibung der Seite:** Der Satz „Ein Spieler steht nur bei Charakteren, die …“ war seit 0.11.1 falsch (keine
+  Spieler mehr in der Liste) und ist ersetzt durch „Bei vielen Charakteren stehen die ersten drei; „weitere“ zeigt den
+  Rest.“ (englisch entsprechend).
+- **Sprachen:** neu `wcf.lootandorder.recipe.knownBy.more` („und {#$count} weitere“ / „and {#$count} more“).
+- Paket (lokaler Build) 138 572 Byte, SHA-256 `9db3a64dad26b2e5d6e22b13219e4afcc8a9e8cf98c39d5d8d804e522aec473c`
+  (= lokal installiert und getestet).
+
+## Tests 0.11.2 (lokal, 2026-12-11)
+
+Update 0.11.1 → 0.11.2 auf der lokalen Instanz `step=success` (nach der Korrektur der Beschreibung Version in
+`wcf1_package` auf 0.11.1 zurückgesetzt und der endgültige Build erneut eingespielt). Testdaten: Fixture-Rezepte von
+M01/M03/M07, dazu die Rezepte von M01 vorübergehend für 5 weitere erfundene Charaktere (Rezepte mit 1/2/6/7 Charakteren:
+100/10/61/26); danach Sicherung zurückgespielt (Zeilen je Tabelle gleich).
+
+| Prüfung | Ergebnis |
+|---|---|
+| Oberfläche „weitere“ (Playwright, 13/13, 1440 px und iPhone 13) | 192 Zeilen, 84 mit mehr als 3 Charakteren (höchstens 7): genau 3 Namen und „und N weitere“ mit N = Anzahl − 3 versteckten Namen; bis 3 Charaktere alle Namen ohne „weitere“; Zeilenhöhe begrenzt (104 px gegenüber 91 px); zugeklappt unsichtbar, nach Klick sichtbar, versteckte Namen verweisen auf die Armory; nach Sortieren über die Kopfzeile (Nachladen per AJAX) weiter vorhanden und aufklappbar; kein waagerechtes Scrollen; keine Überbreite auf dem iPhone 13; keine Skriptfehler |
+| Oberfläche „Bekannt bei“ aus 0.11.1 (6/6, Prüfung auf Namenseinträge ohne den Aufklapp-Eintrag angepasst) | 647 Namenseinträge (alle, auch zugeklappte), je genau ein Verweis auf die Armory, kein Benutzer, kein Kennzeichen; Einträge von M03 nur mit dem Charakternamen |
+| Oberfläche Rezepte (29/29), `recipe-refresh-test` 48/48, `armory-refresh-test` 44/44, `game-icons-test` 25/25, Build-Tests | grün |
+
+Beim Testen gefunden: die veraltete Beschreibung der Seite (s. o.); das Prüfskript aus 0.11.1 zählte den Eintrag mit
+`<details>` als einen Namen mit mehreren Verweisen (84 Abweichungen = genau die Zeilen mit mehr als 3 Charakteren) und
+wurde angepasst.
 
 ## Versionshinweise 0.11.1 (2026-12-11)
 
