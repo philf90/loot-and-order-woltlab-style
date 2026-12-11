@@ -20,10 +20,14 @@
 			<item name="wcf.acp.option.lootandorder_namespace_static.description"><![CDATA[Für World of Warcraft: Forever (EU): <kbd>static-forever-eu</kbd>.]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_slug"><![CDATA[Gilden-Slug]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_rank_names"><![CDATA[Rangnamen]]></item>
-			<item name="wcf.acp.option.lootandorder_guild_rank_names.description"><![CDATA[Die Blizzard-API liefert den Gildenrang nur als Nummer und nur für Ränge mit Mitgliedern, eine Liste aller Ränge gibt es dort nicht. Deshalb gibt es ein Feld für jeden der 10 Rangplätze im Spiel. Die Nummern entsprechen dem Rangdialog im Spiel (Rang 1 = Gildenmeister); hinter jedem Feld steht die Zahl der Mitglieder laut letztem Gildenabgleich. Ein leeres Feld zeigt im Roster „Rang n“ (Rang 1: „Gildenmeister“); nicht genutzte Rangplätze einfach leer lassen.]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_rank_names.description"><![CDATA[Die Blizzard-API liefert den Gildenrang nur als Nummer und nur für Ränge mit Mitgliedern, eine Liste aller Ränge gibt es dort nicht. Deshalb gibt es ein Feld für jeden der 10 Rangplätze im Spiel. Die Nummern entsprechen dem Rangdialog im Spiel (Rang 1 = Gildenmeister); hinter jedem Feld steht die Zahl der Mitglieder laut letztem Gildenabgleich. Ein leeres Feld zeigt im Roster „Rang n“ (Rang 1: „Gildenmeister“); nicht genutzte Rangplätze einfach leer lassen. Mit „Badge“ bekommen die Charaktere eines Rangs überall am Namen ein Kürzel: „GL“ für die Gildenleitung, „Offi“ für Offiziere (Vorgabe: Rang 1 = Gildenleitung, alle anderen keins). Die Kürzel lassen sich unter „Sprachen“ ändern.]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_rank_names.rank"><![CDATA[Rang {#$rank}]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_rank_names.members"><![CDATA[{if $members == 0}derzeit kein Mitglied{elseif $members == 1}1 Mitglied{else}{#$members} Mitglieder{/if}]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_rank_names.noRanks"><![CDATA[Noch kein Gildenabgleich: Die Mitgliederzahlen erscheinen nach dem ersten erfolgreichen Abgleich (Übersicht „Charaktere (Loot & Order)“). Die Namen lassen sich schon jetzt eintragen.]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_rank_names.badge"><![CDATA[Badge]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_rank_names.badge.none"><![CDATA[keins]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_rank_names.badge.leadership"><![CDATA[Gildenleitung (GL)]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_rank_names.badge.officer"><![CDATA[Offizier (Offi)]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_slug.description"><![CDATA[Kleingeschriebener Gildenname mit Bindestrichen, z. B. <kbd>loot-and-order</kbd>. Leer lassen, um den Gildenabgleich abzuschalten.]]></item>
 			<item name="wcf.acp.option.lootandorder_max_level"><![CDATA[Höchststufe]]></item>
 			<item name="wcf.acp.option.lootandorder_max_level.description"><![CDATA[Bezugsgröße für den Balken in der Spalte „Stufe“ des Gilden-Rosters. Die Blizzard-API nennt keine Höchststufe; die Klassen-Erfolge in World of Warcraft: Forever enden bei Stufe 60.]]></item>
@@ -137,6 +141,10 @@
 			<item name="wcf.lootandorder.character.rank"><![CDATA[Rang]]></item>
 			<item name="wcf.lootandorder.character.player"><![CDATA[Spieler]]></item>
 			<item name="wcf.lootandorder.character.main"><![CDATA[Main]]></item>
+			<item name="wcf.lootandorder.rankBadge.leadership"><![CDATA[GL]]></item>
+			<item name="wcf.lootandorder.rankBadge.leadership.title"><![CDATA[Gildenleitung]]></item>
+			<item name="wcf.lootandorder.rankBadge.officer"><![CDATA[Offi]]></item>
+			<item name="wcf.lootandorder.rankBadge.officer.title"><![CDATA[Offizier]]></item>
 			<item name="wcf.lootandorder.character.main.description"><![CDATA[Dein Main ist dein Hauptcharakter. Er steht im Gilden-Roster mit dem Hinweis „Main“ bei deinem Benutzernamen; alle anderen gelten als Twinks.]]></item>
 			<item name="wcf.lootandorder.character.main.saved"><![CDATA[Dein Main-Charakter ist gespeichert.]]></item>
 			<item name="wcf.lootandorder.character.main.removed"><![CDATA[Du hast keinen Main-Charakter mehr festgelegt.]]></item>

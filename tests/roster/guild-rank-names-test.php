@@ -1,5 +1,5 @@
 <?php
-// Logiktest für GuildRankNames::parse() (Rangnamen ab 0.7.0) sowie formRanks(), fromFormInput() (ab 0.7.1) und displayNumber() (ab 0.7.2), ohne Core.
+// Logiktest für GuildRankNames::parse() (Rangnamen ab 0.7.0) sowie formRanks(), fromFormInput() (ab 0.7.1), displayNumber() (ab 0.7.2) und Rang-Badges (ab 0.12.0), ohne Core.
 // Aufruf: php tests/roster/guild-rank-names-test.php [<lib-Verzeichnis>]   (Exit-Code 0 = alle Prüfungen bestanden)
 declare(strict_types=1);
 
@@ -64,6 +64,27 @@ $check(mb_strlen(GuildRankNames::fromFormInput(['6' => str_repeat('ö', 70)])) =
 $check(GuildRankNames::fromFormInput(['7' => 'a=b']) === '7=a=b' && GuildRankNames::parse('7=a=b')['names'] === [7 => 'a=b'], 'fromFormInput: "=" in name survives the round trip');
 $input = ['0' => 'Gildenleitung', '1' => 'Offizier', '3' => '<b>Mitglied</b>', '9' => 'Anwärter'];
 $check(GuildRankNames::parse(GuildRankNames::fromFormInput($input)) === ['names' => [0 => 'Gildenleitung', 1 => 'Offizier', 3 => '<b>Mitglied</b>', 9 => 'Anwärter'], 'invalid' => 0], 'round trip form -> option -> parse');
+
+// Rang-Badges (ab 0.12.0): Zeilen „badge:Nummer=leadership|officer|none“ im selben Optionswert
+$check(GuildRankNames::BADGES === ['none', 'leadership', 'officer'], 'BADGES: none, leadership, officer');
+$check($parse("0=Leitung\nbadge:1=officer\nbadge : 2 = officer") === ['names' => [0 => 'Leitung'], 'invalid' => 0], 'parse: badge lines skipped, not invalid');
+$check(GuildRankNames::parseBadges('') === [], 'parseBadges: empty option');
+$check(GuildRankNames::parseBadges("badge:2=officer\n0=Leitung\nbadge:1=officer\r\n badge : 0 = none ") === [0 => 'none', 1 => 'officer', 2 => 'officer'], 'parseBadges: names ignored, spaces/CRLF, sorted');
+$check(GuildRankNames::parseBadges("badge:1=officer\nbadge:1=leadership") === [1 => 'officer'], 'parseBadges: duplicate rank, first wins');
+$check(GuildRankNames::parseBadges("badge:1=admin\nbadge:100=officer\nbadge:x=officer\nbadge:3=Officer") === [], 'parseBadges: unknown value, rank > 99, no number, case-sensitive');
+$check(GuildRankNames::badgeFor([], 0) === 'leadership', 'badgeFor: default rank 0 = leadership');
+$check(GuildRankNames::badgeFor([], 1) === null && GuildRankNames::badgeFor([], 9) === null, 'badgeFor: default other ranks = none');
+$check(GuildRankNames::badgeFor([0 => 'none', 1 => 'officer', 2 => 'leadership'], 0) === null, 'badgeFor: rank 0 explicitly none');
+$check(GuildRankNames::badgeFor([0 => 'none', 1 => 'officer', 2 => 'leadership'], 1) === 'officer' && GuildRankNames::badgeFor([0 => 'none', 1 => 'officer', 2 => 'leadership'], 2) === 'leadership', 'badgeFor: explicit officer and leadership');
+$check(array_column(GuildRankNames::formRanks([], []), 'badge') === ['leadership', 'none', 'none', 'none', 'none', 'none', 'none', 'none', 'none', 'none'], 'formRanks: default badges');
+$check(array_column(GuildRankNames::formRanks([], [], [0 => 'none', 1 => 'officer', 2 => 'officer']), 'badge') === ['none', 'officer', 'officer', 'none', 'none', 'none', 'none', 'none', 'none', 'none'], 'formRanks: configured badges');
+$check(GuildRankNames::fromFormInput(['0' => 'Leitung', 'badge' => ['0' => 'leadership', '1' => 'none', '2' => 'none']]) === '0=Leitung', 'fromFormInput: defaults not stored');
+$check(GuildRankNames::fromFormInput(['1' => 'Offizier', 'badge' => ['2' => 'officer', '0' => 'none', '1' => 'officer']]) === "1=Offizier\nbadge:0=none\nbadge:1=officer\nbadge:2=officer", 'fromFormInput: deviations after names, sorted');
+$check(GuildRankNames::fromFormInput(['badge' => ['1' => 'officer']]) === 'badge:1=officer', 'fromFormInput: badge without name');
+$check(GuildRankNames::fromFormInput(['badge' => ['1' => 'admin', 'x' => 'officer', '100' => 'officer', '2' => ['officer'], '3' => 'leadership']]) === 'badge:3=leadership', 'fromFormInput: invalid badge entries ignored');
+$check(GuildRankNames::fromFormInput(['badge' => 'officer', '4' => 'Vier']) === '4=Vier', 'fromFormInput: non-array badge ignored, never stored as name');
+$stored = GuildRankNames::fromFormInput(['0' => 'Leitung', '1' => 'Offizier', 'badge' => ['0' => 'leadership', '1' => 'officer', '5' => 'officer']]);
+$check(GuildRankNames::parse($stored) === ['names' => [0 => 'Leitung', 1 => 'Offizier'], 'invalid' => 0] && GuildRankNames::parseBadges($stored) === [1 => 'officer', 5 => 'officer'], 'round trip with badges');
 
 echo "guild-rank-names-test: {$checks} checks, {$failed} failed\n";
 exit($failed === 0 ? 0 : 1);

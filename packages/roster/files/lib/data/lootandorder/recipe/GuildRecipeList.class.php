@@ -65,7 +65,7 @@ class GuildRecipeList extends DatabaseObjectList
         }
 
         $recipeIDs = \array_keys($this->objects);
-        $sql = "SELECT      cr.recipeID, c.characterID, c.name, c.surname, c.slug, c.classID, c.level
+        $sql = "SELECT      cr.recipeID, c.characterID, c.name, c.surname, c.slug, c.classID, c.level, c.guildRank
                 FROM        wcf1_lootandorder_character_recipe cr
                 INNER JOIN  wcf1_lootandorder_character c
                 ON          c.characterID = cr.characterID
@@ -85,6 +85,8 @@ class GuildRecipeList extends DatabaseObjectList
                 'slug' => $row['slug'],
                 'classID' => $row['classID'],
                 'level' => $row['level'],
+                // ab 0.12.0 für das Rang-Badge
+                'guildRank' => $row['guildRank'],
             ]);
         }
         $iconTimes = CharacterArmory::getImageTimes(\array_values(\array_filter(\array_map(

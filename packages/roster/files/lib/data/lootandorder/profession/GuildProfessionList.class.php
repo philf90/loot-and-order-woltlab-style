@@ -23,6 +23,7 @@ class GuildProfessionList extends DatabaseObjectList
         $alias = $this->getDatabaseTableAlias();
         $this->sqlSelects = 'lootandorder_character.name AS characterName, lootandorder_character.surname AS characterSurname, '
             . 'lootandorder_character.slug, lootandorder_character.classID, lootandorder_character.level, '
+            . 'lootandorder_character.guildRank, '
             . 'character_to_user.userID, character_to_user.isMain, user_table.username';
         // Join auch für Zählen und Filter (Gildenzugehörigkeit, Spieler, Sortierung nach Name)
         $this->sqlJoins = $this->sqlConditionJoins = "

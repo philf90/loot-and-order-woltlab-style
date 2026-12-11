@@ -127,6 +127,11 @@
 	min-width: 0;
 }
 
+.lootAndOrderLevelUps__name {
+	/* ab 0.12.0: Name und Rang-Badge in einer Zeile (der Textblock ist eine Flex-Spalte) */
+	overflow-wrap: anywhere;
+}
+
 .lootAndOrderLevelUps__meta {
 	color: var(--wcfContentDimmedText);
 	font-size: var(--wcfFontSizeSmall);
@@ -174,4 +179,28 @@
 
 .lootAndOrderRecipe__knownByMore > summary:hover {
 	color: var(--wcfContentLinkActive);
+}
+
+/* ab 0.12.0: Rang-Badges (Variante A, Entscheidung des Inhabers 2026-12-11). GL golden gefüllt (Tinte auf Gold
+   8,80:1), Offi mit Silberrand: wcfContentDimmedLink ist im Horde-Stil das Silber #b9b2a8 (7,53–9,17:1 je nach
+   Hintergrund) und bleibt in anderen Stilen lesbar (Core 6.2.9 hell 9,29:1, dunkel 4,88:1). */
+.badge.lootAndOrderRankBadge--leadership {
+	--background-color: #e9a52b;
+	--color: #1e0e0a;
+}
+
+.badge.lootAndOrderRankBadge--officer {
+	--background-color: transparent;
+	--color: var(--wcfContentDimmedLink);
+	box-shadow: inset 0 0 0 1px currentColor;
+}
+
+/* Langform nur für Screenreader; sichtbar ist die Abkürzung, die Langform steht im title. */
+.lootAndOrderRankBadge__text {
+	clip-path: inset(50%);
+	height: 1px;
+	overflow: hidden;
+	position: absolute;
+	white-space: nowrap;
+	width: 1px;
 }

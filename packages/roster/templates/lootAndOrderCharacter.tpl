@@ -10,7 +10,7 @@
 		</div>
 
 		<div class="contentHeaderTitle">
-			<h1 class="contentTitle">{$character->getTitle()}</h1>
+			<h1 class="contentTitle">{$character->getTitle()}{unsafe:$character->getRankBadgeHtml()}</h1>
 			<ul class="inlineList contentHeaderMetaData">
 				<li>{lang}wcf.lootandorder.armory.gameVersion{/lang}</li>
 				{if $character->level}<li>{lang level=$character->level}wcf.lootandorder.armory.level{/lang}</li>{/if}

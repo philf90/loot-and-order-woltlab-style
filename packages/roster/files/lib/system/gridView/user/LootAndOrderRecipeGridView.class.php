@@ -98,7 +98,9 @@ final class LootAndOrderRecipeGridView extends AbstractGridView
                         $entries = [];
                         foreach ($row->getKnownBy() as $character) {
                             $entries[] = '<li><a href="' . StringUtil::encodeHTML($character->getLink()) . '">'
-                                . StringUtil::encodeHTML($character->getTitle()) . '</a></li>';
+                                . StringUtil::encodeHTML($character->getTitle()) . '</a>'
+                                // ab 0.12.0: Rang-Badge GL/Offi
+                                . $character->getRankBadgeHtml() . '</li>';
                         }
                         // ab 0.11.2: höchstens KNOWN_BY_VISIBLE Namen, der Rest in einem aufklappbaren <details> (ohne
                         // JavaScript, funktioniert auch nach dem Nachladen der Zeilen durch den Core)

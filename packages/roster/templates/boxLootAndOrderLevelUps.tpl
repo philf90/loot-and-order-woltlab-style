@@ -6,7 +6,7 @@
 		<li class="lootAndOrderLevelUps__item">
 			{include file='__lootAndOrderGameIcons' gameIconUrl=$levelUp[classIconUrl] gameIconTitle=$levelUpCharacter->getClassName()}
 			<span class="lootAndOrderLevelUps__text">
-				<a href="{$levelUpCharacter->getLink()}">{$levelUpCharacter->getTitle()}</a>
+				<span class="lootAndOrderLevelUps__name"><a href="{$levelUpCharacter->getLink()}">{$levelUpCharacter->getTitle()}</a>{unsafe:$levelUpCharacter->getRankBadgeHtml()}</span>
 				<span class="lootAndOrderLevelUps__meta">{lang oldLevel=$levelUp[oldLevel] newLevel=$levelUp[newLevel]}wcf.lootandorder.levelUps.item{/lang} · {time time=$levelUp[time]}</span>
 			</span>
 		</li>

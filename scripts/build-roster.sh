@@ -210,6 +210,15 @@ assert len(armory["slots"]) == 19 and len(armory["stats"]) == 28 and len(armory[
 needed |= {"wcf.lootandorder.armory.slot." + s.replace("_", "").lower() for s in armory["slots"]}
 needed |= {"wcf.lootandorder.armory.stat." + s for s in armory["stats"]}
 needed |= {"wcf.lootandorder.armory.statGroup." + g for g in armory["statGroups"]}
+# Rang-Badges (ab 0.12.0): "wcf.lootandorder.rankBadge.{badge}[.title]" (Character::getRankBadgeHtml()) und die Auswahl
+# im ACP ("wcf.acp.option.lootandorder_guild_rank_names.badge.{$badge}"), Werte aus GuildRankNames::BADGES
+rankNames = (stage / "files/lib/system/lootandorder/GuildRankNames.class.php").read_text()
+badgeConsts = dict(re.findall(r"const BADGE_([A-Z]+) = '([a-z]+)'", rankNames))
+assert badgeConsts == {"LEADERSHIP": "leadership", "OFFICER": "officer", "NONE": "none"}, badgeConsts
+assert "BADGES = [self::BADGE_NONE, self::BADGE_LEADERSHIP, self::BADGE_OFFICER]" in rankNames
+needed.discard("wcf.lootandorder.rankBadge")
+needed |= {"wcf.lootandorder.rankBadge." + b + suffix for b in ("leadership", "officer") for suffix in ("", ".title")}
+needed |= {"wcf.acp.option.lootandorder_guild_rank_names.badge." + b for b in badgeConsts.values()}
 armoryClass = (stage / "files/lib/system/lootandorder/CharacterArmory.class.php").read_text()
 statuses = re.findall(r"const STATUS_[A-Z_]+ = '([A-Za-z]+)'", armoryClass)
 assert sorted(statuses) == ["error", "idMismatch", "notConfigured", "notFound", "ok"], statuses

@@ -234,6 +234,8 @@ try {
     $known1846 = $objects[1846]->getKnownBy();
     $check((int)$objects[1846]->knownCount === 1 && count($known1846) === 1 && $known1846[0]->characterID === $ids['m01'],
         'list: 1846 known by m01 only');
+    // ab 0.12.0: der Gildenrang kommt mit, damit „Bekannt bei“ das Rang-Badge zeigen kann
+    $check($known1846[0]->guildRank !== null && (int)$known1846[0]->guildRank === 3, 'list: knownBy carries guildRank (rank badge, 0.12.0)');
     $check($objects[1846]->getIconUrl() !== null && str_contains($objects[1846]->getIconUrl(), 'key=item-3577'),
         'list: 1846 icon from own server');
     $check($objects[1846]->getProfessionName() === WCF::getLanguage()->get('wcf.lootandorder.profession.186'), 'list: profession name from language');

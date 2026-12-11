@@ -24,6 +24,7 @@ use wcf\system\lootandorder\ArmoryView;
  * @property-read string|null $slug nur in GuildProfessionList
  * @property-read int|null $classID nur in GuildProfessionList
  * @property-read int|null $level nur in GuildProfessionList
+ * @property-read int|null $guildRank nur in GuildProfessionList (ab 0.12.0)
  * @property-read int|null $userID nur in GuildProfessionList (null ohne Besitzer)
  * @property-read string|null $username nur in GuildProfessionList
  * @property-read int|null $isMain nur in GuildProfessionList
@@ -64,6 +65,8 @@ class CharacterProfession extends DatabaseObject
             'slug' => $this->slug ?? '',
             'classID' => $this->classID ?? 0,
             'level' => $this->level ?? 0,
+            // ab 0.12.0 für das Rang-Badge
+            'guildRank' => $this->guildRank,
         ]);
     }
 }

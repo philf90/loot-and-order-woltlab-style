@@ -20,10 +20,14 @@
 			<item name="wcf.acp.option.lootandorder_namespace_static.description"><![CDATA[For World of Warcraft: Forever (EU): <kbd>static-forever-eu</kbd>.]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_slug"><![CDATA[Guild slug]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_rank_names"><![CDATA[Rank names]]></item>
-			<item name="wcf.acp.option.lootandorder_guild_rank_names.description"><![CDATA[The Blizzard API only returns the guild rank as a number and only for ranks with members; it has no list of all ranks. There is therefore one field for each of the 10 rank slots in the game. The numbers match the rank dialog in the game (rank 1 = guild master); behind each field is the number of members from the last guild sync. An empty field shows “Rank n” in the roster (rank 1: “Guild Master”); simply leave unused rank slots empty.]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_rank_names.description"><![CDATA[The Blizzard API only returns the guild rank as a number and only for ranks with members; it has no list of all ranks. There is therefore one field for each of the 10 rank slots in the game. The numbers match the rank dialog in the game (rank 1 = guild master); behind each field is the number of members from the last guild sync. An empty field shows “Rank n” in the roster (rank 1: “Guild Master”); simply leave unused rank slots empty. With “Badge”, the characters of a rank get a short label next to their name everywhere: “GL” for guild leadership, “Offi” for officers (default: rank 1 = guild leadership, all others none). The labels can be changed under “Languages”.]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_rank_names.rank"><![CDATA[Rank {#$rank}]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_rank_names.members"><![CDATA[{if $members == 0}currently no member{elseif $members == 1}1 member{else}{#$members} members{/if}]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_rank_names.noRanks"><![CDATA[No guild sync yet: the member counts appear after the first successful sync (overview “Characters (Loot & Order)”). Names can already be entered.]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_rank_names.badge"><![CDATA[Badge]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_rank_names.badge.none"><![CDATA[none]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_rank_names.badge.leadership"><![CDATA[Guild leadership (GL)]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_rank_names.badge.officer"><![CDATA[Officer (Offi)]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_slug.description"><![CDATA[Lowercase guild name with hyphens, e.g. <kbd>loot-and-order</kbd>. Leave empty to disable the guild sync.]]></item>
 			<item name="wcf.acp.option.lootandorder_max_level"><![CDATA[Level cap]]></item>
 			<item name="wcf.acp.option.lootandorder_max_level.description"><![CDATA[Reference for the bar in the “Level” column of the guild roster. The Blizzard API does not state a level cap; the class achievements in World of Warcraft: Forever end at level 60.]]></item>
@@ -137,6 +141,10 @@
 			<item name="wcf.lootandorder.character.rank"><![CDATA[Rank]]></item>
 			<item name="wcf.lootandorder.character.player"><![CDATA[Player]]></item>
 			<item name="wcf.lootandorder.character.main"><![CDATA[Main]]></item>
+			<item name="wcf.lootandorder.rankBadge.leadership"><![CDATA[GL]]></item>
+			<item name="wcf.lootandorder.rankBadge.leadership.title"><![CDATA[Guild leadership]]></item>
+			<item name="wcf.lootandorder.rankBadge.officer"><![CDATA[Offi]]></item>
+			<item name="wcf.lootandorder.rankBadge.officer.title"><![CDATA[Officer]]></item>
 			<item name="wcf.lootandorder.character.main.description"><![CDATA[Your main is your primary character. It is shown with the note “Main” next to your username in the guild roster; all others count as alts.]]></item>
 			<item name="wcf.lootandorder.character.main.saved"><![CDATA[Your main character has been saved.]]></item>
 			<item name="wcf.lootandorder.character.main.removed"><![CDATA[You no longer have a main character.]]></item>
