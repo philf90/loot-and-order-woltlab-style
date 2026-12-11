@@ -221,9 +221,19 @@ Auswahl: „Feiertage und Jahrmarkt, Plan festhalten und Format prüfen“.
     `2026-12-14T04:00:00+01:00`), Titel aus `SUMMARY`, Text aus `DESCRIPTION`, Autor und Kategorie wie im Import.
   - **Mindestabstand:** Ein zweiter Lauf zwei Minuten später ließ denselben Import aus („Letzter Durchlauf“ unverändert,
     Datei nicht abgerufen); ein neu angelegter Import lief sofort. Auch der reguläre Lauf um 21:17 ließ einen Import
-    aus, dessen letzter Durchlauf 21:00 war → Abstand **mehr als 17 Minuten**; genauer Wert nicht belegt. Bearbeiten
-    des Imports setzt den letzten Durchlauf nicht zurück.
-  - Aktualisierung (gleiche `UID`, geänderter Titel und Endzeit): Ergebnis siehe unten.
+    aus, dessen letzter Durchlauf 21:00 war, ebenso der Lauf um 22:18 → Abstand **mehr als 78 Minuten**; genauer Wert
+    nicht belegt. Bearbeiten des Imports setzt den letzten Durchlauf nicht zurück.
+  - Der Cronjob lief nur nach Seitenaufrufen im Browser (mit JavaScript); drei Abrufe der Startseite per `curl` um
+    22:17–22:18 stießen den fälligen Lauf von 22:15 nicht an, ein Browseraufruf direkt danach schon (22:18:16).
+  - **Gleiche `UID` in einem zweiten Import → Duplikate:** Ein neuer Import mit geänderter Datei (gleiche UIDs, Titel
+    und Endzeit des Jahrmarkts geändert) legte zwei weitere Termine an; die beiden vorhandenen blieben unverändert. Der
+    Kalender gleicht UIDs also nicht importübergreifend ab.
+  - **Löschen eines Imports löscht seine Termine nicht** (die Termine des gelöschten Imports blieben erhalten).
+  - Offen: ob **derselbe** Import beim nächsten Lauf einen geänderten Termin (gleiche `UID`) aktualisiert, doppelt
+    anlegt oder auslässt, und ob er Termine entfernt, die aus dem Feed verschwinden. Der Test läuft weiter (Import 2 auf
+    der Testinstanz, Termine 1 und 2, Mediathek-Datei 2).
+  - Testdaten aufgeräumt am 2026-12-11: Importe 1 und 3, Termine 3 und 4 (endgültig gelöscht, Seite 404),
+    Mediathek-Datei 1.
 
 ### Vorschlag (nicht freigegeben)
 
@@ -237,6 +247,8 @@ Auswahl: „Feiertage und Jahrmarkt, Plan festhalten und Format prüfen“.
    (Donnerfels)“), Beschreibung aus `HolidayDescriptions`.
 4. **Kalender:** eigene Kategorie (z. B. „Weltereignisse“) und ein Termin-Import mit der Feed-URL, auf Testinstanz und
    Zielseite von Hand im ACP (jeweils mit Freigabe). Keine Änderung an Kalender-Dateien.
+   Wegen der Befunde oben: genau **ein** Import je Feed und Seite; den Import nie löschen und neu anlegen (sonst
+   Duplikate, alte Termine bleiben). UIDs im Feed dürfen sich nie ändern.
 
 ### Offen
 
@@ -244,5 +256,4 @@ Auswahl: „Feiertage und Jahrmarkt, Plan festhalten und Format prüfen“.
   laufende Jahrmarkt am Montag, 14.12.2026, um 04:00 deutscher Zeit?
 - Nobelgartenfest ohne Dauer: als ganztägiger Termin am Starttag eintragen oder weglassen?
 - Name der Kategorie, Autor der Termine (eigenes Benutzerkonto oder Administrator), Sichtbarkeit (Vorschlag: für alle).
-- Ob ein Termin gelöscht wird, wenn er aus dem Feed verschwindet (nicht geprüft).
 - Rechtliches: Nutzungsbedingungen von wago.tools und Übernahme von Daten aus dem Spielclient nicht geprüft.
