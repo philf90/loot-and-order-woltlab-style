@@ -7,7 +7,7 @@ Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster
 
 Stand: **0.9.0 (Spezialisierung und Rolle je Charakter, Symbole im Gilden-Roster und auf der Armory-Seite) gebaut und
 lokal getestet (2026-12-11; Abschnitte „Versionshinweise 0.9.0“ und „Tests 0.9.0“) und auf der Testinstanz installiert
-(2026-12-11, Update von Paket 18; Abschnitt „0.9.0 auf der Testinstanz“); noch nicht veröffentlicht und nicht auf der
+(2026-12-11, Update von Paket 18; Abschnitt „0.9.0 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-11: „Roster 0.9.0 und Bewerbungen 0.2.3 abgenommen, PR vorbereiten“); noch nicht veröffentlicht und nicht auf der
 Zielseite installiert.** Veröffentlicht und auf der Zielseite installiert ist
 0.8.4 (PR #11, `releases/roster/0.8.4/`, Tag `roster-v0.8.4`; Update von Paket 13, Abschnitt „0.8.4 auf der
 Zielseite“).
