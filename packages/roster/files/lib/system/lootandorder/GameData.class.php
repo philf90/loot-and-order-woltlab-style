@@ -3,7 +3,7 @@
 namespace wcf\system\lootandorder;
 
 /**
- * Spezialisierungen und Rollen der Klassen in WoW Forever (seit Roster 0.9.0).
+ * Spezialisierungen und Rollen der Klassen in WoW Forever (seit Roster 0.9.0), Berufe (seit 0.10.0).
  *
  * Spezialisierungen: IDs und Zuordnung zur Klasse aus der Blizzard-API (`/data/wow/playable-class/{id}`, Abruf
  * 2026-12-11, `tests/fixtures/blizzard-forever/playable-class-*.json`; der Build prüft die Tabelle dagegen). Namen als
@@ -60,6 +60,14 @@ final class GameData
      */
     public const ROLE_IMAGES = [self::ROLE_TANK => 'tank', self::ROLE_HEALER => 'healer', self::ROLE_DAMAGE => 'damage'];
 
+    /**
+     * Berufe in WoW Forever (ab Roster 0.10.0) in der Reihenfolge der API (`/data/wow/profession/index`, Abruf
+     * 2026-12-11, `tests/fixtures/blizzard-forever/profession-index-de.json` und `-en.json`; der Build prüft die Liste
+     * dagegen). Namen als Sprachvariablen `wcf.lootandorder.profession.<id>`, weil die Charakter-API Berufsnamen trotz
+     * `locale=de_DE` englisch liefert. Nicht aufgenommen: 2933 („Test Profession [DNT]“, im deutschen Index ohne Namen).
+     */
+    public const PROFESSIONS = [197, 185, 165, 393, 333, 186, 164, 202, 356, 171, 182, 129];
+
     private function __construct()
     {
     }
@@ -95,6 +103,34 @@ final class GameData
     public static function isRole(string $role): bool
     {
         return \in_array($role, self::ROLES, true);
+    }
+
+    /**
+     * Vorgabe der Höchststufe (ACP-Option `lootandorder_max_level`, ab 0.10.0): Die Klassen-Erfolge in Forever enden bei
+     * Stufe 60 (Erfolg 61999, API 2026-12-11) – ein Indiz, keine Angabe von Blizzard.
+     */
+    public const DEFAULT_MAX_LEVEL = 60;
+
+    /**
+     * Anteil einer Stufe an der Höchststufe in Prozent (0–100) für den Balken im Roster; ungültige Höchststufe wie die
+     * Vorgabe.
+     */
+    public static function levelPercent(int $level, int $maxLevel): int
+    {
+        if ($maxLevel < 1) {
+            $maxLevel = self::DEFAULT_MAX_LEVEL;
+        }
+
+        return \max(0, \min(100, (int)\floor(100 * $level / $maxLevel)));
+    }
+
+    /**
+     * Ob für den Beruf eine Sprachvariable `wcf.lootandorder.profession.<id>` existiert (sonst gilt der Name aus der
+     * API).
+     */
+    public static function isKnownProfession(int $professionID): bool
+    {
+        return \in_array($professionID, self::PROFESSIONS, true);
     }
 
     /**

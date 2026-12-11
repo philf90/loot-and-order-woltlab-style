@@ -10,7 +10,7 @@ use wcf\system\WCF;
  * Aufbereitung gespeicherter Armory-Daten (ArmoryData) für die Anzeige (ab Roster 0.8.3): Ausrüstungsplätze mit
  * Symbolen, formatierte Werte, Berufe, Talentpunkte. Bis 0.8.2 private Methoden von LootAndOrderCharacterPage; jetzt
  * öffentlich, damit das Bewerbungspaket dieselbe Darstellung nutzt (Templates __lootAndOrderArmoryDoll und
- * __lootAndOrderArmoryPanels). Verhalten unverändert.
+ * __lootAndOrderArmoryPanels). Verhalten unverändert; ab 0.10.0 Berufsnamen in der Sprache des Betrachters.
  *
  * @license MIT
  */
@@ -108,7 +108,9 @@ final class ArmoryView
     }
 
     /**
-     * Berufe mit Anteil der Fertigkeit am Höchstwert in Prozent (für den Balken).
+     * Berufe mit Anteil der Fertigkeit am Höchstwert in Prozent (für den Balken) und, ab 0.10.0, dem Namen in der
+     * Sprache des Betrachters (`label`): bei bekannter Berufs-ID aus der Sprachvariable, sonst der Name aus der API
+     * (englisch; auch für gespeicherte Daten vor 0.10.0 ohne `id`).
      *
      * @param list<array> $professions
      * @return list<array>
@@ -116,9 +118,34 @@ final class ArmoryView
     public static function professions(array $professions): array
     {
         return \array_map(
-            static fn (array $p) => $p + ['percent' => $p['max'] > 0 ? \min(100, (int)\round(100 * $p['skill'] / $p['max'])) : 0],
+            static fn (array $p) => $p + [
+                'percent' => $p['max'] > 0 ? \min(100, (int)\round(100 * $p['skill'] / $p['max'])) : 0,
+                'label' => self::professionName(\is_int($p['id'] ?? null) ? $p['id'] : 0, (string)$p['name']),
+            ],
             $professions
         );
+    }
+
+    /**
+     * Wert mit Balken (Template __lootAndOrderMeter, ab 0.10.0): Fertigkeit im Berufe-Verzeichnis, Stufe im Roster.
+     * `$text` ist unkodiert; das Template kodiert es. Der Balken ist nur Beiwerk (aria-hidden), der Text bleibt der Inhalt.
+     */
+    public static function meter(string $text, int $percent): string
+    {
+        return WCF::getTPL()->render('wcf', '__lootAndOrderMeter', [
+            'meterText' => $text,
+            'meterPercent' => \max(0, \min(100, $percent)),
+        ]);
+    }
+
+    /**
+     * Name eines Berufs in der Sprache des Betrachters; für unbekannte IDs der übergebene Name aus der API (ab 0.10.0).
+     */
+    public static function professionName(int $professionID, string $apiName): string
+    {
+        return GameData::isKnownProfession($professionID)
+            ? WCF::getLanguage()->get('wcf.lootandorder.profession.' . $professionID)
+            : $apiName;
     }
 
     /**

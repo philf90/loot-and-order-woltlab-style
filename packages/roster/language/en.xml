@@ -25,6 +25,8 @@
 			<item name="wcf.acp.option.lootandorder_guild_rank_names.members"><![CDATA[{if $members == 0}currently no member{elseif $members == 1}1 member{else}{#$members} members{/if}]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_rank_names.noRanks"><![CDATA[No guild sync yet: the member counts appear after the first successful sync (overview “Characters (Loot & Order)”). Names can already be entered.]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_slug.description"><![CDATA[Lowercase guild name with hyphens, e.g. <kbd>loot-and-order</kbd>. Leave empty to disable the guild sync.]]></item>
+			<item name="wcf.acp.option.lootandorder_max_level"><![CDATA[Level cap]]></item>
+			<item name="wcf.acp.option.lootandorder_max_level.description"><![CDATA[Reference for the bar in the “Level” column of the guild roster. The Blizzard API does not state a level cap; the class achievements in World of Warcraft: Forever end at level 60.]]></item>
 		</category>
 		<category name="wcf.acp.menu">
 			<item name="wcf.acp.menu.link.lootandorder.characters"><![CDATA[Characters (Loot & Order)]]></item>
@@ -33,7 +35,7 @@
 		<category name="wcf.acp.group">
 			<item name="wcf.acp.group.option.category.user.lootandorder"><![CDATA[Loot & Order]]></item>
 			<item name="wcf.acp.group.option.user.lootandorder.canViewRoster"><![CDATA[Can view the guild roster]]></item>
-			<item name="wcf.acp.group.option.user.lootandorder.canViewRoster.description"><![CDATA[Page “Guild Roster”: all guild members with level, class, race and rank, and the username for linked characters.]]></item>
+			<item name="wcf.acp.group.option.user.lootandorder.canViewRoster.description"><![CDATA[Page “Guild Roster”: all guild members with level, class, race and rank, and the username for linked characters. From 0.10.0 also the page “Professions” and the box “Level-ups”.]]></item>
 			<item name="wcf.acp.group.option.category.admin.user.lootandorder"><![CDATA[Loot & Order]]></item>
 			<item name="wcf.acp.group.option.admin.lootandorder.canAssignCharacters"><![CDATA[Can assign characters to users]]></item>
 			<item name="wcf.acp.group.option.admin.lootandorder.canAssignCharacters.description"><![CDATA[Fallback for members without a Battle.net link: ACP page “Assign characters (Loot & Order)”. Requires access to the administration panel.]]></item>
@@ -99,7 +101,7 @@
 			<item name="wcf.acp.lootandorder.profileRefresh.counts"><![CDATA[{#$checked} queried: {#$updated} refreshed, {#$notFound} not found, {#$idMismatch} with a different ID, {#$invalid} unreadable; {#$expired} deleted]]></item>
 			<item name="wcf.acp.lootandorder.profileRefresh.backlog"><![CDATA[Pending]]></item>
 			<item name="wcf.acp.lootandorder.profileRefresh.backlogValue"><![CDATA[{#$due} characters with data older than {#$refreshDays} days, {#$expiringSoon} of them due for deletion within {#$warningDays} days]]></item>
-			<item name="wcf.acp.lootandorder.profileRefresh.armoryExpired"><![CDATA[{#$armoryExpired} armory entries (data and images) older than {#$expireDays} days deleted]]></item>
+			<item name="wcf.acp.lootandorder.profileRefresh.armoryExpired"><![CDATA[{#$armoryExpired} armory entries (data, images and professions) older than {#$expireDays} days deleted]]></item>
 			<item name="wcf.acp.lootandorder.armoryRefresh"><![CDATA[Armory in the background]]></item>
 			<item name="wcf.acp.lootandorder.armoryRefresh.description"><![CDATA[Every 15 minutes, up to {#$batch} characters whose armory data is missing or older than {#$refreshMinutes} minutes are fetched from Blizzard (at most {#$timeBudget} seconds per run); the armory page shows the stored data without waiting. If Blizzard does not find a character, the next attempt follows after {#$retryHours} hours. If the data is older than {#$maxAgeHours} hours, the page fetches it itself.]]></item>
 			<item name="wcf.acp.lootandorder.armoryRefresh.result.ok"><![CDATA[successful]]></item>
@@ -191,6 +193,27 @@
 			<item name="wcf.lootandorder.specialization.574"><![CDATA[Balance]]></item>
 			<item name="wcf.lootandorder.specialization.134"><![CDATA[Feral Combat]]></item>
 			<item name="wcf.lootandorder.specialization.573"><![CDATA[Restoration]]></item>
+			<item name="wcf.lootandorder.profession.197"><![CDATA[Tailoring]]></item>
+			<item name="wcf.lootandorder.profession.185"><![CDATA[Cooking]]></item>
+			<item name="wcf.lootandorder.profession.165"><![CDATA[Leatherworking]]></item>
+			<item name="wcf.lootandorder.profession.393"><![CDATA[Skinning]]></item>
+			<item name="wcf.lootandorder.profession.333"><![CDATA[Enchanting]]></item>
+			<item name="wcf.lootandorder.profession.186"><![CDATA[Mining]]></item>
+			<item name="wcf.lootandorder.profession.164"><![CDATA[Blacksmithing]]></item>
+			<item name="wcf.lootandorder.profession.202"><![CDATA[Engineering]]></item>
+			<item name="wcf.lootandorder.profession.356"><![CDATA[Fishing]]></item>
+			<item name="wcf.lootandorder.profession.171"><![CDATA[Alchemy]]></item>
+			<item name="wcf.lootandorder.profession.182"><![CDATA[Herbalism]]></item>
+			<item name="wcf.lootandorder.profession.129"><![CDATA[First Aid]]></item>
+			<item name="wcf.lootandorder.profession"><![CDATA[Profession]]></item>
+			<item name="wcf.lootandorder.profession.skill"><![CDATA[Skill]]></item>
+			<item name="wcf.lootandorder.profession.type"><![CDATA[Type]]></item>
+			<item name="wcf.lootandorder.profession.type.primary"><![CDATA[Primary]]></item>
+			<item name="wcf.lootandorder.profession.type.secondary"><![CDATA[Secondary]]></item>
+			<item name="wcf.lootandorder.professions.description"><![CDATA[Professions of all guild members according to Battle.net, with the skill of the current tier. The data comes from the armory and is refreshed about every 45 minutes. A player is only shown for characters a member of this forum has linked.]]></item>
+			<item name="wcf.lootandorder.professions.lastUpdate"><![CDATA[Last armory fetch:]]></item>
+			<item name="wcf.lootandorder.professions.noData"><![CDATA[No profession data yet. It appears once the armory of the guild members has been fetched (in the background every 15 minutes).]]></item>
+			<item name="wcf.lootandorder.levelUps.item"><![CDATA[Level {#$oldLevel} → {#$newLevel}]]></item>
 			<item name="wcf.lootandorder.class.1"><![CDATA[Warrior]]></item>
 			<item name="wcf.lootandorder.class.2"><![CDATA[Paladin]]></item>
 			<item name="wcf.lootandorder.class.3"><![CDATA[Hunter]]></item>

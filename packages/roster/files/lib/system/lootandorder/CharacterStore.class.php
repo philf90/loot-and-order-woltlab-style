@@ -16,6 +16,8 @@ use wcf\system\WCF;
  *   Zuordnung durch Offiziere.
  * - Ein Battle.net-Konto ist höchstens mit einem Benutzer verknüpft.
  * - Charaktere ohne Gildenzugehörigkeit und ohne Zuordnung werden nicht aufbewahrt.
+ * - Ab 0.10.0: Jeder Schreibweg mit Stufe (applyGuildRoster(), upsertCharacters()) vergleicht vorher die gespeicherte
+ *   Stufe und hält Aufstiege fest (detectLevelUps()); Löschung nach LEVEL_UP_AGE (ProfileRefresh).
  *
  * @license MIT
  */
@@ -24,6 +26,11 @@ final class CharacterStore
     public const VERIFICATION_BATTLENET = 'battlenet';
 
     public const VERIFICATION_OFFICER = 'officer';
+
+    /**
+     * Aufbewahrung der Aufstiege (Entscheidung des Inhabers 2026-12-11: 30 Tage).
+     */
+    public const LEVEL_UP_AGE = 30 * 86400;
 
     /**
      * Benutzer, mit dem dieses Battle.net-Konto verknüpft ist, oder null.
@@ -64,6 +71,7 @@ final class CharacterStore
         if ($characters === []) {
             return [];
         }
+        $known = self::getLevels($region, \array_column($characters, 'blizzardCharacterID'));
 
         $sql = "INSERT INTO wcf1_lootandorder_character
                             (region, blizzardCharacterID, slug, name, surname, level, classID, raceID, faction,
@@ -95,6 +103,7 @@ final class CharacterStore
                 $time,
             ]);
         }
+        self::recordLevelUps(self::detectLevelUps($known, $characters), $time);
 
         return self::getCharacterIDs($region, \array_column($characters, 'blizzardCharacterID'));
     }
@@ -112,6 +121,7 @@ final class CharacterStore
     {
         WCF::getDB()->beginTransaction();
         try {
+            $known = self::getLevels($region, \array_column($members, 'blizzardCharacterID'));
             $sql = "INSERT INTO wcf1_lootandorder_character
                                 (region, blizzardCharacterID, slug, name, surname, level, classID, raceID, faction,
                                  guildRank, lastRosterSeen, rosterMissingCount, lastUpdate, time)
@@ -146,6 +156,7 @@ final class CharacterStore
                     $time,
                 ]);
             }
+            self::recordLevelUps(self::detectLevelUps($known, $members), $time);
 
             $conditions = new PreparedStatementConditionBuilder();
             $conditions->add('region = ?', [$region]);
@@ -604,6 +615,95 @@ final class CharacterStore
                 WHERE   characterID = ?";
         $statement = WCF::getDB()->prepare($sql);
         $statement->execute([$time, $status, $characterID]);
+    }
+
+    /**
+     * Gespeicherte lokale ID und Stufe je Blizzard-Charakter-ID (nur bekannte Charaktere).
+     *
+     * @param list<int> $blizzardCharacterIDs
+     * @return array<int, array{characterID: int, level: int}>
+     */
+    private static function getLevels(string $region, array $blizzardCharacterIDs): array
+    {
+        if ($blizzardCharacterIDs === []) {
+            return [];
+        }
+
+        $conditions = new PreparedStatementConditionBuilder();
+        $conditions->add('region = ?', [$region]);
+        $conditions->add('blizzardCharacterID IN (?)', [$blizzardCharacterIDs]);
+        $sql = "SELECT  blizzardCharacterID, characterID, level
+                FROM    wcf1_lootandorder_character
+                {$conditions}";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute($conditions->getParameters());
+        $levels = [];
+        while ($row = $statement->fetchArray()) {
+            $levels[(int)$row['blizzardCharacterID']] = [
+                'characterID' => (int)$row['characterID'],
+                'level' => (int)$row['level'],
+            ];
+        }
+
+        return $levels;
+    }
+
+    /**
+     * Aufstiege aus dem Vergleich der gespeicherten mit den neuen Stufen (ohne Datenbank, für den Logiktest):
+     * nur bekannte Charaktere mit 0 < alte Stufe < neue Stufe. Ein Sprung über mehrere Stufen ergibt einen Eintrag;
+     * neue Charaktere und sinkende Stufen ergeben keinen.
+     *
+     * @param array<int, array{characterID: int, level: int}> $known Ergebnis von getLevels()
+     * @param list<array> $characters Datensätze aus CharacterData (blizzardCharacterID, level)
+     * @return list<array{characterID: int, oldLevel: int, newLevel: int}>
+     */
+    public static function detectLevelUps(array $known, array $characters): array
+    {
+        $levelUps = [];
+        foreach ($characters as $character) {
+            $old = $known[$character['blizzardCharacterID']] ?? null;
+            if ($old === null || $old['level'] <= 0 || $character['level'] <= $old['level']) {
+                continue;
+            }
+            $levelUps[$old['characterID']] = [
+                'characterID' => $old['characterID'],
+                'oldLevel' => $old['level'],
+                'newLevel' => $character['level'],
+            ];
+        }
+
+        return \array_values($levelUps);
+    }
+
+    /**
+     * @param list<array{characterID: int, oldLevel: int, newLevel: int}> $levelUps
+     */
+    private static function recordLevelUps(array $levelUps, int $time): void
+    {
+        if ($levelUps === []) {
+            return;
+        }
+
+        $sql = "INSERT IGNORE INTO  wcf1_lootandorder_character_level_up
+                                    (characterID, oldLevel, newLevel, time)
+                VALUES              (?, ?, ?, ?)";
+        $statement = WCF::getDB()->prepare($sql);
+        foreach ($levelUps as $levelUp) {
+            $statement->execute([$levelUp['characterID'], $levelUp['oldLevel'], $levelUp['newLevel'], $time]);
+        }
+    }
+
+    /**
+     * Löscht Aufstiege, die vor $before festgehalten wurden (LEVEL_UP_AGE); liefert die Anzahl.
+     */
+    public static function deleteLevelUps(int $before): int
+    {
+        $sql = "DELETE FROM wcf1_lootandorder_character_level_up
+                WHERE       time < ?";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute([$before]);
+
+        return $statement->getAffectedRows();
     }
 
     /**

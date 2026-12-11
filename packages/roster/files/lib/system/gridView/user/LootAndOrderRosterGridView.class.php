@@ -10,7 +10,6 @@ use wcf\system\gridView\AbstractGridView;
 use wcf\system\gridView\GridViewColumn;
 use wcf\system\gridView\renderer\DefaultColumnRenderer;
 use wcf\system\gridView\renderer\ILinkColumnRenderer;
-use wcf\system\gridView\renderer\NumberColumnRenderer;
 use wcf\system\gridView\renderer\UserLinkColumnRenderer;
 use wcf\system\lootandorder\ArmoryView;
 use wcf\system\lootandorder\BlizzardApiClient;
@@ -24,7 +23,8 @@ use wcf\util\StringUtil;
 
 /**
  * Gilden-Roster: alle Mitglieder laut letztem Gildenabgleich mit Stufe, Klasse, Volk, Rang und – falls verknüpft – dem
- * Benutzer sowie (ab 0.9.0) der vom Besitzer gewählten Rolle und Spezialisierung. Klasse und Volk mit Symbol (ab 0.9.0,
+ * Benutzer sowie (ab 0.9.0) der vom Besitzer gewählten Rolle und Spezialisierung, ab 0.10.0 die Stufe mit Balken zur
+ * Höchststufe. Klasse und Volk mit Symbol (ab 0.9.0,
  * gespeichert vom Gildenabgleich, CharacterArmory::storeGameIcons()). Sortier- und filterbar (Grid View des Core, ab 6.2). Sichtbar mit dem Gruppenrecht
  * `user.lootandorder.canViewRoster`; die Prüfung steht in isAccessible(), weil der Core die Zeilen auch über eine
  * eigene Schnittstelle nachlädt (`core/grid-views/…`).
@@ -74,11 +74,21 @@ final class LootAndOrderRosterGridView extends AbstractGridView
                             . StringUtil::encodeHTML($row->getTitle()) . '</a>';
                     }
                 }),
+            // Stufe mit Balken im Verhältnis zur Höchststufe (ab 0.10.0, ACP-Option lootandorder_max_level)
             GridViewColumn::for('level')
                 ->label('wcf.lootandorder.character.level')
                 ->sortable()
                 ->filter(new IntegerFilter('level', 'wcf.lootandorder.character.level', '', 0, 255))
-                ->renderer(new NumberColumnRenderer()),
+                ->renderer(new class extends DefaultColumnRenderer {
+                    #[\Override]
+                    public function render(mixed $value, DatabaseObject $row): string
+                    {
+                        \assert($row instanceof Character);
+                        $maxLevel = \defined('LOOTANDORDER_MAX_LEVEL') ? (int)\LOOTANDORDER_MAX_LEVEL : GameData::DEFAULT_MAX_LEVEL;
+
+                        return ArmoryView::meter((string)$row->level, GameData::levelPercent($row->level, $maxLevel));
+                    }
+                }),
             GridViewColumn::for('classID')
                 ->label('wcf.lootandorder.character.class')
                 ->filter(new SelectFilter($this->getOptions('classID', 'class'), 'classID', 'wcf.lootandorder.character.class', '', false))

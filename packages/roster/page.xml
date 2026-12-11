@@ -27,6 +27,20 @@
 				<title>Guild Roster</title>
 			</content>
 		</page>
+		<!-- Berufe-Verzeichnis (ab 0.10.0): Berufe der Gildenmitglieder aus dem Armory-Abruf; Recht wie das Roster -->
+		<page identifier="de.pf90.lootandorder.roster.ProfessionList">
+			<pageType>system</pageType>
+			<controller>wcf\page\LootAndOrderProfessionListPage</controller>
+			<name language="de">Berufe</name>
+			<name language="en">Professions</name>
+			<permissions>user.lootandorder.canViewRoster</permissions>
+			<content language="de">
+				<title>Berufe</title>
+			</content>
+			<content language="en">
+				<title>Professions</title>
+			</content>
+		</page>
 		<!-- Spezialisierung und Rolle eines eigenen Charakters (ab 0.9.0); nur der verknüpfte Benutzer, prüft
 		     LootAndOrderCharacterEditForm -->
 		<page identifier="de.pf90.lootandorder.roster.CharacterEdit">

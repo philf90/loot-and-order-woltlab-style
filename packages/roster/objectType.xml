@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Box-Controller der Box „Aufstiege“ (ab 0.10.0, box.xml) -->
+<data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/objectType.xsd">
+	<import>
+		<type>
+			<name>de.pf90.lootandorder.roster.levelUps</name>
+			<definitionname>com.woltlab.wcf.boxController</definitionname>
+			<classname>wcf\system\box\LootAndOrderLevelUpBoxController</classname>
+		</type>
+	</import>
+</data>

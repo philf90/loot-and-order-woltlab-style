@@ -66,6 +66,17 @@ tw:wcf.acp.option.lootandorder_region.tw]]></selectoptions>
 				<optiontype>lootAndOrderGuildRankNames</optiontype>
 				<showorder>2</showorder>
 			</option>
+			<!-- ab 0.10.0: Höchststufe für den Balken in der Roster-Spalte „Stufe“. Vorgabe 60: Die Klassen-Erfolge in
+			     Forever enden bei Stufe 60 (Erfolg 61999, API 2026-12-11) – ein Indiz, keine Angabe von Blizzard; deshalb
+			     einstellbar. Grenze 255 wie die Spalte level (tinyint). -->
+			<option name="lootandorder_max_level">
+				<categoryname>lootandorder.guild</categoryname>
+				<optiontype>integer</optiontype>
+				<defaultvalue>60</defaultvalue>
+				<minvalue>1</minvalue>
+				<maxvalue>255</maxvalue>
+				<showorder>3</showorder>
+			</option>
 		</options>
 	</import>
 </data>

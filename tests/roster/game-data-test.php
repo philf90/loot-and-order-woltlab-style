@@ -1,6 +1,7 @@
 <?php
 // Logiktest für GameData (Spezialisierungen und Rollen, ab Roster 0.9.0), ohne Core. Tabelle gegen die API-Fixtures
-// tests/fixtures/blizzard-forever/playable-class-*.json und specializations.json.
+// tests/fixtures/blizzard-forever/playable-class-*.json und specializations.json; Berufe (ab 0.10.0) gegen
+// profession-index-de.json und -en.json.
 // Aufruf: php tests/roster/game-data-test.php [<lib-Verzeichnis>]   (Exit-Code 0 = alle Prüfungen bestanden)
 declare(strict_types=1);
 
@@ -101,6 +102,18 @@ $check(GameData::suggestSpecialization(2, [['name' => 'Heilig', 'points' => 10],
 $check(GameData::suggestSpecialization(2, [], $names) === null && GameData::suggestSpecialization(2, [['name' => 'Heilig', 'points' => 0]], $names) === null, 'no points: no suggestion');
 $check(GameData::suggestSpecialization(2, [['name' => 'Waffen', 'points' => 31, 'id' => 26]], $names) === null, 'foreign tree ignored');
 $check(GameData::suggestSpecialization(5, [['name' => 'Heilig', 'points' => 31]], [56 => ['Heilig']]) === 56, 'same name in another class (priest Heilig)');
+
+// 5) Berufe (ab 0.10.0): Liste wie /data/wow/profession/index (de und en), ohne den Test-Beruf 2933
+foreach (['de', 'en'] as $lang) {
+    $ids = array_column(array_filter(
+        $json("profession-index-{$lang}.json")['professions'],
+        static fn (array $p): bool => $p['id'] !== 2933
+    ), 'id');
+    $check(GameData::PROFESSIONS === array_values($ids), "professions as in profession-index-{$lang}.json");
+}
+$check(count(GameData::PROFESSIONS) === 12, '12 professions');
+$check(GameData::isKnownProfession(186) && GameData::isKnownProfession(129), 'Bergbau, Erste Hilfe known');
+$check(!GameData::isKnownProfession(2933) && !GameData::isKnownProfession(0), 'test profession and 0 unknown');
 
 echo "game-data-test: {$checks} checks, {$failed} failed\n";
 exit($failed === 0 ? 0 : 1);

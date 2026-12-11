@@ -52,3 +52,14 @@ nichts Personenbezogenes). Grundlage von `GameData::SPECIALIZATIONS` und der Spr
 | `specializations.json` | `/data/wow/playable-specialization/index`, `locale=de_DE` (27 Spezialisierungen) |
 | `specializations-en.json` | dasselbe mit `locale=en_US` |
 | `playable-class-<id>.json` | `/data/wow/playable-class/{id}`, `locale=de_DE`, für die 9 Klassen (je 3 Spezialisierungen unter `specializations`) |
+
+Berufe (Roster 0.10.0): echte Antworten vom 2026-12-11 (`static-forever-eu`, inhaltlich unverändert und wie die übrigen
+Dateien eingerückt – Spieldaten, nichts Personenbezogenes). Grundlage von `GameData::PROFESSIONS` und der
+Sprachvariablen `wcf.lootandorder.profession.<id>`; der Build und `tests/roster/game-data-test.php` prüfen beides
+dagegen. 12 Berufe mit Namen; die ID 2933 heißt in `en_US` „Test Profession [DNT]“ und hat in `de_DE` keinen Namen, sie
+ist nicht aufgenommen.
+
+| Datei | Abruf |
+|---|---|
+| `profession-index-de.json` | `/data/wow/profession/index`, `locale=de_DE` |
+| `profession-index-en.json` | dasselbe mit `locale=en_US` |

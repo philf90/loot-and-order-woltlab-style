@@ -40,7 +40,7 @@
 				<ul class="lootAndOrderArmory__professions">
 					{foreach from=$professions item=profession}
 						<li class="lootAndOrderArmory__profession{if !$profession[primary]} lootAndOrderArmory__profession--secondary{/if}">
-							<span class="lootAndOrderArmory__professionName">{$profession[name]}</span>
+							<span class="lootAndOrderArmory__professionName">{$profession[label]}</span>
 							<span class="lootAndOrderArmory__professionSkill">{lang skill=$profession[skill] max=$profession[max]}wcf.lootandorder.armory.professionSkill{/lang}</span>
 							<span class="lootAndOrderArmory__bar" aria-hidden="true"><span style="width: {$profession[percent]}%"></span></span>
 						</li>

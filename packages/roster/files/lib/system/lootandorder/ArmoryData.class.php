@@ -370,9 +370,11 @@ final class ArmoryData
     }
 
     /**
-     * Berufe mit Skill der letzten Stufe; Hauptberufe zuerst, dann Nebenberufe, je in der Reihenfolge der API.
+     * Berufe mit Skill der letzten Stufe; Hauptberufe zuerst, dann Nebenberufe, je in der Reihenfolge der API. Ab 0.10.0
+     * mit der Berufs-ID (`profession.id`, für deutsche Namen und das Berufe-Verzeichnis; `null`, wenn die API keine
+     * liefert). Ältere gespeicherte Daten ohne `id` bleiben gültig (VERSION unverändert, docs/roster-0.10.0-plan.md §2).
      *
-     * @return list<array{name: string, skill: int, max: int, primary: bool}>
+     * @return list<array{id: ?int, name: string, skill: int, max: int, primary: bool}>
      */
     public static function professions(?array $data): array
     {
@@ -387,7 +389,9 @@ final class ArmoryData
                 if (!\is_int($tier['skill_points'] ?? null) || !\is_int($tier['max_skill_points'] ?? null)) {
                     continue;
                 }
+                $id = $profession['profession']['id'] ?? null;
                 $result[] = [
+                    'id' => \is_int($id) && $id > 0 ? $id : null,
                     'name' => $name,
                     'skill' => $tier['skill_points'],
                     'max' => $tier['max_skill_points'],

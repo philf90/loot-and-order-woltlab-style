@@ -64,3 +64,55 @@
 		vertical-align: middle;
 	}
 }
+
+/* Wert mit Balken (ab 0.10.0, Template __lootAndOrderMeter): Fertigkeit im Berufe-Verzeichnis, Stufe im Gilden-Roster.
+   Balken wie in der Armory (lootAndOrderArmory__bar), schmaler und unter dem Wert */
+.lootAndOrderMeter {
+	display: inline-flex;
+	flex-direction: column;
+	gap: 3px;
+	min-width: 60px;
+}
+
+.lootAndOrderMeter__value {
+	font-variant-numeric: tabular-nums;
+}
+
+.lootAndOrderMeter__bar {
+	background-color: var(--wcfContentBorderInner);
+	border-radius: 2px;
+	display: block;
+	height: 4px;
+	overflow: hidden;
+
+	> span {
+		background-color: var(--wcfButtonPrimaryBackground);
+		display: block;
+		height: 100%;
+	}
+}
+
+/* Box „Aufstiege“ (ab 0.10.0, Template boxLootAndOrderLevelUps) */
+.lootAndOrderLevelUps {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.lootAndOrderLevelUps__item {
+	align-items: center;
+	display: flex;
+	gap: 8px;
+	min-width: 0;
+}
+
+.lootAndOrderLevelUps__text {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.lootAndOrderLevelUps__meta {
+	color: var(--wcfContentDimmedText);
+	font-size: var(--wcfFontSizeSmall);
+}

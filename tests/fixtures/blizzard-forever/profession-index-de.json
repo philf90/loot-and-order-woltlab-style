@@ -1,0 +1,100 @@
+{
+ "_links": {
+  "self": {
+   "href": "https://eu.api.blizzard.com/data/wow/profession/?namespace=static-1.60.1_70399-forever-eu"
+  }
+ },
+ "professions": [
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/profession/197?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Schneiderei",
+   "id": 197
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/profession/185?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Kochkunst",
+   "id": 185
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/profession/165?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Lederverarbeitung",
+   "id": 165
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/profession/393?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Kürschnerei",
+   "id": 393
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/profession/333?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Verzauberkunst",
+   "id": 333
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/profession/186?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Bergbau",
+   "id": 186
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/profession/164?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Schmiedekunst",
+   "id": 164
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/profession/202?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Ingenieurskunst",
+   "id": 202
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/profession/356?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Angeln",
+   "id": 356
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/profession/171?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Alchimie",
+   "id": 171
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/profession/182?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Kräuterkunde",
+   "id": 182
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/profession/129?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Erste Hilfe",
+   "id": 129
+  },
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/profession/2933?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": null,
+   "id": 2933
+  }
+ ]
+}

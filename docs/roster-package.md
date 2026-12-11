@@ -5,7 +5,9 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.9.0 (Spezialisierung und Rolle je Charakter, Symbole im Gilden-Roster und auf der Armory-Seite) gebaut und
+Stand: **0.10.0 (Seite „Berufe“, Stufenbalken, Box „Aufstiege“) gebaut und lokal getestet (2026-12-11; Abschnitte
+„Versionshinweise 0.10.0“ und „Tests 0.10.0“) und auf der Testinstanz installiert (2026-12-11, Update von Paket 18;
+Abschnitt „0.10.0 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-11: „Freigegeben“ auf die Bitte um Abnahme).** Davor: **0.9.0 (Spezialisierung und Rolle je Charakter, Symbole im Gilden-Roster und auf der Armory-Seite) gebaut und
 lokal getestet (2026-12-11; Abschnitte „Versionshinweise 0.9.0“ und „Tests 0.9.0“) und auf der Testinstanz installiert
 (2026-12-11, Update von Paket 18; Abschnitt „0.9.0 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-11: „Roster 0.9.0 und Bewerbungen 0.2.3 abgenommen, PR vorbereiten“), veröffentlicht (PR #13, `releases/roster/0.9.0/`,
 Tag `roster-v0.9.0`) und auf der Zielseite installiert (2026-12-11, Update von Paket 13; Abschnitt „0.9.0 auf der
@@ -35,6 +37,8 @@ Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 C
 - 0.8.4: Klassen-Symbole (Blizzard-API) und Volks-Symbole (Blizzards Bildserver) lokal speichern und ausliefern.
 - 0.9.0: Spezialisierung und Rolle je Charakter (nur gültige Kombinationen, nur der Besitzer); Rolle und Symbole von
   Klasse und Volk im Gilden-Roster und auf der Armory-Seite; Rollen-Symbole des Inhabers.
+- 0.10.0: Seite „Berufe“ (Verzeichnis nach Beruf), Stufe mit Balken zur Höchststufe im Roster, Aufstiege mit Box
+  auf Dashboard und Roster; deutsche Berufsnamen in der Armory.
 
 Entscheidungen des Projektverantwortlichen vom 2026-12-09 zu den offenen Punkten:
 - Gastzugriff: „Es ist richtig, dass jeder das Roster sehen kann“. Der Wert „ja“ für die Gruppe „Jeder“ auf der
@@ -100,6 +104,27 @@ Danach nur lesend geprüft.
 
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
+
+## 0.10.0 auf der Testinstanz (2026-12-11)
+
+Freigabe: „Ja“ auf die Frage nach Installation und lesender Prüfung (2026-12-11). Archiv aus dem CI-Lauf 48808194627
+(Commit `a04ca19`), SHA-256 `c19f7f27…` = lokal getesteter Build (125 863 Byte). Konto `claude_test`,
+`LO_POST_GAP_MS=20000`. Ausgegeben wurden nur Zählwerte, keine Charakternamen.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 15:19:31–15:22:24 | `install-package.cjs` (Paket 18: 0.9.0 → 0.10.0) | 8 POST (Anmeldung, Hochladen, 6 Installationsschritte) mit HTTP 200, `step=success`; Paketliste 0.10.0; 0 Seitenfehler |
+| 15:22:58–15:23:13 | Gast, nur GET (1440 px und iPhone 13) | Berufe 200, Spalten Beruf, Name, Fertigkeit, Art, Spieler; 21 Zeilen mit 21 Balken, nur deutsche Namen (10 Berufe), 10 Haupt- und 11 Nebenberufe, Fertigkeit absteigend; Filter Hauptberuf 10 Zeilen. Der Armory-Cronjob war nach dem Update schon gelaufen (nicht von mir ausgelöst). Roster 200, 7 Zeilen, 7 Stufenbalken, Breite je Zeile = Stufe ÷ 60 abgerundet; Menüpunkt „Berufe“ vorhanden. Box „Aufstiege“ auf Dashboard und Roster mit 1 echten Eintrag („Stufe 51 → 52“), Klassensymbol geladen. Armory: 7 Seiten mit Berufen, 5 deutsch, 2 noch englisch (Stand von vor dem Update). Keine Überbreite, 0 Skript- und HTTP-Fehler, keine fremden Hosts |
+| 15:23:43–15:23:47 | `claude_test`, nach der Anmeldung nur GET | ACP-Option „Höchststufe“ (Kategorie `option/101/`) mit Wert 60, Grenzen 1/255; Box „Aufstiege“ in der Box-Liste des ACP; **0 POST nach der Anmeldung**. Bewerbungsliste 200 mit 0 Bewerbungen für dieses Konto, daher keine Bewerbungs-Armory prüfbar |
+| 15:39:22–15:39:48 | Gast, nur GET (Nachprüfung nach dem nächsten Armory-Lauf) | alle 7 Armory-Seiten mit deutschen Berufsnamen, 0 englische; Berufe 29 Zeilen, 29 Balken; übrige Werte wie oben; 0 Fehler |
+
+Die POST-Anfragen als Gast gehen an `BackgroundQueuePerform` (Core, wie unter 0.9.0 beschrieben).
+
+**Auf der Testinstanz nicht prüfbar:** die Armory einer Bewerbung mit gespeichertem Stand (das Konto sieht keine
+Bewerbung); eine Änderung der Höchststufe im ACP (wäre ein Schreibvorgang; lokal geprüft, 8/8).
+
+**Abnahme:** am 2026-12-11 vom Inhaber („Freigegeben“ auf die Bitte, Seite „Berufe“, Stufenbalken und Box auf der
+Testinstanz abzunehmen). Danach PR; Installation auf der Zielseite nur mit eigener Freigabe.
 
 ## 0.9.0 auf der Zielseite (2026-12-11)
 
@@ -268,6 +293,90 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.10.0 (2026-12-11)
+
+Plan `docs/roster-0.10.0-plan.md`, freigegeben am 2026-12-11 („Ja, Plan freigegeben, Roster 0.10.0 umsetzen“);
+Entscheidungen zu O4 in `docs/guild-plugins-open-items.md` („Entscheidungen alle wie vorgeschlagen“). Nur das
+Roster-Paket ändert sich; das Bewerbungspaket bekommt die deutschen Berufsnamen über `ArmoryView` mit.
+
+- **Seite „Berufe“** (`LootAndOrderProfessionListPage`, Grid View `LootAndOrderProfessionGridView`) unter
+  „Mitglieder“: je Gildenmitglied und Beruf eine Zeile mit Beruf, Name (Verweis auf die Armory), Fertigkeit
+  (`192 / 225` mit Balken, sortierbar, Vorgabe absteigend), Art (Haupt- oder Nebenberuf) und Spieler (mit
+  Main-Kennzeichen). Filter: Beruf (nur vorhandene Berufe), Name, Art. Recht `user.lootandorder.canViewRoster` wie das
+  Roster (Prüfung in `isAccessible()`); Gäste nur, wenn das Recht für sie freigegeben ist. Im Kopf der Zeitpunkt des
+  letzten Armory-Abrufs; ohne Daten ein Hinweis statt einer leeren Tabelle.
+- **Berufszeilen** (neue Tabelle `wcf1_lootandorder_character_profession`): Der Armory-Abruf des Rosters
+  (`CharacterArmory::refresh()`) ersetzt nach dem Speichern der Armory die Zeilen des Charakters in einer Transaktion.
+  Antwort 404 bei den Berufen gilt als „keine Berufe“ (Zeilen weg); ein Fehler der API lässt die alten Zeilen stehen.
+  Berufe ohne ID werden nicht gespeichert. Die Armory der Bewerbungen schreibt nicht in diese Tabelle. Löschung nach
+  30 Tagen ohne neuen Abruf mit `CharacterArmory::deleteExpired()` (wie Armory und Bilder; die ACP-Meldung „… Armory-Einträge
+  (Daten, Bilder und Berufe) … gelöscht“ zählt die Berufszeilen mit), mit dem Charakter per Fremdschlüssel.
+- **Armory-Daten:** `ArmoryData::professions()` übernimmt `profession.id`. `ArmoryData::VERSION` bleibt 1, weil auch
+  `ApplicationArmory::read()` sie prüft. Ältere Stände ohne ID bleiben gültig: Die Armory zeigt bis zum nächsten Abruf
+  (Cronjob alle 15 Minuten, Stände älter als 45 Minuten) den englischen Namen aus der API, danach den deutschen; das
+  Verzeichnis füllt sich mit denselben Abrufen.
+- **Deutsche Berufsnamen:** 12 Sprachvariablen `wcf.lootandorder.profession.<id>` (de/en) aus zwei einmaligen
+  statischen Abrufen (`profession-index-de.json`, `profession-index-en.json`, 2026-12-11). Die ID 2933 („Test
+  Profession [DNT]“, ohne deutschen Namen) fehlt bewusst; unbekannte IDs zeigen den Namen aus der API. Zur Laufzeit
+  keine zusätzlichen Abrufe.
+- **Stufe zur Höchststufe:** Die Roster-Spalte „Stufe“ zeigt die Zahl und darunter einen Balken (`aria-hidden`),
+  Stufe ÷ Höchststufe, abgerundet, höchstens 100 %. Neue ACP-Option `lootandorder_max_level` (Kategorie Gilde,
+  Vorgabe 60, Grenzen 1–255). Sortierung und Filter der Spalte bleiben.
+- **Aufstiege** (neue Tabelle `wcf1_lootandorder_character_level_up`): Beide Schreibwege der Stufe
+  (`CharacterStore::applyGuildRoster()` stündlich und `upsertCharacters()` bei Armory-Abruf, 7-Tage-Auffrischung und
+  Battle.net-Verknüpfung) lesen vorher die gespeicherten Stufen und schreiben für bekannte Charaktere mit
+  `0 < alt < neu` einen Eintrag. Neue Charaktere und sinkende Stufen ergeben keinen; ein Sprung über mehrere Stufen
+  ergibt einen. Eindeutiger Schlüssel (Charakter, neue Stufe) mit `INSERT IGNORE`: dieselbe Stufe wird nicht doppelt
+  erfasst, auch nicht, wenn eine Quelle kurz einen älteren Stand liefert. Im Gildenabgleich steht das in dessen
+  Transaktion; `upsertCharacters()` hat wie bisher keine eigene. Löschung nach 30 Tagen im stündlichen Profil-Lauf
+  (`ProfileRefresh`), mit dem Charakter per Fremdschlüssel. Kein Verlauf vor dem Update.
+- **Box „Aufstiege“** (`box.xml`, `objectType.xml`, `LootAndOrderLevelUpBoxController`): die letzten 10 Aufstiege der
+  Gildenmitglieder aus 30 Tagen, neueste zuerst, je Eintrag Klassensymbol, Name, „Stufe 49 → 50“ und Zeit. Per
+  Vorgabe rechte Seitenleiste auf Dashboard und Gilden-Roster; über die Box-Verwaltung des Core anderen Seiten
+  zuordenbar. Die Anzahl steht in `box.xml` und ist im ACP nicht einstellbar (das ginge nur mit
+  `AbstractDatabaseObjectListBoxController`). Ohne Recht oder ohne Einträge erscheint die Box nicht.
+- **Build:** prüft die Berufsnamen beider Sprachen gegen die Fixtures und `GameData::PROFESSIONS`
+  (`game-data-test.php` 153 Prüfungen), validiert `objectType.xml` und `box.xml` gegen die XSD des Core (SHA-256
+  geprüft) und prüft Box-Controller, Object Type, Sichtbarkeitsseiten und Templates.
+- **Sprachen:** Option, 12 Berufe, Texte der Seite und der Box; die Beschreibung des Rechts nennt die Seite „Berufe“
+  und die Box.
+- Keine neuen Bilder; die Lizenz bleibt.
+- Paket (lokaler Build) 125 863 Byte, SHA-256 `c19f7f2713fed9e9412faba397ec415d7b69d36762fed50637e554f9df5b4914`
+  (= zuletzt lokal installiert und getestet).
+
+## Tests 0.10.0 (lokal, 2026-12-11)
+
+Lokale Instanz mit Core 6.2.9, Roster 0.9.0 und Bewerbungen 0.2.3; erfundene Charaktere (M01–M08). Update 0.9.0 →
+0.10.0 `step=success` (beide Tabellen, Box mit Sichtbarkeit Dashboard und Roster, `additionalData` mit `limit` 10,
+Option 60). Nach den Korrekturen unten wurde lokal die Versionsnummer in `wcf1_package` auf 0.9.0 zurückgesetzt und
+der endgültige Build erneut als Update eingespielt (`step=success`); danach alle 52 Dateien und 16 Templates
+byte-gleich mit dem Paket. Die lokalen API-Optionen waren leer; für `armory-refresh-test` wurden Platzhalter
+eingetragen (keine echten Zugangsdaten; Cron-Läufe danach enden lokal mit HTTP 401, Daten bleiben).
+
+| Prüfung | Ergebnis |
+|---|---|
+| Einheitstests (Build) | `game-data-test` 153/153 (12 Berufe gegen beide Fixtures, ohne 2933); `armory-data-test` 64/64 (IDs 186, 164, 185, 356, 129 für m01; ohne ID `null`); übrige Build-Tests unverändert grün |
+| `character-store-test.php` (Transaktion zurückgerollt) | 99/99 mit Platzhalter-Zugangsdaten (100/100 vorher ohne; die Prüfung „notConfigured“ läuft nur ohne Zugangsdaten). Neu: `detectLevelUps` ohne Datenbank; erster Abgleich ohne Einträge; +2 Stufen im Gildenabgleich = 1 Eintrag (alte/neue Stufe, Zeit); gleiche Stufe erneut kein Eintrag; niedrigere Stufe gespeichert, kein Eintrag; Profil-Abruf (`upsertCharacters`) erfasst m2; nach dem 30-Tage-Lauf Eintrag älter als 30 Tage gelöscht, neuerer bleibt. Lief mit leeren Charaktertabellen (vorher gesichert, danach eingespielt, Zeilen je Tabelle vorher und nachher gleich) |
+| `armory-refresh-test.php` (Guzzle-Handler mit Fixtures, Transaktion zurückgerollt) | 38/38. Neu: nach Lauf 1 Berufszeilen von m01, m03 (je 5) und m07 (2) genau wie in den Fixtures, m99 (nicht gefunden) keine; erneuter Abruf ersetzt (neue Zeit, keine Doppel); API-Fehler lässt alte Zeilen; Berufe 404 leert, danach wieder da; `deleteExpired` löscht nur ältere |
+| Mutationsprüfung | Berufe 4/4 erkannt (kein Speichern, kein Löschen vor dem Einfügen, keine 30-Tage-Löschung, Hauptberuf immer 1); Aufstiege 5/5 erkannt (kein Eintrag im Gildenabgleich, keiner bei `upsertCharacters`, gleiche Stufe zählt, alte Stufe 0 zählt, keine 30-Tage-Löschung) |
+| `game-icons-test.php`, `api-client-test.php` | 25/25; 94/94 und 5/5 |
+| Oberfläche (Playwright, 62/62, 1440 px und iPhone 13, Testdaten danach entfernt) | Berufe: Spalten Beruf, Name, Fertigkeit, Art, Spieler; 12 Zeilen nur mit deutschen Namen, 12 Balken (225/225 = 100 %, 192/225 = 85 %), Vorgabe Fertigkeit absteigend, 12 Verweise auf die Armory; Filter Beruf Kochkunst 2, Hauptberuf 6, Nebenberuf 6, Name 2 Zeilen; unbekannter Filterwert ohne Fehler. Roster: 8 Balken, M01 50/60 = 83 %, Sortierung nach Stufe. Box auf Dashboard und Roster mit Titel „Aufstiege“, 2 Einträgen in richtiger Reihenfolge und den gespeicherten Zeiten; ein Eintrag von vor 40 Tagen war schon vom echten Cron-Lauf gelöscht; nicht auf „Meine Charaktere“. Armory mit ID: „Bergbau“, „Erste Hilfe“; Stand ohne ID: „Tailoring“. Menüpunkt vorhanden; keine Überbreite auf 3 Seiten; Gast (lokal ohne Roster-Recht) 403 und keine Box; 0 Skript- und HTTP-Fehler |
+| ACP-Option (Playwright, 8/8) | Feld mit Grenzen 1/255, Wert 60, Bezeichnung und Beschreibung; gespeichert 50 → M01 100 %, M02 17/50 = 34 %; zurück auf 60 → 83 % |
+| Hinweis ohne Daten | Seite 200 ohne Tabelle, Hinweis „Noch keine Berufsdaten …“; Zeilen danach wieder eingespielt |
+| Build, Lint, Releases | `build-roster.sh` grün (295 Sprachvariablen referenziert; die 7 übrigen sind Beschreibungen von ACP-Optionen, die der Core selbst nutzt) |
+
+Beim Testen gefunden und behoben:
+- Box zeigte die Zeit des Charakter-Datensatzes statt der Zeit des Aufstiegs: Die Abfrage las `l.time` und `c.*`, die
+  Charaktertabelle hat ebenfalls `time`. Jetzt `l.time AS levelUpTime`; die UI-Prüfung vergleicht die Zeiten.
+- Im Test selbst: Die Offiziers-Zuordnung legte c4 mit Stufe 1 an; der Battle.net-Abgleich mit Stufe 24 war dann
+  richtig ein Aufstieg. Der Test nutzt jetzt die Stufe aus den Fixtures.
+- Kopfzeile der Berufe lautet jetzt „Letzter Armory-Abruf: …“ statt „Stand: letzter Armory-Abruf …“.
+
+**Nicht geprüft:** Neuinstallation ohne Vorversion (nur Update; die Anweisungen für `objectType` und `box` stehen in
+beiden Blöcken von `package.xml`); echte Abrufe mit der Blizzard-API (lokal Platzhalter, Abrufe mit Attrappe); die
+Armory einer Bewerbung mit gespeichertem Stand (lokal keine; gleiche Bausteine wie die Roster-Armory, dort mit und
+ohne ID geprüft); ob das Dashboard auf der Zielseite die Startseite ist; Safari auf einem echten iPhone.
 
 ## Versionshinweise 0.9.0 (2026-12-11)
 

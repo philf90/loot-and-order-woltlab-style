@@ -23,7 +23,8 @@ use wcf\util\JSON;
  *    dieser länger ausfällt.
  * 2. Löschen: Charaktere, deren letzte erfolgreiche Aktualisierung älter als EXPIRE_AGE ist, samt Zuordnung. Läuft
  *    auch ohne API-Zugangsdaten und nach API-Fehlern, damit die Frist in jedem Fall gilt. Ab 0.8.0 ebenso
- *    Armory-Daten und lokal gespeicherte Armory-Bilder ohne neuen Abruf seit EXPIRE_AGE (CharacterArmory).
+ *    Armory-Daten und lokal gespeicherte Armory-Bilder ohne neuen Abruf seit EXPIRE_AGE (CharacterArmory), ab 0.10.0
+ *    Berufszeilen wie die Armory und Aufstiege älter als CharacterStore::LEVEL_UP_AGE.
  *
  * Der Status des letzten Laufs liegt in der Registry (nur Zeit, Ergebnis und Anzahlen, keine Charakterdaten).
  *
@@ -112,6 +113,8 @@ final class ProfileRefresh
 
         $expired = CharacterStore::deleteExpired($time - self::EXPIRE_AGE);
         $armoryExpired = CharacterArmory::deleteExpired($time - self::EXPIRE_AGE);
+        // Aufstiege (ab 0.10.0) nach CharacterStore::LEVEL_UP_AGE; nicht im Status, keine Personendaten außer der ID
+        CharacterStore::deleteLevelUps($time - CharacterStore::LEVEL_UP_AGE);
 
         return self::saveStatus([
             'time' => $time,

@@ -15,7 +15,7 @@ nicht geprüft oder nicht entschieden.
 | O1 | Raid-Anmeldung mit Rolle im Kalender | 2 | Machbarkeit geprüft (§2.7), kein Code | technische Restfragen lesend klären, Plan zur Freigabe |
 | O2 | Gildenrang → Benutzergruppe | 2 | nicht begonnen | Konzept (Zuordnung, Entfernen, Schutz privilegierter Gruppen) |
 | O3 | Discord-Anbindung | 3 (kaufen) | vermutlich hinfällig | Bestätigung durch den Inhaber |
-| O4 | Anzeigen: Level-Fortschritt, Berufe-Verzeichnis, Gilden-Erfolge/-Aktivität | 3 | bewertet (2026-12-11) | sechs Entscheidungen des Inhabers, dann Plan zur Freigabe |
+| O4 | Anzeigen: Level-Fortschritt, Berufe-Verzeichnis, Gilden-Erfolge/-Aktivität | 3 | Roster 0.10.0 (B1, L1, L2) umgesetzt, auf der Testinstanz abgenommen (2026-12-11) | PR, danach Zielseite (Freigabe); danach B2 |
 | O5 | Bewerbungen: Battle.net-Registrierung (E7), Rechte für registrierte Bewerber (E8) | – | „später“ entschieden | erst auf Wunsch des Inhabers |
 | O6 | Avatar-Paket: Klasse aus der API statt aus dem Profilfeld | – | nicht entschieden (§3) | Entscheidung, welche Quelle gilt |
 | O7 | Guides als Artikel | 1 | Kategorien angelegt | Inhalte (Redaktion, kein Code) |
@@ -102,11 +102,11 @@ Summen, keine Charakternamen. Ausführliche Darstellung im Artefakt „Prio-3-An
 | E2 | Gildenchronik aus Charakter-Erfolgen | später, auf Wunsch | ein Abruf je Mitglied, z. B. täglich; 35 statische einmalig |
 | E3 | Einträge in „Letzte Aktivitäten“ des Core | optional, nur für verknüpfte Konten | wie E2 |
 
-**Folgen für den Code (offen, nicht umgesetzt):** B1 braucht ein erweitertes Armory-Format. `ArmoryData::VERSION` steht
-auf 1, und `CharacterArmory` behandelt gespeicherte Daten einer anderen Version wie keinen Stand; bis der neue Stand
-abgerufen ist, fehlen die Armory-Daten. Der Armory-Cronjob läuft alle 15 Minuten mit höchstens 10 Charakteren je Lauf
-und holt Stände, die älter als 45 Minuten sind (`ArmoryRefresh`); wie schnell nach einem Update alle Stände wieder da
-sind, ist bei der Umsetzung zu prüfen. Mit B1 wären die englischen Berufsnamen nebenbei behoben.
+**Folgen für den Code (offen, nicht umgesetzt):** ~~B1 braucht ein erweitertes Armory-Format (Version 2).~~
+Korrigiert am 2026-12-11 bei der Planung von 0.10.0: `ArmoryData::VERSION` prüft auch das Bewerbungspaket
+(`ApplicationArmory::read()`). Eine neue Version würde die Armories offener Bewerbungen bis zur nächsten Auffrischung
+(alle 7 Tage) ausblenden. Deshalb bleibt die Version 1, und die Berufs-ID kommt als zusätzliches Feld dazu
+(`docs/roster-0.10.0-plan.md` §2). Mit B1 wären die englischen Berufsnamen nebenbei behoben.
 Alle Varianten hängen an Cronjobs (O9).
 
 **Empfehlung:** Roster 0.10.0 mit B1, L1 und L2 (nur vorhandene Abrufe; geschätzter Umfang kleiner als 0.9.0, kein
@@ -120,6 +120,14 @@ Formular). Danach B2. E2 und E3 nur auf Wunsch. L3 und E1 nicht bauen; E1 beobac
 4. Sichtbarkeit (Vorschlag: wie das Roster, für alle).
 5. Deutsche Rezeptnamen über die einmaligen 202 statischen Abrufe (Vorschlag: ja, mit B2).
 6. Ort (Vorschlag: Seite „Berufe“ unter „Mitglieder“; Aufstiege im Roster und als Box im Dashboard).
+
+**Entschieden am 2026-12-11:** „Entscheidungen alle wie vorgeschlagen, Plan für Roster 0.10.0 erstellen“. Plan:
+`docs/roster-0.10.0-plan.md` (B1, L1, L2; B2 danach).
+
+**Umgesetzt am 2026-12-11** nach Freigabe des Plans („Ja, Plan freigegeben, Roster 0.10.0 umsetzen“): Roster 0.10.0
+mit Seite „Berufe“, Stufenbalken (Option `lootandorder_max_level`, Vorgabe 60) und Box „Aufstiege“; lokal getestet
+(`docs/roster-package.md` „Tests 0.10.0“) und auf der Testinstanz installiert („0.10.0 auf der Testinstanz“). Vom Inhaber
+abgenommen (2026-12-11, „Freigegeben“). Offen: PR, Zielseite (mit Freigabe); danach B2.
 
 ## O5 Bewerbungen: spätere Bausteine
 

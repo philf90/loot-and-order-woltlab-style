@@ -7,7 +7,7 @@
 #   dist/roster/<paket>_v<version>.tar.gz   package.xml, files.tar (acp/, images/, lib/, style/), templates.tar, acptemplates.tar,
 #                                          option.xml, page.xml,
 #                                          userMenu.xml, cronjob.xml, menuItem.xml, userGroupOption.xml, eventListener.xml,
-#                                          templateListener.xml, language/*.xml
+#                                          templateListener.xml, objectType.xml, box.xml (ab 0.10.0), language/*.xml
 #   dist/roster/SHA256SUMS
 # Zwischenstände in build/roster-stage/ (nicht versioniert). Prüft: XML gegen die WoltLab-XSDs 6.2.9 (Commit und
 # SHA-256 gepinnt wie scripts/build-avatars.sh), PHP-Syntax (auch der Integrationstests), Logiktest gegen die bereinigten API-Fixtures, jede in
@@ -50,7 +50,7 @@ for k in ("RO_PACKAGE", "RO_VERSION", "RO_DATE", "RO_NAME", "RO_AUTHOR"):
 assert not re.search(r"@@[A-Z_]+@@", s), "unreplaced placeholder"
 open(sys.argv[2], "w", encoding="utf-8").write(s)' "$PKG/package.xml.in" "$STAGE/package/package.xml"
 cp "$PKG/option.xml" "$PKG/page.xml" "$PKG/userMenu.xml" "$PKG/cronjob.xml" "$PKG/menuItem.xml" "$PKG/userGroupOption.xml" \
-	"$PKG/eventListener.xml" "$PKG/templateListener.xml" "$STAGE/package/"
+	"$PKG/eventListener.xml" "$PKG/templateListener.xml" "$PKG/objectType.xml" "$PKG/box.xml" "$STAGE/package/"
 cp "$PKG"/language/*.xml "$STAGE/package/language/"
 
 # 2) files.tar (PHP-Klassen, Bootstrap, Datenbankskript, style/*.scss), templates.tar, acptemplates.tar
@@ -74,6 +74,8 @@ declare -A XSD_SHA=(
 	[userGroupOption.xsd]=8bb5d9c4f1295e0594d28f117f59e6bcb9673ddc6631ed201a8e1222367d31f1
 	[eventListener.xsd]=28dcee0c697167d1dbb94c121b1adff9a708c49367b065af5daf27f621f0ed43
 	[templateListener.xsd]=c19b69e497e90283f69c004d034daee7d8bdfd93810fa98a1a1793989c955966
+	[objectType.xsd]=738133290322d54865724ab9d8533059ff515585c8f96ad4e9f8ab67d5edf748
+	[box.xsd]=09ae6e4952800854a97a3e16965d82bc19dce86128a5498c1135e8e28e326bf3
 )
 mkdir -p "$XSD_DIR"
 for f in "${!XSD_SHA[@]}"; do
@@ -92,6 +94,8 @@ xmllint --noout --schema "$XSD_DIR/menuItem.xsd" "$STAGE/package/menuItem.xml"
 xmllint --noout --schema "$XSD_DIR/userGroupOption.xsd" "$STAGE/package/userGroupOption.xml"
 xmllint --noout --schema "$XSD_DIR/eventListener.xsd" "$STAGE/package/eventListener.xml"
 xmllint --noout --schema "$XSD_DIR/templateListener.xsd" "$STAGE/package/templateListener.xml"
+xmllint --noout --schema "$XSD_DIR/objectType.xsd" "$STAGE/package/objectType.xml"
+xmllint --noout --schema "$XSD_DIR/box.xsd" "$STAGE/package/box.xml"
 for f in "$STAGE"/package/language/*.xml; do xmllint --noout --schema "$XSD_DIR/language.xsd" "$f"; done
 find "$STAGE/files" -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
 php -l tests/roster/character-store-test.php > /dev/null
@@ -240,6 +244,20 @@ armoryResults = re.findall(r"const RESULT_[A-Z_]+ = '([A-Za-z]+)'", armoryRefres
 assert sorted(armoryResults) == ["error", "notConfigured", "ok"], armoryResults
 needed.discard("wcf.acp.lootandorder.armoryRefresh.result")
 needed |= {"wcf.acp.lootandorder.armoryRefresh.result." + r for r in armoryResults}
+# Box-Controller (ab 0.10.0): Klasse im Paket, Object Type der Box vorhanden, Box-Template im Paket; Seiten der
+# Sichtbarkeit aus page.xml oder dem Core-Dashboard
+otypes = {t.find(W + "name").text: t.find(W + "classname").text for t in ET.parse(stage / "package/objectType.xml").getroot().iter(W + "type")}
+for cls in otypes.values():
+    assert cls.startswith("wcf\\") and (stage / "files/lib" / (cls[4:].replace("\\", "/") + ".class.php")).is_file(), cls
+pages = {p.get("identifier") for p in ET.parse(stage / "package/page.xml").getroot().iter(W + "page")} | {"com.woltlab.wcf.Dashboard"}
+for b in ET.parse(stage / "package/box.xml").getroot().iter(W + "box"):
+    assert b.find(W + "objectType").text in otypes, b.get("identifier")
+    for pg in b.iter(W + "page"):
+        assert pg.text in pages, pg.text
+for cls in otypes.values():
+    src = (stage / "files/lib" / (cls[4:].replace("\\", "/") + ".class.php")).read_text(encoding="utf-8")
+    for t in re.findall(r"render\('wcf', '(\w+)'", src):
+        assert (stage / "templates" / (t + ".tpl")).is_file(), (cls, t)
 # Cronjobs: Klasse muss im Paket liegen
 for c in ET.parse(stage / "package/cronjob.xml").getroot().iter(W + "cronjob"):
     cls = c.find(W + "classname").text
@@ -257,6 +275,16 @@ for lf, names in specNames.items():
     for i, n in names.items():
         assert texts.get(f"wcf.lootandorder.specialization.{i}") == n, (lf, i, n)
 gamedata = (stage / "files/lib/system/lootandorder/GameData.class.php").read_text(encoding="utf-8")
+# Berufe (ab 0.10.0): GameData::PROFESSIONS = IDs der API ohne 2933 (Test-Beruf), Namen je Sprache genau wie in der API
+profNames = {lf: {p["id"]: p.get("name") for p in json.load(open(fixtures / f"profession-index-{l}.json"))["professions"] if p["id"] != 2933}
+             for lf, l in (("de.xml", "de"), ("en.xml", "en"))}
+profConst = [int(i) for i in re.search(r"const PROFESSIONS = \[([0-9, ]+)\]", gamedata).group(1).split(",")]
+assert profConst == list(profNames["de.xml"]) and len(profConst) == 12, profConst
+needed |= {f"wcf.lootandorder.profession.{i}" for i in profConst}
+for lf, names in profNames.items():
+    texts = {i.get("name"): i.text for i in ET.parse(stage / "package/language" / lf).getroot().iter(W + "item")}
+    for i, n in names.items():
+        assert n and texts.get(f"wcf.lootandorder.profession.{i}") == n, (lf, i, n)
 roles = re.findall(r"const ROLE_[A-Z]+ = '([a-z]+)'", gamedata)
 assert roles == ["tank", "healer", "damage"], roles
 needed |= {f"wcf.lootandorder.role.{r}" for r in roles}
@@ -350,7 +378,7 @@ PY
 (cd "$STAGE/acptemplates" && "${TAR[@]}" -cf "$STAGE/package/acptemplates.tar" -- *.tpl)
 OUT="${RO_PACKAGE}_v${RO_VERSION}.tar.gz"
 rm -f "$OUTDIR"/*.tar.gz "$OUTDIR/SHA256SUMS"
-(cd "$STAGE/package" && "${TAR[@]}" -cf - package.xml files.tar templates.tar acptemplates.tar option.xml page.xml userMenu.xml cronjob.xml menuItem.xml userGroupOption.xml eventListener.xml templateListener.xml language | gzip -n -9 > "$OUTDIR/$OUT")
+(cd "$STAGE/package" && "${TAR[@]}" -cf - package.xml files.tar templates.tar acptemplates.tar option.xml page.xml userMenu.xml cronjob.xml menuItem.xml userGroupOption.xml eventListener.xml templateListener.xml objectType.xml box.xml language | gzip -n -9 > "$OUTDIR/$OUT")
 (cd "$OUTDIR" && sha256sum "$OUT" > SHA256SUMS)
 stat -c '%s bytes' "$OUTDIR/$OUT"
 cat "$OUTDIR/SHA256SUMS"
