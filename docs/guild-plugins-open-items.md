@@ -15,12 +15,12 @@ nicht geprüft oder nicht entschieden.
 | O1 | Raid-Anmeldung mit Rolle im Kalender | 2 | Machbarkeit geprüft (§2.7), kein Code | technische Restfragen lesend klären, Plan zur Freigabe |
 | O2 | Gildenrang → Benutzergruppe | 2 | nicht begonnen | Konzept (Zuordnung, Entfernen, Schutz privilegierter Gruppen) |
 | O3 | Discord-Anbindung | 3 (kaufen) | vermutlich hinfällig | Bestätigung durch den Inhaber |
-| O4 | Anzeigen: Level-Fortschritt, Berufe-Verzeichnis, Gilden-Erfolge/-Aktivität | 3 | in Bewertung (2026-12-11) | Ergebnis der Bewertung, dann Entscheidung |
+| O4 | Anzeigen: Level-Fortschritt, Berufe-Verzeichnis, Gilden-Erfolge/-Aktivität | 3 | bewertet (2026-12-11) | sechs Entscheidungen des Inhabers, dann Plan zur Freigabe |
 | O5 | Bewerbungen: Battle.net-Registrierung (E7), Rechte für registrierte Bewerber (E8) | – | „später“ entschieden | erst auf Wunsch des Inhabers |
 | O6 | Avatar-Paket: Klasse aus der API statt aus dem Profilfeld | – | nicht entschieden (§3) | Entscheidung, welche Quelle gilt |
 | O7 | Guides als Artikel | 1 | Kategorien angelegt | Inhalte (Redaktion, kein Code) |
 | O8 | Ungetestete Fälle | – | offen | bei Gelegenheit mit echten Konten |
-| O9 | Betrieb der Zielseite im Wartungsmodus | – | Befund 2026-12-11 | Entscheidung des Inhabers, wann der Wartungsmodus endet |
+| O9 | Betrieb der Zielseite im Wartungsmodus | – | Wartungsmodus seit 2026-12-11 aus | prüfen, ob alle Cronjobs wieder regelmäßig laufen |
 
 ## O1 Raid-Anmeldung mit Rolle im Kalender
 
@@ -63,8 +63,63 @@ nicht geprüft oder nicht entschieden.
 | Berufe-Verzeichnis | Berufe je Charakter in der Armory (seit 0.8.0, `ArmoryData::professions()`); kein gildenweites Verzeichnis |
 | Gilden-Erfolge und -Aktivität | zurückgestellt: Endpunkte antworten 200, lieferten in Phase 2 für die Gilde keine Einträge |
 
-In Bewertung seit 2026-12-11 (Auftrag: „Punkt 4 … gründlich prüfen und evaluieren, wie sich das umsetzen lässt“);
-Ergebnis wird hier nachgetragen.
+### Bewertung vom 2026-12-11
+
+Auftrag: „Punkt 4 … gründlich prüfen und evaluieren, wie sich das umsetzen lässt“. Grundlage: Code und Fixtures im
+Repository, Core-Quelltext 6.2.9 und 29 lesende Abrufe der Blizzard-API (Region EU, WoW Forever). Ergebnisse nur als
+Summen, keine Charakternamen. Ausführliche Darstellung im Artefakt „Prio-3-Anzeigen bewertet“ (privat beim Inhaber).
+
+**Befunde (geprüft):**
+
+- **Roster:** 7 Mitglieder, Stufen zwischen 10 und 51. Die Stufe kommt mit jedem Gildenabgleich und steht schon in
+  `wcf1_lootandorder_character`.
+- **Erfahrung:** Das Profil liefert `experience` als Ganzzahl, aber keinen Wert für die nächste Stufe. Einen Endpunkt mit
+  Erfahrungstabelle habe ich nicht gefunden (nicht gezielt geprüft).
+- **Höchststufe:** Die Klassen-Erfolge enden bei Stufe 60 (z. B. Erfolg 61999 „Meisterpaladin“, davor 25 und 45). Das
+  ist ein Indiz, keine Bestätigung von Blizzard.
+- **Berufe:** `/professions` liefert für alle 7 Mitglieder Daten: 10 Berufe in Gebrauch, 347 Rezept-Einträge,
+  202 verschiedene Rezepte. `ArmoryData::professions()` speichert nur Name, Skill, Maximum und Hauptberuf; Berufs-ID
+  und Rezepte werden verworfen.
+- **Sprache:** Berufs-, Rezept- und Erfolgsnamen kommen aus der Charakter-API trotz `locale=de_DE` englisch. Die
+  statischen Endpunkte liefern Deutsch (`/data/wow/profession/index`: 12 Berufe; `/data/wow/recipe/1846`: „Gold
+  verhütten“ → „Goldbarren“; `/data/wow/achievement/{id}`).
+- **Nebenbefund:** Die Armory zeigt Berufsnamen deshalb heute englisch an (z. B. „Mining“ statt „Bergbau“).
+- **Gilden-Erfolge und -Aktivität:** `/achievements` und `/activity` der Gilde antworten weiterhin 200 ohne Listen (wie
+  in Phase 2).
+- **Charakter-Erfolge:** gefüllt und mit Zeitstempel: 68 abgeschlossene Erfolge, davon 60 in den letzten 30 Tagen,
+  35 verschiedene. Dazu je Charakter höchstens 10 letzte Ereignisse. `total_points` ist 0, Erfolgspunkte gibt es nicht.
+
+**Varianten:**
+
+| Nr. | Variante | Bewertung | Zusätzliche Abrufe |
+|---|---|---|---|
+| L1 | Stufe im Verhältnis zur Höchststufe im Roster | empfohlen | keine |
+| L2 | Aufstiege: Gildenabgleich vergleicht neue und gespeicherte Stufe (Genauigkeit eine Stunde) | empfohlen | keine |
+| L3 | Erfahrungsbalken innerhalb der Stufe | nicht empfohlen (keine belegte Erfahrungstabelle) | – |
+| B1 | Seite „Berufe“: Verzeichnis nach Beruf als Grid View | empfohlen | keine; Berufs-ID zusätzlich speichern |
+| B2 | Rezeptsuche („Wer kann Goldbarren herstellen?“) | danach | einmalig 202 statische Abrufe, danach nur neue Rezepte |
+| E1 | offizielle Gilden-Erfolge und -Aktivität | nicht umsetzbar (Endpunkte ohne Inhalt) | – |
+| E2 | Gildenchronik aus Charakter-Erfolgen | später, auf Wunsch | ein Abruf je Mitglied, z. B. täglich; 35 statische einmalig |
+| E3 | Einträge in „Letzte Aktivitäten“ des Core | optional, nur für verknüpfte Konten | wie E2 |
+
+**Folgen für den Code (offen, nicht umgesetzt):** B1 braucht ein erweitertes Armory-Format. `ArmoryData::VERSION` steht
+auf 1, und `CharacterArmory` behandelt gespeicherte Daten einer anderen Version wie keinen Stand; bis der neue Stand
+abgerufen ist, fehlen die Armory-Daten. Der Armory-Cronjob läuft alle 15 Minuten mit höchstens 10 Charakteren je Lauf
+und holt Stände, die älter als 45 Minuten sind (`ArmoryRefresh`); wie schnell nach einem Update alle Stände wieder da
+sind, ist bei der Umsetzung zu prüfen. Mit B1 wären die englischen Berufsnamen nebenbei behoben.
+Alle Varianten hängen an Cronjobs (O9).
+
+**Empfehlung:** Roster 0.10.0 mit B1, L1 und L2 (nur vorhandene Abrufe; geschätzter Umfang kleiner als 0.9.0, kein
+Formular). Danach B2. E2 und E3 nur auf Wunsch. L3 und E1 nicht bauen; E1 beobachten.
+
+**Offen, Entscheidungen des Inhabers:**
+
+1. Reihenfolge (Vorschlag: B1 + L1 + L2, dann B2).
+2. Höchststufe als ACP-Option (Vorschlag: Vorgabe 60).
+3. Aufbewahrung der Aufstiege (Vorschlag: 30 Tage).
+4. Sichtbarkeit (Vorschlag: wie das Roster, für alle).
+5. Deutsche Rezeptnamen über die einmaligen 202 statischen Abrufe (Vorschlag: ja, mit B2).
+6. Ort (Vorschlag: Seite „Berufe“ unter „Mitglieder“; Aufstiege im Roster und als Box im Dashboard).
 
 ## O5 Bewerbungen: spätere Bausteine
 
@@ -98,6 +153,9 @@ Artikel-Kategorien 3–7 (Guides, Einsteiger, Klassen, Dungeons & Raids, Berufe)
 **Geprüft 2026-12-11:** Im Wartungsmodus stößt der Core keine Cronjobs an (`lib/bootstrap/com.woltlab.wcf.php` setzt
 `executeCronjobs` nur bei `!OFFLINE`). Folge: kein Gildenabgleich, keine Auffrischung von Charakterdaten und Armory,
 keine Löschfristen der Bewerbungen, kein Abruf neuer Symbole. Einmal kurz ausgeschaltet am 2026-12-11 (13:09:55–13:10:32
-UTC) für einen Gildenabgleich (`docs/roster-package.md` „0.9.0 auf der Zielseite“). **Offen:** wann der Wartungsmodus
-dauerhaft endet; bis dahin gelten die Daten der letzten Läufe. Die 30-Tage-Regel (§2.6) greift dann ebenfalls erst
-wieder mit den Cronjobs.
+UTC) für einen Gildenabgleich (`docs/roster-package.md` „0.9.0 auf der Zielseite“).
+
+**Seit 2026-12-11, 13:36:58 UTC ist der Wartungsmodus aus** (Auftrag des Inhabers; `docs/guild-forum-structure.md`,
+„Wartungsmodus aus und Prüfung als Gast“). Laut ACP-Cronjob-Liste um 13:40 UTC liefen „Armory“ und „Charakterdaten“ um
+13:37:07 UTC; „Gildenabgleich“ und „Bewerbungen“ waren noch nicht wieder fällig (`docs/roster-package.md`). **Offen:**
+ob alle vier Cronjobs danach regelmäßig laufen (nicht geprüft).
