@@ -6,7 +6,8 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
 Stand: **0.10.0 (Seite „Berufe“, Stufenbalken, Box „Aufstiege“) gebaut und lokal getestet (2026-12-11; Abschnitte
-„Versionshinweise 0.10.0“ und „Tests 0.10.0“), noch nicht auf der Testinstanz.** Davor: **0.9.0 (Spezialisierung und Rolle je Charakter, Symbole im Gilden-Roster und auf der Armory-Seite) gebaut und
+„Versionshinweise 0.10.0“ und „Tests 0.10.0“) und auf der Testinstanz installiert (2026-12-11, Update von Paket 18;
+Abschnitt „0.10.0 auf der Testinstanz“).** Davor: **0.9.0 (Spezialisierung und Rolle je Charakter, Symbole im Gilden-Roster und auf der Armory-Seite) gebaut und
 lokal getestet (2026-12-11; Abschnitte „Versionshinweise 0.9.0“ und „Tests 0.9.0“) und auf der Testinstanz installiert
 (2026-12-11, Update von Paket 18; Abschnitt „0.9.0 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-11: „Roster 0.9.0 und Bewerbungen 0.2.3 abgenommen, PR vorbereiten“), veröffentlicht (PR #13, `releases/roster/0.9.0/`,
 Tag `roster-v0.9.0`) und auf der Zielseite installiert (2026-12-11, Update von Paket 13; Abschnitt „0.9.0 auf der
@@ -103,6 +104,24 @@ Danach nur lesend geprüft.
 
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
+
+## 0.10.0 auf der Testinstanz (2026-12-11)
+
+Freigabe: „Ja“ auf die Frage nach Installation und lesender Prüfung (2026-12-11). Archiv aus dem CI-Lauf 48808194627
+(Commit `a04ca19`), SHA-256 `c19f7f27…` = lokal getesteter Build (125 863 Byte). Konto `claude_test`,
+`LO_POST_GAP_MS=20000`. Ausgegeben wurden nur Zählwerte, keine Charakternamen.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 15:19:31–15:22:24 | `install-package.cjs` (Paket 18: 0.9.0 → 0.10.0) | 8 POST (Anmeldung, Hochladen, 6 Installationsschritte) mit HTTP 200, `step=success`; Paketliste 0.10.0; 0 Seitenfehler |
+| 15:22:58–15:23:13 | Gast, nur GET (1440 px und iPhone 13) | Berufe 200, Spalten Beruf, Name, Fertigkeit, Art, Spieler; 21 Zeilen mit 21 Balken, nur deutsche Namen (10 Berufe), 10 Haupt- und 11 Nebenberufe, Fertigkeit absteigend; Filter Hauptberuf 10 Zeilen. Der Armory-Cronjob war nach dem Update schon gelaufen (nicht von mir ausgelöst). Roster 200, 7 Zeilen, 7 Stufenbalken, Breite je Zeile = Stufe ÷ 60 abgerundet; Menüpunkt „Berufe“ vorhanden. Box „Aufstiege“ auf Dashboard und Roster mit 1 echten Eintrag („Stufe 51 → 52“), Klassensymbol geladen. Armory: 7 Seiten mit Berufen, 5 deutsch, 2 noch englisch (Stand von vor dem Update). Keine Überbreite, 0 Skript- und HTTP-Fehler, keine fremden Hosts |
+| 15:23:43–15:23:47 | `claude_test`, nach der Anmeldung nur GET | ACP-Option „Höchststufe“ (Kategorie `option/101/`) mit Wert 60, Grenzen 1/255; Box „Aufstiege“ in der Box-Liste des ACP; **0 POST nach der Anmeldung**. Bewerbungsliste 200 mit 0 Bewerbungen für dieses Konto, daher keine Bewerbungs-Armory prüfbar |
+| 15:39:22–15:39:48 | Gast, nur GET (Nachprüfung nach dem nächsten Armory-Lauf) | alle 7 Armory-Seiten mit deutschen Berufsnamen, 0 englische; Berufe 29 Zeilen, 29 Balken; übrige Werte wie oben; 0 Fehler |
+
+Die POST-Anfragen als Gast gehen an `BackgroundQueuePerform` (Core, wie unter 0.9.0 beschrieben).
+
+**Auf der Testinstanz nicht prüfbar:** die Armory einer Bewerbung mit gespeichertem Stand (das Konto sieht keine
+Bewerbung); eine Änderung der Höchststufe im ACP (wäre ein Schreibvorgang; lokal geprüft, 8/8).
 
 ## 0.9.0 auf der Zielseite (2026-12-11)
 
