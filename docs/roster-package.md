@@ -6,7 +6,8 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
 Stand: **0.11.1 („Bekannt bei“ auf den Rezepten nur mit dem Charakternamen) gebaut und lokal getestet (2026-12-11;
-Abschnitte „Versionshinweise 0.11.1“ und „Tests 0.11.1“), noch nicht auf der Testinstanz.** Davor: **0.11.0 (Seite
+Abschnitte „Versionshinweise 0.11.1“ und „Tests 0.11.1“) und auf der Testinstanz installiert (2026-12-11, Update von
+Paket 18; Abschnitt „0.11.1 auf der Testinstanz“), noch nicht abgenommen.** Davor: **0.11.0 (Seite
 „Rezepte“ mit Suche nach Rezept und Gegenstand; Roster mit 25 Einträgen je Seite, Box „Aufstiege“ dort unter der
 Liste) gebaut und lokal getestet (2026-12-11; Abschnitte „Versionshinweise 0.11.0“ und „Tests 0.11.0“) und auf der
 Testinstanz installiert (2026-12-11, Update von Paket 18; Abschnitt „0.11.0 auf der Testinstanz“).** Davor:
@@ -115,6 +116,24 @@ Danach nur lesend geprüft.
 
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
+
+## 0.11.1 auf der Testinstanz (2026-12-11)
+
+Freigabe: „ja“ auf die Frage nach Installation und lesender Prüfung (2026-12-11). Archiv aus dem CI-Lauf 48860089293
+(Commit `e9c40cb`), SHA-256 `3f019143…` = lokal getesteter Build (138 152 Byte). Konto `claude_test`,
+`LO_POST_GAP_MS=20000`. Ausgegeben wurden nur Zählwerte, keine Charakternamen.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 19:42–19:44:22 | `install-package.cjs` (Paket 18: 0.11.0 → 0.11.1) | Installationsschritte je mit HTTP 200 und 20 s Abstand, `step=success`; Paketliste 0.11.1; 0 Seitenfehler |
+| ab 19:45 | Gast, nur GET: Rezepte, alle Seiten (1440 px, iPhone 13; 6/6) | „Deutsche Namen: 25 von 148 geladen“, 3 Seiten, 147 Zeilen, 197 Einträge „Bekannt bei“: jeder genau ein Verweis auf eine Armory-Seite, 0 Verweise auf Benutzer, 0 Kennzeichen, 0 Klammern; Tabelle auf keiner Seite mit waagerechtem Scrollen; keine Überbreite auf dem iPhone 13; 0 Skriptfehler, 0 HTTP-5xx, keine fremden Hosts |
+| ab 19:46 | Gast und `claude_test` (Regression wie unter 0.11.0, zweimal ausgeführt) | Roster 7 Zeilen ohne Seitenleiste, Box „Aufstiege“ unter der Liste, Dashboard Box rechts, 10 px Abstand über dem Filter, ACP-Box-Liste mit beiden Boxen, Paketliste 0.11.1; 0 Skriptfehler, 0 HTTP-5xx |
+
+Nach der Anmeldung schickte der Browser in je einem Lauf **ein bzw. zwei** `POST /index.php?background-queue-perform/`
+(im zweiten Lauf protokolliert: von der Roster-Seite aus). Das ist das JavaScript des Core, das bei Seitenaufrufen
+fällige Aufgaben der Hintergrund-Warteschlange anstößt (wie die Gast-POSTs unter 0.9.0 und 0.10.0); ich habe keine
+Formulare abgeschickt. Ein weiterer Lauf hatte 0 POST. Die Anfrage an `newsfeed.woltlab.com` kommt wie unter 0.11.0
+von der ACP-Startseite (Core).
 
 ## 0.11.0 auf der Testinstanz (2026-12-11)
 
