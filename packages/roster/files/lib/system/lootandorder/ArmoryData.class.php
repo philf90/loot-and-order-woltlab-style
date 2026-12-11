@@ -154,6 +154,22 @@ final class ArmoryData
     }
 
     /**
+     * Adresse eines Symbols mit bekanntem Dateinamen im selben Verzeichnis wie ein Symbol aus einer API-Antwort
+     * (`…/icons/56/626008.jpg` → `…/icons/56/race_orc_male.jpg`); null bei fremdem Host oder unzulässigem Namen.
+     * Für Volks-Symbole: Die API hat keinen Medien-Endpunkt für Völker (`/data/wow/media/playable-race/{id}` → 404,
+     * geprüft 2026-12-11). Seit 0.8.4.
+     */
+    public static function siblingIconUrl(string $iconUrl, string $fileName): ?string
+    {
+        if (!self::isRenderUrl($iconUrl) || !\preg_match('~^[a-z0-9_]{1,60}\.jpg$~', $fileName)) {
+            return null;
+        }
+        $url = \substr($iconUrl, 0, \strrpos($iconUrl, '/') + 1) . $fileName;
+
+        return self::isRenderUrl($url) ? $url : null;
+    }
+
+    /**
      * Bilder nur von Blizzards Bildserver (keine beliebigen Adressen aus der Antwort herunterladen).
      */
     public static function isRenderUrl(string $url): bool

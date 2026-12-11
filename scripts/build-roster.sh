@@ -97,6 +97,7 @@ find "$STAGE/files" -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
 php -l tests/roster/character-store-test.php > /dev/null
 php -l tests/roster/api-client-test.php > /dev/null
 php -l tests/roster/armory-refresh-test.php > /dev/null
+php -l tests/roster/game-icons-test.php > /dev/null
 php tests/roster/character-data-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/response-shape-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/slug-check-test.php "$STAGE/files/lib" | tail -1

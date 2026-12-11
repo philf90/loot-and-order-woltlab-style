@@ -46,6 +46,22 @@ final class CharacterArmory
 
     public const IMAGE_TTL = 86400;
 
+    /**
+     * Dateinamen der Volks-Symbole auf Blizzards Bildserver (Verzeichnis der Klassensymbole). Die API liefert keine
+     * Volks-Symbole; die Namen folgen der Benennung der Spieldateien und wurden 2026-12-11 unter `forever-eu/icons/56/`
+     * einzeln geprüft (HTTP 200). Ohne Symbol (HTTP 403 für alle geprüften Namen): 4 Nachtelf, 95 und 96
+     * Himmelsgeborene; dort zeigt die Seite nur den Text. Weibliche Varianten fehlen dort (`race_orc_female` 403).
+     */
+    public const RACE_ICONS = [
+        1 => 'race_human_male.jpg',
+        2 => 'race_orc_male.jpg',
+        3 => 'race_dwarf_male.jpg',
+        5 => 'race_undead_male.jpg',
+        6 => 'race_tauren_male.jpg',
+        7 => 'race_gnome_male.jpg',
+        8 => 'race_troll_male.jpg',
+    ];
+
     public const STATUS_OK = 'ok';
 
     public const STATUS_NOT_FOUND = 'notFound';
@@ -247,11 +263,15 @@ final class CharacterArmory
     }
 
     /**
-     * Schlüssel lokal gespeicherter Bilder: „character-<id>-avatar“, „character-<id>-main“, „item-<mediaID>“.
+     * Schlüssel lokal gespeicherter Bilder: „character-<id>-avatar“, „character-<id>-main“, „item-<mediaID>“, ab 0.8.4
+     * „class-<Klassen-ID>“ und „race-<Volk-ID>“ (storeGameIcons()).
      */
     public static function isValidImageKey(string $key): bool
     {
-        return (bool)\preg_match('~^(?:character-[1-9]\d{0,9}-(?:avatar|main)|item-[1-9]\d{0,9})$~', $key);
+        return (bool)\preg_match(
+            '~^(?:character-[1-9]\d{0,9}-(?:avatar|main)|item-[1-9]\d{0,9}|(?:class|race)-[1-9]\d{0,2})$~',
+            $key
+        );
     }
 
     /**
@@ -388,6 +408,101 @@ final class CharacterArmory
         }
 
         return self::markIcons($items, $known);
+    }
+
+    /**
+     * Bildschlüssel der Klassen- und Volks-Symbole (Völker nur mit bekanntem Symbol, RACE_ICONS). Seit 0.8.4.
+     *
+     * @param list<int> $classIDs
+     * @param list<int> $raceIDs
+     * @return list<string>
+     */
+    public static function gameIconKeys(array $classIDs, array $raceIDs): array
+    {
+        $keys = [];
+        foreach (self::positiveIDs($classIDs) as $classID) {
+            $keys[] = "class-{$classID}";
+        }
+        foreach (self::positiveIDs($raceIDs) as $raceID) {
+            if (isset(self::RACE_ICONS[$raceID])) {
+                $keys[] = "race-{$raceID}";
+            }
+        }
+
+        return $keys;
+    }
+
+    /**
+     * Klassen- und Volks-Symbole, die noch nicht (oder vor über 30 Tagen) gespeichert wurden, abrufen und speichern
+     * (wie storeItemIcons(); nicht personenbezogen, für alle ausgeliefert). Klassen über die API
+     * (getPlayableClassMedia()), Völker mit dem Dateinamen aus RACE_ICONS im Verzeichnis eines Klassensymbols
+     * (ArmoryData::siblingIconUrl()). Seit 0.8.4.
+     *
+     * @param list<int> $classIDs
+     * @param list<int> $raceIDs
+     * @return array<string, int> Zeitpunkte je Bildschlüssel (gespeicherte Symbole)
+     */
+    public function storeGameIcons(BlizzardApiClient $client, array $classIDs, array $raceIDs, int $time): array
+    {
+        $classIDs = self::positiveIDs($classIDs);
+        $known = self::getImageTimes(self::gameIconKeys($classIDs, $raceIDs));
+        $stale = static fn (string $key): bool
+            => ($known[$key] ?? 0) < $time - ProfileRefresh::EXPIRE_AGE + self::IMAGE_TTL;
+        $classes = \array_values(\array_filter($classIDs, static fn (int $id) => $stale("class-{$id}")));
+        $races = \array_values(\array_filter(
+            self::positiveIDs($raceIDs),
+            static fn (int $id) => isset(self::RACE_ICONS[$id]) && $stale("race-{$id}")
+        ));
+        if ($classes === [] && $races === []) {
+            return $known;
+        }
+
+        // Völker brauchen das Verzeichnis eines Klassensymbols; sind alle Klassensymbole aktuell, eine Klasse abfragen
+        $urls = [];
+        $base = null;
+        foreach ($client->getPlayableClassMedia($classes !== [] ? $classes : [$classIDs[0] ?? 1]) as $classID => $media) {
+            $icon = ArmoryData::itemIcon($media);
+            if ($icon === null) {
+                continue;
+            }
+            $base ??= $icon['url'];
+            if (\in_array($classID, $classes, true)) {
+                $urls["class-{$classID}"] = $icon['url'];
+            }
+        }
+        if ($base !== null) {
+            foreach ($races as $raceID) {
+                $url = ArmoryData::siblingIconUrl($base, self::RACE_ICONS[$raceID]);
+                if ($url !== null) {
+                    $urls["race-{$raceID}"] = $url;
+                }
+            }
+        }
+        if ($urls === []) {
+            return $known;
+        }
+
+        $images = $client->downloadImages(\array_values($urls));
+        foreach ($urls as $key => $url) {
+            if (($image = $images[$url] ?? null) !== null) {
+                self::saveImage($key, null, $image, $time);
+                $known[$key] = $time;
+            }
+        }
+
+        return $known;
+    }
+
+    /**
+     * @param list<mixed> $ids
+     * @return list<int>
+     */
+    private static function positiveIDs(array $ids): array
+    {
+        return \array_values(\array_unique(\array_filter(
+            \array_map(static fn ($id) => \is_int($id) ? $id : (int)$id, $ids),
+            static fn (int $id) => $id > 0 && $id < 1000
+        )));
     }
 
     /**

@@ -40,3 +40,4 @@ Bildadressen zusätzlich auf `…/character/0000/000/9000NN-<art>.<ext>`. Das Sk
 | `armory-professions-mNN.json` | `…/professions` (Berufsnamen kommen trotz `locale=de_DE` englisch) |
 | `armory-collections_mounts-mNN.json` | `…/collections/mounts` |
 | `item-media-274654.json` | `/data/wow/media/item/274654` (`static-forever-eu`; `/data/wow/item/{id}` liefert dort 404) |
+| `playable-class-media-1.json` | `/data/wow/media/playable-class/1` (`static-forever-eu`, 2026-12-11; ohne `_links`, sonst unverändert – Spieldaten, nichts Personenbezogenes). `/data/wow/media/playable-race/{id}` liefert dort 404 |
