@@ -128,6 +128,9 @@ Entwickler-Einrichtung gesetzt, und zwar auf 0). Nicht geändert. Gäste sehen B
 aus ist. Die Cronjobs liefen bei dieser Prüfung trotzdem, weil die Aufrufe eines angemeldeten Administrators die
 Hintergrund-Warteschlange anstoßen.
 
+**Entscheidung des Inhabers (2026-12-11):** „Wartungsmodus bleibt an“. Folge: Berufe und Aufstiege werden nur
+aufgefrischt, wenn ein angemeldeter Administrator Seiten aufruft (Hintergrund-Warteschlange des Core).
+
 ## 0.10.0 auf der Testinstanz (2026-12-11)
 
 Freigabe: „Ja“ auf die Frage nach Installation und lesender Prüfung (2026-12-11). Archiv aus dem CI-Lauf 48808194627

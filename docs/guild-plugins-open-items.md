@@ -128,7 +128,7 @@ Formular). Danach B2. E2 und E3 nur auf Wunsch. L3 und E1 nicht bauen; E1 beobac
 mit Seite „Berufe“, Stufenbalken (Option `lootandorder_max_level`, Vorgabe 60) und Box „Aufstiege“; lokal getestet
 (`docs/roster-package.md` „Tests 0.10.0“) und auf der Testinstanz installiert („0.10.0 auf der Testinstanz“). Vom Inhaber
 abgenommen (2026-12-11, „Freigegeben“). Veröffentlicht mit PR #20
-und auf der Zielseite installiert (2026-12-11; dort im Wartungsmodus, „0.10.0 auf der Zielseite“). Offen: B2.
+und auf der Zielseite installiert (2026-12-11; dort im Wartungsmodus, der laut Inhaber an bleibt, „0.10.0 auf der Zielseite“). Offen: B2.
 
 ## O5 Bewerbungen: spätere Bausteine
 
