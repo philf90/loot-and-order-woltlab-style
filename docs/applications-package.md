@@ -7,11 +7,12 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 
 Stand: **0.2.3 (Rollen-Symbole des Inhabers, Hinweis unter Stufe 10) gebaut und lokal getestet (2026-12-11; Abschnitte
 „Versionshinweise 0.2.3“ und „Tests 0.2.3“), braucht Roster 0.9.0; beide auf der Testinstanz installiert (2026-12-11,
-Update von Paket 19; Abschnitt „0.2.3 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-11: „Roster 0.9.0 und Bewerbungen 0.2.3 abgenommen, PR vorbereiten“), noch nicht veröffentlicht und nicht auf der Zielseite
-installiert.** Davor: **0.2.2 (Status-Schnellaktion in der Plakette der Detailseite) gebaut, lokal getestet und auf der Testinstanz
+Update von Paket 19; Abschnitt „0.2.3 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-11: „Roster 0.9.0 und Bewerbungen 0.2.3 abgenommen, PR vorbereiten“), veröffentlicht (PR #13,
+`releases/applications/0.2.3/`, Tag `applications-v0.2.3`) und auf der Zielseite installiert (2026-12-11, Update von
+Paket 14; Abschnitt „0.2.3 auf der Zielseite“).** Davor: **0.2.2 (Status-Schnellaktion in der Plakette der Detailseite) gebaut, lokal getestet und auf der Testinstanz
 installiert (2026-12-11, Update von Paket 19; Abschnitt „0.2.2 auf der Testinstanz“), vom Inhaber abgenommen
 (2026-12-11: „Bewerbungen 0.2.2 abgenommen, PR vorbereiten“) und veröffentlicht (PR #11, `releases/applications/0.2.2/`,
-Tag `applications-v0.2.2`)**; braucht Roster 0.8.4 (mit PR #11 veröffentlicht). Auf der Zielseite ist 0.2.2 installiert
+Tag `applications-v0.2.2`)**; braucht Roster 0.8.4 (mit PR #11 veröffentlicht). Auf der Zielseite war 0.2.2 installiert
 (2026-12-11, Update von Paket 14 aus 0.1.2; Abschnitt „0.2.2 auf der Zielseite“). Die echte Anmeldung mit Battle.net hat der Inhaber unter
 0.1.0 bis zur Charakterauswahl durchlaufen (Abschnitt „Rückmeldung zu 0.1.0“).
 
@@ -23,6 +24,22 @@ Tag `applications-v0.2.2`)**; braucht Roster 0.8.4 (mit PR #11 veröffentlicht).
 - 0.2.2: Status-Schnellaktion: Pfeil mit Auswahlmenü in der Status-Plakette der Detailseite.
 - 0.2.3: Rollen-Symbole des Inhabers (aus Roster 0.9.0) im Formular und auf der Detailseite; Hinweis „Armory erst ab
   Stufe 10“.
+
+## 0.2.3 auf der Zielseite (2026-12-11)
+
+Freigabe: „Roster 0.9.0 und Bewerbungen 0.2.3 auf der Zielseite installieren“ (2026-12-11). Update auf
+`https://lootandorder.de` mit `scripts/testenv/install-package.cjs`, Anmeldung `lao_bot`, `LO_POST_GAP_MS=20000`, direkt
+nach Roster 0.9.0 (`docs/roster-package.md` „0.9.0 auf der Zielseite“). Archiv aus `releases/applications/0.2.3/`,
+SHA-256 gegen `SHA256SUMS` geprüft (`a0e16583…`, gleich dem auf der Testinstanz installierten Archiv).
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 11:47:42–11:49:54 | Update Paket 14: 0.2.2 → 0.2.3 | 7 POST (Anmeldung, Hochladen, 5 Installationsschritte; alle protokollierten Antworten HTTP 200); `step=success`; Paketliste danach 0.2.3; keine Seitenfehler |
+| 11:50–11:53 | Administrator, nur GET | Liste der Bewerbungen 200, 0 Bewerbungen; Formular 200; 0 Skriptfehler, 0 HTTP-Fehler |
+
+Nicht geprüft: Rollen-Symbole im Formular und auf der Detailseite, Hinweis unter Stufe 10 (keine Bewerbung vorhanden,
+die Charakterauswahl braucht eine echte Battle.net-Anmeldung). Der Bewerbungs-Cronjob (Löschfristen, Auffrischung) läuft
+im Wartungsmodus nicht (Befund in `docs/roster-package.md` „0.9.0 auf der Zielseite“).
 
 ## 0.2.3 auf der Testinstanz (2026-12-11)
 
