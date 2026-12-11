@@ -83,6 +83,16 @@ SMTP-Fehler der Klasse 5xx ist endgültig: Der Core versucht solche Mails nicht 
 Aktivierungsmail (Eintrag 1, noch „Vorübergehendes Problem“ vom `mail()`-Versuch) ist für den nächsten Versuch fällig
 und scheitert mit derselben Einstellung ebenso endgültig; nach der Freischaltung wird sie nicht mehr gebraucht.
 
+### Absenderadresse angepasst (2026-12-11, 08:14–08:16 UTC)
+
+Der Inhaber hat die Absenderadresse angepasst. Prüfung: Absenderadresse = SMTP-Benutzer (vorher nein). Warteschlange
+um 08:15:06 einmal über einen Frontend-Seitenaufruf ausgelöst (`background-queue-perform`, HTTP 200): Die
+Aktivierungsmail (Eintrag 1) ist beim fälligen Wiederholungsversuch über SMTP ebenfalls mit **553 5.7.1** endgültig
+gescheitert. Die abgelehnte Absenderadresse in der Meldung ist **nicht** die aktuelle (auch andere Domain; Vergleich nur
+als Ja/Nein). Grund: `Email::getSender()` übernimmt `MAIL_FROM_ADDRESS` beim Erzeugen der Mail, und der
+Warteschlangen-Auftrag behält diesen Absender bei jedem Versuch. Die Korrektur wirkt nur auf neu erzeugte Mails und ist
+damit noch nicht geprüft; dafür braucht es eine neue Mail.
+
 ## Versionshinweise 0.2.2 (2026-12-11)
 
 Wunsch des Inhabers vom 2026-12-11 (mit Bildschirmfoto der Detailseite): „Quick Actions im Status Badge. Im Status
