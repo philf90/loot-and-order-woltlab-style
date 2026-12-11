@@ -1,6 +1,8 @@
 # Roster 0.10.0: Plan (Berufe-Verzeichnis, Stufe zur Höchststufe, Aufstiege)
 
-Stand: **2026-12-11**. Status: **Plan zur Freigabe**, noch kein Code. Grundlage: Bewertung der Prio-3-Anzeigen
+Stand: **2026-12-11**. Status: **freigegeben** („Ja, Plan freigegeben, Roster 0.10.0 umsetzen“), **umgesetzt und lokal
+getestet** (`docs/roster-package.md` „Versionshinweise 0.10.0“ und „Tests 0.10.0“, mit den Abweichungen dort); noch
+nicht auf der Testinstanz. Grundlage: Bewertung der Prio-3-Anzeigen
 (`docs/guild-plugins-open-items.md` O4) und die Entscheidungen des Inhabers vom 2026-12-11: „Entscheidungen alle wie
 vorgeschlagen, Plan für Roster 0.10.0 erstellen“.
 

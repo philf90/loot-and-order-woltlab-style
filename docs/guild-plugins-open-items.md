@@ -15,7 +15,7 @@ nicht geprüft oder nicht entschieden.
 | O1 | Raid-Anmeldung mit Rolle im Kalender | 2 | Machbarkeit geprüft (§2.7), kein Code | technische Restfragen lesend klären, Plan zur Freigabe |
 | O2 | Gildenrang → Benutzergruppe | 2 | nicht begonnen | Konzept (Zuordnung, Entfernen, Schutz privilegierter Gruppen) |
 | O3 | Discord-Anbindung | 3 (kaufen) | vermutlich hinfällig | Bestätigung durch den Inhaber |
-| O4 | Anzeigen: Level-Fortschritt, Berufe-Verzeichnis, Gilden-Erfolge/-Aktivität | 3 | entschieden; Plan Roster 0.10.0 (2026-12-11) | Freigabe des Plans (`docs/roster-0.10.0-plan.md`) |
+| O4 | Anzeigen: Level-Fortschritt, Berufe-Verzeichnis, Gilden-Erfolge/-Aktivität | 3 | Roster 0.10.0 (B1, L1, L2) umgesetzt und lokal getestet (2026-12-11) | Installation auf der Testinstanz (Freigabe), danach B2 |
 | O5 | Bewerbungen: Battle.net-Registrierung (E7), Rechte für registrierte Bewerber (E8) | – | „später“ entschieden | erst auf Wunsch des Inhabers |
 | O6 | Avatar-Paket: Klasse aus der API statt aus dem Profilfeld | – | nicht entschieden (§3) | Entscheidung, welche Quelle gilt |
 | O7 | Guides als Artikel | 1 | Kategorien angelegt | Inhalte (Redaktion, kein Code) |
@@ -123,6 +123,10 @@ Formular). Danach B2. E2 und E3 nur auf Wunsch. L3 und E1 nicht bauen; E1 beobac
 
 **Entschieden am 2026-12-11:** „Entscheidungen alle wie vorgeschlagen, Plan für Roster 0.10.0 erstellen“. Plan:
 `docs/roster-0.10.0-plan.md` (B1, L1, L2; B2 danach).
+
+**Umgesetzt am 2026-12-11** nach Freigabe des Plans („Ja, Plan freigegeben, Roster 0.10.0 umsetzen“): Roster 0.10.0
+mit Seite „Berufe“, Stufenbalken (Option `lootandorder_max_level`, Vorgabe 60) und Box „Aufstiege“; lokal getestet
+(`docs/roster-package.md` „Tests 0.10.0“). Offen: Testinstanz, Abnahme, PR, Zielseite (je mit Freigabe); danach B2.
 
 ## O5 Bewerbungen: spätere Bausteine
 
