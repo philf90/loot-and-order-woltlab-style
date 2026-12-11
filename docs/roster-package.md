@@ -108,10 +108,10 @@ Paket 13 Roster 0.8.2, Paket 14 Bewerbungen 0.1.2.
 | 09:09:00–09:11:11 | Update Paket 13: 0.8.2 → 0.8.4 (direkt, ohne 0.8.3) | 7 POST (Anmeldung, Hochladen, 5 Installationsschritte; alle protokollierten Antworten HTTP 200); `step=success`; Paketliste danach 0.8.4; keine Seitenfehler |
 | 09:17 | Administrator, nur GET (die Zielseite ist im Wartungsmodus, Gäste bekommen HTTP 503 mit der Vorlage `offline`) | Gilden-Roster 200 mit 8 Armory-Verweisen; zwei Armory-Seiten 200: 19 Slots mit 18/18 Bildern bzw. 20 Slots mit 14/14 Bildern (20 Slots s. „0.8.3 auf der Testinstanz“); 0 Skriptfehler, 0 HTTP-5xx; einzige fremde Anfrage `newsfeed.woltlab.com` (ACP-Dashboard des Core) |
 | 09:17 | ACP-Cronjobs (nur lesen) | 3 Roster-Cronjobs vorhanden (Armory alle 15 Minuten, Charakterdaten stündlich zur Minute 35, Gildenabgleich stündlich zur Minute 11) |
+| 09:36 | Gast, nur GET, bei kurz abgeschaltetem Wartungsmodus (`docs/applications-package.md` „0.2.2 auf der Zielseite“) | Gilden-Roster 200 mit 8 Armory-Verweisen; zwei Armory-Seiten 200 mit 19 Slots und 18/18 Bildern bzw. 20 Slots und 14/14 Bildern; 0 Skriptfehler, 0 HTTP-5xx, 0 fremde Hosts |
 
 Damit ist das direkte Update 0.8.2 → 0.8.4 belegt (im PR #11 noch als ungetestet genannt). Nicht geprüft: Klassen- und
-Volks-Symbole (werden erst beim Aufruf des Bewerbungsformulars nach der Battle.net-Anmeldung geholt), Ansicht als Gast
-(Wartungsmodus nicht ausgeschaltet).
+Volks-Symbole (werden erst beim Aufruf des Bewerbungsformulars nach der Battle.net-Anmeldung geholt).
 
 ## 0.8.4 auf der Testinstanz (2026-12-11)
 

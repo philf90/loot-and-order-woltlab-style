@@ -32,11 +32,26 @@ SHA-256 gegen `SHA256SUMS` geprüft (`1decf618…`).
 | 09:15 | Gast, nur GET | HTTP 503 auf allen Frontend-Seiten: **Wartungsmodus** (Vorlage `offline`, „Die Seite befindet sich zurzeit im Wartungsmodus.“), wie am 2026-12-10 hinterlassen; nicht ausgeschaltet |
 | 09:16–09:17 | Administrator, nur GET | „Bewerbung“ 200 mit Anmelde-Verweis zu Battle.net; Liste der Bewerbungen 200, 0 Bewerbungen; 0 Skriptfehler, 0 HTTP-5xx |
 | 09:17 | ACP-Cronjobs (nur lesen) | Bewerbungs-Cronjob mit der Beschreibung aus 0.2.0 („… frischt Charakterdaten und Armory offener Bewerbungen auf …“), stündlich zur Minute 48 |
+| 09:35:55–09:37:19 | Gastprüfung bei kurz abgeschaltetem Wartungsmodus (Freigabe: „Ja, kurz ausschalten für die Gastprüfung, danach wieder einschalten“) | Startseite 200 mit Verweis „Bewerbung einreichen“; „Bewerbung“ 200 mit Anmelde-Verweis zu Battle.net, kein Hinweis auf fehlende Zugangsdaten; Liste der Bewerbungen als Gast 403; Armory-Bild einer Bewerbung ohne Berechtigung 404; 0 Skriptfehler, 0 HTTP-5xx, 0 fremde Hosts |
 
 Lese-Skripte mit Sperre für jeden POST außer der ACP-Anmeldung. Im ersten Prüflauf (09:15) wurde ein POST aus dem
 Frontend der angemeldeten Sitzung gesperrt; welcher, hat das Skript nicht festgehalten (im zweiten Lauf mit
-Protokollierung trat keiner auf). Nicht geprüft: Status-Schnellaktion, Übernahme und Armory einer Bewerbung (es gibt
-auf der Zielseite keine Bewerbung; keine Testbewerbung ohne gesonderte Freigabe), Ansicht als Gast.
+Protokollierung trat keiner auf). In der Gastprüfung war der einzige gesperrte POST `/background-queue-perform/`, der
+Anstoß der Hintergrund-Warteschlange des Core bei Seitenaufrufen; vermutlich war das auch der POST im ersten Lauf
+(nicht belegt).
+
+Wartungsmodus (ACP → Optionen → Allgemein, Reiter „Wartungsmodus“), neues Skript
+`scripts/testenv/set-offline-mode.cjs`: aus 09:35:55, wieder an 09:37:19 UTC; jeweils neu geladen und nachgelesen
+(0 bzw. 1), Startseite als Gast danach 200 bzw. 503 mit der Vorlage `offline` und dem bisherigen Text. Gespeichert wurde
+das Formular unverändert bis auf `offline` (wie am 2026-12-10). Zwei Versuche davor (09:32 und 09:35) brachen in meinem
+Skript **vor** dem Speichern ab: Das Feld liegt in einem ausgeblendeten Reiter, und die Radiofelder liegen im Stil
+außerhalb des sichtbaren Bereichs. Ein Versuch, wieder einzuschalten, brach ebenfalls vor dem Speichern ab (falsche ID
+`offline_yes` angenommen, richtig ist `offline`). Dadurch war der Wartungsmodus von 09:35:55 bis 09:37:19 aus, statt
+nur während der Prüfung (09:36:06–09:36:41). Das Skript bedient jetzt das Label, wählt das Feld über seinen Wert und
+speichert nur, wenn das Feld danach den gewünschten Wert hat; lokal geprüft (ein, erneut ein ohne Änderung, aus).
+
+Nicht geprüft: Status-Schnellaktion, Übernahme und Armory einer Bewerbung (es gibt auf der Zielseite keine Bewerbung;
+keine Testbewerbung ohne gesonderte Freigabe).
 
 ## 0.2.2 auf der Testinstanz (2026-12-11)
 
