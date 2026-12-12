@@ -6,8 +6,8 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
 Stand: **0.14.0 (Spalte „Zuletzt online“ im Gilden-Roster mit eigenem Gruppenrecht) gebaut und lokal getestet
-(2026-12-12; Abschnitte „Versionshinweise 0.14.0“ und „Tests 0.14.0“), noch nicht auf der Testinstanz, noch nicht
-abgenommen.** Davor: **0.13.0 (acht Trophäen-Bedingungen für das Trophäensystem des Core, Reiter „Loot & Order“; Schutz bei der
+(2026-12-12; Abschnitte „Versionshinweise 0.14.0“ und „Tests 0.14.0“) und auf der Testinstanz installiert
+(2026-12-12, Update von Paket 18; Abschnitt „0.14.0 auf der Testinstanz“), noch nicht abgenommen.** Davor: **0.13.0 (acht Trophäen-Bedingungen für das Trophäensystem des Core, Reiter „Loot & Order“; Schutz bei der
 Deinstallation) gebaut und lokal getestet (2026-12-12; Abschnitte „Versionshinweise 0.13.0“ und „Tests 0.13.0“) und auf
 der Testinstanz installiert (2026-12-12, Update von Paket 18; Abschnitt „0.13.0 auf der Testinstanz“), vom Inhaber
 abgenommen (2026-12-12, „Eigenes Paket und 128 px bestätigt, beide abgenommen, PR öffnen“), veröffentlicht (PR #23,
@@ -140,6 +140,19 @@ Danach nur lesend geprüft.
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
 
+## 0.14.0 auf der Testinstanz (2026-12-12)
+
+Freigabe: „Ja, auf der Testinstanz installieren“ (2026-12-12). Update von Paket 18 (0.13.0 → 0.14.0)
+21:29:44–21:32:16 UTC, Archiv SHA-256 `6b95ee4b…` (lokal getesteter Build mit Kürzung Volk 96), Konto `claude_test`,
+`LO_POST_GAP_MS=20000`: alle POST 200, `step=success`, Paketliste 0.14.0, 0 Seitenfehler.
+
+Danach nur lesend (GET, ein Login):
+
+| Prüfung | Ergebnis |
+|---|---|
+| Gast (Gruppe „Jeder“ hat dort das Roster-Recht) | HTTP 200, Spalten Name … Spieler, **keine** Spalte „Zuletzt online“, kein Hinweis; Volk „Himmelsgeborener“, „Windformer“ nirgends im HTML |
+| `claude_test` (Administratoren, Recht per Vorgabe) | HTTP 200, Spalte „Zuletzt online“ als letzte, Hinweis sichtbar, Volk „Himmelsgeborener“; kein waagerechter Überlauf bei 1440 px; keine Skriptfehler |
+| Werte direkt nach dem Update | alle 7 Zellen leer: Die Spalte füllt erst der nächste Profilabruf (Armory-Hintergrundabruf für Stände älter als 45 Minuten) |
 ## 0.13.0 auf der Zielseite (2026-12-12)
 
 Freigabe: „Pakete auf der Zielseite installieren“ (2026-12-12), nach Abnahme, Merge von PR #23 (Merge-Commit `0730290`)
