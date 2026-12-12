@@ -1,8 +1,8 @@
 # E7: Registrierung und Anmeldung mit Battle.net – Plan
 
 Stand: **2026-12-12**. Status: **entschieden** (D1 am 2026-12-12, Abschnitt 4.7; D2–D7 am 2026-12-12 wie vorgeschlagen, Abschnitt 5); noch
-kein Code. Nächster Schritt nach D7: Registrierungseinstellungen auf Testinstanz und Zielseite lesend prüfen (eigene
-Freigabe). Auftrag des Inhabers
+kein Code. Registrierungseinstellungen beider Systeme lesend geprüft (2026-12-12, Abschnitt 10); nächster Schritt ist
+die Umsetzung (Roster 0.13.0, Bewerbungen 0.3.0). Auftrag des Inhabers
 (2026-12-12): „Punkt E7 die Registrierung über Battle.net bitte als Nächstes ausplanen. Planungsdokument dafür erstellen
 und die Ergebnisse als Artefakt präsentieren.“ Herkunft: E7 in `docs/application-concept.md` („ja, gerne später als
 eigener Baustein“), O5 in `docs/guild-plugins-open-items.md`.
@@ -40,7 +40,7 @@ Adresse dann je nach Einstellung per Mail. Es entfallen Passwort und Captcha, ni
 | 13 | Das Roster speichert die Verknüpfung in `wcf1_lootandorder_battlenet_account` (`userID` Primärschlüssel, `region` + `accountID` eindeutig, Löschung mit dem Benutzer). `CharacterStore::getUserIDByAccount()` findet den Benutzer zu einem Konto. Die Verknüpfung prüft den Besitz der Charaktere über `/profile/user/wow`. | geprüft, `install_de.pf90.lootandorder.roster.php` Z. 170–195; `CharacterStore.class.php` Z. 38, 265 ff. |
 | 14 | Die Rosterverknüpfung lehnt Gäste ab und ist bewusst „kein Login-Ersatz“. Für die Bewerbungsanmeldung musste im Blizzard-Client eine **zweite Weiterleitungs-URL** eingetragen werden; jede neue Anmelde-Aktion braucht eine eigene. | geprüft, `LootAndOrderBattleNetAction` Z. 25–26, 45 ff.; `docs/applications-package.md` „Einrichtung (Inhaber)“ Nr. 2 |
 | 15 | Die Übernahme einer angenommenen Bewerbung (E13) hängt am Ereignis `saved` von `RegisterForm` und an einer Sitzungsvariable. Sie funktioniert unabhängig davon, wie das Formular erreicht wurde. | geprüft, `LootAndOrderApplicationRegisterListener.class.php` |
-| 16 | Lokal ist `REGISTER_ACTIVATION_METHOD` = 1 (Bestätigung per E-Mail), die Registrierung ist offen, Captcha an. Die Werte auf Testinstanz und Zielseite sind **offen**. | geprüft lokal, `/var/www/wsc/options.inc.php` |
+| 16 | Lokal ist `REGISTER_ACTIVATION_METHOD` = 1 (Bestätigung per E-Mail), die Registrierung ist offen, Captcha an. Testinstanz und Zielseite: Registrierung offen, Aktivierung per E-Mail, Nutzungsbedingungen an (Abschnitt 10). | geprüft lokal, `/var/www/wsc/options.inc.php`; Testinstanz und Zielseite im ACP, nur lesend |
 | 17 | Ein fertiges Plugin für 6.2.9 gibt es nicht („Login with Battle.net“ nur bis 5.5). | Plugin-Store, schon in `docs/application-concept.md` F6 |
 | 18 | Templates sucht der Core nach Anwendung und Name, nicht nach Paket. Jedes Paket kann also Templates eines anderen einbinden, wenn es dieses voraussetzt. Das Bewerbungs-Paket bindet heute schon `__lootAndOrderArmoryDoll` und `__lootAndOrderArmoryPanels` des Rosters ein. | geprüft, `lib/system/template/TemplateEngine.class.php` Z. 499–545; `packages/applications/templates/__lootAndOrderApplicationArmory.tpl` Z. 36, 41; `packages/applications/package.xml.in` Z. 26 |
 | 19 | Optionen und Tabellen gehören dem Paket, das sie angelegt hat. Eine Option gleichen Namens aus einem anderen Paket bricht die Installation ab; Tabellen fremder Pakete lassen sich weder ändern noch löschen. Ein Umzug von Client-ID, Secret, Region oder Verknüpfungstabelle in ein anderes Paket bräuchte neue Namen und eine Datenmigration. Ob Dateien den Besitzer wechseln können, ist **offen**. | geprüft, `OptionPackageInstallationPlugin.class.php` Z. 169–170; `DatabaseTableChangeProcessor.class.php` Z. 1123–1183 (`foreignTableDrop`, `foreignColumnChange`) |
@@ -168,7 +168,7 @@ ist damit die Entscheidung; die Alternativen sind verworfen.
 | D1 | Wo? | **entschieden 2026-12-12:** Roster 0.13.0 mit eigenem Namensraum, Einbau-Baustein und Schalter im ACP (4.1, 4.7) | – |
 | D2 | Konten aus der Battle.net-Registrierung | **ohne Passwort, nur Battle.net** (Modell A, Core-Standard für Drittanbieter) | Passwort bei der Registrierung zusätzlich verlangen (zwei Wege, aber mehr Hürde) |
 | D3 | Battle.net-Anmeldung für bestehende Konten mit Roster-Verknüpfung | **ja, außer** Konten mit Administrationszugang und Konten mit aktivem zweiten Faktor (Befunde 3, 4) | nein, nur Konten aus D2 |
-| D4 | Wer darf sich über Battle.net registrieren? | **jeder mit Battle.net-Konto**: Solange die normale Registrierung offen ist (auf Testinstanz und Zielseite noch nicht geprüft, D7), schützt eine Beschränkung nichts | nur Konten mit einem Charakter in der Gilde oder einer angenommenen Bewerbung |
+| D4 | Wer darf sich über Battle.net registrieren? | **jeder mit Battle.net-Konto**: Solange die normale Registrierung offen ist (auf Testinstanz und Zielseite offen, Abschnitt 10), schützt eine Beschränkung nichts | nur Konten mit einem Charakter in der Gilde oder einer angenommenen Bewerbung |
 | D5 | Vorschlag für den Benutzernamen | **Charaktername** (Gildencharakter mit der höchsten Stufe, sonst leer), änderbar | BattleTag ohne Nummer (würde die BattleTag öffentlich machen) oder leer |
 | D6 | Knopf auf der Statusseite angenommener Bewerbungen | **ja**, Bewerbungen 0.3.0 | später |
 | D7 | Reihenfolge | **nach** der Prüfung der Registrierungseinstellungen auf Testinstanz und Zielseite (nur lesend) | sofort |
@@ -196,8 +196,9 @@ ist damit die Entscheidung; die Alternativen sind verworfen.
 
 ## 8. Offen
 
-- Registrierungseinstellungen auf Testinstanz und Zielseite (`REGISTER_ACTIVATION_METHOD`, Registrierung erlaubt):
-  lesend prüfen, eigene Freigabe.
+- ~~Registrierungseinstellungen auf Testinstanz und Zielseite~~ geprüft am 2026-12-12 (Abschnitt 10).
+- Ob auf der Zielseite die Schlüssel für reCAPTCHA eingetragen sind: nicht gelesen (Zugangsdaten). Für die
+  Battle.net-Registrierung ohne Belang, weil sie kein Captcha zeigt (Befund 5).
 - Ob die Konto-ID einer Region auf allen Regionen gleich ist: nicht belegt; deshalb steht die Region in `authData`.
 - Vorgaben Blizzards zur Gestaltung eines „Mit Battle.net anmelden“-Knopfs: nicht gelesen.
 - Aktueller Wortlaut der Blizzard-API-Nutzungsbedingungen (wie schon in `docs/application-concept.md` §8).
@@ -206,10 +207,43 @@ ist damit die Entscheidung; die Alternativen sind verworfen.
 ## 9. Umfang und Schritte
 
 1. ~~Entscheidungen D1–D7~~ erledigt (2026-12-12).
-2. Lesend: Registrierungseinstellungen beider Systeme (Freigabe).
+2. ~~Lesend: Registrierungseinstellungen beider Systeme~~ erledigt (2026-12-12, Abschnitt 10).
 3. Roster 0.13.0 (und bei D6 Bewerbungen 0.3.0): Code, Tests, Doku, Versionen.
 4. Abnahme lokal, dann Testinstanz (Freigabe), Weiterleitungs-URL durch den Inhaber, echte Anmeldung durch den
    Inhaber, Zielseite (Freigabe).
 
 Geschätzter Umfang: kleiner als Roster 0.9.0, größer als 0.12.0 (eine Aktion, eine Logikklasse, drei Listener, ein
 Template-Listener, ein Einbau-Template, eine Option, Sprachvariablen; keine neue Tabelle).
+
+## 10. Prüfung der Registrierungseinstellungen (2026-12-12)
+
+Freigabe: „Ja lesend prüfen“ (2026-12-12), Ablauf nach D7. Skript mit Playwright: Anmeldung im ACP, danach jeder POST
+im Browser abgebrochen; alle 9 Optionsseiten aus dem ACP-Menü durchsucht. Ausgegeben wurden nur Optionswerte; Listen
+(verbotene Namen u. a.) nur als Zeilenzahl, Schlüssel nicht gelesen. Nichts gespeichert.
+
+| | Testinstanz (`claude_test`) | Zielseite (`lao_bot`) |
+|---|---|---|
+| Zeit (UTC) | 10:09:24–10:09:36 und 10:10:07–10:10:22 | 10:09:46–10:10:03 |
+| Registrierung deaktivieren | nein | nein |
+| Aktivierungsmethode | Benutzer aktiviert sich durch E-Mail-Bestätigung (1) | Benutzer aktiviert sich durch E-Mail-Bestätigung (1) |
+| Nutzungsbedingungen | an | an |
+| Aktion bei Spam-Erkennung | Registrierung erfordert manuelle Freischaltung | Registrierung erfordert manuelle Freischaltung |
+| Benutzername | 3–25 Zeichen; irreführende Kombinationen von Schriftsystemen beschränkt | 3–25 Zeichen; irreführende Kombinationen von Schriftsystemen beschränkt |
+| Mindestalter | 0 | 0 |
+| Captcha in der Registrierung | an, Captcha-Art „(Kein Captcha)“ | an, Captcha-Art reCAPTCHA |
+| Seiten mit den Optionen | `option/32` (Registrierung), `option/46` (Captcha) | `option/32`, `option/46` |
+| Prüfwerte | 0 Skriptfehler, 0 HTTP-5xx, 1 POST (Anmeldung), danach 0 | 0 Skriptfehler, 0 HTTP-5xx, 1 POST (Anmeldung), danach 0 |
+
+Die Testinstanz wurde zweimal gelesen, weil der erste Lauf nach der Registrierungsseite stoppte und die Captcha-Seite
+nicht erfasste.
+
+**Folgen für die Umsetzung:**
+- Battle.net liefert keine E-Mail (Befund 7); `registerVia3rdParty` bleibt `false`. Auf beiden Systemen endet die
+  Registrierung mit Battle.net deshalb wie jede andere mit der Bestätigungsmail (Befund 6). Bis zur Bestätigung ist
+  das Konto in den Gruppen „Jeder“ und „Gäste“ (`RegisterForm::save()`). Die Verknüpfung der Charaktere entsteht
+  trotzdem sofort.
+- Nutzungsbedingungen sind an: Der Haken erscheint auch bei der Registrierung mit Battle.net (`RegisterForm::validate()`).
+- Benutzername mindestens 3 Zeichen: Ist der vorgeschlagene Charaktername kürzer oder sonst ungültig, bleibt das Feld
+  leer (D5).
+- Die Spam-Prüfung des Core verlangt bei einem Treffer eine Freischaltung durch Administratoren; das gilt für beide Wege.
+- D4 bleibt begründet: Die normale Registrierung ist auf beiden Systemen offen.
