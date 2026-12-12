@@ -50,6 +50,8 @@ jobs:
         run: bash scripts/build-roster.sh
       - name: Bewerbungs-Paket bauen
         run: bash scripts/build-applications.sh
+      - name: Trophäen-Paket bauen
+        run: bash scripts/build-trophies.sh
       - name: Prüfsummen (SHA256SUMS)
         run: sha256sum -c --quiet SHA256SUMS
       - name: Release-Regeln
@@ -63,5 +65,6 @@ jobs:
             dist/avatars/*.tar.gz
             dist/roster/*.tar.gz
             dist/applications/*.tar.gz
+            dist/trophies/*.tar.gz
           if-no-files-found: error
           retention-days: 30

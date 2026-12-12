@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Veröffentlichte Paketversionen unter releases/<paket>/<version>/ (docs/ci.md). Erwartet die Build-Ausgabe in dist/
-# (scripts/build.sh, scripts/build-avatars.sh, scripts/build-roster.sh, scripts/build-applications.sh).
+# (scripts/build.sh, scripts/build-avatars.sh, scripts/build-roster.sh, scripts/build-applications.sh,
+# scripts/build-trophies.sh).
 #
 #   scripts/ci/releases.sh check     Pull Request / Branch: prüft gegen den veröffentlichten Stand auf $LO_RELEASE_BASE
 #                                    (Standard origin/main), schreibt nichts
@@ -13,7 +14,8 @@
 #   - Eine neue Version muss größer sein als jede veröffentlichte Version des Pakets (sort -V), die Form x.y.z haben und
 #     Versionshinweise haben: Stil „## <version>“ in docs/release-notes.md, Avatar-Paket „## Versionshinweise <version>“
 #     in docs/avatar-package.md, Roster-Paket „## Versionshinweise <version>“ in docs/roster-package.md,
-#     Bewerbungs-Paket „## Versionshinweise <version>“ in docs/applications-package.md.
+#     Bewerbungs-Paket „## Versionshinweise <version>“ in docs/applications-package.md, Trophäen-Paket
+#     „## Versionshinweise <version>“ in docs/trophies-package.md.
 #   - releases/ schreibt nur der Release-Workflow; ein Branch darf dort nichts ändern.
 #   - Jede veröffentlichte Version hat eine SHA256SUMS, die zu ihren Dateien passt.
 set -euo pipefail
@@ -36,18 +38,23 @@ source packages/avatars/release.conf
 source packages/roster/release.conf
 # shellcheck source=/dev/null
 source packages/applications/release.conf
-PKGS=(style avatars roster applications)
-declare -A VER=([style]=$LO_VERSION [avatars]=$AV_VERSION [roster]=$RO_VERSION [applications]=$AP_VERSION)
+# shellcheck source=/dev/null
+source packages/trophies/release.conf
+PKGS=(style avatars roster applications trophies)
+declare -A VER=([style]=$LO_VERSION [avatars]=$AV_VERSION [roster]=$RO_VERSION [applications]=$AP_VERSION
+	[trophies]=$TR_VERSION)
 declare -A CONF=([style]=src/release.conf [avatars]=packages/avatars/release.conf [roster]=packages/roster/release.conf
-	[applications]=packages/applications/release.conf)
+	[applications]=packages/applications/release.conf [trophies]=packages/trophies/release.conf)
 declare -A NOTES=([style]=docs/release-notes.md [avatars]=docs/avatar-package.md [roster]=docs/roster-package.md
-	[applications]=docs/applications-package.md)
-declare -A HEAD=([style]="## " [avatars]="## Versionshinweise " [roster]="## Versionshinweise " [applications]="## Versionshinweise ")
+	[applications]=docs/applications-package.md [trophies]=docs/trophies-package.md)
+declare -A HEAD=([style]="## " [avatars]="## Versionshinweise " [roster]="## Versionshinweise " [applications]="## Versionshinweise "
+	[trophies]="## Versionshinweise ")
 declare -A FILES=(
 	[style]="dist/${LO_PACKAGE}_v${LO_VERSION}.tar.gz dist/${LO_PACKAGE}_v${LO_VERSION}_import.tgz"
 	[avatars]="dist/avatars/${AV_PACKAGE}_v${AV_VERSION}.tar.gz"
 	[roster]="dist/roster/${RO_PACKAGE}_v${RO_VERSION}.tar.gz"
 	[applications]="dist/applications/${AP_PACKAGE}_v${AP_VERSION}.tar.gz"
+	[trophies]="dist/trophies/${TR_PACKAGE}_v${TR_VERSION}.tar.gz"
 )
 
 # veröffentlichter Stand

@@ -18,19 +18,21 @@ releases/
   roster/<version>/SHA256SUMS
   applications/<version>/de.pf90.lootandorder.applications_v<version>.tar.gz  Bewerbungs-Paket (ab 0.1.0, docs/applications-package.md)
   applications/<version>/SHA256SUMS
+  trophies/<version>/de.pf90.lootandorder.trophies_v<version>.tar.gz          Trophäen-Paket (ab 0.1.0, docs/trophies-package.md)
+  trophies/<version>/SHA256SUMS
 ```
 
 Eine Version liegt dort, sobald ihr Stand in `main` ist (Workflow „Release“). Zusätzlich setzt der Workflow die Tags
-`style-v<version>`, `avatars-v<version>`, `roster-v<version>` und `applications-v<version>`. Eine veröffentlichte Version wird nie geändert oder gelöscht.
+`style-v<version>`, `avatars-v<version>`, `roster-v<version>`, `applications-v<version>` und `trophies-v<version>`. Eine veröffentlichte Version wird nie geändert oder gelöscht.
 
 ## Ablauf für eine neue Version
 
 1. Änderung auf einem Branch; bei Änderungen am Paketinhalt die Version erhöhen (`src/release.conf` `LO_VERSION`,
    `LO_DATE` bzw. `packages/avatars/release.conf` `AV_VERSION`, `AV_DATE` bzw. `packages/roster/release.conf`
-   `RO_VERSION`, `RO_DATE` bzw. `packages/applications/release.conf` `AP_VERSION`, `AP_DATE`) und Versionshinweise schreiben (Stil: Überschrift `## <version>` in
+   `RO_VERSION`, `RO_DATE`, `packages/applications/release.conf` `AP_VERSION`, `AP_DATE` bzw. `packages/trophies/release.conf` `TR_VERSION`, `TR_DATE`) und Versionshinweise schreiben (Stil: Überschrift `## <version>` in
    `docs/release-notes.md`; Avatar-Paket: `## Versionshinweise <version>` in `docs/avatar-package.md`; Roster-Paket:
    `## Versionshinweise <version>` in `docs/roster-package.md`; Bewerbungs-Paket: `## Versionshinweise <version>` in
-   `docs/applications-package.md`). Bei Paketen mit Update-Weg die `fromversion`-Anweisung in `package.xml.in` prüfen.
+   `docs/applications-package.md`; Trophäen-Paket: `## Versionshinweise <version>` in `docs/trophies-package.md`). Bei Paketen mit Update-Weg die `fromversion`-Anweisung in `package.xml.in` prüfen.
 2. Push → Workflow „CI“ prüft (unten); die gebauten Archive stehen 30 Tage als Artefakt `pakete-<commit>` am Lauf
    (für Tests auf der Testinstanz vor dem Merge).
 3. Pull Request nach `main`, Merge nur bei grüner CI.
@@ -43,7 +45,7 @@ Eine Version liegt dort, sobald ihr Stand in `main` ist (Workflow „Release“)
 | Workflow | Auslöser | Job | Prüft |
 |---|---|---|---|
 | CI (`.github/workflows/ci.yml`) | Push auf jeden Branch außer `main`; Pull Requests (aus Forks; für Branches dieses Repositorys zählt der Push-Lauf auf demselben Commit) | `lint` | `scripts/ci/lint.sh`: `bash -n`, `php -l`, `node --check`, Python-Syntax, JSON; keine `.env`-Dateien |
-| | | `build` | alle vier Builds mit allen eingebauten Prüfungen (XSD 6.2.9, SCSS-Testkompilat mit scssphp 2.1.0 des Core, Archivregeln, Avatar-Logiktest, Bildregeln, Roster-Logiktest gegen die bereinigten API-Fixtures, Bewerbungs-Regeltest und SCSS-Testkompilat des Bewerbungs-Pakets, Sprachvariablen-Abdeckung); `SHA256SUMS` im Wurzelverzeichnis; Release-Regeln (`scripts/ci/releases.sh check`) |
+| | | `build` | alle fünf Builds mit allen eingebauten Prüfungen (XSD 6.2.9, SCSS-Testkompilat mit scssphp 2.1.0 des Core, Archivregeln, Avatar-Logiktest, Bildregeln, Roster-Logiktest gegen die bereinigten API-Fixtures, Bewerbungs-Regeltest und SCSS-Testkompilat des Bewerbungs-Pakets, Sprachvariablen-Abdeckung, Trophäen-Katalog gegen Manifest, Roster-Bedingungen und Bild-Prüfsummen); `SHA256SUMS` im Wurzelverzeichnis; Release-Regeln (`scripts/ci/releases.sh check`) |
 | Release (`.github/workflows/release.yml`) | Push auf `main`, manuell | `release` | wie oben, dann `releases.sh publish`, Commit, Tags |
 
 Release-Regeln (`scripts/ci/releases.sh`), geprüft gegen den veröffentlichten Stand auf `origin/main`:
