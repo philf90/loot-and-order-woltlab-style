@@ -1,6 +1,6 @@
 # E7: Registrierung und Anmeldung mit Battle.net – Plan
 
-Stand: **2026-12-12**. Status: **zur Entscheidung** (D1–D7, Abschnitt 5); noch kein Code. Auftrag des Inhabers
+Stand: **2026-12-12**. Status: **D1 entschieden** (2026-12-12, Abschnitt 4.7), **D2–D7 zur Entscheidung** (Abschnitt 5); noch kein Code. Auftrag des Inhabers
 (2026-12-12): „Punkt E7 die Registrierung über Battle.net bitte als Nächstes ausplanen. Planungsdokument dafür erstellen
 und die Ergebnisse als Artefakt präsentieren.“ Herkunft: E7 in `docs/application-concept.md` („ja, gerne später als
 eigener Baustein“), O5 in `docs/guild-plugins-open-items.md`.
@@ -40,6 +40,8 @@ Adresse dann je nach Einstellung per Mail. Es entfallen Passwort und Captcha, ni
 | 15 | Die Übernahme einer angenommenen Bewerbung (E13) hängt am Ereignis `saved` von `RegisterForm` und an einer Sitzungsvariable. Sie funktioniert unabhängig davon, wie das Formular erreicht wurde. | geprüft, `LootAndOrderApplicationRegisterListener.class.php` |
 | 16 | Lokal ist `REGISTER_ACTIVATION_METHOD` = 1 (Bestätigung per E-Mail), die Registrierung ist offen, Captcha an. Die Werte auf Testinstanz und Zielseite sind **offen**. | geprüft lokal, `/var/www/wsc/options.inc.php` |
 | 17 | Ein fertiges Plugin für 6.2.9 gibt es nicht („Login with Battle.net“ nur bis 5.5). | Plugin-Store, schon in `docs/application-concept.md` F6 |
+| 18 | Templates sucht der Core nach Anwendung und Name, nicht nach Paket. Jedes Paket kann also Templates eines anderen einbinden, wenn es dieses voraussetzt. Das Bewerbungs-Paket bindet heute schon `__lootAndOrderArmoryDoll` und `__lootAndOrderArmoryPanels` des Rosters ein. | geprüft, `lib/system/template/TemplateEngine.class.php` Z. 499–545; `packages/applications/templates/__lootAndOrderApplicationArmory.tpl` Z. 36, 41; `packages/applications/package.xml.in` Z. 26 |
+| 19 | Optionen und Tabellen gehören dem Paket, das sie angelegt hat. Eine Option gleichen Namens aus einem anderen Paket bricht die Installation ab; Tabellen fremder Pakete lassen sich weder ändern noch löschen. Ein Umzug von Client-ID, Secret, Region oder Verknüpfungstabelle in ein anderes Paket bräuchte neue Namen und eine Datenmigration. Ob Dateien den Besitzer wechseln können, ist **offen**. | geprüft, `OptionPackageInstallationPlugin.class.php` Z. 169–170; `DatabaseTableChangeProcessor.class.php` Z. 1123–1183 (`foreignTableDrop`, `foreignColumnChange`) |
 
 ## 3. Zwei Modelle
 
@@ -59,8 +61,18 @@ Kontoverwaltung verbinden“ nutzt der Entwurf **nicht**, weil der Core dabei da
 
 ### 4.1 Ort und Bausteine
 
-**Roster 0.13.0** (D1). Das Roster hat Client-ID, Secret, Region, API-Client und die
-Verknüpfungstabelle; ein eigenes Paket müsste all das ohnehin voraussetzen.
+**Roster 0.13.0**, als abgegrenzter Teil (D1, entschieden 2026-12-12, Abschnitt 4.7). Das Roster hat Client-ID,
+Secret, Region, API-Client und die Verknüpfungstabelle; ein eigenes Paket müsste all das ohnehin voraussetzen.
+
+**Abgrenzung im Roster (Ergänzungen zu D1):**
+1. **Eigener Namensraum:** Logik und Hilfsklassen der Anmeldung unter `wcf\system\lootandorder\login\`, getrennt vom
+   übrigen Roster-Code. Vom Roster nutzt die Anmeldung nur `BlizzardApiClient` und `CharacterStore`.
+2. **Einbau-Baustein:** Template `__lootAndOrderBattleNetLoginButton`, das jede Seite und jedes Paket mit Roster-Abhängigkeit
+   einbinden kann (Befund 18). Die Knöpfe auf Anmelde- und Registrierungsseite nutzen denselben Baustein.
+3. **Schalter im ACP:** Option „Anmeldung mit Battle.net erlauben“ (`lootandorder_battlenet_login`), Vorgabe **aus**.
+   Aus bedeutet: keine Knöpfe, keine neuen Registrierungen, keine Anmeldung bestehender Konten über die
+   Roster-Verknüpfung (Modell B). Konten, die schon über Battle.net registriert wurden (Modell A, ohne Passwort),
+   können sich weiter mit Battle.net anmelden; sonst wären sie ausgesperrt (Befunde 6, 10).
 
 | Baustein | Aufgabe |
 |---|---|
@@ -68,13 +80,16 @@ Verknüpfungstabelle; ein eigenes Paket müsste all das ohnehin voraussetzen.
 | `BattleNetLogin` (neu, reine Logik) | Welches Forenkonto gehört zum Battle.net-Konto; ob es sich so anmelden darf (D3); Vorschlag für den Benutzernamen (D5); Format von `authData`. Ohne Datenbank testbar. |
 | Listener auf `RegisterForm` (`registerVia3rdParty`, `saved`) | setzt `authData`; legt nach dem Speichern die Verknüpfung und die Charaktere an (wie `CharacterStore::linkBattleNetAccount()`) und räumt die Sitzungsvariablen ab. |
 | Listener auf `AccountManagementForm` | Haken „Battle.net trennen“ verarbeiten (Befund 9). |
-| Template-Listener `3rdpartyButtons` | Knopf „Mit Battle.net anmelden“ auf Anmelde- und Registrierungsseite (Befund 11), Symbol `battle-net` des Core. |
+| Template `__lootAndOrderBattleNetLoginButton` (neu) | Einbau-Baustein für den Knopf „Mit Battle.net anmelden“, Symbol `battle-net` des Core; zeigt nichts, wenn die Option aus ist oder der Besucher angemeldet ist. |
+| Template-Listener `3rdpartyButtons` | bindet den Baustein auf Anmelde- und Registrierungsseite ein (Befund 11). |
+| Option `lootandorder_battlenet_login` (neu) | Schalter „Anmeldung mit Battle.net erlauben“, Vorgabe aus (s. o.). |
 | Sprachvariablen | `wcf.user.3rdparty.lootAndOrderBattleNet`, `.login`, `.register`, `.disconnect`, `.disconnect.success`, `.connect.error.inuse` u. a. (de, en) |
 | ACP | Beschreibung der Option „Client-ID“ zeigt zusätzlich die neue Weiterleitungs-URL. |
 
 ### 4.2 Ablauf
 
-1. Gast klickt auf **„Mit Battle.net anmelden“** (Anmelde- oder Registrierungsseite).
+1. Gast klickt auf **„Mit Battle.net anmelden“** (Anmelde- oder Registrierungsseite oder eine Seite mit dem
+   Einbau-Baustein; nur bei eingeschalteter Option).
 2. Battle.net-Anmeldung; zurück mit `code`; Tausch gegen ein Benutzer-Token (wird nicht gespeichert).
 3. `/oauth/userinfo` → Konto-ID; `/profile/user/wow` → Charaktere (wie bei der Verknüpfung).
 4. Suche nach dem Forenkonto, in dieser Reihenfolge:
@@ -120,11 +135,32 @@ Sitzungsvariable wie „Konto anlegen und Bewerbung übernehmen“ (E13) und lei
    steht nach dem Update in der Beschreibung der Option „Client-ID“).
 2. Sonst nichts: Client-ID und Secret sind schon eingetragen.
 
+### 4.7 Entscheidung D1: Roster statt eigenem Paket (2026-12-12)
+
+Rückfrage des Inhabers: Wäre ein eigenständiges Paket, das vom Roster aufgerufen wird, besser, damit sich die Anmeldung
+auf weiteren Seiten leichter einbinden lässt? Neutrale Bewertung von drei Varianten:
+
+| | V1: im Roster | V2: eigenes Paket, setzt das Roster voraus | V3: Basispaket „Battle.net“, Roster und Bewerbungen setzen es voraus |
+|---|---|---|---|
+| Einbinden auf weiteren Seiten | ja (Befund 18) | ja, genauso | ja, genauso |
+| Wirklich eigenständig | nein | nein: Client, Tabelle und Verknüpfung bleiben im Roster | ja |
+| Ganz entfernen | nein, nur abschalten | durch Deinstallation | durch Deinstallation |
+| Mehraufwand | keiner | eigenes Build-Skript, Einträge in CI und Release, Versionen, Doku, Installation auf zwei Systemen | wie V2, dazu Umbau von Roster und Bewerbungen |
+| Risiko | gering | gering; Roster-Klassen werden zur Schnittstelle | hoch: Optionen und Tabelle umziehen, Live-Daten migrieren (Befund 19) |
+
+Die Richtung „vom Roster aufgerufen“ trifft nicht zu: Den Login startet der Benutzer auf den Seiten des Core, und
+die Anmeldung braucht ihrerseits das Roster. Für V1 und V2 gilt gleichermaßen: Fehlt die Anmelde-Aktion, sind Konten
+ohne Passwort ausgesperrt; bei V2 ist eine Deinstallation naheliegender.
+
+**Entscheidung des Inhabers (2026-12-12, wörtlich):** „Ja halte D1 im Plan fest mit V1 und den drei Ergänzungen.“
+Gemeint sind eigener Namensraum, Einbau-Baustein und Schalter im ACP (4.1). V3 wäre ein eigenes Umbauprojekt mit
+Migrationsplan und eigener Freigabe, erst wenn ein Paket Battle.net ohne das Roster braucht.
+
 ## 5. Entscheidungen des Inhabers
 
 | Nr. | Frage | Vorschlag | Alternative |
 |---|---|---|---|
-| D1 | Wo? | **Roster 0.13.0** (Client, Tabelle, API schon da) | eigenes Paket (mehr Aufwand, gleiche Abhängigkeiten) |
+| D1 | Wo? | **entschieden 2026-12-12:** Roster 0.13.0 mit eigenem Namensraum, Einbau-Baustein und Schalter im ACP (4.1, 4.7) | – |
 | D2 | Konten aus der Battle.net-Registrierung | **ohne Passwort, nur Battle.net** (Modell A, Core-Standard für Drittanbieter) | Passwort bei der Registrierung zusätzlich verlangen (zwei Wege, aber mehr Hürde) |
 | D3 | Battle.net-Anmeldung für bestehende Konten mit Roster-Verknüpfung | **ja, außer** Konten mit Administrationszugang und Konten mit aktivem zweiten Faktor (Befunde 3, 4) | nein, nur Konten aus D2 |
 | D4 | Wer darf sich über Battle.net registrieren? | **jeder mit Battle.net-Konto**: Solange die normale Registrierung offen ist (auf Testinstanz und Zielseite noch nicht geprüft, D7), schützt eine Beschränkung nichts | nur Konten mit einem Charakter in der Gilde oder einer angenommenen Bewerbung |
@@ -148,7 +184,7 @@ Sitzungsvariable wie „Konto anlegen und Bewerbung übernehmen“ (E13) und lei
 | Ebene | Prüfung |
 |---|---|
 | Build | `BattleNetLogin`: Zuordnung, Ausschlüsse, Namensvorschlag (gültig nach `UserRegistrationUtil::isValidUsername()`), `authData`-Format; Sprachvariablen vollständig |
-| Lokal (Instanz `/var/www/wsc`) | Blizzard-Antworten über Guzzle-`MockHandler` (wie in „Tests 0.6.1“ des Rosters): Anmeldung über `authData` und über die Rostertabelle; Ausschluss Administrator und zweiter Faktor; Registrierung → Konto mit `authData`, ohne Passwort, Verknüpfung und Charaktere angelegt; Doppelbelegung abgelehnt; Trennen in Kontoverwaltung und auf „Meine Charaktere“; „Passwort vergessen“ leitet zur Aktion; Übernahme einer Bewerbung (E13) über Battle.net |
+| Lokal (Instanz `/var/www/wsc`) | Blizzard-Antworten über Guzzle-`MockHandler` (wie in „Tests 0.6.1“ des Rosters): Anmeldung über `authData` und über die Rostertabelle; Ausschluss Administrator und zweiter Faktor; Registrierung → Konto mit `authData`, ohne Passwort, Verknüpfung und Charaktere angelegt; Doppelbelegung abgelehnt; Trennen in Kontoverwaltung und auf „Meine Charaktere“; „Passwort vergessen“ leitet zur Aktion; Übernahme einer Bewerbung (E13) über Battle.net; Schalter aus: keine Knöpfe, keine Registrierung, keine Anmeldung nach Modell B, Konten aus Modell A weiter anmeldbar; Einbau-Baustein auf einer zweiten Seite |
 | Oberfläche | Knöpfe auf Anmelde- und Registrierungsseite, 1440 px und iPhone 13, keine Überbreite, keine Skriptfehler |
 | Regression | Rosterverknüpfung, Bewerbungsanmeldung, normale Anmeldung und Registrierung |
 | Testinstanz (Freigabe) | Weiterleitung zu `oauth.battle.net` mit richtiger `redirect_uri`; **echte Anmeldung nur durch den Inhaber** (eigenes Battle.net-Konto; ich habe keins) |
@@ -164,11 +200,11 @@ Sitzungsvariable wie „Konto anlegen und Bewerbung übernehmen“ (E13) und lei
 
 ## 9. Umfang und Schritte
 
-1. Entscheidungen D1–D7.
+1. Entscheidungen D2–D7 (D1 entschieden).
 2. Lesend: Registrierungseinstellungen beider Systeme (Freigabe).
 3. Roster 0.13.0 (und bei D6 Bewerbungen 0.3.0): Code, Tests, Doku, Versionen.
 4. Abnahme lokal, dann Testinstanz (Freigabe), Weiterleitungs-URL durch den Inhaber, echte Anmeldung durch den
    Inhaber, Zielseite (Freigabe).
 
 Geschätzter Umfang: kleiner als Roster 0.9.0, größer als 0.12.0 (eine Aktion, eine Logikklasse, drei Listener, ein
-Template-Listener, Sprachvariablen; keine neue Tabelle).
+Template-Listener, ein Einbau-Template, eine Option, Sprachvariablen; keine neue Tabelle).
