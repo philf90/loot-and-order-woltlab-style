@@ -50,8 +50,13 @@ im ACP wurde außer den Installationen nichts gespeichert.
 |---|---|---|
 | 20:09:17–20:11:30 | Roster: Update Paket 18 von 0.12.0 auf 0.13.0 (SHA-256 `6f3aa692…`) | `step=success`, Paketliste 0.13.0, 0 Seitenfehler |
 | 20:11:48–20:14:00 | Trophäen-Paket 0.1.0 installiert (SHA-256 `ed2a6fa9…`) | `step=success`, Paket 20, 0 Seitenfehler |
-| 20:15:14–20:15:56 | `trophy-overview.cjs` (nur GET nach der Anmeldung, außer `background-queue-perform` des Core) | ACP-Liste 44 Trophäen; Gast: Trophäenliste HTTP 200, 30 Bilder auf Seite 1, alle geladen, 128 px; der Cronjob war schon gelaufen: **17 Vergaben an 14 Trophäen** (Erster Funke 5; Blut und Ehre, Unter dem Banner, Erste Narben, Kampferprobt, Veteran der Steppe, Sturmerprobt, Eisenhart, Frisch aufgestiegen, Wappen der Paladine, Geselle, Einziger seiner Art, Gildenleitung je 1; alle übrigen 0); 0 Skriptfehler |
+| 20:15:14–20:15:56 | `trophy-overview.cjs` (nur GET nach der Anmeldung, außer `background-queue-perform` des Core) | ACP-Liste 44 Trophäen; Gast: Trophäenliste HTTP 200, 30 Bilder auf Seite 1, alle geladen, 128 px; der Cronjob war schon gelaufen: **17 Vergaben an 13 Trophäen** (bis 2026-12-12 hier verzählt als 14; Erster Funke 5; Blut und Ehre, Unter dem Banner, Erste Narben, Kampferprobt, Veteran der Steppe, Sturmerprobt, Eisenhart, Frisch aufgestiegen, Wappen der Paladine, Geselle, Einziger seiner Art, Gildenleitung je 1; alle übrigen 0); 0 Skriptfehler |
 | 20:16 | Gegenprobe Gilden-Roster als Gast (nur GET) | 7 Gildencharaktere, höchste Stufe 52; genau ein Charakter mit „GL“: Stufe 52, Paladin, Vergeltung |
+| vor 20:33:39 | Nach dem Release (Tags `roster-v0.13.0`, `trophies-v0.1.0`, Commit `3fbdf2f`): ACP-Paketliste (nur GET nach der Anmeldung) | Paket 18 Roster 0.13.0, Paket 20 Gilden-Trophäen 0.1.0; Stil 1.0.2, Avatare 1.1.0, Bewerbungen 0.2.3 unverändert; 0 POST. Die Release-Archive sind byte-gleich mit den installierten (SHA-256 wie oben), daher keine erneute Installation |
+| 20:33:39–20:34:15 | `trophy-overview.cjs` (Stand vor der Korrektur unten) | ACP-Liste 44; **18 Vergaben an 14 Trophäen**: zusätzlich Trophäensammler 1 (Trophäenpunkte ≥ 10; vergibt der Cronjob erst in einem späteren Lauf, wenn die übrigen Trophäen vergeben sind, wie im lokalen Vergabetest), sonst wie um 20:15; Gast: nur 29 von 30 Bildern auf Seite 1 als geladen gezählt; 0 Skriptfehler |
+| danach | Nachprüfung der Bilder als Gast (nur GET, Hilfsskript) | Seite 1: 30 von 30, Seite 2: 14 von 14 geladen, nachdem die Seite vollständig geladen war; jedes der 44 Bilder einzeln abgerufen: HTTP 200; keine Antwort ≠ 200. Ursache der 29: Der Core gibt Trophäenbildern `loading="lazy"`, das Skript zählte ohne Warten und nur Seite 1 |
+| 20:37:14–20:38:35 | `trophy-overview.cjs` korrigiert, zweimal | je 2 Seiten, **44 von 44 Bildern geladen**, 128 px, 44 Verweise; ACP-Liste 44; 18 Vergaben; POST nach der Anmeldung 1 bzw. 0 (`background-queue-perform` des Core); 0 Skriptfehler |
+| 20:38:35–20:39:16 | Gegenprobe: Kopie des Skripts, die im Browser ein Bild (`trophyImage-40.png`) blockiert (am Server nichts geändert) | 43 von 44 geladen, Breiten 128/0: ein fehlendes Bild wird erkannt |
 
 Abgleich mit den bekannten Daten (`docs/roster-package.md`: verknüpft ist nur das Konto des Gildenmeisters, nur dessen
 Charakter ist in der Gilde, Rang 2 hat kein Mitglied): Blut und Ehre, Unter dem Banner und Gildenleitung je 1,
@@ -59,8 +64,8 @@ Großfamilie und Offizier 0; Stufe 52 ergibt die Stufen-Trophäen bis 50, nicht 
 „Heerschar“; Paladin als Hauptcharakter das Paladin-Wappen; Rolle Schaden ergibt weder Schildwall noch Heilende Hände
 noch Vielseitig; ein Gildencharakter ergibt keinen Klassensammler. Nicht unabhängig nachgeprüft (Daten nur in der
 Datenbank der Testinstanz): Fertigkeit des Hauptberufs (≥ 150, < 225), Aufstieg in den letzten 7 Tagen, das eigene
-Rezept, die Aktivitätspunkte der 5 Benutzer mit „Erster Funke“. Entzug auf der Testinstanz noch nicht beobachtet (kein
-Zustandswechsel im Prüfzeitraum).
+Rezept, die Aktivitätspunkte der 5 Benutzer mit „Erster Funke“. Entzug auf der Testinstanz bis 20:39 noch nicht
+beobachtet (kein Zustandswechsel im Prüfzeitraum).
 
 ## Versionshinweise 0.1.0 (2026-12-12)
 
