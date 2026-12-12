@@ -337,6 +337,36 @@
 			<item name="wcf.lootandorder.armory.slot.mainhand"><![CDATA[Main hand]]></item>
 			<item name="wcf.lootandorder.armory.slot.offhand"><![CDATA[Off hand]]></item>
 			<item name="wcf.lootandorder.armory.slot.ranged"><![CDATA[Ranged]]></item>
+			<item name="wcf.lootandorder.trophyCondition.battleNet"><![CDATA[Battle.net account linked]]></item>
+			<item name="wcf.lootandorder.trophyCondition.minCharacters"><![CDATA[Minimum number of characters in the guild roster]]></item>
+			<item name="wcf.lootandorder.trophyCondition.minCharacters.description"><![CDATA[Counts assigned characters that were in the guild at the last roster update.]]></item>
+			<item name="wcf.lootandorder.trophyCondition.minLevel"><![CDATA[Minimum level of a guild character]]></item>
+			<item name="wcf.lootandorder.trophyCondition.maxLevel"><![CDATA[Maximum level according to the option “Maximum level”]]></item>
+			<item name="wcf.lootandorder.trophyCondition.maxLevel.description"><![CDATA[Uses the maximum level from the roster options instead of a fixed level; a later change of the option applies at the next run.]]></item>
+			<item name="wcf.lootandorder.trophyCondition.minCount"><![CDATA[Minimum number of such characters]]></item>
+			<item name="wcf.lootandorder.trophyCondition.minClasses"><![CDATA[Minimum number of different classes]]></item>
+			<item name="wcf.lootandorder.trophyCondition.minClasses.description"><![CDATA[The characters at or above the level must include this many different classes.]]></item>
+			<item name="wcf.lootandorder.trophyCondition.levelUpDays"><![CDATA[Level-up of a guild character within the last days]]></item>
+			<item name="wcf.lootandorder.trophyCondition.levelUpDays.description"><![CDATA[At most 30 days, as long as level-ups are stored.]]></item>
+			<item name="wcf.lootandorder.trophyCondition.roles"><![CDATA[Roles among the own guild characters]]></item>
+			<item name="wcf.lootandorder.trophyCondition.roles.description"><![CDATA[Each selected role must be set for at least one guild character.]]></item>
+			<item name="wcf.lootandorder.trophyCondition.mainClass"><![CDATA[Class of the main character]]></item>
+			<item name="wcf.lootandorder.trophyCondition.mainClass.description"><![CDATA[The main character has to be in the guild.]]></item>
+			<item name="wcf.lootandorder.trophyCondition.profession"><![CDATA[Profession of a guild character]]></item>
+			<item name="wcf.lootandorder.trophyCondition.profession.anyPrimary"><![CDATA[any primary profession]]></item>
+			<item name="wcf.lootandorder.trophyCondition.minSkill"><![CDATA[Minimum skill]]></item>
+			<item name="wcf.lootandorder.trophyCondition.minRecipes"><![CDATA[Minimum number of known recipes]]></item>
+			<item name="wcf.lootandorder.trophyCondition.uniqueRecipe"><![CDATA[Knows a recipe no other guild character knows]]></item>
+			<item name="wcf.lootandorder.trophyCondition.uniqueRecipe.description"><![CDATA[Counts the recipes of the page “Recipes”. Recipes are known only after the armory update (from level 10).]]></item>
+			<item name="wcf.lootandorder.trophyCondition.rankBadge"><![CDATA[Rank with badge]]></item>
+			<item name="wcf.lootandorder.trophyCondition.rankBadge.description"><![CDATA[Which ranks carry a badge is set in the option “Rank names”.]]></item>
+			<item name="wcf.lootandorder.trophyCondition.error.range"><![CDATA[The value is out of range.]]></item>
+			<item name="wcf.lootandorder.trophyCondition.error.noValidSelection"><![CDATA[Please choose a valid option.]]></item>
+			<item name="wcf.lootandorder.trophyCondition.error.required"><![CDATA[Please fill in.]]></item>
+			<item name="wcf.lootandorder.trophyCondition.error.levelOrMaxLevel"><![CDATA[Choose either a minimum level or the maximum level, not both.]]></item>
+		</category>
+		<category name="wcf.user">
+			<item name="wcf.user.condition.conditionGroup.lootAndOrder"><![CDATA[Loot & Order]]></item>
 		</category>
 	</import>
 </language>
