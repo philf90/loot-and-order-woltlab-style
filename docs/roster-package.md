@@ -157,6 +157,17 @@ an (damit auch das Nachladen der Rezepte).
 45 Minuten, alle 15 Minuten), die deutschen Namen danach über den Rezept-Cronjob (25 je Lauf). Direkt nach dem Update
 gab es deshalb noch keine Zeilen.
 
+**Nachprüfung 2026-12-12** (nach „Rangnamen sind auf der Zielseite eingestellt“; nur lesend, keine Namen ausgegeben):
+- ACP „Rangnamen“ (nur angesehen, 0 POST nach der Anmeldung): Rang 1 „Gildenmeister“ → Gildenleitung, Rang 2
+  „Offizier“ → Offizier, alle übrigen → keins. Gespeichert vom Inhaber.
+- Roster als Gast ohne JavaScript (0 POST): 7 Zeilen, nur die Ränge „Gildenmeister“ (1, mit „GL“) und „Mitglied“ (6,
+  ohne Badge); jeder Rang mit einheitlichem Badge, gleich der ACP-Auswahl. „Offi“ erscheint noch nicht, weil derzeit
+  kein Gildenmitglied den Rang 2 hat.
+- Rezepte inzwischen mit Daten: Seite 1 mit 90 Namen in „Bekannt bei“ (20× „GL“); Berufe 29 Namen (5× „GL“).
+- Der erste ACP-Anmeldeversuch um 07:40 UTC schlug fehl (Formular erneut angezeigt, ohne Meldung). Laut Inhaber ist das
+  Konto unverändert; ein Diagnoseversuch um 07:46 UTC und die Prüfung danach meldeten sich normal an (HTTP 302). Die
+  Ursache des einen Fehlschlags ist nicht belegt.
+
 ## 0.12.0 auf der Testinstanz (2026-12-11)
 
 Freigabe: „Ja“ auf die Frage nach Installation und lesender Prüfung ohne Speichern von Badge-Einstellungen
