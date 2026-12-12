@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Trophäen-Paket (Entscheidung des Inhabers 2026-12-12: alle Trophäen, eigene Bilder aus assets/trophies/, Entzug nur
+     bei Zustands-Trophäen; docs/roster-0.13.0-plan.md, docs/trophies-package.md). Legt Kategorien und Trophäen des
+     Trophäensystems des Core einmalig an; Bedingungen aus dem Core und aus dem Roster-Paket ab 0.13.0. -->
+<package name="@@TR_PACKAGE@@" xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/package.xsd">
+	<packageinformation>
+		<packagename><![CDATA[@@TR_NAME@@]]></packagename>
+		<packagedescription><![CDATA[Legt 44 Gilden-Trophäen mit eigenen Bildern im Trophäensystem der Suite an; 40 werden automatisch über Forum- und Roster-Bedingungen vergeben, 4 vergeben Offiziere von Hand.]]></packagedescription>
+		<packagedescription language="en"><![CDATA[Creates 44 guild trophies with custom images in the suite's trophy system; 40 are awarded automatically via forum and roster conditions, 4 are awarded manually by officers.]]></packagedescription>
+		<version>@@TR_VERSION@@</version>
+		<date>@@TR_DATE@@</date>
+		<license><![CDATA[Code: MIT (LICENSE). Trophäenbilder: alle Rechte vorbehalten, Nutzung nur für Loot & Order. World of Warcraft ist eine Marke von Blizzard Entertainment; kein Bezug zu Blizzard.]]></license>
+		<license language="en"><![CDATA[Code: MIT (LICENSE). Trophy images: all rights reserved, for use by Loot & Order only. World of Warcraft is a trademark of Blizzard Entertainment; not affiliated with Blizzard.]]></license>
+	</packageinformation>
+	<authorinformation>
+		<author><![CDATA[@@TR_AUTHOR@@]]></author>
+	</authorinformation>
+	<requiredpackages>
+		<requiredpackage minversion="6.2.9">com.woltlab.wcf</requiredpackage>
+		<!-- Trophäen-Bedingungen (Objekttypen de.pf90.lootandorder.roster.trophy.*) gibt es ab 0.13.0 -->
+		<requiredpackage minversion="0.13.0">de.pf90.lootandorder.roster</requiredpackage>
+	</requiredpackages>
+	<excludedpackages>
+		<excludedpackage version="7.0.0 Alpha 1">com.woltlab.wcf</excludedpackage>
+	</excludedpackages>
+	<instructions type="install">
+		<instruction type="file">files.tar</instruction>
+		<instruction type="script">acp/install_de.pf90.lootandorder.trophies.php</instruction>
+	</instructions>
+	<!-- Update: legt nur neue Katalogeinträge an; vorhandene, geänderte oder gelöschte Trophäen bleiben unberührt -->
+	<instructions type="update" fromversion="0.*">
+		<instruction type="file">files.tar</instruction>
+		<instruction type="script">acp/install_de.pf90.lootandorder.trophies.php</instruction>
+	</instructions>
+</package>

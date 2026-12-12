@@ -5,7 +5,11 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.12.0 (Rang-Badges „GL“ und „Offi“ an den Charakternamen, Zuordnung je Rang im ACP) gebaut und lokal
+Stand: **0.13.0 (acht Trophäen-Bedingungen für das Trophäensystem des Core, Reiter „Loot & Order“; Schutz bei der
+Deinstallation) gebaut und lokal getestet (2026-12-12; Abschnitte „Versionshinweise 0.13.0“ und „Tests 0.13.0“) und auf
+der Testinstanz installiert (2026-12-12, Update von Paket 18; Abschnitt „0.13.0 auf der Testinstanz“), vom Inhaber
+abgenommen (2026-12-12, „Eigenes Paket und 128 px bestätigt, beide abgenommen, PR öffnen“); Pull Request geöffnet. Die Trophäen selbst legt das neue Trophäen-Paket an (`docs/trophies-package.md`).**
+Davor: **0.12.0 (Rang-Badges „GL“ und „Offi“ an den Charakternamen, Zuordnung je Rang im ACP) gebaut und lokal
 getestet (2026-12-11; Abschnitte „Versionshinweise 0.12.0“ und „Tests 0.12.0“) und auf der Testinstanz installiert
 (2026-12-11, Update von Paket 18; Abschnitt „0.12.0 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-11,
 „Beide Versionen sind abgenommen“ auf die Bitte um Abnahme von 0.11.2 und 0.12.0), veröffentlicht (PR #21,
@@ -129,6 +133,13 @@ Danach nur lesend geprüft.
 
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
+
+## 0.13.0 auf der Testinstanz (2026-12-12)
+
+Freigabe: „zu 2: ja“ (2026-12-12). Update von Paket 18 (0.12.0 → 0.13.0) 20:09:17–20:11:30 UTC, Archiv SHA-256
+`6f3aa692…` (lokal getesteter Build), Konto `claude_test`, `LO_POST_GAP_MS=20000`: `step=success`, Paketliste 0.13.0,
+0 Seitenfehler. Danach Trophäen-Paket 0.1.0 installiert; die ersten Vergaben über die neuen Bedingungen und der Abgleich
+mit den Rosterdaten stehen in `docs/trophies-package.md`, „0.1.0 auf der Testinstanz“.
 
 ## 0.12.0 auf der Zielseite (2026-12-11)
 
@@ -451,6 +462,59 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.13.0 (2026-12-12)
+
+Entscheidung des Inhabers zu den Trophäen-Vorschlägen (2026-12-12): „zu 1: alle / zu 2: ja / … / zu 4: ja, Regel gilt
+fürs Entziehen“. Plan: `docs/roster-0.13.0-plan.md`. Die Trophäen selbst legt das neue Trophäen-Paket an
+(`docs/trophies-package.md`); Roster liefert die Bedingungen.
+
+- **Acht Trophäen-Bedingungen** (Objekttypen `de.pf90.lootandorder.roster.trophy.*` der Definition
+  `com.woltlab.wcf.condition.trophy`), im Trophäen-Formular des ACP als eigener Reiter „Loot & Order“
+  (`conditiongroup` `lootAndOrder`): Battle.net-Konto verknüpft; Mindestanzahl Gildencharaktere; Stufe (Mindeststufe
+  oder Höchststufe laut Option `lootandorder_max_level`, Mindestanzahl solcher Charaktere, Mindestanzahl verschiedener
+  Klassen); Aufstieg in den letzten 1–30 Tagen; Rollen (jede gewählte bei mindestens einem Gildencharakter) und Klasse
+  des Hauptcharakters; Beruf (beliebiger Hauptberuf oder ein bestimmter der 12 Berufe) mit Mindestfertigkeit; Rezepte
+  (Mindestanzahl herstellbarer Rezepte, Rezept, das sonst kein Gildencharakter kennt); Gildenrang mit Abzeichen GL oder
+  Offi laut Option „Rangnamen“.
+- **Gemeinsame Regel:** Es zählen nur zugeordnete Charaktere mit Gildenrang (beim letzten Roster-Abruf in der Gilde).
+  Ausnahme: „Battle.net-Konto verknüpft“ fragt nur die Verknüpfung ab.
+- **Technik:** Jede Bedingung liefert Unterabfragen `user_table.userID IN (SELECT …)` aus `TrophyConditionSql` (ohne
+  Core-Abhängigkeit, im Build getestet). Unterabfragen statt Joins, weil der Core beim Entziehen nur die festen Joins
+  der Benutzerliste übernimmt und die Bedingungen negiert (`TrophyConditionHandler::getRevocableUserTrophyIDs()`,
+  6.2.9). Eine Bedingung ohne verwertbare Angaben trifft niemanden (`1 = 0`), nie alle. Gemeinsame Grundklasse
+  `AbstractLootAndOrderTrophyCondition` (Felder, Formular-HTML, Prüfung, Fehlermeldungen); die Bedingungen erfüllen
+  auch `IUserCondition` (Prüfung eines einzelnen Benutzers).
+- **Schutz bei der Deinstallation** (`TrophyUninstallGuard`, im Bootstrap registriert): Mit dem Paket löscht der Core
+  dessen Bedingungen per Fremdschlüssel. Eine automatische Trophäe ohne Bedingungen bekäme jeder Benutzer (lokal
+  nachgewiesen). Beim Ereignis `PackageUninstallationStarted` (vor dem ersten Schritt der Deinstallation) stellt
+  Roster deshalb jede automatische Trophäe mit einer Roster-Bedingung auf manuelle Vergabe um; Trophäen und Inhaber
+  bleiben.
+- **Sprache:** 27 neue Phrasen `wcf.lootandorder.trophyCondition.*` (de, en) und die Reiter-Überschrift
+  `wcf.user.condition.conditionGroup.lootAndOrder` („Loot & Order“).
+- **Build:** Logiktest `tests/roster/trophy-condition-test.php` (176/176: Form jeder Abfrage, Platzhalter = Parameter,
+  nur Tabellen des Pakets, Gildenregel, Grenzen, Rollenfilter, Einzigartigkeit, Rang-Abzeichen); die Sprachprüfung
+  kennt die Fehlerarten aus `fail(…)`, prüft genau 8 Bedingungstypen mit Grundklasse und die Reiter-Überschrift. Die
+  Suche nach Sprachvariablen in PHP übersieht jetzt `wcf.` mitten in einem Bezeichner (vorher wurde
+  `com.woltlab.wcf.condition.trophy` als Phrase `wcf.condition.trophy` gezählt); Zahl der gefundenen Phrasen
+  unverändert 346.
+- Kein Datenbank-Update; Update von 0.12.0 über die bestehende Anweisung `fromversion="0.*"`.
+- Paket (lokaler Build) 150 548 Byte, SHA-256 `6f3aa692735f04aca8b223bb198b92a7bbd9cb26ac12b39ca7b8aab172993cfd`.
+
+## Tests 0.13.0 (lokal, 2026-12-12)
+
+Lokale Instanz 6.2.9, Update 0.12.0 (`releases/roster/0.12.0/`) → 0.13.0 über das ACP `step=success`; danach
+Trophäen-Paket 0.1.0. Die Bedingungen wurden zusammen mit dem Trophäen-Paket geprüft (Einzelheiten in
+`docs/trophies-package.md`, „Tests 0.1.0“).
+
+| Prüfung | Ergebnis |
+|---|---|
+| Objekttypen nach dem Update | 8 Typen der Definition `com.woltlab.wcf.condition.trophy`, je `conditiongroup` `lootAndOrder` |
+| `trophy-condition-test` (Build, 176/176) | grün |
+| `tests/trophies/install-check.php` (513/513) | jede Bedingung über die echte Klasse gespeichert/gelesen/geprüft; Vergabe und Entzug gegen MariaDB mit Testdaten für alle acht Bedingungen (Gildenregel, Höchststufe aus der Option, Klassenanzahl, Aufstieg, Rollen, Hauptcharakter, Hauptberuf und bestimmter Beruf, nicht herstellbare Rezepte, einzigartiges Rezept, GL und Offi mit `badge:1=officer`) |
+| ACP-Formular (`check-trophies.cjs`, 34/34) | Reiter, Felder, Übersetzungen, drei Fehlermeldungen, Bearbeiten und erneutes Speichern ohne Änderung |
+| Deinstallation (mit Trophäen-Paket) | Schutz greift: 34 Trophäen auf manuell, keine automatische ohne Bedingungen, keine Vergabe; ohne Schutz (erster Lauf) alle 34 an den einzigen Benutzer |
+| Regression: `character-store-test` 100/100, `game-icons-test` 25/25, `api-client-test` 94/94 | grün. `armory-refresh-test` und `recipe-refresh-test` brauchen API-Optionen mit Region eu, die die lokale Instanz nach dem Neuaufbau nicht hat: nicht gelaufen (keine Änderung an Armory oder Rezepten in 0.13.0) |
 
 ## Versionshinweise 0.12.0 (2026-12-11)
 

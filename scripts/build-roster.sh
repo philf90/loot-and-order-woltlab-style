@@ -111,6 +111,7 @@ php tests/roster/armory-data-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/recipe-data-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/armory-image-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/game-data-test.php "$STAGE/files/lib" | tail -1
+php tests/roster/trophy-condition-test.php "$STAGE/files/lib" | tail -1
 # Stil-Dateien: der StyleCompiler nimmt nur style/<name>.scss aus dem Datei-Log (StyleCompiler::getFiles, 6.2.9)
 for f in "$STAGE"/files/style/*; do
 	[[ "$(basename "$f")" =~ ^[a-zA-Z0-9.-]+\.scss$ ]] || fail "style file not compiled by WoltLab: $f"
@@ -153,7 +154,7 @@ needed = set()
 sources = (list((stage / "files").rglob("*.php")) + list((stage / "templates").glob("*.tpl"))
            + list((stage / "acptemplates").glob("*.tpl")))
 for p in sources:
-    for m in re.findall(r"wcf\.[A-Za-z0-9_.]*[A-Za-z0-9_]", p.read_text(encoding="utf-8")):
+    for m in re.findall(r"(?<![A-Za-z0-9_.])wcf\.[A-Za-z0-9_.]*[A-Za-z0-9_]", p.read_text(encoding="utf-8")):
         needed.add(m)
 # keine Sprachvariablen: Core-Elternknoten des Benutzermenüs; Präfixe aus "wcf.lootandorder.{$type}.{$id}" und dem
 # Kommentar dazu (die vollständigen Namen kommen unten aus den Fixtures)
@@ -219,6 +220,24 @@ assert "BADGES = [self::BADGE_NONE, self::BADGE_LEADERSHIP, self::BADGE_OFFICER]
 needed.discard("wcf.lootandorder.rankBadge")
 needed |= {"wcf.lootandorder.rankBadge." + b + suffix for b in ("leadership", "officer") for suffix in ("", ".title")}
 needed |= {"wcf.acp.option.lootandorder_guild_rank_names.badge." + b for b in badgeConsts.values()}
+# Trophäen-Bedingungen (ab 0.13.0): Core-Phrase „Keine Auswahl“, Fehlermeldungen aus fail(…, '<typ>'), Überschrift
+# des Reiters je Bedingungsgruppe aus objectType.xml; jede Bedingung erbt von der Grundklasse
+needed.discard("wcf.global.noSelection")
+needed.discard("wcf.lootandorder.trophyCondition.error")
+condDir = stage / "files/lib/system/condition"
+errors = set()
+for p in condDir.glob("*.php"):
+    errors |= set(re.findall(r"->fail\([^,()]+, '(\w+)'\)", p.read_text(encoding="utf-8")))
+assert errors >= {"range", "noValidSelection", "levelOrMaxLevel", "required"}, errors
+needed |= {"wcf.lootandorder.trophyCondition.error." + e for e in errors}
+condTypes = [t for t in ET.parse(stage / "package/objectType.xml").getroot().iter(W + "type")
+             if t.find(W + "definitionname").text == "com.woltlab.wcf.condition.trophy"]
+assert len(condTypes) == 8, len(condTypes)
+for t in condTypes:
+    needed.add("wcf.user.condition.conditionGroup." + t.find(W + "conditiongroup").text)
+    cls = t.find(W + "classname").text
+    src = (stage / "files/lib" / (cls[4:].replace("\\", "/") + ".class.php")).read_text(encoding="utf-8")
+    assert "extends AbstractLootAndOrderTrophyCondition" in src, cls
 armoryClass = (stage / "files/lib/system/lootandorder/CharacterArmory.class.php").read_text()
 statuses = re.findall(r"const STATUS_[A-Z_]+ = '([A-Za-z]+)'", armoryClass)
 assert sorted(statuses) == ["error", "idMismatch", "notConfigured", "notFound", "ok"], statuses

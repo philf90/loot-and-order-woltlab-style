@@ -1,11 +1,60 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Box-Controller der Box „Aufstiege“ (ab 0.10.0, box.xml) -->
+<!-- Box-Controller der Box „Aufstiege“ (ab 0.10.0, box.xml); Trophäen-Bedingungen (ab 0.13.0, Reiter „Loot & Order“ im
+     Trophäen-Formular, docs/roster-0.13.0-plan.md §3.1) -->
 <data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/objectType.xsd">
 	<import>
 		<type>
 			<name>de.pf90.lootandorder.roster.levelUps</name>
 			<definitionname>com.woltlab.wcf.boxController</definitionname>
 			<classname>wcf\system\box\LootAndOrderLevelUpBoxController</classname>
+		</type>
+		<type>
+			<name>de.pf90.lootandorder.roster.trophy.battleNet</name>
+			<definitionname>com.woltlab.wcf.condition.trophy</definitionname>
+			<classname>wcf\system\condition\LootAndOrderTrophyBattleNetCondition</classname>
+			<conditiongroup>lootAndOrder</conditiongroup>
+		</type>
+		<type>
+			<name>de.pf90.lootandorder.roster.trophy.guildCharacters</name>
+			<definitionname>com.woltlab.wcf.condition.trophy</definitionname>
+			<classname>wcf\system\condition\LootAndOrderTrophyGuildCharactersCondition</classname>
+			<conditiongroup>lootAndOrder</conditiongroup>
+		</type>
+		<type>
+			<name>de.pf90.lootandorder.roster.trophy.level</name>
+			<definitionname>com.woltlab.wcf.condition.trophy</definitionname>
+			<classname>wcf\system\condition\LootAndOrderTrophyLevelCondition</classname>
+			<conditiongroup>lootAndOrder</conditiongroup>
+		</type>
+		<type>
+			<name>de.pf90.lootandorder.roster.trophy.levelUp</name>
+			<definitionname>com.woltlab.wcf.condition.trophy</definitionname>
+			<classname>wcf\system\condition\LootAndOrderTrophyLevelUpCondition</classname>
+			<conditiongroup>lootAndOrder</conditiongroup>
+		</type>
+		<type>
+			<name>de.pf90.lootandorder.roster.trophy.roleClass</name>
+			<definitionname>com.woltlab.wcf.condition.trophy</definitionname>
+			<classname>wcf\system\condition\LootAndOrderTrophyRoleClassCondition</classname>
+			<conditiongroup>lootAndOrder</conditiongroup>
+		</type>
+		<type>
+			<name>de.pf90.lootandorder.roster.trophy.profession</name>
+			<definitionname>com.woltlab.wcf.condition.trophy</definitionname>
+			<classname>wcf\system\condition\LootAndOrderTrophyProfessionCondition</classname>
+			<conditiongroup>lootAndOrder</conditiongroup>
+		</type>
+		<type>
+			<name>de.pf90.lootandorder.roster.trophy.recipes</name>
+			<definitionname>com.woltlab.wcf.condition.trophy</definitionname>
+			<classname>wcf\system\condition\LootAndOrderTrophyRecipeCondition</classname>
+			<conditiongroup>lootAndOrder</conditiongroup>
+		</type>
+		<type>
+			<name>de.pf90.lootandorder.roster.trophy.rank</name>
+			<definitionname>com.woltlab.wcf.condition.trophy</definitionname>
+			<classname>wcf\system\condition\LootAndOrderTrophyRankCondition</classname>
+			<conditiongroup>lootAndOrder</conditiongroup>
 		</type>
 	</import>
 </data>

@@ -337,6 +337,36 @@
 			<item name="wcf.lootandorder.armory.slot.mainhand"><![CDATA[Waffenhand]]></item>
 			<item name="wcf.lootandorder.armory.slot.offhand"><![CDATA[Schildhand]]></item>
 			<item name="wcf.lootandorder.armory.slot.ranged"><![CDATA[Distanz]]></item>
+			<item name="wcf.lootandorder.trophyCondition.battleNet"><![CDATA[Battle.net-Konto verknüpft]]></item>
+			<item name="wcf.lootandorder.trophyCondition.minCharacters"><![CDATA[Mindestanzahl Charaktere im Gildenroster]]></item>
+			<item name="wcf.lootandorder.trophyCondition.minCharacters.description"><![CDATA[Gezählt werden zugeordnete Charaktere, die beim letzten Roster-Abruf in der Gilde waren.]]></item>
+			<item name="wcf.lootandorder.trophyCondition.minLevel"><![CDATA[Mindeststufe eines Gildencharakters]]></item>
+			<item name="wcf.lootandorder.trophyCondition.maxLevel"><![CDATA[Höchststufe laut Option „Höchststufe“]]></item>
+			<item name="wcf.lootandorder.trophyCondition.maxLevel.description"><![CDATA[Statt einer festen Stufe gilt die Höchststufe aus den Roster-Optionen; eine spätere Änderung der Option wirkt beim nächsten Lauf.]]></item>
+			<item name="wcf.lootandorder.trophyCondition.minCount"><![CDATA[Mindestanzahl solcher Charaktere]]></item>
+			<item name="wcf.lootandorder.trophyCondition.minClasses"><![CDATA[Mindestanzahl verschiedener Klassen]]></item>
+			<item name="wcf.lootandorder.trophyCondition.minClasses.description"><![CDATA[Unter den Charakteren ab der Stufe müssen so viele verschiedene Klassen sein.]]></item>
+			<item name="wcf.lootandorder.trophyCondition.levelUpDays"><![CDATA[Aufstieg eines Gildencharakters in den letzten Tagen]]></item>
+			<item name="wcf.lootandorder.trophyCondition.levelUpDays.description"><![CDATA[Höchstens 30 Tage, so lange werden Aufstiege gespeichert.]]></item>
+			<item name="wcf.lootandorder.trophyCondition.roles"><![CDATA[Rollen bei den eigenen Gildencharakteren]]></item>
+			<item name="wcf.lootandorder.trophyCondition.roles.description"><![CDATA[Jede gewählte Rolle muss bei mindestens einem Gildencharakter eingestellt sein.]]></item>
+			<item name="wcf.lootandorder.trophyCondition.mainClass"><![CDATA[Klasse des Hauptcharakters]]></item>
+			<item name="wcf.lootandorder.trophyCondition.mainClass.description"><![CDATA[Der Hauptcharakter muss in der Gilde sein.]]></item>
+			<item name="wcf.lootandorder.trophyCondition.profession"><![CDATA[Beruf eines Gildencharakters]]></item>
+			<item name="wcf.lootandorder.trophyCondition.profession.anyPrimary"><![CDATA[beliebiger Hauptberuf]]></item>
+			<item name="wcf.lootandorder.trophyCondition.minSkill"><![CDATA[Mindestfertigkeit]]></item>
+			<item name="wcf.lootandorder.trophyCondition.minRecipes"><![CDATA[Mindestanzahl bekannter Rezepte]]></item>
+			<item name="wcf.lootandorder.trophyCondition.uniqueRecipe"><![CDATA[Kennt ein Rezept, das sonst kein Gildencharakter kennt]]></item>
+			<item name="wcf.lootandorder.trophyCondition.uniqueRecipe.description"><![CDATA[Es zählen die Rezepte der Seite „Rezepte“. Rezepte stehen erst nach dem Armory-Abruf (ab Stufe 10) fest.]]></item>
+			<item name="wcf.lootandorder.trophyCondition.rankBadge"><![CDATA[Rang mit Abzeichen]]></item>
+			<item name="wcf.lootandorder.trophyCondition.rankBadge.description"><![CDATA[Welche Ränge ein Abzeichen tragen, steht in der Option „Rangnamen“.]]></item>
+			<item name="wcf.lootandorder.trophyCondition.error.range"><![CDATA[Der Wert liegt außerhalb des erlaubten Bereichs.]]></item>
+			<item name="wcf.lootandorder.trophyCondition.error.noValidSelection"><![CDATA[Bitte eine gültige Auswahl treffen.]]></item>
+			<item name="wcf.lootandorder.trophyCondition.error.required"><![CDATA[Bitte ausfüllen.]]></item>
+			<item name="wcf.lootandorder.trophyCondition.error.levelOrMaxLevel"><![CDATA[Entweder eine Mindeststufe oder die Höchststufe wählen, nicht beides.]]></item>
+		</category>
+		<category name="wcf.user">
+			<item name="wcf.user.condition.conditionGroup.lootAndOrder"><![CDATA[Loot & Order]]></item>
 		</category>
 	</import>
 </language>
