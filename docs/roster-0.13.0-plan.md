@@ -1,6 +1,6 @@
 # Roster 0.13.0 und Trophäen-Paket 0.1.0: Plan (Trophäen)
 
-Stand: **2026-12-12**. Status: **umgesetzt und lokal getestet** (Ergebnisse: `docs/trophies-package.md`, Roster
+Stand: **2026-12-12**. Status: **umgesetzt, lokal und auf der Testinstanz getestet, abgenommen 2026-12-12** (Ergebnisse: `docs/trophies-package.md`, Roster
 „Versionshinweise 0.13.0“ und „Tests 0.13.0“ in `docs/roster-package.md`); Plan **freigegeben** (Inhaber 2026-12-12 auf die vier Fragen nach den
 Trophäen-Vorschlägen: „zu 1: alle / zu 2: ja / zu 3: eigene Bilder, diese liegen im Repo. Wenn nicht möglich, dann die
 Badges aus dem Artefakt / zu 4: ja, Regel gilt fürs Entziehen“). Grundlage: Artefakt „Trophäen-Vorschläge
@@ -69,7 +69,7 @@ und auf der lokalen Instanz gegen MariaDB getestet werden kann.
 
 ### 3.2 Neues Paket „Loot & Order – Trophäen“ 0.1.0
 
-Abweichung von T2 im Zuschnitt (Vorschlag, zur Bestätigung mit der Abnahme): Bilder und das Anlegen der Trophäen kommen
+Abweichung von T2 im Zuschnitt (vom Inhaber bestätigt 2026-12-12 mit der Abnahme, „Eigenes Paket und 128 px bestätigt, beide abgenommen, PR öffnen“, ebenso die 128-px-Bilder aus T3): Bilder und das Anlegen der Trophäen kommen
 in ein **eigenes Paket** `de.pf90.lootandorder.trophies`, nicht ins Roster-Paket. Grund: 44 Bilder in 256 px sind
 etwa 6,4 MB (in 128 px 1,8 MB, s. T3); das Roster-Paket hatte bisher 12 Versionen in drei Tagen, und jede Version liegt dauerhaft unter
 `releases/`. Das Trophäen-Paket ändert sich selten. Es setzt Roster 0.13.0 voraus.

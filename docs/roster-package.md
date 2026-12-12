@@ -7,8 +7,8 @@ Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster
 
 Stand: **0.13.0 (acht Trophäen-Bedingungen für das Trophäensystem des Core, Reiter „Loot & Order“; Schutz bei der
 Deinstallation) gebaut und lokal getestet (2026-12-12; Abschnitte „Versionshinweise 0.13.0“ und „Tests 0.13.0“) und auf
-der Testinstanz installiert (2026-12-12, Update von Paket 18; Abschnitt „0.13.0 auf der Testinstanz“), noch nicht
-abgenommen. Die Trophäen selbst legt das neue Trophäen-Paket an (`docs/trophies-package.md`).**
+der Testinstanz installiert (2026-12-12, Update von Paket 18; Abschnitt „0.13.0 auf der Testinstanz“), vom Inhaber
+abgenommen (2026-12-12, „Eigenes Paket und 128 px bestätigt, beide abgenommen, PR öffnen“); Pull Request geöffnet. Die Trophäen selbst legt das neue Trophäen-Paket an (`docs/trophies-package.md`).**
 Davor: **0.12.0 (Rang-Badges „GL“ und „Offi“ an den Charakternamen, Zuordnung je Rang im ACP) gebaut und lokal
 getestet (2026-12-11; Abschnitte „Versionshinweise 0.12.0“ und „Tests 0.12.0“) und auf der Testinstanz installiert
 (2026-12-11, Update von Paket 18; Abschnitt „0.12.0 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-11,

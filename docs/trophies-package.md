@@ -8,9 +8,9 @@ Entziehen“. Plan und Befunde: `docs/roster-0.13.0-plan.md`. Quelle `packages/t
 `docs/trophy-asset-manifest.md`).
 
 Stand: **0.1.0 gebaut und lokal getestet (2026-12-12; Abschnitte „Versionshinweise 0.1.0“ und „Tests 0.1.0“), auf
-der Testinstanz installiert (2026-12-12; Abschnitt „0.1.0 auf der Testinstanz“), noch nicht abgenommen.** Zur
-Bestätigung mit der Abnahme: eigenes Paket statt Teil des Roster-Pakets (Begründung in `docs/roster-0.13.0-plan.md`
-§3.2).
+der Testinstanz installiert (2026-12-12; Abschnitt „0.1.0 auf der Testinstanz“), vom Inhaber abgenommen
+(2026-12-12, „Eigenes Paket und 128 px bestätigt, beide abgenommen, PR öffnen“); Pull Request geöffnet.** Bestätigt mit der Abnahme: eigenes Paket statt Teil des Roster-Pakets
+(Begründung in `docs/roster-0.13.0-plan.md` §3.2) und Bilder in 128 px statt 256 px.
 
 ## Was das Paket tut
 
