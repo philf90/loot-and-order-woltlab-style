@@ -21,7 +21,7 @@ nicht geprüft oder nicht entschieden.
 | O7 | Guides als Artikel | 1 | Kategorien angelegt | Inhalte (Redaktion, kein Code) |
 | O8 | Ungetestete Fälle | – | offen | bei Gelegenheit mit echten Konten |
 | O9 | Betrieb der Zielseite im Wartungsmodus | – | Wartungsmodus seit 2026-12-11 aus | prüfen, ob alle Cronjobs wieder regelmäßig laufen |
-| O10 | Weltereignisse (Feiertage, Dunkelmond-Jahrmarkt) im Kalender | – | Machbarkeit geprüft, iCal-Import auf der Testinstanz belegt, kein Code | Entscheidungen des Inhabers (§O10 „Offen“), danach Plan zur Freigabe |
+| O10 | Weltereignisse (Feiertage, Dunkelmond-Jahrmarkt) im Kalender | – | Machbarkeit geprüft, iCal-Import auf der Testinstanz belegt (ohne Aktualisierung bestehender Termine), kein Code | Entscheidungen des Inhabers (§O10 „Offen“), danach Plan zur Freigabe |
 
 ## O1 Raid-Anmeldung mit Rolle im Kalender
 
@@ -221,19 +221,24 @@ Auswahl: „Feiertage und Jahrmarkt, Plan festhalten und Format prüfen“.
     `2026-12-14T04:00:00+01:00`), Titel aus `SUMMARY`, Text aus `DESCRIPTION`, Autor und Kategorie wie im Import.
   - **Mindestabstand:** Ein zweiter Lauf zwei Minuten später ließ denselben Import aus („Letzter Durchlauf“ unverändert,
     Datei nicht abgerufen); ein neu angelegter Import lief sofort. Auch der reguläre Lauf um 21:17 ließ einen Import
-    aus, dessen letzter Durchlauf 21:00 war, ebenso der Lauf um 22:18 → Abstand **mehr als 78 Minuten**; genauer Wert
-    nicht belegt. Bearbeiten des Imports setzt den letzten Durchlauf nicht zurück.
+    aus, dessen letzter Durchlauf 21:00 war, ebenso die Läufe um 22:18 und am 2026-12-12 um 08:28; erst der Lauf am
+    2026-12-12 um 21:15:19 las ihn wieder ein → Abstand **mehr als 11 h, höchstens etwa 24 h** (vermutlich täglich,
+    nicht belegt). Bearbeiten des Imports setzt den letzten Durchlauf nicht zurück.
   - Der Cronjob lief nur nach Seitenaufrufen im Browser (mit JavaScript); drei Abrufe der Startseite per `curl` um
     22:17–22:18 stießen den fälligen Lauf von 22:15 nicht an, ein Browseraufruf direkt danach schon (22:18:16).
   - **Gleiche `UID` in einem zweiten Import → Duplikate:** Ein neuer Import mit geänderter Datei (gleiche UIDs, Titel
     und Endzeit des Jahrmarkts geändert) legte zwei weitere Termine an; die beiden vorhandenen blieben unverändert. Der
     Kalender gleicht UIDs also nicht importübergreifend ab.
   - **Löschen eines Imports löscht seine Termine nicht** (die Termine des gelöschten Imports blieben erhalten).
-  - Offen: ob **derselbe** Import beim nächsten Lauf einen geänderten Termin (gleiche `UID`) aktualisiert, doppelt
-    anlegt oder auslässt, und ob er Termine entfernt, die aus dem Feed verschwinden. Der Test läuft weiter (Import 2 auf
-    der Testinstanz, Termine 1 und 2, Mediathek-Datei 2).
-  - Testdaten aufgeräumt am 2026-12-11: Importe 1 und 3, Termine 3 und 4 (endgültig gelöscht, Seite 404),
-    Mediathek-Datei 1.
+  - **Geänderter Termin im selben Import → neuer Termin, keine Aktualisierung** (geprüft 2026-12-12): Import 2 las
+    die geänderte Datei (gleiche UIDs; Jahrmarkt mit neuem Titel und Ende 05:00 statt 04:00, Winterhauch unverändert).
+    Ergebnis: neuer Termin 5 „… v2“ (Ende 05:00); Termin 1 blieb unverändert stehen; der unveränderte Winterhauch wurde
+    **nicht** doppelt angelegt. Der Abgleich hängt also nicht nur an der `UID`, sondern auch am Inhalt (genaue Regel
+    nicht belegt). Folge: Jede Änderung an einem schon importierten Termin erzeugt ein Duplikat; der alte Termin muss
+    von Hand gelöscht werden.
+  - Nicht geprüft: ob Termine entfernt werden, die aus dem Feed verschwinden (nach den Befunden oben unwahrscheinlich).
+  - Testdaten aufgeräumt: am 2026-12-11 Importe 1 und 3, Termine 3 und 4, Mediathek-Datei 1; am 2026-12-12 Import 2,
+    Termine 1, 2 und 5, Mediathek-Datei 2 (Termine endgültig gelöscht, alle Seiten 404; Import-Liste und Mediathek leer).
 
 ### Vorschlag (nicht freigegeben)
 
@@ -248,7 +253,13 @@ Auswahl: „Feiertage und Jahrmarkt, Plan festhalten und Format prüfen“.
 4. **Kalender:** eigene Kategorie (z. B. „Weltereignisse“) und ein Termin-Import mit der Feed-URL, auf Testinstanz und
    Zielseite von Hand im ACP (jeweils mit Freigabe). Keine Änderung an Kalender-Dateien.
    Wegen der Befunde oben: genau **ein** Import je Feed und Seite; den Import nie löschen und neu anlegen (sonst
-   Duplikate, alte Termine bleiben). UIDs im Feed dürfen sich nie ändern.
+   Duplikate, alte Termine bleiben). Ein einmal ausgelieferter Termin darf sich im Feed **nie ändern** (UID, Titel,
+   Zeiten, Beschreibung): Texte vor der ersten Auslieferung festlegen. Verschiebt Blizzard einen Termin, entsteht ein
+   neuer Termin; den alten löscht ein Offizier von Hand. Neue Termine erscheinen spätestens etwa einen Tag nach dem
+   Update des Pakets.
+5. **Alternative ohne diese Einschränkung:** Das Paket legt Termine selbst im Kalender an und aktualisiert sie
+   (eigene Zuordnung Tabellen-ID → Termin). Braucht die Programmierschnittstelle des Kalenders (Quelltext lizenziert,
+   nicht im Repository, nicht geprüft) → mehr Aufwand und Abhängigkeit von Kalender-Interna.
 
 ### Offen
 
