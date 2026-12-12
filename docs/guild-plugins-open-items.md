@@ -16,7 +16,7 @@ nicht geprüft oder nicht entschieden.
 | O2 | Gildenrang → Benutzergruppe | 2 | nicht begonnen | Konzept (Zuordnung, Entfernen, Schutz privilegierter Gruppen) |
 | O3 | Discord-Anbindung | 3 (kaufen) | vermutlich hinfällig | Bestätigung durch den Inhaber |
 | O4 | Anzeigen: Level-Fortschritt, Berufe-Verzeichnis, Gilden-Erfolge/-Aktivität | 3 | Roster 0.10.0 (B1, L1, L2) veröffentlicht (PR #20) und auf der Zielseite installiert (2026-12-11); Roster 0.11.0 (B2 Rezeptsuche) umgesetzt, lokal getestet und auf der Testinstanz installiert (2026-12-11); 0.11.1 („Bekannt bei“ nur Charaktername) lokal getestet und auf der Testinstanz installiert; 0.11.2 (höchstens drei Namen, Rest aufklappbar) lokal getestet und auf der Testinstanz installiert; 0.12.0 (Rang-Badges „GL“/„Offi“) lokal getestet und auf der Testinstanz installiert; 0.11.2 und 0.12.0 abgenommen, veröffentlicht (PR #21) und auf der Zielseite installiert (2026-12-11) | Offiziersränge im ACP wählen (Inhaber); Rezeptdaten auf der Zielseite nach den ersten Hintergrundläufen prüfen |
-| O5 | Bewerbungen: Battle.net-Registrierung (E7), Rechte für registrierte Bewerber (E8) | – | E7: Plan `docs/battlenet-login-plan.md` (2026-12-12; D1 entschieden: Roster 0.13.0; D2–D7 zur Entscheidung); E8: „später“ | E7: Entscheidungen des Inhabers; E8: erst auf Wunsch |
+| O5 | Bewerbungen: Battle.net-Registrierung (E7), Rechte für registrierte Bewerber (E8) | – | E7: Plan `docs/battlenet-login-plan.md` (2026-12-12; D1–D7 entschieden, Roster 0.13.0 und Bewerbungen 0.3.0); E8: „später“ | E7: Registrierungseinstellungen beider Systeme lesend prüfen (Freigabe), dann umsetzen; E8: erst auf Wunsch |
 | O6 | Avatar-Paket: Klasse aus der API statt aus dem Profilfeld | – | nicht entschieden (§3) | Entscheidung, welche Quelle gilt |
 | O7 | Guides als Artikel | 1 | Kategorien angelegt | Inhalte (Redaktion, kein Code) |
 | O8 | Ungetestete Fälle | – | offen | bei Gelegenheit mit echten Konten |
@@ -145,7 +145,7 @@ Testinstanz“); Offiziersränge dort noch nicht gewählt; abgenommen („Beide 
 
 - **E7** Battle.net-Registrierung und -Anmeldung für Mitglieder: „ja, gerne später als eigener Baustein“
   (`docs/application-concept.md`). Auftrag 2026-12-12 („als Nächstes ausplanen“): Plan `docs/battlenet-login-plan.md`; D1
-  entschieden (Roster 0.13.0, 2026-12-12), D2–D7 zur Entscheidung, noch kein Code.
+  entschieden (Roster 0.13.0), D2–D7 wie vorgeschlagen (beides 2026-12-12); noch kein Code.
 - **E8** mehr Möglichkeiten oder Rechte für registrierte Bewerber: „später zu prüfen“.
 
 ## O6 Avatar-Paket und API

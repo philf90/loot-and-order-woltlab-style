@@ -1,6 +1,8 @@
 # E7: Registrierung und Anmeldung mit Battle.net – Plan
 
-Stand: **2026-12-12**. Status: **D1 entschieden** (2026-12-12, Abschnitt 4.7), **D2–D7 zur Entscheidung** (Abschnitt 5); noch kein Code. Auftrag des Inhabers
+Stand: **2026-12-12**. Status: **entschieden** (D1 am 2026-12-12, Abschnitt 4.7; D2–D7 am 2026-12-12 wie vorgeschlagen, Abschnitt 5); noch
+kein Code. Nächster Schritt nach D7: Registrierungseinstellungen auf Testinstanz und Zielseite lesend prüfen (eigene
+Freigabe). Auftrag des Inhabers
 (2026-12-12): „Punkt E7 die Registrierung über Battle.net bitte als Nächstes ausplanen. Planungsdokument dafür erstellen
 und die Ergebnisse als Artefakt präsentieren.“ Herkunft: E7 in `docs/application-concept.md` („ja, gerne später als
 eigener Baustein“), O5 in `docs/guild-plugins-open-items.md`.
@@ -57,7 +59,7 @@ Der Vorschlag nutzt **beide**: A für neue Konten, B für bestehende (D2, D3). D
 Kontoverwaltung verbinden“ nutzt der Entwurf **nicht**, weil der Core dabei das Passwort löscht (Befund 9:
 `password = null` beim Verbinden) und das für bestehende Mitglieder ein unnötiger Eingriff wäre.
 
-## 4. Entwurf (Vorschlag)
+## 4. Entwurf (entschieden 2026-12-12)
 
 ### 4.1 Ort und Bausteine
 
@@ -158,7 +160,10 @@ Migrationsplan und eigener Freigabe, erst wenn ein Paket Battle.net ohne das Ros
 
 ## 5. Entscheidungen des Inhabers
 
-| Nr. | Frage | Vorschlag | Alternative |
+D2–D7 entschieden am 2026-12-12 (wörtlich): „Die Vorschläge für D2 bis D7 sind akzeptiert.“ Die Spalte „Vorschlag“
+ist damit die Entscheidung; die Alternativen sind verworfen.
+
+| Nr. | Frage | Entscheidung | Verworfene Alternative |
 |---|---|---|---|
 | D1 | Wo? | **entschieden 2026-12-12:** Roster 0.13.0 mit eigenem Namensraum, Einbau-Baustein und Schalter im ACP (4.1, 4.7) | – |
 | D2 | Konten aus der Battle.net-Registrierung | **ohne Passwort, nur Battle.net** (Modell A, Core-Standard für Drittanbieter) | Passwort bei der Registrierung zusätzlich verlangen (zwei Wege, aber mehr Hürde) |
@@ -200,7 +205,7 @@ Migrationsplan und eigener Freigabe, erst wenn ein Paket Battle.net ohne das Ros
 
 ## 9. Umfang und Schritte
 
-1. Entscheidungen D2–D7 (D1 entschieden).
+1. ~~Entscheidungen D1–D7~~ erledigt (2026-12-12).
 2. Lesend: Registrierungseinstellungen beider Systeme (Freigabe).
 3. Roster 0.13.0 (und bei D6 Bewerbungen 0.3.0): Code, Tests, Doku, Versionen.
 4. Abnahme lokal, dann Testinstanz (Freigabe), Weiterleitungs-URL durch den Inhaber, echte Anmeldung durch den
