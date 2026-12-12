@@ -1,0 +1,174 @@
+# E7: Registrierung und Anmeldung mit Battle.net – Plan
+
+Stand: **2026-12-12**. Status: **zur Entscheidung** (D1–D7, Abschnitt 5); noch kein Code. Auftrag des Inhabers
+(2026-12-12): „Punkt E7 die Registrierung über Battle.net bitte als Nächstes ausplanen. Planungsdokument dafür erstellen
+und die Ergebnisse als Artefakt präsentieren.“ Herkunft: E7 in `docs/application-concept.md` („ja, gerne später als
+eigener Baustein“), O5 in `docs/guild-plugins-open-items.md`.
+
+Kennzeichnung: **geprüft** = im Quelltext (Repository oder Core 6.2.9, lokal installiert unter `/var/www/wsc`) selbst
+nachgelesen; **Drittquelle** = nicht von Blizzard oder WoltLab selbst; **offen** = nicht geprüft oder erst bei der
+Umsetzung zu klären.
+
+## 1. Ziel
+
+Mitglieder legen ihr Forenkonto mit ihrem Battle.net-Konto an und melden sich danach mit Battle.net an. Die
+Charaktere des Kontos sind dabei sofort verknüpft, ohne den zweiten Schritt „Mit Battle.net verknüpfen“ auf
+„Meine Charaktere“.
+
+**Was E7 nicht leisten kann (geprüft, s. Befunde 6 und 7):** eine Registrierung „mit einem Klick“. Battle.net gibt keine
+E-Mail-Adresse heraus; der Core verlangt bei jeder Registrierung Benutzername und E-Mail-Adresse und bestätigt die
+Adresse dann je nach Einstellung per Mail. Es entfallen Passwort und Captcha, nicht das Formular.
+
+## 2. Befunde
+
+| Nr. | Befund | Beleg |
+|---|---|---|
+| 1 | Der Core 6.2.9 hat eine allgemeine OAuth-2-Basisklasse `AbstractOauth2AuthAction` (seit 6.1) mit `state`-Prüfung gegen CSRF und Abweisung von Suchmaschinen-Sitzungen. Die Rosterverknüpfung und die Bewerbungsanmeldung erben bereits davon. | geprüft, `lib/action/AbstractOauth2AuthAction.class.php` Z. 57, 162; `packages/roster/files/lib/action/LootAndOrderBattleNetAction.class.php`; `packages/applications/files/lib/action/LootAndOrderApplicationAuthAction.class.php` |
+| 2 | Ablauf der Basisklasse (`processUser()`, Z. 260 ff.): Ist das externe Konto über `wcf1_user.authData` = `<anbieter>:<id>` einem Benutzer zugeordnet, meldet sie den Gast direkt an (`changeUser`, Ereignis `UserLoggedIn`). Kennt sie das Konto nicht, leitet sie Gäste zur Registrierung um und angemeldete Benutzer zur Kontoverwaltung (`#3rdParty`). | geprüft, Z. 260–305, 311 |
+| 3 | Bei der Anmeldung über einen Drittanbieter fragt der Core **keinen zweiten Faktor** ab: `processUser()` ruft `changeUser()` direkt auf, das Anmeldeformular dagegen `changeUserAfterMultifactorAuthentication()`. | geprüft, `AbstractOauth2AuthAction` Z. 274; `lib/form/LoginForm.class.php` Z. 37 |
+| 4 | Konten mit Zugriff auf die Administrationsoberfläche können im Core keinen Drittanbieter verbinden; die Kontoverwaltung blendet die Knöpfe aus und liest die Felder nicht. | geprüft, `lib/form/AccountManagementForm.class.php` Z. 193; `templates/accountManagement.tpl` Z. 190 |
+| 5 | Umleitung zur Registrierung (`redirectToRegistration()`, Z. 331 ff.): Die Basisklasse legt Benutzername und E-Mail des Anbieters in die Sitzung und schaltet das Captcha für diese Registrierung ab. | geprüft, Z. 331–345 |
+| 6 | `RegisterForm` mit Drittanbieter: kein Passwortfeld, das Konto wird **ohne Passwort** angelegt. `authData` setzt der Core nur für GitHub, Facebook, Google und Twitter; jedes andere Paket setzt es über das Ereignis `registerVia3rdParty` in `additionalFields` (öffentlich). Als bestätigt gilt die E-Mail nur, wenn sie der Anbieter geliefert hat und unverändert blieb; sonst folgt die Aktivierung nach `REGISTER_ACTIVATION_METHOD`. | geprüft, `lib/form/RegisterForm.class.php` Z. 140, 344, 373–420; `lib/form/AbstractForm.class.php` Z. 51 |
+| 7 | Battle.net liefert keine E-Mail-Adresse. `/oauth/userinfo` enthält `sub`, `id` und die BattleTag. Keine offizielle Feldliste gefunden. | Drittquellen (Ory, Auth.js, Blizzard-Forum), schon in `docs/application-concept.md` F4; Konto-ID im Roster seit 0.1.0 im Einsatz (`docs/roster-package.md`) |
+| 8 | Die Kontoverwaltung verlangt für jede Änderung das aktuelle Passwort, **außer** das Konto hat `authData`. Ein Konto ohne Passwort und ohne `authData` könnte dort also nichts ändern. Wie `User::checkPassword()` mit leerem Passwort reagiert, ist **offen**; der Entwurf vermeidet diesen Zustand. | geprüft, `AccountManagementForm` Z. 217–224, 251–254, 398 |
+| 9 | Verbinden und Trennen in der Kontoverwaltung behandelt der Core nur für die vier eingebauten Anbieter. Das Template zeigt für jedes Konto mit `authData` den Haken „`{anbieter}Disconnect`“ und hat das Ereignis `3rdpartyFields`. Das Trennen setzt `authData` auf leer; das Passwort bleibt leer, der Benutzer setzt es über „Passwort vergessen“. | geprüft, `AccountManagementForm` Z. 180–204, 405–470; `accountManagement.tpl` Z. 183–243 |
+| 10 | „Passwort vergessen“ leitet Konten mit `authData` zum Controller `ucfirst(<anbieter>) . 'Auth'` weiter. Der Name des Anbieters muss also zum Namen der Anmelde-Aktion passen. | geprüft, `lib/form/LostPasswordForm.class.php` Z. 136–150; `User::getAuthProvider()` |
+| 11 | Die Knöpfe für Drittanbieter stehen in `thirdPartySsoButtons.tpl` (Anmeldeformular und Registrierungsseite) mit dem Template-Ereignis `3rdpartyButtons`. Ein Symbol `battle-net` liefert der Core mit (Font Awesome 7, Marken). | geprüft, `templates/thirdPartySsoButtons.tpl`; `LoginForm.class.php` Z. 27; `templates/register.tpl` Z. 201; `icon/font-awesome/v7/brands/battle-net.svg` |
+| 12 | Gesperrte Benutzer weist der Core bei jeder Anfrage ab, unabhängig vom Anmeldeweg (Middleware). | geprüft, `lib/http/middleware/CheckUserBan.class.php` Z. 29–60 |
+| 13 | Das Roster speichert die Verknüpfung in `wcf1_lootandorder_battlenet_account` (`userID` Primärschlüssel, `region` + `accountID` eindeutig, Löschung mit dem Benutzer). `CharacterStore::getUserIDByAccount()` findet den Benutzer zu einem Konto. Die Verknüpfung prüft den Besitz der Charaktere über `/profile/user/wow`. | geprüft, `install_de.pf90.lootandorder.roster.php` Z. 170–195; `CharacterStore.class.php` Z. 38, 265 ff. |
+| 14 | Die Rosterverknüpfung lehnt Gäste ab und ist bewusst „kein Login-Ersatz“. Für die Bewerbungsanmeldung musste im Blizzard-Client eine **zweite Weiterleitungs-URL** eingetragen werden; jede neue Anmelde-Aktion braucht eine eigene. | geprüft, `LootAndOrderBattleNetAction` Z. 25–26, 45 ff.; `docs/applications-package.md` „Einrichtung (Inhaber)“ Nr. 2 |
+| 15 | Die Übernahme einer angenommenen Bewerbung (E13) hängt am Ereignis `saved` von `RegisterForm` und an einer Sitzungsvariable. Sie funktioniert unabhängig davon, wie das Formular erreicht wurde. | geprüft, `LootAndOrderApplicationRegisterListener.class.php` |
+| 16 | Lokal ist `REGISTER_ACTIVATION_METHOD` = 1 (Bestätigung per E-Mail), die Registrierung ist offen, Captcha an. Die Werte auf Testinstanz und Zielseite sind **offen**. | geprüft lokal, `/var/www/wsc/options.inc.php` |
+| 17 | Ein fertiges Plugin für 6.2.9 gibt es nicht („Login with Battle.net“ nur bis 5.5). | Plugin-Store, schon in `docs/application-concept.md` F6 |
+
+## 3. Zwei Modelle
+
+| | Modell A: Konto aus Battle.net | Modell B: zusätzliche Anmeldeart |
+|---|---|---|
+| Für wen | neue Konten, über Battle.net registriert | bestehende Konten mit Passwort, deren Battle.net im Roster verknüpft ist |
+| Anmeldung | nur mit Battle.net (kein Passwort, Befund 6) | Passwort **oder** Battle.net |
+| Speicherung | `authData` = `lootAndOrderBattleNet:<region>:<konto-id>` und Zeile in der Rostertabelle | nur die vorhandene Rostertabelle (Befund 13) |
+| Core-Funktionen | „Passwort vergessen“ leitet zu Battle.net (Befund 10), Kontoverwaltung ohne Passwortabfrage (Befund 8), Trennen (Befund 9) | unverändert |
+| Risiko | Zugang hängt am Battle.net-Konto; ohne Battle.net hilft „Passwort vergessen“ nach dem Trennen oder ein Administrator | umgeht Passwort und zweiten Faktor (Befund 3) → Ausnahmen nötig (D3) |
+
+Der Vorschlag nutzt **beide**: A für neue Konten, B für bestehende (D2, D3). Den Core-Weg „bestehendes Konto in der
+Kontoverwaltung verbinden“ nutzt der Entwurf **nicht**, weil der Core dabei das Passwort löscht (Befund 9:
+`password = null` beim Verbinden) und das für bestehende Mitglieder ein unnötiger Eingriff wäre.
+
+## 4. Entwurf (Vorschlag)
+
+### 4.1 Ort und Bausteine
+
+**Roster 0.13.0** (D1). Das Roster hat Client-ID, Secret, Region, API-Client und die
+Verknüpfungstabelle; ein eigenes Paket müsste all das ohnehin voraussetzen.
+
+| Baustein | Aufgabe |
+|---|---|
+| `LootAndOrderBattleNetAuthAction` (neu, erbt `AbstractOauth2AuthAction`) | Anmeldung und Registrierung für Gäste. Anbietername `lootAndOrderBattleNet`, damit „Passwort vergessen“ die Aktion findet (Befund 10). Token-Tausch wie die Rosterverknüpfung (HTTP-Basic). Scope `openid wow.profile`. Angemeldete Benutzer werden zu „Meine Charaktere“ geleitet. |
+| `BattleNetLogin` (neu, reine Logik) | Welches Forenkonto gehört zum Battle.net-Konto; ob es sich so anmelden darf (D3); Vorschlag für den Benutzernamen (D5); Format von `authData`. Ohne Datenbank testbar. |
+| Listener auf `RegisterForm` (`registerVia3rdParty`, `saved`) | setzt `authData`; legt nach dem Speichern die Verknüpfung und die Charaktere an (wie `CharacterStore::linkBattleNetAccount()`) und räumt die Sitzungsvariablen ab. |
+| Listener auf `AccountManagementForm` | Haken „Battle.net trennen“ verarbeiten (Befund 9). |
+| Template-Listener `3rdpartyButtons` | Knopf „Mit Battle.net anmelden“ auf Anmelde- und Registrierungsseite (Befund 11), Symbol `battle-net` des Core. |
+| Sprachvariablen | `wcf.user.3rdparty.lootAndOrderBattleNet`, `.login`, `.register`, `.disconnect`, `.disconnect.success`, `.connect.error.inuse` u. a. (de, en) |
+| ACP | Beschreibung der Option „Client-ID“ zeigt zusätzlich die neue Weiterleitungs-URL. |
+
+### 4.2 Ablauf
+
+1. Gast klickt auf **„Mit Battle.net anmelden“** (Anmelde- oder Registrierungsseite).
+2. Battle.net-Anmeldung; zurück mit `code`; Tausch gegen ein Benutzer-Token (wird nicht gespeichert).
+3. `/oauth/userinfo` → Konto-ID; `/profile/user/wow` → Charaktere (wie bei der Verknüpfung).
+4. Suche nach dem Forenkonto, in dieser Reihenfolge:
+   1. `authData` = `lootAndOrderBattleNet:<region>:<id>` (Modell A);
+   2. Rostertabelle (`region`, `accountID`) (Modell B).
+5. **Gefunden und zulässig (D3):** anmelden, Charakterliste auffrischen (wie bei der Verknüpfung), weiter zur Seite,
+   von der der Gast kam.
+6. **Gefunden, aber ausgeschlossen (D3):** Hinweis „Für dieses Konto bitte mit Passwort anmelden“, keine Anmeldung.
+7. **Nicht gefunden:** weiter zur Registrierung des Core. Benutzername vorbelegt (D5), E-Mail leer, kein Passwort,
+   kein Captcha (Befunde 5, 6). Nutzungsbedingungen wie bei jeder Registrierung.
+8. Nach dem Absenden: Konto mit `authData`; Verknüpfung und Charaktere sofort angelegt; Gildenabgleich wie nach der
+   Verknüpfung. Aktivierung nach den Einstellungen des Forums (bei „per E-Mail“ also Bestätigungsmail).
+9. Keine Benutzergruppe außer den Standardgruppen (wie E15; eine Zuordnung nach Gildenrang ist O2).
+
+### 4.3 Regeln
+
+- **Ein Battle.net-Konto gehört höchstens einem Forenkonto.** Geprüft in beiden Speichern: Registrierung nur, wenn
+  weder `authData` noch Rostertabelle das Konto kennen. Die Rosterverknüpfung lehnt ein Konto zusätzlich ab, wenn es
+  als `authData` eines anderen Benutzers eingetragen ist (heute prüft sie nur die eigene Tabelle).
+- **Trennen auf „Meine Charaktere“** bei einem Konto aus Modell A: Die Charaktere werden gelöst; die Anmeldung über
+  `authData` bleibt. Hinweis im Dialog.
+- **Trennen in der Kontoverwaltung** (Modell A): `authData` leer; die Rosterverknüpfung bleibt. Hinweis, dass danach
+  „Passwort vergessen“ ein Passwort setzt (Befund 9).
+- Gesperrte Benutzer: Core-Middleware (Befund 12); keine eigene Prüfung.
+- Wartungsmodus: wie `GithubAuthAction` (`AVAILABLE_DURING_OFFLINE_MODE = true`); Zugriff regeln weiter die
+  Gruppenrechte.
+
+### 4.4 Bewerbungen (D6)
+
+Auf der Statusseite einer angenommenen Bewerbung zusätzlich **„Konto mit Battle.net anlegen“**. Es setzt dieselbe
+Sitzungsvariable wie „Konto anlegen und Bewerbung übernehmen“ (E13) und leitet zu Battle.net statt zum Formular. Die
+Übernahme selbst bleibt unverändert (Befund 15). Bewerbungen 0.3.0, Voraussetzung Roster ≥ 0.13.0.
+
+### 4.5 Datenschutz
+
+- Neu gespeichert wird nur `authData` (Konto-ID, die die Rostertabelle schon heute führt). BattleTag und Token werden
+  nicht gespeichert.
+- Der Text der Datenschutzerklärung (Inhaber) sollte die Anmeldung mit Battle.net nennen.
+
+### 4.6 Einrichtung durch den Inhaber
+
+1. Im Blizzard-Entwicklerportal beim bestehenden Client eine **dritte Weiterleitungs-URL** eintragen (je Instanz, URL
+   steht nach dem Update in der Beschreibung der Option „Client-ID“).
+2. Sonst nichts: Client-ID und Secret sind schon eingetragen.
+
+## 5. Entscheidungen des Inhabers
+
+| Nr. | Frage | Vorschlag | Alternative |
+|---|---|---|---|
+| D1 | Wo? | **Roster 0.13.0** (Client, Tabelle, API schon da) | eigenes Paket (mehr Aufwand, gleiche Abhängigkeiten) |
+| D2 | Konten aus der Battle.net-Registrierung | **ohne Passwort, nur Battle.net** (Modell A, Core-Standard für Drittanbieter) | Passwort bei der Registrierung zusätzlich verlangen (zwei Wege, aber mehr Hürde) |
+| D3 | Battle.net-Anmeldung für bestehende Konten mit Roster-Verknüpfung | **ja, außer** Konten mit Administrationszugang und Konten mit aktivem zweiten Faktor (Befunde 3, 4) | nein, nur Konten aus D2 |
+| D4 | Wer darf sich über Battle.net registrieren? | **jeder mit Battle.net-Konto**: Solange die normale Registrierung offen ist (auf Testinstanz und Zielseite noch nicht geprüft, D7), schützt eine Beschränkung nichts | nur Konten mit einem Charakter in der Gilde oder einer angenommenen Bewerbung |
+| D5 | Vorschlag für den Benutzernamen | **Charaktername** (Gildencharakter mit der höchsten Stufe, sonst leer), änderbar | BattleTag ohne Nummer (würde die BattleTag öffentlich machen) oder leer |
+| D6 | Knopf auf der Statusseite angenommener Bewerbungen | **ja**, Bewerbungen 0.3.0 | später |
+| D7 | Reihenfolge | **nach** der Prüfung der Registrierungseinstellungen auf Testinstanz und Zielseite (nur lesend) | sofort |
+
+## 6. Sicherheit
+
+| Risiko | Maßnahme |
+|---|---|
+| CSRF im OAuth-Ablauf | `state` der Basisklasse (Befund 1) |
+| Zweiter Faktor und Passwort umgangen | Modell B nicht für Administratoren und Konten mit zweitem Faktor (D3) |
+| Übernahme fremder Konten über Battle.net | Zuordnung nur aus belegter Verknüpfung (Konto-ID von Blizzard); ein Battle.net-Konto je Forenkonto (4.3) |
+| Unbestätigte E-Mail | `registerVia3rdParty` bleibt `false` (Battle.net liefert keine Adresse, Befund 6) |
+| Verlust des Battle.net-Zugangs | „Passwort vergessen“ nach dem Trennen oder Administrator (Befund 9) |
+| Bots | Battle.net-Konto als Hürde (Core-Annahme, Befund 5); Spam-Prüfung des Core bleibt aktiv |
+
+## 7. Tests
+
+| Ebene | Prüfung |
+|---|---|
+| Build | `BattleNetLogin`: Zuordnung, Ausschlüsse, Namensvorschlag (gültig nach `UserRegistrationUtil::isValidUsername()`), `authData`-Format; Sprachvariablen vollständig |
+| Lokal (Instanz `/var/www/wsc`) | Blizzard-Antworten über Guzzle-`MockHandler` (wie in „Tests 0.6.1“ des Rosters): Anmeldung über `authData` und über die Rostertabelle; Ausschluss Administrator und zweiter Faktor; Registrierung → Konto mit `authData`, ohne Passwort, Verknüpfung und Charaktere angelegt; Doppelbelegung abgelehnt; Trennen in Kontoverwaltung und auf „Meine Charaktere“; „Passwort vergessen“ leitet zur Aktion; Übernahme einer Bewerbung (E13) über Battle.net |
+| Oberfläche | Knöpfe auf Anmelde- und Registrierungsseite, 1440 px und iPhone 13, keine Überbreite, keine Skriptfehler |
+| Regression | Rosterverknüpfung, Bewerbungsanmeldung, normale Anmeldung und Registrierung |
+| Testinstanz (Freigabe) | Weiterleitung zu `oauth.battle.net` mit richtiger `redirect_uri`; **echte Anmeldung nur durch den Inhaber** (eigenes Battle.net-Konto; ich habe keins) |
+
+## 8. Offen
+
+- Registrierungseinstellungen auf Testinstanz und Zielseite (`REGISTER_ACTIVATION_METHOD`, Registrierung erlaubt):
+  lesend prüfen, eigene Freigabe.
+- Ob die Konto-ID einer Region auf allen Regionen gleich ist: nicht belegt; deshalb steht die Region in `authData`.
+- Vorgaben Blizzards zur Gestaltung eines „Mit Battle.net anmelden“-Knopfs: nicht gelesen.
+- Aktueller Wortlaut der Blizzard-API-Nutzungsbedingungen (wie schon in `docs/application-concept.md` §8).
+- `User::checkPassword()` mit leerem Passwort (Befund 8): nur relevant, falls D2 anders entschieden wird.
+
+## 9. Umfang und Schritte
+
+1. Entscheidungen D1–D7.
+2. Lesend: Registrierungseinstellungen beider Systeme (Freigabe).
+3. Roster 0.13.0 (und bei D6 Bewerbungen 0.3.0): Code, Tests, Doku, Versionen.
+4. Abnahme lokal, dann Testinstanz (Freigabe), Weiterleitungs-URL durch den Inhaber, echte Anmeldung durch den
+   Inhaber, Zielseite (Freigabe).
+
+Geschätzter Umfang: kleiner als Roster 0.9.0, größer als 0.12.0 (eine Aktion, eine Logikklasse, drei Listener, ein
+Template-Listener, Sprachvariablen; keine neue Tabelle).
