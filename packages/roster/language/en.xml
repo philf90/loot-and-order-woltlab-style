@@ -259,7 +259,7 @@
 			<item name="wcf.lootandorder.race.7"><![CDATA[Gnome]]></item>
 			<item name="wcf.lootandorder.race.8"><![CDATA[Troll]]></item>
 			<item name="wcf.lootandorder.race.95"><![CDATA[High Order Skyborne]]></item>
-			<item name="wcf.lootandorder.race.96"><![CDATA[Windshaper Skyborne]]></item>
+			<item name="wcf.lootandorder.race.96"><![CDATA[Skyborne]]></item>
 			<item name="wcf.lootandorder.armory"><![CDATA[Armory]]></item>
 			<item name="wcf.lootandorder.armory.gameVersion"><![CDATA[WoW Forever]]></item>
 			<item name="wcf.lootandorder.armory.level"><![CDATA[Level {#$level}]]></item>

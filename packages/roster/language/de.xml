@@ -259,7 +259,7 @@
 			<item name="wcf.lootandorder.race.7"><![CDATA[Gnom]]></item>
 			<item name="wcf.lootandorder.race.8"><![CDATA[Troll]]></item>
 			<item name="wcf.lootandorder.race.95"><![CDATA[Himmelsgeborener des Hohen Ordens]]></item>
-			<item name="wcf.lootandorder.race.96"><![CDATA[Himmelsgeborener der Windformer]]></item>
+			<item name="wcf.lootandorder.race.96"><![CDATA[Himmelsgeborener]]></item>
 			<item name="wcf.lootandorder.armory"><![CDATA[Armory]]></item>
 			<item name="wcf.lootandorder.armory.gameVersion"><![CDATA[WoW Forever]]></item>
 			<item name="wcf.lootandorder.armory.level"><![CDATA[Stufe {#$level}]]></item>
