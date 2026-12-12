@@ -1,0 +1,994 @@
+{
+  "schema_version": 1,
+  "pack_version": "1.0.1",
+  "last_batch": 8,
+  "repository": "philf90/loot-and-order-woltlab-style",
+  "catalog_entries": 36,
+  "planned_artworks": 44,
+  "created_artworks": 44,
+  "sizes_px": [
+    64,
+    128,
+    256,
+    512
+  ],
+  "recommended_upload_size_px": 256,
+  "source_size_px": 1254,
+  "trophies": [
+    {
+      "id": "erster-funke",
+      "name": "Erster Funke",
+      "catalog_position": 1,
+      "category": "Lager & Forum",
+      "implementation": "now",
+      "condition": "Aktivitätspunkte größer als 0",
+      "status": "created",
+      "batch": 1,
+      "files": {
+        "64": "assets/trophies/64/erster-funke.png",
+        "128": "assets/trophies/128/erster-funke.png",
+        "256": "assets/trophies/256/erster-funke.png",
+        "512": "assets/trophies/512/erster-funke.png"
+      },
+      "source": "reference/trophies/erster-funke-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "stimme-im-kriegsrat",
+      "name": "Stimme im Kriegsrat",
+      "catalog_position": 2,
+      "category": "Lager & Forum",
+      "implementation": "now",
+      "condition": "Aktivitätspunkte größer als 250 (Startwert)",
+      "status": "created",
+      "batch": 1,
+      "files": {
+        "64": "assets/trophies/64/stimme-im-kriegsrat.png",
+        "128": "assets/trophies/128/stimme-im-kriegsrat.png",
+        "256": "assets/trophies/256/stimme-im-kriegsrat.png",
+        "512": "assets/trophies/512/stimme-im-kriegsrat.png"
+      },
+      "source": "reference/trophies/stimme-im-kriegsrat-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "gehoert-am-lagerfeuer",
+      "name": "Gehört am Lagerfeuer",
+      "catalog_position": 3,
+      "category": "Lager & Forum",
+      "implementation": "now",
+      "condition": "Erhaltene Reaktionen größer als 25 (Startwert)",
+      "status": "created",
+      "batch": 1,
+      "files": {
+        "64": "assets/trophies/64/gehoert-am-lagerfeuer.png",
+        "128": "assets/trophies/128/gehoert-am-lagerfeuer.png",
+        "256": "assets/trophies/256/gehoert-am-lagerfeuer.png",
+        "512": "assets/trophies/512/gehoert-am-lagerfeuer.png"
+      },
+      "source": "reference/trophies/gehoert-am-lagerfeuer-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "ein-mond-im-lager",
+      "name": "Ein Mond im Lager",
+      "catalog_position": 4,
+      "category": "Lager & Forum",
+      "implementation": "now",
+      "condition": "Registriert seit mehr als 30 Tagen",
+      "status": "created",
+      "batch": 1,
+      "files": {
+        "64": "assets/trophies/64/ein-mond-im-lager.png",
+        "128": "assets/trophies/128/ein-mond-im-lager.png",
+        "256": "assets/trophies/256/ein-mond-im-lager.png",
+        "512": "assets/trophies/512/ein-mond-im-lager.png"
+      },
+      "source": "reference/trophies/ein-mond-im-lager-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "ein-jahr-unter-dem-banner",
+      "name": "Ein Jahr unter dem Banner",
+      "catalog_position": 5,
+      "category": "Lager & Forum",
+      "implementation": "now",
+      "condition": "Registriert seit mehr als 365 Tagen",
+      "status": "created",
+      "batch": 1,
+      "files": {
+        "64": "assets/trophies/64/ein-jahr-unter-dem-banner.png",
+        "128": "assets/trophies/128/ein-jahr-unter-dem-banner.png",
+        "256": "assets/trophies/256/ein-jahr-unter-dem-banner.png",
+        "512": "assets/trophies/512/ein-jahr-unter-dem-banner.png"
+      },
+      "source": "reference/trophies/ein-jahr-unter-dem-banner-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "trophaeensammler",
+      "name": "Trophäensammler",
+      "catalog_position": 6,
+      "category": "Lager & Forum",
+      "implementation": "now",
+      "condition": "Anzahl Trophäen größer als 9",
+      "status": "created",
+      "batch": 1,
+      "files": {
+        "64": "assets/trophies/64/trophaeensammler.png",
+        "128": "assets/trophies/128/trophaeensammler.png",
+        "256": "assets/trophies/256/trophaeensammler.png",
+        "512": "assets/trophies/512/trophaeensammler.png"
+      },
+      "source": "reference/trophies/trophaeensammler-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "blut-und-ehre",
+      "name": "Blut und Ehre",
+      "catalog_position": 7,
+      "category": "Charakter & Treue",
+      "implementation": "ext",
+      "condition": "Battle.net-Konto verknüpft",
+      "status": "created",
+      "batch": 1,
+      "files": {
+        "64": "assets/trophies/64/blut-und-ehre.png",
+        "128": "assets/trophies/128/blut-und-ehre.png",
+        "256": "assets/trophies/256/blut-und-ehre.png",
+        "512": "assets/trophies/512/blut-und-ehre.png"
+      },
+      "source": "reference/trophies/blut-und-ehre-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "unter-dem-banner",
+      "name": "Unter dem Banner",
+      "catalog_position": 8,
+      "category": "Charakter & Treue",
+      "implementation": "ext",
+      "condition": "Mindestens 1 zugeordneter Charakter im Gildenroster",
+      "status": "created",
+      "batch": 1,
+      "files": {
+        "64": "assets/trophies/64/unter-dem-banner.png",
+        "128": "assets/trophies/128/unter-dem-banner.png",
+        "256": "assets/trophies/256/unter-dem-banner.png",
+        "512": "assets/trophies/512/unter-dem-banner.png"
+      },
+      "source": "reference/trophies/unter-dem-banner-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "grossfamilie",
+      "name": "Großfamilie",
+      "catalog_position": 9,
+      "category": "Charakter & Treue",
+      "implementation": "ext",
+      "condition": "Mindestens 3 zugeordnete Charaktere im Gildenroster",
+      "status": "created",
+      "batch": 8,
+      "files": {
+        "64": "assets/trophies/64/grossfamilie.png",
+        "128": "assets/trophies/128/grossfamilie.png",
+        "256": "assets/trophies/256/grossfamilie.png",
+        "512": "assets/trophies/512/grossfamilie.png"
+      },
+      "source": "reference/trophies/grossfamilie-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render",
+      "review_note": "QA v0.8.1: Korrigiert. Zeigt fünf Horde-Völker als Gemeinschaft unter Gildenbanner, inklusive hochelfenartigem Himmelsgeborenen Windformer ohne drakonische Merkmale und ohne Siegespokal."
+    },
+    {
+      "id": "erste-narben",
+      "name": "Erste Narben",
+      "catalog_position": 10,
+      "category": "Stufen",
+      "implementation": "ext",
+      "condition": "Höchste Stufe eines Gildencharakters mindestens 10",
+      "status": "created",
+      "batch": 1,
+      "files": {
+        "64": "assets/trophies/64/erste-narben.png",
+        "128": "assets/trophies/128/erste-narben.png",
+        "256": "assets/trophies/256/erste-narben.png",
+        "512": "assets/trophies/512/erste-narben.png"
+      },
+      "source": "reference/trophies/erste-narben-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "kampferprobt",
+      "name": "Kampferprobt",
+      "catalog_position": 11,
+      "category": "Stufen",
+      "implementation": "ext",
+      "condition": "Höchste Stufe mindestens 20",
+      "status": "created",
+      "batch": 6,
+      "files": {
+        "64": "assets/trophies/64/kampferprobt.png",
+        "128": "assets/trophies/128/kampferprobt.png",
+        "256": "assets/trophies/256/kampferprobt.png",
+        "512": "assets/trophies/512/kampferprobt.png"
+      },
+      "source": "reference/trophies/kampferprobt-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "veteran-der-steppe",
+      "name": "Veteran der Steppe",
+      "catalog_position": 12,
+      "category": "Stufen",
+      "implementation": "ext",
+      "condition": "Höchste Stufe mindestens 30",
+      "status": "created",
+      "batch": 6,
+      "files": {
+        "64": "assets/trophies/64/veteran-der-steppe.png",
+        "128": "assets/trophies/128/veteran-der-steppe.png",
+        "256": "assets/trophies/256/veteran-der-steppe.png",
+        "512": "assets/trophies/512/veteran-der-steppe.png"
+      },
+      "source": "reference/trophies/veteran-der-steppe-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "sturmerprobt",
+      "name": "Sturmerprobt",
+      "catalog_position": 13,
+      "category": "Stufen",
+      "implementation": "ext",
+      "condition": "Höchste Stufe mindestens 40",
+      "status": "created",
+      "batch": 6,
+      "files": {
+        "64": "assets/trophies/64/sturmerprobt.png",
+        "128": "assets/trophies/128/sturmerprobt.png",
+        "256": "assets/trophies/256/sturmerprobt.png",
+        "512": "assets/trophies/512/sturmerprobt.png"
+      },
+      "source": "reference/trophies/sturmerprobt-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "eisenhart",
+      "name": "Eisenhart",
+      "catalog_position": 14,
+      "category": "Stufen",
+      "implementation": "ext",
+      "condition": "Höchste Stufe mindestens 50",
+      "status": "created",
+      "batch": 6,
+      "files": {
+        "64": "assets/trophies/64/eisenhart.png",
+        "128": "assets/trophies/128/eisenhart.png",
+        "256": "assets/trophies/256/eisenhart.png",
+        "512": "assets/trophies/512/eisenhart.png"
+      },
+      "source": "reference/trophies/eisenhart-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "gipfel-der-macht",
+      "name": "Gipfel der Macht",
+      "catalog_position": 15,
+      "category": "Stufen",
+      "implementation": "ext",
+      "condition": "Höchststufe laut ACP-Option (Vorgabe 60)",
+      "status": "created",
+      "batch": 6,
+      "files": {
+        "64": "assets/trophies/64/gipfel-der-macht.png",
+        "128": "assets/trophies/128/gipfel-der-macht.png",
+        "256": "assets/trophies/256/gipfel-der-macht.png",
+        "512": "assets/trophies/512/gipfel-der-macht.png"
+      },
+      "source": "reference/trophies/gipfel-der-macht-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "heerschar",
+      "name": "Heerschar",
+      "catalog_position": 16,
+      "category": "Stufen",
+      "implementation": "ext",
+      "condition": "Mindestens 3 Gildencharaktere auf Höchststufe",
+      "status": "created",
+      "batch": 6,
+      "files": {
+        "64": "assets/trophies/64/heerschar.png",
+        "128": "assets/trophies/128/heerschar.png",
+        "256": "assets/trophies/256/heerschar.png",
+        "512": "assets/trophies/512/heerschar.png"
+      },
+      "source": "reference/trophies/heerschar-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "frisch-aufgestiegen",
+      "name": "Frisch aufgestiegen",
+      "catalog_position": 17,
+      "category": "Stufen",
+      "implementation": "ext",
+      "condition": "Aufstieg eines Gildencharakters in den letzten 7 Tagen",
+      "status": "created",
+      "batch": 6,
+      "files": {
+        "64": "assets/trophies/64/frisch-aufgestiegen.png",
+        "128": "assets/trophies/128/frisch-aufgestiegen.png",
+        "256": "assets/trophies/256/frisch-aufgestiegen.png",
+        "512": "assets/trophies/512/frisch-aufgestiegen.png"
+      },
+      "source": "reference/trophies/frisch-aufgestiegen-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "schildwall",
+      "name": "Schildwall",
+      "catalog_position": 18,
+      "category": "Rollen & Klassen",
+      "implementation": "ext",
+      "condition": "Rolle „Tank“ bei einem Gildencharakter",
+      "status": "created",
+      "batch": 6,
+      "files": {
+        "64": "assets/trophies/64/schildwall.png",
+        "128": "assets/trophies/128/schildwall.png",
+        "256": "assets/trophies/256/schildwall.png",
+        "512": "assets/trophies/512/schildwall.png"
+      },
+      "source": "reference/trophies/schildwall-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "heilende-haende",
+      "name": "Heilende Hände",
+      "catalog_position": 19,
+      "category": "Rollen & Klassen",
+      "implementation": "ext",
+      "condition": "Rolle „Heiler“ bei einem Gildencharakter",
+      "status": "created",
+      "batch": 6,
+      "files": {
+        "64": "assets/trophies/64/heilende-haende.png",
+        "128": "assets/trophies/128/heilende-haende.png",
+        "256": "assets/trophies/256/heilende-haende.png",
+        "512": "assets/trophies/512/heilende-haende.png"
+      },
+      "source": "reference/trophies/heilende-haende-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "vielseitig",
+      "name": "Vielseitig",
+      "catalog_position": 20,
+      "category": "Rollen & Klassen",
+      "implementation": "ext",
+      "condition": "Alle drei Rollen über die eigenen Gildencharaktere verteilt",
+      "status": "created",
+      "batch": 6,
+      "files": {
+        "64": "assets/trophies/64/vielseitig.png",
+        "128": "assets/trophies/128/vielseitig.png",
+        "256": "assets/trophies/256/vielseitig.png",
+        "512": "assets/trophies/512/vielseitig.png"
+      },
+      "source": "reference/trophies/vielseitig-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "klassenwappen-druid",
+      "name": "Wappen der Druiden",
+      "catalog_position": 21,
+      "category": "Rollen & Klassen",
+      "implementation": "ext",
+      "condition": "Klasse des Hauptcharakters (eine Trophäe je Klasse)",
+      "status": "created",
+      "batch": 3,
+      "files": {
+        "64": "assets/trophies/64/klassenwappen-druid.png",
+        "128": "assets/trophies/128/klassenwappen-druid.png",
+        "256": "assets/trophies/256/klassenwappen-druid.png",
+        "512": "assets/trophies/512/klassenwappen-druid.png"
+      },
+      "source": "reference/trophies/klassenwappen-druid-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "klassenwappen-hunter",
+      "name": "Wappen der Jäger",
+      "catalog_position": 21,
+      "category": "Rollen & Klassen",
+      "implementation": "ext",
+      "condition": "Klasse des Hauptcharakters (eine Trophäe je Klasse)",
+      "status": "created",
+      "batch": 3,
+      "files": {
+        "64": "assets/trophies/64/klassenwappen-hunter.png",
+        "128": "assets/trophies/128/klassenwappen-hunter.png",
+        "256": "assets/trophies/256/klassenwappen-hunter.png",
+        "512": "assets/trophies/512/klassenwappen-hunter.png"
+      },
+      "source": "reference/trophies/klassenwappen-hunter-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "klassenwappen-mage",
+      "name": "Wappen der Magier",
+      "catalog_position": 21,
+      "category": "Rollen & Klassen",
+      "implementation": "ext",
+      "condition": "Klasse des Hauptcharakters (eine Trophäe je Klasse)",
+      "status": "created",
+      "batch": 3,
+      "files": {
+        "64": "assets/trophies/64/klassenwappen-mage.png",
+        "128": "assets/trophies/128/klassenwappen-mage.png",
+        "256": "assets/trophies/256/klassenwappen-mage.png",
+        "512": "assets/trophies/512/klassenwappen-mage.png"
+      },
+      "source": "reference/trophies/klassenwappen-mage-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "klassenwappen-paladin",
+      "name": "Wappen der Paladine",
+      "catalog_position": 21,
+      "category": "Rollen & Klassen",
+      "implementation": "ext",
+      "condition": "Klasse des Hauptcharakters (eine Trophäe je Klasse)",
+      "status": "created",
+      "batch": 3,
+      "files": {
+        "64": "assets/trophies/64/klassenwappen-paladin.png",
+        "128": "assets/trophies/128/klassenwappen-paladin.png",
+        "256": "assets/trophies/256/klassenwappen-paladin.png",
+        "512": "assets/trophies/512/klassenwappen-paladin.png"
+      },
+      "source": "reference/trophies/klassenwappen-paladin-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "klassenwappen-priest",
+      "name": "Wappen der Priester",
+      "catalog_position": 21,
+      "category": "Rollen & Klassen",
+      "implementation": "ext",
+      "condition": "Klasse des Hauptcharakters (eine Trophäe je Klasse)",
+      "status": "created",
+      "batch": 3,
+      "files": {
+        "64": "assets/trophies/64/klassenwappen-priest.png",
+        "128": "assets/trophies/128/klassenwappen-priest.png",
+        "256": "assets/trophies/256/klassenwappen-priest.png",
+        "512": "assets/trophies/512/klassenwappen-priest.png"
+      },
+      "source": "reference/trophies/klassenwappen-priest-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "klassenwappen-rogue",
+      "name": "Wappen der Schurken",
+      "catalog_position": 21,
+      "category": "Rollen & Klassen",
+      "implementation": "ext",
+      "condition": "Klasse des Hauptcharakters (eine Trophäe je Klasse)",
+      "status": "created",
+      "batch": 3,
+      "files": {
+        "64": "assets/trophies/64/klassenwappen-rogue.png",
+        "128": "assets/trophies/128/klassenwappen-rogue.png",
+        "256": "assets/trophies/256/klassenwappen-rogue.png",
+        "512": "assets/trophies/512/klassenwappen-rogue.png"
+      },
+      "source": "reference/trophies/klassenwappen-rogue-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "klassenwappen-shaman",
+      "name": "Wappen der Schamanen",
+      "catalog_position": 21,
+      "category": "Rollen & Klassen",
+      "implementation": "ext",
+      "condition": "Klasse des Hauptcharakters (eine Trophäe je Klasse)",
+      "status": "created",
+      "batch": 3,
+      "files": {
+        "64": "assets/trophies/64/klassenwappen-shaman.png",
+        "128": "assets/trophies/128/klassenwappen-shaman.png",
+        "256": "assets/trophies/256/klassenwappen-shaman.png",
+        "512": "assets/trophies/512/klassenwappen-shaman.png"
+      },
+      "source": "reference/trophies/klassenwappen-shaman-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "klassenwappen-warlock",
+      "name": "Wappen der Hexenmeister",
+      "catalog_position": 21,
+      "category": "Rollen & Klassen",
+      "implementation": "ext",
+      "condition": "Klasse des Hauptcharakters (eine Trophäe je Klasse)",
+      "status": "created",
+      "batch": 3,
+      "files": {
+        "64": "assets/trophies/64/klassenwappen-warlock.png",
+        "128": "assets/trophies/128/klassenwappen-warlock.png",
+        "256": "assets/trophies/256/klassenwappen-warlock.png",
+        "512": "assets/trophies/512/klassenwappen-warlock.png"
+      },
+      "source": "reference/trophies/klassenwappen-warlock-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "klassenwappen-warrior",
+      "name": "Wappen der Krieger",
+      "catalog_position": 21,
+      "category": "Rollen & Klassen",
+      "implementation": "ext",
+      "condition": "Klasse des Hauptcharakters (eine Trophäe je Klasse)",
+      "status": "created",
+      "batch": 3,
+      "files": {
+        "64": "assets/trophies/64/klassenwappen-warrior.png",
+        "128": "assets/trophies/128/klassenwappen-warrior.png",
+        "256": "assets/trophies/256/klassenwappen-warrior.png",
+        "512": "assets/trophies/512/klassenwappen-warrior.png"
+      },
+      "source": "reference/trophies/klassenwappen-warrior-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "klassensammler",
+      "name": "Klassensammler",
+      "catalog_position": 22,
+      "category": "Rollen & Klassen",
+      "implementation": "ext",
+      "condition": "Mindestens 5 verschiedene Klassen, jeweils Stufe mindestens 20",
+      "status": "created",
+      "batch": 3,
+      "files": {
+        "64": "assets/trophies/64/klassensammler.png",
+        "128": "assets/trophies/128/klassensammler.png",
+        "256": "assets/trophies/256/klassensammler.png",
+        "512": "assets/trophies/512/klassensammler.png"
+      },
+      "source": "reference/trophies/klassensammler-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "geselle",
+      "name": "Geselle",
+      "catalog_position": 23,
+      "category": "Berufe & Rezepte",
+      "implementation": "ext",
+      "condition": "Hauptberuf mit Fertigkeit mindestens 150",
+      "status": "created",
+      "batch": 4,
+      "files": {
+        "64": "assets/trophies/64/geselle.png",
+        "128": "assets/trophies/128/geselle.png",
+        "256": "assets/trophies/256/geselle.png",
+        "512": "assets/trophies/512/geselle.png"
+      },
+      "source": "reference/trophies/geselle-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "experte",
+      "name": "Experte",
+      "catalog_position": 24,
+      "category": "Berufe & Rezepte",
+      "implementation": "ext",
+      "condition": "Hauptberuf mit Fertigkeit mindestens 225 (Beruf wählbar)",
+      "status": "created",
+      "batch": 4,
+      "files": {
+        "64": "assets/trophies/64/experte.png",
+        "128": "assets/trophies/128/experte.png",
+        "256": "assets/trophies/256/experte.png",
+        "512": "assets/trophies/512/experte.png"
+      },
+      "source": "reference/trophies/experte-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "meister-seines-fachs",
+      "name": "Meister seines Fachs",
+      "catalog_position": 25,
+      "category": "Berufe & Rezepte",
+      "implementation": "ext",
+      "condition": "Hauptberuf mit Fertigkeit mindestens 300",
+      "status": "created",
+      "batch": 4,
+      "files": {
+        "64": "assets/trophies/64/meister-seines-fachs.png",
+        "128": "assets/trophies/128/meister-seines-fachs.png",
+        "256": "assets/trophies/256/meister-seines-fachs.png",
+        "512": "assets/trophies/512/meister-seines-fachs.png"
+      },
+      "source": "reference/trophies/meister-seines-fachs-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "feldkoch",
+      "name": "Feldkoch",
+      "catalog_position": 26,
+      "category": "Berufe & Rezepte",
+      "implementation": "ext",
+      "condition": "Beruf Kochkunst, Fertigkeit mindestens 150",
+      "status": "created",
+      "batch": 4,
+      "files": {
+        "64": "assets/trophies/64/feldkoch.png",
+        "128": "assets/trophies/128/feldkoch.png",
+        "256": "assets/trophies/256/feldkoch.png",
+        "512": "assets/trophies/512/feldkoch.png"
+      },
+      "source": "reference/trophies/feldkoch-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "feldscher",
+      "name": "Feldscher",
+      "catalog_position": 27,
+      "category": "Berufe & Rezepte",
+      "implementation": "ext",
+      "condition": "Beruf Erste Hilfe, Fertigkeit mindestens 150",
+      "status": "created",
+      "batch": 4,
+      "files": {
+        "64": "assets/trophies/64/feldscher.png",
+        "128": "assets/trophies/128/feldscher.png",
+        "256": "assets/trophies/256/feldscher.png",
+        "512": "assets/trophies/512/feldscher.png"
+      },
+      "source": "reference/trophies/feldscher-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "geduld-des-anglers",
+      "name": "Geduld des Anglers",
+      "catalog_position": 28,
+      "category": "Berufe & Rezepte",
+      "implementation": "ext",
+      "condition": "Beruf Angeln, Fertigkeit mindestens 150",
+      "status": "created",
+      "batch": 4,
+      "files": {
+        "64": "assets/trophies/64/geduld-des-anglers.png",
+        "128": "assets/trophies/128/geduld-des-anglers.png",
+        "256": "assets/trophies/256/geduld-des-anglers.png",
+        "512": "assets/trophies/512/geduld-des-anglers.png"
+      },
+      "source": "reference/trophies/geduld-des-anglers-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "rezeptbuch",
+      "name": "Rezeptbuch",
+      "catalog_position": 29,
+      "category": "Berufe & Rezepte",
+      "implementation": "ext",
+      "condition": "Mindestens 100 bekannte Rezepte (Startwert)",
+      "status": "created",
+      "batch": 4,
+      "files": {
+        "64": "assets/trophies/64/rezeptbuch.png",
+        "128": "assets/trophies/128/rezeptbuch.png",
+        "256": "assets/trophies/256/rezeptbuch.png",
+        "512": "assets/trophies/512/rezeptbuch.png"
+      },
+      "source": "reference/trophies/rezeptbuch-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "einziger-seiner-art",
+      "name": "Einziger seiner Art",
+      "catalog_position": 30,
+      "category": "Berufe & Rezepte",
+      "implementation": "ext",
+      "condition": "Mindestens 1 Rezept, das nur eigene Charaktere kennen",
+      "status": "created",
+      "batch": 4,
+      "files": {
+        "64": "assets/trophies/64/einziger-seiner-art.png",
+        "128": "assets/trophies/128/einziger-seiner-art.png",
+        "256": "assets/trophies/256/einziger-seiner-art.png",
+        "512": "assets/trophies/512/einziger-seiner-art.png"
+      },
+      "source": "reference/trophies/einziger-seiner-art-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "gildenleitung",
+      "name": "Gildenleitung",
+      "catalog_position": 31,
+      "category": "Gildenrang",
+      "implementation": "ext",
+      "condition": "Rang mit Abzeichen „GL“ laut ACP-Option Rangnamen",
+      "status": "created",
+      "batch": 5,
+      "files": {
+        "64": "assets/trophies/64/gildenleitung.png",
+        "128": "assets/trophies/128/gildenleitung.png",
+        "256": "assets/trophies/256/gildenleitung.png",
+        "512": "assets/trophies/512/gildenleitung.png"
+      },
+      "source": "reference/trophies/gildenleitung-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "offizier",
+      "name": "Offizier",
+      "catalog_position": 32,
+      "category": "Gildenrang",
+      "implementation": "ext",
+      "condition": "Rang mit Abzeichen „Offi“ laut ACP-Option Rangnamen",
+      "status": "created",
+      "batch": 5,
+      "files": {
+        "64": "assets/trophies/64/offizier.png",
+        "128": "assets/trophies/128/offizier.png",
+        "256": "assets/trophies/256/offizier.png",
+        "512": "assets/trophies/512/offizier.png"
+      },
+      "source": "reference/trophies/offizier-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "gruendungsmitglied",
+      "name": "Gründungsmitglied",
+      "catalog_position": 33,
+      "category": "Ehrungen",
+      "implementation": "man",
+      "condition": "Einmalig durch Offiziere",
+      "status": "created",
+      "batch": 5,
+      "files": {
+        "64": "assets/trophies/64/gruendungsmitglied.png",
+        "128": "assets/trophies/128/gruendungsmitglied.png",
+        "256": "assets/trophies/256/gruendungsmitglied.png",
+        "512": "assets/trophies/512/gruendungsmitglied.png"
+      },
+      "source": "reference/trophies/gruendungsmitglied-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "bezwinger",
+      "name": "Bezwinger",
+      "catalog_position": 34,
+      "category": "Ehrungen",
+      "implementation": "man",
+      "condition": "Manuell mit eigener Beschreibung",
+      "status": "created",
+      "batch": 5,
+      "files": {
+        "64": "assets/trophies/64/bezwinger.png",
+        "128": "assets/trophies/128/bezwinger.png",
+        "256": "assets/trophies/256/bezwinger.png",
+        "512": "assets/trophies/512/bezwinger.png"
+      },
+      "source": "reference/trophies/bezwinger-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "helfende-hand",
+      "name": "Helfende Hand",
+      "catalog_position": 35,
+      "category": "Ehrungen",
+      "implementation": "man",
+      "condition": "Manuell auf Vorschlag der Mitglieder",
+      "status": "created",
+      "batch": 5,
+      "files": {
+        "64": "assets/trophies/64/helfende-hand.png",
+        "128": "assets/trophies/128/helfende-hand.png",
+        "256": "assets/trophies/256/helfende-hand.png",
+        "512": "assets/trophies/512/helfende-hand.png"
+      },
+      "source": "reference/trophies/helfende-hand-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    },
+    {
+      "id": "werber",
+      "name": "Werber",
+      "catalog_position": 36,
+      "category": "Ehrungen",
+      "implementation": "man",
+      "condition": "Manuell nach angenommener Bewerbung",
+      "status": "created",
+      "batch": 5,
+      "files": {
+        "64": "assets/trophies/64/werber.png",
+        "128": "assets/trophies/128/werber.png",
+        "256": "assets/trophies/256/werber.png",
+        "512": "assets/trophies/512/werber.png"
+      },
+      "source": "reference/trophies/werber-source.png",
+      "source_dimensions_px": [
+        1254,
+        1254
+      ],
+      "source_type": "native-single-render"
+    }
+  ],
+  "source_sizes_note": "Alle 44 aktiven Originale: native quadratische Einzelrenderings mit 1254 × 1254 px laut Produktionshistorie. Charge 2 wurde in Charge 6 vollständig ersetzt; Großfamilie zuletzt in v0.8.1 korrigiert.",
+  "qa_report": "docs/qa-report-v1.0.0.md",
+  "release_notes": "docs/trophy-release-notes-v1.0.0.md",
+  "artwork_version": "1.0.0",
+  "preview_catalog": "docs/trophy-preview.html",
+  "preview_release_notes": "docs/trophy-preview-release-v1.0.1.md"
+}
