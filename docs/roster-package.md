@@ -149,8 +149,9 @@ ACP wurde nichts gespeichert.
 **Wartungsmodus:** Bei 0.10.0 (16:31 UTC) war er an, und der Inhaber hatte entschieden „Wartungsmodus bleibt an“. Jetzt
 ist er aus. Wer ihn ausgeschaltet hat und wann, ist im Repository nicht festgehalten; in dieser Sitzung wurde keine
 Option gespeichert, und die Paketinstallation des Core schaltet ihn nicht um (s. „0.10.0 auf der Zielseite“). Nicht
-geändert, dem Inhaber gemeldet. Solange er aus ist, sehen Gäste Roster, Berufe und Rezepte, und Seitenaufrufe von
-Gästen stoßen die Cronjobs an.
+geändert, dem Inhaber gemeldet. Antwort des Inhabers (2026-12-12): „Das ausschalten auf der Zielseite war gewollt“.
+Der Wartungsmodus bleibt also aus; Gäste sehen Roster, Berufe und Rezepte, und ihre Seitenaufrufe stoßen die Cronjobs
+an (damit auch das Nachladen der Rezepte).
 
 **Rezepte:** Die Rezeptzeilen entstehen beim nächsten Armory-Abruf im Hintergrund (Charaktere mit Daten älter als
 45 Minuten, alle 15 Minuten), die deutschen Namen danach über den Rezept-Cronjob (25 je Lauf). Direkt nach dem Update
@@ -248,7 +249,8 @@ aus ist. Die Cronjobs liefen bei dieser Prüfung trotzdem, weil die Aufrufe eine
 Hintergrund-Warteschlange anstoßen.
 
 **Entscheidung des Inhabers (2026-12-11):** „Wartungsmodus bleibt an“. Folge: Berufe und Aufstiege werden nur
-aufgefrischt, wenn ein angemeldeter Administrator Seiten aufruft (Hintergrund-Warteschlange des Core).
+aufgefrischt, wenn ein angemeldeter Administrator Seiten aufruft (Hintergrund-Warteschlange des Core). **Überholt:**
+Bei 0.12.0 war der Wartungsmodus aus; laut Inhaber gewollt (2026-12-12, s. „0.12.0 auf der Zielseite“).
 
 ## 0.10.0 auf der Testinstanz (2026-12-11)
 
