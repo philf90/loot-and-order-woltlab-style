@@ -40,6 +40,8 @@
 			<item name="wcf.acp.group.option.category.user.lootandorder"><![CDATA[Loot & Order]]></item>
 			<item name="wcf.acp.group.option.user.lootandorder.canViewRoster"><![CDATA[Can view the guild roster]]></item>
 			<item name="wcf.acp.group.option.user.lootandorder.canViewRoster.description"><![CDATA[Page “Guild Roster”: all guild members with level, class, race and rank, and the username for linked characters. From 0.10.0 also the page “Professions” and the box “Level-ups”, from 0.11.0 the page “Recipes”.]]></item>
+			<item name="wcf.acp.group.option.user.lootandorder.canViewLastLogin"><![CDATA[Can see “Last online” in the guild roster]]></item>
+			<item name="wcf.acp.group.option.user.lootandorder.canViewLastLogin.description"><![CDATA[Additional column “Last online” on the page “Guild Roster” (from 0.14.0): when a character was last in the game according to Blizzard, delayed by up to about one hour. An online status (“playing now”) is not available from the Blizzard API. Requires “Can view the guild roster”.]]></item>
 			<item name="wcf.acp.group.option.category.admin.user.lootandorder"><![CDATA[Loot & Order]]></item>
 			<item name="wcf.acp.group.option.admin.lootandorder.canAssignCharacters"><![CDATA[Can assign characters to users]]></item>
 			<item name="wcf.acp.group.option.admin.lootandorder.canAssignCharacters.description"><![CDATA[Fallback for members without a Battle.net link: ACP page “Assign characters (Loot & Order)”. Requires access to the administration panel.]]></item>
@@ -140,6 +142,7 @@
 			<item name="wcf.lootandorder.character.guild"><![CDATA[Guild]]></item>
 			<item name="wcf.lootandorder.character.rank"><![CDATA[Rank]]></item>
 			<item name="wcf.lootandorder.character.player"><![CDATA[Player]]></item>
+			<item name="wcf.lootandorder.character.lastLogin"><![CDATA[Last online]]></item>
 			<item name="wcf.lootandorder.character.main"><![CDATA[Main]]></item>
 			<item name="wcf.lootandorder.rankBadge.leadership"><![CDATA[GL]]></item>
 			<item name="wcf.lootandorder.rankBadge.leadership.title"><![CDATA[Guild leadership]]></item>
@@ -156,6 +159,7 @@
 			<item name="wcf.lootandorder.roster.lastSync"><![CDATA[As of the last guild sync]]></item>
 			<item name="wcf.lootandorder.roster.neverSynced"><![CDATA[The guild has not been synchronized yet.]]></item>
 			<item name="wcf.lootandorder.roster.description"><![CDATA[All guild members according to Battle.net. A player is shown only for characters that a member of this forum has linked with their Battle.net account.]]></item>
+			<item name="wcf.lootandorder.roster.lastLogin.description"><![CDATA[“Last online” is the time Blizzard last saved the character (usually when logging out) and is taken over with a delay of up to about one hour. The Blizzard API does not reveal whether a character is playing right now.]]></item>
 			<item name="wcf.lootandorder.roster.show"><![CDATA[Show guild roster]]></item>
 			<item name="wcf.lootandorder.roster.player.linked"><![CDATA[with player]]></item>
 			<item name="wcf.lootandorder.roster.player.notLinked"><![CDATA[without player]]></item>

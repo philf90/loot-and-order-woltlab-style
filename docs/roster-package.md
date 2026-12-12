@@ -5,7 +5,9 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.13.0 (acht Trophäen-Bedingungen für das Trophäensystem des Core, Reiter „Loot & Order“; Schutz bei der
+Stand: **0.14.0 (Spalte „Zuletzt online“ im Gilden-Roster mit eigenem Gruppenrecht) gebaut und lokal getestet
+(2026-12-12; Abschnitte „Versionshinweise 0.14.0“ und „Tests 0.14.0“), noch nicht auf der Testinstanz, noch nicht
+abgenommen.** Davor: **0.13.0 (acht Trophäen-Bedingungen für das Trophäensystem des Core, Reiter „Loot & Order“; Schutz bei der
 Deinstallation) gebaut und lokal getestet (2026-12-12; Abschnitte „Versionshinweise 0.13.0“ und „Tests 0.13.0“) und auf
 der Testinstanz installiert (2026-12-12, Update von Paket 18; Abschnitt „0.13.0 auf der Testinstanz“), vom Inhaber
 abgenommen (2026-12-12, „Eigenes Paket und 128 px bestätigt, beide abgenommen, PR öffnen“), veröffentlicht (PR #23,
@@ -70,6 +72,8 @@ Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 C
 - 0.11.2: „Bekannt bei“ zeigt höchstens drei Namen; die übrigen klappt „und N weitere“ auf.
 - 0.12.0: Badges „GL“ (Gildenleitung) und „Offi“ (Offizier) hinter den Charakternamen an sieben Stellen; welche Ränge
   sie bekommen, legt ein Administrator unter „Rangnamen“ im ACP fest.
+- 0.13.0: Trophäen-Bedingungen (Reiter „Loot & Order“ im Trophäen-Formular des ACP).
+- 0.14.0: Spalte „Zuletzt online“ im Gilden-Roster (Zeitpunkt aus dem Charakterprofil), nur mit eigenem Gruppenrecht.
 
 Entscheidungen des Projektverantwortlichen vom 2026-12-09 zu den offenen Punkten:
 - Gastzugriff: „Es ist richtig, dass jeder das Roster sehen kann“. Der Wert „ja“ für die Gruppe „Jeder“ auf der
@@ -481,6 +485,68 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.14.0 (2026-12-12)
+
+Frage des Inhabers (2026-12-12): Online-Indikator im Roster, „ob ein Spieler bzw. Charakter gerade online ist und
+spielt oder alternativ die Anzeige, wann der Charakter das letzte Mal online war“. Ergebnis der Prüfung
+(`docs/blizzard-api-forever.md` §2a): ein Online-Status ist über die Blizzard-API nicht verfügbar, „zuletzt online“
+über `last_login_timestamp` des Profils schon. Entscheidung: „Ja, umsetzen mit eigener Gruppenberechtigung“.
+
+- **Spalte „Zuletzt online“** im Gilden-Roster (letzte Spalte, sortierbar, Darstellung des Core
+  `TimeColumnRenderer`: relativ wie „Vor 1 Stunde“, „Gestern, 23:15“, sonst Wochentag oder Datum; leer, solange kein
+  Profil gelesen wurde). Unter der Einleitung ein Satz zur Bedeutung und Verzögerung, nur für Benutzer mit dem Recht.
+- **Gruppenrecht** `user.lootandorder.canViewLastLogin` („Kann „Zuletzt online“ im Gilden-Roster sehen“, Kategorie
+  Loot & Order): Vorgabe **nur Administratorgruppen** (`admindefaultvalue`), Gäste, Benutzer und Moderatoren nein. Die
+  Angabe zeigt, wann jemand spielt; andere Gruppen schaltet ein Administrator im ACP frei. Ohne das Roster-Recht keine
+  Seite und damit keine Spalte.
+- **Ohne Recht gibt es die Spalte nicht** (nicht nur verborgen): Der Core sortiert auch nach verborgenen Spalten
+  (`AbstractGridView::getSortableColumns()`), die Reihenfolge würde den Wert verraten. Eine Sortierung nach
+  `lastLogin` über die Adresse oder die Schnittstelle `core/grid-views/rows` wird ohne Recht verworfen (6.2.9 ohne
+  Debug-Modus: Standardsortierung; im Debug-Modus antwortet der Core mit einem Fehler, wie bei jedem unbekannten Feld).
+- **Datenquelle:** `last_login_timestamp` (Millisekunden) aus `/profile/wow/character/{slug}`, in Sekunden in der neuen
+  Spalte `lastLogin` (INT(10), NULL) von `wcf1_lootandorder_character`. Übernommen bei jedem erfolgreichen
+  Profilabruf mit derselben Blizzard-ID (`ProfileRefresh::applyProfile()`, also Armory-Hintergrundabruf alle
+  15 Minuten für Stände älter als 45 Minuten, Rückfallabruf der Armory-Seite und 30-Tage-Aktualisierung). Kein
+  zusätzlicher Abruf bei Blizzard: Das Profil wurde schon geladen, der Wert bisher verworfen. Verzögerung damit bis
+  etwa eine Stunde (bei mehr als 40 Charakteren länger, ArmoryRefresh::BATCH_SIZE).
+- **Schreibregeln:** Roster und Kontoübersicht haben das Feld nicht und überschreiben den Wert nie
+  (`COALESCE(VALUES(lastLogin), lastLogin)`, der Gildenabgleich schreibt die Spalte nicht). Ungültige Werte (keine
+  ganze Zahl, < 1 s, > 2147483647 s) ergeben NULL (`CharacterData::lastLoginFromProfile()`).
+- **Datenschutz:** Der Wert liegt in der Charaktertabelle und fällt mit dem Charakter unter die bestehende
+  30-Tage-Regel (Löschung ohne Aktualisierung). Er erscheint nur in der Roster-Spalte, nicht in der Armory, nicht in
+  `wcf1_lootandorder_character_armory`.
+- **Sprache:** 4 neue Phrasen (de, en): Recht mit Beschreibung, Spaltentitel, Hinweis.
+- **Datenbank-Update:** neue Spalte über das bestehende Installationsskript (`DatabaseTableChangeProcessor`);
+  Update von 0.13.0 über `fromversion="0.*"`.
+- **Bedeutung nicht belegt:** laut Blizzard-Forum ist der Wert der Zeitpunkt des Ausloggens; deshalb heißt die
+  Spalte „Zuletzt online“ und nicht „Letzter Login“. Prüfung im Spiel offen (`docs/blizzard-api-forever.md` §2a).
+- Paket (lokaler Build) 151 891 Byte, SHA-256 `1d6fd0147483fdeabb8106f1afe300f85d3c60c5a77b1c6959f666ecce4dcad6`
+  (= lokal installiert und getestet).
+
+## Tests 0.14.0 (lokal, 2026-12-12)
+
+Frisch aufgebaute lokale Instanz (Core 6.2.9, `scripts/testenv/setup-native.sh`, `install-wsc.cjs`,
+`first-time-setup.cjs`), Roster 0.13.0 aus `releases/roster/0.13.0/` installiert, danach Update auf 0.14.0 über das
+ACP: `step=success`, keine Skriptfehler. Geänderte Dateien und Template nach dem Update byte-gleich mit dem Paket.
+Für den Ende-zu-Ende-Lauf echte API-Abrufe über den Proxy der Arbeitsumgebung (Option `proxy_server_http` lokal
+gesetzt; Zugangsdaten injiziert der Proxy, in den Optionen stehen nur Platzhalter). Testbenutzer: `TestAdmin`
+(Administratoren) und `TestMember` (Benutzer, nur Roster-Recht).
+
+| Prüfung | Ergebnis |
+|---|---|
+| Datenbank nach dem Update | Spalte `lastLogin int(10) NULL DEFAULT NULL`; Recht `canViewLastLogin` je Gruppe: Jeder 0, Gäste 0, Benutzer 0, Administratoren 1, Moderatoren 0 |
+| `character-data-test` (Build, 46/46, vorher 33) | Millisekunden → Sekunden, Abschneiden, fehlend, Zeichenkette, Gleitkommazahl, 0, negativ, < 1 s, Grenzen INT(10); Roster ohne `lastLogin`; Profil-Fixtures (ohne Feld) ergeben `null` |
+| `character-store-test` (Transaktion zurückgerollt) | 107/107 ohne, 106/106 mit Platzhalter-Zugangsdaten (vorher 100/99). Neu: NULL vor einem Profil; gespeichert; Quelle ohne Wert und NULL behalten ihn; neuerer Wert ersetzt; 30-Tage-Lauf übernimmt den Wert nur bei gleicher ID (m2 ja, m6 ID-Konflikt nein, m5 404 nein) |
+| `armory-refresh-test` | 45/45 (vorher 44): Armory-Abruf speichert den Wert für m01, nicht für m03 (ohne Feld) und m99 (nicht gefunden) |
+| Ende-zu-Ende mit der echten API | Gildenabgleich 7 Mitglieder, Armory-Abruf 7/7; alle 7 `lastLogin` gleich den Werten der direkten Abfrage aus §2a |
+| Oberfläche (`scripts/testenv/check-roster-last-login.cjs`, 26/26) | **mit Recht:** Spalte als letzte, 7/7 Zeilen mit Zeit („Vor 1 Stunde“, „Gestern, 23:15“, „Dienstag, 00:20“ …), Hinweis sichtbar, Schnittstelle sortiert absteigend/aufsteigend richtig, Klick auf den Kopf sortiert. **Ohne Recht:** keine Spalte, keine Zeit, kein Hinweis, `lastLogin` nirgends im HTML; Sortierung nach `lastLogin` über Adresse und Schnittstelle: HTTP 200, keine Zeiten, Standardreihenfolge. Beide: kein waagerechter Überlauf auf 1440 und 390 px, keine Skriptfehler |
+| Recht für „Benutzer“ freigeschaltet (Gruppen-Cache neu) | `TestMember` sieht Spalte, Zeiten und Hinweis (alle 13 Prüfungen „mit Recht“ grün); danach zurückgesetzt, wieder 26/26 |
+| ACP Gruppe bearbeiten | Recht mit deutscher Bezeichnung und Beschreibung in der Kategorie Loot & Order |
+| Regression: `game-icons-test` 25/25, `recipe-refresh-test` 49/49, `api-client-test` 94/94, übrige Build-Tests | grün |
+
+Nicht geprüft: Testinstanz und Zielseite (noch nicht installiert); Bedeutung von `last_login_timestamp` während einer
+laufenden Sitzung; Darstellung im Horde-Stil (lokal nur Core-Stil, die Spalte nutzt nur Core-Klassen).
 
 ## Versionshinweise 0.13.0 (2026-12-12)
 

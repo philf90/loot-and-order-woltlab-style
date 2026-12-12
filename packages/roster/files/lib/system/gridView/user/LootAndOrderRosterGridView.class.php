@@ -10,6 +10,7 @@ use wcf\system\gridView\AbstractGridView;
 use wcf\system\gridView\GridViewColumn;
 use wcf\system\gridView\renderer\DefaultColumnRenderer;
 use wcf\system\gridView\renderer\ILinkColumnRenderer;
+use wcf\system\gridView\renderer\TimeColumnRenderer;
 use wcf\system\gridView\renderer\UserLinkColumnRenderer;
 use wcf\system\lootandorder\ArmoryView;
 use wcf\system\lootandorder\BlizzardApiClient;
@@ -29,12 +30,19 @@ use wcf\util\StringUtil;
  * `user.lootandorder.canViewRoster`; die Prüfung steht in isAccessible(), weil der Core die Zeilen auch über eine
  * eigene Schnittstelle nachlädt (`core/grid-views/…`).
  *
+ * Ab 0.14.0 die Spalte „Zuletzt online“ (`lastLogin`, aus dem Charakterprofil), nur mit dem Gruppenrecht
+ * LAST_LOGIN_PERMISSION. Ohne das Recht wird die Spalte gar nicht angelegt (nicht nur verborgen): Der Core sortiert
+ * auch nach verborgenen Spalten (AbstractGridView::getSortableColumns()), die Reihenfolge würde den Wert sonst verraten.
+ * Der Konstruktor läuft bei jedem Abruf, auch beim Nachladen über `core/grid-views/…`, mit der Sitzung des Besuchers.
+ *
  * @license MIT
  * @extends AbstractGridView<Character, RosterCharacterList>
  */
 final class LootAndOrderRosterGridView extends AbstractGridView
 {
     public const PERMISSION = 'user.lootandorder.canViewRoster';
+
+    public const LAST_LOGIN_PERMISSION = 'user.lootandorder.canViewLastLogin';
 
     // 25 Einträge je Seite, ab dem 26. wird umgeblättert (Wunsch des Inhabers 2026-12-11, für das Wachstum der Gilde)
     private const ROWS_PER_PAGE = 25;
@@ -212,6 +220,16 @@ final class LootAndOrderRosterGridView extends AbstractGridView
                     }
                 }),
         ]);
+
+        // ab 0.14.0: „Zuletzt online“ nur mit eigenem Gruppenrecht (Wunsch des Inhabers 2026-12-12); leer ohne Profilabruf
+        if (WCF::getSession()->getPermission(self::LAST_LOGIN_PERMISSION)) {
+            $this->addColumn(
+                GridViewColumn::for('lastLogin')
+                    ->label('wcf.lootandorder.character.lastLogin')
+                    ->sortable()
+                    ->renderer(new TimeColumnRenderer())
+            );
+        }
 
         $this->setRowsPerPage(self::ROWS_PER_PAGE);
         $this->setDefaultSortField('guildRank');

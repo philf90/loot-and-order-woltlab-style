@@ -39,6 +39,30 @@ Weitere Befunde:
   `static-1.60.1_70399-forever-eu`. Die Community-Angabe „unversioniert = 403“ (Stand 2026-11-02) gilt nicht mehr.
 - Anzahl Abrufe dieser Prüfung: 1 Token, 32 API-Abrufe, mit ≥ 1 s Abstand.
 
+## 2a. Online-Status und „zuletzt online“ (Live-Prüfung 2026-12-12, 21:10 UTC)
+
+Frage des Inhabers: Lässt sich ein Online-Indikator oder „zuletzt online“ im Gilden-Roster anzeigen? Abrufe mit
+App-Token im Namespace `profile-forever-eu` (1 Token, 1 Roster, 7 Profile, 1 Status, 1 Gilden-Aktivität):
+
+| Abruf | Ergebnis |
+|---|---|
+| `/data/wow/guild/loot-and-order/roster` | 200, 7 Mitglieder; Felder je Charakter `id`, `name`, `surname`, `slug`, `level`, `playable_class`, `playable_race`, `faction`, `key`, dazu `rank`: **kein Online- oder Login-Feld** |
+| `/profile/wow/character/{slug}` | 7/7 200; einziges Zeitfeld **`last_login_timestamp`** (Millisekunden). Werte von 2026-12-07 23:20 bis 2026-12-12 19:36 UTC. Bei 7/7 ist der Header **`Last-Modified` gleich `last_login_timestamp`** |
+| `/profile/wow/character/{slug}/status` | nur `id`, `is_valid` |
+| `/data/wow/guild/loot-and-order/activity` | 200, 0 Einträge |
+
+Bewertung:
+- **Echter Online-Status: nicht verfügbar.** Kein Endpunkt liefert ihn; laut Blizzard-Forum (keine offizielle
+  Dokumentation) gilt er als persönliche Angabe des Battle.net-Kontos und wird nicht ausgegeben
+  ([Is it possible to get Guild Members Online Status](https://us.forums.blizzard.com/en/blizzard/t/is-it-possible-to-get-guild-members-online-status/11739)).
+- **„Zuletzt online“: möglich** über `last_login_timestamp`. Bedeutung nicht belegt: laut Forum trotz des Namens der
+  Zeitpunkt des Ausloggens, weil Blizzard Charakterdaten beim Logout speichert
+  ([WoW Last Login Timestamp and API Performance](https://us.forums.blizzard.com/en/blizzard/t/wow-last-login-timestamp-and-api-performance/9028));
+  der gleiche `Last-Modified`-Header passt dazu, beweist es aber nicht. Offene Prüfung: Profil während einer
+  laufenden Sitzung und nach dem Ausloggen abrufen.
+- Umgesetzt in Roster 0.14.0 (`docs/roster-package.md`, „Versionshinweise 0.14.0“): Anzeige „Zuletzt online“, kein
+  „Online“-Kennzeichen nach einer Faustregel (wäre bei einem Logout-Zeitstempel genau falsch herum).
+
 ## 3. Folgen für das Roster-Plugin
 - ACP-Optionen: Region (`eu`), Namespace-Profil (`profile-forever-eu`), Namespace-Statisch (`static-forever-eu`),
   **Gildenslug `loot-and-order`** (nicht ableiten).
