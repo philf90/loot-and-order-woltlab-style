@@ -8,7 +8,9 @@ Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster
 Stand: **0.13.0 (acht Trophäen-Bedingungen für das Trophäensystem des Core, Reiter „Loot & Order“; Schutz bei der
 Deinstallation) gebaut und lokal getestet (2026-12-12; Abschnitte „Versionshinweise 0.13.0“ und „Tests 0.13.0“) und auf
 der Testinstanz installiert (2026-12-12, Update von Paket 18; Abschnitt „0.13.0 auf der Testinstanz“), vom Inhaber
-abgenommen (2026-12-12, „Eigenes Paket und 128 px bestätigt, beide abgenommen, PR öffnen“); Pull Request geöffnet. Die Trophäen selbst legt das neue Trophäen-Paket an (`docs/trophies-package.md`).**
+abgenommen (2026-12-12, „Eigenes Paket und 128 px bestätigt, beide abgenommen, PR öffnen“), veröffentlicht (PR #23,
+`releases/roster/0.13.0/`, Tag `roster-v0.13.0`) und auf der Zielseite installiert (2026-12-12, Update von Paket 13
+von 0.12.0; Abschnitt „0.13.0 auf der Zielseite“). Die Trophäen selbst legt das neue Trophäen-Paket an (`docs/trophies-package.md`).**
 Davor: **0.12.0 (Rang-Badges „GL“ und „Offi“ an den Charakternamen, Zuordnung je Rang im ACP) gebaut und lokal
 getestet (2026-12-11; Abschnitte „Versionshinweise 0.12.0“ und „Tests 0.12.0“) und auf der Testinstanz installiert
 (2026-12-11, Update von Paket 18; Abschnitt „0.12.0 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-11,
@@ -133,6 +135,23 @@ Danach nur lesend geprüft.
 
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
+
+## 0.13.0 auf der Zielseite (2026-12-12)
+
+Freigabe: „Pakete auf der Zielseite installieren“ (2026-12-12), nach Abnahme, Merge von PR #23 (Merge-Commit `0730290`)
+und Release (Lauf 49022110480, Commit `3fbdf2f`). Archiv aus `releases/roster/0.13.0/`, `sha256sum -c` OK, SHA-256
+`6f3aa692…` = lokal getestetes, auf der Testinstanz installiertes und abgenommenes Archiv. Update auf
+`https://lootandorder.de` mit `scripts/testenv/install-package.cjs`, Anmeldung `lao_bot`, `LO_POST_GAP_MS=20000`;
+direkt danach das Trophäen-Paket 0.1.0 (`docs/trophies-package.md`, „0.1.0 auf der Zielseite“). Ausgegeben wurden nur
+Zählwerte, keine Namen; im ACP wurde außer den Installationen nichts gespeichert.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| vor 20:45:31 | Bestand: ACP-Paketliste (nur GET nach der Anmeldung), Startseite als Gast | Paket 13 Roster 0.12.0, Stil 1.0.2, Avatare 1.1.0, Bewerbungen 0.2.3, kein Trophäen-Paket; 0 POST; Startseite HTTP 200 ohne Wartungsseite (Wartungsmodus aus, wie seit 0.12.0) |
+| 20:45:31–20:47:43 | Update Paket 13: 0.12.0 → 0.13.0 | Installationsschritte je mit HTTP 200 und 20 s Abstand (Fortschritt 0/5/89/95/100), `step=success`; Paketliste 0.13.0; 0 Seitenfehler |
+| zwischen 20:51 und 20:58 | Gast, nur GET | Startseite 200; Gilden-Roster 200 mit 7 Zeilen, Berufe 200 mit 29 Zeilen (wie nach 0.12.0); Trophäenliste 200; „Meine Charaktere“ 403 (Anmeldung nötig, unverändert seit 0.3.0); 0 Skriptfehler, 0 POST |
+
+Die neuen Bedingungen wirken auf der Zielseite: die ersten automatischen Vergaben stehen in `docs/trophies-package.md`.
 
 ## 0.13.0 auf der Testinstanz (2026-12-12)
 

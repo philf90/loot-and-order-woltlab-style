@@ -9,7 +9,9 @@ Entziehen“. Plan und Befunde: `docs/roster-0.13.0-plan.md`. Quelle `packages/t
 
 Stand: **0.1.0 gebaut und lokal getestet (2026-12-12; Abschnitte „Versionshinweise 0.1.0“ und „Tests 0.1.0“), auf
 der Testinstanz installiert (2026-12-12; Abschnitt „0.1.0 auf der Testinstanz“), vom Inhaber abgenommen
-(2026-12-12, „Eigenes Paket und 128 px bestätigt, beide abgenommen, PR öffnen“); Pull Request geöffnet.** Bestätigt mit der Abnahme: eigenes Paket statt Teil des Roster-Pakets
+(2026-12-12, „Eigenes Paket und 128 px bestätigt, beide abgenommen, PR öffnen“), veröffentlicht (PR #23,
+`releases/trophies/0.1.0/`, Tag `trophies-v0.1.0`) und auf der Zielseite installiert (2026-12-12, Paket 15; Abschnitt
+„0.1.0 auf der Zielseite“).** Bestätigt mit der Abnahme: eigenes Paket statt Teil des Roster-Pakets
 (Begründung in `docs/roster-0.13.0-plan.md` §3.2) und Bilder in 128 px statt 256 px.
 
 ## Was das Paket tut
@@ -39,6 +41,30 @@ je Trophäe änderbar. Die Roster-Bedingungen (Reiter „Loot & Order“ im Trop
 
 Der Cronjob des Core (`AssignTrophiesCronjob`, alle 5 Minuten, je Lauf höchstens 100 Entzüge und 100 Vergaben) vergibt
 die automatischen Trophäen; im Wartungsmodus laufen keine Cronjobs.
+
+## 0.1.0 auf der Zielseite (2026-12-12)
+
+Freigabe: „Pakete auf der Zielseite installieren“ (2026-12-12). Archiv aus `releases/trophies/0.1.0/`,
+`sha256sum -c` OK, SHA-256 `ed2a6fa9…` = lokal getestetes, auf der Testinstanz installiertes und abgenommenes Archiv.
+Installiert auf `https://lootandorder.de` direkt nach Roster 0.13.0 (`docs/roster-package.md`, „0.13.0 auf der
+Zielseite“) mit `scripts/testenv/install-package.cjs`, Anmeldung `lao_bot`, `LO_POST_GAP_MS=20000`. Der Wartungsmodus
+ist aus; die Vergaben gehen also an echte Mitglieder. Ausgegeben wurden nur Titel der Trophäen und Zählwerte, keine
+Benutzer- oder Charakternamen; im ACP wurde außer der Installation nichts gespeichert.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 20:47:48–20:49:57 | Trophäen-Paket 0.1.0 installiert | Installationsschritte je mit HTTP 200 und 20 s Abstand (Fortschritt 0/20/40/80/100), `step=success`, Paket 15; 0 Seitenfehler |
+| 20:50:01–20:51:00 | `trophy-overview.cjs` | ACP-Liste 44 Trophäen; Gast: Trophäenliste HTTP 200, 2 Seiten, **44 von 44 Bildern geladen**, 128 px, 44 Verweise; noch 0 Vergaben (der Cronjob war seit der Installation nicht gelaufen); 0 Skriptfehler |
+| 20:58:07–20:59:29 | `trophy-overview.cjs`, zweimal | wie oben, dazu **13 Vergaben an 13 Trophäen**: Erster Funke, Blut und Ehre, Unter dem Banner, Erste Narben, Kampferprobt, Veteran der Steppe, Sturmerprobt, Eisenhart, Frisch aufgestiegen, Wappen der Paladine, Geselle, Einziger seiner Art, Gildenleitung je 1; alle übrigen 0; 0 Skriptfehler |
+| 20:59:38–21:00:22 | Kopie des Skripts, die die volle Adresse jedes POST ausgibt | 13 Vergaben; die 3 POST nach der Anmeldung sind alle `background-queue-perform` des Core. Die Zielseite nutzt Adressen ohne `?`, deshalb zeigte das Skript im Lauf davor (4 POST) leere Angaben |
+
+Abgleich: Dieselben 13 Trophäen hat auf der Testinstanz um 20:15 der Cronjob vergeben (dort Erster Funke 5 wegen
+weiterer Benutzer). Beide Instanzen gleichen dieselbe Gilde ab: Gilden-Roster beider Instanzen als Gast (nur GET,
+21:00–21:02) mit denselben 7 Charakteren (verglichen über die ersten 8 Stellen des SHA-256 der Namen, keine Namen
+ausgegeben) und denselben Stufen; Gildenmeister Stufe 52, Paladin, Vergeltung. Ein erster Lauf zeigte auf der
+Testinstanz für den Gildenmeister einmal Stufe 51; zwei Läufe unmittelbar danach zeigten 52, Ursache nicht geklärt. Trophäensammler (10 Trophäen) noch 0; auf der Testinstanz kam sie erst in einem späteren
+Lauf des Cronjobs. Nicht geprüft: wer die Vergaben erhalten hat (keine Namen ausgegeben), Benachrichtigungen der
+Empfänger, Entzug.
 
 ## 0.1.0 auf der Testinstanz (2026-12-12)
 
