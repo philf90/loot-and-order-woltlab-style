@@ -8,8 +8,9 @@ Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster
 Stand: **0.12.0 (Rang-Badges „GL“ und „Offi“ an den Charakternamen, Zuordnung je Rang im ACP) gebaut und lokal
 getestet (2026-12-11; Abschnitte „Versionshinweise 0.12.0“ und „Tests 0.12.0“) und auf der Testinstanz installiert
 (2026-12-11, Update von Paket 18; Abschnitt „0.12.0 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-11,
-„Beide Versionen sind abgenommen“ auf die Bitte um Abnahme von 0.11.2 und 0.12.0); noch nicht veröffentlicht, nicht auf der Zielseite;
-Offiziersränge auf der Testinstanz noch nicht gewählt.**
+„Beide Versionen sind abgenommen“ auf die Bitte um Abnahme von 0.11.2 und 0.12.0), veröffentlicht (PR #21,
+`releases/roster/0.12.0/`, Tag `roster-v0.12.0`) und auf der Zielseite installiert (2026-12-11, Update von Paket 13
+von 0.10.0; Abschnitt „0.12.0 auf der Zielseite“). Offiziersränge auf Testinstanz und Zielseite noch nicht gewählt.**
 Davor: **0.11.2 („Bekannt bei“ mit höchstens drei Namen, der Rest hinter „und N weitere“) gebaut und lokal getestet
 (2026-12-11; Abschnitte „Versionshinweise 0.11.2“ und „Tests 0.11.2“) und auf der Testinstanz installiert (2026-12-11,
 Update von Paket 18; Abschnitt „0.11.2 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-11, mit 0.12.0; 0.12.0
@@ -129,6 +130,44 @@ Danach nur lesend geprüft.
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
 
+## 0.12.0 auf der Zielseite (2026-12-11)
+
+Freigabe: „Ja PR öffnen, beobachten und mergen wenn grün. Danach auf derZielseite installieren“ (2026-12-11). PR #21
+nach grüner CI (lint, build) gemergt (Merge-Commit `2faf24a`); der Release-Workflow (Lauf 48876554177) legte
+`releases/roster/0.12.0/` und den Tag `roster-v0.12.0` an (Commit `6626a49`). Archiv daraus, `sha256sum -c` OK,
+SHA-256 `1fd31e62…` = lokal getestetes, auf der Testinstanz installiertes und abgenommenes Archiv. Update auf
+`https://lootandorder.de` mit `scripts/testenv/install-package.cjs`, Anmeldung `lao_bot`, `LO_POST_GAP_MS=20000`.
+Enthält auf der Zielseite erstmals 0.11.0–0.11.2 (vorher 0.10.0). Ausgegeben wurden nur Zählwerte, keine Namen; im
+ACP wurde nichts gespeichert.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 21:12:44–21:15:29 | Update Paket 13: 0.10.0 → 0.12.0 | Installationsschritte je mit HTTP 200 und 20 s Abstand, `step=success`; Paketliste 0.12.0; 0 Seitenfehler |
+| 21:16:16–21:16:37 | Administrator, nur GET (15/15, 1440 px und iPhone 13, ACP) | Roster 7 Zeilen auf 1 Seite, „GL“ genau beim Gildenmeister (alle Mitglieder dieses Rangs), kein „Offi“, Badge neben dem Namen (höchstens 29 px); Box „Aufstiege“ unter der Liste, nicht in der Seitenleiste (Update-Skript der Box hat gegriffen), Tabelle ohne waagerechtes Scrollen; Dashboard: Box rechts; Berufe 29 Namen (5× GL), 10 px Abstand über dem Filter; Armory des Gildenmeisters mit „GL“ in der Überschrift; Profil-Seitenleiste ohne Abweichung; Rezepte HTTP 200 mit Hinweis statt Tabelle (noch keine Rezeptdaten, s. u.); ACP: 10 Auswahlfelder „Badge“ (Rang 1 GL, sonst keins), Box „Aufstiege“ zweimal in der Box-Liste, Abschnitt „Rezepte im Hintergrund“; keine Überbreite auf dem iPhone 13; 0 Skriptfehler, 0 HTTP-5xx; einziger POST nach der Anmeldung `background-queue-perform` (Core), im ACP-Teil 0 POST; fremder Host nur `newsfeed.woltlab.com` (ACP-Startseite, Core) |
+| 21:16–21:18 | Gast, nur GET | Startseite, Roster und Rezepte HTTP 200 ohne Wartungsseite: **der Wartungsmodus ist aus** (s. u.) |
+
+**Wartungsmodus:** Bei 0.10.0 (16:31 UTC) war er an, und der Inhaber hatte entschieden „Wartungsmodus bleibt an“. Jetzt
+ist er aus. Wer ihn ausgeschaltet hat und wann, ist im Repository nicht festgehalten; in dieser Sitzung wurde keine
+Option gespeichert, und die Paketinstallation des Core schaltet ihn nicht um (s. „0.10.0 auf der Zielseite“). Nicht
+geändert, dem Inhaber gemeldet. Antwort des Inhabers (2026-12-12): „Das ausschalten auf der Zielseite war gewollt“.
+Der Wartungsmodus bleibt also aus; Gäste sehen Roster, Berufe und Rezepte, und ihre Seitenaufrufe stoßen die Cronjobs
+an (damit auch das Nachladen der Rezepte).
+
+**Rezepte:** Die Rezeptzeilen entstehen beim nächsten Armory-Abruf im Hintergrund (Charaktere mit Daten älter als
+45 Minuten, alle 15 Minuten), die deutschen Namen danach über den Rezept-Cronjob (25 je Lauf). Direkt nach dem Update
+gab es deshalb noch keine Zeilen.
+
+**Nachprüfung 2026-12-12** (nach „Rangnamen sind auf der Zielseite eingestellt“; nur lesend, keine Namen ausgegeben):
+- ACP „Rangnamen“ (nur angesehen, 0 POST nach der Anmeldung): Rang 1 „Gildenmeister“ → Gildenleitung, Rang 2
+  „Offizier“ → Offizier, alle übrigen → keins. Gespeichert vom Inhaber.
+- Roster als Gast ohne JavaScript (0 POST): 7 Zeilen, nur die Ränge „Gildenmeister“ (1, mit „GL“) und „Mitglied“ (6,
+  ohne Badge); jeder Rang mit einheitlichem Badge, gleich der ACP-Auswahl. „Offi“ erscheint noch nicht, weil derzeit
+  kein Gildenmitglied den Rang 2 hat.
+- Rezepte inzwischen mit Daten: Seite 1 mit 90 Namen in „Bekannt bei“ (20× „GL“); Berufe 29 Namen (5× „GL“).
+- Der erste ACP-Anmeldeversuch um 07:40 UTC schlug fehl (Formular erneut angezeigt, ohne Meldung). Laut Inhaber ist das
+  Konto unverändert; ein Diagnoseversuch um 07:46 UTC und die Prüfung danach meldeten sich normal an (HTTP 302). Die
+  Ursache des einen Fehlschlags ist nicht belegt.
+
 ## 0.12.0 auf der Testinstanz (2026-12-11)
 
 Freigabe: „Ja“ auf die Frage nach Installation und lesender Prüfung ohne Speichern von Badge-Einstellungen
@@ -221,7 +260,8 @@ aus ist. Die Cronjobs liefen bei dieser Prüfung trotzdem, weil die Aufrufe eine
 Hintergrund-Warteschlange anstoßen.
 
 **Entscheidung des Inhabers (2026-12-11):** „Wartungsmodus bleibt an“. Folge: Berufe und Aufstiege werden nur
-aufgefrischt, wenn ein angemeldeter Administrator Seiten aufruft (Hintergrund-Warteschlange des Core).
+aufgefrischt, wenn ein angemeldeter Administrator Seiten aufruft (Hintergrund-Warteschlange des Core). **Überholt:**
+Bei 0.12.0 war der Wartungsmodus aus; laut Inhaber gewollt (2026-12-12, s. „0.12.0 auf der Zielseite“).
 
 ## 0.10.0 auf der Testinstanz (2026-12-11)
 

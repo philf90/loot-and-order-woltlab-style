@@ -15,7 +15,7 @@ nicht geprüft oder nicht entschieden.
 | O1 | Raid-Anmeldung mit Rolle im Kalender | 2 | Machbarkeit geprüft (§2.7), kein Code | technische Restfragen lesend klären, Plan zur Freigabe |
 | O2 | Gildenrang → Benutzergruppe | 2 | nicht begonnen | Konzept (Zuordnung, Entfernen, Schutz privilegierter Gruppen) |
 | O3 | Discord-Anbindung | 3 (kaufen) | vermutlich hinfällig | Bestätigung durch den Inhaber |
-| O4 | Anzeigen: Level-Fortschritt, Berufe-Verzeichnis, Gilden-Erfolge/-Aktivität | 3 | Roster 0.10.0 (B1, L1, L2) veröffentlicht (PR #20) und auf der Zielseite installiert (2026-12-11); Roster 0.11.0 (B2 Rezeptsuche) umgesetzt, lokal getestet und auf der Testinstanz installiert (2026-12-11); 0.11.1 („Bekannt bei“ nur Charaktername) lokal getestet und auf der Testinstanz installiert; 0.11.2 (höchstens drei Namen, Rest aufklappbar) lokal getestet und auf der Testinstanz installiert; 0.12.0 (Rang-Badges „GL“/„Offi“) lokal getestet und auf der Testinstanz installiert; 0.11.2 und 0.12.0 abgenommen (2026-12-11) | Veröffentlichung (PR) und Zielseite (je mit Freigabe); Offiziersränge im ACP wählen (Inhaber) |
+| O4 | Anzeigen: Level-Fortschritt, Berufe-Verzeichnis, Gilden-Erfolge/-Aktivität | 3 | Roster 0.10.0 (B1, L1, L2) veröffentlicht (PR #20) und auf der Zielseite installiert (2026-12-11); Roster 0.11.0 (B2 Rezeptsuche) umgesetzt, lokal getestet und auf der Testinstanz installiert (2026-12-11); 0.11.1 („Bekannt bei“ nur Charaktername) lokal getestet und auf der Testinstanz installiert; 0.11.2 (höchstens drei Namen, Rest aufklappbar) lokal getestet und auf der Testinstanz installiert; 0.12.0 (Rang-Badges „GL“/„Offi“) lokal getestet und auf der Testinstanz installiert; 0.11.2 und 0.12.0 abgenommen, veröffentlicht (PR #21) und auf der Zielseite installiert (2026-12-11) | Offiziersränge im ACP wählen (Inhaber); Rezeptdaten auf der Zielseite nach den ersten Hintergrundläufen prüfen |
 | O5 | Bewerbungen: Battle.net-Registrierung (E7), Rechte für registrierte Bewerber (E8) | – | „später“ entschieden | erst auf Wunsch des Inhabers |
 | O6 | Avatar-Paket: Klasse aus der API statt aus dem Profilfeld | – | nicht entschieden (§3) | Entscheidung, welche Quelle gilt |
 | O7 | Guides als Artikel | 1 | Kategorien angelegt | Inhalte (Redaktion, kein Code) |
@@ -128,7 +128,7 @@ Formular). Danach B2. E2 und E3 nur auf Wunsch. L3 und E1 nicht bauen; E1 beobac
 mit Seite „Berufe“, Stufenbalken (Option `lootandorder_max_level`, Vorgabe 60) und Box „Aufstiege“; lokal getestet
 (`docs/roster-package.md` „Tests 0.10.0“) und auf der Testinstanz installiert („0.10.0 auf der Testinstanz“). Vom Inhaber
 abgenommen (2026-12-11, „Freigegeben“). Veröffentlicht mit PR #20
-und auf der Zielseite installiert (2026-12-11; dort im Wartungsmodus, der laut Inhaber an bleibt, „0.10.0 auf der Zielseite“). Offen: B2, Plan
+und auf der Zielseite installiert (2026-12-11; damals im Wartungsmodus; seit 0.12.0 bewusst aus, Inhaber 2026-12-12, „0.12.0 auf der Zielseite“). Offen: B2, Plan
 `docs/roster-0.11.0-plan.md` (2026-12-11, zur Freigabe; Entscheidungen R1–R5).
 
 **B2 umgesetzt am 2026-12-11** nach Freigabe des Plans („Ja“ auf R4 = ja und R1, R2, R3, R5): Roster 0.11.0 mit Seite
@@ -138,7 +138,8 @@ Hintergrund; lokal getestet (`docs/roster-package.md` „Tests 0.11.0“), auf d
 **Rang-Badges (Roster 0.12.0, 2026-12-11)** auf Wunsch des Inhabers, Vorschläge als Artefakt, Entscheidung „Variante A, GL
 und Offi, alle sieben Stellen“: „GL“ und „Offi“ hinter den Charakternamen, Zuordnung je Rang unter „Rangnamen“ im ACP;
 lokal getestet (`docs/roster-package.md` „Tests 0.12.0“), auf der Testinstanz installiert (2026-12-11, „0.12.0 auf der
-Testinstanz“); Offiziersränge dort noch nicht gewählt; abgenommen („Beide Versionen sind abgenommen“, 2026-12-11).
+Testinstanz“); Offiziersränge dort noch nicht gewählt; abgenommen („Beide Versionen sind abgenommen“, 2026-12-11), veröffentlicht
+(PR #21) und auf der Zielseite installiert (2026-12-11, „0.12.0 auf der Zielseite“).
 
 ## O5 Bewerbungen: spätere Bausteine
 
