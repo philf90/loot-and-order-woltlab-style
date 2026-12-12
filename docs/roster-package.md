@@ -153,6 +153,8 @@ Danach nur lesend (GET, ein Login):
 | Gast (Gruppe „Jeder“ hat dort das Roster-Recht) | HTTP 200, Spalten Name … Spieler, **keine** Spalte „Zuletzt online“, kein Hinweis; Volk „Himmelsgeborener“, „Windformer“ nirgends im HTML |
 | `claude_test` (Administratoren, Recht per Vorgabe) | HTTP 200, Spalte „Zuletzt online“ als letzte, Hinweis sichtbar, Volk „Himmelsgeborener“; kein waagerechter Überlauf bei 1440 px; keine Skriptfehler |
 | Werte direkt nach dem Update | alle 7 Zellen leer: Die Spalte füllt erst der nächste Profilabruf (Armory-Hintergrundabruf für Stände älter als 45 Minuten) |
+| Werte danach (Seite alle 5 Minuten als `claude_test` abgerufen, 21:32–22:23 UTC) | bis 21:43 alle leer; 21:48 5 von 7 gefüllt; 22:23 alle 7 („Gestern, 15:41“, „Dienstag, 00:20“, „Vor 2 Stunden“ ×2, „Dienstag, 01:31“, „Gestern, 23:15“, „Donnerstag, 18:52“), also spätestens 51 Minuten nach dem Update. Die Zeiten passen zu den Werten der API-Prüfung (`docs/blizzard-api-forever.md` §2a). Gestaffelt, weil der Hintergrundabruf nur Armory-Stände älter als 45 Minuten erneuert |
+| Darstellung im Horde-Stil (Screenshot 1440 px) | Spalte rechtsbündig als letzte, Hinweis unter der Einleitung lesbar, „Himmelsgeborener“ einzeilig |
 ## 0.13.0 auf der Zielseite (2026-12-12)
 
 Freigabe: „Pakete auf der Zielseite installieren“ (2026-12-12), nach Abnahme, Merge von PR #23 (Merge-Commit `0730290`)
