@@ -197,6 +197,24 @@ nachstellen. Nicht prüfbar aus der Arbeitsumgebung: IPv6-Pfad, das Netz des Inh
 installiert), das echte Zertifikat (TLS-Proxy) und die Server-Protokolle. Die Ursache ist offen; entscheidend sind
 die nginx-Zugriffs- und Fehlerprotokolle für `style-2.css` zum Zeitpunkt der Störung.
 
+**Nachtrag (Rückmeldung des Inhabers):** Auf dem iPhone liefert `https://lootandorder.de/style/style-2.css?m=1797160726`
+**404**, im WLAN wie im Mobilfunk; `df -h` unauffällig. Befunde von hier dazu:
+
+- Die Testinstanz `woltlab.pf90.de` liegt auf **demselben Server** (gleiche `A` 159.195.56.255 und `AAAA`).
+- Die Stile sind dort anders nummeriert: Test hat `style-4.css` (200, 508 872 Byte) und kein `style-2.css`;
+  die Zielseite hat `style-2.css` (200) und kein `style-4.css`.
+- Die 404-Antworten sind unterscheidbar: Die Zielseite antwortet für fehlende Dateien mit WoltLab-JSON
+  (188 Byte, „Die von Ihnen angeforderte Seite wurde nicht gefunden …“); die Testinstanz mit der Plesk-Fehlerseite
+  (HTML, 808 Byte, „404 Not Found … Server Error 404 Page Not Found … This page either doesn't exist …“).
+
+Hypothese (nicht belegt): Auf dem Weg des iPhones (wahrscheinlich IPv6, da beide Netze betroffen sind) beantwortet
+der nginx-Server der Testinstanz statische Dateien für `lootandorder.de`, während PHP-Anfragen per Host-Header bei
+der Zielseite landen. Das würde erklären: Seite der Zielseite, Bilder laden (die Testinstanz ist eine Kopie),
+`style-2.css` 404, und bei der ersten Störung „Nicht sicher“ (Zertifikat der Testinstanz). Offen ist, warum die
+zweite Störung ohne Zertifikatswarnung auftrat. Prüfung: auf dem iPhone `…/style/style-4.css` öffnen (200 = Antwort
+kommt aus dem Verzeichnis der Testinstanz) und Aussehen der 404-Seite; auf dem Server `curl -4`/`curl -6` gegen
+`style-2.css` und die `listen`-Zeilen beider Domains in `/etc/nginx/plesk.conf.d/vhosts/`.
+
 ## 0.15.0 auf der Testinstanz (2026-12-13)
 
 Freigabe: „Ja, auf der Testinstanz installieren und Option setzen“ (2026-12-13). Archiv SHA-256 `68ff141b…`
