@@ -8,6 +8,7 @@ use wcf\action\LootAndOrderCharacterMainAction;
 use wcf\data\lootandorder\character\Character;
 use wcf\data\lootandorder\character\UserCharacterList;
 use wcf\form\LootAndOrderCharacterEditForm;
+use wcf\system\lootandorder\login\BattleNetLogin;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterStore;
 use wcf\system\lootandorder\GuildRosterSync;
@@ -88,6 +89,8 @@ class LootAndOrderCharacterListPage extends AbstractPage
         WCF::getTPL()->assign([
             'characterList' => $this->characterList,
             'hasAccount' => $this->hasAccount,
+            // ab 0.16.0: Konto meldet sich mit Battle.net an (Modell A); Hinweis zum Aufheben der Verknüpfung
+            'hasBattleNetLogin' => BattleNetLogin::isOwnAuthData((string)WCF::getUser()->authData),
             'isConfigured' => BlizzardApiClient::isConfigured(),
             // ohne erfolgreichen Gildenabgleich ist „nicht in der Gilde“ unbekannt (Anzeige „noch nicht abgeglichen“)
             'guildSynced' => GuildRosterSync::hasSucceeded(),

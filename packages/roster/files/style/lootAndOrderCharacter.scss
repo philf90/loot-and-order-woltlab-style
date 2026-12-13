@@ -204,3 +204,17 @@
 	white-space: nowrap;
 	width: 1px;
 }
+
+/*
+ * Ab 0.16.0: Knopf „Mit Battle.net anmelden“ (Einbau-Baustein __lootAndOrderBattleNetLoginButton). Der Core färbt in
+ * ui/authFlow.scss nur seine eigenen Anbieter; `.thirdPartyLoginButton` setzt sonst weiße Schrift auf die helle
+ * Standardfarbe des Knopfs. Neutrales Dunkelgrau wie der GitHub-Knopf des Core (Blizzards Gestaltungsvorgaben für einen
+ * solchen Knopf sind nicht geprüft, docs/battlenet-login-plan.md Abschnitt 8).
+ */
+.button.thirdPartyLoginButton.lootAndOrderBattleNetLoginButton {
+	background-color: rgb(68, 68, 68);
+
+	&:hover {
+		background-color: rgb(48, 48, 48);
+	}
+}

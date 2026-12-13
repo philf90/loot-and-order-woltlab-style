@@ -33,6 +33,9 @@
 				</form>
 			{/if}
 		</div>
+		{if $hasBattleNetLogin}
+			<p class="lootAndOrderBattleNet__loginHint"><small>{lang}wcf.lootandorder.battlenet.loginHint{/lang}</small></p>
+		{/if}
 	{/if}
 </section>
 

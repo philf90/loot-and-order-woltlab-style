@@ -5,7 +5,12 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.14.0 (Spalte „Zuletzt online“ im Gilden-Roster mit eigenem Gruppenrecht) gebaut und lokal getestet
+Stand: **0.16.0 (Registrierung und Anmeldung mit Battle.net, E7; Plan `docs/battlenet-login-plan.md`) gebaut und
+lokal getestet (2026-12-13; Abschnitte „Versionshinweise 0.16.0“ und „Tests 0.16.0“); noch nicht auf der Testinstanz,
+nicht abgenommen.** Davor: **0.15.0 (Gruppe für Gildenmitglieder) gebaut und lokal getestet (2026-12-13; Abschnitte
+„Versionshinweise 0.15.0“ und „Tests 0.15.0“), auf der Testinstanz installiert (2026-12-13; Abschnitt „0.15.0 auf der
+Testinstanz“) und veröffentlicht (PR #29, `releases/roster/0.15.0/`, Tag `roster-v0.15.0`); Abnahme und Zielseite
+offen (O2).** Davor: **0.14.0 (Spalte „Zuletzt online“ im Gilden-Roster mit eigenem Gruppenrecht) gebaut und lokal getestet
 (2026-12-12; Abschnitte „Versionshinweise 0.14.0“ und „Tests 0.14.0“) und auf der Testinstanz installiert
 (2026-12-12, Update von Paket 18; Abschnitt „0.14.0 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-13,
 „Ja abgenommen. PR öffnen, beobachten und mergen wenn grün“), veröffentlicht (PR #26, `releases/roster/0.14.0/`, Tag
@@ -77,6 +82,10 @@ Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 C
   sie bekommen, legt ein Administrator unter „Rangnamen“ im ACP fest.
 - 0.13.0: Trophäen-Bedingungen (Reiter „Loot & Order“ im Trophäen-Formular des ACP).
 - 0.14.0: Spalte „Zuletzt online“ im Gilden-Roster (Zeitpunkt aus dem Charakterprofil), nur mit eigenem Gruppenrecht.
+- 0.15.0: Gruppe für Gildenmitglieder: Wer einen Gildencharakter zugeordnet hat, kommt automatisch in eine im ACP
+  gewählte Gruppe, sonst wird er entfernt.
+- 0.16.0: Registrierung und Anmeldung mit Battle.net (Knopf auf Anmelde- und Registrierungsseite, Konto ohne
+  Passwort, Verknüpfung und Charaktere sofort), Schalter im ACP, Vorgabe aus.
 
 Entscheidungen des Projektverantwortlichen vom 2026-12-09 zu den offenen Punkten:
 - Gastzugriff: „Es ist richtig, dass jeder das Roster sehen kann“. Der Wert „ja“ für die Gruppe „Jeder“ auf der
@@ -543,6 +552,91 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.16.0 (2026-12-13)
+
+E7 aus `docs/application-concept.md`, Plan `docs/battlenet-login-plan.md` (D1–D7 entschieden am 2026-12-12, D8 offen,
+vorläufig nach Vorschlag; Abgleich mit 0.13.0–0.15.0 in Abschnitt 11). Auftrag des Inhabers (2026-12-13): „Ja, Roster
+und Bewerbungen umsetzen.“
+
+- **Option „Anmeldung mit Battle.net erlauben“** (`lootandorder_battlenet_login`, Optionen → Loot & Order → API,
+  Vorgabe **aus**). Der Knopf erscheint nur, wenn die Option an ist und Client-ID und Client-Secret eingetragen sind.
+- **Knopf „Mit Battle.net anmelden“** über den Template-Listener `thirdPartySsoButtons` / `3rdpartyButtons` des Core:
+  auf Anmeldeseite, Registrierungsseite und überall, wo der Core seine Drittanbieter-Knöpfe zeigt. Der Baustein
+  `__lootAndOrderBattleNetLoginButton` lässt sich auf weiteren Seiten einbinden (D1, Ergänzung „Einbau-Baustein“);
+  mit `lootAndOrderBattleNetListItem=true` als `<li>` für die Liste des Core, sonst als einzelner Knopf. Er zeigt nichts
+  für angemeldete Benutzer und bei ausgeschalteter Option. Farbe: neutrales Dunkelgrau wie der GitHub-Knopf des Core
+  (der Core färbt nur seine eigenen Anbieter, der Knopf war sonst weiße Schrift auf hellem Grund). Blizzards
+  Gestaltungsvorgaben sind nicht geprüft (Plan Abschnitt 8).
+- **Neue Aktion `LootAndOrderBattleNetAuth`** (eigene Weiterleitungs-URL, Core-Basis `AbstractOauth2AuthAction`, Scope
+  `openid wow.profile`, `state` der Basisklasse). Ablauf nach der Rückkehr von Battle.net (`BattleNetLogin::resolve()`):
+  1. Ein Benutzer mit `authData` `lootAndOrderBattleNet:<region>:<Konto-ID>` (Modell A) wird angemeldet, auch bei
+     ausgeschalteter Option (sonst wären Konten ohne Kennwort ausgesperrt).
+  2. Option aus → Meldung „derzeit ausgeschaltet“.
+  3. Ein Benutzer, dessen Roster-Verknüpfung diese Konto-ID hat (Modell B, D3), wird angemeldet, **außer** mit Zugang
+     zur Administrationsoberfläche oder aktivem zweiten Faktor (Meldung, Anmeldung mit Kennwort nötig).
+  4. Sonst Registrierung (D2, D4).
+  Bei der Anmeldung werden Verknüpfung und Charaktere aufgefrischt (nur wenn die Verknüpfung zu diesem Benutzer gehört),
+  danach Gildenabgleich und Gruppe für Gildenmitglieder wie beim Verknüpfen (Abschnitt 11, A2). Danach leitet die
+  Aktion wie der Core zu `LoginRedirect::getUrl()` und löst das Core-Ereignis `UserLoggedIn` aus. Angemeldete Benutzer
+  landen auf „Meine Charaktere“.
+- **Registrierung** über das Formular des Core (Drittanbieter-Modus): ohne Kennwortfeld, ohne Captcha, E-Mail-Feld leer
+  (Battle.net liefert keine Adresse, Plan Befund 6), daher bleibt die E-Mail-Bestätigung des Core aktiv. Vorschlag
+  für den Benutzernamen (D5): Gildencharakter mit der höchsten Stufe (bei Gleichstand alphabetisch), nur wenn der Name
+  nach `UserRegistrationUtil::isValidUsername()` gültig und frei ist, sonst leer; änderbar. Listener auf
+  `registerVia3rdParty` prüft Option, Sitzung und Doppelbelegung erneut, setzt `authData`; Listener auf `saved`
+  verknüpft das Konto mit Charakteren (wie „Meine Charaktere“) und ruft Gildenabgleich und Gruppenabgleich. Der Core
+  speichert das Kennwort solcher Konten als ungültigen Hash (`Invalid:`), eine Anmeldung mit Kennwort ist damit nicht
+  möglich.
+- **Ein Battle.net-Konto je Forenkonto:** Die Verknüpfung auf „Meine Charaktere“ lehnt ein Battle.net-Konto jetzt auch
+  ab, wenn es als Anmeldung (`authData`) zu einem anderen Benutzer gehört (neue Meldung `connect.error.inuse`).
+  „Verknüpfung aufheben“ auf „Meine Charaktere“ löst nur die Charaktere, die Anmeldung bleibt (Hinweis auf der Seite).
+- **Trennen** in der Kontoverwaltung des Core (Abschnitt „Drittanbieter“): Kontrollkästchen „Anmeldung
+  mit Battle.net trennen“, danach „Kennwort vergessen“. „Kennwort vergessen“ des Core leitet Konten mit dieser Anmeldung
+  zur Aktion weiter (Core-Verhalten für alle Drittanbieter).
+- **Prüfung der Feldnamen (Plan 4.8):** Jede Rückkehr zur Anmeldeaktion speichert in der Registry
+  `loginResponseShape` nur Feldnamen und Typen von `userinfo` und des `id_token`-Inhalts sowie die Namen von Feldern,
+  die nach E-Mail aussehen; **keine Werte**. Die Signatur des `id_token` wird nicht geprüft, weil nichts daraus
+  verwendet wird. Anzeige in der ACP-Übersicht „Charaktere (Loot & Order)“, Abschnitt „Letzte Anmeldung mit
+  Battle.net“.
+- **Interner Umbau:** Die gemeinsamen OAuth-Teile von Verknüpfung und Anmeldung liegen im Trait `TBattleNetOauth`;
+  Verhalten der Verknüpfung sonst unverändert. Der Benutzername der Verknüpfungs-Sitzung ist fest „Battle.net“
+  (vorher die BattleTag, die nirgends verwendet wurde).
+- **Sprache:** 25 neue Phrasen (de, en), eine geändert (Beschreibung der Client-ID nennt beide Weiterleitungs-URLs).
+  Keine Datenbankänderung. Update von 0.15.0 über `fromversion="0.*"`; die Option ist danach aus, es ändert sich also
+  nichts, bis ein Administrator sie einschaltet.
+- **Einrichtung durch den Inhaber:** im Blizzard Developer Portal die zweite Weiterleitungs-URL
+  `…/index.php?loot-and-order-battle-net-auth/` (genaue Adresse in der Beschreibung der Client-ID im ACP) eintragen,
+  dann die Option einschalten.
+- **Achtung Deinstallation:** Konten aus der Battle.net-Registrierung haben kein Kennwort. Nach einer Deinstallation
+  des Rosters brauchen sie „Kennwort vergessen“ (steht in der Beschreibung der Option; Plan Abschnitt 11, A5).
+- Paket (lokaler Build) 167 420 Byte, SHA-256 `56344eae821c5de233323b06cef0f83eee9e484faa22060100c14abd4317b447`
+  (reproduzierbar, nach den Tests erneut gebaut).
+
+## Tests 0.16.0 (lokal, 2026-12-13)
+
+Lokale Instanz (Core 6.2.9, `/var/www/wsc`): Roster 0.15.0 aus `releases/roster/0.15.0/` (`sha256sum -c` OK), Update
+auf 0.16.0 über das ACP, Bewerbungen 0.2.3 → 0.3.0; jeweils `step=success`, keine Seitenfehler. Danach wurde nur noch
+`lootAndOrderCharacter.scss` (Knopffarbe) geändert; die Datei wurde in die Instanz kopiert und die Stile neu
+erzeugt, die Ende-zu-Ende-Prüfung lief danach vollständig erneut. Blizzard ist lokal nicht erreichbar und ich habe kein
+Battle.net-Konto: Ein Prüfskript (nur lokal, nicht im Repository) führte die echten Aktionen in der Browsersitzung aus
+und ersetzte nur den HTTP-Client durch einen Guzzle-`MockHandler` (Token, `userinfo` mit `id_token`, Kontoprofil mit
+Charakteren aus den Fixtures). Lokale Testbenutzer: ein verknüpfter Benutzer, ein verknüpfter Benutzer mit zweitem
+Faktor, ein Benutzer ohne Verknüpfung, eine angenommene Bewerbung. Nach den Tests Datenbank, Optionen und Stile der
+Instanz zurückgesetzt, Prüfskript entfernt.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Build (`scripts/build-roster.sh`) | XSD, PHP-Syntax, alle Logiktests grün; neu `battlenet-login-test` **49/49**: `authData`-Format und Erkennung, Reihenfolge der Regeln (Modell A vor Schalter, Schalter vor Modell B, Ausschluss Administrator und zweiter Faktor), Auffrischen nur bei eigener Verknüpfung, Doppelbelegung, Namensvorschlag (höchste Stufe, Gleichstand alphabetisch, nur Gildencharaktere, kein Ersatzname bei ungültigem Namen), `id_token`-Dekodierung, Feldnamen-Bericht ohne Werte (E-Mail-Felder auch als `e_mail`) |
+| Ende-zu-Ende (Playwright, 1440 px und iPhone 13) | **71/71**: Knöpfe auf Anmelde- und Registrierungsseite; Baustein mit und ohne `<li>`; Weiterleitung zu `oauth.battle.net/authorize` mit Scope `openid wow.profile` und `redirect_uri` der neuen Aktion; Registrierung: Name vorgeschlagen, E-Mail leer, kein Kennwortfeld, `authData` gesetzt, Kennwort `Invalid:`, Freischaltung ausstehend, Verknüpfung und 6 Charaktere angelegt, Konto erfüllt schon vor der Freischaltung die Regel der Gruppe für Gildenmitglieder (1 Gildencharakter; D8 wie Vorschlag); Registry mit Feldnamen, keiner der Testwerte; Anmeldung Modell A mit Auffrischen; Hinweis auf „Meine Charaktere“; „Kennwort vergessen“ leitet zur Aktion; Anmeldung Modell B; Ausschluss Administrator und zweiter Faktor; Verknüpfung lehnt fremde `authData` und fremde Roster-Verknüpfung ab, eigene geht weiter; angemeldet → „Meine Charaktere“; „Verknüpfung aufheben“ lässt `authData`, keine erneute Verknüpfung; Trennen in der Kontoverwaltung; Option aus: kein Knopf, kein leerer Trenner, keine Registrierung, kein Modell B, Modell A weiter möglich, Baustein leer; Übernahme einer Bewerbung über Battle.net (Bewerbungen 0.3.0); normale Anmeldung und Registrierung unverändert; keine Überbreite; kein HTTP 5xx |
+| Skriptfehler | keine außer 4 auf `index.php?register/` im Drittanbieter-Modus (`Cannot read properties of null`). Gegenprobe mit dem Core-Anbieter GitHub: dieselben Fehler (2 je Aufruf), auf der normalen Registrierung 0 → Verhalten von `register.tpl` im Core 6.2.9 (Kennwort-Skripte ohne Kennwortfeld), nicht von diesem Paket |
+| ACP-Übersicht | Abschnitt „Letzte Anmeldung mit Battle.net“: Option, Zeit, E-Mail-Felder, Form von `userinfo` und `id_token`; keine Testwerte sichtbar; keine Skriptfehler |
+| Kontrast des Knopfs | weiß auf `rgb(68, 68, 68)` bei 1440 px und iPhone 13 (vorher weiß auf hellem Grund) |
+| Regression (leere Roster-Tabellen, danach Sicherung wieder eingespielt) | `character-store-test` 106/106, `guild-member-group-test` 38/38, `api-client-test` 94/94 und 5/5, `armory-refresh-test` 45/45, `recipe-refresh-test` 49/49 |
+
+Befund aus dem Core, nicht geändert: Im Drittanbieter-Modus zeigt `register.tpl` die Drittanbieter-Knöpfe weiterhin an
+(auch bei GitHub). Nicht geprüft: echte Anmeldung bei Blizzard (Testinstanz mit Freigabe, echte Anmeldung nur durch den
+Inhaber; Plan Abschnitt 7), Feldnamen der echten Antwort (Plan 4.8), Testinstanz und Zielseite.
 
 ## Versionshinweise 0.15.0 (2026-12-13)
 

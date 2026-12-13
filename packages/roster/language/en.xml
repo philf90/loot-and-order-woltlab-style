@@ -6,7 +6,9 @@
 			<item name="wcf.acp.option.category.lootandorder.api"><![CDATA[Blizzard API]]></item>
 			<item name="wcf.acp.option.category.lootandorder.guild"><![CDATA[Guild]]></item>
 			<item name="wcf.acp.option.lootandorder_client_id"><![CDATA[Client ID]]></item>
-			<item name="wcf.acp.option.lootandorder_client_id.description"><![CDATA[From the API client in the Blizzard Developer Portal. Register this redirect URL there: <kbd>{link controller='LootAndOrderBattleNet' forceFrontend=true}{/link}</kbd>]]></item>
+			<item name="wcf.acp.option.lootandorder_client_id.description"><![CDATA[From the API client in the Blizzard Developer Portal. Register these redirect URLs there: <kbd>{link controller='LootAndOrderBattleNet' forceFrontend=true}{/link}</kbd> (linking on “My Characters”) and <kbd>{link controller='LootAndOrderBattleNetAuth' forceFrontend=true}{/link}</kbd> (login with Battle.net).]]></item>
+			<item name="wcf.acp.option.lootandorder_battlenet_login"><![CDATA[Allow login with Battle.net]]></item>
+			<item name="wcf.acp.option.lootandorder_battlenet_login.description"><![CDATA[Shows the button “Log in with Battle.net” on the login and registration pages. Guests with an unknown Battle.net account register through it without a password; existing accounts with a Battle.net link log in through it (except accounts with access to the administration panel or with a second factor). Battle.net does not provide an email address: activation follows the registration settings. When switched off, accounts registered through Battle.net can still log in. The redirect URL for the login is listed at “Client ID”.<br><strong>Caution:</strong> If the roster package is uninstalled, accounts without a password can no longer log in; they set a password via “Lost Password”.]]></item>
 			<item name="wcf.acp.option.lootandorder_client_secret"><![CDATA[Client Secret]]></item>
 			<item name="wcf.acp.option.lootandorder_region"><![CDATA[Region]]></item>
 			<item name="wcf.acp.option.lootandorder_region.description"><![CDATA[Selects the API host and the OAuth region. World of Warcraft: Forever has only been tested for EU so far.]]></item>
@@ -94,6 +96,19 @@
 			<item name="wcf.acp.lootandorder.profileReport.slugRoster"><![CDATA[Slug from Guild Sync]]></item>
 			<item name="wcf.acp.lootandorder.profileReport.slugRosterValue"><![CDATA[{if $compared == 0}No imported character has a slug from the guild sync.{else}{#$matches} of {#$compared} equal{/if}]]></item>
 			<item name="wcf.acp.lootandorder.profileReport.slugCheckMissing"><![CDATA[not recorded (response read before version 0.1.2)]]></item>
+			<item name="wcf.acp.lootandorder.loginReport"><![CDATA[Last login with Battle.net]]></item>
+			<item name="wcf.acp.lootandorder.loginReport.description"><![CDATA[Structure of the responses of the last login or registration with Battle.net: <kbd>/oauth/userinfo</kbd> and the content of the <kbd>id_token</kbd>. Field names and types only, no values and no reference to a user. Shows whether Battle.net provides an email address.]]></item>
+			<item name="wcf.acp.lootandorder.loginReport.option"><![CDATA[Login with Battle.net]]></item>
+			<item name="wcf.acp.lootandorder.loginReport.option.on"><![CDATA[allowed]]></item>
+			<item name="wcf.acp.lootandorder.loginReport.option.off"><![CDATA[off (accounts registered through Battle.net can still log in)]]></item>
+			<item name="wcf.acp.lootandorder.loginReport.none"><![CDATA[Nobody has logged in or registered with Battle.net since version 0.16.0.]]></item>
+			<item name="wcf.acp.lootandorder.loginReport.email"><![CDATA[Fields related to email]]></item>
+			<item name="wcf.acp.lootandorder.loginReport.email.none"><![CDATA[none]]></item>
+			<item name="wcf.acp.lootandorder.loginReport.email.found"><![CDATA[present:]]></item>
+			<item name="wcf.acp.lootandorder.loginReport.userInfo"><![CDATA[Structure of <kbd>userinfo</kbd>]]></item>
+			<item name="wcf.acp.lootandorder.loginReport.idToken"><![CDATA[Structure of <kbd>id_token</kbd>]]></item>
+			<item name="wcf.acp.lootandorder.loginReport.idToken.missing"><![CDATA[not in the token response]]></item>
+			<item name="wcf.acp.lootandorder.loginReport.idToken.unreadable"><![CDATA[present, but not a readable JWT]]></item>
 			<item name="wcf.acp.lootandorder.accounts"><![CDATA[Linked Battle.net Accounts]]></item>
 			<item name="wcf.acp.lootandorder.accounts.linked"><![CDATA[Linked since]]></item>
 			<item name="wcf.acp.lootandorder.accounts.lastUpdate"><![CDATA[Last reloaded]]></item>
@@ -148,6 +163,7 @@
 			<item name="wcf.lootandorder.battlenet.disconnect"><![CDATA[Unlink]]></item>
 			<item name="wcf.lootandorder.battlenet.linked"><![CDATA[Battle.net account linked: {#$characters} character{if $characters != 1}s{/if} from {#$wowAccounts} game account{if $wowAccounts != 1}s{/if} imported.]]></item>
 			<item name="wcf.lootandorder.battlenet.unlinked"><![CDATA[The link has been removed. Characters outside the guild have been deleted.]]></item>
+			<item name="wcf.lootandorder.battlenet.loginHint"><![CDATA[You log in with Battle.net. “Unlink” only releases the characters, the login with Battle.net stays. You can disconnect it in the account management.]]></item>
 			<item name="wcf.lootandorder.battlenet.error.inUse"><![CDATA[This Battle.net account is already linked to another user account.]]></item>
 			<item name="wcf.lootandorder.characters"><![CDATA[Characters]]></item>
 			<item name="wcf.lootandorder.characters.empty"><![CDATA[No characters have been assigned to you yet.]]></item>
@@ -387,6 +403,15 @@
 		</category>
 		<category name="wcf.user">
 			<item name="wcf.user.condition.conditionGroup.lootAndOrder"><![CDATA[Loot & Order]]></item>
+			<item name="wcf.user.3rdparty.lootAndOrderBattleNet"><![CDATA[Battle.net]]></item>
+			<item name="wcf.user.3rdparty.lootAndOrderBattleNet.login"><![CDATA[Log in with Battle.net]]></item>
+			<item name="wcf.user.3rdparty.lootAndOrderBattleNet.register"><![CDATA[You are creating a user account via {icon size=16 name='battle-net' type='brand'}&nbsp;Battle.net. You do not need a password, you log in with Battle.net. Battle.net does not share an email address: please enter your address. Your characters are linked automatically after the registration.]]></item>
+			<item name="wcf.user.3rdparty.lootAndOrderBattleNet.register.error"><![CDATA[Registration with Battle.net is not possible: login with Battle.net is switched off or this Battle.net account already belongs to a user account.]]></item>
+			<item name="wcf.user.3rdparty.lootAndOrderBattleNet.disconnect"><![CDATA[Disconnect login with Battle.net (then set a password via “Lost Password”)]]></item>
+			<item name="wcf.user.3rdparty.lootAndOrderBattleNet.disconnect.success"><![CDATA[Login with Battle.net has been disconnected. Set a password via “Lost Password” to log in again.]]></item>
+			<item name="wcf.user.3rdparty.lootAndOrderBattleNet.connect.error.inuse"><![CDATA[This Battle.net account is already linked to another user account.]]></item>
+			<item name="wcf.user.3rdparty.lootAndOrderBattleNet.login.error.excluded"><![CDATA[Login with Battle.net is not possible for this user account (access to the administration panel or second factor enabled). Please log in with your username and password.]]></item>
+			<item name="wcf.user.3rdparty.lootAndOrderBattleNet.login.error.disabled"><![CDATA[Login with Battle.net is currently switched off.]]></item>
 		</category>
 	</import>
 </language>

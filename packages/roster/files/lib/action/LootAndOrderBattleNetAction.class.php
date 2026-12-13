@@ -2,25 +2,21 @@
 
 namespace wcf\action;
 
-use GuzzleHttp\Psr7\Request;
 use Laminas\Diactoros\Response\RedirectResponse;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use wcf\data\user\User;
 use wcf\page\LootAndOrderCharacterListPage;
 use wcf\system\exception\NamedUserException;
 use wcf\system\exception\PermissionDeniedException;
-use wcf\system\lootandorder\AccountProfileReport;
 use wcf\system\lootandorder\BlizzardApiClient;
-use wcf\system\lootandorder\CharacterData;
 use wcf\system\lootandorder\CharacterStore;
-use wcf\system\lootandorder\GuildMemberGroupSync;
-use wcf\system\lootandorder\GuildRosterSync;
+use wcf\system\lootandorder\login\BattleNetLogin;
+use wcf\system\lootandorder\TBattleNetOauth;
 use wcf\system\request\LinkHandler;
-use wcf\system\user\authentication\oauth\Success as OAuth2Success;
 use wcf\system\user\authentication\oauth\User as OauthUser;
 use wcf\system\WCF;
 use wcf\util\HtmlString;
-use wcf\util\JSON;
 
 /**
  * Verknüpft das Battle.net-Konto des angemeldeten Benutzers (Besitznachweis für Charaktere; Entscheidung 2026-12-09
@@ -40,6 +36,8 @@ use wcf\util\JSON;
  */
 final class LootAndOrderBattleNetAction extends AbstractOauth2AuthAction
 {
+    use TBattleNetOauth;
+
     public const SESSION_RESULT = 'de.pf90.lootandorder.roster.linkResult';
 
     #[\Override]
@@ -53,123 +51,24 @@ final class LootAndOrderBattleNetAction extends AbstractOauth2AuthAction
     }
 
     #[\Override]
-    protected function getTokenEndpoint(): string
-    {
-        return BlizzardApiClient::getOauthTokenUrl();
-    }
-
-    #[\Override]
-    protected function getAuthorizeUrl(): string
-    {
-        return BlizzardApiClient::getOauthAuthorizeUrl();
-    }
-
-    #[\Override]
-    protected function getClientId(): string
-    {
-        return BlizzardApiClient::getClientId();
-    }
-
-    #[\Override]
-    protected function getClientSecret(): string
-    {
-        return BlizzardApiClient::getClientSecret();
-    }
-
-    #[\Override]
-    protected function getScope(): string
-    {
-        return 'openid wow.profile';
-    }
-
-    #[\Override]
     protected function getCallbackUrl(): string
     {
         return LinkHandler::getInstance()->getControllerLink(self::class);
     }
 
     #[\Override]
-    protected function supportsState(): bool
-    {
-        return true;
-    }
-
-    #[\Override]
-    protected function getProviderName(): string
-    {
-        return 'lootAndOrderBattleNet';
-    }
-
-    /**
-     * Wie die Basisklasse, aber Client-Authentifizierung per HTTP-Basic (Blizzard-Dokumentation) statt im Body.
-     */
-    #[\Override]
-    protected function getAccessToken(OAuth2Success $auth2Success): array
-    {
-        $payload = [
-            'grant_type' => 'authorization_code',
-            'redirect_uri' => $this->getCallbackUrl(),
-            'code' => $auth2Success->code,
-        ];
-
-        $request = new Request('POST', $this->getTokenEndpoint(), [
-            'Accept' => 'application/json',
-            'Authorization' => 'Basic ' . \base64_encode($this->getClientId() . ':' . $this->getClientSecret()),
-            'Content-Type' => 'application/x-www-form-urlencoded',
-        ], \http_build_query($payload, '', '&', \PHP_QUERY_RFC1738));
-
-        try {
-            $response = $this->getHttpClient()->send($request);
-        } finally {
-            // wie in der Basisklasse: state erst nach dem Tausch prüfen, damit der Code verbraucht ist
-            $this->validateState($auth2Success);
-        }
-
-        $parsed = JSON::decode((string)$response->getBody());
-        if (!empty($parsed['error'])) {
-            throw new \Exception(\sprintf("Access token response indicates an error: '%s'", $parsed['error']));
-        }
-        if (empty($parsed['access_token'])) {
-            throw new \Exception("Access token response does not have the 'access_token' key.");
-        }
-
-        return $parsed;
-    }
-
-    #[\Override]
     protected function getUser(array $accessToken): OauthUser
     {
-        $client = new BlizzardApiClient();
-        $userInfo = $client->getUserInfo($accessToken['access_token']);
-
-        $accountID = $userInfo['sub'] ?? ($userInfo['id'] ?? null);
-        if (!\is_scalar($accountID) || (string)$accountID === '') {
-            throw new \Exception('Battle.net userinfo without account id');
-        }
-
-        $accountProfile = $client->getUserAccountProfile($accessToken['access_token']);
-        $characters = $accountProfile === null ? [] : CharacterData::fromAccountProfile($accountProfile);
-        // vor linkBattleNetAccount(): Die gespeicherten Slugs stammen dann noch aus dem Gildenabgleich
-        AccountProfileReport::save(
-            $accountProfile,
-            $characters,
-            CharacterStore::getRosterSlugs(
-                BlizzardApiClient::getRegion(),
-                \array_column($characters, 'blizzardCharacterID')
-            ),
-            \TIME_NOW
-        );
+        $userInfo = $this->getApiClient()->getUserInfo($accessToken['access_token']);
+        $accountID = self::getAccountID($userInfo);
+        $profile = $this->readAccountProfile($accessToken['access_token']);
 
         return new OauthUser([
-            '__id' => (string)$accountID,
-            // Pflichtfeld der Core-Klasse; die BattleTag wird nicht gespeichert
-            '__username' => \is_string($userInfo['battletag'] ?? null) && $userInfo['battletag'] !== ''
-                ? $userInfo['battletag']
-                : 'Battle.net',
-            'characters' => $characters,
-            'wowAccountCount' => \is_array($accountProfile['wow_accounts'] ?? null)
-                ? \count($accountProfile['wow_accounts'])
-                : 0,
+            '__id' => $accountID,
+            // Pflichtfeld der Core-Klasse; ab 0.16.0 fester Wert, die BattleTag wird weder gelesen noch gespeichert
+            '__username' => 'Battle.net',
+            'characters' => $profile['characters'],
+            'wowAccountCount' => $profile['wowAccountCount'],
         ]);
     }
 
@@ -183,7 +82,12 @@ final class LootAndOrderBattleNetAction extends AbstractOauth2AuthAction
 
         $region = BlizzardApiClient::getRegion();
         $linkedUserID = CharacterStore::getUserIDByAccount($region, $oauthUser->getId());
-        if ($linkedUserID !== null && $linkedUserID !== $userID) {
+        // ab 0.16.0 auch, wenn das Konto als Anmeldung (authData) eines anderen Benutzers eingetragen ist (Plan 4.3)
+        $authDataUserID = (int)User::getUserByAuthData(BattleNetLogin::getAuthData($region, $oauthUser->getId()))->userID;
+        if (
+            ($linkedUserID !== null && $linkedUserID !== $userID)
+            || ($authDataUserID !== 0 && $authDataUserID !== $userID)
+        ) {
             throw new NamedUserException(HtmlString::fromSafeHtml(
                 WCF::getLanguage()->getDynamicVariable('wcf.lootandorder.battlenet.error.inUse')
             ));
@@ -192,14 +96,7 @@ final class LootAndOrderBattleNetAction extends AbstractOauth2AuthAction
         $characters = $oauthUser['characters'];
         $count = CharacterStore::linkBattleNetAccount($userID, $region, $oauthUser->getId(), $characters, \TIME_NOW);
 
-        // Gildenabgleich: ein Abruf; API-Fehler stehen im Status, andere Fehler dürfen die Verknüpfung nicht verhindern
-        try {
-            GuildRosterSync::run();
-        } catch (\Throwable $e) {
-            \wcf\functions\exception\logThrowable($e);
-        }
-        // ab 0.15.0: Gruppe für Gildenmitglieder, auch wenn der Abruf scheitert (Charaktere mit Rang zählen sofort)
-        GuildMemberGroupSync::runSafely();
+        self::syncGuildAfterLink();
 
         WCF::getSession()->register(self::SESSION_RESULT, [
             'characters' => $count,

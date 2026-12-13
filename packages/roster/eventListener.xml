@@ -1,11 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Main-Charakter für die Profil-Sidebar (docs/roster-package.md, 0.4.0) -->
+<!-- Main-Charakter für die Profil-Sidebar (docs/roster-package.md, 0.4.0); Anmeldung mit Battle.net (0.16.0, docs/battlenet-login-plan.md) -->
 <data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/eventListener.xsd">
 	<import>
 		<eventlistener name="lootAndOrderUserPageMainCharacter">
 			<eventclassname>wcf\page\UserPage</eventclassname>
 			<eventname>assignVariables</eventname>
 			<listenerclassname>wcf\system\event\listener\LootAndOrderUserPageMainCharacterListener</listenerclassname>
+		</eventlistener>
+		<eventlistener name="lootAndOrderBattleNetRegister">
+			<environment>user</environment>
+			<eventclassname>wcf\form\RegisterForm</eventclassname>
+			<eventname>registerVia3rdParty,saved</eventname>
+			<listenerclassname>wcf\system\event\listener\LootAndOrderBattleNetRegisterListener</listenerclassname>
+		</eventlistener>
+		<eventlistener name="lootAndOrderBattleNetAccountManagement">
+			<environment>user</environment>
+			<eventclassname>wcf\form\AccountManagementForm</eventclassname>
+			<eventname>save</eventname>
+			<listenerclassname>wcf\system\event\listener\LootAndOrderBattleNetAccountManagementListener</listenerclassname>
 		</eventlistener>
 	</import>
 </data>
