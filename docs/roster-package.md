@@ -174,6 +174,29 @@ danach (11:45) liefert die Seite wieder korrekt aus, mit **demselben** Styleshee
 unverändertem Paketstand (0.15.0, Abgleich erfolgreich, 1 Mitglied). Die Ursache lag damit nicht in der
 Stylesheet-Datei; der genaue Grund auf Serverseite ist nicht bekannt.
 
+**Störung 11:57 UTC (zweite Meldung des Inhabers, „dieses Mal ohne Zertifikatsproblem“):** iPhone-Bildschirmfoto
+zeigt die Seite ohne Stil; Bilder (Avatar, Logo) laden, Symbole erscheinen als Kästchen (Symbolschrift kommt aus dem
+Stylesheet). Prüfung aus der Arbeitsumgebung 11:58–12:09 UTC, nur lesend:
+
+- Startseite 200 (HTTP/2, nginx/Plesk, PHP 8.4.28); `<link>` unverändert auf `style-2.css?m=1797160726`, auch mit
+  iPhone-Safari-User-Agent.
+- `style-2.css` 200, `text/css`, `Last-Modified: 11:18:46 GMT`, ETag `"6b1e7f16-7c3c8"`: 12 Abrufe ungepackt je
+  508 872 Byte, 5 Abrufe mit Brotli je 67 637 Byte (entpackt 508 872 Byte); alle mit demselben SHA-256
+  `5c6e0b39…`; auch über HTTP/1.1 und ohne Query 200. Die Datei wurde seit dem Update nicht neu erzeugt.
+- `fancybox.css`, Schriften Inter und Cinzel je 200; Chromium-Darstellung 12:01 als Gast vollständig
+  (3 669 Regeln, keine fehlgeschlagene Anfrage, keine Konsolenfehler); kein `Alt-Svc` (kein HTTP/3).
+- ACP-Fehlerprotokoll: keine Einträge. Cronjob-Protokoll: Läufe um 11:32:28, 11:45:06, 11:48:46, 11:53:26, 12:00:38,
+  alle „Erfolgreich“; der Roster-Abgleich (und damit der Gruppenabgleich) lief in diesem Zeitraum nur um 11:18:48.
+- DNS (Google und Cloudflare DoH): `A` 159.195.56.255, `AAAA` 2a0a:4cc0:c1:ebd1:b82d:51ff:fe72:3083, beide laut
+  RIPE netcup KVM; Nameserver `ns1/ns2.ipv64.net` (DynDNS-Anbieter), TTL 10 s, SOA-Serial 15. Beobachtung alle
+  ~16 s von 12:02:56 bis 12:09:20 (24 Proben): `A`, `AAAA` und SOA-Serial unverändert, CSS jedes Mal 200 mit 67 637 Byte (Brotli).
+
+Bewertung: Das Stylesheet ist eine statische Datei, die nginx ausliefert; PHP und das Paket sind daran nicht
+beteiligt, und Datei, Adresse und Inhalt sind seit 11:18:46 unverändert. Von hier ließ sich der Fehler nicht
+nachstellen. Nicht prüfbar aus der Arbeitsumgebung: IPv6-Pfad, das Netz des Inhabers, Safari/WebKit (nicht
+installiert), das echte Zertifikat (TLS-Proxy) und die Server-Protokolle. Die Ursache ist offen; entscheidend sind
+die nginx-Zugriffs- und Fehlerprotokolle für `style-2.css` zum Zeitpunkt der Störung.
+
 ## 0.15.0 auf der Testinstanz (2026-12-13)
 
 Freigabe: „Ja, auf der Testinstanz installieren und Option setzen“ (2026-12-13). Archiv SHA-256 `68ff141b…`
