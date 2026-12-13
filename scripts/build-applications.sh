@@ -190,10 +190,12 @@ assert const_list("ROLES") == roster_roles, (const_list("ROLES"), roster_roles)
 for r in roster_roles:
     for size in (32, 64):
         assert (roster / "files/images/lootandorder/roles" / f"{r}-{size}.png").is_file(), (r, size)
-# Voraussetzung: Roster ab 0.9.0 (Rollen-Symbole, Template __lootAndOrderRoleIcon)
+# Voraussetzung: Roster ab 0.16.0 (ab Bewerbungen 0.3.0: Anmeldung mit Battle.net, LootAndOrderBattleNetAuthAction;
+# davor 0.9.0 für Rollen-Symbole und Template __lootAndOrderRoleIcon)
+assert (roster / "files/lib/action/LootAndOrderBattleNetAuthAction.class.php").is_file()
 pkg = (stage / "package/package.xml").read_text(encoding="utf-8")
 m = re.search(r'<requiredpackage minversion="([0-9.]+)">de\.pf90\.lootandorder\.roster<', pkg)
-assert m and m.group(1) == "0.9.0", m and m.group(1)
+assert m and m.group(1) == "0.16.0", m and m.group(1)
 for t in (stage / "templates").glob("*.tpl"):
     for inc in re.findall(r"\{include file='([A-Za-z0-9_]+)'", t.read_text(encoding="utf-8")):
         assert inc in core_templates or inc in roster_templates or (stage / "templates" / (inc + ".tpl")).is_file(), (t.name, inc)

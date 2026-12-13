@@ -8,6 +8,7 @@ use wcf\system\exception\IllegalLinkException;
 use wcf\system\exception\NamedUserException;
 use wcf\system\lootandorder\application\ApplicationService;
 use wcf\system\request\LinkHandler;
+use wcf\system\user\authentication\LoginRedirect;
 use wcf\system\WCF;
 use wcf\util\HeaderUtil;
 use wcf\util\HtmlString;
@@ -21,6 +22,11 @@ use wcf\util\StringUtil;
  * - Gast: Bewerbung in der Sitzung merken (SESSION_CLAIM mit dem Hash des Links) und zur Registrierung des Core
  *   weiterleiten; nach erfolgreicher Registrierung übernimmt LootAndOrderApplicationRegisterListener sie und der Core
  *   leitet auf die Statusseite (jetzt über das Konto) weiter. Ohne Registrierung bleibt alles wie vorher.
+ * - Gast mit „Konto mit Battle.net anlegen“ (`via=battleNet`, ab 0.3.0, E7 `docs/battlenet-login-plan.md` 4.4): wie
+ *   oben, aber weiter zur Anmeldung mit Battle.net des Rosters (LootAndOrderBattleNetAuthAction). Ist das
+ *   Battle.net-Konto unbekannt, folgt die Registrierung mit Battle.net und die Übernahme wie oben; gehört es schon zu
+ *   einem Konto, meldet sich der Gast an und landet wieder auf der Statusseite (mit Link), um wie ein angemeldeter
+ *   Benutzer zu bestätigen. Nur, wenn die Option „Anmeldung mit Battle.net erlauben“ an ist.
  * - Angemeldet: nach Bestätigung direkt dem eigenen Konto zuordnen.
  *
  * Unbekannte oder ungültige Links ergeben „Seite nicht gefunden“ wie auf der Statusseite.
@@ -82,6 +88,25 @@ final class LootAndOrderApplicationClaimAction extends AbstractSecureAction
             'applicationID' => $application->applicationID,
             'accessTokenHash' => $application->accessTokenHash,
         ]);
+
+        if (($_POST['via'] ?? '') === 'battleNet') {
+            if (!LootAndOrderBattleNetAuthAction::isLoginEnabled()) {
+                throw new NamedUserException(HtmlString::fromSafeHtml(
+                    WCF::getLanguage()->getDynamicVariable('wcf.lootandorder.application.claim.error.battleNetDisabled')
+                ));
+            }
+
+            // Ziel nach Anmeldung oder Registrierung: Statusseite mit Link. Nach erfolgreicher Übernahme setzt
+            // LootAndOrderApplicationRegisterListener das Ziel auf die Statusseite ohne Link (der Link ist dann ungültig).
+            LoginRedirect::setUrl(LinkHandler::getInstance()->getControllerLink(
+                LootAndOrderApplicationStatusForm::class,
+                ['key' => $key]
+            ));
+            $this->executed();
+            HeaderUtil::redirect(LinkHandler::getInstance()->getControllerLink(LootAndOrderBattleNetAuthAction::class));
+
+            exit;
+        }
 
         $this->executed();
 

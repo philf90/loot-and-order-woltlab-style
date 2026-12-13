@@ -3,8 +3,11 @@
 namespace wcf\system\event\listener;
 
 use wcf\data\lootandorder\application\Application;
+use wcf\form\LootAndOrderApplicationStatusForm;
 use wcf\form\RegisterForm;
 use wcf\system\lootandorder\application\ApplicationService;
+use wcf\system\request\LinkHandler;
+use wcf\system\user\authentication\LoginRedirect;
 use wcf\system\WCF;
 
 /**
@@ -45,6 +48,13 @@ final class LootAndOrderApplicationRegisterListener implements IParameterizedEve
             return;
         }
 
-        ApplicationService::claim($application, $userID, true);
+        if (ApplicationService::claim($application, $userID, true)) {
+            // ab 0.3.0: Der Weg über Battle.net setzt als Ziel die Statusseite mit Link; nach der Übernahme ist der Link
+            // ungültig, die Bewerbung steht dann über das Konto auf der Statusseite ohne Link (RegisterForm leitet nach
+            // diesem Ereignis über LoginRedirect weiter).
+            LoginRedirect::setUrl(
+                LinkHandler::getInstance()->getControllerLink(LootAndOrderApplicationStatusForm::class)
+            );
+        }
     }
 }

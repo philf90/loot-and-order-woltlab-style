@@ -4,6 +4,7 @@ namespace wcf\form;
 
 use Laminas\Diactoros\Response\RedirectResponse;
 use wcf\action\LootAndOrderApplicationClaimAction;
+use wcf\action\LootAndOrderBattleNetAuthAction;
 use wcf\action\LootAndOrderApplicationWithdrawAction;
 use wcf\data\lootandorder\application\Application;
 use wcf\data\lootandorder\application\message\ApplicationMessageList;
@@ -142,6 +143,8 @@ class LootAndOrderApplicationStatusForm extends AbstractFormBuilderForm
             'canClaim' => $this->key !== '' && $this->application->canBeClaimed(),
             'claimAction' => LinkHandler::getInstance()->getControllerLink(LootAndOrderApplicationClaimAction::class),
             'registerDisabled' => (bool)\REGISTER_DISABLED,
+            // ab 0.3.0: „Konto mit Battle.net anlegen“ (Roster 0.16.0, Option „Anmeldung mit Battle.net erlauben“)
+            'battleNetLogin' => LootAndOrderBattleNetAuthAction::isLoginEnabled(),
         ] + ApplicationArmory::getTemplateVariables($this->application));
     }
 

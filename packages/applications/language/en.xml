@@ -146,11 +146,13 @@
 			<item name="wcf.lootandorder.application.claim.description.guest"><![CDATA[Your application has been accepted. Create a user account in the forum; the application will be assigned to your account. Afterwards you will see it after logging in, and this link will no longer be valid.]]></item>
 			<item name="wcf.lootandorder.application.claim.description.user"><![CDATA[Your application has been accepted. You can assign it to your user account “{$__wcf->user->username}”. Afterwards you will see it after logging in, and this link will no longer be valid.]]></item>
 			<item name="wcf.lootandorder.application.claim.button.guest"><![CDATA[Create account and take over application]]></item>
+			<item name="wcf.lootandorder.application.claim.button.battleNet"><![CDATA[Create account with Battle.net]]></item>
 			<item name="wcf.lootandorder.application.claim.button.user"><![CDATA[Assign application to my account]]></item>
 			<item name="wcf.lootandorder.application.claim.confirm"><![CDATA[Yes, assign this application to my account “{$__wcf->user->username}”. This cannot be undone.]]></item>
 			<item name="wcf.lootandorder.application.claim.success"><![CDATA[The application is now assigned to your user account.]]></item>
 			<item name="wcf.lootandorder.application.claim.loginRequired"><![CDATA[This application has been taken over into a user account. Log in to the forum with that account to see it.]]></item>
 			<item name="wcf.lootandorder.application.claim.error.notPossible"><![CDATA[This application cannot be taken over into a user account (anymore).]]></item>
+			<item name="wcf.lootandorder.application.claim.error.battleNetDisabled"><![CDATA[Login with Battle.net is currently switched off. Please create the account via “Create account and take over application”.]]></item>
 			<item name="wcf.lootandorder.application.claim.error.registerDisabled"><![CDATA[Registration is currently disabled. Please contact the guild.]]></item>
 			<item name="wcf.lootandorder.application.claimed.notice"><![CDATA[Taken over into the user account {if $applicant !== null}<a href="{$applicant->getLink()}" class="userLink" data-object-id="{$applicant->userID}">{$applicant->username}</a>{else}(deleted){/if} on {time time=$application->claimTime}. Character data and armory were removed; the application will be deleted 30 days after the takeover.]]></item>
 			<item name="wcf.lootandorder.application.account.notice"><![CDATA[Submitted with the user account <a href="{$applicant->getLink()}" class="userLink" data-object-id="{$applicant->userID}">{$applicant->username}</a>.]]></item>

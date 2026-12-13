@@ -146,11 +146,13 @@
 			<item name="wcf.lootandorder.application.claim.description.guest"><![CDATA[Deine Bewerbung wurde angenommen. Lege ein Benutzerkonto im Forum an; die Bewerbung wird dabei deinem Konto zugeordnet. Danach siehst du sie nach der Anmeldung, dieser Link ist dann nicht mehr gültig.]]></item>
 			<item name="wcf.lootandorder.application.claim.description.user"><![CDATA[Deine Bewerbung wurde angenommen. Du kannst sie deinem Benutzerkonto „{$__wcf->user->username}“ zuordnen. Danach siehst du sie nach der Anmeldung, dieser Link ist dann nicht mehr gültig.]]></item>
 			<item name="wcf.lootandorder.application.claim.button.guest"><![CDATA[Konto anlegen und Bewerbung übernehmen]]></item>
+			<item name="wcf.lootandorder.application.claim.button.battleNet"><![CDATA[Konto mit Battle.net anlegen]]></item>
 			<item name="wcf.lootandorder.application.claim.button.user"><![CDATA[Bewerbung meinem Konto zuordnen]]></item>
 			<item name="wcf.lootandorder.application.claim.confirm"><![CDATA[Ja, diese Bewerbung meinem Konto „{$__wcf->user->username}“ zuordnen. Das lässt sich nicht rückgängig machen.]]></item>
 			<item name="wcf.lootandorder.application.claim.success"><![CDATA[Die Bewerbung ist jetzt deinem Benutzerkonto zugeordnet.]]></item>
 			<item name="wcf.lootandorder.application.claim.loginRequired"><![CDATA[Diese Bewerbung wurde in ein Benutzerkonto übernommen. Melde dich mit diesem Konto im Forum an, um sie zu sehen.]]></item>
 			<item name="wcf.lootandorder.application.claim.error.notPossible"><![CDATA[Diese Bewerbung kann nicht (mehr) in ein Benutzerkonto übernommen werden.]]></item>
+			<item name="wcf.lootandorder.application.claim.error.battleNetDisabled"><![CDATA[Die Anmeldung mit Battle.net ist derzeit ausgeschaltet. Lege das Konto bitte über „Konto anlegen und Bewerbung übernehmen“ an.]]></item>
 			<item name="wcf.lootandorder.application.claim.error.registerDisabled"><![CDATA[Die Registrierung ist derzeit abgeschaltet. Bitte wende dich an die Gilde.]]></item>
 			<item name="wcf.lootandorder.application.claimed.notice"><![CDATA[Übernommen in das Benutzerkonto {if $applicant !== null}<a href="{$applicant->getLink()}" class="userLink" data-object-id="{$applicant->userID}">{$applicant->username}</a>{else}(gelöscht){/if} am {time time=$application->claimTime}. Charakterdaten und Armory wurden dabei entfernt; die Bewerbung wird 30 Tage nach der Übernahme gelöscht.]]></item>
 			<item name="wcf.lootandorder.application.account.notice"><![CDATA[Eingereicht mit dem Benutzerkonto <a href="{$applicant->getLink()}" class="userLink" data-object-id="{$applicant->userID}">{$applicant->username}</a>.]]></item>
