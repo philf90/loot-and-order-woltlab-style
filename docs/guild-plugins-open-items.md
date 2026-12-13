@@ -14,13 +14,13 @@ nicht geprüft oder nicht entschieden.
 |---|---|---|---|---|
 | O1 | Raid-Anmeldung mit Rolle im Kalender | 2 | Machbarkeit geprüft (§2.7), kein Code | technische Restfragen lesend klären, Plan zur Freigabe |
 | O2 | Gildenrang → Benutzergruppe | 2 | Gruppe „Gildenmitglied“ mit Weg C (Roster 0.15.0) umgesetzt; auf Testinstanz und Zielseite installiert und eingestellt (Zielseite durch den Inhaber, lesend bestätigt 2026-12-13) | Rang → Gruppe (mehrere Gruppen je Rang) nur auf Wunsch |
-| O3 | Discord-Anbindung | 3 (kaufen) | vermutlich hinfällig | Bestätigung durch den Inhaber |
+| O3 | Discord-Anbindung | 3 (kaufen) | entfällt vorerst (Inhaber 2026-12-13) | – |
 | O4 | Anzeigen: Level-Fortschritt, Berufe-Verzeichnis, Gilden-Erfolge/-Aktivität | 3 | B1, L1, L2 (0.10.0), B2 Rezeptsuche (0.11.x), Rang-Badges (0.12.0) veröffentlicht und auf der Zielseite installiert (2026-12-11) | erledigt: Offiziersränge vom Inhaber eingestellt, Rezeptdaten auf der Zielseite vorhanden (beides lesend geprüft 2026-12-12, `docs/roster-package.md` „Nachprüfung 2026-12-12“); E2/E3 nur auf Wunsch |
 | O5 | Bewerbungen: Battle.net-Registrierung (E7), Rechte für registrierte Bewerber (E8) | – | E7 umgesetzt (Roster 0.16.2, Bewerbungen 0.3.0), veröffentlicht (PR #30) und auf der Zielseite installiert, Option an, Datenschutzerklärung ergänzt (2026-12-13) | E7: erste echte Anmeldung auf der Zielseite (Inhaber); Platzhalter der Datenschutzerklärung (Inhaber); E8: erst auf Wunsch |
 | O6 | Avatar-Paket: Klasse aus der API statt aus dem Profilfeld | – | nicht entschieden (§3) | Entscheidung, welche Quelle gilt |
 | O7 | Guides als Artikel | 1 | Kategorien angelegt | Inhalte (Redaktion, kein Code) |
 | O8 | Ungetestete Fälle | – | offen | bei Gelegenheit mit echten Konten |
-| O9 | Betrieb der Zielseite im Wartungsmodus | – | Wartungsmodus seit 2026-12-11 aus | prüfen, ob alle Cronjobs wieder regelmäßig laufen |
+| O9 | Betrieb der Zielseite im Wartungsmodus | – | Wartungsmodus seit 2026-12-11 aus; Cronjobs geprüft 2026-12-13: alle erfolgreich, aber nur bei Besuchern (Lücken bis 8½ h) | optional Cron-Aufruf beim Hoster (Inhaber) |
 
 ## O1 Raid-Anmeldung mit Rolle im Kalender
 
@@ -63,7 +63,7 @@ nicht geprüft oder nicht entschieden.
 
 - Vorschlag 2026-12-09: kaufen („Discord-Sync“ für 6.2, braucht „Discord API“; §2.4), sinnvoll erst nach O2.
 - **Wahrscheinlich hinfällig:** Vorgabe des Inhabers zu den Gildenregeln (2026-12-11, `docs/guild-forum-structure.md`):
-  „kein Discord und kein TeamSpeak im Einsatz“. **Offen:** Bestätigung, dass der Punkt entfällt.
+  „kein Discord und kein TeamSpeak im Einsatz“. **Entschieden 2026-12-13 (Inhaber):** „O3 entfällt vorerst noch.“
 
 ## O4 Anzeigen mit Priorität 3
 
@@ -195,3 +195,26 @@ UTC) für einen Gildenabgleich (`docs/roster-package.md` „0.9.0 auf der Zielse
 „Wartungsmodus aus und Prüfung als Gast“). Laut ACP-Cronjob-Liste um 13:40 UTC liefen „Armory“ und „Charakterdaten“ um
 13:37:07 UTC; „Gildenabgleich“ und „Bewerbungen“ waren noch nicht wieder fällig (`docs/roster-package.md`). **Offen:**
 ob alle vier Cronjobs danach regelmäßig laufen (nicht geprüft).
+
+**Geprüft 2026-12-13, 18:59–19:00 UTC** (Freigabe: „Cronjob-Liste im ACP der Zielseite nur lesend prüfen“; ACP-Liste und
+Cronjob-Protokoll, nach der Anmeldung nur GET, 0 blockierte Anfragen, 0 Skriptfehler):
+
+| Cronjob (ID, Ausdruck) | letzte Ausführung (UTC) | Protokoll (je 20 neueste Einträge) |
+|---|---|---|
+| Armory (31, `*/15`) | 18:46 | 20 × erfolgreich, seit 2026-12-12 21:00 |
+| Charakterdaten (30, `35 *`) | 18:37 | 20 × erfolgreich, seit 2026-12-11 13:37 |
+| Gildenabgleich (29, `11 *`) | 18:15 | 20 × erfolgreich, seit 2026-12-11 13:10 |
+| Rezepte (33, `*/15`) | 18:46 | 20 × erfolgreich, seit 2026-12-12 21:00 |
+| Bewerbungen (32, `48 *`) | 18:15 | 20 × erfolgreich, seit 2026-12-11 13:10 |
+| Gruppenzuweisung des Core (13), Trophäen des Core (18) | 18:43 | je 20 × erfolgreich |
+
+Fehler im Protokoll (Filter „Fehler“): **keine**. Alle Cronjobs laufen, aber **nicht im Takt ihres Ausdrucks**: Der
+Gildenabgleich (stündlich) lief in den 24 Stunden vor der Prüfung 10-mal; die größten Lücken waren 2026-12-12
+11:31–19:54 und 22:13–2026-12-13 06:53 UTC (je rund 8½ Stunden). Ursache (geprüft im Core 6.2.9): Cronjobs startet nur
+ein Seitenaufruf (`headIncludeJavaScript.tpl` setzt `executeCronjobs` auf den Controller `CronjobPerform`, wenn ein
+Cronjob fällig ist; `BootstrapFrontend.js` ruft ihn auf). Ohne Besucher läuft nichts. Folgen: Gildenabgleich und Gruppe
+für Gildenmitglieder bis zu einigen Stunden verzögert; die 30-Tage-Löschung bleibt praktisch unberührt.
+
+**Möglich, nicht umgesetzt (Entscheidung des Inhabers, Hosting):** ein Cron-Eintrag beim Hoster, der alle 5 bis 15
+Minuten `https://lootandorder.de/cronjob-perform/` aufruft (`CronjobPerformAction` prüft die Methode nicht und führt die
+fälligen Cronjobs aus). Nicht auf der Zielseite getestet, weil ein Aufruf Cronjobs ausführt.
