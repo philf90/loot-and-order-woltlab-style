@@ -6,6 +6,7 @@ use wcf\acp\form\LootAndOrderCharacterAssignForm;
 use wcf\action\AbstractSecureAction;
 use wcf\system\exception\IllegalLinkException;
 use wcf\system\lootandorder\CharacterStore;
+use wcf\system\lootandorder\GuildMemberGroupSync;
 use wcf\system\request\LinkHandler;
 use wcf\system\WCF;
 use wcf\util\HeaderUtil;
@@ -49,6 +50,8 @@ final class LootAndOrderCharacterUnassignAction extends AbstractSecureAction
         if (!CharacterStore::removeOfficerAssignment($this->characterID)) {
             throw new IllegalLinkException();
         }
+        // ab 0.15.0: Gruppe für Gildenmitglieder abgleichen
+        GuildMemberGroupSync::runSafely();
         WCF::getSession()->register(self::SESSION_RESULT, 'removed');
 
         $this->executed();

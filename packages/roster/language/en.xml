@@ -31,6 +31,16 @@
 			<item name="wcf.acp.option.lootandorder_guild_slug.description"><![CDATA[Lowercase guild name with hyphens, e.g. <kbd>loot-and-order</kbd>. Leave empty to disable the guild sync.]]></item>
 			<item name="wcf.acp.option.lootandorder_max_level"><![CDATA[Level cap]]></item>
 			<item name="wcf.acp.option.lootandorder_max_level.description"><![CDATA[Reference for the bar in the “Level” column of the guild roster. The Blizzard API does not state a level cap; the class achievements in World of Warcraft: Forever end at level 60.]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_member_group"><![CDATA[Group for guild members]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_member_group.description"><![CDATA[Every user with at least one assigned character holding a guild rank, linked via Battle.net or assigned by an officer, receives this group (the same rule as the trophy “Under the Banner”). The package fully manages the group: users who no longer meet the rule are removed, even if they were added manually. Synchronised hourly with the guild sync, immediately via “Sync guild now”, and after every link, unlink, assignment and removal of an assignment. Only groups of type “Other” without administration or moderation permissions can be selected. When switching to another group, the previous group keeps its members.]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_member_group.none"><![CDATA[none (off)]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_member_group.invalid"><![CDATA[{if $name !== ''}{$name}{else}Group {#$groupID}{/if} (not selectable)]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_member_group.invalid.missing"><![CDATA[The selected group does not exist (any more); while it is saved, synchronisation is paused. Please choose another group or “none”.]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_member_group.invalid.type"><![CDATA[The selected group is not of type “Other”; while it is saved, synchronisation is paused.]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_member_group.invalid.admin"><![CDATA[The selected group is an administrator group; while it is saved, synchronisation is paused.]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_member_group.invalid.rights"><![CDATA[The selected group has administration or moderation permissions; while it is saved, synchronisation is paused.]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_member_group.invalid.notAccessible"><![CDATA[You are not allowed to manage the selected group.]]></item>
+			<item name="wcf.acp.option.error.lootAndOrderGroupNotEligible"><![CDATA[This group cannot be selected (only groups of type “Other” without administration or moderation permissions that you may manage).]]></item>
 		</category>
 		<category name="wcf.acp.menu">
 			<item name="wcf.acp.menu.link.lootandorder.characters"><![CDATA[Characters (Loot & Order)]]></item>
@@ -40,6 +50,8 @@
 			<item name="wcf.acp.group.option.category.user.lootandorder"><![CDATA[Loot & Order]]></item>
 			<item name="wcf.acp.group.option.user.lootandorder.canViewRoster"><![CDATA[Can view the guild roster]]></item>
 			<item name="wcf.acp.group.option.user.lootandorder.canViewRoster.description"><![CDATA[Page “Guild Roster”: all guild members with level, class, race and rank, and the username for linked characters. From 0.10.0 also the page “Professions” and the box “Level-ups”, from 0.11.0 the page “Recipes”.]]></item>
+			<item name="wcf.acp.group.option.user.lootandorder.canViewLastLogin"><![CDATA[Can see “Last online” in the guild roster]]></item>
+			<item name="wcf.acp.group.option.user.lootandorder.canViewLastLogin.description"><![CDATA[Additional column “Last online” on the page “Guild Roster” (from 0.14.0): when a character was last in the game according to Blizzard, delayed by up to about one hour. An online status (“playing now”) is not available from the Blizzard API. Requires “Can view the guild roster”.]]></item>
 			<item name="wcf.acp.group.option.category.admin.user.lootandorder"><![CDATA[Loot & Order]]></item>
 			<item name="wcf.acp.group.option.admin.lootandorder.canAssignCharacters"><![CDATA[Can assign characters to users]]></item>
 			<item name="wcf.acp.group.option.admin.lootandorder.canAssignCharacters.description"><![CDATA[Fallback for members without a Battle.net link: ACP page “Assign characters (Loot & Order)”. Requires access to the administration panel.]]></item>
@@ -63,6 +75,12 @@
 			<item name="wcf.acp.lootandorder.guildSync.result.invalidResponse"><![CDATA[Response without readable members; nothing changed.]]></item>
 			<item name="wcf.acp.lootandorder.guildSync.result.disabled"><![CDATA[No guild slug set; sync disabled.]]></item>
 			<item name="wcf.acp.lootandorder.guildSync.result.notConfigured"><![CDATA[Client ID and client secret are missing.]]></item>
+			<item name="wcf.acp.lootandorder.guildMemberGroup.missing"><![CDATA[Group {#$groupID} (deleted)]]></item>
+			<item name="wcf.acp.lootandorder.guildMemberGroup.description"><![CDATA[Setting under Options → Loot & Order → Guild → “Group for guild members”.]]></item>
+			<item name="wcf.acp.lootandorder.guildMemberGroup.result.ok"><![CDATA[{#$members} {if $members == 1}member{else}members{/if} (added {#$added}, removed {#$removed})]]></item>
+			<item name="wcf.acp.lootandorder.guildMemberGroup.result.disabled"><![CDATA[no group selected; nothing changed.]]></item>
+			<item name="wcf.acp.lootandorder.guildMemberGroup.result.groupMissing"><![CDATA[Group not found; nothing changed.]]></item>
+			<item name="wcf.acp.lootandorder.guildMemberGroup.result.groupNotEligible"><![CDATA[Group not eligible (type, administration or moderation permissions); nothing changed.]]></item>
 			<item name="wcf.acp.lootandorder.profileReport"><![CDATA[Last Battle.net Account Response]]></item>
 			<item name="wcf.acp.lootandorder.profileReport.description"><![CDATA[Structure of the last <kbd>/profile/user/wow</kbd> response when linking: field names, types and counts only, no values and no reference to a user.]]></item>
 			<item name="wcf.acp.lootandorder.profileReport.none"><![CDATA[No account has been linked or reloaded since version 0.1.1.]]></item>
@@ -140,6 +158,7 @@
 			<item name="wcf.lootandorder.character.guild"><![CDATA[Guild]]></item>
 			<item name="wcf.lootandorder.character.rank"><![CDATA[Rank]]></item>
 			<item name="wcf.lootandorder.character.player"><![CDATA[Player]]></item>
+			<item name="wcf.lootandorder.character.lastLogin"><![CDATA[Last online]]></item>
 			<item name="wcf.lootandorder.character.main"><![CDATA[Main]]></item>
 			<item name="wcf.lootandorder.rankBadge.leadership"><![CDATA[GL]]></item>
 			<item name="wcf.lootandorder.rankBadge.leadership.title"><![CDATA[Guild leadership]]></item>
@@ -156,6 +175,7 @@
 			<item name="wcf.lootandorder.roster.lastSync"><![CDATA[As of the last guild sync]]></item>
 			<item name="wcf.lootandorder.roster.neverSynced"><![CDATA[The guild has not been synchronized yet.]]></item>
 			<item name="wcf.lootandorder.roster.description"><![CDATA[All guild members according to Battle.net. A player is shown only for characters that a member of this forum has linked with their Battle.net account.]]></item>
+			<item name="wcf.lootandorder.roster.lastLogin.description"><![CDATA[“Last online” is the time Blizzard last saved the character (usually when logging out) and is taken over with a delay of up to about one hour. The Blizzard API does not reveal whether a character is playing right now.]]></item>
 			<item name="wcf.lootandorder.roster.show"><![CDATA[Show guild roster]]></item>
 			<item name="wcf.lootandorder.roster.player.linked"><![CDATA[with player]]></item>
 			<item name="wcf.lootandorder.roster.player.notLinked"><![CDATA[without player]]></item>
@@ -255,7 +275,7 @@
 			<item name="wcf.lootandorder.race.7"><![CDATA[Gnome]]></item>
 			<item name="wcf.lootandorder.race.8"><![CDATA[Troll]]></item>
 			<item name="wcf.lootandorder.race.95"><![CDATA[High Order Skyborne]]></item>
-			<item name="wcf.lootandorder.race.96"><![CDATA[Windshaper Skyborne]]></item>
+			<item name="wcf.lootandorder.race.96"><![CDATA[Skyborne]]></item>
 			<item name="wcf.lootandorder.armory"><![CDATA[Armory]]></item>
 			<item name="wcf.lootandorder.armory.gameVersion"><![CDATA[WoW Forever]]></item>
 			<item name="wcf.lootandorder.armory.level"><![CDATA[Level {#$level}]]></item>
@@ -337,6 +357,36 @@
 			<item name="wcf.lootandorder.armory.slot.mainhand"><![CDATA[Main hand]]></item>
 			<item name="wcf.lootandorder.armory.slot.offhand"><![CDATA[Off hand]]></item>
 			<item name="wcf.lootandorder.armory.slot.ranged"><![CDATA[Ranged]]></item>
+			<item name="wcf.lootandorder.trophyCondition.battleNet"><![CDATA[Battle.net account linked]]></item>
+			<item name="wcf.lootandorder.trophyCondition.minCharacters"><![CDATA[Minimum number of characters in the guild roster]]></item>
+			<item name="wcf.lootandorder.trophyCondition.minCharacters.description"><![CDATA[Counts assigned characters that were in the guild at the last roster update.]]></item>
+			<item name="wcf.lootandorder.trophyCondition.minLevel"><![CDATA[Minimum level of a guild character]]></item>
+			<item name="wcf.lootandorder.trophyCondition.maxLevel"><![CDATA[Maximum level according to the option “Maximum level”]]></item>
+			<item name="wcf.lootandorder.trophyCondition.maxLevel.description"><![CDATA[Uses the maximum level from the roster options instead of a fixed level; a later change of the option applies at the next run.]]></item>
+			<item name="wcf.lootandorder.trophyCondition.minCount"><![CDATA[Minimum number of such characters]]></item>
+			<item name="wcf.lootandorder.trophyCondition.minClasses"><![CDATA[Minimum number of different classes]]></item>
+			<item name="wcf.lootandorder.trophyCondition.minClasses.description"><![CDATA[The characters at or above the level must include this many different classes.]]></item>
+			<item name="wcf.lootandorder.trophyCondition.levelUpDays"><![CDATA[Level-up of a guild character within the last days]]></item>
+			<item name="wcf.lootandorder.trophyCondition.levelUpDays.description"><![CDATA[At most 30 days, as long as level-ups are stored.]]></item>
+			<item name="wcf.lootandorder.trophyCondition.roles"><![CDATA[Roles among the own guild characters]]></item>
+			<item name="wcf.lootandorder.trophyCondition.roles.description"><![CDATA[Each selected role must be set for at least one guild character.]]></item>
+			<item name="wcf.lootandorder.trophyCondition.mainClass"><![CDATA[Class of the main character]]></item>
+			<item name="wcf.lootandorder.trophyCondition.mainClass.description"><![CDATA[The main character has to be in the guild.]]></item>
+			<item name="wcf.lootandorder.trophyCondition.profession"><![CDATA[Profession of a guild character]]></item>
+			<item name="wcf.lootandorder.trophyCondition.profession.anyPrimary"><![CDATA[any primary profession]]></item>
+			<item name="wcf.lootandorder.trophyCondition.minSkill"><![CDATA[Minimum skill]]></item>
+			<item name="wcf.lootandorder.trophyCondition.minRecipes"><![CDATA[Minimum number of known recipes]]></item>
+			<item name="wcf.lootandorder.trophyCondition.uniqueRecipe"><![CDATA[Knows a recipe no other guild character knows]]></item>
+			<item name="wcf.lootandorder.trophyCondition.uniqueRecipe.description"><![CDATA[Counts the recipes of the page “Recipes”. Recipes are known only after the armory update (from level 10).]]></item>
+			<item name="wcf.lootandorder.trophyCondition.rankBadge"><![CDATA[Rank with badge]]></item>
+			<item name="wcf.lootandorder.trophyCondition.rankBadge.description"><![CDATA[Which ranks carry a badge is set in the option “Rank names”.]]></item>
+			<item name="wcf.lootandorder.trophyCondition.error.range"><![CDATA[The value is out of range.]]></item>
+			<item name="wcf.lootandorder.trophyCondition.error.noValidSelection"><![CDATA[Please choose a valid option.]]></item>
+			<item name="wcf.lootandorder.trophyCondition.error.required"><![CDATA[Please fill in.]]></item>
+			<item name="wcf.lootandorder.trophyCondition.error.levelOrMaxLevel"><![CDATA[Choose either a minimum level or the maximum level, not both.]]></item>
+		</category>
+		<category name="wcf.user">
+			<item name="wcf.user.condition.conditionGroup.lootAndOrder"><![CDATA[Loot & Order]]></item>
 		</category>
 	</import>
 </language>

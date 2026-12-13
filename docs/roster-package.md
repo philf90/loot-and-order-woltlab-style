@@ -5,7 +5,18 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.12.0 (Rang-Badges „GL“ und „Offi“ an den Charakternamen, Zuordnung je Rang im ACP) gebaut und lokal
+Stand: **0.14.0 (Spalte „Zuletzt online“ im Gilden-Roster mit eigenem Gruppenrecht) gebaut und lokal getestet
+(2026-12-12; Abschnitte „Versionshinweise 0.14.0“ und „Tests 0.14.0“) und auf der Testinstanz installiert
+(2026-12-12, Update von Paket 18; Abschnitt „0.14.0 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-13,
+„Ja abgenommen. PR öffnen, beobachten und mergen wenn grün“), veröffentlicht (PR #26, `releases/roster/0.14.0/`, Tag
+`roster-v0.14.0`) und auf der Zielseite installiert (2026-12-13, Update von Paket 13 von 0.13.0; Abschnitt „0.14.0 auf
+der Zielseite“).** Davor: **0.13.0 (acht Trophäen-Bedingungen für das Trophäensystem des Core, Reiter „Loot & Order“; Schutz bei der
+Deinstallation) gebaut und lokal getestet (2026-12-12; Abschnitte „Versionshinweise 0.13.0“ und „Tests 0.13.0“) und auf
+der Testinstanz installiert (2026-12-12, Update von Paket 18; Abschnitt „0.13.0 auf der Testinstanz“), vom Inhaber
+abgenommen (2026-12-12, „Eigenes Paket und 128 px bestätigt, beide abgenommen, PR öffnen“), veröffentlicht (PR #23,
+`releases/roster/0.13.0/`, Tag `roster-v0.13.0`) und auf der Zielseite installiert (2026-12-12, Update von Paket 13
+von 0.12.0; Abschnitt „0.13.0 auf der Zielseite“). Die Trophäen selbst legt das neue Trophäen-Paket an (`docs/trophies-package.md`).**
+Davor: **0.12.0 (Rang-Badges „GL“ und „Offi“ an den Charakternamen, Zuordnung je Rang im ACP) gebaut und lokal
 getestet (2026-12-11; Abschnitte „Versionshinweise 0.12.0“ und „Tests 0.12.0“) und auf der Testinstanz installiert
 (2026-12-11, Update von Paket 18; Abschnitt „0.12.0 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-11,
 „Beide Versionen sind abgenommen“ auf die Bitte um Abnahme von 0.11.2 und 0.12.0), veröffentlicht (PR #21,
@@ -64,6 +75,8 @@ Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 C
 - 0.11.2: „Bekannt bei“ zeigt höchstens drei Namen; die übrigen klappt „und N weitere“ auf.
 - 0.12.0: Badges „GL“ (Gildenleitung) und „Offi“ (Offizier) hinter den Charakternamen an sieben Stellen; welche Ränge
   sie bekommen, legt ein Administrator unter „Rangnamen“ im ACP fest.
+- 0.13.0: Trophäen-Bedingungen (Reiter „Loot & Order“ im Trophäen-Formular des ACP).
+- 0.14.0: Spalte „Zuletzt online“ im Gilden-Roster (Zeitpunkt aus dem Charakterprofil), nur mit eigenem Gruppenrecht.
 
 Entscheidungen des Projektverantwortlichen vom 2026-12-09 zu den offenen Punkten:
 - Gastzugriff: „Es ist richtig, dass jeder das Roster sehen kann“. Der Wert „ja“ für die Gruppe „Jeder“ auf der
@@ -129,6 +142,85 @@ Danach nur lesend geprüft.
 
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
+
+## 0.15.0 auf der Testinstanz (2026-12-13)
+
+Freigabe: „Ja, auf der Testinstanz installieren und Option setzen“ (2026-12-13). Archiv SHA-256 `68ff141b…`
+(156 891 Byte, = lokal getesteter Build), Konto `claude_test`, `LO_POST_GAP_MS=20000`. Ausgegeben wurden nur
+Zählwerte, keine Namen.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 10:50:43 | Startseite (GET) | HTTP 200 |
+| 10:50:53–10:52:52 | Update Paket 18: 0.14.0 → 0.15.0 (`install-package.cjs`) | alle POST 200, Fortschritt 0/5/89/95/100, `step=success`; Paketliste 0.15.0; 0 Seitenfehler |
+| 10:53:06–10:53:33 | Option „Gruppe für Gildenmitglieder“ (`set-guild-member-group.cjs`) | angeboten nur „keine (aus)“ und „Gildenmitglied“; gespeichert Gruppe 8, nachgelesen; übrige 30 Felder der Seite unverändert |
+| 10:53:58 | ACP-Übersicht vor dem Abgleich | Gruppe „Gildenmitglied“, Abgleich „noch nie“ (der Stundenlauf war seit dem Setzen nicht gelaufen) |
+| 10:54:17 | „Gilde jetzt abgleichen“ (ein Roster-Abruf) | „Abgleich erfolgreich.“; Gruppe: „1 Mitglied (hinzugefügt 1, entfernt 0)“ |
+| 10:54:20 | Gruppenliste | „Gildenmitglied“ 1 Mitglied; übrige Zahlen unverändert (Administratoren 2, Jeder 9, Moderatoren 2, Offizier 1, Registrierte 9) |
+| 10:54–10:56 | Gegenprobe Trophäe „Unter dem Banner“ (Frontend als Gast, ACP-Benutzer nur GET) | 1 Inhaber; derselbe Benutzer ist Mitglied von „Gildenmitglied“ (Menge gleich, Entscheidung 3) |
+
+Keine Skriptfehler auf den geprüften Seiten. Weitere Mitglieder kommen, sobald Benutzer Battle.net verknüpfen oder
+Offiziere Charaktere zuordnen; der Stundenlauf gleicht danach ohnehin ab.
+
+## 0.14.0 auf der Zielseite (2026-12-13)
+
+Freigabe: „Ja auch auf der Zielseite installieren“ (2026-12-13), nach Abnahme, Merge von PR #26 (Merge-Commit
+`7163905`) und Release (Lauf 49077587543, Commit `ccd454b`). Archiv aus `releases/roster/0.14.0/`, `sha256sum -c` OK,
+SHA-256 `6b95ee4b…` = lokal getestetes, auf der Testinstanz installiertes und abgenommenes Archiv. Update auf
+`https://lootandorder.de` mit `scripts/testenv/install-package.cjs`, Anmeldung `lao_bot`, `LO_POST_GAP_MS=20000`.
+Ausgegeben wurden nur Zählwerte, keine Namen; im ACP wurde außer der Installation nichts gespeichert (auch kein
+Gruppenrecht: „Zuletzt online“ sehen dort per Vorgabe nur Administratorgruppen).
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 06:50:28 | Startseite als Gast (GET) | HTTP 200, keine Wartungsseite |
+| 06:50:32–06:53:06 | Update Paket 13: 0.13.0 → 0.14.0 | Installationsschritte je mit HTTP 200 und 20 s Abstand (Fortschritt 0/5/15/90/95/100), `step=success`; Paketliste 0.14.0; 0 Seitenfehler |
+| 06:53 | Gast, nur GET | Gilden-Roster 200 mit 7 Zeilen, Spalten Name … Spieler, **keine** Spalte „Zuletzt online“, 0 Zeitangaben; „Himmelsgeborener“ vorhanden, „Windformer“ nirgends; kein waagerechter Überlauf (1440 px); 0 Skriptfehler |
+| 06:53–07:08 | `lao_bot` (nach der Anmeldung nur GET, alle 5 Minuten) | Spalte „Zuletzt online“ vorhanden; gefüllt 06:53 6 von 7, 07:08 7 von 7 (rund 16 Minuten nach dem Update) |
+
+Gruppenrechte danach vom Inhaber im ACP angepasst (Mitteilung 2026-12-13), lesend geprüft (ACP, nur GET):
+„Zuletzt online“ sehen **Administratoren, Moderatoren und Offizier**; Jeder, Gäste und Registrierte Benutzer nicht.
+Das Roster-Recht ist unverändert (alle außer Gäste). Gleicher Stand auf der Testinstanz (dort zusätzlich die Gruppe
+„Testgruppe Raid (QS)“ mit Roster-Recht, ohne „Zuletzt online“).
+
+## 0.14.0 auf der Testinstanz (2026-12-12)
+
+Freigabe: „Ja, auf der Testinstanz installieren“ (2026-12-12). Update von Paket 18 (0.13.0 → 0.14.0)
+21:29:44–21:32:16 UTC, Archiv SHA-256 `6b95ee4b…` (lokal getesteter Build mit Kürzung Volk 96), Konto `claude_test`,
+`LO_POST_GAP_MS=20000`: alle POST 200, `step=success`, Paketliste 0.14.0, 0 Seitenfehler.
+
+Danach nur lesend (GET, ein Login):
+
+| Prüfung | Ergebnis |
+|---|---|
+| Gast (Gruppe „Jeder“ hat dort das Roster-Recht) | HTTP 200, Spalten Name … Spieler, **keine** Spalte „Zuletzt online“, kein Hinweis; Volk „Himmelsgeborener“, „Windformer“ nirgends im HTML |
+| `claude_test` (Administratoren, Recht per Vorgabe) | HTTP 200, Spalte „Zuletzt online“ als letzte, Hinweis sichtbar, Volk „Himmelsgeborener“; kein waagerechter Überlauf bei 1440 px; keine Skriptfehler |
+| Werte direkt nach dem Update | alle 7 Zellen leer: Die Spalte füllt erst der nächste Profilabruf (Armory-Hintergrundabruf für Stände älter als 45 Minuten) |
+| Werte danach (Seite alle 5 Minuten als `claude_test` abgerufen, 21:32–22:23 UTC) | bis 21:43 alle leer; 21:48 5 von 7 gefüllt; 22:23 alle 7 („Gestern, 15:41“, „Dienstag, 00:20“, „Vor 2 Stunden“ ×2, „Dienstag, 01:31“, „Gestern, 23:15“, „Donnerstag, 18:52“), also spätestens 51 Minuten nach dem Update. Die Zeiten passen zu den Werten der API-Prüfung (`docs/blizzard-api-forever.md` §2a). Gestaffelt, weil der Hintergrundabruf nur Armory-Stände älter als 45 Minuten erneuert |
+| Darstellung im Horde-Stil (Screenshot 1440 px) | Spalte rechtsbündig als letzte, Hinweis unter der Einleitung lesbar, „Himmelsgeborener“ einzeilig |
+## 0.13.0 auf der Zielseite (2026-12-12)
+
+Freigabe: „Pakete auf der Zielseite installieren“ (2026-12-12), nach Abnahme, Merge von PR #23 (Merge-Commit `0730290`)
+und Release (Lauf 49022110480, Commit `3fbdf2f`). Archiv aus `releases/roster/0.13.0/`, `sha256sum -c` OK, SHA-256
+`6f3aa692…` = lokal getestetes, auf der Testinstanz installiertes und abgenommenes Archiv. Update auf
+`https://lootandorder.de` mit `scripts/testenv/install-package.cjs`, Anmeldung `lao_bot`, `LO_POST_GAP_MS=20000`;
+direkt danach das Trophäen-Paket 0.1.0 (`docs/trophies-package.md`, „0.1.0 auf der Zielseite“). Ausgegeben wurden nur
+Zählwerte, keine Namen; im ACP wurde außer den Installationen nichts gespeichert.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| vor 20:45:31 | Bestand: ACP-Paketliste (nur GET nach der Anmeldung), Startseite als Gast | Paket 13 Roster 0.12.0, Stil 1.0.2, Avatare 1.1.0, Bewerbungen 0.2.3, kein Trophäen-Paket; 0 POST; Startseite HTTP 200 ohne Wartungsseite (Wartungsmodus aus, wie seit 0.12.0) |
+| 20:45:31–20:47:43 | Update Paket 13: 0.12.0 → 0.13.0 | Installationsschritte je mit HTTP 200 und 20 s Abstand (Fortschritt 0/5/89/95/100), `step=success`; Paketliste 0.13.0; 0 Seitenfehler |
+| zwischen 20:51 und 20:58 | Gast, nur GET | Startseite 200; Gilden-Roster 200 mit 7 Zeilen, Berufe 200 mit 29 Zeilen (wie nach 0.12.0); Trophäenliste 200; „Meine Charaktere“ 403 (Anmeldung nötig, unverändert seit 0.3.0); 0 Skriptfehler, 0 POST |
+
+Die neuen Bedingungen wirken auf der Zielseite: die ersten automatischen Vergaben stehen in `docs/trophies-package.md`.
+
+## 0.13.0 auf der Testinstanz (2026-12-12)
+
+Freigabe: „zu 2: ja“ (2026-12-12). Update von Paket 18 (0.12.0 → 0.13.0) 20:09:17–20:11:30 UTC, Archiv SHA-256
+`6f3aa692…` (lokal getesteter Build), Konto `claude_test`, `LO_POST_GAP_MS=20000`: `step=success`, Paketliste 0.13.0,
+0 Seitenfehler. Danach Trophäen-Paket 0.1.0 installiert; die ersten Vergaben über die neuen Bedingungen und der Abgleich
+mit den Rosterdaten stehen in `docs/trophies-package.md`, „0.1.0 auf der Testinstanz“.
 
 ## 0.12.0 auf der Zielseite (2026-12-11)
 
@@ -451,6 +543,183 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.15.0 (2026-12-13)
+
+Entscheidungen des Inhabers (2026-12-13) zu `docs/guild-member-group.md`: „Zu 1: Gruppe soll Gildenmitglied heißen /
+Zu 2: Weg C soll implementiert werden / Zu 3: ja, dann ist es identisch zu heute“. Plan: `docs/roster-0.15.0-plan.md`.
+
+- **Option „Gruppe für Gildenmitglieder“** (`lootandorder_guild_member_group`, Optionen → Loot & Order → Gilde, Vorgabe
+  „keine (aus)“). Eigener Optionstyp (`LootAndOrderGuildMemberGroupOptionType`, Einfachauswahl; der Core-Typ
+  `userGroup` ist eine Mehrfachauswahl). Angeboten werden nur Gruppen vom Typ „Sonstige“, die keine
+  Administratorgruppe sind, **keinen eigenen Wert für ein Gruppenrecht `admin.*` oder `mod.*`** gewähren (alles außer
+  leer, `0` und `-1` „Nie“; Vorgabe aus O2) und die der Bearbeiter verwalten darf. Eine andere Gruppe wird beim
+  Speichern abgelehnt (`wcf.acp.option.error.lootAndOrderGroupNotEligible`). Wird eine gespeicherte Gruppe gelöscht
+  oder bekommt sie solche Rechte, steht sie als „(nicht wählbar)“ mit Grund in der Liste, und der Abgleich ruht.
+- **Abgleich `GuildMemberGroupSync`:** Mitglied ist, wer mindestens einen Charakter mit Gildenrang zugeordnet hat,
+  per Battle.net oder per Offizier: dieselbe Menge wie die Trophäen-Bedingung „Gildencharaktere ≥ 1“ (Trophäe „Unter
+  dem Banner“, Entscheidung 3). Fehlende Benutzer kommen über `UserAction::addToGroups` (ohne Standardgruppen, ohne
+  Löschen anderer Gruppen) in die Gruppe, nicht mehr berechtigte werden über `UserAction::removeFromGroups` entfernt.
+  Der Core setzt danach den Gruppen-Cache zurück und aktualisiert Rang und Online-Markierung.
+- **Die Gruppe gehört dem Paket:** Auch von Hand hinzugefügte Benutzer werden entfernt, wenn sie die Regel nicht
+  erfüllen. Beim Wechsel auf eine andere Gruppe behält die bisherige ihre Mitglieder. Gebannte und nicht
+  freigeschaltete Benutzer werden wie bei der Trophäe nicht ausgenommen.
+- **Auslöser:** stündlicher Gilden-Cronjob (immer, auch wenn der Roster-Abruf scheitert oder abgeschaltet ist),
+  „Gilde jetzt abgleichen“, Battle.net verknüpfen (nach dem Gildenabgleich, auch wenn dieser scheitert) und trennen,
+  „Charakter zuordnen“ und „Zuordnung entfernen“ im ACP, Profil-Cronjob, wenn er Charaktere nach 30 Tagen gelöscht hat.
+  Ein Fehler im Abgleich landet im Fehlerprotokoll und bricht die auslösende Aktion nicht ab.
+- **Status** in der ACP-Übersicht „Charaktere (Loot & Order)“, Abschnitt Gildenabgleich: Gruppe, Zeit, Mitglieder,
+  hinzugefügt, entfernt (Registry `guildMemberGroup`, keine Benutzerdaten).
+- **Sprache:** 16 neue Phrasen (de, en). Keine Datenbankänderung, kein neues Gruppenrecht. Update von 0.14.0 über
+  `fromversion="0.*"`; die Option ist nach dem Update „keine (aus)“, es ändert sich also nichts, bis ein
+  Administrator eine Gruppe wählt.
+- Paket (lokaler Build) 156 891 Byte, SHA-256 `68ff141b6410a514d3cfd8d23d6e560b14899f8ae30e91d3c2512f99a53ad7dd`
+  (= lokal installiert und getestet).
+
+## Tests 0.15.0 (lokal, 2026-12-13)
+
+Frisch aufgebaute lokale Instanz (Core 6.2.9, `setup-native.sh`, `install-wsc.cjs`, `first-time-setup.cjs`), Roster
+0.14.0 aus `releases/roster/0.14.0/` (`sha256sum -c` OK) installiert, danach Update auf 0.15.0 über das ACP:
+`step=success`, keine Seitenfehler; nach dem letzten Update alle 70 Dateien unter `lib/`, `acp/` und die ACP-Templates byte-gleich mit dem endgültigen Paket. Für Textkorrekturen wurde der Build
+zweimal erneut als Update von 0.14.0 eingespielt (Version in `wcf1_package` dafür zurückgesetzt); die gewählte Gruppe
+blieb dabei erhalten. Gruppe „Gildenmitglied“ mit `scripts/testenv/create-guild-member-group.cjs` als Kopie von
+„Registrierte Benutzer“ angelegt; Testdaten mit `scripts/testenv/seed-guild-member.php` (Roster-Fixture, 8
+Gildencharaktere, Benutzer `TestMember`).
+
+| Prüfung | Ergebnis |
+|---|---|
+| Build (`scripts/build-roster.sh`) | XSD, PHP-Syntax, alle Logiktests grün; neue Prüfung: Ergebnis- und Grund-Konstanten des Abgleichs und des Optionstyps haben je eine Phrase in de und en |
+| `guild-member-group-test` (Transaktion zurückgerollt, Registry wiederhergestellt) | 38/38: Eignung (geeignet; `-1` bei `mod.*` geeignet; `mod.general.canUseModeration`, `admin.general.canUseAcp` nicht; Jeder, Gäste, Registrierte nach Typ nicht; Administratorgruppe nicht); aus / fehlend / ungeeignet ändert nichts; Menge = Trophäen-Bedingung; Battle.net-Mitglied hinzugefügt, von Hand eingetragener Benutzer entfernt; zweiter Lauf ohne Änderung; Offiziers-Zuordnung zählt, Entfernen entzieht; Rangverlust erst nach zwei fehlenden Abrufen; Rückkehr ins Roster; Trennen entzieht; andere und Standardgruppen bleiben; Gruppe nachträglich mit ACP-Recht → Abgleich ruht |
+| Option im ACP (`scripts/testenv/set-guild-member-group.cjs`) | angeboten nur „keine (aus)“ und „Gildenmitglied“ (nicht Moderatoren, Administratoren, Spezialgruppen); gespeichert `26`, übrige 27 Felder der Seite unverändert |
+| Ende-zu-Ende im ACP (14/14) | manipulierte Auswahl „Moderatoren“ abgelehnt, Wert unverändert; Offizier ordnet `TestMember` einen Charakter zu → sofort in der Gruppe (Gruppen 1, 3, 26), Übersicht „1 Mitglied (hinzugefügt 1, entfernt 0)“; Zuordnung entfernt → sofort entfernt (Gruppen 1, 3), Übersicht „0 Mitglieder (hinzugefügt 0, entfernt 1)“; Gruppe nachträglich mit Moderationsrecht → „Gildenmitglied (nicht wählbar)“ mit Grund; keine Skriptfehler |
+| Gilden-Cronjob (über PHP ausgeführt, API lokal nicht eingerichtet) | Roster `notConfigured`, Gruppenabgleich trotzdem: von Hand eingetragener Administrator entfernt (`removed 1`), seine übrigen Gruppen unverändert |
+| Regression | `character-store-test` 107/107 (vor dem Einspielen der Testdaten; danach bricht seine Vorbedingung wie vorgesehen ab), `game-icons-test` 25/25, `api-client-test` 94/94 |
+
+Nicht geprüft: Battle.net verknüpfen und trennen über die echte OAuth-Anmeldung (lokal nicht möglich; beide Wege
+rufen nach der Änderung `GuildMemberGroupSync::runSafely()`, die Logik ist im Integrationstest mit
+`linkBattleNetAccount`/`unlinkBattleNetAccount` geprüft); „Gilde jetzt abgleichen“ mit echtem API-Abruf; Testinstanz und
+Zielseite (noch nicht installiert).
+
+## Versionshinweise 0.14.0 (2026-12-12)
+
+Frage des Inhabers (2026-12-12): Online-Indikator im Roster, „ob ein Spieler bzw. Charakter gerade online ist und
+spielt oder alternativ die Anzeige, wann der Charakter das letzte Mal online war“. Ergebnis der Prüfung
+(`docs/blizzard-api-forever.md` §2a): ein Online-Status ist über die Blizzard-API nicht verfügbar, „zuletzt online“
+über `last_login_timestamp` des Profils schon. Entscheidung: „Ja, umsetzen mit eigener Gruppenberechtigung“.
+
+- **Spalte „Zuletzt online“** im Gilden-Roster (letzte Spalte, sortierbar, Darstellung des Core
+  `TimeColumnRenderer`: relativ wie „Vor 1 Stunde“, „Gestern, 23:15“, sonst Wochentag oder Datum; leer, solange kein
+  Profil gelesen wurde). Unter der Einleitung ein Satz zur Bedeutung und Verzögerung, nur für Benutzer mit dem Recht.
+- **Gruppenrecht** `user.lootandorder.canViewLastLogin` („Kann „Zuletzt online“ im Gilden-Roster sehen“, Kategorie
+  Loot & Order): Vorgabe **nur Administratorgruppen** (`admindefaultvalue`), Gäste, Benutzer und Moderatoren nein. Die
+  Angabe zeigt, wann jemand spielt; andere Gruppen schaltet ein Administrator im ACP frei. Ohne das Roster-Recht keine
+  Seite und damit keine Spalte.
+- **Ohne Recht gibt es die Spalte nicht** (nicht nur verborgen): Der Core sortiert auch nach verborgenen Spalten
+  (`AbstractGridView::getSortableColumns()`), die Reihenfolge würde den Wert verraten. Eine Sortierung nach
+  `lastLogin` über die Adresse oder die Schnittstelle `core/grid-views/rows` wird ohne Recht verworfen (6.2.9 ohne
+  Debug-Modus: Standardsortierung; im Debug-Modus antwortet der Core mit einem Fehler, wie bei jedem unbekannten Feld).
+- **Datenquelle:** `last_login_timestamp` (Millisekunden) aus `/profile/wow/character/{slug}`, in Sekunden in der neuen
+  Spalte `lastLogin` (INT(10), NULL) von `wcf1_lootandorder_character`. Übernommen bei jedem erfolgreichen
+  Profilabruf mit derselben Blizzard-ID (`ProfileRefresh::applyProfile()`, also Armory-Hintergrundabruf alle
+  15 Minuten für Stände älter als 45 Minuten, Rückfallabruf der Armory-Seite und 30-Tage-Aktualisierung). Kein
+  zusätzlicher Abruf bei Blizzard: Das Profil wurde schon geladen, der Wert bisher verworfen. Verzögerung damit bis
+  etwa eine Stunde (bei mehr als 40 Charakteren länger, ArmoryRefresh::BATCH_SIZE).
+- **Schreibregeln:** Roster und Kontoübersicht haben das Feld nicht und überschreiben den Wert nie
+  (`COALESCE(VALUES(lastLogin), lastLogin)`, der Gildenabgleich schreibt die Spalte nicht). Ungültige Werte (keine
+  ganze Zahl, < 1 s, > 2147483647 s) ergeben NULL (`CharacterData::lastLoginFromProfile()`).
+- **Datenschutz:** Der Wert liegt in der Charaktertabelle und fällt mit dem Charakter unter die bestehende
+  30-Tage-Regel (Löschung ohne Aktualisierung). Er erscheint nur in der Roster-Spalte, nicht in der Armory, nicht in
+  `wcf1_lootandorder_character_armory`.
+- **Sprache:** 4 neue Phrasen (de, en): Recht mit Beschreibung, Spaltentitel, Hinweis.
+- **Volk 96 kürzer** (Wunsch des Inhabers 2026-12-12, „damit mehr Platz in der Tabelle entsteht“): „Himmelsgeborener
+  der Windformer“ → „Himmelsgeborener“, englisch „Windshaper Skyborne“ → „Skyborne“ (`wcf.lootandorder.race.96`). Gilt
+  überall, wo der Volksname steht (Roster mit Filter, Armory, „Meine Charaktere“). Volk 95 („Himmelsgeborener des
+  Hohen Ordens“) bleibt: es ist das Allianz-Gegenstück (`docs/blizzard-api-forever.md`) und kommt in der Horde-Gilde
+  nicht vor; an verknüpften Allianz-Charakteren bleiben beide unterscheidbar.
+- **Datenbank-Update:** neue Spalte über das bestehende Installationsskript (`DatabaseTableChangeProcessor`);
+  Update von 0.13.0 über `fromversion="0.*"`.
+- **Bedeutung nicht belegt:** laut Blizzard-Forum ist der Wert der Zeitpunkt des Ausloggens; deshalb heißt die
+  Spalte „Zuletzt online“ und nicht „Letzter Login“. Prüfung im Spiel offen (`docs/blizzard-api-forever.md` §2a).
+- Paket (lokaler Build) 151 878 Byte, SHA-256 `6b95ee4bb15cec0013eb347b5559b924744e0072d72615c56a80ee921bef25be`
+  (= lokal installiert und getestet; der erste Build ohne die Kürzung, 151 891 Byte, wurde ebenso getestet).
+
+## Tests 0.14.0 (lokal, 2026-12-12)
+
+Frisch aufgebaute lokale Instanz (Core 6.2.9, `scripts/testenv/setup-native.sh`, `install-wsc.cjs`,
+`first-time-setup.cjs`), Roster 0.13.0 aus `releases/roster/0.13.0/` installiert, danach Update auf 0.14.0 über das
+ACP: `step=success`, keine Skriptfehler. Geänderte Dateien und Template nach dem Update byte-gleich mit dem Paket.
+Für den Ende-zu-Ende-Lauf echte API-Abrufe über den Proxy der Arbeitsumgebung (Option `proxy_server_http` lokal
+gesetzt; Zugangsdaten injiziert der Proxy, in den Optionen stehen nur Platzhalter). Testbenutzer: `TestAdmin`
+(Administratoren) und `TestMember` (Benutzer, nur Roster-Recht).
+
+| Prüfung | Ergebnis |
+|---|---|
+| Datenbank nach dem Update | Spalte `lastLogin int(10) NULL DEFAULT NULL`; Recht `canViewLastLogin` je Gruppe: Jeder 0, Gäste 0, Benutzer 0, Administratoren 1, Moderatoren 0 |
+| `character-data-test` (Build, 46/46, vorher 33) | Millisekunden → Sekunden, Abschneiden, fehlend, Zeichenkette, Gleitkommazahl, 0, negativ, < 1 s, Grenzen INT(10); Roster ohne `lastLogin`; Profil-Fixtures (ohne Feld) ergeben `null` |
+| `character-store-test` (Transaktion zurückgerollt) | 107/107 ohne, 106/106 mit Platzhalter-Zugangsdaten (vorher 100/99). Neu: NULL vor einem Profil; gespeichert; Quelle ohne Wert und NULL behalten ihn; neuerer Wert ersetzt; 30-Tage-Lauf übernimmt den Wert nur bei gleicher ID (m2 ja, m6 ID-Konflikt nein, m5 404 nein) |
+| `armory-refresh-test` | 45/45 (vorher 44): Armory-Abruf speichert den Wert für m01, nicht für m03 (ohne Feld) und m99 (nicht gefunden) |
+| Ende-zu-Ende mit der echten API | Gildenabgleich 7 Mitglieder, Armory-Abruf 7/7; alle 7 `lastLogin` gleich den Werten der direkten Abfrage aus §2a |
+| Oberfläche (`scripts/testenv/check-roster-last-login.cjs`, 26/26) | **mit Recht:** Spalte als letzte, 7/7 Zeilen mit Zeit („Vor 1 Stunde“, „Gestern, 23:15“, „Dienstag, 00:20“ …), Hinweis sichtbar, Schnittstelle sortiert absteigend/aufsteigend richtig, Klick auf den Kopf sortiert. **Ohne Recht:** keine Spalte, keine Zeit, kein Hinweis, `lastLogin` nirgends im HTML; Sortierung nach `lastLogin` über Adresse und Schnittstelle: HTTP 200, keine Zeiten, Standardreihenfolge. Beide: kein waagerechter Überlauf auf 1440 und 390 px, keine Skriptfehler |
+| Recht für „Benutzer“ freigeschaltet (Gruppen-Cache neu) | `TestMember` sieht Spalte, Zeiten und Hinweis (alle 13 Prüfungen „mit Recht“ grün); danach zurückgesetzt, wieder 26/26 |
+| ACP Gruppe bearbeiten | Recht mit deutscher Bezeichnung und Beschreibung in der Kategorie Loot & Order |
+| Kürzung Volk 96 (Build mit Kürzung erneut als Update von 0.13.0 eingespielt, Version in `wcf1_package` dafür zurückgesetzt) | `step=success`; Sprachvariable de „Himmelsgeborener“, en „Skyborne“; Roster-Spalte Volk und Filterauswahl zeigen „Himmelsgeborener“, „Windformer“ nirgends mehr im HTML; `check-roster-last-login` erneut 26/26 |
+| Regression: `game-icons-test` 25/25, `recipe-refresh-test` 49/49, `api-client-test` 94/94, übrige Build-Tests | grün |
+
+Nicht geprüft: Testinstanz und Zielseite (noch nicht installiert); Bedeutung von `last_login_timestamp` während einer
+laufenden Sitzung; Darstellung im Horde-Stil (lokal nur Core-Stil, die Spalte nutzt nur Core-Klassen).
+
+## Versionshinweise 0.13.0 (2026-12-12)
+
+Entscheidung des Inhabers zu den Trophäen-Vorschlägen (2026-12-12): „zu 1: alle / zu 2: ja / … / zu 4: ja, Regel gilt
+fürs Entziehen“. Plan: `docs/roster-0.13.0-plan.md`. Die Trophäen selbst legt das neue Trophäen-Paket an
+(`docs/trophies-package.md`); Roster liefert die Bedingungen.
+
+- **Acht Trophäen-Bedingungen** (Objekttypen `de.pf90.lootandorder.roster.trophy.*` der Definition
+  `com.woltlab.wcf.condition.trophy`), im Trophäen-Formular des ACP als eigener Reiter „Loot & Order“
+  (`conditiongroup` `lootAndOrder`): Battle.net-Konto verknüpft; Mindestanzahl Gildencharaktere; Stufe (Mindeststufe
+  oder Höchststufe laut Option `lootandorder_max_level`, Mindestanzahl solcher Charaktere, Mindestanzahl verschiedener
+  Klassen); Aufstieg in den letzten 1–30 Tagen; Rollen (jede gewählte bei mindestens einem Gildencharakter) und Klasse
+  des Hauptcharakters; Beruf (beliebiger Hauptberuf oder ein bestimmter der 12 Berufe) mit Mindestfertigkeit; Rezepte
+  (Mindestanzahl herstellbarer Rezepte, Rezept, das sonst kein Gildencharakter kennt); Gildenrang mit Abzeichen GL oder
+  Offi laut Option „Rangnamen“.
+- **Gemeinsame Regel:** Es zählen nur zugeordnete Charaktere mit Gildenrang (beim letzten Roster-Abruf in der Gilde).
+  Ausnahme: „Battle.net-Konto verknüpft“ fragt nur die Verknüpfung ab.
+- **Technik:** Jede Bedingung liefert Unterabfragen `user_table.userID IN (SELECT …)` aus `TrophyConditionSql` (ohne
+  Core-Abhängigkeit, im Build getestet). Unterabfragen statt Joins, weil der Core beim Entziehen nur die festen Joins
+  der Benutzerliste übernimmt und die Bedingungen negiert (`TrophyConditionHandler::getRevocableUserTrophyIDs()`,
+  6.2.9). Eine Bedingung ohne verwertbare Angaben trifft niemanden (`1 = 0`), nie alle. Gemeinsame Grundklasse
+  `AbstractLootAndOrderTrophyCondition` (Felder, Formular-HTML, Prüfung, Fehlermeldungen); die Bedingungen erfüllen
+  auch `IUserCondition` (Prüfung eines einzelnen Benutzers).
+- **Schutz bei der Deinstallation** (`TrophyUninstallGuard`, im Bootstrap registriert): Mit dem Paket löscht der Core
+  dessen Bedingungen per Fremdschlüssel. Eine automatische Trophäe ohne Bedingungen bekäme jeder Benutzer (lokal
+  nachgewiesen). Beim Ereignis `PackageUninstallationStarted` (vor dem ersten Schritt der Deinstallation) stellt
+  Roster deshalb jede automatische Trophäe mit einer Roster-Bedingung auf manuelle Vergabe um; Trophäen und Inhaber
+  bleiben.
+- **Sprache:** 27 neue Phrasen `wcf.lootandorder.trophyCondition.*` (de, en) und die Reiter-Überschrift
+  `wcf.user.condition.conditionGroup.lootAndOrder` („Loot & Order“).
+- **Build:** Logiktest `tests/roster/trophy-condition-test.php` (176/176: Form jeder Abfrage, Platzhalter = Parameter,
+  nur Tabellen des Pakets, Gildenregel, Grenzen, Rollenfilter, Einzigartigkeit, Rang-Abzeichen); die Sprachprüfung
+  kennt die Fehlerarten aus `fail(…)`, prüft genau 8 Bedingungstypen mit Grundklasse und die Reiter-Überschrift. Die
+  Suche nach Sprachvariablen in PHP übersieht jetzt `wcf.` mitten in einem Bezeichner (vorher wurde
+  `com.woltlab.wcf.condition.trophy` als Phrase `wcf.condition.trophy` gezählt); Zahl der gefundenen Phrasen
+  unverändert 346.
+- Kein Datenbank-Update; Update von 0.12.0 über die bestehende Anweisung `fromversion="0.*"`.
+- Paket (lokaler Build) 150 548 Byte, SHA-256 `6f3aa692735f04aca8b223bb198b92a7bbd9cb26ac12b39ca7b8aab172993cfd`.
+
+## Tests 0.13.0 (lokal, 2026-12-12)
+
+Lokale Instanz 6.2.9, Update 0.12.0 (`releases/roster/0.12.0/`) → 0.13.0 über das ACP `step=success`; danach
+Trophäen-Paket 0.1.0. Die Bedingungen wurden zusammen mit dem Trophäen-Paket geprüft (Einzelheiten in
+`docs/trophies-package.md`, „Tests 0.1.0“).
+
+| Prüfung | Ergebnis |
+|---|---|
+| Objekttypen nach dem Update | 8 Typen der Definition `com.woltlab.wcf.condition.trophy`, je `conditiongroup` `lootAndOrder` |
+| `trophy-condition-test` (Build, 176/176) | grün |
+| `tests/trophies/install-check.php` (513/513) | jede Bedingung über die echte Klasse gespeichert/gelesen/geprüft; Vergabe und Entzug gegen MariaDB mit Testdaten für alle acht Bedingungen (Gildenregel, Höchststufe aus der Option, Klassenanzahl, Aufstieg, Rollen, Hauptcharakter, Hauptberuf und bestimmter Beruf, nicht herstellbare Rezepte, einzigartiges Rezept, GL und Offi mit `badge:1=officer`) |
+| ACP-Formular (`check-trophies.cjs`, 34/34) | Reiter, Felder, Übersetzungen, drei Fehlermeldungen, Bearbeiten und erneutes Speichern ohne Änderung |
+| Deinstallation (mit Trophäen-Paket) | Schutz greift: 34 Trophäen auf manuell, keine automatische ohne Bedingungen, keine Vergabe; ohne Schutz (erster Lauf) alle 34 an den einzigen Benutzer |
+| Regression: `character-store-test` 100/100, `game-icons-test` 25/25, `api-client-test` 94/94 | grün. `armory-refresh-test` und `recipe-refresh-test` brauchen API-Optionen mit Region eu, die die lokale Instanz nach dem Neuaufbau nicht hat: nicht gelaufen (keine Änderung an Armory oder Rezepten in 0.13.0) |
 
 ## Versionshinweise 0.12.0 (2026-12-11)
 

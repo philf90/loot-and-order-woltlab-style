@@ -5,6 +5,7 @@
  *
  * - lootandorder_character: Charakterdaten aus der Blizzard-API. Schlüssel ist die Blizzard-Charakter-ID je Region
  *   (Phase 2: ID in Roster, Profil und /status identisch). Löschregeln: docs/guild-plugins-evaluation.md §2.6.
+ *   Ab 0.14.0 mit `lastLogin` (Zeitpunkt „zuletzt online“ aus dem Charakterprofil).
  * - lootandorder_character_to_user: Zuordnung Charakter → Forenbenutzer (höchstens ein Benutzer je Charakter),
  *   Nachweisart „battlenet“ (Besitznachweis) oder „officer“ (manuell, Rückfallweg). Ab 0.9.0 mit der vom Besitzer
  *   gewählten Spezialisierung (Blizzard-ID, GameData::SPECIALIZATIONS) und Rolle (GameData::ROLES); beides gehört zur
@@ -103,6 +104,12 @@ return [
                 ->length(20)
                 ->notNull()
                 ->defaultValue(''),
+            // ab 0.14.0: `last_login_timestamp` des Charakterprofils in Sekunden (laut Blizzard-Forum der Zeitpunkt des
+            // Ausloggens, nicht belegt); NULL = noch nie aus einem Profil gelesen. Anzeige nur mit dem Gruppenrecht
+            // user.lootandorder.canViewLastLogin
+            IntDatabaseTableColumn::create('lastLogin')
+                ->length(10)
+                ->defaultValue(null),
         ])
         ->indices([
             DatabaseTablePrimaryIndex::create()

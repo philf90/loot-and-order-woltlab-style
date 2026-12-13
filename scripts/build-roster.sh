@@ -99,6 +99,7 @@ xmllint --noout --schema "$XSD_DIR/box.xsd" "$STAGE/package/box.xml"
 for f in "$STAGE"/package/language/*.xml; do xmllint --noout --schema "$XSD_DIR/language.xsd" "$f"; done
 find "$STAGE/files" -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
 php -l tests/roster/character-store-test.php > /dev/null
+php -l tests/roster/guild-member-group-test.php > /dev/null
 php -l tests/roster/api-client-test.php > /dev/null
 php -l tests/roster/armory-refresh-test.php > /dev/null
 php -l tests/roster/game-icons-test.php > /dev/null
@@ -111,6 +112,7 @@ php tests/roster/armory-data-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/recipe-data-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/armory-image-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/game-data-test.php "$STAGE/files/lib" | tail -1
+php tests/roster/trophy-condition-test.php "$STAGE/files/lib" | tail -1
 # Stil-Dateien: der StyleCompiler nimmt nur style/<name>.scss aus dem Datei-Log (StyleCompiler::getFiles, 6.2.9)
 for f in "$STAGE"/files/style/*; do
 	[[ "$(basename "$f")" =~ ^[a-zA-Z0-9.-]+\.scss$ ]] || fail "style file not compiled by WoltLab: $f"
@@ -153,14 +155,15 @@ needed = set()
 sources = (list((stage / "files").rglob("*.php")) + list((stage / "templates").glob("*.tpl"))
            + list((stage / "acptemplates").glob("*.tpl")))
 for p in sources:
-    for m in re.findall(r"wcf\.[A-Za-z0-9_.]*[A-Za-z0-9_]", p.read_text(encoding="utf-8")):
+    for m in re.findall(r"(?<![A-Za-z0-9_.])wcf\.[A-Za-z0-9_.]*[A-Za-z0-9_]", p.read_text(encoding="utf-8")):
         needed.add(m)
 # keine Sprachvariablen: Core-Elternknoten des Benutzermenüs; Präfixe aus "wcf.lootandorder.{$type}.{$id}" und dem
 # Kommentar dazu (die vollständigen Namen kommen unten aus den Fixtures)
 needed -= {"wcf.user.menu.profile", "wcf.lootandorder", "wcf.lootandorder.class", "wcf.lootandorder.race",
            "wcf.lootandorder.specialization", "wcf.lootandorder.role"}
 # Phrasen des Core (Elternknoten im ACP-Menü, Spaltentitel); Präfix der dynamischen Abgleich-Ergebnisse
-needed -= {"wcf.acp.menu.link.user.management", "wcf.user.username", "wcf.acp.lootandorder.guildSync.result", "wcf.page.pageNo"}
+needed -= {"wcf.acp.menu.link.user.management", "wcf.user.username", "wcf.acp.lootandorder.guildSync.result", "wcf.page.pageNo",
+           "wcf.acp.lootandorder.guildMemberGroup.result"}
 # Optionen: Kategorien, Optionen, Auswahlwerte
 opt = ET.parse(stage / "package/option.xml").getroot()
 for c in opt.iter(W + "category"):
@@ -187,6 +190,18 @@ sync = (stage / "files/lib/system/lootandorder/GuildRosterSync.class.php").read_
 results = re.findall(r"const RESULT_[A-Z_]+ = '([A-Za-z]+)'", sync)
 assert len(results) == 6, results
 needed |= {"wcf.acp.lootandorder.guildSync.result." + r for r in results}
+# ab 0.15.0: Gruppe für Gildenmitglieder – Abgleich-Ergebnisse, Gründe „nicht wählbar“ (Optionstyp), Fehler der Option
+memberSync = (stage / "files/lib/system/lootandorder/GuildMemberGroupSync.class.php").read_text()
+memberResults = re.findall(r"const RESULT_[A-Z_]+ = '([A-Za-z]+)'", memberSync)
+assert sorted(memberResults) == ["disabled", "groupMissing", "groupNotEligible", "ok"], memberResults
+needed |= {"wcf.acp.lootandorder.guildMemberGroup.result." + r for r in memberResults}
+reasons = re.findall(r"const NOT_ELIGIBLE_[A-Z_]+ = '([A-Za-z]+)'", memberSync)
+assert sorted(reasons) == ["admin", "rights", "type"], reasons
+memberType = (stage / "files/lib/system/option/LootAndOrderGuildMemberGroupOptionType.class.php").read_text()
+assert "'missing'" in memberType and "'notAccessible'" in memberType, "reasons of the option type changed"
+needed |= {"wcf.acp.option.lootandorder_guild_member_group.invalid." + r for r in reasons + ["missing", "notAccessible"]}
+needed |= {"wcf.acp.option.error." + e for e in re.findall(r"UserInputException\(\$option->optionName, '(\w+)'\)", memberType)}
+assert "wcf.acp.option.error.lootAndOrderGroupNotEligible" in needed
 # Ergebnis der Main-Auswahl ("wcf.lootandorder.character.main.{$mainResult}"), Werte aus der Aktion
 main = (stage / "files/lib/action/LootAndOrderCharacterMainAction.class.php").read_text()
 mainResults = re.findall(r"\? '([a-z]+)' : '([a-z]+)'", main)
@@ -219,6 +234,24 @@ assert "BADGES = [self::BADGE_NONE, self::BADGE_LEADERSHIP, self::BADGE_OFFICER]
 needed.discard("wcf.lootandorder.rankBadge")
 needed |= {"wcf.lootandorder.rankBadge." + b + suffix for b in ("leadership", "officer") for suffix in ("", ".title")}
 needed |= {"wcf.acp.option.lootandorder_guild_rank_names.badge." + b for b in badgeConsts.values()}
+# Trophäen-Bedingungen (ab 0.13.0): Core-Phrase „Keine Auswahl“, Fehlermeldungen aus fail(…, '<typ>'), Überschrift
+# des Reiters je Bedingungsgruppe aus objectType.xml; jede Bedingung erbt von der Grundklasse
+needed.discard("wcf.global.noSelection")
+needed.discard("wcf.lootandorder.trophyCondition.error")
+condDir = stage / "files/lib/system/condition"
+errors = set()
+for p in condDir.glob("*.php"):
+    errors |= set(re.findall(r"->fail\([^,()]+, '(\w+)'\)", p.read_text(encoding="utf-8")))
+assert errors >= {"range", "noValidSelection", "levelOrMaxLevel", "required"}, errors
+needed |= {"wcf.lootandorder.trophyCondition.error." + e for e in errors}
+condTypes = [t for t in ET.parse(stage / "package/objectType.xml").getroot().iter(W + "type")
+             if t.find(W + "definitionname").text == "com.woltlab.wcf.condition.trophy"]
+assert len(condTypes) == 8, len(condTypes)
+for t in condTypes:
+    needed.add("wcf.user.condition.conditionGroup." + t.find(W + "conditiongroup").text)
+    cls = t.find(W + "classname").text
+    src = (stage / "files/lib" / (cls[4:].replace("\\", "/") + ".class.php")).read_text(encoding="utf-8")
+    assert "extends AbstractLootAndOrderTrophyCondition" in src, cls
 armoryClass = (stage / "files/lib/system/lootandorder/CharacterArmory.class.php").read_text()
 statuses = re.findall(r"const STATUS_[A-Z_]+ = '([A-Za-z]+)'", armoryClass)
 assert sorted(statuses) == ["error", "idMismatch", "notConfigured", "notFound", "ok"], statuses
