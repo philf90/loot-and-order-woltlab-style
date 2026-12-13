@@ -172,7 +172,8 @@ und die Optionsseite lesend zu prüfen. Archiv SHA-256 `c55a6278…` (167 928 By
 Befund: Um 15:34 stand die Option auf 0 (Abschnitt „0.16.0 auf der Testinstanz“). Ich habe sie nicht geändert: Die
 Prüfskripte öffnen die Seite nur und senden nichts; das Update setzt keine Werte von bestehenden Optionen (lokal nach
 dem Update 0.16.0 → 0.16.1 weiter 0; die Vorgabe ist ohnehin 0). Wer sie zwischen 15:34 und 15:52 eingeschaltet hat,
-ist im ACP nicht protokolliert; Rückfrage an den Inhaber. Nicht zurückgestellt (keine Freigabe).
+ist im ACP nicht protokolliert. Antwort des Inhabers (2026-12-13): „Ja selbst eingeschaltet und URL eingetragen“
+(Redirect-URL der Anmeldung im Blizzard Developer Portal eingetragen, Option von ihm eingeschaltet).
 
 ## 0.16.0 auf der Testinstanz (2026-12-13)
 

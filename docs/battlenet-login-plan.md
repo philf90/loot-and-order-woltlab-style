@@ -350,9 +350,12 @@ ohne die neue Weiterleitungs-URL im Blizzard-Portal führte der Knopf zu einer F
 Client-ID im ACP.
 
 **Roster 0.16.1 (2026-12-13):** Auf Hinweis des Inhabers steht die Redirect-URL jetzt auch direkt bei der Option
-„Anmeldung mit Battle.net erlauben“ („Voraussetzung: …“), nicht nur bei „Client-ID“; lokal getestet, Testinstanz
-braucht das Update (Freigabe).
+„Anmeldung mit Battle.net erlauben“ („Voraussetzung: …“), nicht nur bei „Client-ID“; lokal getestet und auf der
+Testinstanz installiert (2026-12-13).
 
-**Nächste Schritte:** Roster 0.16.1 auf der Testinstanz (Freigabe); Weiterleitungs-URL im Blizzard-Portal durch den Inhaber; Option auf der Testinstanz einschalten
-(Freigabe); echte Anmeldung und Registrierung durch den Inhaber; Feldnamen im ACP lesen (4.8); Abnahme; Zielseite
-(braucht Roster 0.15.0, O2; Freigabe).
+**Stand Testinstanz (2026-12-13):** Roster 0.16.1 und Bewerbungen 0.3.0 installiert; Weiterleitungs-URL im
+Blizzard-Portal vom Inhaber eingetragen und Option von ihm eingeschaltet („Ja selbst eingeschaltet und URL
+eingetragen“).
+
+**Nächste Schritte:** echte Anmeldung (und, wenn gewünscht, Registrierung) durch den Inhaber; danach Feldnamen im ACP
+lesen (4.8, Freigabe); Abnahme; Zielseite (braucht Roster 0.15.0, O2; Freigabe).
