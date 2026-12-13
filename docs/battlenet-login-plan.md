@@ -1,8 +1,9 @@
 # E7: Registrierung und Anmeldung mit Battle.net – Plan
 
-Stand: **2026-12-12**. Status: **entschieden** (D1 am 2026-12-12, Abschnitt 4.7; D2–D7 am 2026-12-12 wie vorgeschlagen, Abschnitt 5); noch
-kein Code. Registrierungseinstellungen beider Systeme lesend geprüft (2026-12-12, Abschnitt 10); nächster Schritt ist
-die Umsetzung (Roster 0.16.0, Bewerbungen 0.3.0; Abgleich mit Roster 0.13.0–0.15.0 in Abschnitt 11). Auftrag des Inhabers
+Stand: **2026-12-13**. Status: **umgesetzt und lokal getestet** (Roster 0.16.0, Bewerbungen 0.3.0; Abschnitt 12),
+noch nicht auf der Testinstanz. Entschieden: D1 am 2026-12-12 (Abschnitt 4.7), D2–D7 am 2026-12-12 wie vorgeschlagen
+(Abschnitt 5); **D8 offen**, vorläufig nach Vorschlag umgesetzt (Abschnitt 11). Registrierungseinstellungen beider
+Systeme lesend geprüft (2026-12-12, Abschnitt 10). Auftrag des Inhabers
 (2026-12-12): „Punkt E7 die Registrierung über Battle.net bitte als Nächstes ausplanen. Planungsdokument dafür erstellen
 und die Ergebnisse als Artefakt präsentieren.“ Herkunft: E7 in `docs/application-concept.md` („ja, gerne später als
 eigener Baustein“), O5 in `docs/guild-plugins-open-items.md`.
@@ -226,7 +227,8 @@ ist damit die Entscheidung; die Alternativen sind verworfen.
 - Ob auf der Zielseite die Schlüssel für reCAPTCHA eingetragen sind: nicht gelesen (Zugangsdaten). Für die
   Battle.net-Registrierung ohne Belang, weil sie kein Captcha zeigt (Befund 5).
 - Ob die Konto-ID einer Region auf allen Regionen gleich ist: nicht belegt; deshalb steht die Region in `authData`.
-- Vorgaben Blizzards zur Gestaltung eines „Mit Battle.net anmelden“-Knopfs: nicht gelesen.
+- Vorgaben Blizzards zur Gestaltung eines „Mit Battle.net anmelden“-Knopfs: nicht gelesen. Umgesetzt ist ein
+  neutraler dunkelgrauer Knopf mit dem Battle.net-Symbol aus Font Awesome (wie der GitHub-Knopf des Core).
 - Aktueller Wortlaut der Blizzard-API-Nutzungsbedingungen (wie schon in `docs/application-concept.md` §8).
 - `User::checkPassword()` mit leerem Passwort (Befund 8): nur relevant, falls D2 anders entschieden wird.
 
@@ -234,7 +236,7 @@ ist damit die Entscheidung; die Alternativen sind verworfen.
 
 1. ~~Entscheidungen D1–D7~~ erledigt (2026-12-12).
 2. ~~Lesend: Registrierungseinstellungen beider Systeme~~ erledigt (2026-12-12, Abschnitt 10).
-3. Roster 0.16.0 und Bewerbungen 0.3.0: Code, Tests, Doku, Versionen.
+3. ~~Roster 0.16.0 und Bewerbungen 0.3.0: Code, Tests, Doku, Versionen~~ erledigt (2026-12-13, lokal; Abschnitt 12).
 4. Abnahme lokal, dann Testinstanz (Freigabe), Weiterleitungs-URL durch den Inhaber, echte Anmeldung durch den
    Inhaber, Zielseite (Freigabe).
 
@@ -299,3 +301,45 @@ gelesen im Diff `972e63b..bf49aae`. Bewerbungs-Paket unverändert (0.2.3).
 
 Umgesetzt wird vorläufig der Vorschlag, weil er keinen Code in 0.15.0 ändert; die Alternative wäre eine kleine
 Änderung in `GuildMemberGroupSync`.
+
+## 12. Umsetzung (2026-12-13)
+
+Roster 0.16.0 und Bewerbungen 0.3.0, gebaut und lokal getestet; Einzelheiten und Nachweise in `docs/roster-package.md`
+(„Versionshinweise 0.16.0“, „Tests 0.16.0“) und `docs/applications-package.md` („Versionshinweise 0.3.0“, „Tests
+0.3.0“). Ende-zu-Ende 71/71 mit nachgestellten Blizzard-Antworten (Guzzle-`MockHandler`), Logiktest 49/49,
+Regressionstests grün. Abschnitt 7 ist bis auf die Zeile „Testinstanz“ abgedeckt.
+
+**Abweichungen vom Entwurf (4.1–4.4):**
+
+| Nr. | Plan | Umsetzung | Grund |
+|---|---|---|---|
+| U1 | Die Anmeldung nutzt vom Roster nur `BlizzardApiClient` und `CharacterStore` (4.1, Ergänzung 1). | Zusätzlich `CharacterData`, `AccountProfileReport`, `GuildRosterSync`, `GuildMemberGroupSync` und `ResponseShape`. | Charaktere lesen, Gildenabgleich und Gruppenabgleich wie bei der Verknüpfung (A2); Feldnamen-Bericht wie `AccountProfileReport`. |
+| U2 | Logik unter `wcf\system\lootandorder\login\`. | `BattleNetLogin` und `LoginResponseReport` dort; die gemeinsamen OAuth-Teile von Verknüpfung und Anmeldung als Trait `wcf\system\lootandorder\TBattleNetOauth`. Aktion und Listener liegen dort, wo der Core sie verlangt (`wcf\action`, `wcf\system\event\listener`). | Verknüpfung und Anmeldung tauschen das Token gleich aus und lesen dieselben Daten; ohne Trait wäre der Code doppelt. Verhalten der Verknüpfung unverändert (Regressionsprüfung im Ende-zu-Ende-Test). |
+| U3 | Hinweis „im Dialog“ beim Trennen auf „Meine Charaktere“ (4.3). | Hinweis als Text auf „Meine Charaktere“, nur für Konten mit Battle.net-Anmeldung. | Der Bestätigungsdialog gehört zum bestehenden Trennen-Knopf; ein fester Hinweis auf der Seite ist ohne Eingriff in den Dialog sichtbar. |
+| U4 | Listener auf `saved` räumt die Sitzungsvariablen ab (4.1). | Der Core räumt sie ab: `changeUser()` vor `saved` behält nur gemeldete Sitzungsvariablen. Der Listener räumt nur ab, wenn er die Registrierung ablehnt. | geprüft im Core 6.2.9 (`RegisterForm`, `SessionHandler::changeUserVirtual()`). |
+| U5 | Knopf mit Symbol `battle-net` (4.1). | Zusätzlich eigene Farbe (dunkelgrau, wie GitHub im Core). | Der Core färbt nur seine eigenen Anbieter; ohne Farbe stand weiße Schrift auf hellem Grund. |
+| U6 | Bewerbung: Übernahme wie E13 (4.4). | Zusätzlich: Eine Anmeldung (`UserLoggedIn`) verwirft die gemerkte Übernahme. | Sonst hätte eine spätere Registrierung im selben Browser die Bewerbung übernommen; Lücke seit 0.2.0, durch E7 öfter erreichbar. |
+
+**Befunde bei der Umsetzung:**
+
+- **Modell A unterliegt D3 nicht:** Ein Konto aus der Battle.net-Registrierung meldet sich immer mit Battle.net an,
+  auch wenn es später Zugang zur Administrationsoberfläche bekommt; es hat kein Kennwort, ein Ausschluss würde es
+  aussperren. Empfehlung: solchen Konten erst nach dem Setzen eines Kennworts (Trennen, „Kennwort vergessen“)
+  Administrationsrechte geben. Ob der Core für ein Konto ohne Kennwort einen zweiten Faktor einrichten lässt: nicht
+  geprüft.
+- **Kennwort:** Der Core speichert für Konten ohne Kennwort einen ungültigen Hash (`Invalid:`), nicht leer;
+  Befund 8 (`checkPassword()` mit leerem Kennwort) ist damit gegenstandslos.
+- **Skriptfehler des Core:** Die Registrierungsseite im Drittanbieter-Modus wirft im Core 6.2.9 zwei Skriptfehler je
+  Aufruf (Kennwort-Skripte ohne Kennwortfeld), gleich mit dem Core-Anbieter GitHub. Kein Fehler dieses Pakets; die
+  Registrierung funktioniert trotzdem.
+- **Knöpfe im Drittanbieter-Modus:** `register.tpl` zeigt die Drittanbieter-Knöpfe auch während einer
+  Battle.net-Registrierung (Core-Verhalten, auch bei GitHub).
+- **D8** ist wie vorgeschlagen umgesetzt (kein Filter): Das neue Konto erfüllt schon vor der E-Mail-Bestätigung die
+  Regel der Gruppe für Gildenmitglieder (Ende-zu-Ende geprüft). Die Entscheidung des Inhabers steht aus.
+- **Einrichtung:** Im Blizzard Developer Portal muss die zweite Weiterleitungs-URL der Aktion
+  `LootAndOrderBattleNetAuth` eingetragen werden (Beschreibung der Client-ID im ACP nennt beide); danach die Option
+  einschalten.
+
+**Nächste Schritte (je mit Freigabe):** Testinstanz (Roster 0.16.0, Bewerbungen 0.3.0, Option an); Weiterleitungs-URL
+durch den Inhaber; echte Anmeldung durch den Inhaber; Feldnamen im ACP lesen (4.8); Abnahme; Zielseite (braucht Roster
+0.15.0, O2).
