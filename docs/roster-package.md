@@ -6,7 +6,8 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
 Stand: **0.17.1 (O6: bei Völkern ohne Zuordnung kein Vorschlag, Entscheidung des Inhabers) gebaut und lokal getestet
-(2026-12-13; Abschnitte „Versionshinweise 0.17.1“ und „Tests 0.17.1“); nicht auf der Testinstanz, nicht abgenommen.**
+(2026-12-13; Abschnitte „Versionshinweise 0.17.1“ und „Tests 0.17.1“) und auf der Testinstanz installiert (2026-12-13,
+Update von Paket 18 von 0.17.0; Abschnitt „0.17.1 auf der Testinstanz“); nicht abgenommen.**
 Davor: **0.17.0 (Volk und Klasse aus der API als Vorschlag für das Avatar-Paket, O6; Plan
 `docs/avatar-suggestion-plan.md`) gebaut und lokal getestet (2026-12-13; Abschnitte „Versionshinweise 0.17.0“ und
 „Tests 0.17.0“) und auf der Testinstanz installiert (2026-12-13, Update von Paket 18; Abschnitt „0.17.0 auf der
@@ -168,6 +169,23 @@ Danach nur lesend geprüft.
 
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
+
+## 0.17.1 auf der Testinstanz (2026-12-13)
+
+Freigabe des Inhabers (2026-12-13, wörtlich): „ja, auf der Testinstanz installieren“.
+
+- **Update 0.17.0 → 0.17.1 (19:43:38–19:44:58 UTC):**
+  - lokal gebautes Paket, SHA-256 `3d891668…090fe8` wie in „Versionshinweise 0.17.1“;
+  - `step=success`, Paketliste 0.17.1, keine Seitenfehler;
+  - POST-Abstand 20 s.
+- **Nachkontrolle, nur lesend (Start 19:45:32 UTC, über 30 s nach dem letzten POST der Installation):**
+  - Paketliste: Avatare 1.1.0, Stil 1.0.2, Roster 0.17.1, Bewerbungen 0.3.0, Trophäen 0.1.0.
+  - Registrierung als Gast: HTTP 200; Volk und Klasse vorhanden, Volk „keine Angabe“; Battle.net-Knopf vorhanden; keine
+    Skriptfehler.
+  - „Meine Charaktere“ mit dem Testkonto: HTTP 200; keine Charaktere, deshalb kein Hinweis (erwartet); keine
+    Skriptfehler.
+  - Nach der Anmeldung keine weiteren POST-Anfragen.
+- **Nicht geprüft:** Vorbelegung und Hinweis mit echtem Battle.net-Konto (zum Test durch den Inhaber).
 
 ## 0.17.0 auf der Testinstanz (2026-12-13)
 
