@@ -170,6 +170,12 @@ Migrationsplan und eigener Freigabe, erst wenn ein Paket Battle.net ohne das Ros
 Auftrag des Inhabers (2026-12-13): „Ja, Prüfung der Feldnamen in den Plan aufnehmen“. Anlass: die Frage, ob sich die
 E-Mail-Adresse doch aus dem Battle.net-Konto lesen lässt (Befund 7).
 
+**Ergebnis (2026-12-13, Testinstanz, echte Anmeldungen des Inhabers, im ACP gelesen nach Freigabe „Ja“):** `userinfo`: `battletag` (string), `id` (int), `sub` (string). `id_token`: `at_hash`, `aud`, `azp`, `battle_tag`,
+`iss`, `jti`, `nonce`, `sub` (string), `exp`, `iat` (int). Felder mit E-Mail-Bezug: **keine**.
+Befund 7 ist damit bestätigt: Battle.net liefert mit diesen Scopes keine E-Mail-Adresse; die Abfrage auf der
+Registrierungsseite und die E-Mail-Bestätigung des Core bleiben nötig. Weitere Scopes für eine E-Mail-Adresse sind bei
+Blizzard nicht dokumentiert gefunden (Befund 7).
+
 - **Was erfasst wird:** nur die **Namen** (und Typen) der Felder in
   1. der Antwort von `/oauth/userinfo` und
   2. dem `id_token` der Token-Antwort, falls Blizzard eines mitschickt (Scope `openid`); gelesen wird nur der Inhalt
@@ -225,7 +231,8 @@ ist damit die Entscheidung; die Alternativen sind verworfen.
 
 ## 8. Offen
 
-- Ob Battle.net doch eine E-Mail-Adresse liefert: wird mit der Prüfung der Feldnamen geklärt (4.8).
+- ~~Ob Battle.net doch eine E-Mail-Adresse liefert~~ geklärt am 2026-12-13 (4.8): **nein**, weder in `userinfo` noch
+  im `id_token` (Scope `openid wow.profile`).
 - ~~Registrierungseinstellungen auf Testinstanz und Zielseite~~ geprüft am 2026-12-12 (Abschnitt 10).
 - Ob auf der Zielseite die Schlüssel für reCAPTCHA eingetragen sind: nicht gelesen (Zugangsdaten). Für die
   Battle.net-Registrierung ohne Belang, weil sie kein Captcha zeigt (Befund 5).
@@ -364,5 +371,7 @@ Battle.net-Konto ohne World of Warcraft erfolgreich. Rückmeldung: Auf der Regis
 Battle.net schon verbunden ist → Roster 0.16.2 (Hinweis „Dein Battle.net-Konto Name#1234 ist verbunden.“ mit Zahl der
 Charaktere, kein Battle.net-Knopf unter dem Formular; `docs/roster-package.md` „Versionshinweise 0.16.2“).
 
-**Nächste Schritte:** Roster 0.16.2 auf der Testinstanz (Freigabe); danach Feldnamen im ACP
-lesen (4.8, Freigabe); Abnahme; Zielseite (braucht Roster 0.15.0, O2; Freigabe).
+**Testinstanz:** Roster 0.16.2 installiert (2026-12-13); Feldnamen gelesen (4.8: keine E-Mail-Adresse).
+
+**Nächste Schritte:** Registrierungsseite mit BattleTag durch den Inhaber ansehen; Abnahme von Roster 0.16.2 und
+Bewerbungen 0.3.0; Zielseite (braucht Roster 0.15.0, O2; Freigabe).

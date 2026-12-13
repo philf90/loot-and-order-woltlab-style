@@ -7,7 +7,8 @@ Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster
 
 Stand: **0.16.2 (Registrierungsseite mit Battle.net: „Dein Battle.net-Konto Name#1234 ist verbunden.“, Zahl der
 Charaktere, kein Battle.net-Knopf unter dem Formular) gebaut und lokal getestet (2026-12-13; Abschnitte „Versionshinweise 0.16.2“ und
-„Tests 0.16.2“); noch nicht auf der Testinstanz.** Davor: **0.16.1 (Redirect-URL der Anmeldung direkt bei der Option „Anmeldung mit Battle.net erlauben“) gebaut und
+„Tests 0.16.2“) und auf der Testinstanz installiert (2026-12-13, Update von Paket 18; Abschnitt „0.16.2 auf der
+Testinstanz“).** Davor: **0.16.1 (Redirect-URL der Anmeldung direkt bei der Option „Anmeldung mit Battle.net erlauben“) gebaut und
 lokal getestet (2026-12-13; Abschnitte „Versionshinweise 0.16.1“ und „Tests 0.16.1“) und auf der Testinstanz installiert
 (2026-12-13, Update von Paket 18; Abschnitt „0.16.1 auf der Testinstanz“).**
 Davor: **0.16.0 (Registrierung und Anmeldung mit Battle.net, E7; Plan `docs/battlenet-login-plan.md`) gebaut und
@@ -158,6 +159,25 @@ Danach nur lesend geprüft.
 
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
+
+## 0.16.2 auf der Testinstanz (2026-12-13)
+
+Freigabe: „Ja“ (2026-12-13) auf die Frage, 0.16.2 als Update von 0.16.1 zu installieren (Optionen unverändert) und danach die ACP-Übersicht „Charaktere (Loot & Order)“ zu lesen. Archiv SHA-256 `0c8f58c4…` (169 097 Byte, = lokal getesteter Build), Konto `claude_test`,
+`LO_POST_GAP_MS=20000`.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 17:35:25 | Startseite (GET) | HTTP 200 |
+| 17:35:37–17:37:42 | Update Paket 18: 0.16.1 → 0.16.2 (`install-package.cjs`) | Fortschritt 0/5/89/95/100, `step=success`; Paketliste 0.16.2; 0 Seitenfehler |
+| 17:38:24 | ACP-Übersicht, Abschnitt „Letzte Anmeldung mit Battle.net“ (nur lesen) | HTTP 200, keine Skriptfehler; Ausgabe mit Maske für BattleTag, lange Zahlen und E-Mail-Adressen: keine Treffer (der Bericht enthält wie vorgesehen keine Werte) |
+
+Ergebnis der Prüfung der Feldnamen (Plan 4.8), aus den echten Anmeldungen des Inhabers mit 0.16.1:
+`userinfo` = `battletag` (string), `id` (int), `sub` (string); `id_token` = `at_hash`, `aud`, `azp`, `battle_tag`,
+`iss`, `jti`, `nonce`, `sub` (string), `exp`, `iat` (int); **Felder mit E-Mail-Bezug: keine**. Battle.net liefert also
+keine E-Mail-Adresse (Plan Befund 7 bestätigt). Option „Anmeldung mit Battle.net“: erlaubt (vom Inhaber eingeschaltet).
+
+Nicht geprüft: die Registrierungsseite mit BattleTag auf der Testinstanz (braucht eine echte Anmeldung mit einem dort
+unbekannten Battle.net-Konto; durch den Inhaber).
 
 ## 0.16.1 auf der Testinstanz (2026-12-13)
 
