@@ -189,3 +189,15 @@ Prüfung danach (Zielseite, nur lesend, 2 POST: Anmeldung und `background-queue-
 - Folgerung (nicht am Mitgliedskonto geprüft): Das Gildenmitglied steht ebenfalls in „Registrierte Benutzer“; da
   „Gildenmitglied“ an 9 und 15 keinen Eintrag hat, sieht es die beiden Foren derzeit sehr wahrscheinlich ebenfalls
   nicht. Abhilfe: an Forum 9 und 15 für „Gildenmitglied“ „Forum sehen“ = Ja (Unterforen erben).
+
+**Nach der Korrektur durch den Inhaber** (Zielseite, 12:58–13:00 UTC, nur lesend; Nicht-GET: Anmeldung,
+`background-queue-perform`, lesendes `ajax-proxy` der ACL):
+
+| Forum | „Registrierte Benutzer“ | „Gildenmitglied“ |
+|---|---|---|
+| Gildenleben (9) | Forum sehen Nein, Forum betreten Nein | Forum sehen Ja, Forum betreten Ja |
+| Taverne (15) | Forum sehen Nein | Forum sehen Ja, Forum betreten Ja |
+
+Je Forum 3 Gruppen mit Einträgen (zusätzlich „Gäste“), keine Einträge einzelner Benutzer. Zugriff: Gast auf
+9, 10, 14, 15, 16, 19 → 403; `lao_bot` (nicht Mitglied) Übersicht 3–8, 19–21, Direktaufruf 9, 10, 14, 15, 16 → 403,
+19 → 200. Sicht eines Gildenmitglieds nicht von hier prüfbar (kein Mitgliedskonto).
