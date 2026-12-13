@@ -5,8 +5,8 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.16.2 (Registrierungsseite mit Battle.net: klarer Hinweis „verbunden“, Zahl der Charaktere, kein
-Battle.net-Knopf unter dem Formular) gebaut und lokal getestet (2026-12-13; Abschnitte „Versionshinweise 0.16.2“ und
+Stand: **0.16.2 (Registrierungsseite mit Battle.net: „Dein Battle.net-Konto Name#1234 ist verbunden.“, Zahl der
+Charaktere, kein Battle.net-Knopf unter dem Formular) gebaut und lokal getestet (2026-12-13; Abschnitte „Versionshinweise 0.16.2“ und
 „Tests 0.16.2“); noch nicht auf der Testinstanz.** Davor: **0.16.1 (Redirect-URL der Anmeldung direkt bei der Option „Anmeldung mit Battle.net erlauben“) gebaut und
 lokal getestet (2026-12-13; Abschnitte „Versionshinweise 0.16.1“ und „Tests 0.16.1“) und auf der Testinstanz installiert
 (2026-12-13, Update von Paket 18; Abschnitt „0.16.1 auf der Testinstanz“).**
@@ -607,19 +607,25 @@ stand weiter der Knopf „Mit Battle.net anmelden“ (Core zeigt die Drittanbiet
 das las sich, als wäre Battle.net noch nicht verbunden. Ohne Charaktere ist der Benutzername leer (D5), ohne
 Erklärung.
 
-- **Hinweis neu** (`wcf.user.3rdparty.lootAndOrderBattleNet.register`, de/en): fett „Dein Battle.net-Konto ist
-  verbunden.“, dann was fehlt (Benutzername für das Forum, E-Mail-Adresse) und dass kein Kennwort nötig ist. Danach je
+- **Hinweis neu** (`wcf.user.3rdparty.lootAndOrderBattleNet.register`, de/en): fett „Dein Battle.net-Konto
+  Name#1234 ist verbunden.“ (ohne BattleTag: „Dein Battle.net-Konto ist verbunden.“), dann was fehlt (Benutzername für das Forum, E-Mail-Adresse) und dass kein Kennwort nötig ist. Danach je
   nach Konto „N World-of-Warcraft-Charaktere gefunden; sie werden nach der Registrierung … verknüpft“ (mit Satz zum
   vorbelegten Benutzernamen, wenn einer vorgeschlagen ist) oder „In diesem Battle.net-Konto wurden keine
   World-of-Warcraft-Charaktere gefunden. Du kannst sie später unter „Meine Charaktere“ verknüpfen.“ Zuletzt, warum die
   E-Mail-Adresse abgefragt wird. Die Werte setzt der Registrierungs-Listener am Ereignis `assignVariables`
-  (`lootAndOrderBattleNetRegister`: Zahl der Charaktere, Benutzername vorgeschlagen ja/nein); BattleTag und andere
-  Kontodaten werden weiter nicht gelesen oder gezeigt.
+  (`lootAndOrderBattleNetRegister`: BattleTag, Zahl der Charaktere, Benutzername vorgeschlagen ja/nein).
+- **BattleTag in der Anzeige** (Entscheidung des Inhabers 2026-12-13: „Das BattleTag anzuzeigen ist der deutlichste und eindeutigste Weg. Bitte umsetzen.“): Die Anmeldeaktion liest
+  `battletag` aus `/oauth/userinfo` und legt sie im Sitzungsobjekt `__oauthUser` ab (`BattleNetLogin::displayBattleTag()`:
+  nur Text, getrimmt, höchstens 64 Zeichen, ohne Steuer- und Formatzeichen, sonst leer). Sie steht **nur** im Hinweis
+  der Registrierungsseite für die Person selbst, wird vom Template escapt und **nicht gespeichert**: nicht im
+  Benutzerkonto, nicht in der Roster-Tabelle, nicht in der Registry. Die Sitzung des Core hält sie, bis die
+  Registrierung abgeschlossen ist (der Core verwirft dann die Sitzungsdaten) oder die Sitzung abläuft. Der Benutzername
+  bleibt davon unberührt (D5: kein Vorschlag aus der BattleTag).
 - **Kein Battle.net-Knopf während einer Registrierung über einen Drittanbieter:** Der Einbau-Baustein zeigt nichts,
   wenn `$isExternalAuthentication` gesetzt ist. Ist er der einzige Knopf, entfällt auch der Trenner „oder“ (Core
   `{hascontent}`). Normale Registrierung und Anmeldeseite unverändert.
 - Keine Datenbankänderung. Update von 0.16.1 über `fromversion="0.*"`.
-- Paket (lokaler Build) 168 660 Byte, SHA-256 `52c746cfd890fa7efdca2790497f9357c4e0fbd88ac43eee247ec3e705435b71`.
+- Paket (lokaler Build) 169 097 Byte, SHA-256 `0c8f58c4cca92e0eb8adc74a895a0563d322fa9a3b101cf96d726ad3b5fcfd11`.
 
 ## Tests 0.16.2 (lokal, 2026-12-13)
 
@@ -628,11 +634,14 @@ Update 0.16.1 → 0.16.2 über das ACP der lokalen Instanz: `step=success`, kein
 
 | Prüfung | Ergebnis |
 |---|---|
-| Ende-zu-Ende (1440 px und iPhone 13) | **85/85** (vorher 73; neu 12) |
-| Registrierung mit 6 Charakteren | Hinweis: „Dein Battle.net-Konto ist verbunden.“, Benutzername und E-Mail-Adresse fehlen, „6 World-of-Warcraft-Charaktere gefunden“, Benutzername vorbelegt; kein Battle.net-Knopf, kein leerer Trenner |
-| Registrierung ohne World of Warcraft (Kontoprofil 404, wie das Testkonto des Inhabers) | Hinweis „verbunden“ und „keine World-of-Warcraft-Charaktere gefunden“, kein Satz zum Vorschlag; Benutzername leer; kein Battle.net-Knopf; Konto angelegt mit `authData`, Roster-Verknüpfung mit 0 Charakteren; spätere Anmeldung mit Battle.net funktioniert |
+| Build | Logiktest `battlenet-login` **56/56** (neu 7 für `displayBattleTag`: Wert, Trimmen, Umlaut, fehlend/kein Text, leer, mehr als 64 Zeichen, Steuer- und Formatzeichen, Markup bleibt Text) |
+| Ende-zu-Ende (1440 px und iPhone 13) | **87/87** (vorher 73; neu 14) |
+| Registrierung mit 6 Charakteren | Hinweis: „Dein Battle.net-Konto Harness#4242 ist verbunden.“ (Testwert), Benutzername und E-Mail-Adresse fehlen, „6 World-of-Warcraft-Charaktere gefunden“, Benutzername vorbelegt; kein Battle.net-Knopf, kein leerer Trenner |
+| Registrierung ohne World of Warcraft und ohne BattleTag (Kontoprofil 404) | Hinweis „Dein Battle.net-Konto ist verbunden.“ ohne Namen und „keine World-of-Warcraft-Charaktere gefunden“, kein Satz zum Vorschlag; Benutzername leer; kein Battle.net-Knopf; Konto angelegt mit `authData`, Roster-Verknüpfung mit 0 Charakteren; spätere Anmeldung mit Battle.net funktioniert |
+| BattleTag mit HTML (`<img src=x onerror=…>#7`) | als Text angezeigt, kein `img`-Element, kein Skript ausgeführt |
+| BattleTag nicht gespeichert | Testwert in keiner Tabelle außer der Sitzungstabelle des Core (`wcf1_user_session`: 1 Zeile einer nicht abgeschlossenen Registrierung als Gegenprobe) |
 | Normale Registrierung | Battle.net-Knopf weiter vorhanden |
-| Darstellung | Bildschirmfotos 1440 px (ohne Charaktere) und iPhone 13 (mit Charakteren) geprüft, keine Überbreite; keine Skriptfehler auf allen geprüften Seiten |
+| Darstellung | Bildschirmfotos 1440 px (mit BattleTag und Charakteren, ohne Charaktere) und iPhone 13 geprüft, keine Überbreite; keine Skriptfehler auf allen geprüften Seiten |
 
 Nicht geprüft: englische Darstellung (nur Build-Prüfung der Phrasen); Testinstanz.
 

@@ -110,5 +110,14 @@ $check($none['idToken'] === null && $none['idTokenPresent'] === false && $none['
 $mail = LoginResponseReport::build(['sub' => '1', 'e_mail' => 'a', 'email_verified' => true], null, true, 1);
 $check($mail['emailFields'] === ['userinfo.e_mail', 'userinfo.email_verified'] && $mail['idTokenPresent'] === true, 'email variants in userinfo; unreadable id_token flagged');
 
+// BattleTag nur zur Anzeige (0.16.2)
+$check(BattleNetLogin::displayBattleTag('Name#1234') === 'Name#1234', 'battleTag: plain value kept');
+$check(BattleNetLogin::displayBattleTag("  Näme#1  ") === 'Näme#1', 'battleTag: trimmed, umlaut kept');
+$check(BattleNetLogin::displayBattleTag(null) === '' && BattleNetLogin::displayBattleTag(1234) === '' && BattleNetLogin::displayBattleTag(['a']) === '', 'battleTag: missing or not a string -> empty');
+$check(BattleNetLogin::displayBattleTag('') === '' && BattleNetLogin::displayBattleTag('   ') === '', 'battleTag: empty -> empty');
+$check(BattleNetLogin::displayBattleTag(str_repeat('a', 65)) === '' && BattleNetLogin::displayBattleTag(str_repeat('a', 64)) === str_repeat('a', 64), 'battleTag: more than 64 characters -> empty');
+$check(BattleNetLogin::displayBattleTag("Name\n#1") === '' && BattleNetLogin::displayBattleTag("Name\u{202E}#1") === '', 'battleTag: control or format characters -> empty');
+$check(BattleNetLogin::displayBattleTag('<b>x</b>#1') === '<b>x</b>#1', 'battleTag: markup left as text (escaped by the template)');
+
 echo $failed === 0 ? "battlenet-login: {$checks} checks – OK\n" : "battlenet-login: {$failed} of {$checks} checks failed\n";
 exit($failed === 0 ? 0 : 1);

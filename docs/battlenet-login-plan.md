@@ -133,7 +133,9 @@ Sitzungsvariable wie „Konto anlegen und Bewerbung übernehmen“ (E13) und lei
 ### 4.5 Datenschutz
 
 - Neu gespeichert wird nur `authData` (Konto-ID, die die Rostertabelle schon heute führt). BattleTag und Token werden
-  nicht gespeichert.
+  nicht gespeichert. Ab Roster 0.16.2 zeigt die Registrierungsseite die BattleTag der Person selbst an („Dein
+  Battle.net-Konto Name#1234 ist verbunden.“; Inhaber 2026-12-13: „Das BattleTag anzuzeigen ist der deutlichste und eindeutigste Weg. Bitte umsetzen.“); sie liegt dafür nur in der Sitzung, bis
+  die Registrierung abgeschlossen ist oder die Sitzung abläuft.
 - Der Text der Datenschutzerklärung (Inhaber) sollte die Anmeldung mit Battle.net nennen.
 
 ### 4.6 Einrichtung durch den Inhaber
@@ -359,8 +361,8 @@ eingetragen“).
 
 **Erster echter Test (Inhaber, 2026-12-13):** Ausschluss (Modell B, Konto mit ACP-Zugang oder zweitem Faktor) und Registrierung mit einem
 Battle.net-Konto ohne World of Warcraft erfolgreich. Rückmeldung: Auf der Registrierungsseite war nicht eindeutig, dass
-Battle.net schon verbunden ist → Roster 0.16.2 (Hinweis „verbunden“ mit Zahl der Charaktere, kein Battle.net-Knopf
-unter dem Formular; `docs/roster-package.md` „Versionshinweise 0.16.2“).
+Battle.net schon verbunden ist → Roster 0.16.2 (Hinweis „Dein Battle.net-Konto Name#1234 ist verbunden.“ mit Zahl der
+Charaktere, kein Battle.net-Knopf unter dem Formular; `docs/roster-package.md` „Versionshinweise 0.16.2“).
 
 **Nächste Schritte:** Roster 0.16.2 auf der Testinstanz (Freigabe); danach Feldnamen im ACP
 lesen (4.8, Freigabe); Abnahme; Zielseite (braucht Roster 0.15.0, O2; Freigabe).

@@ -36,7 +36,8 @@ use wcf\util\UserUtil;
  *
  * Angemeldete Benutzer werden zu „Meine Charaktere“ geleitet (dort ist die Verknüpfung). Der Anbietername
  * `lootAndOrderBattleNet` passt zu diesem Controller (`LostPasswordForm` leitet Konten mit `authData` hierher).
- * Benutzer-Token, BattleTag und Werte der Antworten werden nicht gespeichert; LoginResponseReport hält nur Feldnamen
+ * Benutzer-Token, BattleTag und Werte der Antworten werden nicht gespeichert (die BattleTag liegt ab 0.16.2 nur für
+ * die Anzeige auf der Registrierungsseite in der Sitzung); LoginResponseReport hält nur Feldnamen
  * und Typen fest (4.8).
  *
  * Redirect-URL für den Blizzard-API-Client: Link auf diesen Controller (Beschreibung der Option „Client-ID“).
@@ -94,9 +95,11 @@ final class LootAndOrderBattleNetAuthAction extends AbstractOauth2AuthAction
 
         return new OauthUser([
             '__id' => $accountID,
-            // Pflichtfeld der Core-Klasse; die BattleTag wird weder gelesen noch gespeichert
+            // Pflichtfeld der Core-Klasse; fester Wert (die BattleTag ist kein Benutzername, D5)
             '__username' => 'Battle.net',
             'characters' => $profile['characters'],
+            // ab 0.16.2 nur zur Anzeige auf der Registrierungsseite; liegt in der Sitzung, nicht im Benutzerkonto
+            'battleTag' => BattleNetLogin::displayBattleTag($userInfo['battletag'] ?? null),
         ]);
     }
 

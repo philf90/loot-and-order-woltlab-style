@@ -101,9 +101,28 @@ final class BattleNetLogin
     }
 
     /**
+     * BattleTag aus `/oauth/userinfo` nur zur Anzeige auf der Registrierungsseite („Dein Battle.net-Konto Name#1234 ist
+     * verbunden.“, Wunsch des Inhabers 2026-12-13). Leer, wenn das Feld fehlt, kein Text ist, leer ist, länger als
+     * 64 Zeichen ist oder Steuerzeichen enthält. Escaping übernimmt das Template; gespeichert wird die BattleTag nicht.
+     */
+    public static function displayBattleTag(mixed $value): string
+    {
+        if (!\is_string($value)) {
+            return '';
+        }
+        $value = \trim($value);
+        if ($value === '' || \mb_strlen($value) > 64 || \preg_match('/[\p{Cc}\p{Cf}]/u', $value) !== 0) {
+            return '';
+        }
+
+        return $value;
+    }
+
+    /**
      * Vorschlag für den Benutzernamen (D5): Name des Gildencharakters mit der höchsten Stufe (bei gleicher Stufe der
      * alphabetisch erste Name), sonst leer. Ist der Name für die Registrierung nicht nutzbar (`$isUsable`, z. B. zu
-     * kurz, nicht erlaubt oder vergeben), bleibt das Feld leer. Die BattleTag wird nie verwendet.
+     * kurz, nicht erlaubt oder vergeben), bleibt das Feld leer. Die BattleTag wird dafür nie verwendet (sie würde als
+     * Benutzername öffentlich).
      *
      * @param list<array{blizzardCharacterID: int, name: string, level: int}> $characters Charaktere des Kontos
      * @param list<int> $guildCharacterIDs blizzardCharacterIDs mit Gildenrang

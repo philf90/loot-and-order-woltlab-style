@@ -16,9 +16,10 @@ use wcf\util\HtmlString;
 /**
  * Registrierung mit Battle.net (E7, Roster 0.16.0, Plan 4.2 Schritt 8) an drei Ereignissen von RegisterForm:
  *
- * - `assignVariables` (ab 0.16.2): Zahl der gefundenen Charaktere und ob ein Benutzername vorgeschlagen ist, für den
- *   Hinweis oben auf der Registrierungsseite (`wcf.user.3rdparty.lootAndOrderBattleNet.register`). Rückmeldung des
- *   Inhabers zum ersten echten Test: Ohne diese Angaben war nicht eindeutig, dass Battle.net schon verbunden ist.
+ * - `assignVariables` (ab 0.16.2): BattleTag, Zahl der gefundenen Charaktere und ob ein Benutzername vorgeschlagen
+ *   ist, für den Hinweis oben auf der Registrierungsseite (`wcf.user.3rdparty.lootAndOrderBattleNet.register`).
+ *   Rückmeldung des Inhabers zum ersten echten Test: Ohne diese Angaben war nicht eindeutig, dass Battle.net schon
+ *   verbunden ist. Die BattleTag stammt aus der Sitzung (`__oauthUser`) und wird nicht gespeichert.
  * - `registerVia3rdParty` (vor dem Anlegen): setzt `authData` (der Core tut das nur für seine vier Anbieter, Befund 6).
  *   Prüft erneut, ob die Option noch an ist und das Battle.net-Konto weder als `authData` noch im Roster vergeben ist;
  *   sonst bricht die Registrierung ab (ein Konto ohne Passwort und ohne `authData` darf nicht entstehen, Befund 8).
@@ -65,6 +66,9 @@ final class LootAndOrderBattleNetRegisterListener implements IParameterizedEvent
         $characters = $oauthUser instanceof OauthUser ? $oauthUser['characters'] : null;
         WCF::getTPL()->assign('lootAndOrderBattleNetRegister', [
             'characters' => \is_array($characters) ? \count($characters) : 0,
+            'battleTag' => $oauthUser instanceof OauthUser
+                ? BattleNetLogin::displayBattleTag($oauthUser['battleTag'])
+                : '',
             'usernameSuggested' => (string)WCF::getSession()->getVar('__username') !== '',
         ]);
     }
