@@ -114,6 +114,7 @@ php tests/roster/armory-image-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/game-data-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/trophy-condition-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/battlenet-login-test.php "$STAGE/files/lib" | tail -1
+php tests/roster/avatar-suggestion-test.php "$STAGE/files/lib" | tail -1
 # Stil-Dateien: der StyleCompiler nimmt nur style/<name>.scss aus dem Datei-Log (StyleCompiler::getFiles, 6.2.9)
 for f in "$STAGE"/files/style/*; do
 	[[ "$(basename "$f")" =~ ^[a-zA-Z0-9.-]+\.scss$ ]] || fail "style file not compiled by WoltLab: $f"
@@ -165,6 +166,9 @@ needed -= {"wcf.user.menu.profile", "wcf.lootandorder", "wcf.lootandorder.class"
 # Phrasen des Core (Elternknoten im ACP-Menü, Spaltentitel); Präfix der dynamischen Abgleich-Ergebnisse
 needed -= {"wcf.acp.menu.link.user.management", "wcf.user.username", "wcf.acp.lootandorder.guildSync.result", "wcf.page.pageNo",
            "wcf.acp.lootandorder.guildMemberGroup.result"}
+# ab 0.17.0 (AvatarProfile::getLabel()): „keine Angabe“ des Core; Präfix der Auswahlwerte des Avatar-Pakets
+# (wcf.user.option.lootAndOrderRace.* / lootAndOrderClass.*, dort definiert und nur bei installiertem Paket genutzt)
+needed -= {"wcf.global.noDeclaration", "wcf.user.option"}
 # Optionen: Kategorien, Optionen, Auswahlwerte
 opt = ET.parse(stage / "package/option.xml").getroot()
 for c in opt.iter(W + "category"):

@@ -6,6 +6,8 @@ use wcf\action\LootAndOrderBattleNetAuthAction;
 use wcf\data\user\User;
 use wcf\form\RegisterForm;
 use wcf\system\exception\NamedUserException;
+use wcf\system\lootandorder\AvatarProfile;
+use wcf\system\lootandorder\AvatarSuggestion;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterStore;
 use wcf\system\lootandorder\login\BattleNetLogin;
@@ -14,8 +16,11 @@ use wcf\system\WCF;
 use wcf\util\HtmlString;
 
 /**
- * Registrierung mit Battle.net (E7, Roster 0.16.0, Plan 4.2 Schritt 8) an drei Ereignissen von RegisterForm:
+ * Registrierung mit Battle.net (E7, Roster 0.16.0, Plan 4.2 Schritt 8) an vier Ereignissen von RegisterForm:
  *
+ * - `readData` (ab 0.17.0, O6, docs/avatar-suggestion-plan.md): belegt Volk und Klasse des Avatar-Pakets mit dem
+ *   Gildencharakter der höchsten Stufe vor (wie den Benutzernamen, D5), nur beim ersten Aufruf (ohne POST) und nur
+ *   leere Felder. Der Core setzt danach in AbstractOptionListForm::readData() nur noch fehlende Werte auf die Vorgabe.
  * - `assignVariables` (ab 0.16.2): BattleTag, Zahl der gefundenen Charaktere und ob ein Benutzername vorgeschlagen
  *   ist, für den Hinweis oben auf der Registrierungsseite (`wcf.user.3rdparty.lootAndOrderBattleNet.register`).
  *   Rückmeldung des Inhabers zum ersten echten Test: Ohne diese Angaben war nicht eindeutig, dass Battle.net schon
@@ -42,12 +47,19 @@ final class LootAndOrderBattleNetRegisterListener implements IParameterizedEvent
     private static ?array $pending = null;
 
     /**
+     * Volk oder Klasse wurden in dieser Anfrage vorbelegt (für den Hinweis, ab 0.17.0).
+     */
+    private static bool $avatarPrefilled = false;
+
+    /**
      * @param RegisterForm $eventObj
      */
     #[\Override]
     public function execute($eventObj, $className, $eventName, array &$parameters)
     {
-        if ($eventName === 'assignVariables') {
+        if ($eventName === 'readData') {
+            $this->prefillAvatar($eventObj);
+        } elseif ($eventName === 'assignVariables') {
             $this->assign($eventObj);
         } elseif ($eventName === 'registerVia3rdParty') {
             $this->prepare($eventObj);
@@ -70,7 +82,67 @@ final class LootAndOrderBattleNetRegisterListener implements IParameterizedEvent
                 ? BattleNetLogin::displayBattleTag($oauthUser['battleTag'])
                 : '',
             'usernameSuggested' => (string)WCF::getSession()->getVar('__username') !== '',
+            'avatarPrefilled' => self::$avatarPrefilled,
         ]);
+    }
+
+    private function prefillAvatar(RegisterForm $form): void
+    {
+        self::$avatarPrefilled = false;
+        if (
+            !empty($_POST)
+            || !$form->isExternalAuthentication
+            || WCF::getSession()->getVar('__3rdPartyProvider') !== BattleNetLogin::PROVIDER
+            || AvatarProfile::getOptions(false) === null
+            || !isset($form->optionHandler->options[AvatarSuggestion::RACE_OPTION])
+            || !isset($form->optionHandler->options[AvatarSuggestion::CLASS_OPTION])
+        ) {
+            return;
+        }
+
+        $oauthUser = WCF::getSession()->getVar('__oauthUser');
+        $characters = $oauthUser instanceof OauthUser ? $oauthUser['characters'] : null;
+        if (!\is_array($characters) || $characters === []) {
+            return;
+        }
+
+        $guild = \array_flip(CharacterStore::getGuildCharacterIDs(
+            BlizzardApiClient::getRegion(),
+            \array_column($characters, 'blizzardCharacterID')
+        ));
+        $rows = [];
+        foreach ($characters as $character) {
+            $rows[] = [
+                'name' => (string)$character['name'],
+                'level' => (int)$character['level'],
+                'isMain' => false,
+                'inGuild' => isset($guild[$character['blizzardCharacterID']]),
+            ];
+        }
+        $key = AvatarSuggestion::pickCharacter($rows);
+        if ($key === null) {
+            return;
+        }
+
+        $rules = AvatarProfile::getRules();
+        $values = $form->optionHandler->getOptionValues();
+        $current = [
+            'race' => (string)($values[AvatarSuggestion::RACE_OPTION] ?? AvatarSuggestion::NONE),
+            'class' => (string)($values[AvatarSuggestion::CLASS_OPTION] ?? AvatarSuggestion::NONE),
+        ];
+        $prefill = AvatarSuggestion::prefill(
+            AvatarSuggestion::fromIDs((int)$characters[$key]['raceID'], (int)$characters[$key]['classID'], $rules),
+            $current,
+            $rules
+        );
+        if ($prefill === $current) {
+            return;
+        }
+
+        $values[AvatarSuggestion::RACE_OPTION] = $prefill['race'];
+        $values[AvatarSuggestion::CLASS_OPTION] = $prefill['class'];
+        $form->optionHandler->setOptionValues($values);
+        self::$avatarPrefilled = true;
     }
 
     private function prepare(RegisterForm $form): void

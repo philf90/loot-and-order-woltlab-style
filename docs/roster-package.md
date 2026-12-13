@@ -5,7 +5,9 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.16.2 (Registrierungsseite mit Battle.net: „Dein Battle.net-Konto Name#1234 ist verbunden.“, Zahl der
+Stand: **0.17.0 (Volk und Klasse aus der API als Vorschlag für das Avatar-Paket, O6; Plan
+`docs/avatar-suggestion-plan.md`) gebaut und lokal getestet (2026-12-13; Abschnitte „Versionshinweise 0.17.0“ und
+„Tests 0.17.0“); nicht auf der Testinstanz, nicht abgenommen.** Davor: **0.16.2 (Registrierungsseite mit Battle.net: „Dein Battle.net-Konto Name#1234 ist verbunden.“, Zahl der
 Charaktere, kein Battle.net-Knopf unter dem Formular) gebaut und lokal getestet (2026-12-13; Abschnitte „Versionshinweise 0.16.2“ und
 „Tests 0.16.2“) und auf der Testinstanz installiert (2026-12-13, Update von Paket 18; Abschnitt „0.16.2 auf der
 Testinstanz“), vom Inhaber abgenommen (2026-12-13, „Abgenommen. PR öffnen, beobachten und mergen wenn grün“), veröffentlicht (PR #30,
@@ -659,6 +661,74 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.17.0 (2026-12-13)
+
+Offener Punkt O6, Plan `docs/avatar-suggestion-plan.md`, vom Inhaber freigegeben (2026-12-13, „O6-Plan wie
+vorgeschlagen freigegeben“; A1–A4). Das Avatar-Paket bleibt unverändert (A1); ohne dessen Benutzeroptionen
+`lootAndOrderRace` und `lootAndOrderClass` ändert sich nichts.
+
+- **Logik** `wcf\system\lootandorder\AvatarSuggestion` (ohne Core prüfbar):
+  - **Zuordnung:**
+    - Klassen-ID → Wert: 1 `warrior`, 2 `paladin`, 3 `hunter`, 4 `rogue`, 5 `priest`, 7 `shaman`, 8 `mage`,
+      9 `warlock`, 11 `druid`.
+    - Volks-ID → Wert: 2 `orc`, 5 `undead`, 6 `tauren`, 8 `troll`, 96 `skyborne`.
+    - Ohne Zuordnung (A4): Völker 1, 3, 4, 7, 95. Dann wird nur die Klasse vorgeschlagen; ohne Zuordnung der Klasse nur
+      das Volk.
+  - **Nicht erlaubte Kombination** (`CharacterRules::isAllowed()` des Avatar-Pakets, wenn installiert): nur das Volk.
+  - **Charakter (A2):** der Main-Charakter, sonst der Gildencharakter der höchsten Stufe (bei gleicher Stufe der
+    alphabetisch erste Name, wie beim Benutzernamen D5), sonst kein Vorschlag.
+- **Registrierung mit Battle.net (A3):** Der Registrierungs-Listener hört zusätzlich auf `readData`.
+  - Beim ersten Aufruf (ohne POST) belegt er Volk und Klasse mit dem Gildencharakter der höchsten Stufe aus der Sitzung
+    vor, nur leere Felder; die Person kann beides ändern.
+  - Der Hinweis oben ergänzt dann „Volk und Klasse weiter unten sind mit deinem Gildencharakter der höchsten Stufe
+    vorbelegt; du kannst sie ändern.“
+  - Normale Registrierung unverändert.
+- **„Meine Charaktere“ (A3):** Hinweis mit Knopf, nur wenn das gespeicherte Profil vom Vorschlag abweicht, z. B.
+  „Vorschlag aus deinem Main-Charakter <Name>: Volk „Troll“, Klasse „Priester“. Im Profil übernehmen? Der
+  Standard-Avatar richtet sich nach der Klasse.“
+  - Der Hinweis nennt genau die Werte, die gespeichert würden. Ein Feld ohne Vorschlag behält seinen Wert, außer die
+    Kombination wäre dann nicht erlaubt; dann steht es auf „keine Angabe“.
+  - Der Knopf ruft die neue Aktion `LootAndOrderAvatarSuggestionAction` auf: nur POST mit Sicherheitstoken. Sie
+    berechnet den Vorschlag selbst neu (keine Werte aus der Anfrage) und speichert beide Felder über `UserAction`
+    (`update`, `options`).
+  - Keine Anzeige, wenn eine der Optionen im ACP deaktiviert oder für den Benutzer selbst nicht bearbeitbar ist.
+- Profileditor und ACP-Formulare unverändert. Nichts wird ohne Zutun der Person gespeichert.
+- Neue Phrasen `wcf.lootandorder.avatarSuggestion`, `.button`, `.saved` (de/en); Hinweis der Registrierung erweitert.
+- **Build:**
+  - Logiktest `tests/roster/avatar-suggestion-test.php`.
+  - Die Phrasenprüfung nimmt `wcf.global.noDeclaration` (Core) und den Präfix `wcf.user.option` (Auswahlwerte des
+    Avatar-Pakets) aus.
+- Keine Datenbankänderung. Update von 0.16.2 über `fromversion="0.*"`; `eventListener.xml` bekommt `readData` (lokal
+  nach dem Update geprüft).
+- Paket (lokaler Build) 173 578 Byte, SHA-256 `6b40ce439c58493527806dd4df3ca7dfdd08e50b2d4bc4caf19e06605645909d`.
+
+## Tests 0.17.0 (lokal, 2026-12-13)
+
+Update 0.16.2 → 0.17.0 über das ACP der lokalen Instanz: `step=success`, keine Seitenfehler. Danach Avatar-Paket 1.1.0
+lokal installiert (`step=success`). Blizzard-Antworten nachgestellt wie in „Tests 0.16.0“ (Testkonten, Testcharaktere
+M01–M08 und X02–X06).
+
+| Prüfung | Ergebnis |
+|---|---|
+| Build | alle Roster-Logiktests grün; neu `avatar-suggestion` **275/275**: alle Zuordnungen gegen die Sprachvariablen und `userOption.xml`; alle 45 Kombinationen aus 5 Völkern und 9 Klassen gegen `CharacterRules` (28 erlaubt); Charakterwahl; Zielwerte immer erlaubt; Vorbelegung überschreibt nie belegte Felder |
+| Teil A, ohne Avatar-Paket (1440 px) | **11/11**: Registrierung mit Battle.net wie in 0.16.2 (keine Felder, kein neuer Satz, Benutzername vorbelegt, Konto mit 6 Charakteren angelegt); „Meine Charaktere“ ohne Hinweis; Aktion mit Token leitet nur zurück |
+| Teil B, mit Avatar-Paket (1440 px und iPhone 13) | **27/27** (zwei Erwartungen im Testskript korrigiert: Der Name im Hinweis ist der Charaktertitel mit Nachnamen wie auf den anderen Seiten) |
+| Registrierung mit Battle.net | Volk `undead` („Untote“) und Klasse `paladin` vorbelegt (M01), Klasse sichtbar; Satz im Hinweis; geänderte Klasse (Priester) wird gespeichert |
+| Registrierung ohne Battle.net | beide Felder „keine Angabe“, Klasse ausgeblendet |
+| „Meine Charaktere“ | ohne Main: Gildencharakter höchster Stufe M05 (Troll/Priester); Klick speichert, Erfolgsmeldung, Hinweis weg, Avatar `priest.png`; Main M07: Tauren/Druide; Tauren-Magier (nicht erlaubt): nur Volk, Klasse „keine Angabe“; Volk 95 mit Krieger: nur Klasse, Volk bleibt |
+| Schutz | POST ohne Token 400, GET 404, nichts gespeichert; Option deaktiviert oder nur für Administratoren bearbeitbar: kein Hinweis |
+| Darstellung | Bildschirmfotos 1440 px und iPhone 13 geprüft, keine Überbreite; keine Skriptfehler, kein HTTP 5xx |
+
+Nicht geprüft: englische Darstellung (nur Build-Prüfung der Phrasen); Profileditor des Avatar-Pakets (Code
+unverändert); Testinstanz.
+
+Befund bei der Vorbereitung (nur lokale Instanz, behoben): Beim Zurücksetzen der lokalen Datenschutzseite am
+2026-12-13 enthielt der eingespielte Teil-Dump `DROP TABLE wcf1_page_content` und nur die Zeilen von Seite 51. Die
+übrigen Seiteninhalte fehlten lokal (Startseite 404, Anmeldung und Registrierung 500 „Missing 'url' attribute“). Sie
+sind aus der lokalen Sicherung vom 2026-12-13 17:28 UTC wiederhergestellt (117 Zeilen wie dort; die vom Update neu
+angelegten Roster- und Bewerbungsseiten blieben). Die Zielseite war nicht betroffen: Dort wurde nur über das ACP
+gearbeitet.
 
 ## Versionshinweise 0.16.2 (2026-12-13)
 
