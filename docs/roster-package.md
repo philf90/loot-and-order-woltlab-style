@@ -8,7 +8,9 @@ Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster
 Stand: **0.14.0 (Spalte „Zuletzt online“ im Gilden-Roster mit eigenem Gruppenrecht) gebaut und lokal getestet
 (2026-12-12; Abschnitte „Versionshinweise 0.14.0“ und „Tests 0.14.0“) und auf der Testinstanz installiert
 (2026-12-12, Update von Paket 18; Abschnitt „0.14.0 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-13,
-„Ja abgenommen. PR öffnen, beobachten und mergen wenn grün“).** Davor: **0.13.0 (acht Trophäen-Bedingungen für das Trophäensystem des Core, Reiter „Loot & Order“; Schutz bei der
+„Ja abgenommen. PR öffnen, beobachten und mergen wenn grün“), veröffentlicht (PR #26, `releases/roster/0.14.0/`, Tag
+`roster-v0.14.0`) und auf der Zielseite installiert (2026-12-13, Update von Paket 13 von 0.13.0; Abschnitt „0.14.0 auf
+der Zielseite“).** Davor: **0.13.0 (acht Trophäen-Bedingungen für das Trophäensystem des Core, Reiter „Loot & Order“; Schutz bei der
 Deinstallation) gebaut und lokal getestet (2026-12-12; Abschnitte „Versionshinweise 0.13.0“ und „Tests 0.13.0“) und auf
 der Testinstanz installiert (2026-12-12, Update von Paket 18; Abschnitt „0.13.0 auf der Testinstanz“), vom Inhaber
 abgenommen (2026-12-12, „Eigenes Paket und 128 px bestätigt, beide abgenommen, PR öffnen“), veröffentlicht (PR #23,
@@ -140,6 +142,22 @@ Danach nur lesend geprüft.
 
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
+
+## 0.14.0 auf der Zielseite (2026-12-13)
+
+Freigabe: „Ja auch auf der Zielseite installieren“ (2026-12-13), nach Abnahme, Merge von PR #26 (Merge-Commit
+`7163905`) und Release (Lauf 49077587543, Commit `ccd454b`). Archiv aus `releases/roster/0.14.0/`, `sha256sum -c` OK,
+SHA-256 `6b95ee4b…` = lokal getestetes, auf der Testinstanz installiertes und abgenommenes Archiv. Update auf
+`https://lootandorder.de` mit `scripts/testenv/install-package.cjs`, Anmeldung `lao_bot`, `LO_POST_GAP_MS=20000`.
+Ausgegeben wurden nur Zählwerte, keine Namen; im ACP wurde außer der Installation nichts gespeichert (auch kein
+Gruppenrecht: „Zuletzt online“ sehen dort per Vorgabe nur Administratorgruppen).
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 06:50:28 | Startseite als Gast (GET) | HTTP 200, keine Wartungsseite |
+| 06:50:32–06:53:06 | Update Paket 13: 0.13.0 → 0.14.0 | Installationsschritte je mit HTTP 200 und 20 s Abstand (Fortschritt 0/5/15/90/95/100), `step=success`; Paketliste 0.14.0; 0 Seitenfehler |
+| 06:53 | Gast, nur GET | Gilden-Roster 200 mit 7 Zeilen, Spalten Name … Spieler, **keine** Spalte „Zuletzt online“, 0 Zeitangaben; „Himmelsgeborener“ vorhanden, „Windformer“ nirgends; kein waagerechter Überlauf (1440 px); 0 Skriptfehler |
+| 06:53–07:08 | `lao_bot` (nach der Anmeldung nur GET, alle 5 Minuten) | Spalte „Zuletzt online“ vorhanden; gefüllt 06:53 6 von 7, 07:08 7 von 7 (rund 16 Minuten nach dem Update) |
 
 ## 0.14.0 auf der Testinstanz (2026-12-12)
 
