@@ -12,12 +12,12 @@ nicht geprüft oder nicht entschieden.
 
 | Nr. | Punkt | Priorität (§4) | Stand | Nächster Schritt |
 |---|---|---|---|---|
-| O1 | Raid-Anmeldung mit Rolle im Kalender | 2 | Machbarkeit geprüft (§2.7), kein Code | technische Restfragen lesend klären, Plan zur Freigabe |
+| O1 | Raid-Anmeldung mit Rolle im Kalender | 2 | Machbarkeit geprüft (§2.7), kein Code | in eigener Session (Inhaber 2026-12-13); Übergabe `docs/o1-handover.md` |
 | O2 | Gildenrang → Benutzergruppe | 2 | Gruppe „Gildenmitglied“ mit Weg C (Roster 0.15.0) umgesetzt; auf Testinstanz und Zielseite installiert und eingestellt (Zielseite durch den Inhaber, lesend bestätigt 2026-12-13) | Rang → Gruppe (mehrere Gruppen je Rang) nur auf Wunsch |
 | O3 | Discord-Anbindung | 3 (kaufen) | entfällt vorerst (Inhaber 2026-12-13) | – |
 | O4 | Anzeigen: Level-Fortschritt, Berufe-Verzeichnis, Gilden-Erfolge/-Aktivität | 3 | B1, L1, L2 (0.10.0), B2 Rezeptsuche (0.11.x), Rang-Badges (0.12.0) veröffentlicht und auf der Zielseite installiert (2026-12-11) | erledigt: Offiziersränge vom Inhaber eingestellt, Rezeptdaten auf der Zielseite vorhanden (beides lesend geprüft 2026-12-12, `docs/roster-package.md` „Nachprüfung 2026-12-12“); E2/E3 nur auf Wunsch |
 | O5 | Bewerbungen: Battle.net-Registrierung (E7), Rechte für registrierte Bewerber (E8) | – | E7 umgesetzt (Roster 0.16.2, Bewerbungen 0.3.0), veröffentlicht (PR #30) und auf der Zielseite installiert, Option an, Datenschutzerklärung ergänzt (2026-12-13) | E7: erste echte Anmeldung auf der Zielseite (Inhaber); Platzhalter der Datenschutzerklärung (Inhaber); E8: erst auf Wunsch |
-| O6 | Avatar-Paket: Klasse aus der API statt aus dem Profilfeld | – | nicht entschieden (§3) | Entscheidung, welche Quelle gilt |
+| O6 | Avatar-Paket: Klasse aus der API statt aus dem Profilfeld | – | entschieden 2026-12-13: API als Vorschlag | Plan `docs/avatar-suggestion-plan.md` (A1–A4) zur Freigabe |
 | O7 | Guides als Artikel | 1 | Kategorien angelegt | Inhalte (Redaktion, kein Code) |
 | O8 | Ungetestete Fälle | – | offen | bei Gelegenheit mit echten Konten |
 | O9 | Betrieb der Zielseite im Wartungsmodus | – | Wartungsmodus seit 2026-12-11 aus; Cronjobs geprüft 2026-12-13: alle erfolgreich, aber nur bei Besuchern (Lücken bis 8½ h) | optional Cron-Aufruf beim Hoster (Inhaber) |
@@ -166,7 +166,8 @@ Testinstanz“); Offiziersränge dort noch nicht gewählt; abgenommen („Beide 
 ## O6 Avatar-Paket und API
 
 Das Avatar-Paket fragt Volk und Klasse manuell ab; mit verknüpftem Main-Charakter könnten beide aus der API kommen
-(§3, „Synergie“). **Offen:** welche Quelle gilt (Profilfeld, API oder API als Vorschlag).
+(§3, „Synergie“). **Entschieden 2026-12-13 (Inhaber):** „O6: Deine Empfehlung ist akzeptiert.“, also API als Vorschlag;
+Plan mit Befunden und Entscheidungen A1–A4: `docs/avatar-suggestion-plan.md` (zur Freigabe, kein Code).
 
 ## O7 Guides als Artikel
 
