@@ -7,7 +7,8 @@ Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster
 
 Stand: **0.17.0 (Volk und Klasse aus der API als Vorschlag für das Avatar-Paket, O6; Plan
 `docs/avatar-suggestion-plan.md`) gebaut und lokal getestet (2026-12-13; Abschnitte „Versionshinweise 0.17.0“ und
-„Tests 0.17.0“); nicht auf der Testinstanz, nicht abgenommen.** Davor: **0.16.2 (Registrierungsseite mit Battle.net: „Dein Battle.net-Konto Name#1234 ist verbunden.“, Zahl der
+„Tests 0.17.0“) und auf der Testinstanz installiert (2026-12-13, Update von Paket 18; Abschnitt „0.17.0 auf der
+Testinstanz“); nicht abgenommen.** Davor: **0.16.2 (Registrierungsseite mit Battle.net: „Dein Battle.net-Konto Name#1234 ist verbunden.“, Zahl der
 Charaktere, kein Battle.net-Knopf unter dem Formular) gebaut und lokal getestet (2026-12-13; Abschnitte „Versionshinweise 0.16.2“ und
 „Tests 0.16.2“) und auf der Testinstanz installiert (2026-12-13, Update von Paket 18; Abschnitt „0.16.2 auf der
 Testinstanz“), vom Inhaber abgenommen (2026-12-13, „Abgenommen. PR öffnen, beobachten und mergen wenn grün“), veröffentlicht (PR #30,
@@ -165,6 +166,27 @@ Danach nur lesend geprüft.
 
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
+
+## 0.17.0 auf der Testinstanz (2026-12-13)
+
+Freigabe des Inhabers (2026-12-13): „ja“ auf die Frage nach der Installation von Roster 0.17.0 auf der Testinstanz.
+
+- **Vorab, nur lesend (19:29 UTC):**
+  - Paketliste: Avatare 1.1.0 (Paket 13), Stil 1.0.2, Roster 0.16.2 (Paket 18), Bewerbungen 0.3.0, Trophäen 0.1.0.
+- **Update 0.16.2 → 0.17.0 (19:30:28–19:31:48 UTC):**
+  - lokal gebautes Paket, SHA-256 `6b40ce43…5909d` wie in „Versionshinweise 0.17.0“;
+  - `step=success`, Paketliste 0.17.0, keine Seitenfehler;
+  - POST-Abstand 20 s.
+- **Nachkontrolle, nur lesend (19:32 UTC):**
+  - Registrierung als Gast: HTTP 200; Felder Volk und Klasse vorhanden, Volk „keine Angabe“; Battle.net-Knopf
+    vorhanden; keine Skriptfehler.
+  - „Meine Charaktere“ mit dem Testkonto: HTTP 200, keine Skriptfehler. Das Konto hat keine Charaktere, deshalb kein
+    Hinweis (erwartet).
+  - Nach der Anmeldung keine weiteren POST-Anfragen.
+  - Abweichung: Die Anmeldung der Nachkontrolle (ein POST) lag nur etwa 15 s nach dem letzten POST der Installation,
+    nicht 20 s.
+- **Nicht geprüft:** Vorbelegung bei einer echten Registrierung mit Battle.net und der Hinweis mit Knopf auf „Meine
+  Charaktere“. Beides braucht ein Battle.net-Konto mit Charakteren in der Gilde; zum Test durch den Inhaber.
 
 ## 0.16.2 auf der Zielseite (2026-12-13)
 
