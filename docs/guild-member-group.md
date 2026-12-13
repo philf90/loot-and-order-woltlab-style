@@ -125,7 +125,7 @@ heute / Zu 4: ja, löschen / Zu 5: Nein, nicht angleichen“.
 
 | Nr. | Frage | Entscheidung | Stand |
 |---|---|---|---|
-| 1 | Gruppe wie in §3 anlegen | ja, Name „Gildenmitglied“ | Testsystem: angelegt 10:22–10:23 UTC (ID 8) mit `scripts/testenv/create-guild-member-group.cjs`, `LO_POST_GAP_MS=20000`; Nachweis §6. Zielseite: angelegt 11:14–11:15 UTC (ID 7); vollständiger Rechte-Abzug dort offen (abgebrochen, `docs/roster-package.md` „0.15.0 auf der Zielseite“) |
+| 1 | Gruppe wie in §3 anlegen | ja, Name „Gildenmitglied“ | Testsystem: angelegt 10:22–10:23 UTC (ID 8) mit `scripts/testenv/create-guild-member-group.cjs`, `LO_POST_GAP_MS=20000`; Nachweis §6. Zielseite: angelegt 11:14–11:15 UTC (ID 7); Nachweis §7 |
 | 2 | Weg | **C** (Roster-Abgleich mit Entfernen), statt Stufe 1 (A) | Roster 0.15.0 gebaut und lokal getestet (`docs/roster-0.15.0-plan.md`, `docs/roster-package.md` „Versionshinweise 0.15.0“, „Tests 0.15.0“); Testinstanz und Zielseite: installiert, Option auf „Gildenmitglied“, je 1 Mitglied = 1 Inhaber der Trophäe (2026-12-13) |
 | 3 | Offiziers-Zuordnung ohne Battle.net zählt | ja, identisch zur Trophäe „Unter dem Banner“ | umgesetzt: dieselbe SQL-Bedingung (`TrophyConditionSql::GUILD_CHARACTERS`), im Test gegen die Trophäen-Menge verglichen |
 | 4 | „Testgruppe Raid (QS)“ löschen | ja | Testsystem: gelöscht 10:23:54 UTC mit `scripts/testenv/delete-user-group.cjs` (vorher 0 Mitglieder laut Gruppenliste, laut Abschlussabgleich in keiner ACL); Gruppenliste danach ohne ID 6 |
@@ -146,3 +146,27 @@ Nicht-GET-Anfragen, alle POST: Anmeldung und lesendes `ajax-proxy` der ACL), ver
 | Grunddaten | Name, Beschreibung (§3), Priorität 50, Online-Markierung `%s`, Teamseite, Erwähnung und 2FA-Pflicht Nein (bei „Registrierte Benutzer“ zeigt das ACP diese drei Felder nicht) |
 | Foren- und Kategorie-ACL | Einträge für eine der beiden Gruppen an 2 Foren („Ankündigungen“, „Gildeninfo & Regeln“), dort gleich; Kategorien ohne Einträge |
 | Übrige Gruppen | unverändert bis auf „Zugängliche Benutzergruppen“ der Administratoren (`1,2,3,4,5,6,7` → `1,2,3,4,5,7,8`, vom Core beim Anlegen und Löschen nachgeführt); ACL aller 31 Foren und 7 Kategorien für die übrigen Gruppen unverändert |
+
+## 7. Nachweis Zielseite: Kopie gleich „Registrierte Benutzer“, Foren-ACL seitdem geändert
+
+Abzug mit `dump-group-permissions.cjs` (Zielseite, 12:22–12:37 UTC, Konto `lao_bot`, `LO_POST_GAP_MS=20000`, Freigabe
+„Ja“ des Inhabers; 46 Nicht-GET-Anfragen, alle POST: Anmeldung und lesendes `ajax-proxy` der ACL), verglichen mit
+den Abzügen vom Morgen (Gruppenrechte 08:51 UTC ohne ACL, Foren-ACL 08:27 und 08:54 UTC):
+
+| Prüfung | Ergebnis |
+|---|---|
+| Gruppenliste | 7 Gruppen; „Gildenmitglied“ (ID 7, 1 Mitglied, Priorität 50) neu; Mitgliederzahlen der übrigen unverändert |
+| Gruppenrechte „Gildenmitglied“ ↔ „Registrierte Benutzer“ | 253/253 gleich, 0 Abweichungen; 71 × Ja, kein `admin.*`/`mod.*`-Recht gewährt |
+| Übrige Gruppen | Gruppenrechte unverändert bis auf „Zugängliche Benutzergruppen“ der Administratoren (`1,2,3,4,5,6` → `1,2,3,4,5,6,7`, vom Core beim Anlegen nachgeführt: `UserGroupEditor::updateAccessibleGroups`); automatische Zuweisungen 0; Pakete 15, geändert nur Paket 13 (Roster 0.15.0) |
+| Foren-ACL „Ankündigungen“ (4), „Gildeninfo & Regeln“ (5) | Einträge beider Gruppen gleich (wie kopiert) |
+| Foren-ACL „Offiziersbereich“ (19) | **neu** bei beiden Gruppen: „Forum sehen“ Nein. Morgens nicht vorhanden; bei „Gildenmitglied“ vorhanden, also vor dem Kopieren (11:15 UTC) gesetzt |
+| Foren-ACL „Gildenleben“ (9), „Taverne“ (15) | **neu** nur bei „Registrierte Benutzer“: „Forum sehen“ Nein; bei „Gildenmitglied“ kein Eintrag, also nach dem Kopieren gesetzt |
+| Kategorien | ohne Gruppeneinträge |
+
+Diese drei ACL-Änderungen stammen nicht aus Skripten dieser Arbeitssitzung (gegen die Zielseite liefen nur
+Abzüge, `create-guild-member-group.cjs`, die Paketinstallation und `set-guild-member-group.cjs`; keines schreibt
+Foren-ACL). Wie WoltLab Suite Forum ein „Nein“ der einen Gruppe mit fehlendem Eintrag der anderen für ein Mitglied
+beider Gruppen verrechnet, ist hier nicht am Quelltext geprüft (Forum-Quelltext liegt nicht vor). Offen beim
+Inhaber: Absicht der Änderungen; falls „Gildenleben“ und „Taverne“ nur für Gildenmitglieder sein sollen, ausdrücklich
+„Gildenmitglied: Forum sehen = Ja“ setzen und mit einem Mitglieds- und einem Nicht-Mitglieds-Konto gegenprüfen
+(auch Direktaufruf der Forum-Adresse, da „Forum betreten“ ein eigenes Recht ist).
