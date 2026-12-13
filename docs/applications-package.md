@@ -8,7 +8,9 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 Stand: **0.3.0 („Konto mit Battle.net anlegen“ auf der Statusseite angenommener Bewerbungen, E7) gebaut und lokal
 getestet (2026-12-13; Abschnitte „Versionshinweise 0.3.0“ und „Tests 0.3.0“), braucht Roster 0.16.0; auf der
 Testinstanz installiert (2026-12-13, Update von Paket 19; Abschnitt „0.3.0 auf der Testinstanz“), vom Inhaber
-abgenommen (2026-12-13, mit Roster 0.16.2: „Abgenommen. PR öffnen, beobachten und mergen wenn grün“).** Davor: **0.2.3 (Rollen-Symbole des Inhabers, Hinweis unter Stufe 10) gebaut und lokal getestet (2026-12-11; Abschnitte
+abgenommen (2026-12-13, mit Roster 0.16.2: „Abgenommen. PR öffnen, beobachten und mergen wenn grün“), veröffentlicht (PR #30,
+`releases/applications/0.3.0/`, Tag `applications-v0.3.0`) und auf der Zielseite installiert (2026-12-13, Update von
+Paket 14 von 0.2.3, nach Roster 0.16.2; Abschnitt „0.3.0 auf der Zielseite“).** Davor: **0.2.3 (Rollen-Symbole des Inhabers, Hinweis unter Stufe 10) gebaut und lokal getestet (2026-12-11; Abschnitte
 „Versionshinweise 0.2.3“ und „Tests 0.2.3“), braucht Roster 0.9.0; beide auf der Testinstanz installiert (2026-12-11,
 Update von Paket 19; Abschnitt „0.2.3 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-11: „Roster 0.9.0 und Bewerbungen 0.2.3 abgenommen, PR vorbereiten“), veröffentlicht (PR #13,
 `releases/applications/0.2.3/`, Tag `applications-v0.2.3`) und auf der Zielseite installiert (2026-12-11, Update von
@@ -44,6 +46,14 @@ SHA-256 gegen `SHA256SUMS` geprüft (`a0e16583…`, gleich dem auf der Testinsta
 Nicht geprüft: Rollen-Symbole im Formular und auf der Detailseite, Hinweis unter Stufe 10 (keine Bewerbung vorhanden,
 die Charakterauswahl braucht eine echte Battle.net-Anmeldung). Der Bewerbungs-Cronjob (Löschfristen, Auffrischung) läuft
 im Wartungsmodus nicht (Befund in `docs/roster-package.md` „0.9.0 auf der Zielseite“).
+
+## 0.3.0 auf der Zielseite (2026-12-13)
+
+Freigabe und Ablauf mit Roster 0.16.2: `docs/roster-package.md` „0.16.2 auf der Zielseite“. Archiv aus
+`releases/applications/0.3.0/`, `sha256sum -c` OK, SHA-256 `d351bfdd…` = abgenommenes Archiv. Erst nach dem Roster
+installiert (Voraussetzung Roster ≥ 0.16.0). Update von Paket 14 (0.2.3 → 0.3.0) 18:28:06–18:30:05 UTC, alle POST 200,
+`step=success`, Paketliste 0.3.0, 0 Seitenfehler. Nicht geprüft: der Knopf „Konto mit Battle.net anlegen“ (braucht eine
+angenommene Bewerbung).
 
 ## 0.3.0 auf der Testinstanz (2026-12-13)
 

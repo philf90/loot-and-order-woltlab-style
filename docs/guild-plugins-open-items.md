@@ -56,6 +56,8 @@ nicht geprüft oder nicht entschieden.
   Offiziers-Zuordnung zählt wie heute bei der Trophäe. Umsetzung Roster 0.15.0: Option „Gruppe für Gildenmitglieder“
   (nur Gruppen vom Typ „Sonstige“ ohne `admin.*`/`mod.*`-Rechte), Abgleich mit Hinzufügen und Entfernen nach jeder
   Änderung und stündlich; die Gruppe gehört dem Paket (`docs/roster-0.15.0-plan.md`). Rang → Gruppe bleibt offen.
+- **Zielseite (2026-12-13, lesend bestätigt):** Roster 0.15.0 vom Inhaber installiert, Option „Gruppe für
+  Gildenmitglieder“ = „Gildenmitglied“ (`docs/roster-package.md` „0.16.2 auf der Zielseite“).
 
 ## O3 Discord-Anbindung
 
@@ -154,7 +156,11 @@ Testinstanz“); Offiziersränge dort noch nicht gewählt; abgenommen („Beide 
 - **E7** Battle.net-Registrierung und -Anmeldung für Mitglieder: „ja, gerne später als eigener Baustein“
   (`docs/application-concept.md`). Auftrag 2026-12-12 („als Nächstes ausplanen“): Plan `docs/battlenet-login-plan.md`; D1
   entschieden (im Roster, jetzt Version 0.16.0), D2–D7 wie vorgeschlagen (beides 2026-12-12); Umsetzung beauftragt 2026-12-13, D8 am 2026-12-13 ohne Filter. Roster 0.16.0 und Bewerbungen 0.3.0
-  gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-13, Option aus; Plan Abschnitt 12).
+  gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-13, Option aus; Plan Abschnitt 12). Als Roster
+  0.16.2 und Bewerbungen 0.3.0 vom Inhaber abgenommen, veröffentlicht (PR #30) und auf der Zielseite installiert
+  (2026-12-13, Option eingeschaltet, Datenschutzerklärung um „Registrierung und Anmeldung mit Battle.net“ ergänzt).
+  **Offen:** erste echte Anmeldung auf der Zielseite; die Datenschutzerklärung der Zielseite ist sonst die unveränderte
+  Vorlage des Core mit Platzhaltern wie „[Name und Anschrift der verantwortlichen Stelle]“ (Inhaber).
 - **E8** mehr Möglichkeiten oder Rechte für registrierte Bewerber: „später zu prüfen“.
 
 ## O6 Avatar-Paket und API
