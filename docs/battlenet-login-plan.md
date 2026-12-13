@@ -2,7 +2,7 @@
 
 Stand: **2026-12-12**. Status: **entschieden** (D1 am 2026-12-12, Abschnitt 4.7; D2–D7 am 2026-12-12 wie vorgeschlagen, Abschnitt 5); noch
 kein Code. Registrierungseinstellungen beider Systeme lesend geprüft (2026-12-12, Abschnitt 10); nächster Schritt ist
-die Umsetzung (Roster 0.13.0, Bewerbungen 0.3.0). Auftrag des Inhabers
+die Umsetzung (Roster 0.16.0, Bewerbungen 0.3.0; Abgleich mit Roster 0.13.0–0.15.0 in Abschnitt 11). Auftrag des Inhabers
 (2026-12-12): „Punkt E7 die Registrierung über Battle.net bitte als Nächstes ausplanen. Planungsdokument dafür erstellen
 und die Ergebnisse als Artefakt präsentieren.“ Herkunft: E7 in `docs/application-concept.md` („ja, gerne später als
 eigener Baustein“), O5 in `docs/guild-plugins-open-items.md`.
@@ -63,7 +63,7 @@ Kontoverwaltung verbinden“ nutzt der Entwurf **nicht**, weil der Core dabei da
 
 ### 4.1 Ort und Bausteine
 
-**Roster 0.13.0**, als abgegrenzter Teil (D1, entschieden 2026-12-12, Abschnitt 4.7). Das Roster hat Client-ID,
+**Roster 0.16.0** (geplant als 0.13.0; 0.13.0–0.15.0 sind inzwischen anders vergeben, Abschnitt 11), als abgegrenzter Teil (D1, entschieden 2026-12-12, Abschnitt 4.7). Das Roster hat Client-ID,
 Secret, Region, API-Client und die Verknüpfungstabelle; ein eigenes Paket müsste all das ohnehin voraussetzen.
 
 **Abgrenzung im Roster (Ergänzungen zu D1):**
@@ -105,7 +105,10 @@ Secret, Region, API-Client und die Verknüpfungstabelle; ein eigenes Paket müss
    kein Captcha (Befunde 5, 6). Nutzungsbedingungen wie bei jeder Registrierung.
 8. Nach dem Absenden: Konto mit `authData`; Verknüpfung und Charaktere sofort angelegt; Gildenabgleich wie nach der
    Verknüpfung. Aktivierung nach den Einstellungen des Forums (bei „per E-Mail“ also Bestätigungsmail).
-9. Keine Benutzergruppe außer den Standardgruppen (wie E15; eine Zuordnung nach Gildenrang ist O2).
+9. Gruppen: Der Core vergibt die Standardgruppen (bei Aktivierung per E-Mail bis dahin „Jeder“ und „Gäste“). Danach
+   läuft wie nach jeder Verknüpfung `GuildMemberGroupSync::runSafely()` (Roster 0.15.0): Ist ein Charakter mit
+   Gildenrang dabei und die Option „Gruppe für Gildenmitglieder“ gesetzt, kommt die Gruppe sofort dazu, auch vor der
+   E-Mail-Bestätigung (Abschnitt 11, D8).
 
 ### 4.3 Regeln
 
@@ -124,7 +127,7 @@ Secret, Region, API-Client und die Verknüpfungstabelle; ein eigenes Paket müss
 
 Auf der Statusseite einer angenommenen Bewerbung zusätzlich **„Konto mit Battle.net anlegen“**. Es setzt dieselbe
 Sitzungsvariable wie „Konto anlegen und Bewerbung übernehmen“ (E13) und leitet zu Battle.net statt zum Formular. Die
-Übernahme selbst bleibt unverändert (Befund 15). Bewerbungen 0.3.0, Voraussetzung Roster ≥ 0.13.0.
+Übernahme selbst bleibt unverändert (Befund 15). Bewerbungen 0.3.0, Voraussetzung Roster ≥ 0.16.0.
 
 ### 4.5 Datenschutz
 
@@ -187,7 +190,7 @@ ist damit die Entscheidung; die Alternativen sind verworfen.
 
 | Nr. | Frage | Entscheidung | Verworfene Alternative |
 |---|---|---|---|
-| D1 | Wo? | **entschieden 2026-12-12:** Roster 0.13.0 mit eigenem Namensraum, Einbau-Baustein und Schalter im ACP (4.1, 4.7) | – |
+| D1 | Wo? | **entschieden 2026-12-12:** Roster mit eigenem Namensraum (Version 0.16.0, Abschnitt 11), Einbau-Baustein und Schalter im ACP (4.1, 4.7) | – |
 | D2 | Konten aus der Battle.net-Registrierung | **ohne Passwort, nur Battle.net** (Modell A, Core-Standard für Drittanbieter) | Passwort bei der Registrierung zusätzlich verlangen (zwei Wege, aber mehr Hürde) |
 | D3 | Battle.net-Anmeldung für bestehende Konten mit Roster-Verknüpfung | **ja, außer** Konten mit Administrationszugang und Konten mit aktivem zweiten Faktor (Befunde 3, 4) | nein, nur Konten aus D2 |
 | D4 | Wer darf sich über Battle.net registrieren? | **jeder mit Battle.net-Konto**: Solange die normale Registrierung offen ist (auf Testinstanz und Zielseite offen, Abschnitt 10), schützt eine Beschränkung nichts | nur Konten mit einem Charakter in der Gilde oder einer angenommenen Bewerbung |
@@ -231,7 +234,7 @@ ist damit die Entscheidung; die Alternativen sind verworfen.
 
 1. ~~Entscheidungen D1–D7~~ erledigt (2026-12-12).
 2. ~~Lesend: Registrierungseinstellungen beider Systeme~~ erledigt (2026-12-12, Abschnitt 10).
-3. Roster 0.13.0 (und bei D6 Bewerbungen 0.3.0): Code, Tests, Doku, Versionen.
+3. Roster 0.16.0 und Bewerbungen 0.3.0: Code, Tests, Doku, Versionen.
 4. Abnahme lokal, dann Testinstanz (Freigabe), Weiterleitungs-URL durch den Inhaber, echte Anmeldung durch den
    Inhaber, Zielseite (Freigabe).
 
@@ -270,3 +273,29 @@ nicht erfasste.
   leer (D5).
 - Die Spam-Prüfung des Core verlangt bei einem Treffer eine Freischaltung durch Administratoren; das gilt für beide Wege.
 - D4 bleibt begründet: Die normale Registrierung ist auf beiden Systemen offen.
+
+## 11. Abgleich mit Roster 0.13.0–0.15.0 (2026-12-13)
+
+Auftrag des Inhabers (2026-12-13): „Ja, Roster und Bewerbungen umsetzen. Für Roster gab es allerdings zwischenzeitlich
+Updates. Zuerst den frischen Stand holen und nochmal gegen den Plan prüfen“. Grundlage: `main` bis `bf49aae` (Roster
+0.13.0 Trophäen-Bedingungen, 0.14.0 „Zuletzt online“, 0.15.0 Gruppe für Gildenmitglieder; neues Paket Trophäen 0.1.0),
+gelesen im Diff `972e63b..bf49aae`. Bewerbungs-Paket unverändert (0.2.3).
+
+| Nr. | Befund | Folge für den Plan |
+|---|---|---|
+| A1 | Roster-Versionen 0.13.0–0.15.0 sind vergeben, 0.15.0 ist veröffentlicht (Release `bf49aae`), aber laut O2 noch nicht abgenommen und nicht auf der Zielseite. | E7 wird **Roster 0.16.0** auf Basis 0.15.0; Bewerbungen 0.3.0 setzen Roster ≥ 0.16.0 voraus. Die Zielseite braucht vorher 0.15.0 (Freigabe O2) oder bekommt beides in einem Update. |
+| A2 | Die Verknüpfung und das Trennen rufen seit 0.15.0 nach dem Gildenabgleich `GuildMemberGroupSync::runSafely()` auf (`LootAndOrderBattleNetAction`, `LootAndOrderBattleNetDisconnectAction`). | Registrierung und Anmeldung mit Battle.net verknüpfen ebenfalls und rufen danach dasselbe auf (4.2 Schritt 8, Anmeldung Schritt 5). |
+| A3 | Die Gruppe „Gildenmitglied“ bekommt jeder mit einem Charakter mit Gildenrang, ohne Filter für gesperrte oder **nicht freigeschaltete** Konten (`docs/roster-0.15.0-plan.md` Befund 1, Entscheidung 3: „identisch zu heute“). Rechte liest der Core für angemeldete Benutzer direkt aus `wcf1_user_to_group` (`User::getGroupIDs()`); die Aktivierung (`UserAction::enable()`) fügt nur „Registrierte Benutzer“ hinzu und entfernt nichts. | Wer sich mit Battle.net registriert und einen Gildencharakter hat, hat die Rechte der Gruppe schon vor der E-Mail-Bestätigung. Neu ist das nicht (gilt seit 0.15.0 auch für normal registrierte Konten nach der Verknüpfung), E7 macht es aber zum Regelfall → **D8**. |
+| A4 | Trophäen 0.1.0 / Roster 0.13.0: Bedingung „Battle.net verknüpft“ und „Gildencharaktere“ lesen die Verknüpfungstabelle. | Konten aus der Battle.net-Registrierung erfüllen sie wie verknüpfte Konten; keine Änderung nötig. |
+| A5 | Roster 0.13.0 stellt vor der Deinstallation automatische Trophäen um (`TrophyUninstallGuard`, Ereignis `PackageUninstallationStarted`). | Eine Deinstallation des Rosters sperrt Konten ohne Passwort aus (4.3). Keine automatische Gegenmaßnahme; Hinweis in den Versionshinweisen und in der Beschreibung der neuen Option. |
+| A6 | 0.14.0 schreibt `lastLogin` in `upsertCharacters()`; die Kontoantwort liefert den Wert nicht (bleibt erhalten). | keine Folge. |
+| A7 | Die ACP-Übersicht zeigt seit 0.15.0 zusätzlich den Status des Gruppenabgleichs. | `LoginResponseReport` (4.8) kommt in dieselbe Übersicht. |
+
+**D8 (offen, Vorschlag):** Gruppe „Gildenmitglied“ für Konten mit noch offener E-Mail-Bestätigung:
+
+| Vorschlag | Alternative |
+|---|---|
+| **wie 0.15.0, ohne Filter**: Die Mitgliedschaft hängt am Besitz eines Gildencharakters, und den belegt Battle.net; die E-Mail-Bestätigung belegt nur das Postfach. Gruppe und Trophäe „Unter dem Banner“ bleiben deckungsgleich (Entscheidung 3 aus 0.15.0). | erst nach der Bestätigung: Filter `activationCode = 0` in `GuildMemberGroupSync` und Abgleich bei der Aktivierung; Gruppe und Trophäe wären dann nicht mehr deckungsgleich. |
+
+Umgesetzt wird vorläufig der Vorschlag, weil er keinen Code in 0.15.0 ändert; die Alternative wäre eine kleine
+Änderung in `GuildMemberGroupSync`.
