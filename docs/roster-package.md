@@ -9,8 +9,9 @@ Stand: **0.17.1 (O6: bei Völkern ohne Zuordnung kein Vorschlag, Entscheidung de
 (2026-12-13; Abschnitte „Versionshinweise 0.17.1“ und „Tests 0.17.1“) und auf der Testinstanz installiert (2026-12-13,
 Update von Paket 18 von 0.17.0; Abschnitt „0.17.1 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-13, „Ich habe keine
 weiteren Battle.net Accounts die ich dafür verwenden kann. Daher abgenommen.“; ohne Test mit echtem Battle.net-Konto,
-geprüft sind die lokalen Tests und die Nachkontrolle auf der Testinstanz); enthält 0.17.0, das nicht einzeln
-veröffentlicht wird.**
+geprüft sind die lokalen Tests und die Nachkontrolle auf der Testinstanz), veröffentlicht (PR #33,
+`releases/roster/0.17.1/`, Tag `roster-v0.17.1`) und auf der Zielseite installiert (2026-12-13, Update von Paket 13 von
+0.16.2; Abschnitt „0.17.1 auf der Zielseite“); enthält 0.17.0, das nicht einzeln veröffentlicht wird.**
 Davor: **0.17.0 (Volk und Klasse aus der API als Vorschlag für das Avatar-Paket, O6; Plan
 `docs/avatar-suggestion-plan.md`) gebaut und lokal getestet (2026-12-13; Abschnitte „Versionshinweise 0.17.0“ und
 „Tests 0.17.0“) und auf der Testinstanz installiert (2026-12-13, Update von Paket 18; Abschnitt „0.17.0 auf der
@@ -172,6 +173,30 @@ Danach nur lesend geprüft.
 
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
+
+## 0.17.1 auf der Zielseite (2026-12-13)
+
+Freigabe des Inhabers (2026-12-13): „Ja“ auf die Frage nach der Installation von Roster 0.17.1 auf der Zielseite mit
+Vorabprüfung und Nachkontrolle nur lesend.
+
+- **Vorab, nur lesend (20:14 UTC):**
+  - Paketliste: Stil 1.0.2 (Paket 9), Avatare 1.1.0 (Paket 10), Roster 0.16.2 (Paket 13), Bewerbungen 0.3.0 (Paket 14),
+    Trophäen 0.1.0 (Paket 15).
+  - Keine POST-Anfragen außer der Anmeldung.
+- **Update 0.16.2 → 0.17.1 (20:15:55–20:17:15 UTC):**
+  - Paket aus `releases/roster/0.17.1/`, SHA-256 `3d891668…090fe8`, identisch mit dem lokal und auf der Testinstanz
+    geprüften Build;
+  - `step=success`, Paketliste 0.17.1, keine Seitenfehler;
+  - POST-Abstand 20 s, Anmeldung über 25 s nach der Vorabprüfung.
+- **Nachkontrolle, nur lesend (Start 20:17:48 UTC, über 30 s nach dem letzten POST der Installation):**
+  - Paketliste wie oben, Roster 0.17.1.
+  - Registrierung als Gast: HTTP 200; Volk und Klasse vorhanden, Volk „keine Angabe“; Battle.net-Knopf vorhanden; keine
+    Skriptfehler.
+  - „Meine Charaktere“ mit dem Konto für die Wartung: HTTP 200; keine Charaktere, deshalb kein Hinweis (erwartet); keine
+    Skriptfehler.
+  - Nach der Anmeldung keine weiteren POST-Anfragen.
+- Keine Option geändert; Wartungsmodus nicht berührt.
+- **Nicht geprüft:** Vorbelegung und Hinweis mit echtem Battle.net-Konto (wie auf der Testinstanz).
 
 ## 0.17.1 auf der Testinstanz (2026-12-13)
 
