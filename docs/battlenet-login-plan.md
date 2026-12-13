@@ -1,8 +1,8 @@
 # E7: Registrierung und Anmeldung mit Battle.net – Plan
 
-Stand: **2026-12-13**. Status: **umgesetzt und lokal getestet** (Roster 0.16.0, Bewerbungen 0.3.0; Abschnitt 12),
-noch nicht auf der Testinstanz. Entschieden: D1 am 2026-12-12 (Abschnitt 4.7), D2–D7 am 2026-12-12 wie vorgeschlagen
-(Abschnitt 5); **D8 offen**, vorläufig nach Vorschlag umgesetzt (Abschnitt 11). Registrierungseinstellungen beider
+Stand: **2026-12-13**. Status: **umgesetzt, lokal getestet und auf der Testinstanz installiert** (Roster 0.16.0,
+Bewerbungen 0.3.0; Abschnitt 12; Option dort aus). Entschieden: D1 am 2026-12-12 (Abschnitt 4.7), D2–D7 am 2026-12-12 wie vorgeschlagen
+(Abschnitt 5); D8 am 2026-12-13 wie vorgeschlagen, ohne Filter (Abschnitt 11). Registrierungseinstellungen beider
 Systeme lesend geprüft (2026-12-12, Abschnitt 10). Auftrag des Inhabers
 (2026-12-12): „Punkt E7 die Registrierung über Battle.net bitte als Nächstes ausplanen. Planungsdokument dafür erstellen
 und die Ergebnisse als Artefakt präsentieren.“ Herkunft: E7 in `docs/application-concept.md` („ja, gerne später als
@@ -198,6 +198,7 @@ ist damit die Entscheidung; die Alternativen sind verworfen.
 | D5 | Vorschlag für den Benutzernamen | **Charaktername** (Gildencharakter mit der höchsten Stufe, sonst leer), änderbar | BattleTag ohne Nummer (würde die BattleTag öffentlich machen) oder leer |
 | D6 | Knopf auf der Statusseite angenommener Bewerbungen | **ja**, Bewerbungen 0.3.0 | später |
 | D7 | Reihenfolge | **nach** der Prüfung der Registrierungseinstellungen auf Testinstanz und Zielseite (nur lesend) | sofort |
+| D8 | Gruppe „Gildenmitglied“ vor der E-Mail-Bestätigung (Abschnitt 11) | **entschieden 2026-12-13: ohne Filter** („D8 bleibt ohne Filter.“), wie Roster 0.15.0 | erst nach der Bestätigung |
 
 ## 6. Sicherheit
 
@@ -293,14 +294,13 @@ gelesen im Diff `972e63b..bf49aae`. Bewerbungs-Paket unverändert (0.2.3).
 | A6 | 0.14.0 schreibt `lastLogin` in `upsertCharacters()`; die Kontoantwort liefert den Wert nicht (bleibt erhalten). | keine Folge. |
 | A7 | Die ACP-Übersicht zeigt seit 0.15.0 zusätzlich den Status des Gruppenabgleichs. | `LoginResponseReport` (4.8) kommt in dieselbe Übersicht. |
 
-**D8 (offen, Vorschlag):** Gruppe „Gildenmitglied“ für Konten mit noch offener E-Mail-Bestätigung:
+**D8 (entschieden 2026-12-13: Vorschlag, ohne Filter; Inhaber: „D8 bleibt ohne Filter.“):** Gruppe „Gildenmitglied“ für Konten mit noch offener E-Mail-Bestätigung:
 
 | Vorschlag | Alternative |
 |---|---|
 | **wie 0.15.0, ohne Filter**: Die Mitgliedschaft hängt am Besitz eines Gildencharakters, und den belegt Battle.net; die E-Mail-Bestätigung belegt nur das Postfach. Gruppe und Trophäe „Unter dem Banner“ bleiben deckungsgleich (Entscheidung 3 aus 0.15.0). | erst nach der Bestätigung: Filter `activationCode = 0` in `GuildMemberGroupSync` und Abgleich bei der Aktivierung; Gruppe und Trophäe wären dann nicht mehr deckungsgleich. |
 
-Umgesetzt wird vorläufig der Vorschlag, weil er keinen Code in 0.15.0 ändert; die Alternative wäre eine kleine
-Änderung in `GuildMemberGroupSync`.
+Umgesetzt ist der Vorschlag; `GuildMemberGroupSync` bleibt unverändert. Die Alternative ist verworfen.
 
 ## 12. Umsetzung (2026-12-13)
 
@@ -337,11 +337,18 @@ Regressionstests grün. Abschnitt 7 ist bis auf die Zeile „Testinstanz“ abge
 - **Knöpfe im Drittanbieter-Modus:** `register.tpl` zeigt die Drittanbieter-Knöpfe auch während einer
   Battle.net-Registrierung (Core-Verhalten, auch bei GitHub).
 - **D8** ist wie vorgeschlagen umgesetzt (kein Filter): Das neue Konto erfüllt schon vor der E-Mail-Bestätigung die
-  Regel der Gruppe für Gildenmitglieder (Ende-zu-Ende geprüft). Die Entscheidung des Inhabers steht aus.
+  Regel der Gruppe für Gildenmitglieder (Ende-zu-Ende geprüft). Vom Inhaber so entschieden (2026-12-13).
 - **Einrichtung:** Im Blizzard Developer Portal muss zusätzlich die Weiterleitungs-URL der Aktion
   `LootAndOrderBattleNetAuth` eingetragen werden (Beschreibung der Client-ID im ACP nennt die beiden des Rosters; mit
   der des Bewerbungs-Pakets sind es drei); danach die Option einschalten.
 
-**Nächste Schritte (je mit Freigabe):** Testinstanz (Roster 0.16.0, Bewerbungen 0.3.0, Option an); Weiterleitungs-URL
-durch den Inhaber; echte Anmeldung durch den Inhaber; Feldnamen im ACP lesen (4.8); Abnahme; Zielseite (braucht Roster
-0.15.0, O2).
+**Testinstanz (2026-12-13):** Freigabe des Inhabers: „D8 bleibt ohne Filter. Installation auf der Testinstanz ist freigegeben.“ Roster 0.16.0 und
+Bewerbungen 0.3.0 installiert, Option „Anmeldung mit Battle.net erlauben“ bewusst **aus** gelassen (nicht freigegeben;
+ohne die neue Weiterleitungs-URL im Blizzard-Portal führte der Knopf zu einer Fehlerseite von Blizzard). Nachweis in
+`docs/roster-package.md`, „0.16.0 auf der Testinstanz“. Die Aktion sendet als `redirect_uri`
+`https://woltlab.pf90.de/index.php?loot-and-order-battle-net-auth/`; dieselbe Adresse steht in der Beschreibung der
+Client-ID im ACP.
+
+**Nächste Schritte:** Weiterleitungs-URL im Blizzard-Portal durch den Inhaber; Option auf der Testinstanz einschalten
+(Freigabe); echte Anmeldung und Registrierung durch den Inhaber; Feldnamen im ACP lesen (4.8); Abnahme; Zielseite
+(braucht Roster 0.15.0, O2; Freigabe).

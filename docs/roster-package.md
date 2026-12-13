@@ -6,8 +6,8 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
 Stand: **0.16.0 (Registrierung und Anmeldung mit Battle.net, E7; Plan `docs/battlenet-login-plan.md`) gebaut und
-lokal getestet (2026-12-13; Abschnitte „Versionshinweise 0.16.0“ und „Tests 0.16.0“); noch nicht auf der Testinstanz,
-nicht abgenommen.** Davor: **0.15.0 (Gruppe für Gildenmitglieder) gebaut und lokal getestet (2026-12-13; Abschnitte
+lokal getestet (2026-12-13; Abschnitte „Versionshinweise 0.16.0“ und „Tests 0.16.0“) und auf der Testinstanz
+installiert (2026-12-13, Update von Paket 18; Option aus; Abschnitt „0.16.0 auf der Testinstanz“); nicht abgenommen.** Davor: **0.15.0 (Gruppe für Gildenmitglieder) gebaut und lokal getestet (2026-12-13; Abschnitte
 „Versionshinweise 0.15.0“ und „Tests 0.15.0“), auf der Testinstanz installiert (2026-12-13; Abschnitt „0.15.0 auf der
 Testinstanz“) und veröffentlicht (PR #29, `releases/roster/0.15.0/`, Tag `roster-v0.15.0`); Abnahme und Zielseite
 offen (O2).** Davor: **0.14.0 (Spalte „Zuletzt online“ im Gilden-Roster mit eigenem Gruppenrecht) gebaut und lokal getestet
@@ -151,6 +151,24 @@ Danach nur lesend geprüft.
 
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
+
+## 0.16.0 auf der Testinstanz (2026-12-13)
+
+Freigabe: „D8 bleibt ohne Filter. Installation auf der Testinstanz ist freigegeben.“ Archive = lokal getestete Builds: Roster SHA-256
+`388d87a7…` (167 883 Byte), Bewerbungen `d351bfdd…` (47 279 Byte). Konto `claude_test`, `LO_POST_GAP_MS=20000`.
+Ausgegeben wurden nur Zählwerte und Adressen, keine Namen, keine Client-ID.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 15:29:18 | Startseite (GET) | HTTP 200 |
+| 15:29:30–15:31:35 | Update Paket 18: 0.15.0 → 0.16.0 (`install-package.cjs`) | alle POST 200, `step=success`; Paketliste 0.16.0; 0 Seitenfehler |
+| 15:32:07–15:34:11 | Update Paket 19: Bewerbungen 0.2.3 → 0.3.0 | Fortschritt 7/87/93/100, `step=success`; Paketliste 0.3.0; 0 Seitenfehler |
+| 15:34–15:35 | Prüfung nur lesend (GET; 14/14) | Anmelde- und Registrierungsseite als Gast HTTP 200, ohne Battle.net-Knopf und ohne Ersatzfeld (Option aus); `index.php?loot-and-order-battle-net-auth/` als Gast: 302 auf `oauth.battle.net/authorize` mit Scope `openid wow.profile`, `state` und `redirect_uri` `https://woltlab.pf90.de/index.php?loot-and-order-battle-net-auth/` (nicht gefolgt); ACP: Option vorhanden, Wert 0; Beschreibung der Client-ID nennt `…?loot-and-order-battle-net/` und `…?loot-and-order-battle-net-auth/` (= gesendete `redirect_uri`); ACP-Übersicht mit Abschnitt „Letzte Anmeldung mit Battle.net“ (noch keine Anmeldung); keine Skriptfehler |
+
+Die Option „Anmeldung mit Battle.net erlauben“ ist **aus** (nicht freigegeben). Vor dem Einschalten muss der Inhaber
+die Adresse `https://woltlab.pf90.de/index.php?loot-and-order-battle-net-auth/` im Blizzard Developer Portal als
+Redirect-URL eintragen; sonst lehnt Battle.net die Anmeldung ab. Verknüpfung auf „Meine Charaktere“ und Bewerbungen
+sind davon unberührt.
 
 ## 0.15.0 auf der Testinstanz (2026-12-13)
 
@@ -555,8 +573,8 @@ Danach nur lesend geprüft:
 
 ## Versionshinweise 0.16.0 (2026-12-13)
 
-E7 aus `docs/application-concept.md`, Plan `docs/battlenet-login-plan.md` (D1–D7 entschieden am 2026-12-12, D8 offen,
-vorläufig nach Vorschlag; Abgleich mit 0.13.0–0.15.0 in Abschnitt 11). Auftrag des Inhabers (2026-12-13): „Ja, Roster
+E7 aus `docs/application-concept.md`, Plan `docs/battlenet-login-plan.md` (D1–D7 entschieden am 2026-12-12, D8 am
+2026-12-13 wie vorgeschlagen ohne Filter; Abgleich mit 0.13.0–0.15.0 in Abschnitt 11). Auftrag des Inhabers (2026-12-13): „Ja, Roster
 und Bewerbungen umsetzen.“
 
 - **Option „Anmeldung mit Battle.net erlauben“** (`lootandorder_battlenet_login`, Optionen → Loot & Order → API,

@@ -6,8 +6,8 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
 Stand: **0.3.0 („Konto mit Battle.net anlegen“ auf der Statusseite angenommener Bewerbungen, E7) gebaut und lokal
-getestet (2026-12-13; Abschnitte „Versionshinweise 0.3.0“ und „Tests 0.3.0“), braucht Roster 0.16.0; noch nicht auf
-der Testinstanz, nicht abgenommen.** Davor: **0.2.3 (Rollen-Symbole des Inhabers, Hinweis unter Stufe 10) gebaut und lokal getestet (2026-12-11; Abschnitte
+getestet (2026-12-13; Abschnitte „Versionshinweise 0.3.0“ und „Tests 0.3.0“), braucht Roster 0.16.0; auf der
+Testinstanz installiert (2026-12-13, Update von Paket 19; Abschnitt „0.3.0 auf der Testinstanz“), nicht abgenommen.** Davor: **0.2.3 (Rollen-Symbole des Inhabers, Hinweis unter Stufe 10) gebaut und lokal getestet (2026-12-11; Abschnitte
 „Versionshinweise 0.2.3“ und „Tests 0.2.3“), braucht Roster 0.9.0; beide auf der Testinstanz installiert (2026-12-11,
 Update von Paket 19; Abschnitt „0.2.3 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-11: „Roster 0.9.0 und Bewerbungen 0.2.3 abgenommen, PR vorbereiten“), veröffentlicht (PR #13,
 `releases/applications/0.2.3/`, Tag `applications-v0.2.3`) und auf der Zielseite installiert (2026-12-11, Update von
@@ -43,6 +43,14 @@ SHA-256 gegen `SHA256SUMS` geprüft (`a0e16583…`, gleich dem auf der Testinsta
 Nicht geprüft: Rollen-Symbole im Formular und auf der Detailseite, Hinweis unter Stufe 10 (keine Bewerbung vorhanden,
 die Charakterauswahl braucht eine echte Battle.net-Anmeldung). Der Bewerbungs-Cronjob (Löschfristen, Auffrischung) läuft
 im Wartungsmodus nicht (Befund in `docs/roster-package.md` „0.9.0 auf der Zielseite“).
+
+## 0.3.0 auf der Testinstanz (2026-12-13)
+
+Freigabe: „D8 bleibt ohne Filter. Installation auf der Testinstanz ist freigegeben.“ Zusammen mit Roster 0.16.0 (Nachweis und Zeiten in
+`docs/roster-package.md`, „0.16.0 auf der Testinstanz“). Update Paket 19: 0.2.3 → 0.3.0 (15:32:07–15:34:11 UTC),
+`step=success`, 0 Seitenfehler. Der Knopf „Konto mit Battle.net anlegen“ erscheint erst, wenn im Roster die Option
+„Anmeldung mit Battle.net erlauben“ an ist (dort aus); auf der Testinstanz nicht geprüft, weil das eine angenommene
+Bewerbung mit gültigem Link bräuchte.
 
 ## 0.2.3 auf der Testinstanz (2026-12-11)
 
