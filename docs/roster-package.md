@@ -215,6 +215,18 @@ zweite Störung ohne Zertifikatswarnung auftrat. Prüfung: auf dem iPhone `…/s
 kommt aus dem Verzeichnis der Testinstanz) und Aussehen der 404-Seite; auf dem Server `curl -4`/`curl -6` gegen
 `style-2.css` und die `listen`-Zeilen beider Domains in `/etc/nginx/plesk.conf.d/vhosts/`.
 
+**Ursache bestätigt (Inhaber, 2026-12-13):** In den Hosting-Einstellungen von `lootandorder.de` fehlte die
+IPv6-Adresse; der Inhaber hat sie zugewiesen. Damit ist die Störung eine Server-Konfiguration, nicht Roster 0.15.0.
+Gegenprobe von hier um 12:18 UTC (IPv4-Weg): Startseite 200, `style-2.css` 200 (508 872 Byte), Chromium-Darstellung
+vollständig (3 669 Regeln, keine Fehler); Testinstanz `style-4.css` 200. Den IPv6-Weg kann nur der Inhaber prüfen.
+
+Möglicher Grund für den zeitlichen Zusammenhang mit dem Update (nicht belegt): `StyleHandler::resetStylesheets()`
+löscht bei jeder Paketinstallation alle `style/style-*.css` per `glob` (WSC 6.2.9,
+`lib/system/style/StyleHandler.class.php`, Zeilen 214–241). Lag im Verzeichnis der Testinstanz vorher noch eine
+`style-2.css` (etwa aus einer Kopie der Zielseite), hätte der IPv6-Weg bis zum Update der Testinstanz
+(10:50–10:53 UTC) ein Stylesheet gefunden und erst danach 404 geliefert. Ob es diese Datei gab, ist nicht mehr
+feststellbar.
+
 ## 0.15.0 auf der Testinstanz (2026-12-13)
 
 Freigabe: „Ja, auf der Testinstanz installieren und Option setzen“ (2026-12-13). Archiv SHA-256 `68ff141b…`
