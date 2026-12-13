@@ -1,6 +1,7 @@
 # O6: Volk und Klasse aus der API als Vorschlag (Plan)
 
-Stand: **2026-12-13, Entwurf zur Freigabe.** Kein Code.
+Stand: **2026-12-13, freigegeben** (Inhaber, wörtlich: „O6-Plan wie vorgeschlagen freigegeben“; A1–A4 wie in §4).
+Umsetzung als Roster 0.17.0.
 
 ## 1. Entscheidung
 
