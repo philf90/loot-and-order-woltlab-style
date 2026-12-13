@@ -4,12 +4,14 @@ namespace wcf\acp\page;
 
 use wcf\acp\action\LootAndOrderGuildSyncAction;
 use wcf\data\lootandorder\character\Character;
+use wcf\data\user\group\UserGroup;
 use wcf\page\AbstractPage;
 use wcf\system\lootandorder\AccountProfileReport;
 use wcf\system\lootandorder\ArmoryRefresh;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterArmory;
 use wcf\system\lootandorder\RecipeRefresh;
+use wcf\system\lootandorder\GuildMemberGroupSync;
 use wcf\system\lootandorder\GuildRankNames;
 use wcf\system\lootandorder\GuildRosterSync;
 use wcf\system\lootandorder\ProfileRefresh;
@@ -163,6 +165,12 @@ final class LootAndOrderCharacterOverviewPage extends AbstractPage
             'accounts' => $this->accounts,
             'guildSync' => $this->guildSync,
             'guildSyncResult' => $this->guildSyncResult,
+            // ab 0.15.0: Gruppe für Gildenmitglieder (Name leer, wenn die Gruppe gelöscht wurde)
+            'guildMemberGroup' => GuildMemberGroupSync::getStatus(),
+            'guildMemberGroupID' => GuildMemberGroupSync::getGroupID(),
+            'guildMemberGroupName' => GuildMemberGroupSync::getGroupID() !== 0
+                ? (UserGroup::getGroupByID(GuildMemberGroupSync::getGroupID())?->getName() ?? '')
+                : '',
             'guildSlug' => BlizzardApiClient::getGuildSlug(),
             'isConfigured' => BlizzardApiClient::isConfigured(),
             'profileRefresh' => ProfileRefresh::getStatus(),

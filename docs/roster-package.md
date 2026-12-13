@@ -525,6 +525,62 @@ Danach nur lesend geprüft:
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
 
+## Versionshinweise 0.15.0 (2026-12-13)
+
+Entscheidungen des Inhabers (2026-12-13) zu `docs/guild-member-group.md`: „Zu 1: Gruppe soll Gildenmitglied heißen /
+Zu 2: Weg C soll implementiert werden / Zu 3: ja, dann ist es identisch zu heute“. Plan: `docs/roster-0.15.0-plan.md`.
+
+- **Option „Gruppe für Gildenmitglieder“** (`lootandorder_guild_member_group`, Optionen → Loot & Order → Gilde, Vorgabe
+  „keine (aus)“). Eigener Optionstyp (`LootAndOrderGuildMemberGroupOptionType`, Einfachauswahl; der Core-Typ
+  `userGroup` ist eine Mehrfachauswahl). Angeboten werden nur Gruppen vom Typ „Sonstige“, die keine
+  Administratorgruppe sind, **keinen eigenen Wert für ein Gruppenrecht `admin.*` oder `mod.*`** gewähren (alles außer
+  leer, `0` und `-1` „Nie“; Vorgabe aus O2) und die der Bearbeiter verwalten darf. Eine andere Gruppe wird beim
+  Speichern abgelehnt (`wcf.acp.option.error.lootAndOrderGroupNotEligible`). Wird eine gespeicherte Gruppe gelöscht
+  oder bekommt sie solche Rechte, steht sie als „(nicht wählbar)“ mit Grund in der Liste, und der Abgleich ruht.
+- **Abgleich `GuildMemberGroupSync`:** Mitglied ist, wer mindestens einen Charakter mit Gildenrang zugeordnet hat,
+  per Battle.net oder per Offizier: dieselbe Menge wie die Trophäen-Bedingung „Gildencharaktere ≥ 1“ (Trophäe „Unter
+  dem Banner“, Entscheidung 3). Fehlende Benutzer kommen über `UserAction::addToGroups` (ohne Standardgruppen, ohne
+  Löschen anderer Gruppen) in die Gruppe, nicht mehr berechtigte werden über `UserAction::removeFromGroups` entfernt.
+  Der Core setzt danach den Gruppen-Cache zurück und aktualisiert Rang und Online-Markierung.
+- **Die Gruppe gehört dem Paket:** Auch von Hand hinzugefügte Benutzer werden entfernt, wenn sie die Regel nicht
+  erfüllen. Beim Wechsel auf eine andere Gruppe behält die bisherige ihre Mitglieder. Gebannte und nicht
+  freigeschaltete Benutzer werden wie bei der Trophäe nicht ausgenommen.
+- **Auslöser:** stündlicher Gilden-Cronjob (immer, auch wenn der Roster-Abruf scheitert oder abgeschaltet ist),
+  „Gilde jetzt abgleichen“, Battle.net verknüpfen (nach dem Gildenabgleich, auch wenn dieser scheitert) und trennen,
+  „Charakter zuordnen“ und „Zuordnung entfernen“ im ACP, Profil-Cronjob, wenn er Charaktere nach 30 Tagen gelöscht hat.
+  Ein Fehler im Abgleich landet im Fehlerprotokoll und bricht die auslösende Aktion nicht ab.
+- **Status** in der ACP-Übersicht „Charaktere (Loot & Order)“, Abschnitt Gildenabgleich: Gruppe, Zeit, Mitglieder,
+  hinzugefügt, entfernt (Registry `guildMemberGroup`, keine Benutzerdaten).
+- **Sprache:** 16 neue Phrasen (de, en). Keine Datenbankänderung, kein neues Gruppenrecht. Update von 0.14.0 über
+  `fromversion="0.*"`; die Option ist nach dem Update „keine (aus)“, es ändert sich also nichts, bis ein
+  Administrator eine Gruppe wählt.
+- Paket (lokaler Build) 156 891 Byte, SHA-256 `68ff141b6410a514d3cfd8d23d6e560b14899f8ae30e91d3c2512f99a53ad7dd`
+  (= lokal installiert und getestet).
+
+## Tests 0.15.0 (lokal, 2026-12-13)
+
+Frisch aufgebaute lokale Instanz (Core 6.2.9, `setup-native.sh`, `install-wsc.cjs`, `first-time-setup.cjs`), Roster
+0.14.0 aus `releases/roster/0.14.0/` (`sha256sum -c` OK) installiert, danach Update auf 0.15.0 über das ACP:
+`step=success`, keine Seitenfehler; nach dem letzten Update alle 70 Dateien unter `lib/`, `acp/` und die ACP-Templates byte-gleich mit dem endgültigen Paket. Für Textkorrekturen wurde der Build
+zweimal erneut als Update von 0.14.0 eingespielt (Version in `wcf1_package` dafür zurückgesetzt); die gewählte Gruppe
+blieb dabei erhalten. Gruppe „Gildenmitglied“ mit `scripts/testenv/create-guild-member-group.cjs` als Kopie von
+„Registrierte Benutzer“ angelegt; Testdaten mit `scripts/testenv/seed-guild-member.php` (Roster-Fixture, 8
+Gildencharaktere, Benutzer `TestMember`).
+
+| Prüfung | Ergebnis |
+|---|---|
+| Build (`scripts/build-roster.sh`) | XSD, PHP-Syntax, alle Logiktests grün; neue Prüfung: Ergebnis- und Grund-Konstanten des Abgleichs und des Optionstyps haben je eine Phrase in de und en |
+| `guild-member-group-test` (Transaktion zurückgerollt, Registry wiederhergestellt) | 38/38: Eignung (geeignet; `-1` bei `mod.*` geeignet; `mod.general.canUseModeration`, `admin.general.canUseAcp` nicht; Jeder, Gäste, Registrierte nach Typ nicht; Administratorgruppe nicht); aus / fehlend / ungeeignet ändert nichts; Menge = Trophäen-Bedingung; Battle.net-Mitglied hinzugefügt, von Hand eingetragener Benutzer entfernt; zweiter Lauf ohne Änderung; Offiziers-Zuordnung zählt, Entfernen entzieht; Rangverlust erst nach zwei fehlenden Abrufen; Rückkehr ins Roster; Trennen entzieht; andere und Standardgruppen bleiben; Gruppe nachträglich mit ACP-Recht → Abgleich ruht |
+| Option im ACP (`scripts/testenv/set-guild-member-group.cjs`) | angeboten nur „keine (aus)“ und „Gildenmitglied“ (nicht Moderatoren, Administratoren, Spezialgruppen); gespeichert `26`, übrige 27 Felder der Seite unverändert |
+| Ende-zu-Ende im ACP (14/14) | manipulierte Auswahl „Moderatoren“ abgelehnt, Wert unverändert; Offizier ordnet `TestMember` einen Charakter zu → sofort in der Gruppe (Gruppen 1, 3, 26), Übersicht „1 Mitglied (hinzugefügt 1, entfernt 0)“; Zuordnung entfernt → sofort entfernt (Gruppen 1, 3), Übersicht „0 Mitglieder (hinzugefügt 0, entfernt 1)“; Gruppe nachträglich mit Moderationsrecht → „Gildenmitglied (nicht wählbar)“ mit Grund; keine Skriptfehler |
+| Gilden-Cronjob (über PHP ausgeführt, API lokal nicht eingerichtet) | Roster `notConfigured`, Gruppenabgleich trotzdem: von Hand eingetragener Administrator entfernt (`removed 1`), seine übrigen Gruppen unverändert |
+| Regression | `character-store-test` 107/107 (vor dem Einspielen der Testdaten; danach bricht seine Vorbedingung wie vorgesehen ab), `game-icons-test` 25/25, `api-client-test` 94/94 |
+
+Nicht geprüft: Battle.net verknüpfen und trennen über die echte OAuth-Anmeldung (lokal nicht möglich; beide Wege
+rufen nach der Änderung `GuildMemberGroupSync::runSafely()`, die Logik ist im Integrationstest mit
+`linkBattleNetAccount`/`unlinkBattleNetAccount` geprüft); „Gilde jetzt abgleichen“ mit echtem API-Abruf; Testinstanz und
+Zielseite (noch nicht installiert).
+
 ## Versionshinweise 0.14.0 (2026-12-12)
 
 Frage des Inhabers (2026-12-12): Online-Indikator im Roster, „ob ein Spieler bzw. Charakter gerade online ist und

@@ -99,6 +99,7 @@ xmllint --noout --schema "$XSD_DIR/box.xsd" "$STAGE/package/box.xml"
 for f in "$STAGE"/package/language/*.xml; do xmllint --noout --schema "$XSD_DIR/language.xsd" "$f"; done
 find "$STAGE/files" -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
 php -l tests/roster/character-store-test.php > /dev/null
+php -l tests/roster/guild-member-group-test.php > /dev/null
 php -l tests/roster/api-client-test.php > /dev/null
 php -l tests/roster/armory-refresh-test.php > /dev/null
 php -l tests/roster/game-icons-test.php > /dev/null
@@ -161,7 +162,8 @@ for p in sources:
 needed -= {"wcf.user.menu.profile", "wcf.lootandorder", "wcf.lootandorder.class", "wcf.lootandorder.race",
            "wcf.lootandorder.specialization", "wcf.lootandorder.role"}
 # Phrasen des Core (Elternknoten im ACP-Menü, Spaltentitel); Präfix der dynamischen Abgleich-Ergebnisse
-needed -= {"wcf.acp.menu.link.user.management", "wcf.user.username", "wcf.acp.lootandorder.guildSync.result", "wcf.page.pageNo"}
+needed -= {"wcf.acp.menu.link.user.management", "wcf.user.username", "wcf.acp.lootandorder.guildSync.result", "wcf.page.pageNo",
+           "wcf.acp.lootandorder.guildMemberGroup.result"}
 # Optionen: Kategorien, Optionen, Auswahlwerte
 opt = ET.parse(stage / "package/option.xml").getroot()
 for c in opt.iter(W + "category"):
@@ -188,6 +190,18 @@ sync = (stage / "files/lib/system/lootandorder/GuildRosterSync.class.php").read_
 results = re.findall(r"const RESULT_[A-Z_]+ = '([A-Za-z]+)'", sync)
 assert len(results) == 6, results
 needed |= {"wcf.acp.lootandorder.guildSync.result." + r for r in results}
+# ab 0.15.0: Gruppe für Gildenmitglieder – Abgleich-Ergebnisse, Gründe „nicht wählbar“ (Optionstyp), Fehler der Option
+memberSync = (stage / "files/lib/system/lootandorder/GuildMemberGroupSync.class.php").read_text()
+memberResults = re.findall(r"const RESULT_[A-Z_]+ = '([A-Za-z]+)'", memberSync)
+assert sorted(memberResults) == ["disabled", "groupMissing", "groupNotEligible", "ok"], memberResults
+needed |= {"wcf.acp.lootandorder.guildMemberGroup.result." + r for r in memberResults}
+reasons = re.findall(r"const NOT_ELIGIBLE_[A-Z_]+ = '([A-Za-z]+)'", memberSync)
+assert sorted(reasons) == ["admin", "rights", "type"], reasons
+memberType = (stage / "files/lib/system/option/LootAndOrderGuildMemberGroupOptionType.class.php").read_text()
+assert "'missing'" in memberType and "'notAccessible'" in memberType, "reasons of the option type changed"
+needed |= {"wcf.acp.option.lootandorder_guild_member_group.invalid." + r for r in reasons + ["missing", "notAccessible"]}
+needed |= {"wcf.acp.option.error." + e for e in re.findall(r"UserInputException\(\$option->optionName, '(\w+)'\)", memberType)}
+assert "wcf.acp.option.error.lootAndOrderGroupNotEligible" in needed
 # Ergebnis der Main-Auswahl ("wcf.lootandorder.character.main.{$mainResult}"), Werte aus der Aktion
 main = (stage / "files/lib/action/LootAndOrderCharacterMainAction.class.php").read_text()
 mainResults = re.findall(r"\? '([a-z]+)' : '([a-z]+)'", main)

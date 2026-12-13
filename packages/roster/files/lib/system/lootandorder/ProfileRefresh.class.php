@@ -112,6 +112,10 @@ final class ProfileRefresh
         }
 
         $expired = CharacterStore::deleteExpired($time - self::EXPIRE_AGE);
+        if ($expired > 0) {
+            // ab 0.15.0: gelöschte Charaktere verlieren ihre Zuordnung, also ggf. die Gruppe für Gildenmitglieder
+            GuildMemberGroupSync::runSafely();
+        }
         $armoryExpired = CharacterArmory::deleteExpired($time - self::EXPIRE_AGE);
         // Aufstiege (ab 0.10.0) nach CharacterStore::LEVEL_UP_AGE; nicht im Status, keine Personendaten außer der ID
         CharacterStore::deleteLevelUps($time - CharacterStore::LEVEL_UP_AGE);

@@ -31,6 +31,16 @@
 			<item name="wcf.acp.option.lootandorder_guild_slug.description"><![CDATA[Lowercase guild name with hyphens, e.g. <kbd>loot-and-order</kbd>. Leave empty to disable the guild sync.]]></item>
 			<item name="wcf.acp.option.lootandorder_max_level"><![CDATA[Level cap]]></item>
 			<item name="wcf.acp.option.lootandorder_max_level.description"><![CDATA[Reference for the bar in the “Level” column of the guild roster. The Blizzard API does not state a level cap; the class achievements in World of Warcraft: Forever end at level 60.]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_member_group"><![CDATA[Group for guild members]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_member_group.description"><![CDATA[Every user with at least one assigned character holding a guild rank, linked via Battle.net or assigned by an officer, receives this group (the same rule as the trophy “Under the Banner”). The package fully manages the group: users who no longer meet the rule are removed, even if they were added manually. Synchronised hourly with the guild sync, immediately via “Sync guild now”, and after every link, unlink, assignment and removal of an assignment. Only groups of type “Other” without administration or moderation permissions can be selected. When switching to another group, the previous group keeps its members.]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_member_group.none"><![CDATA[none (off)]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_member_group.invalid"><![CDATA[{if $name !== ''}{$name}{else}Group {#$groupID}{/if} (not selectable)]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_member_group.invalid.missing"><![CDATA[The selected group does not exist (any more); while it is saved, synchronisation is paused. Please choose another group or “none”.]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_member_group.invalid.type"><![CDATA[The selected group is not of type “Other”; while it is saved, synchronisation is paused.]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_member_group.invalid.admin"><![CDATA[The selected group is an administrator group; while it is saved, synchronisation is paused.]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_member_group.invalid.rights"><![CDATA[The selected group has administration or moderation permissions; while it is saved, synchronisation is paused.]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_member_group.invalid.notAccessible"><![CDATA[You are not allowed to manage the selected group.]]></item>
+			<item name="wcf.acp.option.error.lootAndOrderGroupNotEligible"><![CDATA[This group cannot be selected (only groups of type “Other” without administration or moderation permissions that you may manage).]]></item>
 		</category>
 		<category name="wcf.acp.menu">
 			<item name="wcf.acp.menu.link.lootandorder.characters"><![CDATA[Characters (Loot & Order)]]></item>
@@ -65,6 +75,12 @@
 			<item name="wcf.acp.lootandorder.guildSync.result.invalidResponse"><![CDATA[Response without readable members; nothing changed.]]></item>
 			<item name="wcf.acp.lootandorder.guildSync.result.disabled"><![CDATA[No guild slug set; sync disabled.]]></item>
 			<item name="wcf.acp.lootandorder.guildSync.result.notConfigured"><![CDATA[Client ID and client secret are missing.]]></item>
+			<item name="wcf.acp.lootandorder.guildMemberGroup.missing"><![CDATA[Group {#$groupID} (deleted)]]></item>
+			<item name="wcf.acp.lootandorder.guildMemberGroup.description"><![CDATA[Setting under Options → Loot & Order → Guild → “Group for guild members”.]]></item>
+			<item name="wcf.acp.lootandorder.guildMemberGroup.result.ok"><![CDATA[{#$members} {if $members == 1}member{else}members{/if} (added {#$added}, removed {#$removed})]]></item>
+			<item name="wcf.acp.lootandorder.guildMemberGroup.result.disabled"><![CDATA[no group selected; nothing changed.]]></item>
+			<item name="wcf.acp.lootandorder.guildMemberGroup.result.groupMissing"><![CDATA[Group not found; nothing changed.]]></item>
+			<item name="wcf.acp.lootandorder.guildMemberGroup.result.groupNotEligible"><![CDATA[Group not eligible (type, administration or moderation permissions); nothing changed.]]></item>
 			<item name="wcf.acp.lootandorder.profileReport"><![CDATA[Last Battle.net Account Response]]></item>
 			<item name="wcf.acp.lootandorder.profileReport.description"><![CDATA[Structure of the last <kbd>/profile/user/wow</kbd> response when linking: field names, types and counts only, no values and no reference to a user.]]></item>
 			<item name="wcf.acp.lootandorder.profileReport.none"><![CDATA[No account has been linked or reloaded since version 0.1.1.]]></item>

@@ -67,7 +67,7 @@ Abnahme gelöscht werden“); die 12 Testforen; 18 weitere ACP-Optionen ohne Gru
 `article_show_about_author`, `lootandorder_client_id`, `lootandorder_client_secret`, ein Feld von
 `lootandorder_guild_rank_names`).
 
-## 3. Vorschlag: Gruppe „Gildenmitglied“ (offen, Entscheidung des Inhabers)
+## 3. Vorschlag: Gruppe „Gildenmitglied“ (entschieden 2026-12-13, auf dem Testsystem angelegt)
 
 Anlage über ACP → „Registrierte Benutzer“ bearbeiten → „Kopieren“ (`UserGroupCopyAction` → `CopyUserGroup`, geprüft):
 Mitglieder **nein**, Berechtigungen **ja** (alle Werte 1:1), Objekt-Berechtigungen **ja** (alle Einträge in
@@ -118,10 +118,31 @@ Titelbild, Status, Aktivitätspunkte, erhaltene Likes, Profilfelder, **Trophäen
 Empfehlung: Stufe 1 = A (+ A+ bei Austritten), zuerst auf dem Testsystem; Stufe 2 = C als Roster-Version mit Plan und
 Freigabe, danach A deaktivieren.
 
-## 5. Offene Entscheidungen
+## 5. Entscheidungen des Inhabers (2026-12-13)
 
-1. Gruppe „Gildenmitglied“ wie in §3 anlegen (zuerst Test)?
-2. Stufe 1 (A) einrichten, Stufe 2 (C) planen?
-3. Zählt die Offiziers-Zuordnung ohne Battle.net als Nachweis (heute zählt die Trophäe beide Wege)?
-4. „Testgruppe Raid (QS)“ auf dem Testsystem löschen?
-5. Die 18 abweichenden ACP-Optionen ohne Gruppenrechte in einem eigenen Schritt angleichen?
+„Zu 1: Gruppe soll Gildenmitglied heißen / Zu 2: Weg C soll implementiert werden / Zu 3: ja, dann ist es identisch zu
+heute / Zu 4: ja, löschen / Zu 5: Nein, nicht angleichen“.
+
+| Nr. | Frage | Entscheidung | Stand |
+|---|---|---|---|
+| 1 | Gruppe wie in §3 anlegen | ja, Name „Gildenmitglied“ | Testsystem: angelegt 10:22–10:23 UTC (ID 8) mit `scripts/testenv/create-guild-member-group.cjs`, `LO_POST_GAP_MS=20000`; Nachweis §6. Zielseite: offen (eigene Freigabe) |
+| 2 | Weg | **C** (Roster-Abgleich mit Entfernen), statt Stufe 1 (A) | Roster 0.15.0 gebaut und lokal getestet (`docs/roster-0.15.0-plan.md`, `docs/roster-package.md` „Versionshinweise 0.15.0“, „Tests 0.15.0“); Installation auf der Testinstanz offen (eigene Freigabe) |
+| 3 | Offiziers-Zuordnung ohne Battle.net zählt | ja, identisch zur Trophäe „Unter dem Banner“ | umgesetzt: dieselbe SQL-Bedingung (`TrophyConditionSql::GUILD_CHARACTERS`), im Test gegen die Trophäen-Menge verglichen |
+| 4 | „Testgruppe Raid (QS)“ löschen | ja | Testsystem: gelöscht 10:23:54 UTC mit `scripts/testenv/delete-user-group.cjs` (vorher 0 Mitglieder laut Gruppenliste, laut Abschlussabgleich in keiner ACL); Gruppenliste danach ohne ID 6 |
+| 5 | 18 ACP-Optionen ohne Gruppenrechte angleichen | nein | unverändert |
+
+Folge aus Entscheidung 2: Die Gruppe gehört dem Paket. Wer keinen Gildencharakter (mehr) zugeordnet hat, wird
+entfernt, auch wenn er von Hand eingetragen wurde (§4 Weg C). Ausnahmen von Hand bräuchten eine zweite Gruppe.
+
+## 6. Nachweis Testsystem: Kopie gleich „Registrierte Benutzer“
+
+Abzug mit `dump-group-permissions.cjs` (Testsystem, 10:26–10:47 UTC, Konto `claude_test`, `LO_POST_GAP_MS=20000`; 70
+Nicht-GET-Anfragen, alle POST: Anmeldung und lesendes `ajax-proxy` der ACL), verglichen mit dem Abschlussabzug aus §2:
+
+| Prüfung | Ergebnis |
+|---|---|
+| Gruppenliste | 7 Gruppen: „Gildenmitglied“ (ID 8, 0 Mitglieder, Priorität 50) neu, „Testgruppe Raid (QS)“ (ID 6) entfernt |
+| Gruppenrechte „Gildenmitglied“ ↔ „Registrierte Benutzer“ | 253/253 gleich, 0 Abweichungen; 71 × Ja, kein `admin.*`/`mod.*`-Recht gewährt |
+| Grunddaten | Name, Beschreibung (§3), Priorität 50, Online-Markierung `%s`, Teamseite, Erwähnung und 2FA-Pflicht Nein (bei „Registrierte Benutzer“ zeigt das ACP diese drei Felder nicht) |
+| Foren- und Kategorie-ACL | Einträge für eine der beiden Gruppen an 2 Foren („Ankündigungen“, „Gildeninfo & Regeln“), dort gleich; Kategorien ohne Einträge |
+| Übrige Gruppen | unverändert bis auf „Zugängliche Benutzergruppen“ der Administratoren (`1,2,3,4,5,6,7` → `1,2,3,4,5,7,8`, vom Core beim Anlegen und Löschen nachgeführt); ACL aller 31 Foren und 7 Kategorien für die übrigen Gruppen unverändert |

@@ -30,6 +30,14 @@
 		<dd>{if $guildSync === null || $guildSync[lastSuccess] == 0}{lang}wcf.acp.lootandorder.guildSync.never{/lang}{else}{time time=$guildSync[lastSuccess]} – {lang members=$guildSync[members]}wcf.acp.lootandorder.guildSync.members{/lang}{/if}</dd>
 	</dl>
 	<dl>
+		<dt>{lang}wcf.acp.option.lootandorder_guild_member_group{/lang}</dt>
+		<dd>
+			{if $guildMemberGroupID == 0}{lang}wcf.acp.option.lootandorder_guild_member_group.none{/lang}{elseif $guildMemberGroupName !== ''}{$guildMemberGroupName}{else}{lang groupID=$guildMemberGroupID}wcf.acp.lootandorder.guildMemberGroup.missing{/lang}{/if}<br>
+			{if $guildMemberGroup === null}{lang}wcf.acp.lootandorder.guildSync.never{/lang}{else}{time time=$guildMemberGroup[time]} – {lang members=$guildMemberGroup[members] added=$guildMemberGroup[added] removed=$guildMemberGroup[removed]}wcf.acp.lootandorder.guildMemberGroup.result.{$guildMemberGroup[result]}{/lang}{/if}
+			<small>{lang}wcf.acp.lootandorder.guildMemberGroup.description{/lang}</small>
+		</dd>
+	</dl>
+	<dl>
 		<dt>{lang}wcf.acp.lootandorder.guildRanks{/lang}</dt>
 		<dd>
 			{if $guildRanks|empty}

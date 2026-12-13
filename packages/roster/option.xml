@@ -77,6 +77,14 @@ tw:wcf.acp.option.lootandorder_region.tw]]></selectoptions>
 				<maxvalue>255</maxvalue>
 				<showorder>3</showorder>
 			</option>
+			<!-- ab 0.15.0: Gruppe, die das Paket Gildenmitgliedern zuweist und wieder entzieht (GuildMemberGroupSync,
+			     docs/roster-0.15.0-plan.md); 0 = aus. Auswahl nur geeigneter Gruppen (LootAndOrderGuildMemberGroupOptionType). -->
+			<option name="lootandorder_guild_member_group">
+				<categoryname>lootandorder.guild</categoryname>
+				<optiontype>lootAndOrderGuildMemberGroup</optiontype>
+				<defaultvalue>0</defaultvalue>
+				<showorder>4</showorder>
+			</option>
 		</options>
 	</import>
 </data>
