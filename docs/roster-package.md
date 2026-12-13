@@ -159,6 +159,11 @@ Gruppenrecht: „Zuletzt online“ sehen dort per Vorgabe nur Administratorgrupp
 | 06:53 | Gast, nur GET | Gilden-Roster 200 mit 7 Zeilen, Spalten Name … Spieler, **keine** Spalte „Zuletzt online“, 0 Zeitangaben; „Himmelsgeborener“ vorhanden, „Windformer“ nirgends; kein waagerechter Überlauf (1440 px); 0 Skriptfehler |
 | 06:53–07:08 | `lao_bot` (nach der Anmeldung nur GET, alle 5 Minuten) | Spalte „Zuletzt online“ vorhanden; gefüllt 06:53 6 von 7, 07:08 7 von 7 (rund 16 Minuten nach dem Update) |
 
+Gruppenrechte danach vom Inhaber im ACP angepasst (Mitteilung 2026-12-13), lesend geprüft (ACP, nur GET):
+„Zuletzt online“ sehen **Administratoren, Moderatoren und Offizier**; Jeder, Gäste und Registrierte Benutzer nicht.
+Das Roster-Recht ist unverändert (alle außer Gäste). Gleicher Stand auf der Testinstanz (dort zusätzlich die Gruppe
+„Testgruppe Raid (QS)“ mit Roster-Recht, ohne „Zuletzt online“).
+
 ## 0.14.0 auf der Testinstanz (2026-12-12)
 
 Freigabe: „Ja, auf der Testinstanz installieren“ (2026-12-12). Update von Paket 18 (0.13.0 → 0.14.0)
