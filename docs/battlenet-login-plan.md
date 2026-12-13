@@ -136,7 +136,40 @@ Sitzungsvariable wie „Konto anlegen und Bewerbung übernehmen“ (E13) und lei
   nicht gespeichert. Ab Roster 0.16.2 zeigt die Registrierungsseite die BattleTag der Person selbst an („Dein
   Battle.net-Konto Name#1234 ist verbunden.“; Inhaber 2026-12-13: „Das BattleTag anzuzeigen ist der deutlichste und eindeutigste Weg. Bitte umsetzen.“); sie liegt dafür nur in der Sitzung, bis
   die Registrierung abgeschlossen ist oder die Sitzung abläuft.
-- Der Text der Datenschutzerklärung (Inhaber) sollte die Anmeldung mit Battle.net nennen.
+- Der Text der Datenschutzerklärung (Inhaber) sollte die Anmeldung mit Battle.net nennen. **Umgesetzt 2026-12-13 auf
+  der Zielseite** (Auftrag des Inhabers: „Entwerfe und ergänze einen sinnvollen passenden Satz für die
+  Datenschutzerklärung“): neuer Abschnitt in der CMS-Seite „Datenschutzerklärung“ des Core, Teil 3 nach „Registrierung
+  mit GitHub“, nach dessen Muster; deutsch und englisch. Nicht rechtlich geprüft. Wortlaut (deutsch):
+
+  > **Registrierung und Anmeldung mit Battle.net**
+  >
+  > Statt einer direkten Registrierung auf unserer Website können Sie sich mit Ihrem Battle.net-Konto registrieren und
+  > anmelden. Außerdem können Sie Ihr Battle.net-Konto unter „Meine Charaktere“ mit Ihrem Benutzerkonto verknüpfen.
+  > Anbieter dieses Dienstes ist die Blizzard Entertainment Ireland Limited, Blackpool Retail Park, Co. Cork, Cork,
+  > Irland; für bestimmte Plattformdienste die Blizzard Entertainment, Inc., One Blizzard Way, Irvine, CA 92618-3616, USA.
+  >
+  > Wenn Sie sich für die Registrierung, Anmeldung oder Verknüpfung mit Battle.net entscheiden, werden Sie auf die
+  > Plattform von Battle.net weitergeleitet. Dort melden Sie sich mit Ihren Battle.net-Zugangsdaten an und stimmen der
+  > Weitergabe zu. Wir erhalten dadurch folgende Daten: Battle.net-Konto-ID; BattleTag; Liste Ihrer
+  > World-of-Warcraft-Charaktere.
+  >
+  > Ihr Battle.net-Passwort und Ihre E-Mail-Adresse erhalten wir nicht. Die Konto-ID speichern wir, um Sie bei der
+  > Anmeldung wiederzuerkennen. Ihren BattleTag zeigen wir nur während der Registrierung an; er wird nicht dauerhaft
+  > gespeichert. Zu Ihren Charakteren speichern wir öffentliche Spieldaten (z. B. Name, Realm, Stufe, Klasse, Volk,
+  > Gildenrang, Ausrüstung und Berufe) und zeigen sie im Gilden-Roster an. Charakterdaten, die wir 30 Tage lang nicht
+  > bei Blizzard aktualisieren können, werden gelöscht.
+  >
+  > Die Registrierung, Anmeldung und Verknüpfung mit Battle.net und die damit verbundenen Datenverarbeitungsvorgänge
+  > erfolgen auf Grundlage Ihrer Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Diese Einwilligung können Sie jederzeit mit
+  > Wirkung für die Zukunft widerrufen, indem Sie die Verknüpfung unter „Meine Charaktere“ aufheben und die Anmeldung
+  > mit Battle.net in Ihren Kontoeinstellungen trennen.
+  >
+  > Weitere Informationen finden Sie in der Datenschutzerklärung von Blizzard:
+  > https://www.blizzard.com/de-de/legal/8c41e7e6-0b61-42c4-a674-c91d8e8d68d3/blizzard-entertainment-datenschutzerklarung
+
+  Belege: Datenfelder Abschnitt 4.8 und Code (`openid wow.profile`, Konto-ID in `authData` und Rostertabelle, BattleTag
+  nur in der Sitzung); 30-Tage-Löschung Roster 0.6.0; Anbieter aus der Blizzard-Datenschutzerklärung „Europa, Naher Osten
+  und Afrika, aktualisiert 11/14/2022“ (gelesen 2026-12-13). Ablauf: `docs/roster-package.md` „0.16.2 auf der Zielseite“.
 
 ### 4.6 Einrichtung durch den Inhaber
 
@@ -375,4 +408,12 @@ Charaktere, kein Battle.net-Knopf unter dem Formular; `docs/roster-package.md` �
 
 **Abnahme:** Roster 0.16.2 und Bewerbungen 0.3.0 vom Inhaber abgenommen (2026-12-13, „Abgenommen. PR öffnen, beobachten und mergen wenn grün“).
 
-**Nächste Schritte:** Veröffentlichung über den PR; Zielseite (braucht Roster 0.15.0, O2; Freigabe).
+**Veröffentlichung:** PR #30 gemergt (`74420fe`), Release `1ec2dd3` (Tags `roster-v0.16.2`, `applications-v0.3.0`).
+
+**Zielseite (2026-12-13, Freigabe des Inhabers):** Vorabprüfung nur lesend (Roster 0.15.0 vom Inhaber installiert),
+Roster 0.16.2 und danach Bewerbungen 0.3.0 eingespielt (`step=success`), Option eingeschaltet, Weiterleitung zu
+Battle.net mit `redirect_uri` `https://lootandorder.de/loot-and-order-battle-net-auth/` ohne Fehlermeldung,
+Datenschutzerklärung ergänzt (4.5). Einzelheiten: `docs/roster-package.md` „0.16.2 auf der Zielseite“.
+
+**Offen:** erste echte Registrierung oder Anmeldung mit Battle.net auf der Zielseite (Inhaber); Datenschutzerklärung
+der Zielseite ist sonst die unveränderte Vorlage des Core mit Platzhaltern (Inhaber).

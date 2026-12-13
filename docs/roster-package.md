@@ -8,16 +8,19 @@ Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster
 Stand: **0.16.2 (Registrierungsseite mit Battle.net: „Dein Battle.net-Konto Name#1234 ist verbunden.“, Zahl der
 Charaktere, kein Battle.net-Knopf unter dem Formular) gebaut und lokal getestet (2026-12-13; Abschnitte „Versionshinweise 0.16.2“ und
 „Tests 0.16.2“) und auf der Testinstanz installiert (2026-12-13, Update von Paket 18; Abschnitt „0.16.2 auf der
-Testinstanz“), vom Inhaber abgenommen (2026-12-13, „Abgenommen. PR öffnen, beobachten und mergen wenn grün“); enthält 0.16.0 und 0.16.1, die nicht
-einzeln veröffentlicht werden.** Davor: **0.16.1 (Redirect-URL der Anmeldung direkt bei der Option „Anmeldung mit Battle.net erlauben“) gebaut und
+Testinstanz“), vom Inhaber abgenommen (2026-12-13, „Abgenommen. PR öffnen, beobachten und mergen wenn grün“), veröffentlicht (PR #30,
+`releases/roster/0.16.2/`, Tag `roster-v0.16.2`) und auf der Zielseite installiert (2026-12-13, Update von Paket 13 von
+0.15.0, Option „Anmeldung mit Battle.net erlauben“ dort eingeschaltet; Abschnitt „0.16.2 auf der Zielseite“); enthält
+0.16.0 und 0.16.1, die nicht einzeln veröffentlicht werden.** Davor: **0.16.1 (Redirect-URL der Anmeldung direkt bei der Option „Anmeldung mit Battle.net erlauben“) gebaut und
 lokal getestet (2026-12-13; Abschnitte „Versionshinweise 0.16.1“ und „Tests 0.16.1“) und auf der Testinstanz installiert
 (2026-12-13, Update von Paket 18; Abschnitt „0.16.1 auf der Testinstanz“).**
 Davor: **0.16.0 (Registrierung und Anmeldung mit Battle.net, E7; Plan `docs/battlenet-login-plan.md`) gebaut und
 lokal getestet (2026-12-13; Abschnitte „Versionshinweise 0.16.0“ und „Tests 0.16.0“) und auf der Testinstanz
 installiert (2026-12-13, Update von Paket 18; Option aus; Abschnitt „0.16.0 auf der Testinstanz“); nicht abgenommen.** Davor: **0.15.0 (Gruppe für Gildenmitglieder) gebaut und lokal getestet (2026-12-13; Abschnitte
 „Versionshinweise 0.15.0“ und „Tests 0.15.0“), auf der Testinstanz installiert (2026-12-13; Abschnitt „0.15.0 auf der
-Testinstanz“) und veröffentlicht (PR #29, `releases/roster/0.15.0/`, Tag `roster-v0.15.0`); Abnahme und Zielseite
-offen (O2).** Davor: **0.14.0 (Spalte „Zuletzt online“ im Gilden-Roster mit eigenem Gruppenrecht) gebaut und lokal getestet
+Testinstanz“) und veröffentlicht (PR #29, `releases/roster/0.15.0/`, Tag `roster-v0.15.0`); auf der Zielseite vom Inhaber selbst
+installiert (Mitteilung 2026-12-13; Paketliste 0.15.0 und Option „Gruppe für Gildenmitglieder“ = „Gildenmitglied“ am
+2026-12-13 lesend bestätigt, Abschnitt „0.16.2 auf der Zielseite“).** Davor: **0.14.0 (Spalte „Zuletzt online“ im Gilden-Roster mit eigenem Gruppenrecht) gebaut und lokal getestet
 (2026-12-12; Abschnitte „Versionshinweise 0.14.0“ und „Tests 0.14.0“) und auf der Testinstanz installiert
 (2026-12-12, Update von Paket 18; Abschnitt „0.14.0 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-13,
 „Ja abgenommen. PR öffnen, beobachten und mergen wenn grün“), veröffentlicht (PR #26, `releases/roster/0.14.0/`, Tag
@@ -160,6 +163,45 @@ Danach nur lesend geprüft.
 
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
+
+## 0.16.2 auf der Zielseite (2026-12-13)
+
+Freigabe (2026-12-13, wörtlich): „Freigabe erteilt. Auf der Zielseite einspielen. Beachte die Abhängigkeiten. Roster
+0.15.0 ist bereits installiert. Bitte nochmals vorab prüfen. Redirect URL ist bereits eingetragen. Option nach der
+Installation einschalten. Entwerfe und ergänze einen sinnvollen passenden Satz für die Datenschutzerklärung.“ Archive aus
+`releases/roster/0.16.2/` und `releases/applications/0.3.0/`, `sha256sum -c` OK, SHA-256 `0c8f58c4…` bzw. `d351bfdd…` =
+lokal getestete, auf der Testinstanz installierte und abgenommene Archive. Abhängigkeiten laut `package.xml`: Roster
+braucht Core ≥ 6.2.9; Bewerbungen 0.3.0 brauchen Roster ≥ 0.16.0, daher zuerst das Roster. Anmeldung `lao_bot`,
+`LO_POST_GAP_MS=20000`. Ausgegeben wurden nur Zählwerte und Versionen, keine Namen und keine Zugangsdaten.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 18:21:22–18:21:56 | Vorabprüfung (Gast und ACP, nach der Anmeldung nur GET, jede andere Anfrage blockiert) | Startseite 200 ohne Wartungsseite; Core 6.2.9; Roster 0.15.0 (Paket 13), Bewerbungen 0.2.3 (Paket 14), Stil 1.0.2, Avatare 1.1.0, Trophäen 0.1.0; Option „Anmeldung mit Battle.net“ noch nicht vorhanden; Client-ID und Secret gesetzt; „Gruppe für Gildenmitglieder“ = „Gildenmitglied“; Registrierung offen, Freischaltung per E-Mail, Captcha an; 0 Skriptfehler, 0 HTTP 5xx |
+| 18:25:48–18:27:47 | Update Paket 13: 0.15.0 → 0.16.2 (`install-package.cjs`) | alle POST 200, Fortschritt 0/5/89/95/100, `step=success`; Paketliste 0.16.2; 0 Seitenfehler |
+| 18:28:06–18:30:05 | Update Paket 14: Bewerbungen 0.2.3 → 0.3.0 | alle POST 200, Fortschritt 0/7/87/93/100, `step=success`; Paketliste 0.3.0; 0 Seitenfehler |
+| 18:30:25–18:30:55 | Option „Anmeldung mit Battle.net erlauben“ einschalten (`set-acp-option.cjs`) | vorher 0, nachher (neu geladen) 1; übrige 31 Felder der Seite unverändert (Vergleich über SHA-256) |
+| 18:31:14–18:31:39 | Prüfung nur lesend | Anmelde- und Registrierungsseite als Gast: je 1 sichtbarer Knopf „Mit Battle.net anmelden“; die Aktion leitet mit HTTP 302 zu `oauth.battle.net/authorize`, Scope `openid wow.profile`, `redirect_uri` `https://lootandorder.de/loot-and-order-battle-net-auth/`, Client-ID und `state` gesetzt; Battle.net zeigt die Anmeldemaske ohne Fehlermeldung (dort nicht angemeldet); Optionsbeschreibung im ACP zeigt dieselbe URL; 0 Skriptfehler, 0 HTTP 5xx |
+| 18:36:45–18:37:49 | Datenschutzerklärung ergänzt (Plan 4.5) | Probelauf ohne Speichern, dann gespeichert: „Die Änderungen wurden gespeichert.“ |
+| danach | Datenschutzseite als Gast und im ACP (nur lesend) | 44 statt 43 Überschriften; „Registrierung und Anmeldung mit Battle.net“ genau einmal, zwischen „Registrierung mit GitHub“ und „Verarbeiten von Daten (Kunden- und Vertragsdaten)“; englische Fassung ebenfalls genau einmal an der entsprechenden Stelle; alle 23 Links öffnen weiter in einem neuen Fenster |
+
+Die Redirect-URL ohne `index.php?` folgt aus den sprechenden URLs der Zielseite; der Inhaber hat sie nach eigener Angabe
+im Blizzard-Entwicklerportal eingetragen. Dass Battle.net die Anmeldemaske ohne Fehlermeldung zeigt, spricht für eine
+gültige Kombination aus Client-ID und Redirect-URL; belegt ist sie erst mit der ersten echten Anmeldung über die
+Zielseite.
+
+**Datenschutzerklärung:** Die Zielseite nutzt die Vorlage des Core unverändert (Inhalt Zeichen für Zeichen gleich der
+lokalen Vorlage, mit den Platzhaltern „[Name und Anschrift der verantwortlichen Stelle]“ usw.); dem Inhaber gemeldet.
+Der neue Abschnitt (Wortlaut im Plan 4.5) folgt dem Muster des Abschnitts „Registrierung mit GitHub“. Belege:
+Datenfelder aus dem Code und der Feldprüfung (Plan 4.8), 30-Tage-Löschung (Versionsliste, 0.6.0), Anbieter aus der
+Blizzard-Datenschutzerklärung „Europa, Naher Osten und Afrika, aktualisiert 11/14/2022“ (am 2026-12-13 gelesen:
+Verantwortlicher Blizzard Entertainment Ireland Limited, für bestimmte Plattformdienste Blizzard Entertainment, Inc.).
+Beim Speichern normalisiert der Editor des Core das Markup (Leerraum zwischen Tags, `&nbsp;`, gespeicherte
+`target`-Attribute); der Text außerhalb des Abschnitts bleibt gleich (lokal vorher geprüft). Auf der Zielseite öffnen
+externe Links weiter in einem neuen Fenster. Ursprünglicher Inhalt beider Sprachen gesichert (nur im Arbeitsverzeichnis,
+nicht im Repository). Rechtlich geprüft ist der Text nicht.
+
+Nicht geprüft: eine echte Registrierung oder Anmeldung mit Battle.net auf der Zielseite (durch den Inhaber); der Knopf
+„Konto mit Battle.net anlegen“ (braucht eine angenommene Bewerbung).
 
 ## 0.16.2 auf der Testinstanz (2026-12-13)
 
