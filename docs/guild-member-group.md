@@ -170,3 +170,22 @@ beider Gruppen verrechnet, ist hier nicht am Quelltext geprüft (Forum-Quelltext
 Inhaber: Absicht der Änderungen; falls „Gildenleben“ und „Taverne“ nur für Gildenmitglieder sein sollen, ausdrücklich
 „Gildenmitglied: Forum sehen = Ja“ setzen und mit einem Mitglieds- und einem Nicht-Mitglieds-Konto gegenprüfen
 (auch Direktaufruf der Forum-Adresse, da „Forum betreten“ ein eigenes Recht ist).
+
+**Rückmeldung des Inhabers:** Die drei Einträge hat er selbst gesetzt; „Gildenleben“ und „Taverne“ sollen nur für
+Gildenmitglieder sichtbar sein.
+
+Prüfung danach (Zielseite, nur lesend, 2 POST: Anmeldung und `background-queue-perform` des Core):
+
+- Verrechnung im Core (`CategoryPermissionHandler::getPermissions`, WSC 6.2.9 Zeilen 37–65, und
+  `Category::getPermission` Zeilen 212–236): Über alle Gruppen des Benutzers werden nur **vorhandene** Einträge
+  per ODER verknüpft; eine Gruppe ohne Eintrag trägt nichts bei; das allgemeine Recht greift nur, wenn keine Gruppe
+  einen Eintrag hat. Für Foren (WoltLab Suite Forum) liegt der Quelltext nicht vor; das Verhalten wurde deshalb
+  beobachtet:
+- Gast: Forenübersicht verlinkt Foren 3, 4, 5, 7, 8; Foren 9, 15, 19 → HTTP 403.
+- `lao_bot` (ausdrücklich nur Gruppe 4 Administratoren, also 1, 3, 4; nicht in „Gildenmitglied“): Übersicht
+  verlinkt 3–8, 19–21, nicht 9 und 15; Direktaufruf 9, 15 und deren Unterforen 10, 14, 16, 18 → HTTP 403;
+  19 → 200. „Forum sehen“ = Nein bei „Registrierte Benutzer“ sperrt damit auch den Direktaufruf, und
+  „Administratoren“ ohne Eintrag hebt es nicht auf.
+- Folgerung (nicht am Mitgliedskonto geprüft): Das Gildenmitglied steht ebenfalls in „Registrierte Benutzer“; da
+  „Gildenmitglied“ an 9 und 15 keinen Eintrag hat, sieht es die beiden Foren derzeit sehr wahrscheinlich ebenfalls
+  nicht. Abhilfe: an Forum 9 und 15 für „Gildenmitglied“ „Forum sehen“ = Ja (Unterforen erben).
