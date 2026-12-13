@@ -1,7 +1,7 @@
 # Gilden-Plugins: offene Punkte (Planung)
 
-Stand: **2026-12-11**, nach Roster 0.9.0 und Bewerbungen 0.2.3 (veröffentlicht mit PR #13, auf Testinstanz und
-Zielseite installiert). Sammelt alles, was aus der ursprünglichen Ideensammlung (`docs/guild-plugins-evaluation.md`,
+Stand: **2026-12-13**, nach Roster 0.16.2 und Bewerbungen 0.3.0 (veröffentlicht mit PR #30, auf Testinstanz und
+Zielseite installiert; Übersicht nachgeführt). Erstfassung 2026-12-11 nach Roster 0.9.0 und Bewerbungen 0.2.3. Sammelt alles, was aus der ursprünglichen Ideensammlung (`docs/guild-plugins-evaluation.md`,
 Backlog §4, Fahrplan §5) und aus den Paket-Dokus noch offen ist. Neue Arbeit beginnt hier; jeder Punkt braucht vor der
 Umsetzung eine eigene Freigabe des Inhabers (AGENTS.md).
 
@@ -13,10 +13,10 @@ nicht geprüft oder nicht entschieden.
 | Nr. | Punkt | Priorität (§4) | Stand | Nächster Schritt |
 |---|---|---|---|---|
 | O1 | Raid-Anmeldung mit Rolle im Kalender | 2 | Machbarkeit geprüft (§2.7), kein Code | technische Restfragen lesend klären, Plan zur Freigabe |
-| O2 | Gildenrang → Benutzergruppe | 2 | Bewertung 2026-12-13: Gruppe „Gildenmitglied“ vorgeschlagen, Zuweisungswege A–H bewertet (`docs/guild-member-group.md`) | Entscheidungen 2026-12-13: Gruppe „Gildenmitglied“, Weg C (Roster 0.15.0, `docs/roster-0.15.0-plan.md`) gebaut, lokal getestet, auf der Testinstanz installiert und eingestellt (2026-12-13) | Abnahme; danach Release und Zielseite (Gruppe anlegen, Paket, Option) mit eigener Freigabe |
+| O2 | Gildenrang → Benutzergruppe | 2 | Gruppe „Gildenmitglied“ mit Weg C (Roster 0.15.0) umgesetzt; auf Testinstanz und Zielseite installiert und eingestellt (Zielseite durch den Inhaber, lesend bestätigt 2026-12-13) | Rang → Gruppe (mehrere Gruppen je Rang) nur auf Wunsch |
 | O3 | Discord-Anbindung | 3 (kaufen) | vermutlich hinfällig | Bestätigung durch den Inhaber |
-| O4 | Anzeigen: Level-Fortschritt, Berufe-Verzeichnis, Gilden-Erfolge/-Aktivität | 3 | Roster 0.10.0 (B1, L1, L2) veröffentlicht (PR #20) und auf der Zielseite installiert (2026-12-11); Roster 0.11.0 (B2 Rezeptsuche) umgesetzt, lokal getestet und auf der Testinstanz installiert (2026-12-11); 0.11.1 („Bekannt bei“ nur Charaktername) lokal getestet und auf der Testinstanz installiert; 0.11.2 (höchstens drei Namen, Rest aufklappbar) lokal getestet und auf der Testinstanz installiert; 0.12.0 (Rang-Badges „GL“/„Offi“) lokal getestet und auf der Testinstanz installiert; 0.11.2 und 0.12.0 abgenommen, veröffentlicht (PR #21) und auf der Zielseite installiert (2026-12-11) | Offiziersränge im ACP wählen (Inhaber); Rezeptdaten auf der Zielseite nach den ersten Hintergrundläufen prüfen |
-| O5 | Bewerbungen: Battle.net-Registrierung (E7), Rechte für registrierte Bewerber (E8) | – | E7: Plan `docs/battlenet-login-plan.md` (2026-12-12; D1–D7 entschieden, Roster 0.16.0 und Bewerbungen 0.3.0; D8 am 2026-12-13 ohne Filter); E8: „später“ | E7: Roster 0.16.0 und Bewerbungen 0.3.0 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-13, Option aus; Plan Abschnitt 12); Redirect-URL und Option vom Inhaber gesetzt, echte Anmeldung und Registrierung getestet, Roster 0.16.2 (BattleTag im Hinweis) installiert, Feldnamen geprüft: keine E-Mail-Adresse, abgenommen (2026-12-13); Veröffentlichung, Zielseite (Freigabe); E8: erst auf Wunsch |
+| O4 | Anzeigen: Level-Fortschritt, Berufe-Verzeichnis, Gilden-Erfolge/-Aktivität | 3 | B1, L1, L2 (0.10.0), B2 Rezeptsuche (0.11.x), Rang-Badges (0.12.0) veröffentlicht und auf der Zielseite installiert (2026-12-11) | erledigt: Offiziersränge vom Inhaber eingestellt, Rezeptdaten auf der Zielseite vorhanden (beides lesend geprüft 2026-12-12, `docs/roster-package.md` „Nachprüfung 2026-12-12“); E2/E3 nur auf Wunsch |
+| O5 | Bewerbungen: Battle.net-Registrierung (E7), Rechte für registrierte Bewerber (E8) | – | E7 umgesetzt (Roster 0.16.2, Bewerbungen 0.3.0), veröffentlicht (PR #30) und auf der Zielseite installiert, Option an, Datenschutzerklärung ergänzt (2026-12-13) | E7: erste echte Anmeldung auf der Zielseite (Inhaber); Platzhalter der Datenschutzerklärung (Inhaber); E8: erst auf Wunsch |
 | O6 | Avatar-Paket: Klasse aus der API statt aus dem Profilfeld | – | nicht entschieden (§3) | Entscheidung, welche Quelle gilt |
 | O7 | Guides als Artikel | 1 | Kategorien angelegt | Inhalte (Redaktion, kein Code) |
 | O8 | Ungetestete Fälle | – | offen | bei Gelegenheit mit echten Konten |
