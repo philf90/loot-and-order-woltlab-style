@@ -259,6 +259,32 @@ final class CharacterStore
     }
 
     /**
+     * Charaktere mit Gildenrang (wie TrophyConditionSql::GUILD_CHARACTERS: `guildRank IS NOT NULL`), ab 0.16.0 für
+     * den Vorschlag des Benutzernamens bei der Registrierung mit Battle.net.
+     *
+     * @param list<int> $blizzardCharacterIDs
+     * @return list<int> blizzardCharacterIDs
+     */
+    public static function getGuildCharacterIDs(string $region, array $blizzardCharacterIDs): array
+    {
+        if ($blizzardCharacterIDs === []) {
+            return [];
+        }
+
+        $conditions = new PreparedStatementConditionBuilder();
+        $conditions->add('region = ?', [$region]);
+        $conditions->add('blizzardCharacterID IN (?)', [$blizzardCharacterIDs]);
+        $conditions->add('guildRank IS NOT NULL');
+        $sql = "SELECT  blizzardCharacterID
+                FROM    wcf1_lootandorder_character
+                {$conditions}";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute($conditions->getParameters());
+
+        return \array_map('intval', $statement->fetchAll(\PDO::FETCH_COLUMN));
+    }
+
+    /**
      * Verknüpft ein Battle.net-Konto mit dem Benutzer und übernimmt dessen Charaktere als nachgewiesen. Charaktere,
      * die der Benutzer zuvor per Battle.net besaß und die nicht mehr im Konto sind, verlieren die Zuordnung.
      *

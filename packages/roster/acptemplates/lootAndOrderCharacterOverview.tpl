@@ -152,6 +152,38 @@
 
 <section class="section">
 	<header class="sectionHeader">
+		<h2 class="sectionTitle">{lang}wcf.acp.lootandorder.loginReport{/lang}</h2>
+		<p class="sectionDescription">{lang}wcf.acp.lootandorder.loginReport.description{/lang}</p>
+	</header>
+
+	<dl>
+		<dt>{lang}wcf.acp.lootandorder.loginReport.option{/lang}</dt>
+		<dd>{if $battleNetLoginEnabled}{lang}wcf.acp.lootandorder.loginReport.option.on{/lang}{else}{lang}wcf.acp.lootandorder.loginReport.option.off{/lang}{/if}</dd>
+	</dl>
+	{if $loginReport === null}
+		<woltlab-core-notice type="info">{lang}wcf.acp.lootandorder.loginReport.none{/lang}</woltlab-core-notice>
+	{else}
+		<dl>
+			<dt>{lang}wcf.acp.lootandorder.profileReport.time{/lang}</dt>
+			<dd>{time time=$loginReport[time]}</dd>
+		</dl>
+		<dl>
+			<dt>{lang}wcf.acp.lootandorder.loginReport.email{/lang}</dt>
+			<dd>{if $loginReport[emailFields]|count}{lang}wcf.acp.lootandorder.loginReport.email.found{/lang} <kbd>{implode from=$loginReport[emailFields] item=emailField glue=', '}{$emailField}{/implode}</kbd>{else}{lang}wcf.acp.lootandorder.loginReport.email.none{/lang}{/if}</dd>
+		</dl>
+		<dl>
+			<dt>{lang}wcf.acp.lootandorder.loginReport.userInfo{/lang}</dt>
+			<dd><pre class="lootAndOrderShape">{$loginUserInfoShape}</pre></dd>
+		</dl>
+		<dl>
+			<dt>{lang}wcf.acp.lootandorder.loginReport.idToken{/lang}</dt>
+			<dd>{if $loginIdTokenShape !== ''}<pre class="lootAndOrderShape">{$loginIdTokenShape}</pre>{elseif $loginReport[idTokenPresent]}{lang}wcf.acp.lootandorder.loginReport.idToken.unreadable{/lang}{else}{lang}wcf.acp.lootandorder.loginReport.idToken.missing{/lang}{/if}</dd>
+		</dl>
+	{/if}
+</section>
+
+<section class="section">
+	<header class="sectionHeader">
 		<h2 class="sectionTitle">{lang}wcf.acp.lootandorder.accounts{/lang} <span class="badge badgeInverse">{#$accounts|count}</span></h2>
 	</header>
 

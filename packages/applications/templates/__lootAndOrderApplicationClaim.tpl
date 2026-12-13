@@ -18,6 +18,9 @@
 			{/if}
 			<div class="formSubmit">
 				<button type="submit" class="button buttonPrimary">{if $__wcf->user->userID}{lang}wcf.lootandorder.application.claim.button.user{/lang}{else}{lang}wcf.lootandorder.application.claim.button.guest{/lang}{/if}</button>
+				{if !$__wcf->user->userID && $battleNetLogin}
+					<button type="submit" name="via" value="battleNet" class="button lootAndOrderBattleNetLoginButton">{icon size=16 name='battle-net' type='brand'} <span>{lang}wcf.lootandorder.application.claim.button.battleNet{/lang}</span></button>
+				{/if}
 			</div>
 			<input type="hidden" name="key" value="{$key}">
 			{csrfToken}

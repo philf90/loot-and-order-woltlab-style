@@ -5,7 +5,10 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 2026-12-10: „Ja, Stufe 1 nach diesem Konzept umsetzen.“ Quelle `packages/applications/`, Build
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
-Stand: **0.2.3 (Rollen-Symbole des Inhabers, Hinweis unter Stufe 10) gebaut und lokal getestet (2026-12-11; Abschnitte
+Stand: **0.3.0 („Konto mit Battle.net anlegen“ auf der Statusseite angenommener Bewerbungen, E7) gebaut und lokal
+getestet (2026-12-13; Abschnitte „Versionshinweise 0.3.0“ und „Tests 0.3.0“), braucht Roster 0.16.0; auf der
+Testinstanz installiert (2026-12-13, Update von Paket 19; Abschnitt „0.3.0 auf der Testinstanz“), vom Inhaber
+abgenommen (2026-12-13, mit Roster 0.16.2: „Abgenommen. PR öffnen, beobachten und mergen wenn grün“).** Davor: **0.2.3 (Rollen-Symbole des Inhabers, Hinweis unter Stufe 10) gebaut und lokal getestet (2026-12-11; Abschnitte
 „Versionshinweise 0.2.3“ und „Tests 0.2.3“), braucht Roster 0.9.0; beide auf der Testinstanz installiert (2026-12-11,
 Update von Paket 19; Abschnitt „0.2.3 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-11: „Roster 0.9.0 und Bewerbungen 0.2.3 abgenommen, PR vorbereiten“), veröffentlicht (PR #13,
 `releases/applications/0.2.3/`, Tag `applications-v0.2.3`) und auf der Zielseite installiert (2026-12-11, Update von
@@ -24,6 +27,7 @@ Tag `applications-v0.2.2`)**; braucht Roster 0.8.4 (mit PR #11 veröffentlicht).
 - 0.2.2: Status-Schnellaktion: Pfeil mit Auswahlmenü in der Status-Plakette der Detailseite.
 - 0.2.3: Rollen-Symbole des Inhabers (aus Roster 0.9.0) im Formular und auf der Detailseite; Hinweis „Armory erst ab
   Stufe 10“.
+- 0.3.0: Knopf „Konto mit Battle.net anlegen“ auf der Statusseite angenommener Bewerbungen (braucht Roster 0.16.0).
 
 ## 0.2.3 auf der Zielseite (2026-12-11)
 
@@ -40,6 +44,14 @@ SHA-256 gegen `SHA256SUMS` geprüft (`a0e16583…`, gleich dem auf der Testinsta
 Nicht geprüft: Rollen-Symbole im Formular und auf der Detailseite, Hinweis unter Stufe 10 (keine Bewerbung vorhanden,
 die Charakterauswahl braucht eine echte Battle.net-Anmeldung). Der Bewerbungs-Cronjob (Löschfristen, Auffrischung) läuft
 im Wartungsmodus nicht (Befund in `docs/roster-package.md` „0.9.0 auf der Zielseite“).
+
+## 0.3.0 auf der Testinstanz (2026-12-13)
+
+Freigabe: „D8 bleibt ohne Filter. Installation auf der Testinstanz ist freigegeben.“ Zusammen mit Roster 0.16.0 (Nachweis und Zeiten in
+`docs/roster-package.md`, „0.16.0 auf der Testinstanz“). Update Paket 19: 0.2.3 → 0.3.0 (15:32:07–15:34:11 UTC),
+`step=success`, 0 Seitenfehler. Der Knopf „Konto mit Battle.net anlegen“ erscheint erst, wenn im Roster die Option
+„Anmeldung mit Battle.net erlauben“ an ist (dort aus); auf der Testinstanz nicht geprüft, weil das eine angenommene
+Bewerbung mit gültigem Link bräuchte.
 
 ## 0.2.3 auf der Testinstanz (2026-12-11)
 
@@ -186,6 +198,43 @@ Eintrag 4, 09:23:16 MEZ, zunächst „Wartend“; beim nächsten Abarbeiten der 
 verschickt, von mir nicht ausgelöst). Stand 08:26 UTC: Eintrag 4 „Versand erfolgt“ („2.0.0 Ok: queued as …“); der
 Inhaber hat die Ankunft bestätigt („Jetzt kam die Mail an“). Die Verzögerung kam daher, dass die Warteschlange erst bei
 einem Seitenaufruf läuft (`BootstrapFrontend`: etwa jeder zehnte Aufruf oder erzwungen in der erzeugenden Sitzung).
+
+## Versionshinweise 0.3.0 (2026-12-13)
+
+D6 aus `docs/battlenet-login-plan.md` (4.4, entschieden 2026-12-12). Auftrag des Inhabers (2026-12-13): „Ja, Roster
+und Bewerbungen umsetzen.“
+
+- **Knopf „Konto mit Battle.net anlegen“** auf der Statusseite einer angenommenen Bewerbung neben „Konto anlegen“, nur
+  für Gäste und nur, wenn im Roster die Option „Anmeldung mit Battle.net erlauben“ an ist und die API-Zugangsdaten
+  eingetragen sind (`LootAndOrderBattleNetAuthAction::isLoginEnabled()`).
+- **Ablauf:** Die Übernahme-Aktion merkt die Bewerbung in der Sitzung wie bei „Konto anlegen“ (E13), setzt das Ziel
+  nach der Anmeldung auf die Statusseite mit Link und leitet zur Anmeldung mit Battle.net des Rosters weiter.
+  Unbekanntes Battle.net-Konto → Registrierung mit Battle.net (Roster 0.16.0) → Übernahme wie bisher, danach
+  Weiterleitung auf die Statusseite ohne Link (der Link ist nach der Übernahme ungültig). Gehört das Battle.net-Konto
+  schon zu einem Benutzer, wird er angemeldet und landet auf der Statusseite, wo er die Übernahme wie jeder angemeldete
+  Benutzer bestätigt. Bei ausgeschalteter Option lehnt die Aktion ab (Meldung `claim.error.battleNetDisabled`).
+- **Gemerkte Übernahme wird bei einer Anmeldung verworfen** (Core-Ereignis `UserLoggedIn`; die Registrierung löst es
+  nicht aus). Sonst bliebe sie in der Sitzung, und eine spätere Registrierung im selben Browser hätte die Bewerbung
+  übernommen. Das gilt auch für „Konto anlegen“ mit anschließender Anmeldung mit Kennwort.
+- **Sprache:** 2 neue Phrasen (de, en). Keine Datenbankänderung. Voraussetzung Roster 0.16.0 (`package.xml`,
+  Build-Prüfung angepasst; die Build-Prüfung verlangt außerdem die Anmeldeaktion im Roster-Quelltext).
+- Paket (lokaler Build) 47 279 Byte, SHA-256 `d351bfdd3ae61ddd1a0bb88e2aaec8caab81ee673571c200bfa748fe4d8379da`
+  (reproduzierbar, nach den Tests erneut gebaut).
+
+## Tests 0.3.0 (lokal, 2026-12-13)
+
+Zusammen mit Roster 0.16.0 auf der lokalen Instanz (Aufbau, Prüfskript und Zurücksetzen: `docs/roster-package.md`,
+„Tests 0.16.0“). Update 0.2.3 → 0.3.0 über das ACP: `step=success`, keine Seitenfehler.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Build (`scripts/build-applications.sh`) | XSD, PHP-Syntax, `application-rules` 57/57, 150 Phrasen je Sprache; Voraussetzung Roster 0.16.0 geprüft |
+| Ende-zu-Ende (Teil der 73/73 aus Roster „Tests 0.16.0“) | Gast auf der Statusseite sieht „Konto mit Battle.net anlegen“; Klick merkt die Bewerbung und führt über die Anmeldeaktion zu Battle.net; unbekanntes Konto → Registrierung; Konto mit Battle.net angelegt; Bewerbung vom neuen Konto übernommen (E13 unverändert); Ziel danach Statusseite ohne Link; Statusseite über das Konto erreichbar; „Konto anlegen“, dann Anmeldung mit Kennwort: Bewerbung nicht übernommen, gemerkte Übernahme verworfen |
+| Oberfläche | beide Knöpfe auf dem iPhone 13 ohne Überbreite, keine Skriptfehler auf der Statusseite |
+
+Nicht geprüft: Knopf und Meldung bei ausgeschalteter Option (Bedingung ist dieselbe Prüfung, die in Roster „Tests
+0.16.0“ die Registrierung bei ausgeschalteter Option ablehnt); bestehendes Battle.net-Konto über diesen Knopf
+(Anmeldung selbst ist im Roster geprüft); Testinstanz und Zielseite.
 
 ## Versionshinweise 0.2.3 (2026-12-11)
 

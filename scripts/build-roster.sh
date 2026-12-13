@@ -113,6 +113,7 @@ php tests/roster/recipe-data-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/armory-image-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/game-data-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/trophy-condition-test.php "$STAGE/files/lib" | tail -1
+php tests/roster/battlenet-login-test.php "$STAGE/files/lib" | tail -1
 # Stil-Dateien: der StyleCompiler nimmt nur style/<name>.scss aus dem Datei-Log (StyleCompiler::getFiles, 6.2.9)
 for f in "$STAGE"/files/style/*; do
 	[[ "$(basename "$f")" =~ ^[a-zA-Z0-9.-]+\.scss$ ]] || fail "style file not compiled by WoltLab: $f"

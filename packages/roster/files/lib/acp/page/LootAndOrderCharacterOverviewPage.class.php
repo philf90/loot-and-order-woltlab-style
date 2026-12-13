@@ -14,6 +14,7 @@ use wcf\system\lootandorder\RecipeRefresh;
 use wcf\system\lootandorder\GuildMemberGroupSync;
 use wcf\system\lootandorder\GuildRankNames;
 use wcf\system\lootandorder\GuildRosterSync;
+use wcf\system\lootandorder\login\LoginResponseReport;
 use wcf\system\lootandorder\ProfileRefresh;
 use wcf\system\lootandorder\ResponseShape;
 use wcf\system\request\LinkHandler;
@@ -58,6 +59,15 @@ final class LootAndOrderCharacterOverviewPage extends AbstractPage
      * Aufbau der letzten Kontoantwort als Text (eine Zeile je Feld), leer ohne Bericht.
      */
     public string $profileShape = '';
+
+    /**
+     * Feldnamen der letzten Anmeldung mit Battle.net (ab 0.16.0, LoginResponseReport), null ohne Anmeldung.
+     */
+    public ?array $loginReport = null;
+
+    public string $loginUserInfoShape = '';
+
+    public string $loginIdTokenShape = '';
 
     /**
      * Slug-Prüfung der letzten Kontoantwort (AccountProfileReport::checkSlugs()), null bei Antworten vor 0.1.2.
@@ -153,6 +163,14 @@ final class LootAndOrderCharacterOverviewPage extends AbstractPage
         if (\is_array($this->profileReport['slugCheck'] ?? null)) {
             $this->slugCheck = $this->profileReport['slugCheck'];
         }
+
+        $this->loginReport = LoginResponseReport::get();
+        if (\is_array($this->loginReport['userInfo'] ?? null)) {
+            $this->loginUserInfoShape = \implode("\n", ResponseShape::toLines($this->loginReport['userInfo']));
+        }
+        if (\is_array($this->loginReport['idToken'] ?? null)) {
+            $this->loginIdTokenShape = \implode("\n", ResponseShape::toLines($this->loginReport['idToken']));
+        }
     }
 
     #[\Override]
@@ -201,6 +219,10 @@ final class LootAndOrderCharacterOverviewPage extends AbstractPage
             'profileReport' => $this->profileReport,
             'profileShape' => $this->profileShape,
             'slugCheck' => $this->slugCheck,
+            'loginReport' => $this->loginReport,
+            'loginUserInfoShape' => $this->loginUserInfoShape,
+            'loginIdTokenShape' => $this->loginIdTokenShape,
+            'battleNetLoginEnabled' => \defined('LOOTANDORDER_BATTLENET_LOGIN') && \LOOTANDORDER_BATTLENET_LOGIN,
             'guildRanks' => $this->guildRanks,
             'rankNamesInvalid' => $this->rankNamesInvalid,
             'syncLink' => LinkHandler::getInstance()->getControllerLink(LootAndOrderGuildSyncAction::class),

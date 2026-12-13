@@ -7,18 +7,31 @@
  * feuert; dabei werden alle Sitzungsvariablen verworfen außer denen, die über PreserveVariablesCollecting gemeldet
  * werden (SessionHandler::changeUserVirtual()). Die Übernahme einer Bewerbung (E13) muss den Wechsel überleben.
  *
+ * Ab 0.3.0: Die Übernahme gilt nur für eine Registrierung. Meldet sich jemand stattdessen an (Ereignis UserLoggedIn;
+ * die Registrierung löst es nicht aus), wird die gemerkte Bewerbung verworfen. Sonst bliebe sie in der Sitzung und
+ * eine spätere Registrierung im selben Browser würde sie übernehmen. Ein angemeldeter Benutzer übernimmt eine
+ * Bewerbung über die Statusseite mit Bestätigung.
+ *
  * @license MIT
  */
 
 use wcf\event\session\PreserveVariablesCollecting;
+use wcf\event\user\authentication\UserLoggedIn;
 use wcf\system\event\EventHandler;
 use wcf\system\lootandorder\application\ApplicationService;
+use wcf\system\WCF;
 
 return static function (): void {
     EventHandler::getInstance()->register(
         PreserveVariablesCollecting::class,
         static function (PreserveVariablesCollecting $event): void {
             $event->keys[] = ApplicationService::SESSION_CLAIM;
+        }
+    );
+    EventHandler::getInstance()->register(
+        UserLoggedIn::class,
+        static function (UserLoggedIn $event): void {
+            WCF::getSession()->unregister(ApplicationService::SESSION_CLAIM);
         }
     );
 };
