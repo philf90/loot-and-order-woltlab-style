@@ -31,7 +31,7 @@ Adresse dann je nach Einstellung per Mail. Es entfallen Passwort und Captcha, ni
 | 4 | Konten mit Zugriff auf die Administrationsoberfläche können im Core keinen Drittanbieter verbinden; die Kontoverwaltung blendet die Knöpfe aus und liest die Felder nicht. | geprüft, `lib/form/AccountManagementForm.class.php` Z. 193; `templates/accountManagement.tpl` Z. 190 |
 | 5 | Umleitung zur Registrierung (`redirectToRegistration()`, Z. 331 ff.): Die Basisklasse legt Benutzername und E-Mail des Anbieters in die Sitzung und schaltet das Captcha für diese Registrierung ab. | geprüft, Z. 331–345 |
 | 6 | `RegisterForm` mit Drittanbieter: kein Passwortfeld, das Konto wird **ohne Passwort** angelegt. `authData` setzt der Core nur für GitHub, Facebook, Google und Twitter; jedes andere Paket setzt es über das Ereignis `registerVia3rdParty` in `additionalFields` (öffentlich). Als bestätigt gilt die E-Mail nur, wenn sie der Anbieter geliefert hat und unverändert blieb; sonst folgt die Aktivierung nach `REGISTER_ACTIVATION_METHOD`. | geprüft, `lib/form/RegisterForm.class.php` Z. 140, 344, 373–420; `lib/form/AbstractForm.class.php` Z. 51 |
-| 7 | Battle.net liefert keine E-Mail-Adresse. `/oauth/userinfo` enthält `sub`, `id` und die BattleTag. Keine offizielle Feldliste gefunden. | Drittquellen (Ory, Auth.js, Blizzard-Forum), schon in `docs/application-concept.md` F4; Konto-ID im Roster seit 0.1.0 im Einsatz (`docs/roster-package.md`) |
+| 7 | Battle.net liefert keine E-Mail-Adresse. `/oauth/userinfo` enthält `sub`, `id` und die BattleTag. Keine offizielle Feldliste gefunden; Blizzards OpenID-Konfiguration nennt weder Scopes noch Felder. Endgültig belegt erst durch die Prüfung der Feldnamen (4.8). | Drittquellen, schon in `docs/application-concept.md` F4; dazu (abgerufen 2026-12-13): `https://oauth.battle.net/.well-known/openid-configuration` (ohne `scopes_supported` und `claims_supported`); Blizzard-Forum „Get email on oauth“ (2020) und „User's personnel information reteirival“ (2022), Antworten von Forums-MVPs, nicht von Blizzard-Mitarbeitern; Auth.js `@auth/core` 0.34.3 `providers/battlenet.ts` Z. 96–100 (`email: null`). Die Entwicklerdokumentation auf develop.battle.net ließ sich ohne Browser nicht lesen |
 | 8 | Die Kontoverwaltung verlangt für jede Änderung das aktuelle Passwort, **außer** das Konto hat `authData`. Ein Konto ohne Passwort und ohne `authData` könnte dort also nichts ändern. Wie `User::checkPassword()` mit leerem Passwort reagiert, ist **offen**; der Entwurf vermeidet diesen Zustand. | geprüft, `AccountManagementForm` Z. 217–224, 251–254, 398 |
 | 9 | Verbinden und Trennen in der Kontoverwaltung behandelt der Core nur für die vier eingebauten Anbieter. Das Template zeigt für jedes Konto mit `authData` den Haken „`{anbieter}Disconnect`“ und hat das Ereignis `3rdpartyFields`. Das Trennen setzt `authData` auf leer; das Passwort bleibt leer, der Benutzer setzt es über „Passwort vergessen“. | geprüft, `AccountManagementForm` Z. 180–204, 405–470; `accountManagement.tpl` Z. 183–243 |
 | 10 | „Passwort vergessen“ leitet Konten mit `authData` zum Controller `ucfirst(<anbieter>) . 'Auth'` weiter. Der Name des Anbieters muss also zum Namen der Anmelde-Aktion passen. | geprüft, `lib/form/LostPasswordForm.class.php` Z. 136–150; `User::getAuthProvider()` |
@@ -84,6 +84,7 @@ Secret, Region, API-Client und die Verknüpfungstabelle; ein eigenes Paket müss
 | Listener auf `AccountManagementForm` | Haken „Battle.net trennen“ verarbeiten (Befund 9). |
 | Template `__lootAndOrderBattleNetLoginButton` (neu) | Einbau-Baustein für den Knopf „Mit Battle.net anmelden“, Symbol `battle-net` des Core; zeigt nichts, wenn die Option aus ist oder der Besucher angemeldet ist. |
 | Template-Listener `3rdpartyButtons` | bindet den Baustein auf Anmelde- und Registrierungsseite ein (Befund 11). |
+| `LoginResponseReport` (neu, wie `AccountProfileReport`) | Feldnamen und Typen von `userinfo` und `id_token` ohne Werte für die ACP-Übersicht (4.8). |
 | Option `lootandorder_battlenet_login` (neu) | Schalter „Anmeldung mit Battle.net erlauben“, Vorgabe aus (s. o.). |
 | Sprachvariablen | `wcf.user.3rdparty.lootAndOrderBattleNet`, `.login`, `.register`, `.disconnect`, `.disconnect.success`, `.connect.error.inuse` u. a. (de, en) |
 | ACP | Beschreibung der Option „Client-ID“ zeigt zusätzlich die neue Weiterleitungs-URL. |
@@ -158,6 +159,27 @@ ohne Passwort ausgesperrt; bei V2 ist eine Deinstallation naheliegender.
 Gemeint sind eigener Namensraum, Einbau-Baustein und Schalter im ACP (4.1). V3 wäre ein eigenes Umbauprojekt mit
 Migrationsplan und eigener Freigabe, erst wenn ein Paket Battle.net ohne das Roster braucht.
 
+### 4.8 Prüfung der Feldnamen bei der ersten echten Anmeldung
+
+Auftrag des Inhabers (2026-12-13): „Ja, Prüfung der Feldnamen in den Plan aufnehmen“. Anlass: die Frage, ob sich die
+E-Mail-Adresse doch aus dem Battle.net-Konto lesen lässt (Befund 7).
+
+- **Was erfasst wird:** nur die **Namen** (und Typen) der Felder in
+  1. der Antwort von `/oauth/userinfo` und
+  2. dem `id_token` der Token-Antwort, falls Blizzard eines mitschickt (Scope `openid`); gelesen wird nur der Inhalt
+     (Base64url), ohne die Werte zu speichern.
+- **Keine Werte:** keine Konto-ID, keine BattleTag, kein Token, kein Bezug zu einem Benutzer. Umsetzung wie
+  `AccountProfileReport` mit `ResponseShape::describe()` (Feldnamen und Typen); gespeichert im Registry des Pakets,
+  überschrieben bei jeder Anmeldung (nur der letzte Stand).
+- **Wo sichtbar:** ACP-Übersicht des Rosters, neben dem Aufbau der Kontoantwort, mit Zeitpunkt.
+- **Wann:** bei jeder Anmeldung oder Registrierung über die neue Aktion; ausgewertet nach der ersten echten Anmeldung
+  des Inhabers auf der Testinstanz. Ich lese die Feldnamen dann im ACP der Testinstanz (nur lesend, eigene Freigabe).
+- **Auswertung:**
+  - Kein Feld mit E-Mail-Bezug (`email`, `email_verified` o. ä.): Befund 7 ist bestätigt; der Plan bleibt.
+  - Ein solches Feld vorhanden: Folgeversion zur Entscheidung des Inhabers. Die Adresse würde in die Registrierung
+    vorbelegt; der Core sieht sie dann als bestätigt an, das Konto ist ohne Bestätigungsmail sofort aktiv
+    (Befund 6). Übernommen werden sollte sie nur, wenn Blizzard sie als bestätigt kennzeichnet.
+
 ## 5. Entscheidungen des Inhabers
 
 D2–D7 entschieden am 2026-12-12 (wörtlich): „Die Vorschläge für D2 bis D7 sind akzeptiert.“ Die Spalte „Vorschlag“
@@ -189,13 +211,14 @@ ist damit die Entscheidung; die Alternativen sind verworfen.
 | Ebene | Prüfung |
 |---|---|
 | Build | `BattleNetLogin`: Zuordnung, Ausschlüsse, Namensvorschlag (gültig nach `UserRegistrationUtil::isValidUsername()`), `authData`-Format; Sprachvariablen vollständig |
-| Lokal (Instanz `/var/www/wsc`) | Blizzard-Antworten über Guzzle-`MockHandler` (wie in „Tests 0.6.1“ des Rosters): Anmeldung über `authData` und über die Rostertabelle; Ausschluss Administrator und zweiter Faktor; Registrierung → Konto mit `authData`, ohne Passwort, Verknüpfung und Charaktere angelegt; Doppelbelegung abgelehnt; Trennen in Kontoverwaltung und auf „Meine Charaktere“; „Passwort vergessen“ leitet zur Aktion; Übernahme einer Bewerbung (E13) über Battle.net; Schalter aus: keine Knöpfe, keine Registrierung, keine Anmeldung nach Modell B, Konten aus Modell A weiter anmeldbar; Einbau-Baustein auf einer zweiten Seite |
+| Lokal (Instanz `/var/www/wsc`) | Blizzard-Antworten über Guzzle-`MockHandler` (wie in „Tests 0.6.1“ des Rosters): Anmeldung über `authData` und über die Rostertabelle; Ausschluss Administrator und zweiter Faktor; Registrierung → Konto mit `authData`, ohne Passwort, Verknüpfung und Charaktere angelegt; Doppelbelegung abgelehnt; Trennen in Kontoverwaltung und auf „Meine Charaktere“; „Passwort vergessen“ leitet zur Aktion; Übernahme einer Bewerbung (E13) über Battle.net; Schalter aus: keine Knöpfe, keine Registrierung, keine Anmeldung nach Modell B, Konten aus Modell A weiter anmeldbar; Einbau-Baustein auf einer zweiten Seite; Feldnamen-Erfassung (4.8) mit nachgestellter Antwort samt `id_token`: im Registry stehen nur Feldnamen und Typen, keiner der Testwerte |
 | Oberfläche | Knöpfe auf Anmelde- und Registrierungsseite, 1440 px und iPhone 13, keine Überbreite, keine Skriptfehler |
 | Regression | Rosterverknüpfung, Bewerbungsanmeldung, normale Anmeldung und Registrierung |
-| Testinstanz (Freigabe) | Weiterleitung zu `oauth.battle.net` mit richtiger `redirect_uri`; **echte Anmeldung nur durch den Inhaber** (eigenes Battle.net-Konto; ich habe keins) |
+| Testinstanz (Freigabe) | Weiterleitung zu `oauth.battle.net` mit richtiger `redirect_uri`; **echte Anmeldung nur durch den Inhaber** (eigenes Battle.net-Konto; ich habe keins); danach Feldnamen von `userinfo` und `id_token` im ACP lesen (4.8) |
 
 ## 8. Offen
 
+- Ob Battle.net doch eine E-Mail-Adresse liefert: wird mit der Prüfung der Feldnamen geklärt (4.8).
 - ~~Registrierungseinstellungen auf Testinstanz und Zielseite~~ geprüft am 2026-12-12 (Abschnitt 10).
 - Ob auf der Zielseite die Schlüssel für reCAPTCHA eingetragen sind: nicht gelesen (Zugangsdaten). Für die
   Battle.net-Registrierung ohne Belang, weil sie kein Captcha zeigt (Befund 5).
