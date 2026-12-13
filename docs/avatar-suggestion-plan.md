@@ -1,8 +1,9 @@
 # O6: Volk und Klasse aus der API als Vorschlag (Plan)
 
 Stand: **2026-12-13, freigegeben** (Inhaber, wörtlich: „O6-Plan wie vorgeschlagen freigegeben“; A1–A4 wie in §4).
-Umgesetzt als Roster 0.17.0, lokal getestet (2026-12-13, §6), auf der Testinstanz installiert (2026-12-13); nicht abgenommen.
-Anpassung A4 nach Entscheidung des Inhabers (2026-12-13): Roster 0.17.1, bei Völkern ohne Zuordnung kein Vorschlag (§6); auf der Testinstanz installiert (2026-12-13).
+Umgesetzt als Roster 0.17.0, lokal getestet (2026-12-13, §6), auf der Testinstanz installiert (2026-12-13).
+Anpassung A4 nach Entscheidung des Inhabers (2026-12-13): Roster 0.17.1, bei Völkern ohne Zuordnung kein Vorschlag (§6); auf der Testinstanz installiert und vom Inhaber abgenommen
+(2026-12-13, ohne Test mit echtem Battle.net-Konto).
 
 ## 1. Entscheidung
 

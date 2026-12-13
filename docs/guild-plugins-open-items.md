@@ -17,7 +17,7 @@ nicht geprüft oder nicht entschieden.
 | O3 | Discord-Anbindung | 3 (kaufen) | entfällt vorerst (Inhaber 2026-12-13) | – |
 | O4 | Anzeigen: Level-Fortschritt, Berufe-Verzeichnis, Gilden-Erfolge/-Aktivität | 3 | B1, L1, L2 (0.10.0), B2 Rezeptsuche (0.11.x), Rang-Badges (0.12.0) veröffentlicht und auf der Zielseite installiert (2026-12-11) | erledigt: Offiziersränge vom Inhaber eingestellt, Rezeptdaten auf der Zielseite vorhanden (beides lesend geprüft 2026-12-12, `docs/roster-package.md` „Nachprüfung 2026-12-12“); E2/E3 nur auf Wunsch |
 | O5 | Bewerbungen: Battle.net-Registrierung (E7), Rechte für registrierte Bewerber (E8) | – | E7 umgesetzt (Roster 0.16.2, Bewerbungen 0.3.0), veröffentlicht (PR #30) und auf der Zielseite installiert, Option an, Datenschutzerklärung ergänzt (2026-12-13) | E7: erste echte Anmeldung auf der Zielseite (Inhaber); Platzhalter der Datenschutzerklärung (Inhaber); E8: erst auf Wunsch |
-| O6 | Avatar-Paket: Klasse aus der API statt aus dem Profilfeld | – | entschieden 2026-12-13: API als Vorschlag | Plan `docs/avatar-suggestion-plan.md` (A1–A4) freigegeben 2026-12-13; Roster 0.17.0 auf der Testinstanz (2026-12-13); A4 entschieden 2026-12-13 (Völker ohne Zuordnung: kein Vorschlag), umgesetzt in 0.17.1, lokal getestet und auf der Testinstanz installiert (2026-12-13); Test mit echtem Battle.net-Konto und Abnahme offen |
+| O6 | Avatar-Paket: Klasse aus der API statt aus dem Profilfeld | – | entschieden 2026-12-13: API als Vorschlag | Plan `docs/avatar-suggestion-plan.md` (A1–A4) freigegeben 2026-12-13; Roster 0.17.0 auf der Testinstanz (2026-12-13); A4 entschieden 2026-12-13 (Völker ohne Zuordnung: kein Vorschlag), umgesetzt in 0.17.1, lokal getestet, auf der Testinstanz installiert und vom Inhaber abgenommen (2026-12-13, ohne Test mit echtem Battle.net-Konto); Veröffentlichung und Zielseite offen |
 | O7 | Guides als Artikel | 1 | Kategorien angelegt | Inhalte (Redaktion, kein Code) |
 | O8 | Ungetestete Fälle | – | offen | bei Gelegenheit mit echten Konten |
 | O9 | Betrieb der Zielseite im Wartungsmodus | – | Wartungsmodus seit 2026-12-11 aus; Cronjobs geprüft 2026-12-13: alle erfolgreich, aber nur bei Besuchern (Lücken bis 8½ h) | optional Cron-Aufruf beim Hoster (Inhaber) |
@@ -169,9 +169,11 @@ Das Avatar-Paket fragt Volk und Klasse manuell ab; mit verknüpftem Main-Charakt
 (§3, „Synergie“). **Entschieden 2026-12-13 (Inhaber):** „O6: Deine Empfehlung ist akzeptiert.“, also API als Vorschlag;
 Plan mit Befunden und Entscheidungen A1–A4: `docs/avatar-suggestion-plan.md`, wie vorgeschlagen freigegeben (2026-12-13).
 **Umsetzung:** Roster 0.17.0, lokal getestet (2026-12-13; `docs/roster-package.md`, „Tests 0.17.0“). Auf der Testinstanz installiert
-(2026-12-13). **Offen:** Test mit echtem Battle.net-Konto und Abnahme. Befund „nur Klasse“ entschieden (2026-12-13, „Bei Völkern ohne
+(2026-12-13). Befund „nur Klasse“ entschieden (2026-12-13, „Bei Völkern ohne
 Zuordnung gar nichts vorschlagen“), umgesetzt in Roster 0.17.1, lokal getestet und auf der Testinstanz installiert
-(2026-12-13).
+(2026-12-13). **Abgenommen** (Inhaber, 2026-12-13, wörtlich): „Ich habe keine weiteren Battle.net Accounts die ich
+dafür verwenden kann. Daher abgenommen.“ Ein Test mit echtem Battle.net-Konto fand nicht statt. **Offen:**
+Veröffentlichung (PR) und Installation auf der Zielseite, beides mit Freigabe.
 
 ## O7 Guides als Artikel
 

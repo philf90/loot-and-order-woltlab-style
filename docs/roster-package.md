@@ -7,7 +7,10 @@ Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster
 
 Stand: **0.17.1 (O6: bei Völkern ohne Zuordnung kein Vorschlag, Entscheidung des Inhabers) gebaut und lokal getestet
 (2026-12-13; Abschnitte „Versionshinweise 0.17.1“ und „Tests 0.17.1“) und auf der Testinstanz installiert (2026-12-13,
-Update von Paket 18 von 0.17.0; Abschnitt „0.17.1 auf der Testinstanz“); nicht abgenommen.**
+Update von Paket 18 von 0.17.0; Abschnitt „0.17.1 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-13, „Ich habe keine
+weiteren Battle.net Accounts die ich dafür verwenden kann. Daher abgenommen.“; ohne Test mit echtem Battle.net-Konto,
+geprüft sind die lokalen Tests und die Nachkontrolle auf der Testinstanz); enthält 0.17.0, das nicht einzeln
+veröffentlicht wird.**
 Davor: **0.17.0 (Volk und Klasse aus der API als Vorschlag für das Avatar-Paket, O6; Plan
 `docs/avatar-suggestion-plan.md`) gebaut und lokal getestet (2026-12-13; Abschnitte „Versionshinweise 0.17.0“ und
 „Tests 0.17.0“) und auf der Testinstanz installiert (2026-12-13, Update von Paket 18; Abschnitt „0.17.0 auf der
@@ -185,7 +188,8 @@ Freigabe des Inhabers (2026-12-13, wörtlich): „ja, auf der Testinstanz instal
   - „Meine Charaktere“ mit dem Testkonto: HTTP 200; keine Charaktere, deshalb kein Hinweis (erwartet); keine
     Skriptfehler.
   - Nach der Anmeldung keine weiteren POST-Anfragen.
-- **Nicht geprüft:** Vorbelegung und Hinweis mit echtem Battle.net-Konto (zum Test durch den Inhaber).
+- **Nicht geprüft:** Vorbelegung und Hinweis mit echtem Battle.net-Konto. Der Inhaber hat dafür kein weiteres Konto und
+  hat 0.17.1 ohne diesen Test abgenommen (2026-12-13).
 
 ## 0.17.0 auf der Testinstanz (2026-12-13)
 
