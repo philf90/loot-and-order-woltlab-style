@@ -125,8 +125,8 @@ heute / Zu 4: ja, löschen / Zu 5: Nein, nicht angleichen“.
 
 | Nr. | Frage | Entscheidung | Stand |
 |---|---|---|---|
-| 1 | Gruppe wie in §3 anlegen | ja, Name „Gildenmitglied“ | Testsystem: angelegt 10:22–10:23 UTC (ID 8) mit `scripts/testenv/create-guild-member-group.cjs`, `LO_POST_GAP_MS=20000`; Nachweis §6. Zielseite: offen (eigene Freigabe) |
-| 2 | Weg | **C** (Roster-Abgleich mit Entfernen), statt Stufe 1 (A) | Roster 0.15.0 gebaut und lokal getestet (`docs/roster-0.15.0-plan.md`, `docs/roster-package.md` „Versionshinweise 0.15.0“, „Tests 0.15.0“); Testinstanz: installiert, Option auf „Gildenmitglied“, 1 Mitglied = 1 Inhaber der Trophäe (2026-12-13) |
+| 1 | Gruppe wie in §3 anlegen | ja, Name „Gildenmitglied“ | Testsystem: angelegt 10:22–10:23 UTC (ID 8) mit `scripts/testenv/create-guild-member-group.cjs`, `LO_POST_GAP_MS=20000`; Nachweis §6. Zielseite: angelegt 11:14–11:15 UTC (ID 7); vollständiger Rechte-Abzug dort offen (abgebrochen, `docs/roster-package.md` „0.15.0 auf der Zielseite“) |
+| 2 | Weg | **C** (Roster-Abgleich mit Entfernen), statt Stufe 1 (A) | Roster 0.15.0 gebaut und lokal getestet (`docs/roster-0.15.0-plan.md`, `docs/roster-package.md` „Versionshinweise 0.15.0“, „Tests 0.15.0“); Testinstanz und Zielseite: installiert, Option auf „Gildenmitglied“, je 1 Mitglied = 1 Inhaber der Trophäe (2026-12-13) |
 | 3 | Offiziers-Zuordnung ohne Battle.net zählt | ja, identisch zur Trophäe „Unter dem Banner“ | umgesetzt: dieselbe SQL-Bedingung (`TrophyConditionSql::GUILD_CHARACTERS`), im Test gegen die Trophäen-Menge verglichen |
 | 4 | „Testgruppe Raid (QS)“ löschen | ja | Testsystem: gelöscht 10:23:54 UTC mit `scripts/testenv/delete-user-group.cjs` (vorher 0 Mitglieder laut Gruppenliste, laut Abschlussabgleich in keiner ACL); Gruppenliste danach ohne ID 6 |
 | 5 | 18 ACP-Optionen ohne Gruppenrechte angleichen | nein | unverändert |

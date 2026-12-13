@@ -143,6 +143,37 @@ Danach nur lesend geprüft.
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
 
+## 0.15.0 auf der Zielseite (2026-12-13)
+
+Freigabe: „Ja“ (2026-12-13) auf die Frage, die Gruppe „Gildenmitglied“ anzulegen, Roster 0.15.0 zu installieren und die
+Option zu setzen, nach Abnahme, Merge von PR #29 (Merge-Commit `79d0434`) und Release (Lauf 49101917179, Commit
+`bf49aae`, Tag `roster-v0.15.0`). Archiv aus `releases/roster/0.15.0/`, `sha256sum -c` OK, SHA-256 `68ff141b…` =
+lokal getestetes, auf der Testinstanz installiertes und abgenommenes Archiv. Konto `lao_bot`, `LO_POST_GAP_MS=20000`.
+Ausgegeben wurden nur Zählwerte, keine Namen.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 11:14:14 | Startseite (GET) | HTTP 200 |
+| 11:14:28–11:15:07 | Gruppe „Gildenmitglied“ (`create-guild-member-group.cjs`, Kopie von „Registrierte Benutzer“ ID 3: Mitglieder nein, Rechte und ACL ja) | neue Gruppe ID 7; nachgelesen: Name, Beschreibung, Priorität 50, kein `admin.*`/`mod.*`-Recht auf Ja |
+| 11:15:23–11:17:21 | Update Paket 13: 0.14.0 → 0.15.0 | alle POST 200, Fortschritt 0/5/89/95/100, `step=success`; Paketliste 0.15.0; 0 Seitenfehler; Startseite 200 |
+| 11:17:40–11:18:06 | Option „Gruppe für Gildenmitglieder“ | angeboten nur „keine (aus)“ und „Gildenmitglied“; gespeichert Gruppe 7, nachgelesen; übrige 30 Felder unverändert |
+| 11:18:22–11:18:44 | „Gilde jetzt abgleichen“ | „Abgleich erfolgreich.“; „1 Mitglied (hinzugefügt 1, entfernt 0)“; Gruppenliste: Gildenmitglied 1, übrige Zahlen unverändert (Administratoren 2, Jeder 2, Registrierte 2, Moderatoren 0, Offizier 0) |
+| 11:19–11:24 | Gegenprobe Trophäe „Unter dem Banner“ | 1 Inhaber; derselbe Benutzer ist Mitglied von Gruppe 7 |
+| 11:19–11:31 | Abzug der Gruppenrechte (`dump-group-permissions.cjs`, nur lesend) | wegen der Störung (unten) bei Forum 19 abgebrochen, keine Ausgabe; Nachweis „Kopie = Registrierte Benutzer“ auf der Zielseite damit offen (auf der Testinstanz 253/253 gleich) |
+
+**Störung 11:30 UTC (Meldung des Inhabers):** Auf dem iPhone (Safari, immer `https://`, auch im privaten Tab) zeigte
+die Seite „Nicht sicher“ und lud keinen Stil. Aus der Arbeitsumgebung zur selben Zeit (11:31–11:36, über den Proxy
+der Umgebung) dagegen unauffällig: `https://` 200, `http://` → 301 auf `https://`, Zertifikat laut
+Certificate-Transparency-Log Let's Encrypt für `lootandorder.de` und `*.lootandorder.de` (07.12.2026–07.03.2027),
+HTML nur mit `https://`-Adressen, `style-2.css?m=1797160726` 200 mit 508 872 Byte (erzeugt 11:18:45 nach Update und
+Option), Darstellung in Chromium als Gast und angemeldet vollständig, keine fehlgeschlagenen Anfragen. Das echte
+Zertifikat und IPv6 (die Domain hat neben `A` auch `AAAA`) ließen sich von hier nicht prüfen. Vergleich der
+Release-Archive 0.14.0 ↔ 0.15.0: `style/*.scss` und Frontend-Templates identisch. Ein Zurückrollen wurde nicht
+durchgeführt (Deinstallation hätte Roster- und Trophäen-Daten gelöscht). Der Inhaber hat den Server neu gestartet;
+danach (11:45) liefert die Seite wieder korrekt aus, mit **demselben** Stylesheet (`m=1797160726`, 508 872 Byte) und
+unverändertem Paketstand (0.15.0, Abgleich erfolgreich, 1 Mitglied). Die Ursache lag damit nicht in der
+Stylesheet-Datei; der genaue Grund auf Serverseite ist nicht bekannt.
+
 ## 0.15.0 auf der Testinstanz (2026-12-13)
 
 Freigabe: „Ja, auf der Testinstanz installieren und Option setzen“ (2026-12-13). Archiv SHA-256 `68ff141b…`
