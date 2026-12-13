@@ -221,3 +221,16 @@ eines registrierten Nicht-Mitglieds, nicht die eines Gildenmitglieds:
 
 Für einen gültigen Mitgliedstest muss das Konto unmittelbar vorher wieder in die Gruppe und der Test vor dem
 nächsten Abgleich (Minute 11 jeder Stunde UTC) abgeschlossen sein; Mitgliedschaft vor und nach dem Test prüfen.
+
+**Mitgliedstest, gültig (13:32:06–13:41:28 UTC, nur lesend; Nicht-GET: Anmeldung, `background-queue-perform`):**
+Der Inhaber hat das Testkonto wieder in „Gildenmitglied“ aufgenommen; Mitgliedschaft geprüft um 13:32:06, 13:40:57
+und 13:41:36 UTC (jeweils Gruppe 7). Ergebnis als Gildenmitglied:
+
+- Forenübersicht 3–18 (zusätzlich zum Nicht-Mitglied: Gildenleben, Taverne und alle Unterforen); Offiziersbereich
+  19–21 → 403.
+- Gildenleben (9) und Taverne (15) → 200; Unterforen 10–14 und 16–18 zeigen die Forenseite („Es ist kein Thema in
+  diesem Forum vorhanden.“, Status 404 wie bei jedem leeren Forum) **mit** Schaltfläche „Neues Thema“.
+- „Ankündigungen“ (4), „Gildeninfo & Regeln“ (5): keine Schaltfläche „Neues Thema“ (ACL „Thema erstellen“ Nein, wie
+  vorgesehen); „Vorstellungen“ (6): mit Schaltfläche.
+- Kalender nach Korrektur der Umschreibregeln durch den Inhaber: „Anstehende Termine“ und „Teilnahme“ → 200.
+- Alle übrigen Menüseiten → 200.
