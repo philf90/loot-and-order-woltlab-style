@@ -234,3 +234,16 @@ und 13:41:36 UTC (jeweils Gruppe 7). Ergebnis als Gildenmitglied:
   vorgesehen); „Vorstellungen“ (6): mit Schaltfläche.
 - Kalender nach Korrektur der Umschreibregeln durch den Inhaber: „Anstehende Termine“ und „Teilnahme“ → 200.
 - Alle übrigen Menüseiten → 200.
+
+**Automatische Entfernung und Sicht danach (14:12–14:30 UTC, nur lesend):** Der für 14:11 UTC fällige Roster-Abgleich
+lief erst um 14:24:39 UTC, ausgelöst durch den ersten Seitenaufruf danach (WoltLab führt fällige Cronjobs bei
+Besuchen aus; zwischen 13:40:29 und 14:24:39 lief kein Cronjob). Mitgliedschaft des Testkontos: Gruppe 7 bei jeder
+Prüfung 14:12:35–14:23:22, ohne Gruppe 7 ab 14:25:32; ACP-Übersicht „1 Mitglied (hinzugefügt 0, entfernt 1)“.
+Test als registriertes Nicht-Mitglied 14:25:32–14:30:15 UTC (danach weiterhin ohne Gruppe 7):
+
+- Forenübersicht 3–8; Gildenleben, Taverne und alle Unterforen (9–18) sowie Offiziersbereich (19–21) → 403.
+- Willkommen, Gildeninfo & Regeln, Bewerbungen → 200 ohne „Neues Thema“; Ankündigungen, Vorstellungen: leere
+  Forenseite (Status 404).
+- Alle 15 Menüseiten → 200, Kalender eingeschlossen.
+
+Damit ist der Ablauf Mitglied → automatische Entfernung → Nicht-Mitglied auf der Zielseite belegt.
