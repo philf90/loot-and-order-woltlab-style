@@ -1,7 +1,8 @@
 # Roster 0.15.0: Plan (Gruppe für Gildenmitglieder, Weg C)
 
 Stand: **2026-12-13**. Status: **umgesetzt und lokal getestet** (Ergebnisse: `docs/roster-package.md` „Versionshinweise
-0.15.0“ und „Tests 0.15.0“); Installation auf der Testinstanz offen (eigene Freigabe). Grundlage: `docs/guild-member-group.md` (Vergleich der Gruppenrechte,
+0.15.0“ und „Tests 0.15.0“); Auf der Testinstanz installiert und Option gesetzt 2026-12-13 (`docs/roster-package.md` „0.15.0 auf der
+Testinstanz“); Zielseite offen (eigene Freigabe). Grundlage: `docs/guild-member-group.md` (Vergleich der Gruppenrechte,
 Vorschlag „Gildenmitglied“, Wege A–H) und die Entscheidungen des Inhabers vom 2026-12-13:
 
 | Nr. | Frage | Entscheidung |

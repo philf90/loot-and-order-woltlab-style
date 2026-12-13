@@ -143,6 +143,25 @@ Danach nur lesend geprüft.
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
 
+## 0.15.0 auf der Testinstanz (2026-12-13)
+
+Freigabe: „Ja, auf der Testinstanz installieren und Option setzen“ (2026-12-13). Archiv SHA-256 `68ff141b…`
+(156 891 Byte, = lokal getesteter Build), Konto `claude_test`, `LO_POST_GAP_MS=20000`. Ausgegeben wurden nur
+Zählwerte, keine Namen.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 10:50:43 | Startseite (GET) | HTTP 200 |
+| 10:50:53–10:52:52 | Update Paket 18: 0.14.0 → 0.15.0 (`install-package.cjs`) | alle POST 200, Fortschritt 0/5/89/95/100, `step=success`; Paketliste 0.15.0; 0 Seitenfehler |
+| 10:53:06–10:53:33 | Option „Gruppe für Gildenmitglieder“ (`set-guild-member-group.cjs`) | angeboten nur „keine (aus)“ und „Gildenmitglied“; gespeichert Gruppe 8, nachgelesen; übrige 30 Felder der Seite unverändert |
+| 10:53:58 | ACP-Übersicht vor dem Abgleich | Gruppe „Gildenmitglied“, Abgleich „noch nie“ (der Stundenlauf war seit dem Setzen nicht gelaufen) |
+| 10:54:17 | „Gilde jetzt abgleichen“ (ein Roster-Abruf) | „Abgleich erfolgreich.“; Gruppe: „1 Mitglied (hinzugefügt 1, entfernt 0)“ |
+| 10:54:20 | Gruppenliste | „Gildenmitglied“ 1 Mitglied; übrige Zahlen unverändert (Administratoren 2, Jeder 9, Moderatoren 2, Offizier 1, Registrierte 9) |
+| 10:54–10:56 | Gegenprobe Trophäe „Unter dem Banner“ (Frontend als Gast, ACP-Benutzer nur GET) | 1 Inhaber; derselbe Benutzer ist Mitglied von „Gildenmitglied“ (Menge gleich, Entscheidung 3) |
+
+Keine Skriptfehler auf den geprüften Seiten. Weitere Mitglieder kommen, sobald Benutzer Battle.net verknüpfen oder
+Offiziere Charaktere zuordnen; der Stundenlauf gleicht danach ohnehin ab.
+
 ## 0.14.0 auf der Zielseite (2026-12-13)
 
 Freigabe: „Ja auch auf der Zielseite installieren“ (2026-12-13), nach Abnahme, Merge von PR #26 (Merge-Commit
