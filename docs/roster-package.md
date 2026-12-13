@@ -5,7 +5,9 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.17.0 (Volk und Klasse aus der API als Vorschlag für das Avatar-Paket, O6; Plan
+Stand: **0.17.1 (O6: bei Völkern ohne Zuordnung kein Vorschlag, Entscheidung des Inhabers) gebaut und lokal getestet
+(2026-12-13; Abschnitte „Versionshinweise 0.17.1“ und „Tests 0.17.1“); nicht auf der Testinstanz, nicht abgenommen.**
+Davor: **0.17.0 (Volk und Klasse aus der API als Vorschlag für das Avatar-Paket, O6; Plan
 `docs/avatar-suggestion-plan.md`) gebaut und lokal getestet (2026-12-13; Abschnitte „Versionshinweise 0.17.0“ und
 „Tests 0.17.0“) und auf der Testinstanz installiert (2026-12-13, Update von Paket 18; Abschnitt „0.17.0 auf der
 Testinstanz“); nicht abgenommen.** Davor: **0.16.2 (Registrierungsseite mit Battle.net: „Dein Battle.net-Konto Name#1234 ist verbunden.“, Zahl der
@@ -683,6 +685,32 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.17.1 (2026-12-13)
+
+Entscheidung des Inhabers zum Befund „nur Klasse“ (Plan §6), 2026-12-13, wörtlich: „Bei Völkern ohne Zuordnung gar
+nichts vorschlagen“.
+
+- `AvatarSuggestion::fromIDs()`: Hat das Volk keine Zuordnung (1, 3, 4, 7, 95 und unbekannte IDs), gibt es keinen
+  Vorschlag, weder bei der Registrierung noch auf „Meine Charaktere“.
+  - Bisher wurde dann nur die Klasse vorgeschlagen. Das Avatar-Paket blendet die Klasse aber aus, solange kein Volk
+    gewählt ist, und verwirft sie dabei.
+  - Unverändert: Bei einer Klasse ohne Zuordnung und bei einer nicht erlaubten Kombination wird nur das Volk
+    vorgeschlagen.
+- Logiktest um die Regel „nie nur die Klasse“ ergänzt (132 Kombinationen).
+- Keine Datenbankänderung, keine neuen Phrasen. Update von 0.17.0 über `fromversion="0.*"`.
+- Paket (lokaler Build) 173 642 Byte, SHA-256 `3d891668ed8b582b829145a44807e797d60faffb6bcd266ec4763ee7f9090fe8`.
+
+## Tests 0.17.1 (lokal, 2026-12-13)
+
+| Prüfung | Ergebnis |
+|---|---|
+| Build | alle Roster-Logiktests grün; `avatar-suggestion` **408/408** (vorher 275; Volk 95 und Mensch-Paladin jetzt ohne Vorschlag, neu „nie nur die Klasse“) |
+| Update 0.17.0 → 0.17.1 (lokal) | `step=success`, keine Seitenfehler |
+| Ende-zu-Ende mit Avatar-Paket 1.1.0 (1440 px und iPhone 13) | **28/28**, wie „Tests 0.17.0“ Teil B; Main-Charakter mit Volk 95 (Krieger): kein Hinweis, auch bei leerem Profil |
+
+Teil A (ohne Avatar-Paket) nicht wiederholt: Die Änderung betrifft nur die Zuordnung, die ohne Avatar-Paket nicht
+aufgerufen wird.
 
 ## Versionshinweise 0.17.0 (2026-12-13)
 

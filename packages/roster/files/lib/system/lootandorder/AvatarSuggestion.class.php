@@ -11,7 +11,9 @@ namespace wcf\system\lootandorder;
  * - Charakter (A2): der Main-Charakter, sonst der Gildencharakter der höchsten Stufe (bei gleicher Stufe der
  *   alphabetisch erste Name, wie beim Benutzernamen, BattleNetLogin::suggestUsername()); sonst kein Vorschlag.
  * - Zuordnung (A4): nur die Völker und Klassen, für die das Avatar-Paket Werte hat. Ohne Zuordnung des Volks (z. B. 95)
- *   wird nur die Klasse vorgeschlagen, ohne Zuordnung der Klasse nur das Volk.
+ *   gibt es keinen Vorschlag (ab 0.17.1, Entscheidung des Inhabers 2026-12-13: „Bei Völkern ohne Zuordnung gar nichts
+ *   vorschlagen“; das Avatar-Paket blendet die Klasse ohne Volk aus und verwirft sie). Ohne Zuordnung der Klasse wird
+ *   nur das Volk vorgeschlagen.
  * - Erlaubt das Avatar-Paket die Kombination nicht (CharacterRules::isAllowed()), wird nur das Volk vorgeschlagen.
  * - Leerer Wert (`''`) heißt: kein Vorschlag für dieses Feld. Der Wert „keine Angabe“ der Optionen ist `'0'`.
  *
@@ -68,8 +70,11 @@ final class AvatarSuggestion
     public static function fromIDs(int $raceID, int $classID, ?callable $isAllowed): array
     {
         $race = self::RACES[$raceID] ?? '';
+        if ($race === '') {
+            return ['race' => '', 'class' => ''];
+        }
         $class = self::CLASSES[$classID] ?? '';
-        if ($race !== '' && $class !== '' && $isAllowed !== null && !$isAllowed($race, $class)) {
+        if ($class !== '' && $isAllowed !== null && !$isAllowed($race, $class)) {
             $class = '';
         }
 

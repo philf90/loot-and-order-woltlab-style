@@ -64,8 +64,9 @@ $check(str_contains($userOption, '<defaultvalue>' . AvatarSuggestion::NONE . '</
 $check(AvatarSuggestion::fromIDs(8, 5, $rules) === ['race' => 'troll', 'class' => 'priest'], 'troll priest');
 $check(AvatarSuggestion::fromIDs(6, 8, $rules) === ['race' => 'tauren', 'class' => ''], 'tauren mage not allowed: race only');
 $check(AvatarSuggestion::fromIDs(2, 2, $rules) === ['race' => 'orc', 'class' => ''], 'orc paladin not allowed: race only');
-$check(AvatarSuggestion::fromIDs(95, 1, $rules) === ['race' => '', 'class' => 'warrior'], 'race 95 unmapped: class only');
-$check(AvatarSuggestion::fromIDs(1, 2, $rules) === ['race' => '', 'class' => 'paladin'], 'human paladin: class only');
+$check(AvatarSuggestion::fromIDs(95, 1, $rules) === ['race' => '', 'class' => ''], 'race 95 unmapped: no suggestion (0.17.1)');
+$check(AvatarSuggestion::fromIDs(1, 2, $rules) === ['race' => '', 'class' => ''], 'human paladin: no suggestion (0.17.1)');
+$check(AvatarSuggestion::fromIDs(1, 2, null) === ['race' => '', 'class' => ''], 'unmapped race without CharacterRules: no suggestion');
 $check(AvatarSuggestion::fromIDs(5, 6, $rules) === ['race' => 'undead', 'class' => ''], 'unmapped class 6: race only');
 $check(AvatarSuggestion::fromIDs(0, 0, $rules) === ['race' => '', 'class' => ''], 'unknown character data: nothing');
 $check(AvatarSuggestion::fromIDs(6, 8, null) === ['race' => 'tauren', 'class' => 'mage'], 'without CharacterRules every combination');
@@ -80,6 +81,13 @@ foreach (AvatarSuggestion::RACES as $raceID => $race) {
     }
 }
 $check($all === 28, '28 allowed combinations');
+// ab 0.17.1: nie nur die Klasse (Völker ohne Zuordnung: kein Vorschlag)
+foreach ([0, 1, 3, 4, 7, 95, 2, 5, 6, 8, 96] as $raceID) {
+    foreach ([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12] as $classID) {
+        $s = AvatarSuggestion::fromIDs($raceID, $classID, $rules);
+        $check(!($s['race'] === '' && $s['class'] !== ''), "never class only ({$raceID}/{$classID})");
+    }
+}
 
 // pickCharacter(): A2
 $c = static fn (string $name, int $level, bool $main = false, bool $guild = true): array => ['name' => $name, 'level' => $level, 'isMain' => $main, 'inGuild' => $guild];

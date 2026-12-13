@@ -2,6 +2,7 @@
 
 Stand: **2026-12-13, freigegeben** (Inhaber, wörtlich: „O6-Plan wie vorgeschlagen freigegeben“; A1–A4 wie in §4).
 Umgesetzt als Roster 0.17.0, lokal getestet (2026-12-13, §6), auf der Testinstanz installiert (2026-12-13); nicht abgenommen.
+Anpassung A4 nach Entscheidung des Inhabers (2026-12-13): Roster 0.17.1, bei Völkern ohne Zuordnung kein Vorschlag (§6).
 
 ## 1. Entscheidung
 
@@ -108,4 +109,8 @@ Präzisierungen bei der Umsetzung (innerhalb von A1–A4):
     später ihr Profil im Profileditor, setzt das Skript die Klasse wieder auf „keine Angabe“.
 - Betroffen ist nur ein Main-Charakter eines Allianz-Volks (1, 3, 4, 7, 95). Gildencharaktere sind Horde, Völker
   2, 5, 6, 8, 96 mit Zuordnung.
-- Umgesetzt ist A4 wie freigegeben. Alternative: Bei Völkern ohne Zuordnung gar nichts vorschlagen.
+- Umgesetzt war A4 in 0.17.0 wie freigegeben. Alternative: Bei Völkern ohne Zuordnung gar nichts vorschlagen.
+
+**Entscheidung des Inhabers (2026-12-13, wörtlich):** „Bei Völkern ohne Zuordnung gar nichts vorschlagen“. Damit gilt
+A4 ab Roster 0.17.1 so: Bei Völkern ohne Zuordnung (1, 3, 4, 7, 95) gibt es keinen Vorschlag. Eine Klasse ohne
+Zuordnung führt weiterhin zum Vorschlag nur des Volks.
