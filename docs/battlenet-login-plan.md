@@ -373,5 +373,6 @@ Charaktere, kein Battle.net-Knopf unter dem Formular; `docs/roster-package.md` �
 
 **Testinstanz:** Roster 0.16.2 installiert (2026-12-13); Feldnamen gelesen (4.8: keine E-Mail-Adresse).
 
-**Nächste Schritte:** Registrierungsseite mit BattleTag durch den Inhaber ansehen; Abnahme von Roster 0.16.2 und
-Bewerbungen 0.3.0; Zielseite (braucht Roster 0.15.0, O2; Freigabe).
+**Abnahme:** Roster 0.16.2 und Bewerbungen 0.3.0 vom Inhaber abgenommen (2026-12-13, „Abgenommen. PR öffnen, beobachten und mergen wenn grün“).
+
+**Nächste Schritte:** Veröffentlichung über den PR; Zielseite (braucht Roster 0.15.0, O2; Freigabe).

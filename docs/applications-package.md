@@ -7,7 +7,8 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 
 Stand: **0.3.0 („Konto mit Battle.net anlegen“ auf der Statusseite angenommener Bewerbungen, E7) gebaut und lokal
 getestet (2026-12-13; Abschnitte „Versionshinweise 0.3.0“ und „Tests 0.3.0“), braucht Roster 0.16.0; auf der
-Testinstanz installiert (2026-12-13, Update von Paket 19; Abschnitt „0.3.0 auf der Testinstanz“), nicht abgenommen.** Davor: **0.2.3 (Rollen-Symbole des Inhabers, Hinweis unter Stufe 10) gebaut und lokal getestet (2026-12-11; Abschnitte
+Testinstanz installiert (2026-12-13, Update von Paket 19; Abschnitt „0.3.0 auf der Testinstanz“), vom Inhaber
+abgenommen (2026-12-13, mit Roster 0.16.2: „Abgenommen. PR öffnen, beobachten und mergen wenn grün“).** Davor: **0.2.3 (Rollen-Symbole des Inhabers, Hinweis unter Stufe 10) gebaut und lokal getestet (2026-12-11; Abschnitte
 „Versionshinweise 0.2.3“ und „Tests 0.2.3“), braucht Roster 0.9.0; beide auf der Testinstanz installiert (2026-12-11,
 Update von Paket 19; Abschnitt „0.2.3 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-11: „Roster 0.9.0 und Bewerbungen 0.2.3 abgenommen, PR vorbereiten“), veröffentlicht (PR #13,
 `releases/applications/0.2.3/`, Tag `applications-v0.2.3`) und auf der Zielseite installiert (2026-12-11, Update von

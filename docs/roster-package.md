@@ -8,7 +8,8 @@ Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster
 Stand: **0.16.2 (Registrierungsseite mit Battle.net: „Dein Battle.net-Konto Name#1234 ist verbunden.“, Zahl der
 Charaktere, kein Battle.net-Knopf unter dem Formular) gebaut und lokal getestet (2026-12-13; Abschnitte „Versionshinweise 0.16.2“ und
 „Tests 0.16.2“) und auf der Testinstanz installiert (2026-12-13, Update von Paket 18; Abschnitt „0.16.2 auf der
-Testinstanz“).** Davor: **0.16.1 (Redirect-URL der Anmeldung direkt bei der Option „Anmeldung mit Battle.net erlauben“) gebaut und
+Testinstanz“), vom Inhaber abgenommen (2026-12-13, „Abgenommen. PR öffnen, beobachten und mergen wenn grün“); enthält 0.16.0 und 0.16.1, die nicht
+einzeln veröffentlicht werden.** Davor: **0.16.1 (Redirect-URL der Anmeldung direkt bei der Option „Anmeldung mit Battle.net erlauben“) gebaut und
 lokal getestet (2026-12-13; Abschnitte „Versionshinweise 0.16.1“ und „Tests 0.16.1“) und auf der Testinstanz installiert
 (2026-12-13, Update von Paket 18; Abschnitt „0.16.1 auf der Testinstanz“).**
 Davor: **0.16.0 (Registrierung und Anmeldung mit Battle.net, E7; Plan `docs/battlenet-login-plan.md`) gebaut und
