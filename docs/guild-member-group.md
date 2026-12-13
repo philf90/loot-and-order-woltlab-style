@@ -201,3 +201,23 @@ Prüfung danach (Zielseite, nur lesend, 2 POST: Anmeldung und `background-queue-
 Je Forum 3 Gruppen mit Einträgen (zusätzlich „Gäste“), keine Einträge einzelner Benutzer. Zugriff: Gast auf
 9, 10, 14, 15, 16, 19 → 403; `lao_bot` (nicht Mitglied) Übersicht 3–8, 19–21, Direktaufruf 9, 10, 14, 15, 16 → 403,
 19 → 200. Sicht eines Gildenmitglieds nicht von hier prüfbar (kein Mitgliedskonto).
+
+**Test mit Testkonto des Inhabers (13:09–13:24 UTC, nur lesend; Nicht-GET: Anmeldung, `background-queue-perform`):**
+Das Konto (Benutzer-ID 3, vom Inhaber angelegt, aktiviert, nicht gesperrt) war um 13:09:56 ausdrücklich in
+„Gildenmitglied“. Der stündliche Roster-Abgleich (Cronjob „Gleicht die Gildenzugehörigkeit …“, Lauf 13:12:22 UTC,
+nächster 14:11 UTC) hat es entfernt – wie in Entscheidung 2 (Weg C, mit Entfernen) vorgesehen, da dem Konto kein
+Gildencharakter zugeordnet ist. ACP-Übersicht danach: „1 Mitglied (hinzugefügt 0, entfernt 1)“; das echte Mitglied
+blieb in der Gruppe. Der Forentest lief 13:10–13:19 und damit überwiegend **nach** dem Entfernen; er belegt die Sicht
+eines registrierten Nicht-Mitglieds, nicht die eines Gildenmitglieds:
+
+- Forenübersicht 3–8; Gildenleben, Taverne, Offiziersbereich und alle Unterforen (9–21) → 403.
+- „Ankündigungen“ (4) und „Vorstellungen“ (6) zeigen die normale Forenseite mit „Es ist kein Thema in diesem Forum
+  vorhanden.“, aber mit HTTP-Status 404 (auch für Gäste bzw. Admin; leere Foren). Für Besucher unauffällig.
+- Kalender: `/calendar/upcoming-event-list/` (Menü „Anstehende Termine“) und `/calendar/event-participation-list/`
+  (Menü „Teilnahme“) → echte 404 „Seite nicht gefunden“, für Gast und angemeldet; dieselben Seiten über
+  `/calendar/index.php?upcoming-event-list/` → 200. `/forum/…` und Seiten im Hauptverzeichnis funktionieren mit
+  umgeschriebenen Adressen. Die URL-Umschreibung greift also im Verzeichnis `/calendar/` nicht (Testinstanz ohne
+  Umschreibung: Menü verlinkt `index.php?…`). Seit wann, ist nicht bekannt.
+
+Für einen gültigen Mitgliedstest muss das Konto unmittelbar vorher wieder in die Gruppe und der Test vor dem
+nächsten Abgleich (Minute 11 jeder Stunde UTC) abgeschlossen sein; Mitgliedschaft vor und nach dem Test prüfen.
