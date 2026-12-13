@@ -123,6 +123,8 @@ if ($present > 0) {
 // Registry-Status des Gildenabgleichs: wird am Ende wiederhergestellt (Registry schreibt erst beim Beenden)
 $registryBefore = RegistryHandler::getInstance()->get('de.pf90.lootandorder.roster', 'guildSync');
 $refreshRegistryBefore = RegistryHandler::getInstance()->get('de.pf90.lootandorder.roster', 'profileRefresh');
+// ab 0.15.0: ProfileRefresh gleicht nach gelöschten Charakteren die Gruppe für Gildenmitglieder ab (Status in der Registry)
+$memberGroupRegistryBefore = RegistryHandler::getInstance()->get('de.pf90.lootandorder.roster', 'guildMemberGroup');
 
 $db->beginTransaction();
 try {
@@ -463,6 +465,11 @@ try {
         RegistryHandler::getInstance()->delete('de.pf90.lootandorder.roster', 'profileRefresh');
     } else {
         RegistryHandler::getInstance()->set('de.pf90.lootandorder.roster', 'profileRefresh', $refreshRegistryBefore);
+    }
+    if ($memberGroupRegistryBefore === null) {
+        RegistryHandler::getInstance()->delete('de.pf90.lootandorder.roster', 'guildMemberGroup');
+    } else {
+        RegistryHandler::getInstance()->set('de.pf90.lootandorder.roster', 'guildMemberGroup', $memberGroupRegistryBefore);
     }
 }
 $check(CharacterStore::getUserIDByAccount('eu', 'acct-a') === null && !$exists($c2['id']), 'rollback: instance unchanged');

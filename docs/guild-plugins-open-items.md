@@ -13,7 +13,7 @@ nicht geprüft oder nicht entschieden.
 | Nr. | Punkt | Priorität (§4) | Stand | Nächster Schritt |
 |---|---|---|---|---|
 | O1 | Raid-Anmeldung mit Rolle im Kalender | 2 | Machbarkeit geprüft (§2.7), kein Code | technische Restfragen lesend klären, Plan zur Freigabe |
-| O2 | Gildenrang → Benutzergruppe | 2 | nicht begonnen | Konzept (Zuordnung, Entfernen, Schutz privilegierter Gruppen) |
+| O2 | Gildenrang → Benutzergruppe | 2 | Bewertung 2026-12-13: Gruppe „Gildenmitglied“ vorgeschlagen, Zuweisungswege A–H bewertet (`docs/guild-member-group.md`) | Entscheidungen 2026-12-13: Gruppe „Gildenmitglied“, Weg C (Roster 0.15.0, `docs/roster-0.15.0-plan.md`) gebaut, lokal getestet, auf der Testinstanz installiert und eingestellt (2026-12-13) | Abnahme; danach Release und Zielseite (Gruppe anlegen, Paket, Option) mit eigener Freigabe |
 | O3 | Discord-Anbindung | 3 (kaufen) | vermutlich hinfällig | Bestätigung durch den Inhaber |
 | O4 | Anzeigen: Level-Fortschritt, Berufe-Verzeichnis, Gilden-Erfolge/-Aktivität | 3 | Roster 0.10.0 (B1, L1, L2) veröffentlicht (PR #20) und auf der Zielseite installiert (2026-12-11); Roster 0.11.0 (B2 Rezeptsuche) umgesetzt, lokal getestet und auf der Testinstanz installiert (2026-12-11); 0.11.1 („Bekannt bei“ nur Charaktername) lokal getestet und auf der Testinstanz installiert; 0.11.2 (höchstens drei Namen, Rest aufklappbar) lokal getestet und auf der Testinstanz installiert; 0.12.0 (Rang-Badges „GL“/„Offi“) lokal getestet und auf der Testinstanz installiert; 0.11.2 und 0.12.0 abgenommen, veröffentlicht (PR #21) und auf der Zielseite installiert (2026-12-11) | Offiziersränge im ACP wählen (Inhaber); Rezeptdaten auf der Zielseite nach den ersten Hintergrundläufen prüfen |
 | O5 | Bewerbungen: Battle.net-Registrierung (E7), Rechte für registrierte Bewerber (E8) | – | „später“ entschieden | erst auf Wunsch des Inhabers |
@@ -48,6 +48,14 @@ nicht geprüft oder nicht entschieden.
   nur für Gruppen ohne Moderations- oder Admin-Rechte.
 - **Offen:** Zuordnung Rang → Gruppe (ACP-Option je Rang wie die Rangnamen?), Verhalten bei mehreren Charakteren eines
   Benutzers (höchster Rang? Main?), Entfernen bei Austritt, Umgang mit manuell gesetzten Gruppen.
+- **2026-12-13 (Auftrag des Inhabers):** zunächst nur eine Gruppe „Gildenmitglied“ (Kopie von „Registrierte Benutzer“)
+  statt Rang → Gruppe. Sofort ohne Code möglich: Core-Zuweisung mit Bedingung Trophäe „Unter dem Banner“ (fügt nur
+  hinzu), Entfernen per Massenbearbeitung; dauerhaft mit Entfernen: Roster-Abgleich (Weg C). Einzelheiten, Belege und
+  offene Entscheidungen: `docs/guild-member-group.md`.
+- **2026-12-13 (Entscheidungen des Inhabers):** Gruppe heißt „Gildenmitglied“; **Weg C** wird umgesetzt; die
+  Offiziers-Zuordnung zählt wie heute bei der Trophäe. Umsetzung Roster 0.15.0: Option „Gruppe für Gildenmitglieder“
+  (nur Gruppen vom Typ „Sonstige“ ohne `admin.*`/`mod.*`-Rechte), Abgleich mit Hinzufügen und Entfernen nach jeder
+  Änderung und stündlich; die Gruppe gehört dem Paket (`docs/roster-0.15.0-plan.md`). Rang → Gruppe bleibt offen.
 
 ## O3 Discord-Anbindung
 

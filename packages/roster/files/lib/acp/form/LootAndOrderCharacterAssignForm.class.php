@@ -14,6 +14,7 @@ use wcf\system\form\builder\field\validation\FormFieldValidator;
 use wcf\system\form\builder\TemplateFormNode;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterStore;
+use wcf\system\lootandorder\GuildMemberGroupSync;
 use wcf\system\request\LinkHandler;
 use wcf\system\WCF;
 
@@ -133,6 +134,8 @@ final class LootAndOrderCharacterAssignForm extends AbstractFormBuilderForm
 
             return;
         }
+        // ab 0.15.0: Gruppe für Gildenmitglieder abgleichen (Offiziers-Zuordnung zählt, Entscheidung 2026-12-13)
+        GuildMemberGroupSync::runSafely();
 
         $this->saved();
 

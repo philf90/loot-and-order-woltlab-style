@@ -43,6 +43,13 @@ Skripte unter `scripts/testenv/` (Ubuntu 24.04, Root-Rechte, nur für flüchtige
 | `export-style.cjs <id> <datei> [--templates] [--package] [baseUrl]` | exportiert einen Stil über das reguläre ACP-Formular (`style-export/<id>/`) |
 | `acp-login.cjs` | gemeinsamer ACP-Login der Skripte; Benutzer/Passwort über `WSC_ADMIN_USER`/`WSC_ADMIN_PASSWORD` überschreibbar (Standard: `TestAdmin` + Passwortdatei) |
 | `set-offline-mode.cjs 0\|1 [baseUrl]` | schaltet den Wartungsmodus aus bzw. ein (Option `offline`, Reiter „Wartungsmodus“ der Optionsseite „Allgemein“), liest neu geladen nach und ruft die Startseite als Gast auf; `LO_POST_GAP_MS` wie `install-package.cjs` |
+| `dump-group-permissions.cjs <baseUrl> <ausgabe.json> [--no-acl]` | liest nur lesend alle Gruppen mit allen Gruppenrechten, die Gruppenrechte (ACL) aller Foren und der Artikel-/Kalender-/Medien-Kategorien, Pakete und automatische Gruppenzuweisungen als JSON (2026-12-13, `docs/guild-member-group.md`) |
+| `set-acp-option.cjs <baseUrl> <option> 0\|1` | setzt eine Ja/Nein-Option des ACP, liest nach und prüft, dass die übrigen Felder der Optionsseite unverändert sind |
+| `set-group-options.cjs <baseUrl> <Gruppe> <option>=<wert> …` | setzt einzelne Gruppenrechte einer Gruppe, liest nach und prüft, dass sich sonst kein Feld geändert hat |
+| `create-guild-member-group.cjs <baseUrl> [Vorlage]` | legt „Gildenmitglied“ als Kopie von „Registrierte Benutzer“ an (Mitglieder nein, Rechte und ACL ja), Name und Beschreibung einsprachig, Priorität 50, liest nach (2026-12-13) |
+| `delete-user-group.cjs <baseUrl> <Gruppe>` | löscht eine Gruppe über das ACP, nur wenn sie laut Gruppenliste 0 Mitglieder hat; prüft die Liste danach |
+| `set-guild-member-group.cjs <baseUrl> <Gruppe\|none>` | setzt die Roster-Option „Gruppe für Gildenmitglieder“ (ab 0.15.0), liest nach, prüft die übrigen Felder der Seite |
+| `seed-guild-member.php <wsc-dir>` | nur lokal: Roster-Fixture anwenden und Benutzer `TestMember` anlegen (für die Prüfung von Roster 0.15.0) |
 | `reset.sh` | leert die Datenbank und löscht `/var/www/wsc` für einen Neuaufbau |
 
 Vollständiger Ablauf (getestet, Laufzeit ca. 27 s nach Paketinstallation):

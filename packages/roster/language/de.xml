@@ -31,6 +31,16 @@
 			<item name="wcf.acp.option.lootandorder_guild_slug.description"><![CDATA[Kleingeschriebener Gildenname mit Bindestrichen, z. B. <kbd>loot-and-order</kbd>. Leer lassen, um den Gildenabgleich abzuschalten.]]></item>
 			<item name="wcf.acp.option.lootandorder_max_level"><![CDATA[Höchststufe]]></item>
 			<item name="wcf.acp.option.lootandorder_max_level.description"><![CDATA[Bezugsgröße für den Balken in der Spalte „Stufe“ des Gilden-Rosters. Die Blizzard-API nennt keine Höchststufe; die Klassen-Erfolge in World of Warcraft: Forever enden bei Stufe 60.]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_member_group"><![CDATA[Gruppe für Gildenmitglieder]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_member_group.description"><![CDATA[Diese Gruppe erhält jeder Benutzer, dem mindestens ein Charakter mit Gildenrang zugeordnet ist, per Battle.net-Verknüpfung oder durch einen Offizier (dieselbe Regel wie die Trophäe „Unter dem Banner“). Das Paket verwaltet die Gruppe vollständig: Wer die Regel nicht mehr erfüllt, wird entfernt, auch wenn er von Hand hinzugefügt wurde. Abgleich stündlich mit dem Gildenabgleich, sofort über „Gilde jetzt abgleichen“ sowie nach jeder Verknüpfung, Trennung, Zuordnung und Entfernung einer Zuordnung. Wählbar sind nur Gruppen vom Typ „Sonstige“ ohne Administrations- und Moderationsrechte. Beim Wechsel auf eine andere Gruppe behält die bisherige ihre Mitglieder.]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_member_group.none"><![CDATA[keine (aus)]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_member_group.invalid"><![CDATA[{if $name !== ''}{$name}{else}Gruppe {#$groupID}{/if} (nicht wählbar)]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_member_group.invalid.missing"><![CDATA[Die gewählte Gruppe gibt es nicht (mehr); als gespeicherte Einstellung ruht damit der Abgleich. Bitte eine andere Gruppe oder „keine“ wählen.]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_member_group.invalid.type"><![CDATA[Die gewählte Gruppe ist keine Gruppe vom Typ „Sonstige“; als gespeicherte Einstellung ruht damit der Abgleich.]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_member_group.invalid.admin"><![CDATA[Die gewählte Gruppe ist eine Administratorgruppe; als gespeicherte Einstellung ruht damit der Abgleich.]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_member_group.invalid.rights"><![CDATA[Die gewählte Gruppe hat Administrations- oder Moderationsrechte; als gespeicherte Einstellung ruht damit der Abgleich.]]></item>
+			<item name="wcf.acp.option.lootandorder_guild_member_group.invalid.notAccessible"><![CDATA[Die gewählte Gruppe dürfen Sie nicht verwalten.]]></item>
+			<item name="wcf.acp.option.error.lootAndOrderGroupNotEligible"><![CDATA[Diese Gruppe kann nicht gewählt werden (nur Gruppen vom Typ „Sonstige“ ohne Administrations- und Moderationsrechte, die Sie verwalten dürfen).]]></item>
 		</category>
 		<category name="wcf.acp.menu">
 			<item name="wcf.acp.menu.link.lootandorder.characters"><![CDATA[Charaktere (Loot & Order)]]></item>
@@ -65,6 +75,12 @@
 			<item name="wcf.acp.lootandorder.guildSync.result.invalidResponse"><![CDATA[Antwort ohne lesbare Mitglieder; nichts geändert.]]></item>
 			<item name="wcf.acp.lootandorder.guildSync.result.disabled"><![CDATA[Kein Gilden-Slug eingestellt; Abgleich ausgeschaltet.]]></item>
 			<item name="wcf.acp.lootandorder.guildSync.result.notConfigured"><![CDATA[Client-ID und Client-Secret fehlen.]]></item>
+			<item name="wcf.acp.lootandorder.guildMemberGroup.missing"><![CDATA[Gruppe {#$groupID} (gelöscht)]]></item>
+			<item name="wcf.acp.lootandorder.guildMemberGroup.description"><![CDATA[Einstellung unter Optionen → Loot & Order → Gilde → „Gruppe für Gildenmitglieder“.]]></item>
+			<item name="wcf.acp.lootandorder.guildMemberGroup.result.ok"><![CDATA[{#$members} {if $members == 1}Mitglied{else}Mitglieder{/if} (hinzugefügt {#$added}, entfernt {#$removed})]]></item>
+			<item name="wcf.acp.lootandorder.guildMemberGroup.result.disabled"><![CDATA[keine Gruppe gewählt; nichts geändert.]]></item>
+			<item name="wcf.acp.lootandorder.guildMemberGroup.result.groupMissing"><![CDATA[Gruppe nicht gefunden; nichts geändert.]]></item>
+			<item name="wcf.acp.lootandorder.guildMemberGroup.result.groupNotEligible"><![CDATA[Gruppe nicht geeignet (Typ, Administrations- oder Moderationsrechte); nichts geändert.]]></item>
 			<item name="wcf.acp.lootandorder.profileReport"><![CDATA[Letzte Battle.net-Kontoantwort]]></item>
 			<item name="wcf.acp.lootandorder.profileReport.description"><![CDATA[Aufbau der letzten Antwort von <kbd>/profile/user/wow</kbd> bei einer Verknüpfung: nur Feldnamen, Typen und Anzahl, keine Werte und kein Bezug zu einem Benutzer.]]></item>
 			<item name="wcf.acp.lootandorder.profileReport.none"><![CDATA[Seit Version 0.1.1 wurde noch kein Konto verknüpft oder neu eingelesen.]]></item>

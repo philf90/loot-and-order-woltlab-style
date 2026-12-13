@@ -5,6 +5,7 @@ namespace wcf\action;
 use wcf\page\LootAndOrderCharacterListPage;
 use wcf\system\exception\IllegalLinkException;
 use wcf\system\lootandorder\CharacterStore;
+use wcf\system\lootandorder\GuildMemberGroupSync;
 use wcf\system\request\LinkHandler;
 use wcf\system\WCF;
 use wcf\util\HeaderUtil;
@@ -41,6 +42,8 @@ final class LootAndOrderBattleNetDisconnectAction extends AbstractSecureAction
         parent::execute();
 
         CharacterStore::unlinkBattleNetAccount(WCF::getUser()->userID);
+        // ab 0.15.0: Gruppe für Gildenmitglieder entziehen, falls kein Gildencharakter mehr zugeordnet ist
+        GuildMemberGroupSync::runSafely();
         WCF::getSession()->register(self::SESSION_RESULT, true);
 
         $this->executed();

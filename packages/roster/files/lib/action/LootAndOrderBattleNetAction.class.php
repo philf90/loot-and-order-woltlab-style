@@ -13,6 +13,7 @@ use wcf\system\lootandorder\AccountProfileReport;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterData;
 use wcf\system\lootandorder\CharacterStore;
+use wcf\system\lootandorder\GuildMemberGroupSync;
 use wcf\system\lootandorder\GuildRosterSync;
 use wcf\system\request\LinkHandler;
 use wcf\system\user\authentication\oauth\Success as OAuth2Success;
@@ -197,6 +198,8 @@ final class LootAndOrderBattleNetAction extends AbstractOauth2AuthAction
         } catch (\Throwable $e) {
             \wcf\functions\exception\logThrowable($e);
         }
+        // ab 0.15.0: Gruppe für Gildenmitglieder, auch wenn der Abruf scheitert (Charaktere mit Rang zählen sofort)
+        GuildMemberGroupSync::runSafely();
 
         WCF::getSession()->register(self::SESSION_RESULT, [
             'characters' => $count,
