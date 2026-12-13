@@ -7,7 +7,8 @@ Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster
 
 Stand: **0.14.0 (Spalte „Zuletzt online“ im Gilden-Roster mit eigenem Gruppenrecht) gebaut und lokal getestet
 (2026-12-12; Abschnitte „Versionshinweise 0.14.0“ und „Tests 0.14.0“) und auf der Testinstanz installiert
-(2026-12-12, Update von Paket 18; Abschnitt „0.14.0 auf der Testinstanz“), noch nicht abgenommen.** Davor: **0.13.0 (acht Trophäen-Bedingungen für das Trophäensystem des Core, Reiter „Loot & Order“; Schutz bei der
+(2026-12-12, Update von Paket 18; Abschnitt „0.14.0 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-13,
+„Ja abgenommen. PR öffnen, beobachten und mergen wenn grün“).** Davor: **0.13.0 (acht Trophäen-Bedingungen für das Trophäensystem des Core, Reiter „Loot & Order“; Schutz bei der
 Deinstallation) gebaut und lokal getestet (2026-12-12; Abschnitte „Versionshinweise 0.13.0“ und „Tests 0.13.0“) und auf
 der Testinstanz installiert (2026-12-12, Update von Paket 18; Abschnitt „0.13.0 auf der Testinstanz“), vom Inhaber
 abgenommen (2026-12-12, „Eigenes Paket und 128 px bestätigt, beide abgenommen, PR öffnen“), veröffentlicht (PR #23,
