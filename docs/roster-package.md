@@ -5,7 +5,9 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.16.1 (Redirect-URL der Anmeldung direkt bei der Option „Anmeldung mit Battle.net erlauben“) gebaut und
+Stand: **0.16.2 (Registrierungsseite mit Battle.net: klarer Hinweis „verbunden“, Zahl der Charaktere, kein
+Battle.net-Knopf unter dem Formular) gebaut und lokal getestet (2026-12-13; Abschnitte „Versionshinweise 0.16.2“ und
+„Tests 0.16.2“); noch nicht auf der Testinstanz.** Davor: **0.16.1 (Redirect-URL der Anmeldung direkt bei der Option „Anmeldung mit Battle.net erlauben“) gebaut und
 lokal getestet (2026-12-13; Abschnitte „Versionshinweise 0.16.1“ und „Tests 0.16.1“) und auf der Testinstanz installiert
 (2026-12-13, Update von Paket 18; Abschnitt „0.16.1 auf der Testinstanz“).**
 Davor: **0.16.0 (Registrierung und Anmeldung mit Battle.net, E7; Plan `docs/battlenet-login-plan.md`) gebaut und
@@ -90,6 +92,7 @@ Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 C
 - 0.16.0: Registrierung und Anmeldung mit Battle.net (Knopf auf Anmelde- und Registrierungsseite, Konto ohne
   Passwort, Verknüpfung und Charaktere sofort), Schalter im ACP, Vorgabe aus.
 - 0.16.1: Redirect-URL der Anmeldung steht direkt bei der Option „Anmeldung mit Battle.net erlauben“.
+- 0.16.2: Registrierung mit Battle.net zeigt klar, dass das Konto verbunden ist und was noch fehlt.
 
 Entscheidungen des Projektverantwortlichen vom 2026-12-09 zu den offenen Punkten:
 - Gastzugriff: „Es ist richtig, dass jeder das Roster sehen kann“. Der Wert „ja“ für die Gruppe „Jeder“ auf der
@@ -593,6 +596,45 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.16.2 (2026-12-13)
+
+Rückmeldung des Inhabers nach dem ersten echten Test auf der Testinstanz (2026-12-13): „Die Punkte 1 und 3 habe ich erfolgreich getestet. Wobei Punkt 3 etwas unschön gelöst ist. Man meldet sich mit Battle.net an und autorisiert die Gilden Homepage entsprechen. Allerdings ist im Registrierungsdialog danach nicht eindeutig, dass die Verknüpfung mit Battle.net aktiv ist, da auch ein Benutzername gewählt werden muss. Ergänzende Info. Der Battle.net Account den ich verwendet habe ist nur zum testen, hat keine Spiele, demzufolge auch kein wow und keine Charaktere.“
+
+Befund (0.16.1): Der Hinweis oben auf der Registrierungsseite begann mit „Du erstellst ein Benutzerkonto über
+Battle.net“ und versprach „Deine Charaktere werden … verknüpft“, auch wenn keine gefunden wurden. Unter dem Formular
+stand weiter der Knopf „Mit Battle.net anmelden“ (Core zeigt die Drittanbieter-Knöpfe auch im Drittanbieter-Modus);
+das las sich, als wäre Battle.net noch nicht verbunden. Ohne Charaktere ist der Benutzername leer (D5), ohne
+Erklärung.
+
+- **Hinweis neu** (`wcf.user.3rdparty.lootAndOrderBattleNet.register`, de/en): fett „Dein Battle.net-Konto ist
+  verbunden.“, dann was fehlt (Benutzername für das Forum, E-Mail-Adresse) und dass kein Kennwort nötig ist. Danach je
+  nach Konto „N World-of-Warcraft-Charaktere gefunden; sie werden nach der Registrierung … verknüpft“ (mit Satz zum
+  vorbelegten Benutzernamen, wenn einer vorgeschlagen ist) oder „In diesem Battle.net-Konto wurden keine
+  World-of-Warcraft-Charaktere gefunden. Du kannst sie später unter „Meine Charaktere“ verknüpfen.“ Zuletzt, warum die
+  E-Mail-Adresse abgefragt wird. Die Werte setzt der Registrierungs-Listener am Ereignis `assignVariables`
+  (`lootAndOrderBattleNetRegister`: Zahl der Charaktere, Benutzername vorgeschlagen ja/nein); BattleTag und andere
+  Kontodaten werden weiter nicht gelesen oder gezeigt.
+- **Kein Battle.net-Knopf während einer Registrierung über einen Drittanbieter:** Der Einbau-Baustein zeigt nichts,
+  wenn `$isExternalAuthentication` gesetzt ist. Ist er der einzige Knopf, entfällt auch der Trenner „oder“ (Core
+  `{hascontent}`). Normale Registrierung und Anmeldeseite unverändert.
+- Keine Datenbankänderung. Update von 0.16.1 über `fromversion="0.*"`.
+- Paket (lokaler Build) 168 660 Byte, SHA-256 `52c746cfd890fa7efdca2790497f9357c4e0fbd88ac43eee247ec3e705435b71`.
+
+## Tests 0.16.2 (lokal, 2026-12-13)
+
+Update 0.16.1 → 0.16.2 über das ACP der lokalen Instanz: `step=success`, keine Seitenfehler. Ende-zu-Ende wie in
+„Tests 0.16.0“ (nachgestellte Blizzard-Antworten), um die neuen Fälle erweitert:
+
+| Prüfung | Ergebnis |
+|---|---|
+| Ende-zu-Ende (1440 px und iPhone 13) | **85/85** (vorher 73; neu 12) |
+| Registrierung mit 6 Charakteren | Hinweis: „Dein Battle.net-Konto ist verbunden.“, Benutzername und E-Mail-Adresse fehlen, „6 World-of-Warcraft-Charaktere gefunden“, Benutzername vorbelegt; kein Battle.net-Knopf, kein leerer Trenner |
+| Registrierung ohne World of Warcraft (Kontoprofil 404, wie das Testkonto des Inhabers) | Hinweis „verbunden“ und „keine World-of-Warcraft-Charaktere gefunden“, kein Satz zum Vorschlag; Benutzername leer; kein Battle.net-Knopf; Konto angelegt mit `authData`, Roster-Verknüpfung mit 0 Charakteren; spätere Anmeldung mit Battle.net funktioniert |
+| Normale Registrierung | Battle.net-Knopf weiter vorhanden |
+| Darstellung | Bildschirmfotos 1440 px (ohne Charaktere) und iPhone 13 (mit Charakteren) geprüft, keine Überbreite; keine Skriptfehler auf allen geprüften Seiten |
+
+Nicht geprüft: englische Darstellung (nur Build-Prüfung der Phrasen); Testinstanz.
 
 ## Versionshinweise 0.16.1 (2026-12-13)
 

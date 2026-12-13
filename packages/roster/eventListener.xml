@@ -10,7 +10,7 @@
 		<eventlistener name="lootAndOrderBattleNetRegister">
 			<environment>user</environment>
 			<eventclassname>wcf\form\RegisterForm</eventclassname>
-			<eventname>registerVia3rdParty,saved</eventname>
+			<eventname>assignVariables,registerVia3rdParty,saved</eventname>
 			<listenerclassname>wcf\system\event\listener\LootAndOrderBattleNetRegisterListener</listenerclassname>
 		</eventlistener>
 		<eventlistener name="lootAndOrderBattleNetAccountManagement">

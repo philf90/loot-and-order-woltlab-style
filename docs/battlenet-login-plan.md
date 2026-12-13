@@ -357,5 +357,10 @@ Testinstanz installiert (2026-12-13).
 Blizzard-Portal vom Inhaber eingetragen und Option von ihm eingeschaltet („Ja selbst eingeschaltet und URL
 eingetragen“).
 
-**Nächste Schritte:** echte Anmeldung (und, wenn gewünscht, Registrierung) durch den Inhaber; danach Feldnamen im ACP
+**Erster echter Test (Inhaber, 2026-12-13):** Ausschluss (Modell B, Konto mit ACP-Zugang oder zweitem Faktor) und Registrierung mit einem
+Battle.net-Konto ohne World of Warcraft erfolgreich. Rückmeldung: Auf der Registrierungsseite war nicht eindeutig, dass
+Battle.net schon verbunden ist → Roster 0.16.2 (Hinweis „verbunden“ mit Zahl der Charaktere, kein Battle.net-Knopf
+unter dem Formular; `docs/roster-package.md` „Versionshinweise 0.16.2“).
+
+**Nächste Schritte:** Roster 0.16.2 auf der Testinstanz (Freigabe); danach Feldnamen im ACP
 lesen (4.8, Freigabe); Abnahme; Zielseite (braucht Roster 0.15.0, O2; Freigabe).
