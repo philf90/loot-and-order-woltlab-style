@@ -332,6 +332,25 @@ try {
     CharacterStore::upsertCharacters('eu', array_slice($withoutSurname, 0, 1), 9000);
     $check($scalar("SELECT surname FROM wcf1_lootandorder_character WHERE blizzardCharacterID = ?", [$c1['id']]) === $c1['surname'], 'empty surname does not overwrite known surname');
 
+    // „Zuletzt online“ (0.14.0): nur das Profil liefert lastLogin; Quellen ohne den Wert (Kontoübersicht, Profil ohne
+    // Feld) behalten den bekannten Wert, ein neuer Wert ersetzt ihn. Der Gildenabgleich schreibt die Spalte nicht
+    // (eigene Abfrage ohne lastLogin) und wird unten mit dem Profillauf geprüft
+    $lastLoginOf = static fn (int $blizzardID): mixed => $scalar("SELECT lastLogin FROM wcf1_lootandorder_character WHERE blizzardCharacterID = ?", [$blizzardID]);
+    $check($lastLoginOf($c1['id']) === null, 'last login: NULL before any profile');
+    $c1Data = CharacterData::fromRoster($rosterResponse)[0];
+    unset($c1Data['guildRank']);
+    CharacterStore::upsertCharacters('eu', [['lastLogin' => 1790000000] + $c1Data], 9001);
+    $check((int)$lastLoginOf($c1['id']) === 1790000000, 'last login: stored from profile data');
+    CharacterStore::upsertCharacters('eu', [$c1Data], 9002);
+    $check((int)$lastLoginOf($c1['id']) === 1790000000, 'last login: source without value keeps it');
+    CharacterStore::upsertCharacters('eu', [['lastLogin' => null] + $c1Data], 9003);
+    $check((int)$lastLoginOf($c1['id']) === 1790000000, 'last login: NULL keeps it');
+    CharacterStore::upsertCharacters('eu', [['lastLogin' => 1790003600] + $c1Data], 9005);
+    $check((int)$lastLoginOf($c1['id']) === 1790003600, 'last login: newer value replaces it');
+    // Stand vor diesem Block wiederherstellen (lastUpdate 9000), auf den die folgenden Schritte rechnen
+    CharacterStore::upsertCharacters('eu', array_slice($withoutSurname, 0, 1), 9000);
+    $check((int)$scalar("SELECT lastUpdate FROM wcf1_lootandorder_character WHERE blizzardCharacterID = ?", [$c1['id']]) === 9000, 'last login block: lastUpdate restored');
+
     // Slug-Prüfung (0.1.2): nach dem Abgleich (8000) Roster-Slugs; c1 wurde danach (9000) aus anderer Quelle
     // geschrieben und zählt nicht mehr; unbekannte IDs werden ignoriert
     $expectedSlugs = array_column(array_column($roster, 'character'), 'slug', 'id');
@@ -360,6 +379,8 @@ try {
     }
     [$m2, $m5, $m6, $m7] = [$roster[1]['character'], $roster[4]['character'], $roster[5]['character'], $roster[6]['character']];
     $bySlug[$m2['slug']]['level'] = $m2['level'] + 1;                 // geänderte Stufe wird übernommen
+    $bySlug[$m2['slug']]['last_login_timestamp'] = 1790007200000;      // ab 0.14.0: „zuletzt online“ übernommen
+    $bySlug[$m6['slug']]['last_login_timestamp'] = 1790007200000;      // … aber nicht bei anderer ID
     $bySlug[$m5['slug']] = null;                                       // 404
     $bySlug[$m6['slug']]['id'] = 999999;                               // Name inzwischen vergeben
     $bySlug[$m7['slug']] = ['code' => 'unexpected'];                   // unlesbar
@@ -386,6 +407,7 @@ try {
     $check(count($m2Up) === 1 && (int)$m2Up[0]['oldLevel'] === $m2['level'] && (int)$m2Up[0]['newLevel'] === $m2['level'] + 1 && (int)$m2Up[0]['time'] === $t1, 'level-ups: profile refresh (upsertCharacters) records m2');
     $check((int)$col($m5['id'], 'lastUpdate') === 8800 && (int)$col($m5['id'], 'lastProfileAttempt') === $t1 && $col($m5['id'], 'profileStatus') === 'notFound', 'refresh 1: 404 keeps data, records attempt');
     $check($col($m6['id'], 'profileStatus') === 'idMismatch' && $col($m6['id'], 'name') === $m6['name'] && (int)$col($m6['id'], 'lastUpdate') === 8800, 'refresh 1: ID mismatch changes nothing');
+    $check((int)$col($m2['id'], 'lastLogin') === 1790007200 && $col($m6['id'], 'lastLogin') === null && $col($m5['id'], 'lastLogin') === null, 'refresh 1: last login from profile stored (m2), not on ID mismatch (m6) or 404 (m5)');
     $check($col($m7['id'], 'profileStatus') === 'invalid', 'refresh 1: unreadable profile marked invalid');
     $calls = [];
     $status = ProfileRefresh::run($fetch, $t1 + 3600);

@@ -30,6 +30,7 @@ use wcf\util\StringUtil;
  * @property-read int $rosterMissingCount
  * @property-read int $lastUpdate
  * @property-read int $time
+ * @property-read int|null $lastLogin ab 0.14.0: „zuletzt online“ aus dem Profil (Sekunden), null ohne Profilabruf
  * @property-read string|null $verification nur in UserCharacterList
  * @property-read int|null $isMain nur in UserCharacterList und RosterCharacterList
  * @property-read int|null $userID nur in RosterCharacterList (null ohne Besitzer)

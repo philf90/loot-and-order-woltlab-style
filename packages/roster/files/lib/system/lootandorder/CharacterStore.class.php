@@ -75,8 +75,8 @@ final class CharacterStore
 
         $sql = "INSERT INTO wcf1_lootandorder_character
                             (region, blizzardCharacterID, slug, name, surname, level, classID, raceID, faction,
-                             lastUpdate, time)
-                VALUES      (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                             lastLogin, lastUpdate, time)
+                VALUES      (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON DUPLICATE KEY UPDATE
                             slug = VALUES(slug),
                             name = VALUES(name),
@@ -86,6 +86,8 @@ final class CharacterStore
                             classID = VALUES(classID),
                             raceID = VALUES(raceID),
                             faction = VALUES(faction),
+                            -- ab 0.14.0: nur das Profil liefert lastLogin; Quellen ohne den Wert (NULL) behalten ihn
+                            lastLogin = COALESCE(VALUES(lastLogin), lastLogin),
                             lastUpdate = VALUES(lastUpdate)";
         $statement = WCF::getDB()->prepare($sql);
         foreach ($characters as $character) {
@@ -99,6 +101,7 @@ final class CharacterStore
                 $character['classID'],
                 $character['raceID'],
                 $character['faction'],
+                $character['lastLogin'] ?? null,
                 $time,
                 $time,
             ]);

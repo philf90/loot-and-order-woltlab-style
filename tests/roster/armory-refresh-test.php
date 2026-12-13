@@ -120,6 +120,12 @@ $handler = static function (RequestInterface $request) use (&$requests, &$mode, 
         if ($file === 'professions' && $mode['professionsStatus'] !== null) {
             return Create::promiseFor($json($mode['professionsStatus'], ['code' => $mode['professionsStatus']]));
         }
+        // ab 0.14.0: Profil von m01 mit (erfundenem) last_login_timestamp; die bereinigten Fixtures haben das Feld nicht
+        if ($file === 'profile' && $m[1] === 'm01') {
+            $profile = json_decode(file_get_contents($fixtures . 'armory-profile-m01.json'), true, 512, JSON_THROW_ON_ERROR);
+
+            return Create::promiseFor($json(200, ['last_login_timestamp' => 1790000000000] + $profile));
+        }
         if ($file !== null && is_file($fixtures . "armory-{$file}-{$m[1]}.json")) {
             return Create::promiseFor($json(200, file_get_contents($fixtures . "armory-{$file}-{$m[1]}.json")));
         }
@@ -216,6 +222,9 @@ try {
     $check($row && $row['status'] === 'notFound' && (int)$row['lastFetch'] === 0, 'run 1: m99 notFound, no data');
     $check((int)$scalar("SELECT COUNT(*) FROM wcf1_lootandorder_armory_image WHERE imageKey LIKE 'item-%'") > 0, 'run 1: item icons stored');
     $check(ArmoryRefresh::getBacklog('eu', $now) === 1, 'backlog after run 1: 1 (m99 without data)');
+    // „Zuletzt online“ (0.14.0): der Armory-Abruf übernimmt last_login_timestamp über ProfileRefresh::applyProfile()
+    $lastLogin = static fn (string $n): mixed => $scalar("SELECT lastLogin FROM wcf1_lootandorder_character WHERE characterID = ?", [$ids[$n]]);
+    $check((int)$lastLogin('m01') === 1790000000 && $lastLogin('m03') === null && $lastLogin('m99') === null, 'run 1: last login stored for m01 only (m03 without field, m99 not found)');
     foreach (['m01', 'm03', 'm07'] as $n) {
         $check($professionRows($ids[$n]) === $expectedProfessions($n, $now), "run 1: {$n} profession rows stored");
     }

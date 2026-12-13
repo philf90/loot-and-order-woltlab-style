@@ -11,7 +11,8 @@ namespace wcf\system\lootandorder;
  * playable_race.id,faction.type}` + `rank`; Profil `id,name,surname,level,character_class.id,race.id,faction.type`.
  * Der Slug wird nie selbst gebildet, sondern aus der Antwort übernommen (Feld `slug` oder Link `/character/<slug>`).
  *
- * Einheitlicher Datensatz: blizzardCharacterID, slug, name, surname, level, classID, raceID, faction.
+ * Einheitlicher Datensatz: blizzardCharacterID, slug, name, surname, level, classID, raceID, faction; aus dem Profil
+ * zusätzlich lastLogin (ab 0.14.0, lastLoginFromProfile()).
  *
  * @license MIT
  */
@@ -85,11 +86,32 @@ final class CharacterData
      */
     public static function fromProfile(array $profile): ?array
     {
-        return self::normalize(
+        $data = self::normalize(
             $profile,
             $profile['character_class']['id'] ?? null,
             $profile['race']['id'] ?? null
         );
+        if ($data !== null) {
+            $data['lastLogin'] = self::lastLoginFromProfile($profile);
+        }
+
+        return $data;
+    }
+
+    /**
+     * „Zuletzt online“ (ab 0.14.0): `last_login_timestamp` des Profils (Millisekunden, live geprüft 2026-12-12: 7/7
+     * Gildenmitglieder, gleich dem Header `Last-Modified`) in Sekunden. Roster und Kontoübersicht haben das Feld nicht.
+     * Null, wenn es fehlt, keine ganze Zahl ist oder nicht in eine Spalte INT(10) passt (1 … 2147483647 s).
+     */
+    public static function lastLoginFromProfile(array $profile): ?int
+    {
+        $value = $profile['last_login_timestamp'] ?? null;
+        if (!\is_int($value) || $value < 1000) {
+            return null;
+        }
+        $seconds = \intdiv($value, 1000);
+
+        return $seconds <= 2147483647 ? $seconds : null;
     }
 
     /**

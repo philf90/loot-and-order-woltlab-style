@@ -39,9 +39,29 @@ foreach ($roster as $i => $member) {
     $status = $load("character-status-m{$n}.json");
     $expected = $member;
     unset($expected['guildRank']);
+    // ab 0.14.0: Profil zusätzlich mit lastLogin; die bereinigten Fixtures haben kein last_login_timestamp (README)
+    $expected['lastLogin'] = null;
     $check($profile === $expected, "profile m{$n} equals roster data");
     $check(($status['id'] ?? null) === $member['blizzardCharacterID'] && ($status['is_valid'] ?? null) === true, "status m{$n}");
 }
+
+// „Zuletzt online“ (ab 0.14.0): Millisekunden → Sekunden, nur ganze Zahlen im Bereich einer Spalte INT(10)
+$profileM01 = $load('character-profile-m01.json');
+$check(!array_key_exists('last_login_timestamp', $profileM01), 'fixture m01 has no last_login_timestamp');
+$withLogin = CharacterData::fromProfile(['last_login_timestamp' => 1790000000000] + $profileM01);
+$check(($withLogin['lastLogin'] ?? null) === 1790000000, 'profile: last_login_timestamp in seconds');
+$check(CharacterData::lastLoginFromProfile(['last_login_timestamp' => 1790000000999]) === 1790000000, 'last login: milliseconds truncated');
+$check(CharacterData::lastLoginFromProfile([]) === null, 'last login: missing');
+$check(CharacterData::lastLoginFromProfile(['last_login_timestamp' => '1790000000000']) === null, 'last login: string rejected');
+$check(CharacterData::lastLoginFromProfile(['last_login_timestamp' => 1790000000000.0]) === null, 'last login: float rejected');
+$check(CharacterData::lastLoginFromProfile(['last_login_timestamp' => 0]) === null, 'last login: zero rejected');
+$check(CharacterData::lastLoginFromProfile(['last_login_timestamp' => -5000]) === null, 'last login: negative rejected');
+$check(CharacterData::lastLoginFromProfile(['last_login_timestamp' => 999]) === null, 'last login: below one second rejected');
+$check(CharacterData::lastLoginFromProfile(['last_login_timestamp' => 1000]) === 1, 'last login: lower bound');
+$check(CharacterData::lastLoginFromProfile(['last_login_timestamp' => 2147483647999]) === 2147483647, 'last login: upper bound INT(10)');
+$check(CharacterData::lastLoginFromProfile(['last_login_timestamp' => 2147483648000]) === null, 'last login: beyond INT(10) rejected');
+// Roster und Kontoübersicht liefern kein lastLogin (der Speicher behält dann den bekannten Wert)
+$check(!array_key_exists('lastLogin', $roster[0]), 'roster member has no lastLogin');
 
 // 404-Antwort ist kein Profil
 $check(CharacterData::fromProfile($load('character-not-found.json')) === null, '404 body yields no profile');

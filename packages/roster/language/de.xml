@@ -40,6 +40,8 @@
 			<item name="wcf.acp.group.option.category.user.lootandorder"><![CDATA[Loot & Order]]></item>
 			<item name="wcf.acp.group.option.user.lootandorder.canViewRoster"><![CDATA[Kann das Gilden-Roster sehen]]></item>
 			<item name="wcf.acp.group.option.user.lootandorder.canViewRoster.description"><![CDATA[Seite „Gilden-Roster“: alle Mitglieder der Gilde mit Stufe, Klasse, Volk und Rang, bei verknüpften Charakteren mit dem Benutzernamen. Ab 0.10.0 ebenso die Seite „Berufe“ und die Box „Aufstiege“, ab 0.11.0 die Seite „Rezepte“.]]></item>
+			<item name="wcf.acp.group.option.user.lootandorder.canViewLastLogin"><![CDATA[Kann „Zuletzt online“ im Gilden-Roster sehen]]></item>
+			<item name="wcf.acp.group.option.user.lootandorder.canViewLastLogin.description"><![CDATA[Zusätzliche Spalte „Zuletzt online“ auf der Seite „Gilden-Roster“ (ab 0.14.0): wann ein Charakter laut Blizzard zuletzt im Spiel war, bis etwa eine Stunde verzögert. Ein Online-Status („spielt gerade“) ist über die Blizzard-API nicht verfügbar. Setzt „Kann das Gilden-Roster sehen“ voraus.]]></item>
 			<item name="wcf.acp.group.option.category.admin.user.lootandorder"><![CDATA[Loot & Order]]></item>
 			<item name="wcf.acp.group.option.admin.lootandorder.canAssignCharacters"><![CDATA[Kann Charaktere Benutzern zuordnen]]></item>
 			<item name="wcf.acp.group.option.admin.lootandorder.canAssignCharacters.description"><![CDATA[Rückfallweg für Mitglieder ohne Battle.net-Verknüpfung: ACP-Seite „Charaktere zuordnen (Loot & Order)“. Setzt den Zugriff auf die Administrationsoberfläche voraus.]]></item>
@@ -140,6 +142,7 @@
 			<item name="wcf.lootandorder.character.guild"><![CDATA[Gilde]]></item>
 			<item name="wcf.lootandorder.character.rank"><![CDATA[Rang]]></item>
 			<item name="wcf.lootandorder.character.player"><![CDATA[Spieler]]></item>
+			<item name="wcf.lootandorder.character.lastLogin"><![CDATA[Zuletzt online]]></item>
 			<item name="wcf.lootandorder.character.main"><![CDATA[Main]]></item>
 			<item name="wcf.lootandorder.rankBadge.leadership"><![CDATA[GL]]></item>
 			<item name="wcf.lootandorder.rankBadge.leadership.title"><![CDATA[Gildenleitung]]></item>
@@ -156,6 +159,7 @@
 			<item name="wcf.lootandorder.roster.lastSync"><![CDATA[Stand: letzter Gildenabgleich]]></item>
 			<item name="wcf.lootandorder.roster.neverSynced"><![CDATA[Die Gilde wurde noch nicht abgeglichen.]]></item>
 			<item name="wcf.lootandorder.roster.description"><![CDATA[Alle Mitglieder der Gilde laut Battle.net. Ein Spieler steht nur bei Charakteren, die ein Mitglied hier im Forum mit seinem Battle.net-Konto verknüpft hat.]]></item>
+			<item name="wcf.lootandorder.roster.lastLogin.description"><![CDATA[„Zuletzt online“ ist der Zeitpunkt, zu dem Blizzard den Charakter zuletzt gespeichert hat (in der Regel beim Ausloggen), und wird bis zu etwa eine Stunde verzögert übernommen. Ob ein Charakter gerade spielt, gibt die Blizzard-API nicht preis.]]></item>
 			<item name="wcf.lootandorder.roster.show"><![CDATA[Zum Gilden-Roster]]></item>
 			<item name="wcf.lootandorder.roster.player.linked"><![CDATA[mit Spieler]]></item>
 			<item name="wcf.lootandorder.roster.player.notLinked"><![CDATA[ohne Spieler]]></item>
@@ -255,7 +259,7 @@
 			<item name="wcf.lootandorder.race.7"><![CDATA[Gnom]]></item>
 			<item name="wcf.lootandorder.race.8"><![CDATA[Troll]]></item>
 			<item name="wcf.lootandorder.race.95"><![CDATA[Himmelsgeborener des Hohen Ordens]]></item>
-			<item name="wcf.lootandorder.race.96"><![CDATA[Himmelsgeborener der Windformer]]></item>
+			<item name="wcf.lootandorder.race.96"><![CDATA[Himmelsgeborener]]></item>
 			<item name="wcf.lootandorder.armory"><![CDATA[Armory]]></item>
 			<item name="wcf.lootandorder.armory.gameVersion"><![CDATA[WoW Forever]]></item>
 			<item name="wcf.lootandorder.armory.level"><![CDATA[Stufe {#$level}]]></item>
