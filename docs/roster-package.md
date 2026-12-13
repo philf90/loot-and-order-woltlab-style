@@ -6,7 +6,8 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
 Stand: **0.16.1 (Redirect-URL der Anmeldung direkt bei der Option „Anmeldung mit Battle.net erlauben“) gebaut und
-lokal getestet (2026-12-13; Abschnitte „Versionshinweise 0.16.1“ und „Tests 0.16.1“); noch nicht auf der Testinstanz.**
+lokal getestet (2026-12-13; Abschnitte „Versionshinweise 0.16.1“ und „Tests 0.16.1“) und auf der Testinstanz installiert
+(2026-12-13, Update von Paket 18; Abschnitt „0.16.1 auf der Testinstanz“).**
 Davor: **0.16.0 (Registrierung und Anmeldung mit Battle.net, E7; Plan `docs/battlenet-login-plan.md`) gebaut und
 lokal getestet (2026-12-13; Abschnitte „Versionshinweise 0.16.0“ und „Tests 0.16.0“) und auf der Testinstanz
 installiert (2026-12-13, Update von Paket 18; Option aus; Abschnitt „0.16.0 auf der Testinstanz“); nicht abgenommen.** Davor: **0.15.0 (Gruppe für Gildenmitglieder) gebaut und lokal getestet (2026-12-13; Abschnitte
@@ -154,6 +155,24 @@ Danach nur lesend geprüft.
 
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
+
+## 0.16.1 auf der Testinstanz (2026-12-13)
+
+Freigabe: „Ja“ (2026-12-13) auf die Frage, 0.16.1 als Update von 0.16.0 ohne Einschalten der Option zu installieren
+und die Optionsseite lesend zu prüfen. Archiv SHA-256 `c55a6278…` (167 928 Byte, = lokal getesteter Build), Konto
+`claude_test`, `LO_POST_GAP_MS=20000`.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 15:48:01 | Startseite (GET) | HTTP 200 |
+| 15:48:12–15:50:16 | Update Paket 18: 0.16.0 → 0.16.1 (`install-package.cjs`) | Fortschritt 0/5/89/95/100, `step=success`; Paketliste 0.16.1; 0 Seitenfehler |
+| 15:50:48–15:51:59 | Optionsseite (nur lesen) | Beschreibung der Option beginnt mit „Voraussetzung: … diese Redirect-URL eintragen: `https://woltlab.pf90.de/index.php?loot-and-order-battle-net-auth/` – sonst lehnt Battle.net die Anmeldung ab.“; Bildschirmfoto nur des Optionsblocks (ein Bild des ganzen Abschnitts mit Client-ID und Client-Secret wurde ungesehen gelöscht); keine Skriptfehler |
+| 15:52:40 | Option und Anmeldeseite (nur lesen) | **Option steht auf „Ja“ (1)**, Knopf „Mit Battle.net anmelden“ für Gäste sichtbar (1) |
+
+Befund: Um 15:34 stand die Option auf 0 (Abschnitt „0.16.0 auf der Testinstanz“). Ich habe sie nicht geändert: Die
+Prüfskripte öffnen die Seite nur und senden nichts; das Update setzt keine Werte von bestehenden Optionen (lokal nach
+dem Update 0.16.0 → 0.16.1 weiter 0; die Vorgabe ist ohnehin 0). Wer sie zwischen 15:34 und 15:52 eingeschaltet hat,
+ist im ACP nicht protokolliert; Rückfrage an den Inhaber. Nicht zurückgestellt (keine Freigabe).
 
 ## 0.16.0 auf der Testinstanz (2026-12-13)
 
