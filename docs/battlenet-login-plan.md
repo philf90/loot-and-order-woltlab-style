@@ -349,6 +349,10 @@ ohne die neue Weiterleitungs-URL im Blizzard-Portal führte der Knopf zu einer F
 `https://woltlab.pf90.de/index.php?loot-and-order-battle-net-auth/`; dieselbe Adresse steht in der Beschreibung der
 Client-ID im ACP.
 
-**Nächste Schritte:** Weiterleitungs-URL im Blizzard-Portal durch den Inhaber; Option auf der Testinstanz einschalten
+**Roster 0.16.1 (2026-12-13):** Auf Hinweis des Inhabers steht die Redirect-URL jetzt auch direkt bei der Option
+„Anmeldung mit Battle.net erlauben“ („Voraussetzung: …“), nicht nur bei „Client-ID“; lokal getestet, Testinstanz
+braucht das Update (Freigabe).
+
+**Nächste Schritte:** Roster 0.16.1 auf der Testinstanz (Freigabe); Weiterleitungs-URL im Blizzard-Portal durch den Inhaber; Option auf der Testinstanz einschalten
 (Freigabe); echte Anmeldung und Registrierung durch den Inhaber; Feldnamen im ACP lesen (4.8); Abnahme; Zielseite
 (braucht Roster 0.15.0, O2; Freigabe).

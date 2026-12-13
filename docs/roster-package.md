@@ -5,7 +5,9 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.16.0 (Registrierung und Anmeldung mit Battle.net, E7; Plan `docs/battlenet-login-plan.md`) gebaut und
+Stand: **0.16.1 (Redirect-URL der Anmeldung direkt bei der Option „Anmeldung mit Battle.net erlauben“) gebaut und
+lokal getestet (2026-12-13; Abschnitte „Versionshinweise 0.16.1“ und „Tests 0.16.1“); noch nicht auf der Testinstanz.**
+Davor: **0.16.0 (Registrierung und Anmeldung mit Battle.net, E7; Plan `docs/battlenet-login-plan.md`) gebaut und
 lokal getestet (2026-12-13; Abschnitte „Versionshinweise 0.16.0“ und „Tests 0.16.0“) und auf der Testinstanz
 installiert (2026-12-13, Update von Paket 18; Option aus; Abschnitt „0.16.0 auf der Testinstanz“); nicht abgenommen.** Davor: **0.15.0 (Gruppe für Gildenmitglieder) gebaut und lokal getestet (2026-12-13; Abschnitte
 „Versionshinweise 0.15.0“ und „Tests 0.15.0“), auf der Testinstanz installiert (2026-12-13; Abschnitt „0.15.0 auf der
@@ -86,6 +88,7 @@ Testinstanz“). Der Projektverantwortliche hatte sich mit 0.1.0 verknüpft: 6 C
   gewählte Gruppe, sonst wird er entfernt.
 - 0.16.0: Registrierung und Anmeldung mit Battle.net (Knopf auf Anmelde- und Registrierungsseite, Konto ohne
   Passwort, Verknüpfung und Charaktere sofort), Schalter im ACP, Vorgabe aus.
+- 0.16.1: Redirect-URL der Anmeldung steht direkt bei der Option „Anmeldung mit Battle.net erlauben“.
 
 Entscheidungen des Projektverantwortlichen vom 2026-12-09 zu den offenen Punkten:
 - Gastzugriff: „Es ist richtig, dass jeder das Roster sehen kann“. Der Wert „ja“ für die Gruppe „Jeder“ auf der
@@ -570,6 +573,29 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.16.1 (2026-12-13)
+
+Rückmeldung des Inhabers (2026-12-13): „Wird die erforderliche Redirect URL auch im Adminbereich bei der Option angezeigt und dargestellt? Das ist wichtig und notwendig.“
+
+- Befund in 0.16.0: Die Redirect-URL der Anmeldung stand nur in der Beschreibung von „Client-ID“; bei der Option
+  „Anmeldung mit Battle.net erlauben“ stand nur der Verweis „steht bei Client-ID“.
+- Die Beschreibung der Option beginnt jetzt mit **„Voraussetzung:“** und der Adresse
+  (`{link controller='LootAndOrderBattleNetAuth' forceFrontend=true}{/link}`, als `<kbd>` wie bei „Client-ID“) und
+  dem Hinweis, dass Battle.net die Anmeldung sonst ablehnt (de, en). Der Verweis auf „Client-ID“ entfällt; dort stehen
+  weiter beide Adressen des Rosters.
+- Nur Sprachvariablen geändert (2 Phrasen). Update von 0.16.0 über `fromversion="0.*"`.
+- Paket (lokaler Build) 167 928 Byte, SHA-256 `c55a6278ae4e953a40f157c735c3c153f06b57ebdf6703e920038caff1a6bafa`.
+
+## Tests 0.16.1 (lokal, 2026-12-13)
+
+| Prüfung | Ergebnis |
+|---|---|
+| Build (`scripts/build-roster.sh`) | XSD, PHP-Syntax, alle Logiktests grün, Phrasen vollständig |
+| Update 0.16.0 → 0.16.1 über das ACP (lokale Instanz) | `step=success`, keine Seitenfehler |
+| ACP, Optionen → Loot & Order → Blizzard-API (Bildschirmfoto 1440 px, vorher und nachher) | vorher: kein `<kbd>` in der Beschreibung der Option; nachher: „Voraussetzung: … diese Redirect-URL eintragen: `http://localhost/index.php?loot-and-order-battle-net-auth/` – sonst lehnt Battle.net die Anmeldung ab.“ direkt unter Ja/Nein; dieselbe Adresse wie bei „Client-ID“ und wie die `redirect_uri`, die die Aktion sendet (auf der Testinstanz für 0.16.0 geprüft); keine Skriptfehler |
+
+Nicht geprüft: englische Darstellung im ACP (nur Build-Prüfung der Phrasen).
 
 ## Versionshinweise 0.16.0 (2026-12-13)
 
