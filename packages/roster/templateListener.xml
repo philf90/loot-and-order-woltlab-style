@@ -14,5 +14,11 @@
 			<eventname>3rdpartyButtons</eventname>
 			<templatecode><![CDATA[{include file='__lootAndOrderBattleNetLoginButton' lootAndOrderBattleNetListItem=true}]]></templatecode>
 		</templatelistener>
+		<templatelistener name="lootAndOrderBattleNetRegisterPasswordStub">
+			<environment>user</environment>
+			<templatename>register</templatename>
+			<eventname>generalFields</eventname>
+			<templatecode><![CDATA[{include file='__lootAndOrderBattleNetRegisterPasswordStub'}]]></templatecode>
+		</templatelistener>
 	</import>
 </data>

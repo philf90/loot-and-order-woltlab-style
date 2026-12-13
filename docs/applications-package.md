@@ -220,7 +220,7 @@ Zusammen mit Roster 0.16.0 auf der lokalen Instanz (Aufbau, Prüfskript und Zur�
 | Prüfung | Ergebnis |
 |---|---|
 | Build (`scripts/build-applications.sh`) | XSD, PHP-Syntax, `application-rules` 57/57, 150 Phrasen je Sprache; Voraussetzung Roster 0.16.0 geprüft |
-| Ende-zu-Ende (Teil der 71/71 aus Roster „Tests 0.16.0“) | Gast auf der Statusseite sieht „Konto mit Battle.net anlegen“; Klick merkt die Bewerbung und führt über die Anmeldeaktion zu Battle.net; unbekanntes Konto → Registrierung; Konto mit Battle.net angelegt; Bewerbung vom neuen Konto übernommen (E13 unverändert); Ziel danach Statusseite ohne Link; Statusseite über das Konto erreichbar; „Konto anlegen“, dann Anmeldung mit Kennwort: Bewerbung nicht übernommen, gemerkte Übernahme verworfen |
+| Ende-zu-Ende (Teil der 73/73 aus Roster „Tests 0.16.0“) | Gast auf der Statusseite sieht „Konto mit Battle.net anlegen“; Klick merkt die Bewerbung und führt über die Anmeldeaktion zu Battle.net; unbekanntes Konto → Registrierung; Konto mit Battle.net angelegt; Bewerbung vom neuen Konto übernommen (E13 unverändert); Ziel danach Statusseite ohne Link; Statusseite über das Konto erreichbar; „Konto anlegen“, dann Anmeldung mit Kennwort: Bewerbung nicht übernommen, gemerkte Übernahme verworfen |
 | Oberfläche | beide Knöpfe auf dem iPhone 13 ohne Überbreite, keine Skriptfehler auf der Statusseite |
 
 Nicht geprüft: Knopf und Meldung bei ausgeschalteter Option (Bedingung ist dieselbe Prüfung, die in Roster „Tests

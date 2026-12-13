@@ -306,7 +306,7 @@ Umgesetzt wird vorläufig der Vorschlag, weil er keinen Code in 0.15.0 ändert; 
 
 Roster 0.16.0 und Bewerbungen 0.3.0, gebaut und lokal getestet; Einzelheiten und Nachweise in `docs/roster-package.md`
 („Versionshinweise 0.16.0“, „Tests 0.16.0“) und `docs/applications-package.md` („Versionshinweise 0.3.0“, „Tests
-0.3.0“). Ende-zu-Ende 71/71 mit nachgestellten Blizzard-Antworten (Guzzle-`MockHandler`), Logiktest 49/49,
+0.3.0“). Ende-zu-Ende 73/73 mit nachgestellten Blizzard-Antworten (Guzzle-`MockHandler`), Logiktest 49/49,
 Regressionstests grün. Abschnitt 7 ist bis auf die Zeile „Testinstanz“ abgedeckt.
 
 **Abweichungen vom Entwurf (4.1–4.4):**
@@ -330,8 +330,10 @@ Regressionstests grün. Abschnitt 7 ist bis auf die Zeile „Testinstanz“ abge
 - **Kennwort:** Der Core speichert für Konten ohne Kennwort einen ungültigen Hash (`Invalid:`), nicht leer;
   Befund 8 (`checkPassword()` mit leerem Kennwort) ist damit gegenstandslos.
 - **Skriptfehler des Core:** Die Registrierungsseite im Drittanbieter-Modus wirft im Core 6.2.9 zwei Skriptfehler je
-  Aufruf (Kennwort-Skripte ohne Kennwortfeld), gleich mit dem Core-Anbieter GitHub. Kein Fehler dieses Pakets; die
-  Registrierung funktioniert trotzdem.
+  Aufruf (Kennwort-Skripte ohne Kennwortfeld), gleich mit dem Core-Anbieter GitHub; im `6.2`-Zweig von WoltLab/WCF
+  unverändert (gelesen 2026-12-13). Für Battle.net abgefangen mit einem unsichtbaren, deaktivierten Ersatzfeld ohne
+  Namen (Template-Listener `register`/`generalFields`), ohne Core-Dateien zu ändern; danach 0 Skriptfehler. Andere
+  Anbieter behalten das Core-Verhalten; die eigentliche Korrektur gehört in den Core (Meldung an WoltLab möglich).
 - **Knöpfe im Drittanbieter-Modus:** `register.tpl` zeigt die Drittanbieter-Knöpfe auch während einer
   Battle.net-Registrierung (Core-Verhalten, auch bei GitHub).
 - **D8** ist wie vorgeschlagen umgesetzt (kein Filter): Das neue Konto erfüllt schon vor der E-Mail-Bestätigung die

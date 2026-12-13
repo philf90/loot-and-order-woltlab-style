@@ -594,6 +594,13 @@ und Bewerbungen umsetzen.“
 - **Trennen** in der Kontoverwaltung des Core (Abschnitt „Drittanbieter“): Kontrollkästchen „Anmeldung
   mit Battle.net trennen“, danach „Kennwort vergessen“. „Kennwort vergessen“ des Core leitet Konten mit dieser Anmeldung
   zur Aktion weiter (Core-Verhalten für alle Drittanbieter).
+- **Skriptfehler des Core abgefangen:** `register.tpl` des Core 6.2.9 startet die Kennwort-Skripte
+  (`Registration.setup()`, `PasswordStrength`) auch im Drittanbieter-Modus, in dem das Kennwortfeld fehlt; das ergab
+  zwei Skriptfehler je Aufruf (auch beim Core-Anbieter GitHub; im `6.2`-Zweig von WoltLab/WCF unverändert, gelesen
+  2026-12-13). Template-Listener `register`/`generalFields` mit `__lootAndOrderBattleNetRegisterPasswordStub` legt nur
+  bei einer Registrierung mit Battle.net ein Ersatzfeld mit der erwarteten ID an: ohne Namen, unsichtbar, in einem
+  deaktivierten `fieldset`, daher wird nichts davon gesendet. Andere Anbieter und die normale Registrierung bleiben
+  unverändert.
 - **Prüfung der Feldnamen (Plan 4.8):** Jede Rückkehr zur Anmeldeaktion speichert in der Registry
   `loginResponseShape` nur Feldnamen und Typen von `userinfo` und des `id_token`-Inhalts sowie die Namen von Feldern,
   die nach E-Mail aussehen; **keine Werte**. Die Signatur des `id_token` wird nicht geprüft, weil nichts daraus
@@ -610,7 +617,7 @@ und Bewerbungen umsetzen.“
   dann die Option einschalten. Mit dem Bewerbungs-Paket sind es danach drei URLs (Verknüpfung, Bewerbung, Anmeldung).
 - **Achtung Deinstallation:** Konten aus der Battle.net-Registrierung haben kein Kennwort. Nach einer Deinstallation
   des Rosters brauchen sie „Kennwort vergessen“ (steht in der Beschreibung der Option; Plan Abschnitt 11, A5).
-- Paket (lokaler Build) 167 420 Byte, SHA-256 `56344eae821c5de233323b06cef0f83eee9e484faa22060100c14abd4317b447`
+- Paket (lokaler Build) 167 883 Byte, SHA-256 `388d87a770e4deef0cffc1dfd1f51b72f99ea622f434d79efc239e1c91c72388`
   (reproduzierbar, nach den Tests erneut gebaut).
 
 ## Tests 0.16.0 (lokal, 2026-12-13)
@@ -618,7 +625,9 @@ und Bewerbungen umsetzen.“
 Lokale Instanz (Core 6.2.9, `/var/www/wsc`): Roster 0.15.0 aus `releases/roster/0.15.0/` (`sha256sum -c` OK), Update
 auf 0.16.0 über das ACP, Bewerbungen 0.2.3 → 0.3.0; jeweils `step=success`, keine Seitenfehler. Danach wurde nur noch
 `lootAndOrderCharacter.scss` (Knopffarbe) geändert; die Datei wurde in die Instanz kopiert und die Stile neu
-erzeugt, die Ende-zu-Ende-Prüfung lief danach vollständig erneut. Blizzard ist lokal nicht erreichbar und ich habe kein
+erzeugt, die Ende-zu-Ende-Prüfung lief danach vollständig erneut. Für das Ersatzfeld (Skriptfehler des Core) wurde der
+endgültige Build erneut als Update von 0.15.0 eingespielt (Version in `wcf1_package` dafür zurückgesetzt;
+`step=success`, keine Seitenfehler) und die Ende-zu-Ende-Prüfung ein drittes Mal vollständig ausgeführt. Blizzard ist lokal nicht erreichbar und ich habe kein
 Battle.net-Konto: Ein Prüfskript (nur lokal, nicht im Repository) führte die echten Aktionen in der Browsersitzung aus
 und ersetzte nur den HTTP-Client durch einen Guzzle-`MockHandler` (Token, `userinfo` mit `id_token`, Kontoprofil mit
 Charakteren aus den Fixtures). Lokale Testbenutzer: ein verknüpfter Benutzer, ein verknüpfter Benutzer mit zweitem
@@ -628,8 +637,8 @@ Instanz zurückgesetzt, Prüfskript entfernt.
 | Prüfung | Ergebnis |
 |---|---|
 | Build (`scripts/build-roster.sh`) | XSD, PHP-Syntax, alle Logiktests grün; neu `battlenet-login-test` **49/49**: `authData`-Format und Erkennung, Reihenfolge der Regeln (Modell A vor Schalter, Schalter vor Modell B, Ausschluss Administrator und zweiter Faktor), Auffrischen nur bei eigener Verknüpfung, Doppelbelegung, Namensvorschlag (höchste Stufe, Gleichstand alphabetisch, nur Gildencharaktere, kein Ersatzname bei ungültigem Namen), `id_token`-Dekodierung, Feldnamen-Bericht ohne Werte (E-Mail-Felder auch als `e_mail`) |
-| Ende-zu-Ende (Playwright, 1440 px und iPhone 13) | **71/71**: Knöpfe auf Anmelde- und Registrierungsseite; Baustein mit und ohne `<li>`; Weiterleitung zu `oauth.battle.net/authorize` mit Scope `openid wow.profile` und `redirect_uri` der neuen Aktion; Registrierung: Name vorgeschlagen, E-Mail leer, kein Kennwortfeld, `authData` gesetzt, Kennwort `Invalid:`, Freischaltung ausstehend, Verknüpfung und 6 Charaktere angelegt, Konto erfüllt schon vor der Freischaltung die Regel der Gruppe für Gildenmitglieder (1 Gildencharakter; D8 wie Vorschlag); Registry mit Feldnamen, keiner der Testwerte; Anmeldung Modell A mit Auffrischen; Hinweis auf „Meine Charaktere“; „Kennwort vergessen“ leitet zur Aktion; Anmeldung Modell B; Ausschluss Administrator und zweiter Faktor; Verknüpfung lehnt fremde `authData` und fremde Roster-Verknüpfung ab, eigene geht weiter; angemeldet → „Meine Charaktere“; „Verknüpfung aufheben“ lässt `authData`, keine erneute Verknüpfung; Trennen in der Kontoverwaltung; Option aus: kein Knopf, kein leerer Trenner, keine Registrierung, kein Modell B, Modell A weiter möglich, Baustein leer; Übernahme einer Bewerbung über Battle.net (Bewerbungen 0.3.0); normale Anmeldung und Registrierung unverändert; keine Überbreite; kein HTTP 5xx |
-| Skriptfehler | keine außer 4 auf `index.php?register/` im Drittanbieter-Modus (`Cannot read properties of null`). Gegenprobe mit dem Core-Anbieter GitHub: dieselben Fehler (2 je Aufruf), auf der normalen Registrierung 0 → Verhalten von `register.tpl` im Core 6.2.9 (Kennwort-Skripte ohne Kennwortfeld), nicht von diesem Paket |
+| Ende-zu-Ende (Playwright, 1440 px und iPhone 13) | **73/73**: Knöpfe auf Anmelde- und Registrierungsseite; Baustein mit und ohne `<li>`; Weiterleitung zu `oauth.battle.net/authorize` mit Scope `openid wow.profile` und `redirect_uri` der neuen Aktion; Registrierung: Name vorgeschlagen, E-Mail leer, kein sichtbares Kennwortfeld, Ersatzfeld unsichtbar, deaktiviert und ohne Namen, im gesendeten Formular kein Feld davon, `authData` gesetzt, Kennwort `Invalid:`, Freischaltung ausstehend, Verknüpfung und 6 Charaktere angelegt, Konto erfüllt schon vor der Freischaltung die Regel der Gruppe für Gildenmitglieder (1 Gildencharakter; D8 wie Vorschlag); Registry mit Feldnamen, keiner der Testwerte; Anmeldung Modell A mit Auffrischen; Hinweis auf „Meine Charaktere“; „Kennwort vergessen“ leitet zur Aktion; Anmeldung Modell B; Ausschluss Administrator und zweiter Faktor; Verknüpfung lehnt fremde `authData` und fremde Roster-Verknüpfung ab, eigene geht weiter; angemeldet → „Meine Charaktere“; „Verknüpfung aufheben“ lässt `authData`, keine erneute Verknüpfung; Trennen in der Kontoverwaltung; Option aus: kein Knopf, kein leerer Trenner, keine Registrierung, kein Modell B, Modell A weiter möglich, Baustein leer; Übernahme einer Bewerbung über Battle.net (Bewerbungen 0.3.0); normale Anmeldung und Registrierung unverändert; keine Überbreite; kein HTTP 5xx |
+| Skriptfehler | **0** auf allen geprüften Seiten, auch auf der Registrierung mit Battle.net. Vor dem Ersatzfeld: 4 (2 je Aufruf, `Cannot read properties of null`); Gegenprobe mit dem Core-Anbieter GitHub ergab dieselben Fehler → Ursache `register.tpl` des Core 6.2.9. Normale Registrierung ohne Ersatzfeld (ein Kennwortfeld wie bisher); Darstellung der Registrierung mit Battle.net unverändert (Bildschirmfoto 1440 px) |
 | ACP-Übersicht | Abschnitt „Letzte Anmeldung mit Battle.net“: Option, Zeit, E-Mail-Felder, Form von `userinfo` und `id_token`; keine Testwerte sichtbar; keine Skriptfehler |
 | Kontrast des Knopfs | weiß auf `rgb(68, 68, 68)` bei 1440 px und iPhone 13 (vorher weiß auf hellem Grund) |
 | Regression (leere Roster-Tabellen, danach Sicherung wieder eingespielt) | `character-store-test` 106/106, `guild-member-group-test` 38/38, `api-client-test` 94/94 und 5/5, `armory-refresh-test` 45/45, `recipe-refresh-test` 49/49 |
