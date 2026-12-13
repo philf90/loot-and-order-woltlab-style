@@ -2,12 +2,15 @@
 
 namespace wcf\page;
 
+use wcf\action\LootAndOrderAvatarSuggestionAction;
 use wcf\action\LootAndOrderBattleNetAction;
 use wcf\action\LootAndOrderBattleNetDisconnectAction;
 use wcf\action\LootAndOrderCharacterMainAction;
 use wcf\data\lootandorder\character\Character;
 use wcf\data\lootandorder\character\UserCharacterList;
 use wcf\form\LootAndOrderCharacterEditForm;
+use wcf\system\lootandorder\AvatarProfile;
+use wcf\system\lootandorder\AvatarSuggestion;
 use wcf\system\lootandorder\login\BattleNetLogin;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterStore;
@@ -50,6 +53,18 @@ class LootAndOrderCharacterListPage extends AbstractPage
      */
     public ?Character $editedCharacter = null;
 
+    /**
+     * Vorschlag für Volk und Klasse im Profil (ab 0.17.0, O6): Charakter und Zielwerte, null ohne Abweichung.
+     *
+     * @var array{character: Character, race: string, class: string}|null
+     */
+    public ?array $avatarSuggestion = null;
+
+    /**
+     * Volk und Klasse wurden gerade aus dem Vorschlag übernommen (ab 0.17.0).
+     */
+    public bool $avatarSuggestionSaved = false;
+
     #[\Override]
     public function readData()
     {
@@ -79,6 +94,11 @@ class LootAndOrderCharacterListPage extends AbstractPage
             WCF::getSession()->unregister(LootAndOrderCharacterEditForm::SESSION_RESULT);
             $this->editedCharacter = $this->characterList->search((int)$editedID);
         }
+        if (WCF::getSession()->getVar(LootAndOrderAvatarSuggestionAction::SESSION_RESULT)) {
+            $this->avatarSuggestionSaved = true;
+            WCF::getSession()->unregister(LootAndOrderAvatarSuggestionAction::SESSION_RESULT);
+        }
+        $this->avatarSuggestion = AvatarProfile::forUser(WCF::getUser(), $this->characterList);
     }
 
     #[\Override]
@@ -99,6 +119,17 @@ class LootAndOrderCharacterListPage extends AbstractPage
             'unlinked' => $this->unlinked,
             'mainResult' => $this->mainResult,
             'editedCharacter' => $this->editedCharacter,
+            'avatarSuggestion' => $this->avatarSuggestion,
+            'avatarSuggestionSaved' => $this->avatarSuggestionSaved,
+            'avatarSuggestionRace' => $this->avatarSuggestion !== null
+                ? AvatarProfile::getLabel(AvatarSuggestion::RACE_OPTION, $this->avatarSuggestion['race'])
+                : '',
+            'avatarSuggestionClass' => $this->avatarSuggestion !== null
+                ? AvatarProfile::getLabel(AvatarSuggestion::CLASS_OPTION, $this->avatarSuggestion['class'])
+                : '',
+            'avatarSuggestionLink' => LinkHandler::getInstance()->getControllerLink(
+                LootAndOrderAvatarSuggestionAction::class
+            ),
             'mainLink' => LinkHandler::getInstance()->getControllerLink(LootAndOrderCharacterMainAction::class),
             'connectLink' => LinkHandler::getInstance()->getControllerLink(LootAndOrderBattleNetAction::class),
             'disconnectLink' => LinkHandler::getInstance()->getControllerLink(

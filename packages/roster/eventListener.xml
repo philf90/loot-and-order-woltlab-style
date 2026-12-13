@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Main-Charakter für die Profil-Sidebar (docs/roster-package.md, 0.4.0); Anmeldung mit Battle.net (0.16.0, docs/battlenet-login-plan.md) -->
+<!-- Main-Charakter für die Profil-Sidebar (docs/roster-package.md, 0.4.0); Anmeldung mit Battle.net (0.16.0, docs/battlenet-login-plan.md); Vorbelegung von Volk und Klasse (0.17.0, docs/avatar-suggestion-plan.md) -->
 <data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/eventListener.xsd">
 	<import>
 		<eventlistener name="lootAndOrderUserPageMainCharacter">
@@ -10,7 +10,7 @@
 		<eventlistener name="lootAndOrderBattleNetRegister">
 			<environment>user</environment>
 			<eventclassname>wcf\form\RegisterForm</eventclassname>
-			<eventname>assignVariables,registerVia3rdParty,saved</eventname>
+			<eventname>readData,assignVariables,registerVia3rdParty,saved</eventname>
 			<listenerclassname>wcf\system\event\listener\LootAndOrderBattleNetRegisterListener</listenerclassname>
 		</eventlistener>
 		<eventlistener name="lootAndOrderBattleNetAccountManagement">

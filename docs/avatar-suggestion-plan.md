@@ -1,7 +1,9 @@
 # O6: Volk und Klasse aus der API als Vorschlag (Plan)
 
 Stand: **2026-12-13, freigegeben** (Inhaber, wörtlich: „O6-Plan wie vorgeschlagen freigegeben“; A1–A4 wie in §4).
-Umsetzung als Roster 0.17.0.
+Umgesetzt als Roster 0.17.0, lokal getestet (2026-12-13, §6), auf der Testinstanz installiert (2026-12-13).
+Anpassung A4 nach Entscheidung des Inhabers (2026-12-13): Roster 0.17.1, bei Völkern ohne Zuordnung kein Vorschlag (§6); auf der Testinstanz installiert und vom Inhaber abgenommen
+(2026-12-13, ohne Test mit echtem Battle.net-Konto).
 
 ## 1. Entscheidung
 
@@ -82,3 +84,34 @@ Battle.net liegen im Roster. Das Avatar-Paket bräuchte sonst Zugriff auf Roster
   - kein Hinweis bei gleichen Werten.
 - **Regression:** Avatar-Paket, Registrierung ohne Battle.net.
 - **Danach:** Testinstanz nur mit Freigabe.
+
+## 6. Umsetzung (Roster 0.17.0, 2026-12-13)
+
+Umgesetzt wie in §3 und §4; Einzelheiten und Testergebnisse in `docs/roster-package.md` (Abschnitte
+„Versionshinweise 0.17.0“ und „Tests 0.17.0“).
+
+Präzisierungen bei der Umsetzung (innerhalb von A1–A4):
+
+1. **Klasse ohne Zuordnung** (z. B. Todesritter): Es wird nur das Volk vorgeschlagen, sinngemäß zur Regel für Völker
+   ohne Zuordnung (A4).
+2. **Feld ohne Vorschlag auf „Meine Charaktere“:** Es behält seinen gespeicherten Wert. Wäre die Kombination damit nicht
+   erlaubt, steht es nach der Übernahme auf „keine Angabe“. Der Hinweis nennt immer genau die Werte, die gespeichert
+   werden.
+3. **Registrierung:** Ein vorgeschlagener Wert, der mit einem schon belegten Feld nicht erlaubt wäre, entfällt. Beim
+   ersten Aufruf sind beide Felder leer, deshalb tritt das dort praktisch nicht auf.
+
+**Befund zu A4 („nur Klasse“), zur Entscheidung des Inhabers:**
+- Das Avatar-Paket 1.1.0 blendet die Klasse im Formular aus, solange kein Volk gewählt ist, und setzt sie dabei auf
+  „keine Angabe“ (`LootAndOrderClassOptionType`, Skript; Rückmeldung 2026-12-09 „Zuerst Volk auswählen, danach erscheint
+  die Klasse“).
+- Ein Vorschlag nur mit Klasse wirkt deshalb so:
+  - **Registrierung:** Die Vorbelegung der Klasse bleibt unsichtbar und wird vom Skript verworfen.
+  - **„Meine Charaktere“:** Die Klasse wird gespeichert, solange im Profil kein Volk steht. Speichert die Person
+    später ihr Profil im Profileditor, setzt das Skript die Klasse wieder auf „keine Angabe“.
+- Betroffen ist nur ein Main-Charakter eines Allianz-Volks (1, 3, 4, 7, 95). Gildencharaktere sind Horde, Völker
+  2, 5, 6, 8, 96 mit Zuordnung.
+- Umgesetzt war A4 in 0.17.0 wie freigegeben. Alternative: Bei Völkern ohne Zuordnung gar nichts vorschlagen.
+
+**Entscheidung des Inhabers (2026-12-13, wörtlich):** „Bei Völkern ohne Zuordnung gar nichts vorschlagen“. Damit gilt
+A4 ab Roster 0.17.1 so: Bei Völkern ohne Zuordnung (1, 3, 4, 7, 95) gibt es keinen Vorschlag. Eine Klasse ohne
+Zuordnung führt weiterhin zum Vorschlag nur des Volks.

@@ -14,6 +14,18 @@
 {if $editedCharacter !== null}
 	<woltlab-core-notice type="success">{lang name=$editedCharacter->getTitle()}wcf.lootandorder.character.edit.saved{/lang}</woltlab-core-notice>
 {/if}
+{if $avatarSuggestionSaved}
+	<woltlab-core-notice type="success">{lang}wcf.lootandorder.avatarSuggestion.saved{/lang}</woltlab-core-notice>
+{/if}
+{if $avatarSuggestion !== null}
+	<woltlab-core-notice type="info" class="lootAndOrderAvatarSuggestion">
+		<p>{lang name=$avatarSuggestion[character]->getTitle() race=$avatarSuggestionRace class=$avatarSuggestionClass isMain=$avatarSuggestion[character]->isMain}wcf.lootandorder.avatarSuggestion{/lang}</p>
+		<form method="post" action="{$avatarSuggestionLink}" class="lootAndOrderAvatarSuggestion__form">
+			<button type="submit" class="button small buttonPrimary">{lang}wcf.lootandorder.avatarSuggestion.button{/lang}</button>
+			{csrfToken}
+		</form>
+	</woltlab-core-notice>
+{/if}
 
 <section class="section">
 	<header class="sectionHeader">
