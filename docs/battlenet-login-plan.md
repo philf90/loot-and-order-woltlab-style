@@ -336,9 +336,9 @@ Regressionstests grün. Abschnitt 7 ist bis auf die Zeile „Testinstanz“ abge
   Battle.net-Registrierung (Core-Verhalten, auch bei GitHub).
 - **D8** ist wie vorgeschlagen umgesetzt (kein Filter): Das neue Konto erfüllt schon vor der E-Mail-Bestätigung die
   Regel der Gruppe für Gildenmitglieder (Ende-zu-Ende geprüft). Die Entscheidung des Inhabers steht aus.
-- **Einrichtung:** Im Blizzard Developer Portal muss die zweite Weiterleitungs-URL der Aktion
-  `LootAndOrderBattleNetAuth` eingetragen werden (Beschreibung der Client-ID im ACP nennt beide); danach die Option
-  einschalten.
+- **Einrichtung:** Im Blizzard Developer Portal muss zusätzlich die Weiterleitungs-URL der Aktion
+  `LootAndOrderBattleNetAuth` eingetragen werden (Beschreibung der Client-ID im ACP nennt die beiden des Rosters; mit
+  der des Bewerbungs-Pakets sind es drei); danach die Option einschalten.
 
 **Nächste Schritte (je mit Freigabe):** Testinstanz (Roster 0.16.0, Bewerbungen 0.3.0, Option an); Weiterleitungs-URL
 durch den Inhaber; echte Anmeldung durch den Inhaber; Feldnamen im ACP lesen (4.8); Abnahme; Zielseite (braucht Roster

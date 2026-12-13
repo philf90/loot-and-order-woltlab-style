@@ -605,9 +605,9 @@ und Bewerbungen umsetzen.“
 - **Sprache:** 25 neue Phrasen (de, en), eine geändert (Beschreibung der Client-ID nennt beide Weiterleitungs-URLs).
   Keine Datenbankänderung. Update von 0.15.0 über `fromversion="0.*"`; die Option ist danach aus, es ändert sich also
   nichts, bis ein Administrator sie einschaltet.
-- **Einrichtung durch den Inhaber:** im Blizzard Developer Portal die zweite Weiterleitungs-URL
+- **Einrichtung durch den Inhaber:** im Blizzard Developer Portal die zusätzliche Weiterleitungs-URL
   `…/index.php?loot-and-order-battle-net-auth/` (genaue Adresse in der Beschreibung der Client-ID im ACP) eintragen,
-  dann die Option einschalten.
+  dann die Option einschalten. Mit dem Bewerbungs-Paket sind es danach drei URLs (Verknüpfung, Bewerbung, Anmeldung).
 - **Achtung Deinstallation:** Konten aus der Battle.net-Registrierung haben kein Kennwort. Nach einer Deinstallation
   des Rosters brauchen sie „Kennwort vergessen“ (steht in der Beschreibung der Option; Plan Abschnitt 11, A5).
 - Paket (lokaler Build) 167 420 Byte, SHA-256 `56344eae821c5de233323b06cef0f83eee9e484faa22060100c14abd4317b447`
