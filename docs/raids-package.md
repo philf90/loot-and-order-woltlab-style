@@ -161,7 +161,9 @@ nur lesend zu prüfen.
 - **Archiv:** `releases/raids/0.2.0/de.pf90.lootandorder.raids_v0.2.0.tar.gz` aus `main` (Release-Commit `fad6093`),
   `sha256sum -c SHA256SUMS` OK (`6fdd7a23…7d70`, byte-gleich zum auf der Testinstanz getesteten Archiv).
 - **Update 0.1.2 → 0.2.0** über das ACP (`install-package.cjs`, Schreibanfragen mit 20 s Abstand), 20:42–20:45:
-  `step=success`, Paketliste zeigt 0.2.0, 0 Seitenfehler. Eine Anmeldung, kein Fehlversuch.
+  `step=success`, Paketliste zeigt 0.2.0, 0 Seitenfehler. Eine Anmeldung, kein Fehlversuch. Abweichung: Zwischen
+  Anmeldung und Hochladen des Archivs lagen nur 18 s, weil das Skript das Hochladen (multipart) nicht über die
+  Drosselung schickt; dasselbe galt schon bei der Installation von 0.1.2. Alle übrigen Abstände ≥ 20 s.
 - **Lesende Prüfung danach** (nur die Anmeldung als Schreibanfrage, keine weitere Nicht-GET-Anfrage, 0 Seitenfehler):
   - Raid-Paket 0.2.0; 3 Vorlagen, alle mit Mindeststufe 60.
   - Cronjob „Löscht Raid-Anmeldungen und Raidleiter …“ angelegt (1), laut Liste täglich um 9:57.
