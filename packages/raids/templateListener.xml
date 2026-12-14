@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Erweiterung des Kalenders (Templates der Testinstanz 6.2.9 gelesen, docs/raids-plan.md §2). Jede Einbindung prüft
+     zuerst die Variablen des Kalender-Templates; der Handler liefert null außerhalb von Raid-Terminen oder wenn die
+     Selbstprüfung (CalendarBridge::isAvailable) fehlschlägt. Dann bleibt die Seite unverändert. -->
+<data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/templateListener.xsd">
+	<import>
+		<!-- Teilnahme-Dialog: Charakter, Spezialisierung, Rolle (E4–E6, E12) -->
+		<templatelistener name="lootAndOrderRaidSignupFields">
+			<environment>user</environment>
+			<templatename>eventDateParticipationForm</templatename>
+			<eventname>eventDateParticipation</eventname>
+			<templatecode><![CDATA[{if $eventDate|isset}{assign var=lootAndOrderRaidSignup value=$__wcf->getLootAndOrderRaidHandler()->getSignupForm($eventDate)}{if $lootAndOrderRaidSignup !== null}{include file='__lootAndOrderRaidSignupFields'}{/if}{/if}]]></templatecode>
+		</templatelistener>
+		<!-- Terminseite, Hauptspalte unter dem Text: Raid-Roster (E8) -->
+		<templatelistener name="lootAndOrderRaidRoster">
+			<environment>user</environment>
+			<templatename>event</templatename>
+			<eventname>afterMessageText</eventname>
+			<templatecode><![CDATA[{if $eventDate|isset && $participantList|isset}{assign var=lootAndOrderRaidRoster value=$__wcf->getLootAndOrderRaidHandler()->getRoster($eventDate, $participantList)}{if $lootAndOrderRaidRoster !== null}{include file='__lootAndOrderRaidRoster'}{/if}{/if}]]></templatecode>
+		</templatelistener>
+		<!-- Terminseite, Box „Termin-Informationen“: Kurzfassung (E8, E16) -->
+		<templatelistener name="lootAndOrderRaidSummary">
+			<environment>user</environment>
+			<templatename>event</templatename>
+			<eventname>eventData</eventname>
+			<templatecode><![CDATA[{if $eventDate|isset && $participantList|isset}{assign var=lootAndOrderRaidRoster value=$__wcf->getLootAndOrderRaidHandler()->getRoster($eventDate, $participantList)}{if $lootAndOrderRaidRoster !== null}{include file='__lootAndOrderRaidSummary'}{/if}{/if}]]></templatecode>
+		</templatelistener>
+	</import>
+</data>

@@ -12,7 +12,7 @@ nicht geprüft oder nicht entschieden.
 
 | Nr. | Punkt | Priorität (§4) | Stand | Nächster Schritt |
 |---|---|---|---|---|
-| O1 | Raid-Anmeldung mit Rolle im Kalender | 2 | Fragen geklärt, Plan mit E1–E17 freigegeben (2026-12-14, `docs/raids-plan.md`), kein Code | Prüfung der Klassennamen auf der Testinstanz (Freigabe), dann Paket `de.pf90.lootandorder.raids` 0.1.0 |
+| O1 | Raid-Anmeldung mit Rolle im Kalender | 2 | Plan mit E1–E17 freigegeben (2026-12-14, `docs/raids-plan.md`); Paket `de.pf90.lootandorder.raids` 0.1.0 gebaut und lokal gegen einen Kalender-Ersatz getestet (2026-12-14, `docs/raids-package.md`) | Installation und Test mit dem echten Kalender auf der Testinstanz (eigene Freigabe), Abnahme |
 | O2 | Gildenrang → Benutzergruppe | 2 | Gruppe „Gildenmitglied“ mit Weg C (Roster 0.15.0) umgesetzt; auf Testinstanz und Zielseite installiert und eingestellt (Zielseite durch den Inhaber, lesend bestätigt 2026-12-13) | Rang → Gruppe (mehrere Gruppen je Rang) nur auf Wunsch |
 | O3 | Discord-Anbindung | 3 (kaufen) | entfällt vorerst (Inhaber 2026-12-13) | – |
 | O4 | Anzeigen: Level-Fortschritt, Berufe-Verzeichnis, Gilden-Erfolge/-Aktivität | 3 | B1, L1, L2 (0.10.0), B2 Rezeptsuche (0.11.x), Rang-Badges (0.12.0) veröffentlicht und auf der Zielseite installiert (2026-12-11) | erledigt: Offiziersränge vom Inhaber eingestellt, Rezeptdaten auf der Zielseite vorhanden (beides lesend geprüft 2026-12-12, `docs/roster-package.md` „Nachprüfung 2026-12-12“); E2/E3 nur auf Wunsch |
@@ -37,6 +37,9 @@ nicht geprüft oder nicht entschieden.
 - **Neu seit Roster 0.9.0:** Rolle und Spezialisierung je Charakter sind gespeichert (`wcf1_lootandorder_character_to_user`)
   und können die Auswahl vorbelegen (Main-Charakter).
 - **2026-12-14:** Klärung und Plan in `docs/raids-plan.md`, Entscheidungen E1–E17 freigegeben (E16 mit Off Tank).
+- **2026-12-14:** Paket 0.1.0 gebaut und lokal getestet (57/57 im Browser, gegen einen Kalender-Ersatz unter
+  `tests/raids/stub-calendar/`, weil der Kalender lokal nicht installierbar ist). Stand, Tests und offene Punkte:
+  `docs/raids-package.md`. Die nicht belegten Kalender-Stellen prüft das Paket selbst und schaltet sich sonst ab.
 - **Offen:** Erbt `calendar\data\event\date\EventDateAction` von `AbstractDatabaseObjectAction`? Name der
   Teilnahmetabelle? Aktualisierung der Übersicht ohne Neuladen? Ob auf der Zielseite schon Raid-Termine oder
   Kalender-Kategorien bestehen (nicht geprüft). Kalender-Quelltexte nicht ins Repository übernehmen (Lizenz).

@@ -110,3 +110,7 @@ Weitere Befunde (geprüft, Templates der Testinstanz):
   (`calendar\data\event\date\EventDate` abgeleitet) mit `getDecision()` und `getEvent()`; `$event->canEdit()` im
   Endpunkt; Kategorie-ID über `$event->getCategory()`; `$participantList` im Template-Listener auf `afterMessageText`.
 - **Frage 4** geklärt (2026-12-14), s. §2.
+- **Umsetzung:** 0.1.0 gebaut und lokal getestet (2026-12-14), s. `docs/raids-package.md`. Abweichung: Statt eines
+  eigenen Endpunkts „Roster rendern“ (Artefakt, Bausteine) lädt das Skript die Terminseite im Hintergrund und übernimmt
+  Roster und Kurzfassung daraus; so gelten dieselben Rechte und Templates wie beim normalen Aufruf. Die Prüfung der Klassennamen auf der Testinstanz ersetzt bis zur Freigabe eine Selbstprüfung im Paket
+  (Auftrag 2026-12-14).

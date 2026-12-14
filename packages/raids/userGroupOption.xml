@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Kategorien user.lootandorder und admin.user.lootandorder legt das Roster-Paket an (vorausgesetzt). -->
+<data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/userGroupOption.xsd">
+	<import>
+		<options>
+			<!-- E13: Raidleiter, Main und Off Tank in jedem Raid-Termin setzen (zusätzlich zum Bearbeitungsrecht des
+			     Termins). Vorgabe nur Administratorgruppen; Raidleiter-/Offiziersgruppe im ACP freischalten. -->
+			<option name="user.lootandorder.canManageRaidRoster">
+				<categoryname>user.lootandorder</categoryname>
+				<optiontype>boolean</optiontype>
+				<defaultvalue>0</defaultvalue>
+				<admindefaultvalue>1</admindefaultvalue>
+			</option>
+			<!-- E3: Raid-Vorlagen im ACP verwalten (zusammen mit admin.general.canUseAcp) -->
+			<option name="admin.lootandorder.canManageRaids">
+				<categoryname>admin.user.lootandorder</categoryname>
+				<optiontype>boolean</optiontype>
+				<defaultvalue>0</defaultvalue>
+				<admindefaultvalue>1</admindefaultvalue>
+			</option>
+		</options>
+	</import>
+</data>

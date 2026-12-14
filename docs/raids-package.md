@@ -1,0 +1,238 @@
+# Raid-Paket „Loot & Order – Raid-Anmeldung“
+
+Sechstes WoltLab-Paket neben Stil, Avatar-, Roster-, Bewerbungs- und Trophäen-Paket. Es setzt O1 um: Raid-Anmeldung
+mit Rolle (Tank / Heiler / Schaden) im WoltLab-Kalender 6.2.9. Grundlage sind Klärung und Plan in
+`docs/raids-plan.md` mit den Entscheidungen E1–E17. Freigegeben hat sie der Inhaber am 2026-12-14 („Die Punkte E1 bis
+E17 sind freigegeben wie empfohlen. Bei E16 auch bitte den Off Tank kennzeichnen.“; E12 mit Weg B). Die Umsetzung von
+0.1.0 hat er am 2026-12-14 beauftragt („Ja“), und zwar mit Selbstprüfung der noch nicht belegten Kalender-Stellen und
+Abschaltung, falls sie fehlen. Die Installation auf der Testinstanz braucht eine eigene Freigabe.
+
+| | |
+|---|---|
+| Quelle | `packages/raids/` |
+| Build | `scripts/build-raids.sh` |
+| Ausgabe | `dist/raids/` |
+| Lokaler Kalender-Ersatz für Tests | `tests/raids/stub-calendar/` (wird nie ausgeliefert) |
+
+Stand: **0.1.0 gebaut und lokal getestet (2026-12-14). Die Tests liefen gegen einen Kalender-Ersatz, nicht gegen den
+echten Kalender** (s. „Tests 0.1.0“). Noch nicht auf der Testinstanz, nicht abgenommen, nicht veröffentlicht.
+
+## Was das Paket tut
+
+### Raid-Vorlagen im ACP
+
+Zu finden unter Apps → „Raids (Loot & Order)“ → „Raid-Vorlagen“.
+
+- Eine Vorlage hat Name (mehrsprachig), Spielerzahl, Plätze je Rolle, Reihenfolge, Kalender-Kategorien und optional
+  einen Guide-Artikel.
+- Die Installation legt drei Vorlagen an:
+
+  | Vorlage | Spielerzahl | Tank / Heiler / Schaden |
+  |---|---|---|
+  | Tiefengrabhügel | 10 | 2 / 2 / 6 |
+  | Hyjalgipfel | 20 | 2 / 5 / 13 |
+  | Onyxias Hort | 40 | 3 / 10 / 27 |
+
+- Alle Vorlagen sind änderbar und löschbar.
+- Eine Kalender-Kategorie gehört zu höchstens einer Vorlage (E2, E3).
+- Recht: `admin.lootandorder.canManageRaids`.
+
+### Anmeldung im Teilnahme-Dialog des Kalenders
+
+Template-Event `eventDateParticipation`; gilt nur für Termine in einer zugeordneten Kategorie.
+
+- **Felder:** Charakter (eigene verknüpfte, Vorgabe Main), Spezialisierung (nur die der Klasse) und Rolle (E5).
+- **Pflicht:** Die Rolle ist bei „ja“ und „vielleicht“ Pflicht. Geprüft wird am Kalender-Ereignis `validate`, also vor
+  dem Speichern (E4).
+- **Für andere Benutzer:** Wer einen anderen Benutzer einträgt, sieht die Felder nicht (E6).
+- **Begleiter:** Das Feld „Begleiter“ ist ausgeblendet und wird vor dem Senden auf 0 gesetzt (E12, Weg B).
+- **Speichern:** Erst nachdem der Kalender die Teilnahme gespeichert hat, speichert ein eigener RPC-Endpunkt die
+  Rolle. Den Zeitpunkt erkennt ein `MutationObserver` an `#calendarParticipationContainer`.
+- **Abgleich mit dem Kalender:** Der Endpunkt speichert nur, wenn die Entscheidung des Kalenders (`getDecision()`) der
+  gesendeten entspricht. Sonst wiederholt das Skript bis zu 8-mal im Abstand von 1,5 s.
+- **Absage:** Bei „nein“ wird die Anmeldung gelöscht. Damit entfallen auch die Tank-Kennzeichen (E16).
+
+### Raid-Roster auf der Terminseite
+
+Template-Event `afterMessageText`, nur für Benutzer, die die Teilnehmerliste sehen dürfen.
+
+- **Spalten:** je Rolle eine Spalte mit Ist/Soll, Einträgen und offenen Plätzen.
+- **Einträge:** Benutzer, Charakter, Klasse und Spezialisierung, Abzeichen RL / MT / OT / „+N Begleiter“.
+- **Weitere Gruppen:** „ohne Rolle“ und „vielleicht“ stehen getrennt; „vielleicht“ belegt keinen Platz (E8).
+- **Warnungen:** über Soll (weich, keine Sperre; E7), mehr Zusagen als Plätze, Begleiter, Zusagen ohne Rolle,
+  Raidleiter ohne Zusage (E15).
+- **Charaktere:** Ein Charakter wird nur angezeigt, solange er noch dem angemeldeten Benutzer gehört.
+- **Kurzfassung:** Template-Event `eventData`, in der Box „Termin-Informationen“. Sie zeigt Raid und Belegung, Ist/Soll
+  je Rolle, Raidleiter, Main Tank und Off Tanks.
+
+### Kennzeichen
+
+Gesetzt über das Menü am Roster-Eintrag (E13–E17, je Termin-Datum).
+
+- **Raidleiter:** setzen dürfen der Bearbeiter des Termins und die Gruppe mit `user.lootandorder.canManageRaidRoster`.
+  Wählbar sind nur Zusagen „ja“; es gibt keine Automatik (E14).
+- **Main Tank und Off Tank:** setzen dürfen dieselben und zusätzlich der Raidleiter. Wählbar sind nur Zusagen „ja“ mit
+  Rolle Tank.
+  - Je Termin-Datum gibt es einen Main Tank und beliebig viele Off Tanks.
+  - Setzt man einen neuen Main Tank, wird der bisherige frei.
+  - Bei Rollenwechsel oder Absage entfällt das Kennzeichen.
+- Nach jeder Änderung lädt das Skript Roster und Kurzfassung neu, ohne die ganze Seite neu zu laden.
+
+### Selbstprüfung
+
+Einige Kalender-Stellen sind nur abgeleitet, nicht gesehen (s. „Offen“). Deshalb prüft `CalendarBridge::isAvailable()`
+bei jedem Aufruf, ob es Folgendes gibt:
+
+- die Klasse `calendar\data\event\date\EventDate`;
+- die Methoden `getEvent()`, `getDecision()` und `canViewParticipationList()`, auch an Dekoratoren;
+- Kategorie-Objekttypen des Pakets `com.woltlab.calendar`.
+
+Fehlt etwas, zeigt das Paket nichts an und die Endpunkte lehnen ab. Der Kalender selbst läuft unverändert weiter.
+
+## Versionshinweise 0.1.0 (2026-12-14)
+
+- **Neues Paket** `de.pf90.lootandorder.raids`.
+  - Setzt Core 6.2.9, Kalender `com.woltlab.calendar` 6.2.9 und Roster 0.17.1 voraus.
+  - 7.0.0 Alpha 1 von Core und Kalender ist ausgeschlossen.
+  - Keine Änderung an Core- oder Kalender-Dateien.
+- **Datenbank:** 4 Tabellen.
+
+  | Tabelle | Inhalt |
+  |---|---|
+  | `wcf1_lootandorder_raid` | Vorlage |
+  | `wcf1_lootandorder_raid_category` | Kategorie → Vorlage |
+  | `wcf1_lootandorder_raid_signup` | Termin-Datum × Benutzer → Charakter, Spezialisierung, Rolle, Tank-Kennzeichen, Entscheidung |
+  | `wcf1_lootandorder_raid_date` | Termin-Datum → Raidleiter |
+
+  - Fremdschlüssel nur auf Core- und Roster-Tabellen (Benutzer, Kategorie, Artikel, Charakter), keine auf
+    Kalender-Tabellen (Plan §5).
+- **Installation (Skript-PIP):** legt die drei Vorlagen nur an, wenn die Tabelle leer ist.
+  - Die Namen sind Sprachvariablen `wcf.lootandorder.raid.title.raid<ID>`: Deutsch für Sprachen mit Code `de…`,
+    Englisch für alle anderen.
+  - Ein Update legt nichts neu an.
+- **Gruppenrechte:**
+  - `user.lootandorder.canManageRaidRoster` („Kann Raid-Roster verwalten“);
+  - `admin.lootandorder.canManageRaids` („Kann Raid-Vorlagen verwalten“);
+  - für beide gilt: Standard nein, Administratoren ja.
+- **RPC-Endpunkte (API 6.1+):**
+
+  | Methode | Pfad | Zweck |
+  |---|---|---|
+  | POST | `lootandorder/raids/dates/{id}/signup` | Anmeldung speichern oder löschen |
+  | POST | `lootandorder/raids/dates/{id}/marks` | Raidleiter, Main/Off Tank setzen oder entfernen |
+  | DELETE | `lootandorder/raids/{id}` | Vorlage löschen |
+
+  - Geprüft werden der Body (strikt), Login, Sichtbarkeit der Teilnehmerliste und Rechte.
+  - Die Rolle wird gegen die Rollen des Roster-Pakets geprüft.
+  - Der Charakter muss dem Benutzer gehören.
+  - Spezialisierung und Rolle werden mit `GameData::normalize` abgeglichen.
+- **Templates:**
+  - 3 Template-Listener: `eventDateParticipationForm` / `eventDateParticipation`, `event` / `afterMessageText`,
+    `event` / `eventData`.
+  - Ein gemeinsames Skript, eingebunden mit `data-relocate`, auch bei mehrfacher Einbindung nur einmal aktiv.
+  - Ein Core-Objekt `LootAndOrderRaidHandler` für die Templates.
+- **Stil:** `style/lootAndOrderRaid.scss` nutzt nur Stilvariablen `var(--wcf…)`, damit es zu hellen und dunklen Stilen
+  passt.
+  - Die Kurzfassung hat ein eigenes Raster nach dem Vorbild von `dl.dataList`. Die Kern-Regeln `dl.dataList > dt/dd`
+    greifen wegen des umschließenden `<div>` nicht (beim Testen gefunden).
+- **Sprachen:** de und en, je 71 Sprachvariablen. Frontend in „du“, ACP in „Sie“.
+- **Build** (`scripts/build-raids.sh`):
+  - alle XML gegen die XSD 6.2.9, festgelegt über SHA-256;
+  - PHP-Syntax;
+  - Logiktest `tests/raids/raid-roster-test.php` (46 Prüfungen);
+  - SCSS-Kompilierung mit dem SCSS-Compiler des Core (bei gesetztem `LO_WCF_DIR`);
+  - JS-Syntax der Skripte in Templates;
+  - de- und en-Schlüssel gleich;
+  - jede benutzte Sprachvariable vorhanden, auch die aus dem Roster-Paket;
+  - nur bekannte Template-Tags, eingebundene Templates vorhanden;
+  - Endpunkte im Bootstrap registriert;
+  - Core-Objekt ist `SingletonFactory`.
+- Paket (lokaler Build) 31 255 Byte, SHA-256 `bffeebd8b3f6f31b2515ec1e2a02543f17348772350b9875f366e0879e73a52e`.
+  Ein zweiter Build ist byte-gleich.
+
+## Tests 0.1.0 (lokal, 2026-12-14)
+
+### Umgebung und Grenzen
+
+- Lokale Instanz WoltLab Suite 6.2.9 (`scripts/testenv/setup-native.sh`, Sprachen de und en).
+- Roster 0.17.1 aus dem Repository gebaut und über das ACP installiert.
+- **Kalender-Ersatz:** Der echte Kalender ist lokal nicht verfügbar (Paketserver 401, E11). Deshalb ersetzt ihn ein
+  Test-Paket mit dem Paketnamen `com.woltlab.calendar` (`tests/raids/stub-calendar/`, Build
+  `tests/raids/build-stub-calendar.sh`). Es enthält:
+  - Klassen mit den im Plan belegten Methoden;
+  - die Templates `event`, `eventDateParticipationForm` und `eventDateParticipationList` mit denselben
+    Template-Events und Feld-IDs;
+  - einen Dialog, der wie der Kalender erst `validate` auslöst, dann speichert und den Container ersetzt.
+
+  Er beruht auf dem, was auf der Testinstanz gelesen wurde (`docs/raids-plan.md` §2). Seine Quelltexte sind eigene,
+  keine Kalender-Quelltexte. **Ein Test gegen den Ersatz beweist nicht, dass das Paket mit dem echten Kalender
+  funktioniert.** Dafür ist der Test auf der Testinstanz nötig.
+- **Ablauf:**
+  1. Kalender-Ersatz und Raid-Paket über das ACP installiert (`install-package.cjs`, `step=success`, 0 Seitenfehler).
+  2. Raid-Paket deinstalliert und neu installiert (`uninstall-package.cjs`, `install-package.cjs`).
+  3. Testdaten mit `tests/raids/seed-local.php` angelegt:
+     - Kategorien „Raids“ und „Allgemein“;
+     - zwei Termine;
+     - Benutzer RaidHealer und RaidMember;
+     - erfundene Charaktere „Testkrieger“, „Testpriester“ und „Testdruide“.
+  4. Browser-Test `tests/raids/e2e-local.cjs` ausgeführt.
+
+### Ergebnisse
+
+| Prüfung | Ergebnis |
+|---|---|
+| Installation | 4 Tabellen, 3 Vorlagen mit 10/2/2/6, 20/2/5/13, 40/3/10/27, Sprachvariablen de/en, Core-Objekt, 2 Gruppenrechte |
+| Deinstallation, danach Neuinstallation | `step=success`. Danach nur Sprachvariablen des neuen Pakets, 3 Vorlagen, keine alten Zuordnungen |
+| `tests/raids/e2e-local.cjs`, 57/57 | Einzelheiten in den folgenden Zeilen |
+| – ACP | Liste mit 3 Vorlagen; Kategorie zuordnen. Neue Vorlage: Plätze über Spielerzahl abgelehnt, belegte Kategorie abgelehnt; danach gespeichert, gelistet, über „Löschen“ (DELETE) gelöscht |
+| – Termin ohne Raid-Kategorie | kein Roster, keine Rollenfelder, Begleiter sichtbar |
+| – Raid-Termin | Roster und Kurzfassung; Seed-Anmeldung mit Charakter; Begleiter-Warnung; „vielleicht“ getrennt; Belegung 2/10 |
+| – Dialog | Rollenfelder; Begleiter ausgeblendet; Main-Charakter und dessen Rolle vorbelegt; nur die 3 Spezialisierungen der Klasse; Charakterwechsel übernimmt die Rolle |
+| – Prüfung und Speichern | „ja“ ohne Rolle blockiert (Fehlermeldung, Dialog bleibt offen); mit Tank gespeichert (`saved:true`); Roster und Kurzfassung ohne Neuladen auf 3/10 |
+| – Kennzeichen als Verwalter | Raidleiter, Main Tank, Off Tank, Entfernen, erneut Main Tank: jeweils 200, Abzeichen und Kurzfassung stimmen; Main Tank → Off Tank gibt den Main Tank frei; Dropdown-Menüs sammeln sich beim Neuladen nicht an |
+| – Server lehnt ab (400) | Off Tank für einen Heiler, unbekannte Rolle, fremder Charakter |
+| – Anderer Benutzer im Dialog | Rollenfelder ausgeblendet, beim eigenen Benutzer wieder sichtbar (E6) |
+| – Raidleiter ohne Gruppenrecht | darf Main/Off Tank setzen, keinen Raidleiter (Menü ohne Eintrag; Server 403) |
+| – Mitglied ohne Recht | keine Aktionen; Server 403 |
+| – Mitglied ohne Charakter | Hinweis statt Charakterauswahl; „vielleicht“ mit Rolle gespeichert, im Roster mit Rolle |
+| – Absage | Anmeldung entfernt; Eintrag, Main Tank und Off Tank verschwinden aus Roster und Kurzfassung |
+| – Browser-Fehler | genau die 5 beabsichtigten Ablehnungen (3× 400, 2× 403), sonst keine Fehler |
+| Selbstprüfung | `getDecision()` in der installierten Ersatz-Klasse vorübergehend umbenannt: Terminseite 200 ohne Raid-Teile und ohne Fehlerseite, Endpunkt lehnt ab (400). Wiederhergestellt: Roster wieder da, Speichern 200 |
+| Darstellung | Desktop 1440 px, iPhone 13 (kein waagerechtes Überlaufen) und dunkles Farbschema: geprüft per Screenshot |
+| Logs | WSC-Log ohne Einträge des Pakets; Installations-Logs ohne Fehler |
+| Build | `build-raids.sh` grün, Archiv reproduzierbar |
+
+### Beim Testen gefunden und behoben
+
+- **Kurzfassung ohne Layout:** Das `<div>` um dt/dd verhinderte die Kern-Regeln von `dl.dataList`. Behoben mit einem
+  eigenen Raster.
+- **Verwaiste Dropdown-Menüs:** WSC hängt jedes Menü in einen globalen Container. Beim Neuladen des Rosters blieben
+  die alten Menüs dort liegen. Behoben: vor dem Ersetzen `UiDropdownSimple.destroy()`.
+
+### Prüfannahmen, keine Fehler des Pakets
+
+- WSC schließt offene Dropdowns bei jedem Scroll-Ereignis (`Ui/Dropdown/Simple.js`, `onScroll`). Playwright scrollt
+  vor dem Klick; der Test scrollt deshalb vorher und wartet.
+- Formular-Absenden: Der Test wartet auf die Navigation, nicht auf `networkidle` der alten Seite.
+
+## Offen und Grenzen
+
+- **Echter Kalender:** nicht getestet; dafür ist die Testinstanz nötig, mit eigener Freigabe. Zu prüfen:
+  - ob `calendar\data\event\date\EventDate` mit `getEvent()`, `getDecision()` und `canViewParticipationList()` so
+    existiert (sonst schaltet sich das Paket ab, s. Selbstprüfung);
+  - `$event->canEdit()` und `$event->getCategory()`;
+  - ob `$participantList` im Template `event` vollständig ist oder seitenweise geladen wird. Bei Seiten fehlen im
+    Roster Teilnehmer.
+  - die Markup-Umgebung von `eventData` und die Darstellung in der Seitenleiste;
+  - ob der Kalender `#calendarParticipationContainer` nach dem Speichern wirklich ersetzt.
+- **Nur im Browser wirksam:** Rollen-Pflicht und Begleiter = 0 hängen am Kalender-Skript. Wer den Kalender ohne dieses
+  Skript bedient, umgeht beides. Das Roster zeigt solche Teilnehmer unter „ohne Rolle“ bzw. mit Begleiter-Warnung.
+- **Entscheidung über andere Wege:** Ändert sich die Entscheidung ohne das Skript, bleibt die gespeicherte Anmeldung
+  stehen. Beispiele: der Ersteller entfernt einen Teilnehmer, eine Absage per E-Mail-Link.
+  - Das Roster richtet sich nach der Teilnehmerliste des Kalenders. Wer dort fehlt, erscheint nicht.
+  - Die Rolle bleibt aber für eine spätere Zusage erhalten.
+- **Gelöschte Termine:** Anmeldungen und Raidleiter zu gelöschten Termin-Daten bleiben in den Tabellen. Es gibt
+  keinen Fremdschlüssel auf Kalender-Tabellen (Plan §5). Ein Aufräumen (z. B. per Cronjob) ist nicht Teil von 0.1.0.
+- **Große Raids auf dem Smartphone:** Bei 40 Spielern stehen bis zu 27 „offen“-Zeilen in der Spalte Schaden. Das ist
+  lang, aber lesbar.
+- **Buff-Prüfung (E9):** geplant für 0.2.0.
