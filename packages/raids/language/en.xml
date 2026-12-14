@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<language xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/language.xsd" languagecode="en" languagename="English">
+	<import>
+		<category name="wcf.acp.menu">
+			<item name="wcf.acp.menu.link.lootandorder.raid"><![CDATA[Raids (Loot & Order)]]></item>
+			<item name="wcf.acp.menu.link.lootandorder.raid.list"><![CDATA[Raid templates]]></item>
+			<item name="wcf.acp.menu.link.lootandorder.raid.add"><![CDATA[Add raid template]]></item>
+		</category>
+		<category name="wcf.acp.group">
+			<item name="wcf.acp.group.option.user.lootandorder.canManageRaidRoster"><![CDATA[Can manage raid rosters]]></item>
+			<item name="wcf.acp.group.option.user.lootandorder.canManageRaidRoster.description"><![CDATA[Set raid leader, main tank and off tanks in every raid event of the calendar. Without this permission only users who may edit the event can do so; main and off tank additionally the event's raid leader.]]></item>
+			<item name="wcf.acp.group.option.admin.lootandorder.canManageRaids"><![CDATA[Can manage raid templates]]></item>
+			<item name="wcf.acp.group.option.admin.lootandorder.canManageRaids.description"><![CDATA[ACP page “Raid templates”: name, player count, slots per role and calendar categories of the raids. Requires access to the administration panel.]]></item>
+		</category>
+		<category name="wcf.acp.lootandorder">
+			<item name="wcf.acp.lootandorder.raid.list"><![CDATA[Raid templates]]></item>
+			<item name="wcf.acp.lootandorder.raid.list.description"><![CDATA[Each template applies to its assigned calendar categories: events in these categories get the raid sign-up with role and the raid roster.]]></item>
+			<item name="wcf.acp.lootandorder.raid.add"><![CDATA[Add raid template]]></item>
+			<item name="wcf.acp.lootandorder.raid.edit"><![CDATA[Edit raid template]]></item>
+			<item name="wcf.acp.lootandorder.raid.title"><![CDATA[Name]]></item>
+			<item name="wcf.acp.lootandorder.raid.raidSize"><![CDATA[Player count]]></item>
+			<item name="wcf.acp.lootandorder.raid.raidSize.description"><![CDATA[Slots in the raid; the roster shows sign-ups and companions beyond this as a warning.]]></item>
+			<item name="wcf.acp.lootandorder.raid.tanks"><![CDATA[Tank slots]]></item>
+			<item name="wcf.acp.lootandorder.raid.healers"><![CDATA[Healer slots]]></item>
+			<item name="wcf.acp.lootandorder.raid.damage"><![CDATA[Damage slots]]></item>
+			<item name="wcf.acp.lootandorder.raid.slots"><![CDATA[Slots T / H / D]]></item>
+			<item name="wcf.acp.lootandorder.raid.slots.description"><![CDATA[Target per role. More sign-ups are possible; the roster marks them as “over target”.]]></item>
+			<item name="wcf.acp.lootandorder.raid.slots.error.slotSum"><![CDATA[The slots per role ({#$sum}) exceed the player count ({#$size}).]]></item>
+			<item name="wcf.acp.lootandorder.raid.showOrder.description"><![CDATA[Order in the list (ascending).]]></item>
+			<item name="wcf.acp.lootandorder.raid.assignment"><![CDATA[Assignment]]></item>
+			<item name="wcf.acp.lootandorder.raid.categoryIDs"><![CDATA[Calendar categories]]></item>
+			<item name="wcf.acp.lootandorder.raid.categoryIDs.description"><![CDATA[Events in these categories are raid events of this template. A category belongs to at most one template.]]></item>
+			<item name="wcf.acp.lootandorder.raid.categoryIDs.error.categoryTaken"><![CDATA[Already assigned to another template: {$raids}]]></item>
+			<item name="wcf.acp.lootandorder.raid.articleID"><![CDATA[Guide article (ID)]]></item>
+			<item name="wcf.acp.lootandorder.raid.articleID.description"><![CDATA[Optional: ID of an article with tactics or a guide (e.g. in the category “Dungeons & Raids”). The roster links it for users who may read it.]]></item>
+			<item name="wcf.acp.lootandorder.raid.articleID.error.articleExists"><![CDATA[There is no article with this ID.]]></item>
+			<item name="wcf.acp.lootandorder.raid.calendarUnavailable"><![CDATA[The calendar is not installed as expected (package self-check). The raid sign-up is disabled until the check succeeds.]]></item>
+		</category>
+		<category name="wcf.lootandorder.raid">
+			<item name="wcf.lootandorder.raid.signup.title"><![CDATA[Raid sign-up]]></item>
+			<item name="wcf.lootandorder.raid.signup.description"><![CDATA[{$raid}: Which character and which role are you bringing?]]></item>
+			<item name="wcf.lootandorder.raid.signup.character"><![CDATA[Character]]></item>
+			<item name="wcf.lootandorder.raid.signup.character.none"><![CDATA[No character]]></item>
+			<item name="wcf.lootandorder.raid.signup.character.main"><![CDATA[main]]></item>
+			<item name="wcf.lootandorder.raid.signup.specialization"><![CDATA[Specialization]]></item>
+			<item name="wcf.lootandorder.raid.signup.specialization.none"><![CDATA[Not specified]]></item>
+			<item name="wcf.lootandorder.raid.signup.noCharacter"><![CDATA[You have not linked a character yet. You can still sign up with a role.]]></item>
+			<item name="wcf.lootandorder.raid.signup.role"><![CDATA[Role]]></item>
+			<item name="wcf.lootandorder.raid.signup.role.choose"><![CDATA[Choose role]]></item>
+			<item name="wcf.lootandorder.raid.signup.role.description"><![CDATA[Required for “Yes” and “Maybe”. Applies only to you, not to other users you sign up.]]></item>
+			<item name="wcf.lootandorder.raid.signup.error.role"><![CDATA[Please choose a role.]]></item>
+			<item name="wcf.lootandorder.raid.roster.title"><![CDATA[Raid roster]]></item>
+			<item name="wcf.lootandorder.raid.roster.description"><![CDATA[{$raid}, {#$size} slots. Only confirmed sign-ups take slots.]]></item>
+			<item name="wcf.lootandorder.raid.roster.guide"><![CDATA[Guide]]></item>
+			<item name="wcf.lootandorder.raid.roster.count"><![CDATA[{#$count}/{#$target}]]></item>
+			<item name="wcf.lootandorder.raid.roster.open"><![CDATA[{#$count} {if $count == 1}slot{else}slots{/if} open]]></item>
+			<item name="wcf.lootandorder.raid.roster.noRole"><![CDATA[Confirmed without role]]></item>
+			<item name="wcf.lootandorder.raid.roster.maybe"><![CDATA[Maybe]]></item>
+			<item name="wcf.lootandorder.raid.roster.companions"><![CDATA[+{#$count} {if $count == 1}companion{else}companions{/if}]]></item>
+			<item name="wcf.lootandorder.raid.roster.warning.roleOver"><![CDATA[{lang}wcf.lootandorder.role.{$role}{/lang}: {#$count} over target.]]></item>
+			<item name="wcf.lootandorder.raid.roster.warning.overSize"><![CDATA[{#$count} {if $count == 1}person{else}people{/if} more than slots in the raid.]]></item>
+			<item name="wcf.lootandorder.raid.roster.warning.companions"><![CDATA[{#$count} {if $count == 1}companion is{else}companions are{/if} registered. Companions take slots but have no role.]]></item>
+			<item name="wcf.lootandorder.raid.roster.warning.noRole"><![CDATA[{#$count} {if $count == 1}sign-up has{else}sign-ups have{/if} no role yet.]]></item>
+			<item name="wcf.lootandorder.raid.roster.warning.leaderNotConfirmed"><![CDATA[The raid leader has not confirmed (any more).]]></item>
+			<item name="wcf.lootandorder.raid.leader"><![CDATA[Raid leader]]></item>
+			<item name="wcf.lootandorder.raid.leader.short"><![CDATA[RL]]></item>
+			<item name="wcf.lootandorder.raid.leader.notConfirmed"><![CDATA[not confirmed]]></item>
+			<item name="wcf.lootandorder.raid.mainTank"><![CDATA[Main tank]]></item>
+			<item name="wcf.lootandorder.raid.mainTank.short"><![CDATA[MT]]></item>
+			<item name="wcf.lootandorder.raid.offTank"><![CDATA[Off tank]]></item>
+			<item name="wcf.lootandorder.raid.offTank.short"><![CDATA[OT]]></item>
+			<item name="wcf.lootandorder.raid.offTanks"><![CDATA[Off tanks]]></item>
+			<item name="wcf.lootandorder.raid.notSet"><![CDATA[–]]></item>
+			<item name="wcf.lootandorder.raid.mark.actions"><![CDATA[Marks]]></item>
+			<item name="wcf.lootandorder.raid.mark.leader.set"><![CDATA[Set as raid leader]]></item>
+			<item name="wcf.lootandorder.raid.mark.leader.remove"><![CDATA[Remove raid leader]]></item>
+			<item name="wcf.lootandorder.raid.mark.main.set"><![CDATA[Set as main tank]]></item>
+			<item name="wcf.lootandorder.raid.mark.off.set"><![CDATA[Set as off tank]]></item>
+			<item name="wcf.lootandorder.raid.mark.tank.remove"><![CDATA[Remove tank mark]]></item>
+			<item name="wcf.lootandorder.raid.summary.raid"><![CDATA[Raid]]></item>
+			<item name="wcf.lootandorder.raid.summary.roles"><![CDATA[Roles]]></item>
+		</category>
+	</import>
+</language>

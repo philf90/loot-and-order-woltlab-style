@@ -1,0 +1,193 @@
+/*
+ * Raid-Anmeldung und Raid-Roster (Raid-Paket 0.1.0): Templates __lootAndOrderRaidSignupFields, __lootAndOrderRaidRoster,
+ * __lootAndOrderRaidRosterEntry, __lootAndOrderRaidSummary.
+ *
+ * Wie die Stil-Dateien des Roster-Pakets: Farben nur über die Stilvariablen var(--wcf…), damit es zu jedem Stil passt
+ * (hell und dunkel). Der StyleCompiler (6.2.9) kompiliert jede Paketdatei style/*.scss in das CSS jedes Stils.
+ */
+
+/* E12: In Raid-Terminen blendet das Paket das Feld „Begleiter“ des Kalenders aus (Klasse setzt das Skript an der
+   Sektion des Teilnahme-Dialogs; die Zahl setzt es vor dem Senden auf 0). */
+.lootAndOrderRaidSection #eventDateParticipationCompanionsContainer {
+	display: none !important;
+}
+
+.lootAndOrderRaidSignup {
+	margin-top: 20px;
+}
+
+.lootAndOrderRaidSignup[hidden],
+.lootAndOrderRaidSignup__specialization[hidden] {
+	display: none;
+}
+
+/* Im Kalender steht das Roster innerhalb des Termintexts (afterMessageText in div.section.htmlContent, Testinstanz
+   2026-12-14). Dessen Regeln für Text (style/layout/global.scss: h1–h6 margin 1.5em 0 1em, ul margin 1em 0 1em 40px
+   und disc, p margin 1em 0) hier zurücksetzen; zwei Klassen schlagen „.htmlContent ul“. */
+.lootAndOrderRaidRoster {
+	.sectionTitle,
+	.sectionDescription {
+		margin: 0;
+	}
+
+	.lootAndOrderRaidRoster__groupTitle {
+		margin: 0 0 10px;
+	}
+
+	.lootAndOrderRaidRoster__list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.lootAndOrderRaidRoster__warnings {
+		list-style: disc;
+		margin: 0 0 0 20px;
+	}
+}
+
+.lootAndOrderRaidRoster__marks {
+	margin-bottom: 15px;
+}
+
+.lootAndOrderRaidRoster__groups {
+	display: grid;
+	gap: 15px;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+
+	@include screen-md-down {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.lootAndOrderRaidRoster__group {
+	border: 1px solid var(--wcfContentBorderInner);
+	border-radius: var(--wcfBorderRadius);
+	padding: 10px;
+}
+
+.lootAndOrderRaidRoster__group--none,
+.lootAndOrderRaidRoster__group--maybe {
+	margin-top: 15px;
+}
+
+.lootAndOrderRaidRoster__groupTitle {
+	align-items: center;
+	display: flex;
+	gap: 5px;
+	margin-bottom: 10px;
+
+	@include wcfFontHeadline;
+}
+
+.lootAndOrderRaidRoster__count {
+	color: var(--wcfContentDimmedText);
+	margin-left: auto;
+}
+
+.lootAndOrderRaidRoster__count--over {
+	color: var(--wcfStatusErrorText);
+	font-weight: 600;
+}
+
+.lootAndOrderRaidRoster__list {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+}
+
+.lootAndOrderRaidRoster__list--inline {
+	flex-direction: row;
+	flex-wrap: wrap;
+}
+
+.lootAndOrderRaidRoster__slot {
+	align-items: center;
+	border: 1px solid var(--wcfContentBorderInner);
+	border-radius: var(--wcfBorderRadius);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 5px;
+	min-height: 36px;
+	padding: 4px 8px;
+}
+
+.lootAndOrderRaidRoster__slot--open {
+	border-style: dashed;
+	color: var(--wcfContentDimmedText);
+}
+
+.lootAndOrderRaidRoster__slot--maybe {
+	opacity: 0.85;
+}
+
+.lootAndOrderRaidRoster__who {
+	align-items: center;
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 5px;
+	min-width: 0;
+}
+
+.lootAndOrderRaidRoster__character {
+	color: var(--wcfContentDimmedText);
+	flex: 1 1 100%;
+}
+
+.lootAndOrderRaidRoster__actions {
+	margin-left: auto;
+}
+
+.lootAndOrderRaidBadge--leader,
+.lootAndOrderRaidBadge--main {
+	background-color: var(--wcfButtonPrimaryBackground);
+	color: var(--wcfButtonPrimaryText);
+}
+
+.lootAndOrderRaidBadge--warning {
+	background-color: var(--wcfStatusErrorBackground);
+	color: var(--wcfStatusErrorText);
+}
+
+/* Kurzfassung in der <dl> „Termin-Informationen“: Der Wrapper (<div> um dt/dd) unterbricht die Kind-Selektoren des
+   Kerns (dl.dataList > dt/dd, style/element/dl.scss), daher ein eigenes Raster nach dem Vorbild von dataList
+   (Bezeichnung gedimmt links mit Doppelpunkt, Wert rechts), unabhängig von der Klasse der umgebenden Liste. */
+.lootAndOrderRaidSummary {
+	clear: both;
+	column-gap: 8px;
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	row-gap: 3px;
+
+	&:not(:first-child) {
+		margin-top: 3px;
+	}
+
+	> dt {
+		color: var(--wcfContentDimmedText);
+		margin: 0;
+
+		&::after {
+			content: ":";
+		}
+	}
+
+	> dd {
+		margin: 0;
+		overflow-wrap: anywhere;
+		text-align: right;
+	}
+}
+
+.lootAndOrderRaidSummary__roles {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	justify-content: flex-end;
+}
+
+.lootAndOrderRaidSummary__role {
+	align-items: center;
+	display: inline-flex;
+	gap: 4px;
+}

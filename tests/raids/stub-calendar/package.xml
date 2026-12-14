@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TEST-STUB, nur lokal (tests/raids/stub-calendar/README.md). Nicht der WoltLab-Kalender. -->
+<package name="com.woltlab.calendar" xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/package.xsd">
+	<packageinformation>
+		<packagename><![CDATA[TEST-STUB Kalender (nur lokale Tests)]]></packagename>
+		<packagedescription><![CDATA[Nachbildung der vom Raid-Paket genutzten Schnittstelle. Nicht der WoltLab-Kalender.]]></packagedescription>
+		<version>6.2.9</version>
+		<date>2026-12-14</date>
+	</packageinformation>
+	<authorinformation>
+		<author><![CDATA[Loot & Order – Horde Edition (Projekt), Test]]></author>
+	</authorinformation>
+	<requiredpackages>
+		<requiredpackage minversion="6.2.9">com.woltlab.wcf</requiredpackage>
+	</requiredpackages>
+	<instructions type="install">
+		<instruction type="file">files.tar</instruction>
+		<instruction type="database">acp/database/install_com.woltlab.calendar.php</instruction>
+		<instruction type="template">templates.tar</instruction>
+		<instruction type="objectType">objectType.xml</instruction>
+	</instructions>
+</package>
