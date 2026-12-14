@@ -34,7 +34,7 @@ Stand (2026-12-14):
   Zielseite“).
 - **Kategorie-Rechte der Raid-Kategorien auf der Zielseite gesetzt** am 2026-12-14: Nur Offiziere und Administratoren
   tragen Raid-Termine ein; Gildenmitglieder und Moderatoren sehen sie; Gäste, Registrierte Benutzer und „Jeder“ sehen
-  sie nicht. Als Gast geprüft: verborgen (s. „Kategorie-Rechte auf der Zielseite“).
+  sie nicht. Als Gast geprüft: verborgen; als `lao_bot` angeboten (s. „Kategorie-Rechte auf der Zielseite“).
 
 ## Was das Paket tut
 
@@ -271,12 +271,22 @@ Nicht-GET-Anfragen abgefangen, Ziel nicht ausgewertet); 0 JS-Fehler.
   - Die IDs der Raid-Kategorien sind nicht nachgesehen. Der Bereich 3–15 enthält auch Kategorien anderer Pakete,
     die 403 sagen also nur, dass ein Gast keine dieser Kategorien öffnen kann.
 
+### Angemeldet als `lao_bot` geprüft
+
+Freigabe des Inhabers: „Ja“ auf die Frage, nur lesend zu prüfen, ob das Termin-Formular die Raid-Kategorien weiter
+anbietet. Nur die Anmeldung als Schreibanfrage; 1 weitere vom Seiten-Skript versuchte Schreibanfrage abgefangen; 0
+JS-Fehler.
+- Termin-Formular (`event-add`): HTTP 200, Kategorien „Onyxias Hort“, „Hyjalgipfel“, „Tiefengrabhügel“, „Default
+  Category“, also alle 3 Raid-Kategorien zum Eintragen angeboten.
+- `/calendar/`: Filter-Links für dieselben vier Kategorien.
+- Das Konto ist wie jedes Konto auch „Registrierter Benutzer“ (dort „Nein“). Dass es die Raid-Kategorien sieht und
+  eintragen darf, bestätigt für dieses Konto, dass im Kalender ein „Ja“ einer anderen Gruppe das „Nein“ überstimmt.
+  Über welche Gruppe das Konto berechtigt ist, ist nicht nachgesehen.
+
 ### Nicht geprüft
 
-- Sicht eines Gildenmitglieds, eines registrierten Benutzers ohne Gilde und eines Moderators: Auf der Zielseite gibt
-  es dafür keine Testkonten.
-- Ob Administratoren und Offiziere die Raid-Kategorien nach der Änderung weiter im Termin-Formular sehen und
-  auswählen können.
+- Sicht eines Gildenmitglieds, eines registrierten Benutzers ohne Gilde, eines Moderators und eines Offiziers ohne
+  Administratorrechte: Auf der Zielseite gibt es dafür keine Testkonten.
 - Ob ein Gildenmitglied sich an einem Raid-Termin anmelden kann: Das Recht „Termine sehen“ hat die Gruppe; die
   Anmeldung selbst ist nicht ausprobiert.
 
@@ -670,8 +680,8 @@ Category“).
   Ersetzen von `#calendarParticipationContainer`, der ganze Anmelde- und Kennzeichen-Ablauf, `canEdit()` ohne
   Gruppenrecht, die Sicht eines Mitglieds und der Raidleiter ohne Gruppenrecht. Im Massentest auch: `$participantList`
   ist bei 45 Teilnehmern vollständig (s. „Massentest auf der Testinstanz“). Größere Zahlen sind nicht geprüft.
-- **Kategorie-Rechte der Zielseite:** nur als Gast geprüft. Offen sind die Sicht von Gildenmitglied, registriertem
-  Benutzer ohne Gilde, Moderator, Offizier und Administrator nach der Änderung (s. „Kategorie-Rechte auf der
+- **Kategorie-Rechte der Zielseite:** als Gast und als `lao_bot` geprüft. Offen sind die Sicht von Gildenmitglied,
+  registriertem Benutzer ohne Gilde, Moderator und Offizier ohne Administratorrechte (s. „Kategorie-Rechte auf der
   Zielseite“, „Nicht geprüft“).
 - **Nicht öffentliche Teilnehmerliste:** Roster und Kennzeichen nur für Ersteller und Berechtigte; ein Raidleiter ohne
   Rechte kann dann nichts setzen (s. „Zweites Testkonto“). Entscheidung E18: Raid-Termine immer mit öffentlicher
