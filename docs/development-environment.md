@@ -1328,8 +1328,10 @@ unveröffentlicht, und dort Import und Darstellung prüfen?“, Antwort des Inha
 | 20:10–20:11 | Artikel 3–5 erneut gespeichert mit Bildgröße „large“ (Lightbox) |
 | 20:15–20:17 | Artikel 3–5 erneut gespeichert: Übersicht als Teaser-Bild statt Artikelbild |
 | Endprüfung, nur lesend | Editorinhalt gleich der Datei, 34/34 Bilder geladen mit Lightbox, keine Fehler, kein Überlauf (1440 px, iPhone 13) |
+| 21:26 Veröffentlichen (Auftrag „Raid guides auf der testinstanz veröffentlichen“) | `scripts/testenv/publish-articles.cjs` (Core-Aktion `ArticleAction::publish`): eine Anmeldung, eine Anfrage, beide HTTP 200; danach Artikel 3–5 ohne „Unveröffentlicht“, keine Seitenfehler |
+| Gastprüfung danach, nur lesend | 3 × HTTP 200 in Liste und Kategorie 6; Bilder, Tabellen und Tabellenkopf wie oben (1440 px, iPhone 13); erster Durchlauf mit vorübergehenden HTTP-502 des Servers für JS-Dateien, Wiederholung ohne Fehler; `check-frontend.cjs` 30 Läufe, 27 ohne Befund, 3 × `net::ERR_FAILED` bei 3 gesperrten POSTs |
 
-Angelegt: Artikel 3, 4, 5 (Status „nicht veröffentlicht“, Kategorie 6), Medien 3–36 (Benutzer `claude_test`).
+Angelegt: Artikel 3, 4, 5 (Kategorie 6, seit 2026-12-14 21:26 UTC veröffentlicht), Medien 3–36 (Benutzer `claude_test`).
 Entfernen: Artikel im ACP löschen (Papierkorb, dann endgültig), danach Medien 3–36 in der Medienliste löschen.
 Befund Stil: Tabellenkopf in Artikeln Kontrast 1,2 : 1 (README, „Stand auf der Testinstanz“). Behoben in Stil 1.0.5,
 auf der Testinstanz installiert 2026-12-14 20:33–20:35 UTC (Paket 14: 1.0.4 → 1.0.5, Freigabe „Ja“). Danach
