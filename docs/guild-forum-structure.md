@@ -465,6 +465,21 @@ POSTs; Gegenprobe 6 = 6, gleiche Seite und Reihenfolge: Core-Abfrage „neue Bei
 Hintergrund-Warteschlange). Kein seitliches Scrollen, keine Skriptfehler. Nicht sichtbar prüfbar: Artikel 1 enthält
 keine Tabelle, weitere Artikel gibt es nicht.
 
+### Raid-Guides (2026-12-14)
+
+Auftrag des Inhabers am 2026-12-14: „Freigabe erteilt“ auf das Angebot, die Raid-Guides samt 34 Bildern auf der
+Zielseite anzulegen. Anmeldung `lao_bot`, `LO_POST_GAP_MS=20000`, Skript `scripts/testenv/create-raid-articles.cjs`
+(Vorgabe: nicht veröffentlicht, Bildgröße „large“). Zeiten in UTC. Einzelheiten in `content/articles/raids/README.md`.
+
+| Zeit | Was | Ergebnis |
+|---|---|---|
+| 21:37 | Bestand, nur lesend (eine Anmeldung, jeder weitere POST gesperrt, keiner gesperrt) | Kategorie 6 „Dungeons & Raids“; Sprachen Deutsch (Standard) und Englisch; Vorschaubilder Standardgrößen; nur Artikel 1; Artikel-Formular mit `isMultilingual=0` und Kategorie 6 erreichbar |
+| 21:37–22:12 | 34 Bilder hochgeladen und beschrieben (Titel, Alternativtext), Artikel angelegt | 72 Anfragen HTTP 200, 34 Uploads, keine WAF-403, keine Fehler; Medien 1–34; Artikel 2 Tiefengrabhügel, 3 Hyjalgipfel, 4 Onyxias Hort (nicht veröffentlicht) |
+| danach | Endprüfung, nur lesend | Editorinhalt gleich der Datei, Medien in Reihenfolge, Teaser-Bilder 1/14/32, kein Artikelbild; 34/34 Bilder geladen mit Lightbox und Alternativtext, Tabellenkopf 8,70 : 1, kein Überlauf, keine Fehler (1440 px, iPhone 13); als Gast Artikel 403, Bilder 200 und byte-gleich |
+
+Entfernen: Artikel 2–4 im ACP löschen (Papierkorb, dann endgültig), danach Medien 1–34 in der Medienliste löschen.
+Veröffentlichen: eigene Freigabe (Benachrichtigung an Beobachter der Kategorie).
+
 ## Offene Punkte (Stand 2026-12-11)
 
 - **Übertragung auf die Zielseite:** Schritte 1–7 erledigt am 2026-12-10 (Abschnitt „Zielseite“). Offen dort: Einrichtung des Bewerbungs-Pakets durch den Inhaber, Prüfung als Offizier, sobald die
