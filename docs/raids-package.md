@@ -21,6 +21,8 @@ Stand (2026-12-14):
 - **0.1.1** behebt beide (s. „Versionshinweise 0.1.1“), lokal getestet einschließlich Update von 0.1.0, auf der
   Testinstanz als Update installiert und am selben Termin erneut getestet (Freigabe „Ja“; s. „0.1.1 auf der
   Testinstanz“). Nicht abgenommen, nicht veröffentlicht.
+- **Massentest** mit 45 Testkonten auf einem 40er-Raid (Freigabe „Ja. Ergebnisse davon als Screenshots und Artefakt
+  festhalten.“): 17/17 Prüfungen bestanden (s. „Massentest auf der Testinstanz“).
 
 ## Was das Paket tut
 
@@ -179,7 +181,7 @@ Das Paket bleibt unverändert und folgt weiter der Regel des Kalenders.
 - **Anmeldung mit verknüpftem Charakter durch eines der Testkonten:** Dafür hätte das Testkonto einen echten
   Gilden-Charakter gebraucht, also eine Änderung echter Roster-Daten. Lokal ist der Weg geprüft. Auf der Testinstanz
   hat sich später ein anderer Benutzer mit Charakter angemeldet (s. u.).
-- **Viele Teilnehmer:** ob `$participantList` dann vollständig ist.
+- **Viele Teilnehmer:** später mit 45 Testkonten geprüft (s. „Massentest auf der Testinstanz“).
 
 **Kategorien je Raid (2026-12-14):** Freigabe „Ja“ auf die Frage, je Raid eine eigene Kalender-Kategorie anzulegen und
 zuzuordnen (E2: Eine Kategorie gehört zu höchstens einer Vorlage, das Paket erkennt den Raid an der Kategorie des
@@ -202,6 +204,61 @@ Namen werden hier nicht genannt.
   `Raidtest_Mitglied` Schaden und Raidleiter.
 - Termin-Datum 7 von `Raidtest_Mitglied`: zugesagt als Tank und Raidleiter.
 - Konto `Raidtest_Mitglied`.
+
+## Massentest auf der Testinstanz (2026-12-14)
+
+Freigabe des Inhabers: „Ja. Ergebnisse davon als Screenshots und Artefakt festhalten.“ Sie galt für diesen Vorschlag:
+- 45 Testkonten anlegen;
+- einen Termin in „Onyxias Hort“ (40 Plätze) anlegen;
+- alle Konten als Teilnehmer „ja“ eintragen;
+- prüfen;
+- Konten und Termin danach löschen.
+
+Konto `claude_test`, alle Schreibanfragen im Abstand von mindestens 20 s, Prüfung nur lesend (Schreibanfragen im
+Browser gesperrt).
+
+**Ablauf:**
+1. 45 Konten `Raidtest_01` bis `Raidtest_45` im ACP angelegt: Standardgruppen, Adressen `raidtest-NN@example.com`,
+   Zufallskennwörter ohne Speicherung. Ergebnis: 45 angelegt, 0 Fehler, 15 min.
+2. Termin „Massentest Raid-Paket (Test, bitte ignorieren)“ (Termin-Datum 10) angelegt:
+   - Kategorie „Onyxias Hort“, Vorlage mit 3 Tank, 10 Heiler, 27 Schaden;
+   - Teilnahme aktiv, änderbar, öffentliche Teilnehmerliste (E18).
+3. Alle 45 Konten über den Kalender-Dialog eingetragen, Option „anderer Benutzer“, Entscheidung „ja“.
+   - 45 eingetragen, 0 Fehler.
+   - Der erste Lauf endete nach 41 Einträgen an der 30-Minuten-Grenze für Hintergrundbefehle der Testumgebung. Der
+     zweite Lauf übersprang vorhandene Einträge und trug die restlichen 4 ein.
+   - Je Eintrag zwei Schreibanfragen: Dialog laden, speichern.
+
+**Ergebnisse:**
+
+| Prüfung | Ergebnis |
+|---|---|
+| Kalender: Teilnehmer in „Termin-Informationen“, Badge und Einträge der Liste „Zusagen“ | je 45; alle 45 Testkonten in der Liste |
+| Roster: Badge | 45/40 |
+| Roster: „Zusage ohne Rolle“ | 45 Einträge, alle 45 Testkonten, gleiche Reihenfolge wie die Teilnehmerliste |
+| Roster: Warnungen | „5 Personen mehr als Plätze im Raid.“ und „45 Zusagen haben noch keine Rolle.“ |
+| Roster: Rollengruppen | 0/3, 0/10, 0/27 mit 3, 10, 27 Zeilen „offen“ |
+| Kurzfassung | „Onyxias Hort · 45/40“ |
+| Dialog für andere Benutzer (E6) | Raid-Felder ausgeblendet bei allen 8 Stichproben (jeder 5. Eintrag); 0 Anfragen an den Signup-Endpunkt laut Protokoll aller Schreibanfragen |
+| Darstellung | kein waagerechter Überlauf auf Desktop (1440 px) und iPhone 13 |
+| Browser | 0 JS-Fehler bei der Prüfung und im zweiten Eintragelauf; der erste Lauf endete vor seiner Schlussausgabe |
+
+Insgesamt 17/17 automatische Prüfungen bestanden. Damit ist der offene Punkt `$participantList` für 45 Teilnehmer
+geklärt: Der Kalender übergibt alle Teilnehmer, das Roster zählt vollständig.
+
+**Befund (Gestaltung, nicht umgesetzt):**
+- Jeder offene Platz steht als eigene Zeile im Roster. Bei 40 leeren Plätzen ist das Roster auf dem Desktop
+  2054 px und auf dem iPhone 13 3671 px hoch.
+- Möglich wäre, offene Plätze je Rolle zu einer Zeile („27 offen“) zusammenzufassen. Dafür braucht es eine
+  Entscheidung des Inhabers.
+
+**Screenshots und Bericht:** Artefakt „Raid-Paket: Massentest mit 45 Zusagen“ (privat; Link folgt nach Veröffentlichung).
+- Vier Bilder: Roster Desktop und iPhone 13, Teilnehmerliste des Kalenders, „Termin-Informationen“.
+- Vor jeder Aufnahme prüfte das Skript, dass alle Benutzernamen im Bildbereich Testkonten sind. Danach wurden die
+  Bilder einzeln angesehen.
+- Die Bilder liegen nicht im Repository.
+
+**Aufräumen:** läuft (45 Konten und Termin-Datum 10 werden gelöscht); Ergebnis folgt.
 
 ## 0.1.0 auf der Testinstanz (2026-12-14)
 
@@ -376,8 +433,8 @@ Category“).
 
 - **Echter Kalender:** Auf der Testinstanz bestätigt: Klasse und Methoden, Kategorie, Markup von `eventData`,
   Ersetzen von `#calendarParticipationContainer`, der ganze Anmelde- und Kennzeichen-Ablauf, `canEdit()` ohne
-  Gruppenrecht, die Sicht eines Mitglieds und der Raidleiter ohne Gruppenrecht. Offen ist nur, ob `$participantList`
-  bei vielen Teilnehmern vollständig ist oder seitenweise geladen wird. Bei Seiten fehlen im Roster Teilnehmer.
+  Gruppenrecht, die Sicht eines Mitglieds und der Raidleiter ohne Gruppenrecht. Im Massentest auch: `$participantList`
+  ist bei 45 Teilnehmern vollständig (s. „Massentest auf der Testinstanz“). Größere Zahlen sind nicht geprüft.
 - **Nicht öffentliche Teilnehmerliste:** Roster und Kennzeichen nur für Ersteller und Berechtigte; ein Raidleiter ohne
   Rechte kann dann nichts setzen (s. „Zweites Testkonto“). Entscheidung E18: Raid-Termine immer mit öffentlicher
   Teilnehmerliste anlegen; das Paket bleibt bei der Regel des Kalenders.
@@ -390,5 +447,6 @@ Category“).
 - **Gelöschte Termine:** Anmeldungen und Raidleiter zu gelöschten Termin-Daten bleiben in den Tabellen. Es gibt
   keinen Fremdschlüssel auf Kalender-Tabellen (Plan §5). Ein Aufräumen (z. B. per Cronjob) ist nicht Teil von 0.1.0.
 - **Große Raids auf dem Smartphone:** Bei 40 Spielern stehen bis zu 27 „offen“-Zeilen in der Spalte Schaden. Das ist
-  lang, aber lesbar.
+  lang, aber lesbar. Gemessen im Massentest ohne Rollen: Roster 3671 px hoch auf dem iPhone 13, 2054 px auf dem
+  Desktop. Offene Plätze zusammenzufassen wäre eine Gestaltungsentscheidung für eine spätere Version.
 - **Buff-Prüfung (E9):** geplant für 0.2.0.
