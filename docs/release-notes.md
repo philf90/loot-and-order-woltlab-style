@@ -1,5 +1,36 @@
 # Versionshinweise – Loot & Order – Horde Edition
 
+## 1.0.3 (2026-12-14) – Kartentitel in Inhaltsboxen
+
+Stand: gebaut und auf der Testinstanz installiert und geprüft (2026-12-14, 1.0.2 → 1.0.3, Freigabe „Ja“ auf die Frage „Soll ich die
+Titelfarbe der Artikelkarten in Inhaltsboxen im Stil-Paket korrigieren …?“); Zielseite: Projektverantwortlicher.
+Anlass: Core-Box „Artikel“ (Box 34 „Neue Artikel (Dashboard)“, Position „Im Inhaltsbereich oben“) auf dem Dashboard der
+Testinstanz.
+
+| Datei | Größe | SHA-256 |
+|---|---|---|
+| `de.pf90.lootandorder.style_v1.0.3.tar.gz` (Paket, empfohlen) | 2 154 486 Byte | `c257a5562f99117fba34676206981e8af9de9c963cb852bebbfc00176ecbfd77` |
+| `de.pf90.lootandorder.style_v1.0.3_import.tgz` (nur Stil, ohne Cinzel) | 2 102 428 Byte | `40f50e675c94b53f6907e2356173c17b3c6ace5528936a1c9e123d490ce4e575` |
+
+- **Überschriften in Boxen auf Pergament:** Die Kartentitel der Core-Box „Artikel“ im Inhaltsbereich (oben, unten,
+  über/unter dem Inhaltsbereich) standen hell auf Pergament (`#E6DED2` auf `#DEBE90`, gemessen 1,33 : 1). Ursache: Der
+  Core färbt `.entryCardList__item__title` mit `--wcfContentHeadlineLink`, das die Pergamentfläche der Boxen nicht
+  umstellte. Das Mixin `lo-box-parchment` (`src/scss/_boxes.scss`) setzt jetzt `--wcfContentHeadlineText`,
+  `--wcfContentHeadlineLink` (Tinte `#1E0E0A`, 10,58 : 1) und `--wcfContentHeadlineLinkActive` (`#7A110D`,
+  6,21 : 1), dieselben Werte wie im Forenbeitrag (`_messages.scss`). Zwei neue Paare in `scripts/check-contrast.py`.
+  Sonst keine Änderung; native Variablen unverändert.
+- **Update-Weg:** aus `1.*` und `0.*` (unverändert).
+- Getestet: Build zweimal byte-gleich, SCSS-Testkompilat (scssphp 2.1.0), Kontrastpaare 207/0, Regel im Kompilat.
+  Vorschau auf der Testinstanz ohne Installation (nur GET, Regel im Browser eingefügt), 10 Seiten (Dashboard,
+  Artikelliste, Artikel, Forum, Forum 15, Mitglieder, Gilden-Roster, Kalender, Trophäen, Anmeldung) × 1440/390 px als
+  Gast: geändert haben sich nur die Kartentitel der Box (hell → Tinte), sonst 0 Elemente. Lokale Installation nicht
+  wiederholt (keine lokale Instanz in dieser Sitzung). Testinstanz 2026-12-14 16:24–16:26 UTC: `install-package.cjs`
+  (Konto `claude_test`, `LO_POST_GAP_MS=20000`, Paket 14: 1.0.2 → 1.0.3, Archiv `c257a556…`), alle POST HTTP 200,
+  `step=success`, keine WAF-403, keine Seitenfehler. Regel im ausgelieferten `style-4.css` (Selektor der Box-Positionen
+  mit `--wcfContentHeadlineLink: #1e0e0a`). QS Gast 10 Seiten (wie oben) × 1920/1440/1024/768/390 px = 50 Läufe,
+  0 Befunde (keine Skript- oder HTTP-Fehler, kein seitliches Scrollen); Kartentitel der Box 34 bei allen Breiten
+  `#1E0E0A` auf `#DEBE90`.
+
 ## 1.0.2 (2026-12-10) – Symbol der Verweis-Foren
 
 Stand: gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-10, Paket 14: 1.0.1 → 1.0.2, Freigabe „Ja,
