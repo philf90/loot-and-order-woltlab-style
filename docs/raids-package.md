@@ -32,6 +32,9 @@ Stand (2026-12-14):
   SHA-256 `742c7c08…a67d` (gleich dem abgenommenen Archiv), Tag `raids-v0.1.2`.
 - **Auf der Zielseite installiert** am 2026-12-14; Kategorien je Raid angelegt und zugeordnet (s. „Installation auf der
   Zielseite“).
+- **Kategorie-Rechte der Raid-Kategorien auf der Zielseite gesetzt** am 2026-12-14: Nur Offiziere und Administratoren
+  tragen Raid-Termine ein; Gildenmitglieder und Moderatoren sehen sie; Gäste, Registrierte Benutzer und „Jeder“ sehen
+  sie nicht. Als Gast geprüft: verborgen (s. „Kategorie-Rechte auf der Zielseite“).
 
 ## Was das Paket tut
 
@@ -193,8 +196,89 @@ mindestens 20 s, der Wartungsmodus blieb unberührt.
       Roster mit Charakteren sehen, ist nicht geprüft.
     - Moderatoren haben kein Recht „Raid-Roster verwalten“. Sie dürfen aber jeden Termin bearbeiten und können
       damit über das Bearbeitungsrecht (E13) trotzdem kennzeichnen.
-  - Geändert wurde nichts. Ob die Raid-Kategorien eigene Rechte bekommen, entscheidet der Inhaber.
+  - Bei dieser Prüfung wurde nichts geändert. Die Rechte hat der Inhaber danach festgelegt (s. „Kategorie-Rechte auf
+    der Zielseite“); die Folgen oben gelten für die Raid-Kategorien nicht mehr.
 - Raid-Termine immer mit öffentlicher Teilnehmerliste anlegen (E18).
+
+## Kategorie-Rechte auf der Zielseite (2026-12-14)
+
+Auftrag des Inhabers: „Nur Offiziere und Admins dürfen Raid-Termine anlegen, Gäste nicht sehen, Gildenmitglieder sind
+normale Teilnehmer des Raids, die sich dafür anmelden können, normale registrierte Benutzer können sich nicht dafür
+anmelden.“ Ergänzt: „Registrierte Benutzer sollen Raid-Kategorien nicht sehen“ und „Danach als Gast prüfen, ob
+Raid-Kategorien versteckt sind“.
+
+### Warum über Kategorie-Rechte
+
+- Der Kalender 6.2.9 hat **keine** Einstellung, wer sich an einem Termin anmelden darf. Im Termin-Formular gibt es nur
+  Teilnahme an/aus, öffentliche Teilnehmerliste, änderbare Entscheidung, maximale Teilnehmer und Begleiter sowie
+  Anmeldeschluss. Unter den Gruppenrechten des Kalenders gibt es kein Recht „teilnehmen“.
+- „Registrierte Benutzer können sich nicht anmelden“ lässt sich daher nur erreichen, indem sie die Raid-Kategorien gar
+  nicht sehen. Deshalb hat der Inhaber das Verbergen beauftragt.
+- Termine in „Default Category“ bleiben davon unberührt: Dort gelten weiter die Gruppenrechte (s. Tabelle oben).
+
+### Wie WoltLab Kategorie-Rechte zusammenführt
+
+Im Core 6.2.9 gelesen (`CategoryPermissionHandler`, `Category::getPermission`), in eigenen Worten:
+- Hat ein Benutzer mehrere Gruppen mit Eintrag, gewinnt „Ja“: Ein „Nein“ in einer Gruppe wird von einem „Ja“ in einer
+  anderen überstimmt. Gruppen ohne Eintrag zählen nicht.
+- Hat keine Gruppe des Benutzers einen Eintrag, fällt das Recht auf die übergeordnete Kategorie und danach auf einen
+  Standardwert zurück.
+- Benutzer-Einträge gehen den Gruppen vor.
+
+Deshalb haben alle 7 Gruppen einen ausdrücklichen Eintrag, damit kein Rückfall greift. Ob der Kalender diese Regel
+für seine Kategorien ändert, ist nicht im Quelltext nachgesehen.
+
+### Gesetzte Rechte
+
+Gleich in allen drei Raid-Kategorien („Tiefengrabhügel“, „Hyjalgipfel“, „Onyxias Hort“):
+
+| Gruppe | Kann Kategorie sehen | Kann Termine in Kategorie eintragen |
+|---|---|---|
+| Jeder | Nein | Nein |
+| Gäste | Nein | Nein |
+| Registrierte Benutzer | Nein | Nein |
+| Gildenmitglied | Ja | Nein |
+| Moderatoren | Ja | Nein |
+| Offizier | Ja | Ja |
+| Administratoren | Ja | Ja |
+
+- „Kann Termine aus dieser Kategorie exportieren“ blieb ohne Eintrag.
+- Mitglieder einer der drei letzten Gruppen sind immer auch „Registrierte Benutzer“ und „Jeder“. Nach der Regel oben
+  überstimmt ihr „Ja“ das „Nein“ dieser Gruppen.
+- Moderatoren sehen die Raid-Termine (für ihre Moderationsrechte), tragen aber keine ein. Das war nicht ausdrücklich
+  vorgegeben; abgeleitet aus „Nur Offiziere und Admins dürfen Raid-Termine anlegen“.
+
+### Ablauf und Nachkontrolle
+
+- Konto `lao_bot`, Kategorie-Bearbeitung im Kalender-ACP, je Gruppe ein Eintrag, dann Speichern.
+- 32 Schreibanfragen, alle mit mindestens 20 s Abstand; 0 JS-Fehler.
+- Je Kategorie nach dem Speichern neu geladen und nachgelesen: 7 Gruppen, 0 Benutzer, 0 Abweichungen vom Soll, 0
+  zusätzliche Gruppen.
+- „Default Category“ danach unverändert ohne Einträge.
+- Zwei frühere Läufe brachen vor dem Speichern ab: Der erste wurde nach der geänderten Vorgabe gestoppt, beim zweiten
+  schloss sich das Gruppen-Suchmenü vor dem Klick. In beiden Fällen wurde nichts gespeichert.
+
+### Als Gast geprüft
+
+Ohne Anmeldung, nur lesend (alle anderen Anfragen an die Zielseite blockiert, 3 von den Seiten-Skripten versuchte
+Nicht-GET-Anfragen abgefangen, Ziel nicht ausgewertet); 0 JS-Fehler.
+- `/calendar/` und alle 11 dort verlinkten Kalender-Ansichten (u. a. anstehende Termine, Monat, Woche, Tag, Jahr):
+  HTTP 200, die drei Raid-Kategorien kommen weder im Text noch im HTML vor.
+- Als Gegenprobe erscheint „Default Category“ auf allen 12 Seiten; ihr Filter-Link
+  (`/calendar/calendar/<Jahr>/<Monat>/?categoryID=2`) ist der einzige Kategorie-Link.
+- Direkter Aufruf des Filters mit `categoryID=1` bis `15`: 1 → HTTP 404, 2 → HTTP 200, 3 bis 15 → HTTP 403; in keiner
+  Antwort ein Raid-Name.
+  - Die IDs der Raid-Kategorien sind nicht nachgesehen. Der Bereich 3–15 enthält auch Kategorien anderer Pakete,
+    die 403 sagen also nur, dass ein Gast keine dieser Kategorien öffnen kann.
+
+### Nicht geprüft
+
+- Sicht eines Gildenmitglieds, eines registrierten Benutzers ohne Gilde und eines Moderators: Auf der Zielseite gibt
+  es dafür keine Testkonten.
+- Ob Administratoren und Offiziere die Raid-Kategorien nach der Änderung weiter im Termin-Formular sehen und
+  auswählen können.
+- Ob ein Gildenmitglied sich an einem Raid-Termin anmelden kann: Das Recht „Termine sehen“ hat die Gruppe; die
+  Anmeldung selbst ist nicht ausprobiert.
 
 ## Versionshinweise 0.1.2 (2026-12-14)
 
@@ -586,6 +670,9 @@ Category“).
   Ersetzen von `#calendarParticipationContainer`, der ganze Anmelde- und Kennzeichen-Ablauf, `canEdit()` ohne
   Gruppenrecht, die Sicht eines Mitglieds und der Raidleiter ohne Gruppenrecht. Im Massentest auch: `$participantList`
   ist bei 45 Teilnehmern vollständig (s. „Massentest auf der Testinstanz“). Größere Zahlen sind nicht geprüft.
+- **Kategorie-Rechte der Zielseite:** nur als Gast geprüft. Offen sind die Sicht von Gildenmitglied, registriertem
+  Benutzer ohne Gilde, Moderator, Offizier und Administrator nach der Änderung (s. „Kategorie-Rechte auf der
+  Zielseite“, „Nicht geprüft“).
 - **Nicht öffentliche Teilnehmerliste:** Roster und Kennzeichen nur für Ersteller und Berechtigte; ein Raidleiter ohne
   Rechte kann dann nichts setzen (s. „Zweites Testkonto“). Entscheidung E18: Raid-Termine immer mit öffentlicher
   Teilnehmerliste anlegen; das Paket bleibt bei der Regel des Kalenders.

@@ -12,7 +12,7 @@ nicht geprüft oder nicht entschieden.
 
 | Nr. | Punkt | Priorität (§4) | Stand | Nächster Schritt |
 |---|---|---|---|---|
-| O1 | Raid-Anmeldung mit Rolle im Kalender | 2 | Plan mit E1–E17 freigegeben (2026-12-14, `docs/raids-plan.md`); Paket `de.pf90.lootandorder.raids`: 0.1.0 lokal und auf der Testinstanz mit dem echten Kalender getestet, 0.1.1 behebt zwei dort gefundene Fehler und ist auf der Testinstanz installiert und getestet, Massentest mit 45 Zusagen bestanden; 0.1.2 fasst offene Plätze je Rolle zu einer Zeile zusammen, lokal und auf der Testinstanz getestet, vom Inhaber abgenommen, veröffentlicht (`raids-v0.1.2`) und auf der Zielseite installiert, Kategorien je Raid angelegt und zugeordnet (2026-12-14, `docs/raids-package.md`) | Kategorie-Rechte prüfen (Entscheidung des Inhabers); Buff-Prüfung E9 für 0.2.0; offene Punkte in `docs/raids-package.md` |
+| O1 | Raid-Anmeldung mit Rolle im Kalender | 2 | Plan mit E1–E17 freigegeben (2026-12-14, `docs/raids-plan.md`); Paket `de.pf90.lootandorder.raids`: 0.1.0 lokal und auf der Testinstanz mit dem echten Kalender getestet, 0.1.1 behebt zwei dort gefundene Fehler und ist auf der Testinstanz installiert und getestet, Massentest mit 45 Zusagen bestanden; 0.1.2 fasst offene Plätze je Rolle zu einer Zeile zusammen, lokal und auf der Testinstanz getestet, vom Inhaber abgenommen, veröffentlicht (`raids-v0.1.2`) und auf der Zielseite installiert, Kategorien je Raid angelegt und zugeordnet; Kategorie-Rechte gesetzt (nur Offiziere und Admins tragen ein, Gildenmitglieder und Moderatoren sehen, Gäste und Registrierte nicht), als Gast verborgen (2026-12-14, `docs/raids-package.md`) | Sicht von Admin/Offizier, Gildenmitglied und Registriertem ohne Gilde auf der Zielseite prüfen (Freigabe nötig); Buff-Prüfung E9 für 0.2.0; offene Punkte in `docs/raids-package.md` |
 | O2 | Gildenrang → Benutzergruppe | 2 | Gruppe „Gildenmitglied“ mit Weg C (Roster 0.15.0) umgesetzt; auf Testinstanz und Zielseite installiert und eingestellt (Zielseite durch den Inhaber, lesend bestätigt 2026-12-13) | Rang → Gruppe (mehrere Gruppen je Rang) nur auf Wunsch |
 | O3 | Discord-Anbindung | 3 (kaufen) | entfällt vorerst (Inhaber 2026-12-13) | – |
 | O4 | Anzeigen: Level-Fortschritt, Berufe-Verzeichnis, Gilden-Erfolge/-Aktivität | 3 | B1, L1, L2 (0.10.0), B2 Rezeptsuche (0.11.x), Rang-Badges (0.12.0) veröffentlicht und auf der Zielseite installiert (2026-12-11) | erledigt: Offiziersränge vom Inhaber eingestellt, Rezeptdaten auf der Zielseite vorhanden (beides lesend geprüft 2026-12-12, `docs/roster-package.md` „Nachprüfung 2026-12-12“); E2/E3 nur auf Wunsch |
@@ -46,6 +46,10 @@ nicht geprüft oder nicht entschieden.
   Plätze“ in 0.1.2 umgesetzt (eine Zeile je Rolle), lokal 63/63 und auf der Testinstanz geprüft. 0.1.2 vom Inhaber
   abgenommen, veröffentlicht und auf der Zielseite installiert; Kategorien Tiefengrabhügel, Hyjalgipfel und
   Onyxias Hort dort angelegt und zugeordnet. Gruppe „Offizier“ darf Raid-Roster verwalten.
+- **2026-12-14:** Kategorie-Rechte der drei Raid-Kategorien auf der Zielseite gesetzt und nachgelesen (0 Abweichungen):
+  Eintragen nur Offizier und Administratoren; Sehen zusätzlich Gildenmitglied und Moderatoren; Jeder, Gäste und
+  Registrierte Benutzer weder noch. Der Kalender hat keine Einstellung „wer darf teilnehmen“, daher das Verbergen.
+  Als Gast geprüft: Raid-Kategorien auf keiner Kalender-Seite sichtbar.
 - **Offen:** Erbt `calendar\data\event\date\EventDateAction` von `AbstractDatabaseObjectAction`? Name der
   Teilnahmetabelle? Aktualisierung der Übersicht ohne Neuladen? Zielseite am 2026-12-14 lesend geprüft: nur
   „Default Category“, keine anstehenden Termine. Kalender-Quelltexte nicht ins Repository übernehmen (Lizenz).
