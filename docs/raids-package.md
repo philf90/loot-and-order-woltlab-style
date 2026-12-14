@@ -27,7 +27,10 @@ Stand (2026-12-14):
   „Versionshinweise 0.1.2“). Lokal getestet, auf der Testinstanz als Update installiert und an Termin 6 geprüft
   (Freigabe „Ja“; s. „0.1.2 auf der Testinstanz“). **Vom Inhaber abgenommen am 2026-12-14** („Angenommen. PR
   öffnen, beobachten und mergen wenn grün“). Veröffentlichung von `releases/raids/0.1.2/` und Tag `raids-v0.1.2`
-  durch GitHub Actions nach dem Merge. Die Installation auf der Zielseite braucht eine eigene Freigabe.
+  durch GitHub Actions nach dem Merge.
+- **Veröffentlicht** am 2026-12-14: PR #36 gemergt (`202fa5e`), Release-Lauf grün, `releases/raids/0.1.2/` mit
+  SHA-256 `742c7c08…a67d` (gleich dem abgenommenen Archiv), Tag `raids-v0.1.2`. Auf der Zielseite nicht installiert
+  (s. „Zielseite vor der Installation“).
 
 ## Was das Paket tut
 
@@ -105,6 +108,29 @@ bei jedem Aufruf, ob es Folgendes gibt:
 - Kategorie-Objekttypen des Pakets `com.woltlab.calendar`.
 
 Fehlt etwas, zeigt das Paket nichts an und die Endpunkte lehnen ab. Der Kalender selbst läuft unverändert weiter.
+
+## Zielseite vor der Installation (2026-12-14)
+
+Freigabe des Inhabers: „Ja“ auf die Frage, die Zielseite zuerst nur lesend zu prüfen (Kalender-Kategorien und
+Raid-Termine). Konto `lao_bot`, ein Anmeldeversuch. Das Skript ließ nur die Anmeldung als Schreibanfrage zu; eine
+weitere Schreibanfrage einer Seite wurde gesperrt.
+
+| Prüfung | Ergebnis |
+|---|---|
+| WoltLab Suite Core | 6.2.9 |
+| WoltLab Suite Calendar | 6.2.9 (dazu „Diskussionsthemen für Termine“ 6.2.7) |
+| Roster und Charaktere | 0.17.1 |
+| Raid-Paket | nicht installiert |
+| Kalender-Kategorien | nur „Default Category“ (id 2) |
+| Anstehende Termine | 0, auch in „Default Category“ |
+
+- Die Voraussetzungen des Pakets sind erfüllt: Core 6.2.9, Kalender 6.2.9 und Roster 0.17.1.
+- Es gibt noch keine Raid-Kategorien und keine Raid-Termine. Nach der Installation zeigt das Paket deshalb erst etwas,
+  wenn Kategorien angelegt und den Vorlagen zugeordnet sind (E2). Raid-Termine werden mit öffentlicher Teilnehmerliste
+  angelegt (E18).
+- Die Installation legt die drei Vorlagen Tiefengrabhügel (10), Hyjalgipfel (20) und Onyxias Hort (40) an, ohne
+  Kategorie.
+- Gruppenrechte „Kann Raid-Roster verwalten“ und „Kann Raid-Vorlagen verwalten“: Vorgabe 0, für Administratoren 1.
 
 ## Versionshinweise 0.1.2 (2026-12-14)
 
