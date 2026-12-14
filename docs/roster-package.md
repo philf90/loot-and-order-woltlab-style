@@ -1086,8 +1086,10 @@ spielt oder alternativ die Anzeige, wann der Charakter das letzte Mal online war
   nicht vor; an verknüpften Allianz-Charakteren bleiben beide unterscheidbar.
 - **Datenbank-Update:** neue Spalte über das bestehende Installationsskript (`DatabaseTableChangeProcessor`);
   Update von 0.13.0 über `fromversion="0.*"`.
-- **Bedeutung nicht belegt:** laut Blizzard-Forum ist der Wert der Zeitpunkt des Ausloggens; deshalb heißt die
-  Spalte „Zuletzt online“ und nicht „Letzter Login“. Prüfung im Spiel offen (`docs/blizzard-api-forever.md` §2a).
+- **Bedeutung:** laut Blizzard-Forum ist der Wert der Zeitpunkt des Ausloggens; deshalb heißt die Spalte „Zuletzt
+  online“ und nicht „Letzter Login“. Nach dem Release im Spiel geprüft (2026-12-14, `docs/blizzard-api-forever.md`
+  §2a): Der Wert entsteht am Ende der Sitzung (Testsitzung 10:38–10:44 UTC, Wert 10:46:00 UTC), nicht beim Einloggen.
+  Der Hinweistext („in der Regel beim Ausloggen“) stimmt damit.
 - Paket (lokaler Build) 151 878 Byte, SHA-256 `6b95ee4bb15cec0013eb347b5559b924744e0072d72615c56a80ee921bef25be`
   (= lokal installiert und getestet; der erste Build ohne die Kürzung, 151 891 Byte, wurde ebenso getestet).
 
@@ -1113,8 +1115,9 @@ gesetzt; Zugangsdaten injiziert der Proxy, in den Optionen stehen nur Platzhalte
 | Kürzung Volk 96 (Build mit Kürzung erneut als Update von 0.13.0 eingespielt, Version in `wcf1_package` dafür zurückgesetzt) | `step=success`; Sprachvariable de „Himmelsgeborener“, en „Skyborne“; Roster-Spalte Volk und Filterauswahl zeigen „Himmelsgeborener“, „Windformer“ nirgends mehr im HTML; `check-roster-last-login` erneut 26/26 |
 | Regression: `game-icons-test` 25/25, `recipe-refresh-test` 49/49, `api-client-test` 94/94, übrige Build-Tests | grün |
 
-Nicht geprüft: Testinstanz und Zielseite (noch nicht installiert); Bedeutung von `last_login_timestamp` während einer
-laufenden Sitzung; Darstellung im Horde-Stil (lokal nur Core-Stil, die Spalte nutzt nur Core-Klassen).
+Nicht geprüft: Testinstanz und Zielseite (noch nicht installiert; später nachgeholt, Abschnitte oben); Bedeutung von
+`last_login_timestamp` während einer laufenden Sitzung (am 2026-12-14 nachgeholt: Sitzungsende, s. Versionshinweise);
+Darstellung im Horde-Stil (lokal nur Core-Stil; auf der Testinstanz nachgeholt).
 
 ## Versionshinweise 0.13.0 (2026-12-12)
 

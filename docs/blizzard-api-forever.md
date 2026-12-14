@@ -58,8 +58,17 @@ Bewertung:
 - **„Zuletzt online“: möglich** über `last_login_timestamp`. Bedeutung nicht belegt: laut Forum trotz des Namens der
   Zeitpunkt des Ausloggens, weil Blizzard Charakterdaten beim Logout speichert
   ([WoW Last Login Timestamp and API Performance](https://us.forums.blizzard.com/en/blizzard/t/wow-last-login-timestamp-and-api-performance/9028));
-  der gleiche `Last-Modified`-Header passt dazu, beweist es aber nicht. Offene Prüfung: Profil während einer
-  laufenden Sitzung und nach dem Ausloggen abrufen.
+  der gleiche `Last-Modified`-Header passt dazu, beweist es aber nicht. **Geprüft 2026-12-14 (s. u.): Der Wert
+  entsteht am Ende der Sitzung, nicht beim Einloggen.**
+- **Prüfung Login oder Logout (2026-12-14):** Testsitzung des Inhabers mit dem Gildenmeister-Charakter, eingeloggt
+  10:38 UTC, ausgeloggt 10:44 UTC (Angabe des Inhabers, 11:38/11:44 deutsche Zeit). Profil abgerufen 10:45:17 und
+  10:45:19 UTC: unverändert der Wert der vorigen Sitzung (11.12. 14:41:21 UTC). Abruf 10:46:19 UTC:
+  `last_login_timestamp` **14.12. 10:46:00 UTC**, `Last-Modified` gleich, Stufe unverändert. Der Wert liegt 8 Minuten
+  nach dem Einloggen und 2 Minuten nach dem angegebenen Ausloggen; er ist also **nicht** der Login-Zeitpunkt, sondern
+  das Sitzungsende. Die 2 Minuten Abstand sind nicht geklärt (mögliche Ursachen: Uhrzeit des Ausloggens gerundet, Weg
+  über die Charakterauswahl, Speichern nach dem Trennen). Die API zeigte den neuen Wert spätestens 19 Sekunden nach dem
+  Zeitstempel. Beobachtung am Vortag passend dazu: Ein anderes Mitglied bekam um 19:33:17 UTC einen neuen Wert, danach
+  bis 21:20 UTC keinen weiteren (Abruf jede Minute).
 - Umgesetzt in Roster 0.14.0 (`docs/roster-package.md`, „Versionshinweise 0.14.0“): Anzeige „Zuletzt online“, kein
   „Online“-Kennzeichen nach einer Faustregel (wäre bei einem Logout-Zeitstempel genau falsch herum).
 
