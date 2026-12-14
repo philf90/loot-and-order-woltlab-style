@@ -43,6 +43,9 @@ Weitere Befunde (geprüft, Templates der Testinstanz):
   `$eventDate->getEvent()`, `$eventDate->getDecision()`, `$eventDate->canRemoveParticipant()`.
 - Das Skript begrenzt Begleiter auf freie Plätze; „ja“ ist gesperrt, wenn `$canParticipate` falsch ist. Serverseitige
   Prüfungen des Kalenders nicht eingesehen.
+- Das Feld „Begleiter“ ist im Dialog nur bei „ja“/„vielleicht“ und „maximale Begleiter“ > 0 sichtbar; bei „nein“ setzt
+  das Skript 0. Ein schon gespeicherter Wert bleibt (unsichtbar) stehen, wenn das Maximum später auf 0 sinkt. Der
+  Vorgabewert von „maximale Begleiter“ im Formular „Termin hinzufügen“ ist nicht geprüft.
 
 ## 3. Raids, Guides, Buffs
 
@@ -79,7 +82,7 @@ Weitere Befunde (geprüft, Templates der Testinstanz):
 | E9 | Buff-Prüfung | 0.2.0, nur raidweite Effekte und Werkzeuge, nur Hinweis, Community-Einträge gekennzeichnet |
 | E10 | Guides | eigene Artikel in „Dungeons & Raids“, optionaler Artikel je Vorlage, externe Seiten nur als Link |
 | E11 | Lokale Tests | Download versucht: 401 → Alternative: lokal Logiktests, Ende-zu-Ende auf der Testinstanz |
-| E12 | Begleiter | Kalender-Feld „Begleiter“ (zusätzliche Personen eines Teilnehmers, keine Hunter-Pets); in Raid-Kategorien auf 0, Roster zeigt nur die Zahl |
+| E12 | Begleiter | Kalender-Feld „Begleiter“ (zusätzliche Personen eines Teilnehmers, keine Hunter-Pets); in Raid-Termin „maximale Begleiter“ = 0. **Erweitert 2026-12-14 (Weg B, „Ja E12 um die Empfehlung B erweitern“):** in Raid-Kategorien blendet das Paket das Feld immer aus und setzt die Zahl vor dem Senden auf 0 (`validate`, nur im Browser wirksam); sind trotzdem Begleiter eingetragen, zeigt das Roster sie am Eintrag und warnt, dass sie Plätze belegen |
 | E13 | Wer kennzeichnet | Bearbeitungsrecht des Termins (`$event->canEdit()`) und neues Gruppenrecht „Kann Raid-Roster verwalten“; Main/Off Tank zusätzlich der Raidleiter |
 | E14 | Vorgabe Raidleiter | keine Automatik, ausdrücklich setzen |
 | E15 | Raidleiter sagt ab | Kennzeichen bleibt, Roster warnt; wählbar nur Zusagen „ja“ |
@@ -95,7 +98,7 @@ Weitere Befunde (geprüft, Templates der Testinstanz):
   Rolle, Tank-Kennzeichen Main/Off, Zeit), `wcf1_lootandorder_raid_date` (Termin-Datum → Raidleiter, gesetzt von,
   Zeit). Keine Fremdschlüssel auf Kalender-Tabellen.
 - **Ablauf Anmeldung:** Template-Listener `eventDateParticipation` → eigenes Skript am `validate`-Ereignis merkt die
-  Auswahl → Kalender speichert → `MutationObserver` am `#calendarParticipationContainer` → eigener RPC-Endpunkt
+  Auswahl (und setzt in Raid-Kategorien die Begleiter auf 0, Feld ausgeblendet; E12) → Kalender speichert → `MutationObserver` am `#calendarParticipationContainer` → eigener RPC-Endpunkt
   speichert oder löscht je nach eigener Entscheidung (`getDecision()`) → Roster neu gerendert.
 - **Ablauf Kennzeichen:** Menü am Roster-Eintrag für Berechtigte → RPC-Endpunkt prüft Recht, Zusage „ja“ und bei
   Tank-Kennzeichen die Rolle Tank → speichern → Roster neu gerendert.
