@@ -161,10 +161,40 @@ mindestens 20 s, der Wartungsmodus blieb unberührt.
   einstellen“.
   - Gruppe „Offizier“ (id 6): `user.lootandorder.canManageRaidRoster` 0 → 1, mit `set-group-options.cjs`.
   - Nachgelesen nach dem Neuladen: Wert 1, 269 Felder, keine weiteren Änderungen.
-- **Noch offen, Entscheidung des Inhabers:**
-  - Rechte der Gruppen in den neuen Kalender-Kategorien (Termine anlegen, teilnehmen). Die Kategorien übernehmen
-    die Kalender-Vorgaben, geprüft wurde das nicht.
-  - Raid-Termine immer mit öffentlicher Teilnehmerliste anlegen (E18).
+- **Kategorie- und Gruppenrechte lesend geprüft (2026-12-14):** Auftrag „Prüfe die Kategorie-Rechte auf der Zielseite
+  lesend“. Konto `lao_bot`.
+  - Erlaubt waren nur die Anmeldung und die lesende ACL-Anfrage `loadAll` der Kategorie-Seiten, mit 20 s Abstand; 0
+    weitere Schreibanfragen.
+  - Benutzer-Einträge in den Rechten wären nur gezählt worden; es gab keine.
+  - **Kategorien:** „Tiefengrabhügel“, „Hyjalgipfel“, „Onyxias Hort“ und „Default Category“ haben keine eigenen
+    Rechte-Einträge (0 Gruppen, 0 Benutzer). Die Rechte-Optionen je Kategorie sind:
+    - „Kann Kategorie sehen“ (`canViewCategory`);
+    - „Kann Termine in Kategorie eintragen“ (`canUseCategory`);
+    - „Kann Termine aus dieser Kategorie exportieren“ (`canExportCategory`).
+
+    Die Raid-Kategorien verhalten sich damit wie „Default Category“. Wie der Kalender ohne Einträge auf die
+    Gruppenrechte zurückfällt, ist nicht im Quelltext nachgesehen.
+  - **Gruppenrechte des Kalenders** (1 = ja, 0 = nein, – = Option für die Gruppe nicht vorhanden):
+
+| Gruppe | Termine sehen | anlegen | ohne Freischaltung | eigene bearbeiten | eigene löschen | Teilnehmer hinzufügen | mod: bearbeiten | mod: Teilnehmerliste sehen | mod: moderieren | Raid-Roster verwalten |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Administratoren | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| Moderatoren | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 0 |
+| Offizier | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| Gildenmitglied | 1 | 1 | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
+| Registrierte Benutzer | 1 | 1 | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
+| Jeder | 1 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Gäste | 1 | – | – | – | – | – | – | – | – | 0 |
+
+  - **Folgen für Raid-Termine (aus den Werten geschlossen, nicht ausprobiert):**
+    - Jeder registrierte Benutzer, nicht nur Gildenmitglieder, darf Termine ohne Freischaltung anlegen. Da die
+      Raid-Kategorien keine eigenen Rechte haben, gilt das auch dort.
+    - Gäste dürfen Termine sehen. Ob sie bei öffentlicher Teilnehmerliste (E18) auch Teilnehmer und damit das
+      Roster mit Charakteren sehen, ist nicht geprüft.
+    - Moderatoren haben kein Recht „Raid-Roster verwalten“. Sie dürfen aber jeden Termin bearbeiten und können
+      damit über das Bearbeitungsrecht (E13) trotzdem kennzeichnen.
+  - Geändert wurde nichts. Ob die Raid-Kategorien eigene Rechte bekommen, entscheidet der Inhaber.
+- Raid-Termine immer mit öffentlicher Teilnehmerliste anlegen (E18).
 
 ## Versionshinweise 0.1.2 (2026-12-14)
 
