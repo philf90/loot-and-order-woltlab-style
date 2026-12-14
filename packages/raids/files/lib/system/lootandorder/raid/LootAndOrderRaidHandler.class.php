@@ -7,6 +7,7 @@ use wcf\data\lootandorder\character\CharacterList;
 use wcf\data\lootandorder\character\UserCharacterList;
 use wcf\data\lootandorder\raid\Raid;
 use wcf\system\cache\runtime\UserProfileRuntimeCache;
+use wcf\system\exception\NamedUserException;
 use wcf\system\lootandorder\GameData;
 use wcf\system\SingletonFactory;
 use wcf\system\WCF;
@@ -167,19 +168,8 @@ final class LootAndOrderRaidHandler extends SingletonFactory
         }
         $eventDateID = CalendarBridge::getEventDateID($eventDate);
 
-        $characterList = new UserCharacterList($userID);
-        $characterList->readObjects();
-        // E20: nur eigene Gildencharaktere ab der Mindeststufe der Vorlage (Reihenfolge: Main zuerst)
         $minLevel = $raid->getMinLevel();
-        /** @var list<Character> $characters */
-        $characters = \array_values(\array_filter(
-            $characterList->getObjects(),
-            static fn (Character $character): bool => RaidRoster::isEligibleCharacter(
-                (int)$character->level,
-                $character->guildRank !== null ? (int)$character->guildRank : null,
-                $minLevel
-            )
-        ));
+        $characters = $this->getEligibleCharacters($userID, $raid);
 
         $specializations = [];
         $classes = [];
@@ -248,6 +238,51 @@ final class LootAndOrderRaidHandler extends SingletonFactory
             $minLevel,
             $effects,
         );
+    }
+
+    /**
+     * Eigene Gildencharaktere ab der Mindeststufe der Vorlage (E20), Reihenfolge wie UserCharacterList (Main zuerst).
+     *
+     * @return list<Character>
+     */
+    public function getEligibleCharacters(int $userID, Raid $raid): array
+    {
+        if ($userID <= 0) {
+            return [];
+        }
+        $characterList = new UserCharacterList($userID);
+        $characterList->readObjects();
+        $minLevel = $raid->getMinLevel();
+
+        return \array_values(\array_filter(
+            $characterList->getObjects(),
+            static fn (Character $character): bool => RaidRoster::isEligibleCharacter(
+                (int)$character->level,
+                $character->guildRank !== null ? (int)$character->guildRank : null,
+                $minLevel
+            )
+        ));
+    }
+
+    /**
+     * Serverseitige Sperre der eigenen Zusage „ja“/„vielleicht“ im Kalender (E20 Punkt 5, ab 0.2.0): wirft eine
+     * NamedUserException, wenn das Termin-Datum ein Raid-Termin ist und der Benutzer keinen berechtigten Charakter hat.
+     * Außerhalb von Raid-Terminen oder ohne verfügbaren Kalender (Selbstprüfung) geschieht nichts.
+     *
+     * @throws NamedUserException
+     */
+    public function assertParticipationAllowed(int $eventDateID, int $userID): void
+    {
+        $eventDate = CalendarBridge::getEventDate($eventDateID);
+        $raid = $eventDate !== null ? $this->getRaid($eventDate) : null;
+        if ($raid === null || $this->getEligibleCharacters($userID, $raid) !== []) {
+            return;
+        }
+
+        throw new NamedUserException(WCF::getLanguage()->getDynamicVariable(
+            'wcf.lootandorder.raid.signup.error.noCharacter',
+            ['minLevel' => $raid->getMinLevel()]
+        ));
     }
 
     /**

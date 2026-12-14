@@ -37,6 +37,7 @@
 		<instruction type="userGroupOption">userGroupOption.xml</instruction>
 		<instruction type="templateListener">templateListener.xml</instruction>
 		<instruction type="cronjob">cronjob.xml</instruction>
+		<instruction type="eventListener">eventListener.xml</instruction>
 		<!-- nur bei der Installation: legt die drei Raid-Vorlagen an (danach gehören sie dem ACP) -->
 		<instruction type="script">acp/install_de.pf90.lootandorder.raids.php</instruction>
 	</instructions>
@@ -50,5 +51,6 @@
 		<instruction type="userGroupOption">userGroupOption.xml</instruction>
 		<instruction type="templateListener">templateListener.xml</instruction>
 		<instruction type="cronjob">cronjob.xml</instruction>
+		<instruction type="eventListener">eventListener.xml</instruction>
 	</instructions>
 </package>

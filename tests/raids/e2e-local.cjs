@@ -98,6 +98,18 @@ async function rpc(page, pathPart, body) {
   }), [pathPart, body]);
 }
 
+// Speichern wie der Kalender, aber ohne Dialog und Skript (umgeht die Prüfung im Browser): Ajax-Proxy des Core
+async function proxySave(page, eventDateID, decision) {
+  return page.evaluate(async ([id, d]) => {
+    const body = new URLSearchParams({ actionName: 'save', className: 'calendar\\data\\event\\date\\EventDateAction',
+      'objectIDs[0]': String(id), 'parameters[decision]': d, 'parameters[companions]': '0', 'parameters[username]': '' });
+    const r = await fetch('index.php?ajax-proxy/&t=' + window.SECURITY_TOKEN, { method: 'POST', body, credentials: 'same-origin',
+      headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+    const json = await r.json().catch(() => null);
+    return { status: r.status, message: json && (json.message || json.errorMessage) || '' };
+  }, [eventDateID, decision]);
+}
+
 async function openDialog(page) {
   await page.click('#stubParticipate');
   await page.waitForSelector('#stubSubmit');
@@ -250,7 +262,8 @@ async function submitDialog(page, expectSignup) {
   // Langsamer Kalender (wie auf der Testinstanz beobachtet): Der Zeitgeber (1 s) sendet, bevor der Kalender den
   // Container ersetzt; der MutationObserver darf dann keine zweite Anfrage auslösen, solange die erste läuft.
   const delay = (ms) => async (route) => { const response = await route.fetch(); await new Promise((r) => setTimeout(r, ms)); await route.fulfill({ response }); };
-  await page.route('**/stubcalendar/dates/*/save', delay(1500));
+  const isSave = (url) => url.href.includes('ajax-proxy');
+  await page.route(isSave, delay(1500));
   await page.route('**/lootandorder/raids/dates/*/signup', delay(3000));
   await openDialog(page);
   await page.selectOption('#eventDateParticipationDecision', 'yes');
@@ -260,7 +273,7 @@ async function submitDialog(page, expectSignup) {
   const slow = await submitDialog(page, true);
   await page.waitForTimeout(3000);
   page.off('request', countSignup);
-  await page.unroute('**/stubcalendar/dates/*/save');
+  await page.unroute(isSave);
   await page.unroute('**/lootandorder/raids/dates/*/signup');
   check('Langsamer Kalender: gespeichert mit genau einer Anfrage', slow.status === 200 && slow.body && slow.body.saved === true && signupRequests === 1, `${signupRequests}, ${JSON.stringify(slow)}`);
   check('Roster: TestAdmin als Tank', (await text(roster(page).locator('.lootAndOrderRaidRoster__group--tank'))).includes('TestAdmin'));
@@ -331,6 +344,11 @@ async function submitDialog(page, expectSignup) {
   check('Server: Gildencharakter unter Mindeststufe abgelehnt', lowLevel.status === 400, JSON.stringify(lowLevel));
   const noGuild = await rpc(member, `lootandorder/raids/dates/${SEED.raidDate}/signup`, { decision: 'maybe', role: 'damage', characterID: SEED.characters.memberMage, specializationID: 0 });
   check('Server: Charakter außerhalb der Gilde abgelehnt', noGuild.status === 400, JSON.stringify(noGuild));
+  // E20 Punkt 5: Zusage am Skript vorbei über den Ajax-Proxy – serverseitig gesperrt, Kalender speichert nichts
+  const bypass = await proxySave(member, SEED.raidDate, 'yes');
+  check('Server: Zusage ohne berechtigten Charakter am Skript vorbei gesperrt', bypass.status === 400 && bypass.message.includes('Stufe 60'), JSON.stringify(bypass));
+  await member.reload({ waitUntil: 'networkidle' });
+  check('Kalender: Entscheidung nach gesperrter Zusage unverändert „vielleicht“', (await text(roster(member).locator('.lootAndOrderRaidRoster__group--maybe'))).includes('RaidMember'));
   await openDialog(member);
   const notice = member.locator('#lootAndOrderRaidSignup woltlab-core-notice');
   check('Mitglied ohne berechtigten Charakter: Hinweis statt Auswahl', (await notice.count()) === 1
@@ -354,10 +372,10 @@ async function submitDialog(page, expectSignup) {
   check('Roster: TestAdmin nach Absage nicht mehr gelistet', (await roster(page).locator('.lootAndOrderRaidRoster__slot', { hasText: 'TestAdmin' }).count()) === 0);
   check('Kurzfassung: kein Main/Off Tank nach Absage', !(await text(summary(page))).includes('TestAdmin'));
 
-  // Die Ablehnungen oben (7× 400, 2× 403) meldet der Browser als „Failed to load resource“; genau diese, sonst nichts
+  // Die Ablehnungen oben (8× 400, 2× 403) meldet der Browser als „Failed to load resource“; genau diese, sonst nichts
   const rejected = errors.filter((e) => /Failed to load resource: .*status of (400|403)/.test(e));
   const unexpected = errors.filter((e) => !rejected.includes(e));
-  check('Ablehnungen: genau die erwarteten 9 (400/403)', rejected.length === 9 && expected400.length === 7, `${rejected.length}, davon 400: ${expected400.length}`);
+  check('Ablehnungen: genau die erwarteten 10 (400/403)', rejected.length === 10 && expected400.length === 8, `${rejected.length}, davon 400: ${expected400.length}`);
   check('keine unerwarteten JS-Fehler', unexpected.length === 0, unexpected.join(' | '));
   await browser.close();
   console.log(failed ? `${failed} check(s) FAILED` : 'all checks passed');

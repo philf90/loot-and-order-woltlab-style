@@ -4,7 +4,7 @@
 # Ausgabe:
 #   dist/raids/<paket>_v<version>.tar.gz   package.xml, files.tar (acp/, lib/, style/), templates.tar, acptemplates.tar,
 #                                          coreObject.xml, userGroupOption.xml, templateListener.xml, cronjob.xml,
-#                                          language/*.xml
+#                                          eventListener.xml, language/*.xml
 #   dist/raids/SHA256SUMS
 #
 # Zwischenstände in build/raids-stage/ (nicht versioniert). Prüft: XML gegen die WoltLab-XSDs 6.2.9 (Commit und
@@ -45,7 +45,7 @@ for k in ("RA_PACKAGE", "RA_VERSION", "RA_DATE", "RA_NAME", "RA_AUTHOR"):
     s = s.replace("@@" + k + "@@", os.environ[k])
 assert not re.search(r"@@[A-Z_]+@@", s), "unreplaced placeholder"
 open(sys.argv[2], "w", encoding="utf-8").write(s)' "$PKG/package.xml.in" "$STAGE/package/package.xml"
-cp "$PKG/coreObject.xml" "$PKG/userGroupOption.xml" "$PKG/templateListener.xml" "$PKG/cronjob.xml" "$STAGE/package/"
+cp "$PKG/coreObject.xml" "$PKG/userGroupOption.xml" "$PKG/templateListener.xml" "$PKG/cronjob.xml" "$PKG/eventListener.xml" "$STAGE/package/"
 cp "$PKG"/language/*.xml "$STAGE/package/language/"
 
 # 2) files.tar (PHP-Klassen, Bootstrap, Datenbank- und Installationsskript, style/*.scss), templates.tar, acptemplates.tar
@@ -65,6 +65,7 @@ declare -A XSD_SHA=(
 	[templateListener.xsd]=c19b69e497e90283f69c004d034daee7d8bdfd93810fa98a1a1793989c955966
 	[coreObject.xsd]=0d87478aef8cd74756cd4eb7e627ee36d26802690d5caf2fd1e88b79174a6acd
 	[cronjob.xsd]=e6f4c397ee291de2abf4687d9fb3db08c679bcad98ce074885ca60a3ba8a3f80
+	[eventListener.xsd]=28dcee0c697167d1dbb94c121b1adff9a708c49367b065af5daf27f621f0ed43
 )
 mkdir -p "$XSD_DIR"
 for f in "${!XSD_SHA[@]}"; do
@@ -79,6 +80,7 @@ xmllint --noout --schema "$XSD_DIR/userGroupOption.xsd" "$STAGE/package/userGrou
 xmllint --noout --schema "$XSD_DIR/templateListener.xsd" "$STAGE/package/templateListener.xml"
 xmllint --noout --schema "$XSD_DIR/coreObject.xsd" "$STAGE/package/coreObject.xml"
 xmllint --noout --schema "$XSD_DIR/cronjob.xsd" "$STAGE/package/cronjob.xml"
+xmllint --noout --schema "$XSD_DIR/eventListener.xsd" "$STAGE/package/eventListener.xml"
 for f in "$STAGE"/package/language/*.xml; do xmllint --noout --schema "$XSD_DIR/language.xsd" "$f"; done
 find "$STAGE/files" -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
 php -l tests/raids/raid-roster-test.php > /dev/null
@@ -194,6 +196,11 @@ for l in ET.parse(stage / "package/templateListener.xml").getroot().iter(W + "te
     for inc in re.findall(r"\{include file='([A-Za-z0-9_]+)'\}", l.find(W + "templatecode").text):
         assert (stage / "templates" / f"{inc}.tpl").is_file(), inc
 
+# Event-Listener und Cronjobs: Klassen vorhanden
+for xml_name, tag, field in (("eventListener.xml", "eventlistener", "listenerclassname"), ("cronjob.xml", "cronjob", "classname")):
+    for e in ET.parse(stage / "package" / xml_name).getroot().iter(W + tag):
+        cls = e.find(W + field).text
+        assert (stage / "files/lib" / (cls.split("\\", 1)[1].replace("\\", "/") + ".class.php")).is_file(), (xml_name, cls)
 # RPC-Endpunkte: jede Klasse unter system/endpoint ist im Bootstrap registriert
 boot = (stage / "files/lib/bootstrap/de.pf90.lootandorder.raids.php").read_text()
 endpoints = sorted(p.name[:-len(".class.php")] for p in (stage / "files/lib/system/endpoint").rglob("*.class.php"))
@@ -213,7 +220,7 @@ PY
 (cd "$STAGE/acptemplates" && "${TAR[@]}" -cf "$STAGE/package/acptemplates.tar" -- *.tpl)
 OUT="${RA_PACKAGE}_v${RA_VERSION}.tar.gz"
 rm -f "$OUTDIR"/*.tar.gz "$OUTDIR/SHA256SUMS"
-(cd "$STAGE/package" && "${TAR[@]}" -cf - package.xml files.tar templates.tar acptemplates.tar coreObject.xml userGroupOption.xml templateListener.xml cronjob.xml language | gzip -n -9 > "$OUTDIR/$OUT")
+(cd "$STAGE/package" && "${TAR[@]}" -cf - package.xml files.tar templates.tar acptemplates.tar coreObject.xml userGroupOption.xml templateListener.xml cronjob.xml eventListener.xml language | gzip -n -9 > "$OUTDIR/$OUT")
 (cd "$OUTDIR" && sha256sum "$OUT" > SHA256SUMS)
 stat -c '%s bytes' "$OUTDIR/$OUT"
 cat "$OUTDIR/SHA256SUMS"

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- E20 Punkt 5 (ab 0.2.0): serverseitige Sperre der eigenen Raid-Zusage ohne berechtigten Charakter (docs/raids-package.md) -->
+<data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/eventListener.xsd">
+	<import>
+		<eventlistener name="lootAndOrderRaidParticipation">
+			<environment>user</environment>
+			<eventclassname>wcf\action\AJAXProxyAction</eventclassname>
+			<eventname>execute</eventname>
+			<listenerclassname>wcf\system\event\listener\LootAndOrderRaidParticipationListener</listenerclassname>
+		</eventlistener>
+	</import>
+</data>
