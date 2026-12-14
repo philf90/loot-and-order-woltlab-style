@@ -178,6 +178,35 @@ Danach nur lesend geprüft.
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
 
+## 0.18.0 auf der Zielseite (2026-12-14)
+
+Freigabe des Inhabers (2026-12-14, wörtlich): „passt nach erster Sichtprüfung. Auch auf der Zielseite installieren.“
+Anmeldung `lao_bot`, `LO_POST_GAP_MS=20000`. Ausgegeben wurden nur Versionen, Zählwerte und Texte der Seite, keine
+Zugangsdaten.
+
+- **Vorab, nur lesend (15:29:46–15:29:58 UTC; nach der Anmeldung jede Anfrage außer GET/HEAD blockiert):**
+  - Paketliste: Stil 1.0.2 (Paket 9), Avatare 1.1.0 (Paket 10), Roster 0.17.1 (Paket 13), Bewerbungen 0.3.0 (Paket 14),
+    Trophäen 0.1.0 (Paket 15), Raid-Anmeldung 0.1.2 (Paket 17).
+  - ACP „Rezepte im Hintergrund“: 193 von 193 Rezepten mit deutschem Namen, 0 Gegenstände ohne Symbol.
+  - Seite „Rezepte“: HTTP 200, Spalten wie bisher, 50 Zeilen, keine Skriptfehler.
+- **Update 0.17.1 → 0.18.0 (15:30:26–15:32:58 UTC, Anmeldung 28 s nach der Vorabprüfung):**
+  - lokal gebautes Paket, SHA-256 `1afeaa86…faed02`, identisch mit dem lokal getesteten und auf der Testinstanz
+    installierten Archiv. Ein Archiv unter `releases/roster/0.18.0/` gibt es noch nicht (kein PR); der Build ist
+    reproduzierbar (zweimal byte-gleich), der CI-Build desselben Commits ist grün;
+  - `step=success`, alle POST HTTP 200, Paketliste 0.18.0, keine Seitenfehler;
+  - Abhängigkeiten unverändert (Core ≥ 6.2.9; Bewerbungen 0.3.0 brauchen Roster ≥ 0.16.0).
+- **Nachkontrolle, nur lesend (Start 15:33:23 UTC, 32 s nach dem letzten POST der Installation; nach der Anmeldung jede
+  Anfrage außer GET/HEAD blockiert, 0 POST):**
+  - Paketliste wie oben, Roster 0.18.0 (Paket 13).
+  - ACP „Rezepte im Hintergrund“: neue Beschreibung mit dem Tooltip-Schritt; offen 193 von 193 Rezepten mit deutschem
+    Namen, 0 Gegenstände ohne Symbol, **177 ohne Tooltip** (Cronjob braucht 8 Läufe, etwa 2 Stunden).
+  - Seite „Rezepte“: HTTP 200; Spalten Rezept, Gegenstand, Beruf, Bekannt bei, Anzahl; 50 Zeilen; noch 0 Schaltflächen
+    (erwartet bis zum ersten Lauf); neue Beschreibung sichtbar; Regel `lootAndOrderRecipe__iconButton` im ausgelieferten
+    `style-2.css`; keine Skriptfehler.
+- **Noch offen:** Kontrolle mit geladenen Tooltips; Veröffentlichung über PR (`releases/roster/0.18.0/`, Tag
+  `roster-v0.18.0`).
+- Keine Option geändert; Wartungsmodus nicht berührt.
+
 ## 0.18.0 auf der Testinstanz (2026-12-14)
 
 Freigabe des Inhabers (2026-12-14, wörtlich): „Ja, auf der Testinstanz installieren“.
