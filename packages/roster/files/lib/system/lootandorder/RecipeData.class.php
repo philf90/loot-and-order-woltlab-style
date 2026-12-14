@@ -98,6 +98,25 @@ final class RecipeData
         ];
     }
 
+    /**
+     * Tooltip des hergestellten Gegenstands aus der Antwort `/data/wow/item/{id}` (ab 0.18.0): ArmoryData::tooltip()
+     * auf `preview_item`, das denselben Aufbau hat wie ein Item aus `/equipment` (geprüft 2026-12-14 an den Antworten
+     * für 2679, 2849 und 3577, tests/fixtures/blizzard-forever/item-*.json). null, wenn die Antwort fehlt (404), zu
+     * einem anderen Gegenstand gehört oder der Tooltip keinen Namen hat.
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function parseItem(?array $response, int $itemID): ?array
+    {
+        $preview = $response['preview_item'] ?? null;
+        if (!\is_array($preview) || ($response['id'] ?? null) !== $itemID) {
+            return null;
+        }
+        $tooltip = ArmoryData::tooltip($preview);
+
+        return isset($tooltip['name']) ? $tooltip : null;
+    }
+
     private static function text(mixed $value, int $length): string
     {
         $value = ArmoryData::cleanText($value);

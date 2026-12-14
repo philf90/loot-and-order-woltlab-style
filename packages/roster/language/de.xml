@@ -146,9 +146,9 @@
 			<item name="wcf.acp.lootandorder.armoryRefresh.result.notConfigured"><![CDATA[API-Zugangsdaten fehlen]]></item>
 			<item name="wcf.acp.lootandorder.armoryRefresh.counts"><![CDATA[{#$checked} abgefragt: {#$updated} aktualisiert, {#$notFound} nicht gefunden oder mit anderer ID]]></item>
 			<item name="wcf.acp.lootandorder.recipeRefresh"><![CDATA[Rezepte im Hintergrund]]></item>
-			<item name="wcf.acp.lootandorder.recipeRefresh.description"><![CDATA[Alle 15 Minuten werden für Rezepte, die ein Gildenmitglied kennt, bis zu {#$batch} Namen mit Gegenstand und Reagenzien in der Forensprache bei Blizzard abgerufen, danach bis zu {#$iconBatch} fehlende oder ablaufende Symbole der hergestellten Gegenstände. Findet Blizzard ein Rezept nicht, folgt der nächste Versuch nach {#$notFoundRetryDays} Tagen.]]></item>
-			<item name="wcf.acp.lootandorder.recipeRefresh.counts"><![CDATA[{#$checked} Rezepte abgefragt: {#$updated} gespeichert, {#$notFound} nicht gefunden; {#$icons} {if $icons == 1}Symbol{else}Symbole{/if} gespeichert]]></item>
-			<item name="wcf.acp.lootandorder.recipeRefresh.backlogValue"><![CDATA[{#$loaded} von {#$total} Rezepten mit Namen in der Forensprache, {#$pending} noch offen; {#$iconsMissing} {if $iconsMissing == 1}Gegenstand{else}Gegenstände{/if} ohne aktuelles Symbol]]></item>
+			<item name="wcf.acp.lootandorder.recipeRefresh.description"><![CDATA[Alle 15 Minuten werden für Rezepte, die ein Gildenmitglied kennt, bis zu {#$batch} Namen mit Gegenstand und Reagenzien in der Forensprache bei Blizzard abgerufen, danach bis zu {#$iconBatch} fehlende oder ablaufende Symbole der hergestellten Gegenstände und bis zu {#$tooltipBatch} Tooltips von Gegenständen, die fehlen oder älter als {#$tooltipMaxAgeDays} Tage sind. Findet Blizzard ein Rezept nicht, folgt der nächste Versuch nach {#$notFoundRetryDays} Tagen.]]></item>
+			<item name="wcf.acp.lootandorder.recipeRefresh.counts"><![CDATA[{#$checked} Rezepte abgefragt: {#$updated} gespeichert, {#$notFound} nicht gefunden; {#$icons} {if $icons == 1}Symbol{else}Symbole{/if} gespeichert; {#$tooltips} {if $tooltips == 1}Tooltip{else}Tooltips{/if} gespeichert]]></item>
+			<item name="wcf.acp.lootandorder.recipeRefresh.backlogValue"><![CDATA[{#$loaded} von {#$total} Rezepten mit Namen in der Forensprache, {#$pending} noch offen; {#$iconsMissing} {if $iconsMissing == 1}Gegenstand{else}Gegenstände{/if} ohne aktuelles Symbol, {#$tooltipsMissing} ohne Tooltip]]></item>
 			<item name="wcf.acp.lootandorder.armoryRefresh.backlogValue"><![CDATA[{#$due} {if $due == 1}Charakter{else}Charaktere{/if} ohne Armory-Daten oder mit Daten älter als {#$refreshMinutes} Minuten]]></item>
 		</category>
 		<category name="wcf.user.menu">
@@ -264,13 +264,14 @@
 			<item name="wcf.lootandorder.professions.description"><![CDATA[Berufe aller Mitglieder der Gilde laut Battle.net, mit der Fertigkeit der aktuellen Stufe. Die Daten kommen aus der Armory und werden etwa alle 45 Minuten aufgefrischt. Bei vielen Charakteren stehen die ersten drei; „weitere“ zeigt den Rest.]]></item>
 			<item name="wcf.lootandorder.professions.lastUpdate"><![CDATA[Letzter Armory-Abruf:]]></item>
 			<item name="wcf.lootandorder.recipe"><![CDATA[Rezept]]></item>
+			<item name="wcf.lootandorder.recipe.showItem"><![CDATA[Details zu „{$name}“ anzeigen]]></item>
 			<item name="wcf.lootandorder.recipe.search"><![CDATA[Rezept oder Gegenstand]]></item>
 			<item name="wcf.lootandorder.recipe.item"><![CDATA[Gegenstand]]></item>
 			<item name="wcf.lootandorder.recipe.knownBy"><![CDATA[Bekannt bei]]></item>
 			<item name="wcf.lootandorder.recipe.knownBy.more"><![CDATA[und {#$count} weitere]]></item>
 			<item name="wcf.lootandorder.recipe.knownCount"><![CDATA[Anzahl]]></item>
 			<item name="wcf.lootandorder.recipe.pending"><![CDATA[Noch nicht geladen]]></item>
-			<item name="wcf.lootandorder.recipes.description"><![CDATA[Rezepte, die Mitglieder der Gilde laut Battle.net kennen, mit dem hergestellten Gegenstand und den Reagenzien. Die Suche findet Rezepte und Gegenstände. Die Daten kommen aus der Armory; neue Rezepte erscheinen zuerst mit englischem Namen, der deutsche Name wird im Hintergrund nachgeladen. Bei vielen Charakteren stehen die ersten drei; „weitere“ zeigt den Rest.]]></item>
+			<item name="wcf.lootandorder.recipes.description"><![CDATA[Rezepte, die Mitglieder der Gilde laut Battle.net kennen, mit dem hergestellten Gegenstand und den Reagenzien. Die Suche findet Rezepte und Gegenstände. Die Daten kommen aus der Armory; neue Rezepte erscheinen zuerst mit englischem Namen, der deutsche Name wird im Hintergrund nachgeladen. Bei vielen Charakteren stehen die ersten drei; „weitere“ zeigt den Rest. Das Symbol zeigt die Werte des Gegenstands wie in der Armory (Maus darüber oder antippen).]]></item>
 			<item name="wcf.lootandorder.recipes.progress"><![CDATA[Deutsche Namen: {#$loaded} von {#$total} geladen]]></item>
 			<item name="wcf.lootandorder.recipes.noData"><![CDATA[Noch keine Rezeptdaten. Sie erscheinen, sobald die Armory der Gildenmitglieder abgerufen wurde (im Hintergrund alle 15 Minuten).]]></item>
 			<item name="wcf.lootandorder.professions.recipes"><![CDATA[Wer kann was herstellen? Zur Rezeptsuche]]></item>
