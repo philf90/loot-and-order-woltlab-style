@@ -1,0 +1,43 @@
+{* Ein Eintrag im Raid-Roster. Variablen: $lootAndOrderRaidRoster (RaidRosterView), $lootAndOrderRaidEntry
+   (RaidRosterEntry). Kennzeichen RL/MT/OT nur bei Zusagen „ja“ (RaidRoster::build); Aktionen nur für Berechtigte. *}
+<li class="lootAndOrderRaidRoster__slot{if $lootAndOrderRaidEntry->decision == 'maybe'} lootAndOrderRaidRoster__slot--maybe{/if}">
+	<span class="lootAndOrderRaidRoster__who">
+		{user object=$lootAndOrderRaidEntry->profile type='avatar24' ariaHidden='true' tabindex='-1'}
+		{user object=$lootAndOrderRaidEntry->profile}
+		{if $lootAndOrderRaidEntry->isLeader}<span class="badge lootAndOrderRaidBadge lootAndOrderRaidBadge--leader" title="{lang}wcf.lootandorder.raid.leader{/lang}">{lang}wcf.lootandorder.raid.leader.short{/lang}</span>{/if}
+		{if $lootAndOrderRaidEntry->tankMark == 'main'}<span class="badge lootAndOrderRaidBadge lootAndOrderRaidBadge--main" title="{lang}wcf.lootandorder.raid.mainTank{/lang}">{lang}wcf.lootandorder.raid.mainTank.short{/lang}</span>{/if}
+		{if $lootAndOrderRaidEntry->tankMark == 'off'}<span class="badge lootAndOrderRaidBadge lootAndOrderRaidBadge--off" title="{lang}wcf.lootandorder.raid.offTank{/lang}">{lang}wcf.lootandorder.raid.offTank.short{/lang}</span>{/if}
+		{if $lootAndOrderRaidEntry->companions}<span class="badge lootAndOrderRaidBadge lootAndOrderRaidBadge--companions">{lang count=$lootAndOrderRaidEntry->companions}wcf.lootandorder.raid.roster.companions{/lang}</span>{/if}
+	</span>
+	{if $lootAndOrderRaidEntry->character !== null || $lootAndOrderRaidEntry->decision == 'maybe'}
+		<small class="lootAndOrderRaidRoster__character">
+			{if $lootAndOrderRaidEntry->decision == 'maybe' && $lootAndOrderRaidEntry->role !== null}{lang}wcf.lootandorder.role.{$lootAndOrderRaidEntry->role}{/lang}{if $lootAndOrderRaidEntry->character !== null} · {/if}{/if}
+			{if $lootAndOrderRaidEntry->character !== null}{$lootAndOrderRaidEntry->character->getTitle()} · {$lootAndOrderRaidEntry->character->getClassName()}{if $lootAndOrderRaidEntry->specializationName !== ''} · {$lootAndOrderRaidEntry->specializationName}{/if}{/if}
+		</small>
+	{/if}
+	{if $lootAndOrderRaidRoster->hasMarkActions($lootAndOrderRaidEntry)}
+		<div class="dropdown lootAndOrderRaidRoster__actions">
+			<button type="button" class="dropdownToggle button small jsTooltip" title="{lang}wcf.lootandorder.raid.mark.actions{/lang}" aria-label="{lang}wcf.lootandorder.raid.mark.actions{/lang}">{icon name='ellipsis-vertical'}</button>
+			<ul class="dropdownMenu">
+				{if $lootAndOrderRaidRoster->canManage}
+					{if $lootAndOrderRaidEntry->isLeader}
+						<li><a href="#" role="button" data-lootandorder-raid-mark="leader" data-user-id="0" data-event-date-id="{$lootAndOrderRaidRoster->eventDateID}">{lang}wcf.lootandorder.raid.mark.leader.remove{/lang}</a></li>
+					{else}
+						<li><a href="#" role="button" data-lootandorder-raid-mark="leader" data-user-id="{$lootAndOrderRaidEntry->userID}" data-event-date-id="{$lootAndOrderRaidRoster->eventDateID}">{lang}wcf.lootandorder.raid.mark.leader.set{/lang}</a></li>
+					{/if}
+				{/if}
+				{if $lootAndOrderRaidEntry->role == 'tank' && $lootAndOrderRaidRoster->canSetTankMarks}
+					{if $lootAndOrderRaidEntry->tankMark != 'main'}
+						<li><a href="#" role="button" data-lootandorder-raid-mark="main" data-user-id="{$lootAndOrderRaidEntry->userID}" data-event-date-id="{$lootAndOrderRaidRoster->eventDateID}">{lang}wcf.lootandorder.raid.mark.main.set{/lang}</a></li>
+					{/if}
+					{if $lootAndOrderRaidEntry->tankMark != 'off'}
+						<li><a href="#" role="button" data-lootandorder-raid-mark="off" data-user-id="{$lootAndOrderRaidEntry->userID}" data-event-date-id="{$lootAndOrderRaidRoster->eventDateID}">{lang}wcf.lootandorder.raid.mark.off.set{/lang}</a></li>
+					{/if}
+					{if $lootAndOrderRaidEntry->tankMark != ''}
+						<li><a href="#" role="button" data-lootandorder-raid-mark="none" data-user-id="{$lootAndOrderRaidEntry->userID}" data-event-date-id="{$lootAndOrderRaidRoster->eventDateID}">{lang}wcf.lootandorder.raid.mark.tank.remove{/lang}</a></li>
+					{/if}
+				{/if}
+			</ul>
+		</div>
+	{/if}
+</li>

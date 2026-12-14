@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Raid-Anmeldung mit Rolle im Kalender (O1, Plan und Entscheidungen E1–E17: docs/raids-plan.md; Paket:
+     docs/raids-package.md). Ändert keine Dateien des Kalenders oder des Core; Erweiterung nur über Template-Listener,
+     ein Core-Objekt für Templates und eigene RPC-Endpunkte. -->
+<package name="@@RA_PACKAGE@@" xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/package.xsd">
+	<packageinformation>
+		<packagename><![CDATA[@@RA_NAME@@]]></packagename>
+		<packagedescription><![CDATA[Anmeldung zu Raid-Terminen im Kalender mit Charakter, Spezialisierung und Rolle; Raid-Roster mit offenen und belegten Plätzen, Raidleiter, Main Tank und Off Tanks.]]></packagedescription>
+		<packagedescription language="en"><![CDATA[Sign-up for raid events in the calendar with character, specialization and role; raid roster with open and filled slots, raid leader, main tank and off tanks.]]></packagedescription>
+		<version>@@RA_VERSION@@</version>
+		<date>@@RA_DATE@@</date>
+		<license><![CDATA[MIT (LICENSE). World of Warcraft ist eine Marke von Blizzard Entertainment; kein Bezug zu Blizzard.]]></license>
+		<license language="en"><![CDATA[MIT (LICENSE). World of Warcraft is a trademark of Blizzard Entertainment; not affiliated with Blizzard.]]></license>
+	</packageinformation>
+	<authorinformation>
+		<author><![CDATA[@@RA_AUTHOR@@]]></author>
+	</authorinformation>
+	<requiredpackages>
+		<!-- RPC-Endpunkte, Grid Views, TI18nDatabaseObjectAction: geprüft gegen 6.2.9 -->
+		<requiredpackage minversion="6.2.9">com.woltlab.wcf</requiredpackage>
+		<!-- Template-Events und Skript-Ereignis „validate“ des Kalenders: auf der Testinstanz mit 6.2.9 gelesen -->
+		<requiredpackage minversion="6.2.9">com.woltlab.calendar</requiredpackage>
+		<!-- Charaktere, Spezialisierung und Rolle (GameData, UserCharacterList, Sprachvariablen und Rollen-Symbole) -->
+		<requiredpackage minversion="0.17.1">de.pf90.lootandorder.roster</requiredpackage>
+	</requiredpackages>
+	<excludedpackages>
+		<excludedpackage version="7.0.0 Alpha 1">com.woltlab.wcf</excludedpackage>
+		<excludedpackage version="7.0.0 Alpha 1">com.woltlab.calendar</excludedpackage>
+	</excludedpackages>
+	<instructions type="install">
+		<instruction type="file">files.tar</instruction>
+		<instruction type="database">acp/database/install_de.pf90.lootandorder.raids.php</instruction>
+		<instruction type="template">templates.tar</instruction>
+		<instruction type="acpTemplate">acptemplates.tar</instruction>
+		<instruction type="language">language/*.xml</instruction>
+		<instruction type="coreObject">coreObject.xml</instruction>
+		<instruction type="userGroupOption">userGroupOption.xml</instruction>
+		<instruction type="templateListener">templateListener.xml</instruction>
+		<!-- nur bei der Installation: legt die drei Raid-Vorlagen an (danach gehören sie dem ACP) -->
+		<instruction type="script">acp/install_de.pf90.lootandorder.raids.php</instruction>
+	</instructions>
+	<instructions type="update" fromversion="0.*">
+		<instruction type="file">files.tar</instruction>
+		<instruction type="database">acp/database/install_de.pf90.lootandorder.raids.php</instruction>
+		<instruction type="template">templates.tar</instruction>
+		<instruction type="acpTemplate">acptemplates.tar</instruction>
+		<instruction type="language">language/*.xml</instruction>
+		<instruction type="coreObject">coreObject.xml</instruction>
+		<instruction type="userGroupOption">userGroupOption.xml</instruction>
+		<instruction type="templateListener">templateListener.xml</instruction>
+	</instructions>
+</package>
