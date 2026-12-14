@@ -1331,7 +1331,9 @@ unveröffentlicht, und dort Import und Darstellung prüfen?“, Antwort des Inha
 
 Angelegt: Artikel 3, 4, 5 (Status „nicht veröffentlicht“, Kategorie 6), Medien 3–36 (Benutzer `claude_test`).
 Entfernen: Artikel im ACP löschen (Papierkorb, dann endgültig), danach Medien 3–36 in der Medienliste löschen.
-Befund Stil: Tabellenkopf in Artikeln Kontrast 1,2 : 1 (README, „Stand auf der Testinstanz“).
+Befund Stil: Tabellenkopf in Artikeln Kontrast 1,2 : 1 (README, „Stand auf der Testinstanz“). Behoben in Stil 1.0.5,
+auf der Testinstanz installiert 2026-12-14 20:33–20:35 UTC (Paket 14: 1.0.4 → 1.0.5, Freigabe „Ja“). Danach
+Tabellenkopf in Artikel 3–5 = 8,70 : 1 und QS als Gast 60/60 ohne Befund (`docs/release-notes.md`, 1.0.5).
 
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
