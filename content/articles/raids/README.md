@@ -132,11 +132,27 @@ in Core-Dateien:
 Angelegt mit Freigabe des Projektverantwortlichen („Ja“ auf die Frage, die Artikel samt Bildern auf der Testinstanz
 unveröffentlicht anzulegen und dort zu prüfen). Protokoll: `docs/development-environment.md` §5c-38.
 
+Veröffentlicht am 2026-12-14 um 21:26 UTC (Auftrag „Raid guides auf der testinstanz veröffentlichen“) mit
+`scripts/testenv/publish-articles.cjs`. Das Skript nutzt die Core-Aktion `ArticleAction::publish`, wie der Knopf
+„Veröffentlichen“. Der Inhalt bleibt unverändert, das Datum ist der Zeitpunkt der Veröffentlichung, Beobachter der
+Kategorie werden benachrichtigt. Danach als Gast (nur lesend, jeder POST gesperrt) bei 1440 px und auf dem iPhone 13:
+
+- Alle drei Artikel HTTP 200, in Artikelliste und Kategorie „Dungeons & Raids“ sichtbar, ohne Abzeichen
+  „Unveröffentlicht“.
+- Bilder 3/3, 13/13, 18/18 geladen, jedes mit Alternativtext und Lightbox; Tabellen 2/10/14; Spoiler 1/5/13.
+- Tabellenköpfe 9/39/57, alle `rgb(216,188,148)` auf `rgb(36,34,34)` (Stil 1.0.5).
+- Kein seitliches Scrollen, keine Skript- oder HTTP-Fehler. Im ersten Durchlauf lieferte der Server einige
+  JavaScript-Dateien und eine Rahmengrafik mit HTTP 502. Danach kamen die Dateien bei Einzelabrufen mit 200, und eine
+  Wiederholung war ohne Fehler. Ursache serverseitig, nicht geklärt.
+- QS mit `check-frontend.cjs`: Dashboard, Artikelliste, Kategorie 6 und die drei Guides × 5 Breiten = 30 Läufe,
+  27 ohne Befund. Die 3 Befunde lauten „Failed to load resource: net::ERR_FAILED“; es wurden genau 3 POSTs gesperrt
+  (Seite der einzelnen Anfrage in diesem Lauf nicht protokolliert).
+
 | Artikel | ID | Medien | Teaser-Bild | Status |
 |---|---:|---|---:|---|
-| Raid-Guide: Onyxias Hort (WoW Forever) | 3 | 3–5 | 3 | nicht veröffentlicht |
-| Raid-Guide: Tiefengrabhügel (WoW Forever) | 4 | 6–18 | 6 | nicht veröffentlicht |
-| Raid-Guide: Hyjalgipfel (WoW Forever) | 5 | 19–36 | 19 | nicht veröffentlicht |
+| Raid-Guide: Onyxias Hort (WoW Forever) | 3 | 3–5 | 3 | veröffentlicht 2026-12-14 |
+| Raid-Guide: Tiefengrabhügel (WoW Forever) | 4 | 6–18 | 6 | veröffentlicht 2026-12-14 |
+| Raid-Guide: Hyjalgipfel (WoW Forever) | 5 | 19–36 | 19 | veröffentlicht 2026-12-14 |
 
 Prüfung nur lesend (jede POST-Anfrage außer der Anmeldung blockiert):
 
