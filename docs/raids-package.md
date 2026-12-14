@@ -439,9 +439,13 @@ Kalender die Teilnahme speichert. Alle Schreibanfragen mit mindestens 20 s Absta
 - **Nicht sicher belegt:** Dass der Listener (und nicht eine vorgelagerte Sperre des Webservers) die Speicherung
   verhindert hat. Ein Gegenbeweis bräuchte eine erfolgreiche Schreibprobe (z. B. „nein“), die die Zusage von
   `claude_test` auf „nein“ setzt; ohne berechtigten Charakter lässt sie sich mit 0.2.0 nicht wieder auf „ja“
-  zurückstellen. Nicht gemacht. Lokal ist die Sperre mit HTTP 400 und Meldung belegt (e2e).
-- **Nicht geprüft:** Anmeldung mit berechtigtem Charakter (kein Testkonto hat einen Gildencharakter ab Stufe 60),
-  „nein“ ohne berechtigten Charakter, Lauf des Cronjobs.
+  zurückstellen. Nicht gemacht. Lokal ist die Sperre mit HTTP 400 und Meldung belegt (e2e). Dafür, dass der Listener
+  sperrt, spricht: Mit 0.1.0 hat derselbe Webserver dieselbe Anfrage (Ajax-Proxy, `EventDateAction`, `save`) von
+  `claude_test` mit „ja“ und mit „vielleicht“ durchgelassen und gespeichert (s. „0.1.0 auf der Testinstanz“). Woher die
+  403-Seite genau kommt (Webserver-Regel für Fehlerantworten oder vorgeschaltete Sperre), ist nicht geklärt.
+- **Nicht geprüft:** Anmeldung mit berechtigtem Charakter (kein Testkonto hat einen Gildencharakter ab Stufe 60; laut
+  Inhaber gibt es am 2026-12-14 noch keinen Charakter der Stufe 60), „nein“ ohne berechtigten Charakter, Lauf des
+  Cronjobs.
 
 ## Versionshinweise 0.1.2 (2026-12-14)
 
