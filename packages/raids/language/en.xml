@@ -53,7 +53,7 @@
 			<item name="wcf.lootandorder.raid.roster.description"><![CDATA[{$raid}, {#$size} slots. Only confirmed sign-ups take slots.]]></item>
 			<item name="wcf.lootandorder.raid.roster.guide"><![CDATA[Guide]]></item>
 			<item name="wcf.lootandorder.raid.roster.count"><![CDATA[{#$count}/{#$target}]]></item>
-			<item name="wcf.lootandorder.raid.roster.open"><![CDATA[open]]></item>
+			<item name="wcf.lootandorder.raid.roster.open"><![CDATA[{#$count} {if $count == 1}slot{else}slots{/if} open]]></item>
 			<item name="wcf.lootandorder.raid.roster.noRole"><![CDATA[Confirmed without role]]></item>
 			<item name="wcf.lootandorder.raid.roster.maybe"><![CDATA[Maybe]]></item>
 			<item name="wcf.lootandorder.raid.roster.companions"><![CDATA[+{#$count} {if $count == 1}companion{else}companions{/if}]]></item>

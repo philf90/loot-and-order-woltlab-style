@@ -38,9 +38,9 @@
 					{foreach from=$lootAndOrderRaidGroup->entries item=lootAndOrderRaidEntry}
 						{include file='__lootAndOrderRaidRosterEntry'}
 					{/foreach}
-					{foreach from=$lootAndOrderRaidGroup->getOpenSlots() item=lootAndOrderRaidOpenSlot}
-						<li class="lootAndOrderRaidRoster__slot lootAndOrderRaidRoster__slot--open">{lang}wcf.lootandorder.raid.roster.open{/lang}</li>
-					{/foreach}
+					{if $lootAndOrderRaidGroup->open}
+						<li class="lootAndOrderRaidRoster__slot lootAndOrderRaidRoster__slot--open">{lang count=$lootAndOrderRaidGroup->open}wcf.lootandorder.raid.roster.open{/lang}</li>
+					{/if}
 				</ul>
 			</div>
 		{/foreach}

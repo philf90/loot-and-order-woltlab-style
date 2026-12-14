@@ -23,6 +23,8 @@ Stand (2026-12-14):
   Testinstanz“). Nicht abgenommen, nicht veröffentlicht.
 - **Massentest** mit 45 Testkonten auf einem 40er-Raid (Freigabe „Ja. Ergebnisse davon als Screenshots und Artefakt
   festhalten.“): 17/17 Prüfungen bestanden, Konten und Termin danach gelöscht (s. „Massentest auf der Testinstanz“).
+- **0.1.2** fasst offene Plätze je Rolle zu einer Zeile zusammen (Freigabe „Ja“ auf den Befund des Massentests; s.
+  „Versionshinweise 0.1.2“). Lokal getestet, nicht auf der Testinstanz installiert (braucht eine eigene Freigabe).
 
 ## Was das Paket tut
 
@@ -100,6 +102,35 @@ bei jedem Aufruf, ob es Folgendes gibt:
 - Kategorie-Objekttypen des Pakets `com.woltlab.calendar`.
 
 Fehlt etwas, zeigt das Paket nichts an und die Endpunkte lehnen ab. Der Kalender selbst läuft unverändert weiter.
+
+## Versionshinweise 0.1.2 (2026-12-14)
+
+Setzt den Befund des Massentests um (s. „Massentest auf der Testinstanz“). Freigabe des Inhabers: „Ja“ auf die Frage,
+die freien Plätze im Roster in einer neuen Version je Rolle zu einer Zeile zusammenzufassen.
+
+- **Offene Plätze in einer Zeile:** Statt einer Zeile „offen“ je freiem Platz zeigt jede Rollengruppe höchstens eine
+  Zeile, z. B. „27 Plätze offen“ oder „1 Platz offen“. Englisch: „27 slots open“, „1 slot open“.
+  - Ist eine Rolle voll oder überbelegt, entfällt die Zeile.
+  - Bei einem leeren 40er-Raid stehen damit 3 statt 40 Zeilen im Roster.
+- Geändert:
+  - Template `__lootAndOrderRaidRoster`;
+  - Sprachvariable `wcf.lootandorder.raid.roster.open` (jetzt mit Anzahl);
+  - `RaidRosterGroup::getOpenSlots()` entfernt, nicht mehr verwendet.
+- Keine Änderung an Datenbank, Rechten oder Skript. Update von 0.1.0 und 0.1.1 über `fromversion="0.*"`.
+- Paket (lokaler Build) 31 615 Byte, SHA-256 `742c7c0834b59cf9202ffe4cb6f86ec1c56cb85d061457cd9b1fd93711aba67d`.
+
+## Tests 0.1.2 (lokal, 2026-12-14)
+
+- **Build:** `scripts/build-raids.sh` ok.
+  - XML gültig, Logiktest 46/46.
+  - 71 Sprachvariablen in beiden Sprachen.
+  - SCSS kompiliert.
+- **Update 0.1.1 → 0.1.2** über das ACP: `step=success`, 0 Seitenfehler.
+- **`e2e-local.cjs`: 63/63 bestanden.** Zwei Prüfungen sind neu: Je Rollengruppe steht genau eine Zeile „N Plätze
+  offen“ (N = Soll − Zusagen) oder keine, wenn die Rolle voll ist.
+  - Vor der Anmeldung: Tank „2 Plätze offen“, Heiler „1 Platz offen“, Schaden „6 Plätze offen“.
+  - Nach der Anmeldung als Tank: Tank „1 Platz offen“.
+- **Darstellung:** auf Desktop (1440 px) und iPhone 13 kein waagerechter Überlauf, 0 JS-Fehler.
 
 ## Versionshinweise 0.1.1 (2026-12-14)
 
@@ -246,11 +277,11 @@ Browser gesperrt).
 Insgesamt 17/17 automatische Prüfungen bestanden. Damit ist der offene Punkt `$participantList` für 45 Teilnehmer
 geklärt: Der Kalender übergibt alle Teilnehmer, das Roster zählt vollständig.
 
-**Befund (Gestaltung, nicht umgesetzt):**
+**Befund (Gestaltung, in 0.1.2 umgesetzt):**
 - Jeder offene Platz steht als eigene Zeile im Roster. Bei 40 leeren Plätzen ist das Roster auf dem Desktop
   2054 px und auf dem iPhone 13 3671 px hoch.
-- Möglich wäre, offene Plätze je Rolle zu einer Zeile („27 offen“) zusammenzufassen. Dafür braucht es eine
-  Entscheidung des Inhabers.
+- Vorschlag: offene Plätze je Rolle zu einer Zeile („27 offen“) zusammenfassen. Der Inhaber hat ihn freigegeben
+  („Ja“); umgesetzt in 0.1.2 (s. „Versionshinweise 0.1.2“).
 
 **Screenshots und Bericht:** Artefakt „Raid-Paket: Massentest mit 45 Zusagen“ (privat, https://claude.ai/artifact/Ap3aQCC1t3RE6wGHtnwjBT).
 - Vier Bilder: Roster Desktop und iPhone 13, Teilnehmerliste des Kalenders, „Termin-Informationen“.
@@ -453,7 +484,10 @@ Category“).
   - Die Rolle bleibt aber für eine spätere Zusage erhalten.
 - **Gelöschte Termine:** Anmeldungen und Raidleiter zu gelöschten Termin-Daten bleiben in den Tabellen. Es gibt
   keinen Fremdschlüssel auf Kalender-Tabellen (Plan §5). Ein Aufräumen (z. B. per Cronjob) ist nicht Teil von 0.1.0.
-- **Große Raids auf dem Smartphone:** Bei 40 Spielern stehen bis zu 27 „offen“-Zeilen in der Spalte Schaden. Das ist
-  lang, aber lesbar. Gemessen im Massentest ohne Rollen: Roster 3671 px hoch auf dem iPhone 13, 2054 px auf dem
-  Desktop. Offene Plätze zusammenzufassen wäre eine Gestaltungsentscheidung für eine spätere Version.
+- **Große Raids auf dem Smartphone:**
+  - Bis 0.1.1 stand jeder freie Platz als eigene Zeile da, bei 40 Spielern bis zu 27 Zeilen in der Spalte Schaden.
+  - Im Massentest ohne Rollen war das Roster damit auf dem iPhone 13 3671 px hoch, auf dem Desktop 2054 px.
+  - Seit 0.1.2 steht je Rolle höchstens eine Zeile „N Plätze offen“.
+  - Die Zusagen ohne Rolle stehen weiter einzeln da: Bei 45 Konten sind das auf dem iPhone 23 Zeilen zu je zwei
+    Namen.
 - **Buff-Prüfung (E9):** geplant für 0.2.0.

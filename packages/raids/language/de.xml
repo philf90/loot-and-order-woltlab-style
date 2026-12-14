@@ -53,7 +53,7 @@
 			<item name="wcf.lootandorder.raid.roster.description"><![CDATA[{$raid}, {#$size} Plätze. Nur Zusagen belegen Plätze.]]></item>
 			<item name="wcf.lootandorder.raid.roster.guide"><![CDATA[Guide]]></item>
 			<item name="wcf.lootandorder.raid.roster.count"><![CDATA[{#$count}/{#$target}]]></item>
-			<item name="wcf.lootandorder.raid.roster.open"><![CDATA[offen]]></item>
+			<item name="wcf.lootandorder.raid.roster.open"><![CDATA[{#$count} {if $count == 1}Platz{else}Plätze{/if} offen]]></item>
 			<item name="wcf.lootandorder.raid.roster.noRole"><![CDATA[Zusage ohne Rolle]]></item>
 			<item name="wcf.lootandorder.raid.roster.maybe"><![CDATA[Vielleicht]]></item>
 			<item name="wcf.lootandorder.raid.roster.companions"><![CDATA[+{#$count} Begleiter]]></item>

@@ -31,14 +31,4 @@ final class RaidRosterGroup
     {
         return WCF::getLanguage()->get('wcf.lootandorder.role.' . $this->role);
     }
-
-    /**
-     * Platzhalter für offene Plätze (für {foreach} im Template).
-     *
-     * @return list<int>
-     */
-    public function getOpenSlots(): array
-    {
-        return $this->open > 0 ? \range(1, $this->open) : [];
-    }
 }

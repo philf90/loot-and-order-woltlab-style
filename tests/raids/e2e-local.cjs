@@ -50,6 +50,16 @@ const eventUrl = (id) => `${BASE}/index.php?stub-calendar-event/&id=${id}`;
 const roster = (page) => page.locator('[data-lootandorder-raid-part=roster]');
 const summary = (page) => page.locator('[data-lootandorder-raid-part=summary]');
 const slot = (page, user) => roster(page).locator('.lootAndOrderRaidRoster__slot', { hasText: user }).first();
+// 0.1.2: offene Plätze je Rolle in einer Zeile „N Plätze offen“ (Massentest auf der Testinstanz, 2026-12-14)
+async function openRows(page) {
+  return roster(page).locator('.lootAndOrderRaidRoster__group:not(.lootAndOrderRaidRoster__group--none):not(.lootAndOrderRaidRoster__group--maybe)').evaluateAll((groups) => groups.map((g) => {
+    const [count, target] = g.querySelector('.lootAndOrderRaidRoster__count').textContent.trim().split('/').map(Number);
+    const rows = [...g.querySelectorAll('.lootAndOrderRaidRoster__slot--open')].map((r) => r.textContent.replace(/\s+/g, ' ').trim());
+    const open = Math.max(0, target - count);
+    const want = open === 0 ? [] : [`${open} ${open === 1 ? 'Platz' : 'Plätze'} offen`];
+    return { ok: JSON.stringify(rows) === JSON.stringify(want), rows, want };
+  }));
+}
 
 // WoltLab schließt offene Dropdowns bei jedem Scroll-Ereignis (Ui/Dropdown/Simple.js, onScroll); Playwright scrollt
 // vor dem Klick, daher erst scrollen, kurz warten, dann klicken.
@@ -183,6 +193,8 @@ async function submitDialog(page, expectSignup) {
   check('Roster: Begleiter-Warnung', (await text(roster(page))).includes('Begleiter'));
   check('Roster: „vielleicht“ getrennt', (await text(roster(page).locator('.lootAndOrderRaidRoster__group--maybe'))).includes('RaidMember'));
   check('Kurzfassung: Belegung 2/10', (await text(summary(page))).includes('2/10'));
+  const open1 = await openRows(page);
+  check('Roster: offene Plätze je Rolle in einer Zeile', open1.length === 3 && open1.every((g) => g.ok), JSON.stringify(open1));
 
   await openDialog(page);
   check('Dialog: Rollenfelder vorhanden', (await page.locator('#lootAndOrderRaidRole').count()) === 1);
@@ -228,6 +240,8 @@ async function submitDialog(page, expectSignup) {
   check('Langsamer Kalender: gespeichert mit genau einer Anfrage', slow.status === 200 && slow.body && slow.body.saved === true && signupRequests === 1, `${signupRequests}, ${JSON.stringify(slow)}`);
   check('Roster: TestAdmin als Tank', (await text(roster(page).locator('.lootAndOrderRaidRoster__group--tank'))).includes('TestAdmin'));
   check('Kurzfassung: Belegung 3/10 nach Anmeldung', (await text(summary(page))).includes('3/10'));
+  const open2 = await openRows(page);
+  check('Roster: offene Plätze nach Anmeldung neu gezählt', open2.length === 3 && open2.every((g) => g.ok), JSON.stringify(open2));
 
   const containerBefore = await page.locator('.dropdownMenuContainer > .dropdownMenu').count();
   check('Kennzeichen: Raidleiter setzen', (await mark(page, 'RaidHealer', 'Raidleiter')) === 200);
