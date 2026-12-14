@@ -88,6 +88,8 @@ $character = static function (int $blizzardID, string $name, int $classID, int $
                       VALUES ('eu', ?, ?, ?, 60, ?, 2, 'HORDE', ?)")->execute([$blizzardID, strtolower($name), $name, $classID, TIME_NOW]);
         $id = $db->getInsertID('wcf1_lootandorder_character', 'characterID');
     }
+    // lastUpdate = jetzt: sonst löscht der Roster-Cronjob den Charakter (30-Tage-Regel, CharacterStore::deleteExpired)
+    $db->prepare("UPDATE wcf1_lootandorder_character SET lastUpdate = ? WHERE characterID = ?")->execute([TIME_NOW, $id]);
     $db->prepare("REPLACE INTO wcf1_lootandorder_character_to_user (characterID, userID, verification, isMain, time, specializationID, role)
                   VALUES (?, ?, 'officer', ?, ?, ?, ?)")->execute([$id, $userID, $isMain ? 1 : 0, TIME_NOW, $spec, $role]);
 

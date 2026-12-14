@@ -14,8 +14,12 @@ Abschaltung, falls sie fehlen. Die Installation auf der Testinstanz braucht eine
 | Ausgabe | `dist/raids/` |
 | Lokaler Kalender-Ersatz für Tests | `tests/raids/stub-calendar/` (wird nie ausgeliefert) |
 
-Stand: **0.1.0 gebaut und lokal getestet (2026-12-14). Die Tests liefen gegen einen Kalender-Ersatz, nicht gegen den
-echten Kalender** (s. „Tests 0.1.0“). Noch nicht auf der Testinstanz, nicht abgenommen, nicht veröffentlicht.
+Stand (2026-12-14):
+- **0.1.0** lokal gegen einen Kalender-Ersatz getestet (s. „Tests 0.1.0“), dann auf der Testinstanz mit dem echten
+  Kalender installiert und getestet (Freigabe „Ja, auf der Testinstanz installieren und testen“; s. „0.1.0 auf der
+  Testinstanz“). Dort zwei Fehler gefunden.
+- **0.1.1** behebt beide (s. „Versionshinweise 0.1.1“), lokal getestet einschließlich Update von 0.1.0. Noch nicht auf
+  der Testinstanz (eigene Freigabe), nicht abgenommen, nicht veröffentlicht.
 
 ## Was das Paket tut
 
@@ -88,6 +92,82 @@ bei jedem Aufruf, ob es Folgendes gibt:
 - Kategorie-Objekttypen des Pakets `com.woltlab.calendar`.
 
 Fehlt etwas, zeigt das Paket nichts an und die Endpunkte lehnen ab. Der Kalender selbst läuft unverändert weiter.
+
+## Versionshinweise 0.1.1 (2026-12-14)
+
+Behebt zwei Fehler, die erst mit dem echten Kalender auf der Testinstanz sichtbar wurden (s. „0.1.0 auf der
+Testinstanz“):
+
+- **Roster-Listen eingerückt:** Im Kalender steht `afterMessageText` innerhalb von `div.section.htmlContent`. Dessen
+  Regeln für Text (`style/layout/global.scss` des Core: `ul` mit Rand 1em 0 1em 40px und Aufzählungszeichen, `h1`–`h6`
+  mit Rand 1.5em 0 1em, `p` mit Rand 1em 0) galten auch im Roster. Das Paket setzt sie innerhalb von
+  `.lootAndOrderRaidRoster` zurück.
+- **Anmeldung doppelt gesendet:** Der Zeitgeber (1 s) und der `MutationObserver` konnten beide eine Anfrage auslösen,
+  wenn das Speichern des Kalenders länger als 1 s dauert. Folgen hatte das keine (dieselben Daten zweimal
+  gespeichert), es war aber unnötig. Jetzt läuft höchstens eine Anfrage; ihre Antwort entscheidet über eine
+  Wiederholung, und eine inzwischen neu abgeschickte Auswahl wird danach gesendet.
+- Keine Änderung an Datenbank, Sprachvariablen oder Rechten. Update von 0.1.0 über `fromversion="0.*"`.
+- Paket (lokaler Build) 31 647 Byte, SHA-256 `6ff13827cce27b61120990d2458e697c94e9404b5eaf4c0f09c478105240fa85`.
+
+## Tests 0.1.1 (lokal, 2026-12-14)
+
+- Der Kalender-Ersatz bildet jetzt auch die Umgebung des Rosters nach (`div.section.htmlContent`, wie auf der
+  Testinstanz gesehen).
+- `tests/raids/e2e-local.cjs` hat drei neue Prüfungen:
+  - Roster ohne Listeneinzug innerhalb von `.htmlContent`, Kurzfassung in `dl.dataList`;
+  - genau eine Anmelde-Anfrage je Speichern;
+  - dasselbe bei langsamem Kalender: Der Test verzögert die Antwort des Kalenders um 1,5 s und die eigene um 3 s.
+- **Gegenprobe mit 0.1.0:** 59 bestanden, genau 2 fehlgeschlagen, nämlich Listeneinzug (`margin-left` 40px, `disc`)
+  und langsamer Kalender (2 Anfragen). Beide Befunde der Testinstanz sind damit lokal nachgestellt.
+- **Update 0.1.0 → 0.1.1** über das ACP: `step=success`, 0 Seitenfehler; 3 Vorlagen und die Kategorie-Zuordnung
+  bleiben erhalten; der Stil wird neu kompiliert.
+- Danach `e2e-local.cjs`: 61/61 bestanden.
+- Testdaten: `seed-local.php` setzt jetzt `lastUpdate` der Testcharaktere. Sonst löscht sie der Roster-Cronjob nach
+  der 30-Tage-Regel (`CharacterStore::deleteExpired`). Das trat nach einem Neustart des Containers auf und ist ein
+  Fehler der Testdaten, nicht des Pakets.
+
+## 0.1.0 auf der Testinstanz (2026-12-14)
+
+Freigabe des Inhabers: „Ja, auf der Testinstanz installieren und testen“. Konto `claude_test`, Schreibanfragen im
+Abstand von 20 s (`LO_POST_GAP_MS=20000`).
+
+**Vorher gelesen:** Core 6.2.9, Calendar 6.2.9, Roster 0.17.1 installiert, eine Kalender-Kategorie („Default
+Category“).
+
+**Installation:** `install-package.cjs` mit dem Archiv 0.1.0 (SHA-256 `bffeebd8…a52e`) → Paket 21, `step=success`,
+0 Seitenfehler.
+
+**Testdaten auf der Testinstanz:**
+- Kalender-Kategorie „Raids“, der Vorlage „Tiefengrabhügel“ zugeordnet.
+- Termin „Testraid Raid-Paket (Test, bitte ignorieren)“ (Termin-Datum 6), 15.12.2026 19:00–22:00, mit
+  Teilnehmerliste, Umentscheiden erlaubt, maximal 2 Begleiter. Die 2 Begleiter sind Absicht: Ohne das Paket würde der
+  Kalender das Feld anzeigen.
+- Kategorie und Termin sind noch vorhanden, für den Test von 0.1.1.
+
+**Ergebnisse mit dem echten Kalender** (21/21 im Browser, Skript im Arbeitsverzeichnis, nicht im Repository):
+
+| Prüfung | Ergebnis |
+|---|---|
+| Selbstprüfung | Paket aktiv: Die ACP-Seite zeigt keinen Hinweis „Kalender nicht verfügbar“, die Vorlage bietet die Kalender-Kategorien an. Damit sind Klasse, Methoden und Kategorie-Objekttypen bestätigt. |
+| Terminseite | Roster unter dem Termintext, Kurzfassung in „Termin-Informationen“ (`dl.plain.dataList`) |
+| Dialog | Abschnitt „Raid-Anmeldung“ im Dialog. Begleiter-Feld auch bei „ja“ und maximal 2 Begleitern ausgeblendet. `claude_test` hat keinen verknüpften Charakter, daher Hinweis und Rollenauswahl |
+| Prüfung | „ja“ ohne Rolle blockiert (Fehlermeldung, Dialog bleibt offen) |
+| Zusage als Tank | gespeichert (`saved:true`); Roster, Kurzfassung (1/10) und Teilnehmerliste des Kalenders ohne Neuladen aktualisiert. Damit ist bestätigt, dass der Kalender `#calendarParticipationContainer` ersetzt. Nach Neuladen: Tank 1/2 |
+| Kennzeichen | Raidleiter, Main Tank, Off Tank: jeweils 200, Abzeichen und Kurzfassung stimmen, Main Tank → Off Tank gibt den Main Tank frei |
+| Umentscheiden | Dialog mit gespeicherter Rolle vorbelegt; „vielleicht“ als Heiler gespeichert, steht unter „Vielleicht“, Tank 0/2; Off-Tank-Kennzeichen entfällt beim Rollenwechsel; Warnung „Raidleiter hat nicht (mehr) zugesagt“ |
+| Absage | Eintrag verschwindet; Raidleiter über den Link in der Warnung entfernt |
+| Browser | keine JS-Fehler |
+
+**Gefunden (behoben in 0.1.1):**
+- Listen im Roster eingerückt: `margin-left` 40px und `disc`, weil das Roster in `.htmlContent` steht. Der
+  Kalender-Ersatz hatte diese Umgebung nicht.
+- Jede Anmeldung wurde zweimal gesendet (Protokoll: 2× `signup` je Speichern, beide 200).
+
+**Nicht geprüft:**
+- **Rechte:** `$event->canEdit()` allein. `claude_test` ist Administrator und hat zugleich das Gruppenrecht
+  „Kann Raid-Roster verwalten“, das Ergebnis trennt die beiden Wege also nicht.
+- **Andere Benutzer:** Sicht eines Mitglieds ohne Recht, Anmeldung mit Charakter. Es gibt nur ein Testkonto.
+- **Viele Teilnehmer:** ob `$participantList` alle Teilnehmer enthält (seitenweises Laden).
 
 ## Versionshinweise 0.1.0 (2026-12-14)
 
@@ -217,14 +297,13 @@ Fehlt etwas, zeigt das Paket nichts an und die Endpunkte lehnen ab. Der Kalender
 
 ## Offen und Grenzen
 
-- **Echter Kalender:** nicht getestet; dafür ist die Testinstanz nötig, mit eigener Freigabe. Zu prüfen:
-  - ob `calendar\data\event\date\EventDate` mit `getEvent()`, `getDecision()` und `canViewParticipationList()` so
-    existiert (sonst schaltet sich das Paket ab, s. Selbstprüfung);
-  - `$event->canEdit()` und `$event->getCategory()`;
-  - ob `$participantList` im Template `event` vollständig ist oder seitenweise geladen wird. Bei Seiten fehlen im
+- **Echter Kalender:** Auf der Testinstanz bestätigt (0.1.0): Klasse und Methoden, Kategorie, Markup von
+  `eventData`, Ersetzen von `#calendarParticipationContainer`, der ganze Anmelde- und Kennzeichen-Ablauf. Offen sind:
+  - `$event->canEdit()` allein, ohne Gruppenrecht;
+  - die Sicht anderer Benutzer;
+  - ob `$participantList` bei vielen Teilnehmern vollständig ist oder seitenweise geladen wird. Bei Seiten fehlen im
     Roster Teilnehmer.
-  - die Markup-Umgebung von `eventData` und die Darstellung in der Seitenleiste;
-  - ob der Kalender `#calendarParticipationContainer` nach dem Speichern wirklich ersetzt.
+  - 0.1.1 auf der Testinstanz (eigene Freigabe).
 - **Nur im Browser wirksam:** Rollen-Pflicht und Begleiter = 0 hängen am Kalender-Skript. Wer den Kalender ohne dieses
   Skript bedient, umgeht beides. Das Roster zeigt solche Teilnehmer unter „ohne Rolle“ bzw. mit Begleiter-Warnung.
 - **Entscheidung über andere Wege:** Ändert sich die Entscheidung ohne das Skript, bleibt die gespeicherte Anmeldung

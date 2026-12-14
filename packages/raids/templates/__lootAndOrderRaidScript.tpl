@@ -17,6 +17,8 @@
 	let pending = null;
 	let attempts = 0;
 	let timer = undefined;
+	/* Höchstens eine Anfrage zugleich: Zeitgeber und MutationObserver können send() kurz nacheinander auslösen */
+	let inFlight = false;
 
 	function endpoint(eventDateId, action) {
 		return window.WSC_RPC_API_URL + "lootandorder/raids/dates/" + eventDateId + "/" + action;
@@ -150,13 +152,20 @@
 	}
 
 	function send() {
-		if (pending === null) {
+		if (pending === null || inFlight) {
+			/* läuft schon eine Anfrage, entscheidet deren Antwort über eine Wiederholung */
 			return;
 		}
 		const job = pending;
 		attempts++;
+		inFlight = true;
 		post(endpoint(job.eventDateId, "signup"), job.body).then(function (result) {
+			inFlight = false;
 			if (pending !== job) {
+				/* inzwischen neu abgesendet: den neuen Auftrag senden */
+				if (pending !== null) {
+					schedule(0);
+				}
 				return;
 			}
 			if (result && result.saved) {
@@ -168,6 +177,7 @@
 				pending = null;
 			}
 		}, function (error) {
+			inFlight = false;
 			pending = null;
 			throw error;
 		});

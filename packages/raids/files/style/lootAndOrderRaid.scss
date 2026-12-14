@@ -21,13 +21,33 @@
 	display: none;
 }
 
-.lootAndOrderRaidRoster__marks {
-	margin-bottom: 15px;
+/* Im Kalender steht das Roster innerhalb des Termintexts (afterMessageText in div.section.htmlContent, Testinstanz
+   2026-12-14). Dessen Regeln für Text (style/layout/global.scss: h1–h6 margin 1.5em 0 1em, ul margin 1em 0 1em 40px
+   und disc, p margin 1em 0) hier zurücksetzen; zwei Klassen schlagen „.htmlContent ul“. */
+.lootAndOrderRaidRoster {
+	.sectionTitle,
+	.sectionDescription {
+		margin: 0;
+	}
+
+	.lootAndOrderRaidRoster__groupTitle {
+		margin: 0 0 10px;
+	}
+
+	.lootAndOrderRaidRoster__list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.lootAndOrderRaidRoster__warnings {
+		list-style: disc;
+		margin: 0 0 0 20px;
+	}
 }
 
-.lootAndOrderRaidRoster__warnings {
-	list-style: disc;
-	margin-left: 20px;
+.lootAndOrderRaidRoster__marks {
+	margin-bottom: 15px;
 }
 
 .lootAndOrderRaidRoster__groups {

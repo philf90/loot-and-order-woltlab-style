@@ -172,6 +172,13 @@ async function submitDialog(page, expectSignup) {
 
   await page.goto(eventUrl(SEED.raidDate), { waitUntil: 'networkidle' });
   check('Raid-Termin: Roster und Kurzfassung', (await roster(page).count()) === 1 && (await summary(page).count()) === 1);
+  // wie im Kalender: Roster in .htmlContent, Kurzfassung in dl.dataList (Testinstanz 2026-12-14)
+  const listStyle = await roster(page).locator('.lootAndOrderRaidRoster__list').first().evaluate((e) => {
+    const c = getComputedStyle(e);
+    return { inHtmlContent: e.closest('.htmlContent') !== null, marginLeft: c.marginLeft, paddingLeft: c.paddingLeft, listStyle: c.listStyleType };
+  });
+  check('Roster in .htmlContent ohne Listeneinzug', listStyle.inHtmlContent && listStyle.marginLeft === '0px' && listStyle.paddingLeft === '0px' && listStyle.listStyle === 'none', JSON.stringify(listStyle));
+  check('Kurzfassung in dl.dataList', await summary(page).evaluate((e) => e.parentElement.matches('dl.dataList')));
   check('Roster: Heiler-Anmeldung aus dem Seed', (await text(slot(page, 'RaidHealer'))).includes('Testdruide'));
   check('Roster: Begleiter-Warnung', (await text(roster(page))).includes('Begleiter'));
   check('Roster: „vielleicht“ getrennt', (await text(roster(page).locator('.lootAndOrderRaidRoster__group--maybe'))).includes('RaidMember'));
@@ -194,8 +201,31 @@ async function submitDialog(page, expectSignup) {
   check('Prüfung: „ja“ ohne Rolle blockiert', (await page.locator('#stubDialog small.innerError').count()) === 1 && (await page.locator('#stubDialog').isVisible()));
 
   await page.selectOption('#lootAndOrderRaidRole', 'tank');
+  let signupRequests = 0;
+  const countSignup = (r) => { if (r.url().includes('/signup')) signupRequests++; };
+  page.on('request', countSignup);
   const saved = await submitDialog(page, true);
+  await page.waitForTimeout(2000);
+  page.off('request', countSignup);
   check('Speichern: Rolle gespeichert', saved.status === 200 && saved.body && saved.body.saved === true, JSON.stringify(saved));
+  check('Speichern: genau eine Anfrage', signupRequests === 1, `${signupRequests}`);
+
+  // Langsamer Kalender (wie auf der Testinstanz beobachtet): Der Zeitgeber (1 s) sendet, bevor der Kalender den
+  // Container ersetzt; der MutationObserver darf dann keine zweite Anfrage auslösen, solange die erste läuft.
+  const delay = (ms) => async (route) => { const response = await route.fetch(); await new Promise((r) => setTimeout(r, ms)); await route.fulfill({ response }); };
+  await page.route('**/stubcalendar/dates/*/save', delay(1500));
+  await page.route('**/lootandorder/raids/dates/*/signup', delay(3000));
+  await openDialog(page);
+  await page.selectOption('#eventDateParticipationDecision', 'yes');
+  await page.selectOption('#lootAndOrderRaidRole', 'tank');
+  signupRequests = 0;
+  page.on('request', countSignup);
+  const slow = await submitDialog(page, true);
+  await page.waitForTimeout(3000);
+  page.off('request', countSignup);
+  await page.unroute('**/stubcalendar/dates/*/save');
+  await page.unroute('**/lootandorder/raids/dates/*/signup');
+  check('Langsamer Kalender: gespeichert mit genau einer Anfrage', slow.status === 200 && slow.body && slow.body.saved === true && signupRequests === 1, `${signupRequests}, ${JSON.stringify(slow)}`);
   check('Roster: TestAdmin als Tank', (await text(roster(page).locator('.lootAndOrderRaidRoster__group--tank'))).includes('TestAdmin'));
   check('Kurzfassung: Belegung 3/10 nach Anmeldung', (await text(summary(page))).includes('3/10'));
 

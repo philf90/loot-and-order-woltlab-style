@@ -1,4 +1,4 @@
-{* TEST-STUB: Terminseite mit den Template-Events des Kalenders (eventData in einer <dl>, afterMessageText) *}
+{* TEST-STUB: Terminseite mit den Template-Events des Kalenders (eventData in dl.plain.dataList, afterMessageText in div.section.htmlContent) *}
 {include file='header'}
 
 <div class="section">
@@ -10,7 +10,8 @@
 	</dl>
 </div>
 
-<div class="section stubMessage">
+{* wie im Kalender (Testinstanz 2026-12-14): afterMessageText innerhalb von div.section.htmlContent *}
+<div class="section htmlContent stubMessage">
 	<p>Beschreibung des Termins.</p>
 	{event name='afterMessageText'}
 </div>
