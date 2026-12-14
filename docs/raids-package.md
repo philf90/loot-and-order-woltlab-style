@@ -18,8 +18,9 @@ Stand (2026-12-14):
 - **0.1.0** lokal gegen einen Kalender-Ersatz getestet (s. „Tests 0.1.0“), dann auf der Testinstanz mit dem echten
   Kalender installiert und getestet (Freigabe „Ja, auf der Testinstanz installieren und testen“; s. „0.1.0 auf der
   Testinstanz“). Dort zwei Fehler gefunden.
-- **0.1.1** behebt beide (s. „Versionshinweise 0.1.1“), lokal getestet einschließlich Update von 0.1.0. Noch nicht auf
-  der Testinstanz (eigene Freigabe), nicht abgenommen, nicht veröffentlicht.
+- **0.1.1** behebt beide (s. „Versionshinweise 0.1.1“), lokal getestet einschließlich Update von 0.1.0, auf der
+  Testinstanz als Update installiert und am selben Termin erneut getestet (Freigabe „Ja“; s. „0.1.1 auf der
+  Testinstanz“). Nicht abgenommen, nicht veröffentlicht.
 
 ## Was das Paket tut
 
@@ -125,6 +126,23 @@ Testinstanz“):
 - Testdaten: `seed-local.php` setzt jetzt `lastUpdate` der Testcharaktere. Sonst löscht sie der Roster-Cronjob nach
   der 30-Tage-Regel (`CharacterStore::deleteExpired`). Das trat nach einem Neustart des Containers auf und ist ein
   Fehler der Testdaten, nicht des Pakets.
+
+## 0.1.1 auf der Testinstanz (2026-12-14)
+
+Freigabe des Inhabers: „Ja“ (auf die Frage, das Update auf 0.1.1 zu installieren und den Ablauf am vorhandenen
+Testtermin erneut zu prüfen). Konto `claude_test`, Schreibanfragen im Abstand von 20 s.
+
+- **Update:** 0.1.0 → 0.1.1 (SHA-256 `6ff13827…fa85`) mit `install-package.cjs`, Paket 21, `step=success`,
+  0 Seitenfehler.
+- **Ablauf am Termin-Datum 6:** derselbe wie bei 0.1.0 und zusätzlich die beiden Fehler, 23/23 bestanden.
+  - Roster-Listen in `.htmlContent` ohne Einzug (`margin-left` 0px, `list-style` none); Gruppentitel ohne Textrand.
+  - Je Speichern genau eine Anmelde-Anfrage, bei Zusage, „vielleicht“ und Absage. Nach jeder Antwort wartet der Test
+    25 s, länger als der Abstand von 20 s, in dem eine zweite Anfrage käme. Protokoll: 3× `signup` bei 3 Speichervorgängen.
+  - Alle übrigen Prüfungen wie bei 0.1.0 bestanden; keine JS-Fehler.
+- **Darstellung (Screenshot mit gesetzten Kennzeichen):** Das Roster steht bündig zwischen Termintext und
+  Teilnehmerliste; die Abzeichen RL und MT erscheinen im Horde-Stil.
+- **Stand danach:** `claude_test` hat abgesagt, es ist kein Raidleiter gesetzt. Kategorie „Raids“ und Testtermin sind
+  noch vorhanden.
 
 ## 0.1.0 auf der Testinstanz (2026-12-14)
 
@@ -303,7 +321,6 @@ Category“).
   - die Sicht anderer Benutzer;
   - ob `$participantList` bei vielen Teilnehmern vollständig ist oder seitenweise geladen wird. Bei Seiten fehlen im
     Roster Teilnehmer.
-  - 0.1.1 auf der Testinstanz (eigene Freigabe).
 - **Nur im Browser wirksam:** Rollen-Pflicht und Begleiter = 0 hängen am Kalender-Skript. Wer den Kalender ohne dieses
   Skript bedient, umgeht beides. Das Roster zeigt solche Teilnehmer unter „ohne Rolle“ bzw. mit Begleiter-Warnung.
 - **Entscheidung über andere Wege:** Ändert sich die Entscheidung ohne das Skript, bleibt die gespeicherte Anmeldung
