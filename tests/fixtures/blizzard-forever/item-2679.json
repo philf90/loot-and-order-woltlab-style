@@ -1,0 +1,104 @@
+{
+ "_links": {
+  "self": {
+   "href": "https://eu.api.blizzard.com/data/wow/item/2679?namespace=static-1.60.1_70399-forever-eu"
+  }
+ },
+ "id": 2679,
+ "name": "Verkohltes Wolfsfleisch",
+ "quality": {
+  "type": "COMMON",
+  "name": "Verbreitet"
+ },
+ "level": 10,
+ "required_level": 1,
+ "media": {
+  "key": {
+   "href": "https://eu.api.blizzard.com/data/wow/media/item/2679?namespace=static-1.60.1_70399-forever-eu"
+  },
+  "id": 2679
+ },
+ "item_class": {
+  "key": {
+   "href": "https://eu.api.blizzard.com/data/wow/item-class/0?namespace=static-1.60.1_70399-forever-eu"
+  },
+  "name": "Verbrauchbar",
+  "id": 0
+ },
+ "item_subclass": {
+  "key": {
+   "href": "https://eu.api.blizzard.com/data/wow/item-class/0/item-subclass/5?namespace=static-1.60.1_70399-forever-eu"
+  },
+  "name": "Essen & Trinken",
+  "id": 5
+ },
+ "inventory_type": {
+  "type": "NON_EQUIP",
+  "name": "Nicht anlegbar"
+ },
+ "purchase_price": 20,
+ "sell_price": 5,
+ "max_count": 0,
+ "is_equippable": false,
+ "is_stackable": true,
+ "preview_item": {
+  "item": {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/item/2679?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "id": 2679
+  },
+  "quality": {
+   "type": "COMMON",
+   "name": "Verbreitet"
+  },
+  "name": "Verkohltes Wolfsfleisch",
+  "media": {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/media/item/2679?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "id": 2679
+  },
+  "item_class": {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/item-class/0?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Verbrauchbar",
+   "id": 0
+  },
+  "item_subclass": {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/item-class/0/item-subclass/5?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Essen & Trinken",
+   "id": 5
+  },
+  "inventory_type": {
+   "type": "NON_EQUIP",
+   "name": "Nicht anlegbar"
+  },
+  "spells": [
+   {
+    "spell": {
+     "key": {
+      "href": "https://eu.api.blizzard.com/data/wow/spell/433?namespace=static-1.60.1_70399-forever-eu"
+     },
+     "name": "Essen",
+     "id": 433
+    },
+    "description": "Benutzen: Stellt im Verlauf von 18 Sek. 72 Punkt(e) Gesundheit wieder her. Ihr müsst beim Essen sitzen bleiben. (1 Sek. Abklingzeit)"
+   }
+  ],
+  "sell_price": {
+   "value": 5,
+   "display_strings": {
+    "header": "Verkaufspreis:",
+    "gold": "0",
+    "silver": "0",
+    "copper": "5"
+   }
+  },
+  "is_subclass_hidden": true
+ },
+ "purchase_quantity": 1
+}

@@ -14,6 +14,7 @@ _footer.scss
 _forum.scss
 _threads.scss
 _messages.scss
+_articles.scss
 _forms.scss
 _buttons.scss
 _overlays.scss

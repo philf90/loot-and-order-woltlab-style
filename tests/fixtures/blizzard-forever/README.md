@@ -39,7 +39,7 @@ Bildadressen zusätzlich auf `…/character/0000/000/9000NN-<art>.<ext>`. Das Sk
 | `armory-specializations-mNN.json` | `…/specializations` |
 | `armory-professions-mNN.json` | `…/professions` (Berufsnamen kommen trotz `locale=de_DE` englisch) |
 | `armory-collections_mounts-mNN.json` | `…/collections/mounts` |
-| `item-media-274654.json` | `/data/wow/media/item/274654` (`static-forever-eu`; `/data/wow/item/{id}` liefert dort 404) |
+| `item-media-274654.json` | `/data/wow/media/item/274654` (`static-forever-eu`; `/data/wow/item/274654` liefert dort 404, auch im versionierten Namespace, geprüft 2026-12-14; andere Gegenstände liefern 200, siehe unten) |
 | `playable-class-media-1.json` | `/data/wow/media/playable-class/1` (`static-forever-eu`, 2026-12-11; ohne `_links`, sonst unverändert – Spieldaten, nichts Personenbezogenes). `/data/wow/media/playable-race/{id}` liefert dort 404 |
 
 Spezialisierungen (Roster 0.9.0): echte Antworten vom 2026-12-11 (`static-forever-eu`, inhaltlich unverändert und wie die übrigen Dateien eingerückt – Spieldaten,
@@ -75,3 +75,13 @@ keiner Antwort vor. Verwendet von `tests/roster/recipe-data-test.php` und `tests
 |---|---|
 | `recipes-de.json` | `/data/wow/recipe/{id}` für die 197 Rezepte, gesammelt als `{"recipes": [...]}`, nach ID sortiert |
 | `media-item-3577.json` | `/data/wow/media/item/3577` (hergestellter Gegenstand „Goldbarren“ aus Rezept 1846) |
+
+Gegenstands-Tooltips (Roster 0.18.0): echte Antworten vom 2026-12-14 (`locale=de_DE`, inhaltlich unverändert – Spieldaten,
+nichts Personenbezogenes). Der Tooltip steht in `preview_item` im selben Aufbau wie ein Item aus `/equipment`;
+`ArmoryData::tooltip()` liest ihn unverändert. Verwendet von `tests/roster/recipe-data-test.php`.
+
+| Datei | Abruf |
+|---|---|
+| `item-2679.json` | `/data/wow/item/2679` „Verkohltes Wolfsfleisch“ (`static-forever-eu`; Benutzen-Effekt) |
+| `item-2849.json` | `/data/wow/item/2849` „Bronzene Axt“ (`static-forever-eu`; Waffe mit Werten, Haltbarkeit, Stufe) |
+| `item-3577.json` | `/data/wow/item/3577` „Goldbarren“ (`static-1.60.1_70399-forever-eu`, der Namespace aus den Verweisen der Rezepte; Handwerkswaren) |

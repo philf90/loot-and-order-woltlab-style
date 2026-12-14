@@ -228,6 +228,31 @@ final class BlizzardApiClient
     }
 
     /**
+     * Mehrere Gegenstände gleichzeitig (`/data/wow/item/{id}`, statischer Namespace, in der angegebenen Sprache; der
+     * Tooltip steht in `preview_item` im selben Aufbau wie die Items aus `/equipment`, geprüft 2026-12-14 an den
+     * hergestellten Gegenständen 2679, 2849 und 3577, docs/blizzard-api-forever.md §5); null je Gegenstand bei 404.
+     * Ein anderer Fehler wirft eine BlizzardApiException (erst nach Abschluss aller Anfragen). Seit 0.18.0.
+     *
+     * @param list<int> $itemIDs
+     * @return array<int, ?array>
+     */
+    public function getItems(array $itemIDs, string $locale): array
+    {
+        $token = $this->getAppToken();
+        $requests = [];
+        foreach ($itemIDs as $itemID) {
+            $requests[(int)$itemID] = $this->buildGet(
+                '/data/wow/item/' . (int)$itemID,
+                self::getStaticNamespace(),
+                $token,
+                $locale
+            );
+        }
+
+        return $this->requestMany($requests);
+    }
+
+    /**
      * Medien mehrerer Klassen gleichzeitig (`/data/wow/media/playable-class/{id}`, statischer Namespace; Symbol unter
      * `assets[key=icon]`, geprüft 2026-12-11 für alle 9 Klassen von WoW Forever); null je Klasse bei 404. Seit 0.8.4.
      *

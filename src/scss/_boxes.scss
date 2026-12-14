@@ -27,6 +27,12 @@
 	--wcfStatusInfoText: #{$lo-parchment-ink};
 	--wcfStatusInfoLink: #{$lo-parchment-link};
 	--wcfStatusInfoLinkActive: #{$lo-parchment-ink};
+	// Überschriften im Boxinhalt, z. B. Kartentitel der Core-Box „Artikel“ im Inhaltsbereich
+	// (.entryCardList__item__title: color: var(--wcfContentHeadlineLink)); sonst hell auf Pergament (gemessen
+	// 1,33 : 1 auf der Testinstanz 2026-12-14). Gleiche Werte wie im Forenbeitrag (_messages.scss).
+	--wcfContentHeadlineText: #{$lo-parchment-ink};
+	--wcfContentHeadlineLink: #{$lo-parchment-ink};
+	--wcfContentHeadlineLinkActive: #{$lo-parchment-link};
 
 	border: 1px solid $lo-border-strong;
 	padding: $lo-box-parchment-padding;

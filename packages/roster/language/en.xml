@@ -146,9 +146,9 @@
 			<item name="wcf.acp.lootandorder.armoryRefresh.result.notConfigured"><![CDATA[API credentials missing]]></item>
 			<item name="wcf.acp.lootandorder.armoryRefresh.counts"><![CDATA[{#$checked} queried: {#$updated} refreshed, {#$notFound} not found or with a different ID]]></item>
 			<item name="wcf.acp.lootandorder.recipeRefresh"><![CDATA[Recipes in the background]]></item>
-			<item name="wcf.acp.lootandorder.recipeRefresh.description"><![CDATA[Every 15 minutes, for recipes known by a guild member, up to {#$batch} names with crafted item and reagents are fetched from Blizzard in the forum language, then up to {#$iconBatch} missing or expiring icons of crafted items. If Blizzard does not find a recipe, the next attempt follows after {#$notFoundRetryDays} days.]]></item>
-			<item name="wcf.acp.lootandorder.recipeRefresh.counts"><![CDATA[{#$checked} recipes queried: {#$updated} stored, {#$notFound} not found; {#$icons} {if $icons == 1}icon{else}icons{/if} stored]]></item>
-			<item name="wcf.acp.lootandorder.recipeRefresh.backlogValue"><![CDATA[{#$loaded} of {#$total} recipes with names in the forum language, {#$pending} still open; {#$iconsMissing} {if $iconsMissing == 1}item{else}items{/if} without a current icon]]></item>
+			<item name="wcf.acp.lootandorder.recipeRefresh.description"><![CDATA[Every 15 minutes, for recipes known by a guild member, up to {#$batch} names with crafted item and reagents are fetched from Blizzard in the forum language, then up to {#$iconBatch} missing or expiring icons of crafted items and up to {#$tooltipBatch} item tooltips that are missing or older than {#$tooltipMaxAgeDays} days. If Blizzard does not find a recipe, the next attempt follows after {#$notFoundRetryDays} days.]]></item>
+			<item name="wcf.acp.lootandorder.recipeRefresh.counts"><![CDATA[{#$checked} recipes queried: {#$updated} stored, {#$notFound} not found; {#$icons} {if $icons == 1}icon{else}icons{/if} stored; {#$tooltips} {if $tooltips == 1}tooltip{else}tooltips{/if} stored]]></item>
+			<item name="wcf.acp.lootandorder.recipeRefresh.backlogValue"><![CDATA[{#$loaded} of {#$total} recipes with names in the forum language, {#$pending} still open; {#$iconsMissing} {if $iconsMissing == 1}item{else}items{/if} without a current icon, {#$tooltipsMissing} without a tooltip]]></item>
 			<item name="wcf.acp.lootandorder.armoryRefresh.backlogValue"><![CDATA[{#$due} {if $due == 1}character{else}characters{/if} without armory data or with data older than {#$refreshMinutes} minutes]]></item>
 		</category>
 		<category name="wcf.user.menu">
@@ -264,13 +264,14 @@
 			<item name="wcf.lootandorder.professions.description"><![CDATA[Professions of all guild members according to Battle.net, with the skill of the current tier. The data comes from the armory and is refreshed about every 45 minutes. With many characters the first three are shown; “more” shows the rest.]]></item>
 			<item name="wcf.lootandorder.professions.lastUpdate"><![CDATA[Last armory fetch:]]></item>
 			<item name="wcf.lootandorder.recipe"><![CDATA[Recipe]]></item>
+			<item name="wcf.lootandorder.recipe.showItem"><![CDATA[Show details of “{$name}”]]></item>
 			<item name="wcf.lootandorder.recipe.search"><![CDATA[Recipe or item]]></item>
 			<item name="wcf.lootandorder.recipe.item"><![CDATA[Item]]></item>
 			<item name="wcf.lootandorder.recipe.knownBy"><![CDATA[Known by]]></item>
 			<item name="wcf.lootandorder.recipe.knownBy.more"><![CDATA[and {#$count} more]]></item>
 			<item name="wcf.lootandorder.recipe.knownCount"><![CDATA[Count]]></item>
 			<item name="wcf.lootandorder.recipe.pending"><![CDATA[Not loaded yet]]></item>
-			<item name="wcf.lootandorder.recipes.description"><![CDATA[Recipes known by guild members according to Battle.net, with the crafted item and the reagents. The search finds recipes and items. The data comes from the armory; new recipes first appear with their English name, the name in the forum language is loaded in the background. With many characters the first three are shown; “more” shows the rest.]]></item>
+			<item name="wcf.lootandorder.recipes.description"><![CDATA[Recipes known by guild members according to Battle.net, with the crafted item and the reagents. The search finds recipes and items. The data comes from the armory; new recipes first appear with their English name, the name in the forum language is loaded in the background. With many characters the first three are shown; “more” shows the rest. The icon shows the item’s stats as in the armory (hover or tap).]]></item>
 			<item name="wcf.lootandorder.recipes.progress"><![CDATA[Names in the forum language: {#$loaded} of {#$total} loaded]]></item>
 			<item name="wcf.lootandorder.recipes.noData"><![CDATA[No recipe data yet. It appears once the armory of the guild members has been fetched (in the background every 15 minutes).]]></item>
 			<item name="wcf.lootandorder.professions.recipes"><![CDATA[Who can craft what? Go to the recipe search]]></item>

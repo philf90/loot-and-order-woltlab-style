@@ -1,5 +1,79 @@
 # Versionshinweise – Loot & Order – Horde Edition
 
+## 1.0.4 (2026-12-14) – Artikel auf Pergament
+
+Stand: gebaut und auf der Testinstanz installiert und geprüft (2026-12-14, 1.0.3 → 1.0.4, Auftrag „Die Übersicht der
+Artikel und der Artikel selbst haben nicht den Pergament Hintergrund … Anpassung erforderlich.“); Zielseite:
+Projektverantwortlicher.
+
+| Datei | Größe | SHA-256 |
+|---|---|---|
+| `de.pf90.lootandorder.style_v1.0.4.tar.gz` (Paket, empfohlen) | 2 155 242 Byte | `6ce3392f6df8736b864580d4602ab4878645a6c5440cc2cc8155d1c5da075a68` |
+| `de.pf90.lootandorder.style_v1.0.4_import.tgz` (nur Stil, ohne Cinzel) | 2 103 223 Byte | `9ecfdac24baf878885f70477b1e25ff90a1b98b2c5783bbb1a4de04f2725354e` |
+
+- **Artikelliste wie die Themenliste:** Auf `article-list` und `category-article-list` stand die Kartenliste
+  (`.content > .section.entryCardList__container`) auf der dunklen Core-Karte. Neu (`src/scss/_articles.scss`, in
+  `order.txt` nach `_messages.scss`): Metallrahmen (`lo-frame-panel`, ≤ 768 px 8 px) auf Obsidian, Kopf mit
+  Bearbeiten/Sortierung/Filter als Stahlleiste mit roter Unterkante (`lo-steel-bar`), Karten auf Pergament
+  (`lo-parchment-surface`, Kartentitel in Tinte über `--wcfContentHeadline*`, Innenschatten wie die Themenliste).
+  Hinweis „keine Einträge“ und Blätterleiste bleiben auf der dunklen Rahmenfläche.
+- **Artikel wie ein Forenbeitrag:** `.content > .section.entry.article` ist ein Pergamentblatt mit denselben Werten wie
+  `$lo-post-sheet` (Rahmen `$lo-border-strong`, rote Kopfkante 3 px, `$lo-post-sheet-shadow`); Zitat, Codeblock
+  (dunkle Einlage), Tabellen und Erwähnung wie im Beitrag. Links in Anreißer und Artikeltext unterstrichen (WCAG 1.4.1,
+  Link zu Text auf Pergament 1,12 : 1, wie `.messageText`); Inhaltsverzeichnis, Schaltflächen, Bildlinks, Erwähnungen
+  und Codeblock-Links ohne Unterstreichung.
+- **Nicht betroffen:** Die Core-Box „Artikel“ im Inhaltsbereich nutzt ebenfalls `.entryCardList__container`, steht
+  aber nicht als `.section` direkt in `.content`; alle Listenselektoren beginnen deshalb mit `.content > .section`
+  (erste Vorschau ohne diese Einschränkung hatte die Box 34 auf dem Dashboard mit verändert, behoben vor dem Build).
+- **Kontrast:** keine neuen Farbpaare; es gelten die vorhandenen Paare Pergament Text 10,58 : 1, gedimmt 5,98 : 1,
+  Link 6,21 : 1 (`scripts/check-contrast.py`, 207/0). Die Stahlleiste trägt nur Schaltflächen (eigene Paare).
+- **Update-Weg:** aus `1.*` und `0.*` (unverändert).
+- Getestet: Build zweimal byte-gleich, SCSS-Testkompilat (scssphp 2.1.0), Kontrastpaare 207/0, `lint.sh` ok,
+  `releases.sh check` (übrige Pakete unverändert, „build identical“). Vorschau auf der Testinstanz ohne Installation
+  (nur GET, Kompilat im Browser eingefügt), 10 Seiten (Dashboard, Artikelliste, Artikel, Forum, Forum 15, Mitglieder,
+  Gilden-Roster, Kalender, Trophäen, Anmeldung) × 1440/390 px als Gast: geändert haben sich nur Artikelliste und
+  Artikel, sonst 0 Elemente (Dashboard mit Box 34 eingeschlossen). Lokale Installation nicht wiederholt (keine lokale
+  Instanz in dieser Sitzung). Testinstanz 2026-12-14 17:14–17:17 UTC: `install-package.cjs` (Konto `claude_test`,
+  `LO_POST_GAP_MS=20000`, Paket 14: 1.0.3 → 1.0.4, Archiv `6ce3392f…`), alle POST HTTP 200, `step=success`, keine
+  WAF-403, keine Seitenfehler. Regeln im ausgelieferten `style-4.css` (`section.entry.article`,
+  `entryCardList__container`). QS Gast 12 Seiten (wie oben, dazu Kategorie „Hilfe“ und Thema 7) ×
+  1920/1440/1024/768/390 px = 60 Läufe, 0 Befunde (keine Skript- oder HTTP-Fehler, kein seitliches Scrollen); bei allen
+  Breiten Artikelliste und Kategorieliste mit Pergamenttextur und Kartentitel `#1E0E0A`, Artikel `#1E0E0A` auf
+  Pergament mit roter Kopfkante 3 px (`#7A110D`); Textlinks im Artikel unterstrichen, Inhaltsverzeichnis nicht. Nicht
+  getestet: Seiten nur für angemeldete Benutzer, Artikel mit Zitat, Code, Tabelle oder Erwähnung (Testartikel 2 enthält
+  keine; Regeln aus dem Forenbeitrag übernommen), Liste ohne Einträge, Blätterleiste (nur 1 Artikel).
+
+## 1.0.3 (2026-12-14) – Kartentitel in Inhaltsboxen
+
+Stand: gebaut und auf der Testinstanz installiert und geprüft (2026-12-14, 1.0.2 → 1.0.3, Freigabe „Ja“ auf die Frage „Soll ich die
+Titelfarbe der Artikelkarten in Inhaltsboxen im Stil-Paket korrigieren …?“); Zielseite: Projektverantwortlicher.
+Anlass: Core-Box „Artikel“ (Box 34 „Neue Artikel (Dashboard)“, Position „Im Inhaltsbereich oben“) auf dem Dashboard der
+Testinstanz.
+
+| Datei | Größe | SHA-256 |
+|---|---|---|
+| `de.pf90.lootandorder.style_v1.0.3.tar.gz` (Paket, empfohlen) | 2 154 486 Byte | `c257a5562f99117fba34676206981e8af9de9c963cb852bebbfc00176ecbfd77` |
+| `de.pf90.lootandorder.style_v1.0.3_import.tgz` (nur Stil, ohne Cinzel) | 2 102 428 Byte | `40f50e675c94b53f6907e2356173c17b3c6ace5528936a1c9e123d490ce4e575` |
+
+- **Überschriften in Boxen auf Pergament:** Die Kartentitel der Core-Box „Artikel“ im Inhaltsbereich (oben, unten,
+  über/unter dem Inhaltsbereich) standen hell auf Pergament (`#E6DED2` auf `#DEBE90`, gemessen 1,33 : 1). Ursache: Der
+  Core färbt `.entryCardList__item__title` mit `--wcfContentHeadlineLink`, das die Pergamentfläche der Boxen nicht
+  umstellte. Das Mixin `lo-box-parchment` (`src/scss/_boxes.scss`) setzt jetzt `--wcfContentHeadlineText`,
+  `--wcfContentHeadlineLink` (Tinte `#1E0E0A`, 10,58 : 1) und `--wcfContentHeadlineLinkActive` (`#7A110D`,
+  6,21 : 1), dieselben Werte wie im Forenbeitrag (`_messages.scss`). Zwei neue Paare in `scripts/check-contrast.py`.
+  Sonst keine Änderung; native Variablen unverändert.
+- **Update-Weg:** aus `1.*` und `0.*` (unverändert).
+- Getestet: Build zweimal byte-gleich, SCSS-Testkompilat (scssphp 2.1.0), Kontrastpaare 207/0, Regel im Kompilat.
+  Vorschau auf der Testinstanz ohne Installation (nur GET, Regel im Browser eingefügt), 10 Seiten (Dashboard,
+  Artikelliste, Artikel, Forum, Forum 15, Mitglieder, Gilden-Roster, Kalender, Trophäen, Anmeldung) × 1440/390 px als
+  Gast: geändert haben sich nur die Kartentitel der Box (hell → Tinte), sonst 0 Elemente. Lokale Installation nicht
+  wiederholt (keine lokale Instanz in dieser Sitzung). Testinstanz 2026-12-14 16:24–16:26 UTC: `install-package.cjs`
+  (Konto `claude_test`, `LO_POST_GAP_MS=20000`, Paket 14: 1.0.2 → 1.0.3, Archiv `c257a556…`), alle POST HTTP 200,
+  `step=success`, keine WAF-403, keine Seitenfehler. Regel im ausgelieferten `style-4.css` (Selektor der Box-Positionen
+  mit `--wcfContentHeadlineLink: #1e0e0a`). QS Gast 10 Seiten (wie oben) × 1920/1440/1024/768/390 px = 50 Läufe,
+  0 Befunde (keine Skript- oder HTTP-Fehler, kein seitliches Scrollen); Kartentitel der Box 34 bei allen Breiten
+  `#1E0E0A` auf `#DEBE90`.
+
 ## 1.0.2 (2026-12-10) – Symbol der Verweis-Foren
 
 Stand: gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-10, Paket 14: 1.0.1 → 1.0.2, Freigabe „Ja,
