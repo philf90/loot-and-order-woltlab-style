@@ -4,6 +4,7 @@ namespace wcf\data\lootandorder\recipe;
 
 use wcf\data\DatabaseObject;
 use wcf\data\lootandorder\character\Character;
+use wcf\system\lootandorder\ArmoryData;
 use wcf\system\lootandorder\ArmoryView;
 use wcf\system\lootandorder\RecipeRefresh;
 use wcf\util\JSON;
@@ -27,6 +28,9 @@ use wcf\util\JSON;
  * @property-read int $lastFetch
  * @property-read int $lastAttempt
  * @property-read int $lastIconAttempt
+ * @property-read string|null $craftedItemTooltip ab 0.18.0: JSON (ArmoryData::tooltip()), null = noch nicht abgerufen
+ * @property-read int $lastItemFetch ab 0.18.0
+ * @property-read int $lastItemAttempt ab 0.18.0
  * @property-read int|null $knownCount nur in GuildRecipeList
  * @property-read string|null $professionApiName nur in GuildRecipeList (englischer Berufsname aus der API)
  *
@@ -44,6 +48,11 @@ class Recipe extends DatabaseObject
     private array $knownBy = [];
 
     private ?int $iconTime = null;
+
+    /**
+     * @var array<string, mixed>|false|null false = noch nicht dekodiert
+     */
+    private array|false|null $tooltip = false;
 
     /**
      * Name des Berufs in der Sprache des Betrachters. Nicht HTML-kodiert.
@@ -97,6 +106,60 @@ class Recipe extends DatabaseObject
     public function getKnownBy(): array
     {
         return $this->knownBy;
+    }
+
+    /**
+     * Tooltip des hergestellten Gegenstands (ArmoryData::tooltip(), ab 0.18.0) oder null, solange er nicht abgerufen
+     * ist oder das Rezept keinen Gegenstand herstellt.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function getTooltip(): ?array
+    {
+        if ($this->tooltip === false) {
+            $this->tooltip = null;
+            if ($this->craftedItemID > 0 && $this->craftedItemTooltip !== null && $this->craftedItemTooltip !== '') {
+                try {
+                    $tooltip = JSON::decode($this->craftedItemTooltip);
+                } catch (\Throwable) {
+                    $tooltip = null;
+                }
+                $this->tooltip = \is_array($tooltip) && isset($tooltip['name']) ? $tooltip : null;
+            }
+        }
+
+        return $this->tooltip;
+    }
+
+    /**
+     * Qualität des hergestellten Gegenstands klein geschrieben wie in der Armory (`uncommon`, Klasse
+     * `lootAndOrderArmory__icon--uncommon` für die Randfarbe) oder '' ohne Tooltip bzw. bei unbekanntem Wert.
+     */
+    public function getQuality(): string
+    {
+        $quality = $this->getTooltip()['quality'] ?? null;
+
+        return \is_string($quality) && \in_array($quality, ArmoryData::QUALITIES, true) ? \strtolower($quality) : '';
+    }
+
+    /**
+     * Daten für die Tooltip-Vorlage der Armory (`__lootAndOrderArmoryTooltip`, erwartet `$slot` mit `item.tooltip`,
+     * `quality` und `iconUrl` wie ArmoryView::slot()) oder null ohne Tooltip. Seit 0.18.0.
+     *
+     * @return array{item: array{tooltip: array<string, mixed>}, quality: string, iconUrl: ?string}|null
+     */
+    public function getTooltipSlot(): ?array
+    {
+        $tooltip = $this->getTooltip();
+        if ($tooltip === null) {
+            return null;
+        }
+
+        return [
+            'item' => ['tooltip' => $tooltip],
+            'quality' => $this->getQuality(),
+            'iconUrl' => $this->getIconUrl(),
+        ];
     }
 
     public function setIconTime(?int $time): void

@@ -5,7 +5,10 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.17.1 (O6: bei Völkern ohne Zuordnung kein Vorschlag, Entscheidung des Inhabers) gebaut und lokal getestet
+Stand: **0.18.0 (Rezept-Verzeichnis: Tooltip des hergestellten Gegenstands wie in der Armory, Symbolrahmen in der
+Qualitätsfarbe; Spalte „Anzahl“ mit Sortierung bleibt, Entscheidung des Inhabers 2026-12-14) gebaut und lokal getestet
+(2026-12-14; Abschnitte „Versionshinweise 0.18.0“ und „Tests 0.18.0“); noch nicht auf der Testinstanz.**
+Davor: **0.17.1 (O6: bei Völkern ohne Zuordnung kein Vorschlag, Entscheidung des Inhabers) gebaut und lokal getestet
 (2026-12-13; Abschnitte „Versionshinweise 0.17.1“ und „Tests 0.17.1“) und auf der Testinstanz installiert (2026-12-13,
 Update von Paket 18 von 0.17.0; Abschnitt „0.17.1 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-13, „Ich habe keine
 weiteren Battle.net Accounts die ich dafür verwenden kann. Daher abgenommen.“; ohne Test mit echtem Battle.net-Konto,
@@ -732,6 +735,81 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.18.0 (2026-12-14)
+
+Wunsch des Inhabers (2026-12-14, mit zwei Bildschirmfotos der Seite „Rezepte“ auf dem iPhone): Beim Rezept- bzw.
+Gegenstandssymbol fehle „ein Tooltip, der das Item öffnet oder anzeigt mit all seinen Informationen, wie auch beim
+Armory“. Die zugleich vorgeschlagene Entfernung der Spalte „Anzahl“ hat der Inhaber nach der Machbarkeitsprüfung
+verworfen, wörtlich: „Ich möchte die Sortierung behalten, daher auch das Feld Anzahl behalten. Der Symbolrahmen soll
+auch die seltenheitsfarbe bekommen“.
+
+Grundlage ist eine Live-Prüfung vom 2026-12-14 (1 Token, 6 API-Abrufe, `docs/blizzard-api-forever.md` §5):
+`/data/wow/item/{id}` liefert für hergestellte Gegenstände 200, nicht wie bisher dokumentiert 404. `preview_item` hat
+denselben Aufbau wie ein Item der Ausrüstung; `ArmoryData::tooltip()` liest es unverändert.
+
+- **Tooltip am Symbol:**
+  - Das Symbol jedes Rezepts mit hergestelltem Gegenstand ist eine Schaltfläche, sobald der Tooltip geladen ist.
+  - Inhalt und Aussehen wie in der Armory, gleiche Vorlage `__lootAndOrderArmoryTooltip`: Qualität, Bindung, Platz und
+    Art, Waffenschaden, Tempo und DPS, Rüstung, Werte, Benutzen-Effekte, Haltbarkeit, Stufe, Verkaufspreis.
+  - Maus: der Tooltip erscheint neben dem Symbol. Tippen, Klicken und Tastatur (Enter): Dialog mit dem Gegenstandsnamen
+    als Titel.
+  - Das Skript hört auf Ereignisse am Dokument, weil der Core die Zeilen beim Sortieren, Filtern und Blättern nachlädt.
+  - Zugänglicher Name der Schaltfläche: „Details zu „Name“ anzeigen“ (neue Phrase `wcf.lootandorder.recipe.showItem`).
+  - Verzauberungen ohne Gegenstand bleiben ohne Tooltip; ihre Beschreibung steht weiter in der Zeile.
+- **Symbolrahmen in der Qualitätsfarbe** des Gegenstands, gleiche Farben und Klassen wie in der Armory
+  (`lootAndOrderArmory__icon--uncommon` usw.). Ohne geladenen Tooltip bleibt der bisherige Rahmen.
+- **Hintergrundabruf** (`RecipeRefresh`, Cronjob alle 15 Minuten), neuer dritter Schritt nach Namen und Symbolen,
+  sofern das Zeitbudget reicht:
+  - höchstens 25 Gegenstände je Lauf (`TOOLTIP_BATCH_SIZE`) über `BlizzardApiClient::getItems()`, gleichzeitig, in der
+    Forensprache;
+  - fällig: Gegenstand ohne Tooltip oder mit einem älter als 30 Tage (`TOOLTIP_MAX_AGE`), nur bei Rezepten mit Namen in
+    der Forensprache;
+  - je Gegenstand höchstens ein Versuch pro Tag (`ICON_RETRY`, wie die Symbole), auch bei 404;
+  - ein neuer Abruf des Rezepts (z. B. nach einem Wechsel der Forensprache) verwirft den Tooltip, er wird neu geholt;
+  - ein Fehler der API beim Tooltip ändert Namen und Symbole nicht (Meldung im Status).
+  - Kosten: ein Abruf je hergestelltem Gegenstand; beim heutigen Bestand (bis zu 200 Rezepte) einmalig etwa 150–200
+    Abrufe, also etwa 2 Stunden bis alles geladen ist, danach nur neu gelernte Rezepte und alle 30 Tage eine Erneuerung.
+- **Datenbank** `wcf1_lootandorder_recipe`: neue Spalten `craftedItemTooltip` (TEXT, JSON aus
+  `ArmoryData::tooltip()`), `lastItemFetch`, `lastItemAttempt`. Anlage über das bestehende Datenbank-Skript, das auch
+  beim Update läuft.
+- **ACP** (Charaktere → „Rezepte im Hintergrund“): Beschreibung um den Tooltip-Schritt ergänzt, im letzten Lauf die
+  Zahl der gespeicherten Tooltips, unter „Offen“ die Gegenstände ohne Tooltip. Ältere Statuseinträge ohne Zahl zeigen 0.
+- **Beschreibung der Seite** ergänzt: „Das Symbol zeigt die Werte des Gegenstands wie in der Armory (Maus darüber oder
+  antippen).“ (englisch entsprechend).
+- Spalte „Anzahl“ und ihre Sortierung unverändert.
+- Update von 0.17.1 über `fromversion="0.*"`.
+- Paket (lokaler Build, zweimal byte-gleich) 177 215 Byte, SHA-256
+  `1afeaa860376c77c7eb4c2c6b884e54eecae2ffeccae9bdaab29cb75c0faed02` (= lokal installiert und getestet).
+
+## Tests 0.18.0 (lokal, 2026-12-14)
+
+Frische lokale Instanz (Core 6.2.9 nach `docs/development-environment.md` §3). Roster 0.17.1 aus `releases/`
+(Prüfsumme OK) installiert, dann Update auf 0.18.0: `step=success`, die drei Spalten sind angelegt. Nach der
+CSS-Korrektur (siehe unten) Version in `wcf1_package` auf 0.17.1 zurückgesetzt und den endgültigen Build erneut als
+Update eingespielt (`step=success`). API-Zugangsdaten nur als Attrappe; keine Anfrage an Blizzard.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Build | alle Roster-Logiktests grün; `recipe-data-test` **48/48** (neu 13 Prüfungen von `RecipeData::parseItem()` gegen die echten Antworten `item-2679/2849/3577.json`: Waffe, Benutzen-Effekt, Handwerkswaren, 404, falsche ID, ohne `preview_item`); SCSS-Testkompilat mit den Core-Mixins; Phrasenprüfung |
+| `recipe-refresh-test` | **66/66** (vorher 49): Tooltips im ersten Lauf mit der Forensprache, alle 171 Gegenstände, Bronzene Axt und Wolfsfleisch richtig gespeichert, kein Abruf wenn nichts fällig, kein Abruf bei API-Fehler der Rezepte und bei erschöpftem Zeitbudget, Neuabruf nach Sprachwechsel, Fälligkeit nach 30 Tagen, 404 mit Wartezeit, HTTP 503 ändert die Namen nicht, Daten für die Vorlage (Goldbarren, `uncommon`, eigenes Symbol) |
+| `armory-refresh-test`, `game-icons-test` | 45/45, 25/25 |
+| Oberfläche (Playwright, 1440 px und iPhone 13) | **23/23**, Daten aus den Fixtures (196 Rezepte; Gegenstände ohne eigene Fixture mit erzeugtem Tooltip und erzeugter Qualität): Spalte „Anzahl“ vorhanden und absteigend sortierbar; Seite 1 mit 38 Schaltflächen und 12 Verzauberungen ohne Gegenstand; jede Schaltfläche mit Qualitätsklasse, Rahmen „selten“ `rgb(30, 255, 0)`; Hover zeigt den Tooltip, Verlassen blendet ihn aus; Klick und Enter öffnen den Dialog; nach dem Sortieren (Nachladen per AJAX) funktionieren Hover und Klick; Bronzene Axt mit allen Zeilen (Selten, Bindung, Einhändig/Axt, 20 - 38 Schaden, Tempo 2,50, DPS, +3 Stärke, Haltbarkeit, Stufe 18); iPhone: Antippen öffnet den Dialog, kein Hover-Tooltip; keine Überbreite, keine Skriptfehler |
+| ACP-Übersicht | HTTP 200, neue Texte und Zähler („0 Tooltips gespeichert“, „0 ohne Tooltip“), keine Skriptfehler |
+
+Beim Testen gefunden und behoben:
+- **Symbol in der Schaltfläche zusammengedrückt.** `lootAndOrderArmory__icon` setzt kein `display` und bekommt seine
+  Größe nur als Flex-Element. In der neuen Schaltfläche war es ein Inline-Element; der Rahmen war nur ein senkrechter
+  Strich. Die Schaltfläche ist jetzt `display: flex`.
+- **Testskript:** Der erste Hover schlug fehl, weil Playwright das Symbol dabei erst ins Bild scrollt und das
+  Scroll-Ereignis den Tooltip absichtlich schließt (gleiches Verhalten wie in der Armory). Das Skript scrollt jetzt vor
+  dem Hover.
+- **Testerwartungen:** Die Zahl fälliger Tooltips nach 30 Tagen war zuerst falsch erwartet (169/171). Richtig sind
+  168/170, weil Rezept 1847 im Test auf „nicht gefunden“ steht und wie bei den Symbolen nur Rezepte mit Status `ok`
+  zählen.
+
+Nicht geprüft: englische Darstellung (nur Build-Prüfung der Phrasen); Darstellung im Horde-Stil (lokal ohne
+Stil-Paket; die Klassen und Farben sind die der Armory); Testinstanz und echte Blizzard-Daten im Cronjob.
 
 ## Versionshinweise 0.17.1 (2026-12-13)
 

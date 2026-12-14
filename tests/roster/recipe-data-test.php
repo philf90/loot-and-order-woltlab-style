@@ -2,6 +2,7 @@
 // Logiktest für RecipeData und ArmoryData::knownRecipes() (Roster 0.11.0) gegen 197 echte Antworten
 // /data/wow/recipe/{id} (de_DE) vom 2026-12-11 (tests/fixtures/blizzard-forever/recipes-de.json) und die Berufe-Antworten
 // der Fixture-Charaktere m01/m03/m07. Erwartete Werte unabhängig aus den JSON-Dateien ermittelt (Python, 2026-12-11).
+// Ab 0.18.0 zusätzlich RecipeData::parseItem() gegen item-2679/2849/3577.json (/data/wow/item/{id}, 2026-12-14).
 // Aufruf: php tests/roster/recipe-data-test.php [<lib-Verzeichnis>]   (Exit-Code 0 = alle Prüfungen bestanden)
 declare(strict_types=1);
 
@@ -119,6 +120,33 @@ $check(count(RecipeData::parse(['id' => 9, 'name' => 'X', 'reagents' => array_fi
 $long = RecipeData::parse(['id' => 9, 'name' => str_repeat('ä', 300), 'description' => str_repeat('b', 2000)], 9);
 $check(mb_strlen($long['name']) === RecipeData::NAME_LENGTH && mb_strlen($long['description']) === RecipeData::DESCRIPTION_LENGTH, 'lengths capped');
 $check(RecipeData::parse(['id' => 9, 'name' => 'X', 'crafted_quantity' => ['value' => 0.0]], 9)['craftedQuantity'] === 0, 'quantity 0 ignored');
+
+// --- RecipeData::parseItem() (ab 0.18.0) gegen echte Antworten /data/wow/item/{id} (de_DE, 2026-12-14). Erwartete
+// Werte aus den JSON-Dateien abgelesen (Python, 2026-12-14). ---
+$axe = RecipeData::parseItem($load('item-2849.json'), 2849);
+$check($axe !== null && $axe['name'] === 'Bronzene Axt' && $axe['quality'] === 'UNCOMMON' && $axe['qualityName'] === 'Selten',
+    'item 2849: name and quality');
+$check(($axe['binding'] ?? null) === 'Wird beim Anlegen gebunden' && ($axe['slot'] ?? null) === 'Einhändig'
+    && ($axe['subclass'] ?? null) === 'Axt', 'item 2849: binding, slot, subclass');
+$check(($axe['damage'] ?? null) === '20 - 38 Schaden' && ($axe['speed'] ?? null) === 'Tempo 2,50'
+    && ($axe['dps'] ?? null) === '(11,6 Schaden pro Sekunde)', 'item 2849: weapon');
+$check(($axe['stats'] ?? null) === [['text' => '+3 Stärke', 'bonus' => false, 'negated' => false]], 'item 2849: stats');
+$check(($axe['durability'] ?? null) === 'Haltbarkeit 65 / 65' && ($axe['requirements'] ?? null) === ['Benötigt Stufe 18'],
+    'item 2849: durability and level requirement');
+$check(($axe['sellPrice'] ?? null) === ['header' => 'Verkaufspreis:', 'gold' => '0', 'silver' => '9', 'copper' => '17'],
+    'item 2849: sell price');
+$meat = RecipeData::parseItem($load('item-2679.json'), 2679);
+$check($meat !== null && $meat['quality'] === 'COMMON' && count($meat['spells'] ?? []) === 1
+    && str_starts_with($meat['spells'][0], 'Benutzen: Stellt im Verlauf von 18 Sek. 72 Punkt(e) Gesundheit wieder her.'),
+    'item 2679: use effect');
+$check(!isset($meat['subclass']) && !isset($meat['binding']), 'item 2679: hidden subclass and no binding omitted');
+$bar = RecipeData::parseItem($load('item-3577.json'), 3577);
+$check($bar !== null && $bar['name'] === 'Goldbarren' && $bar['quality'] === 'UNCOMMON' && !isset($bar['stats']),
+    'item 3577: trade good without stats');
+$check(RecipeData::parseItem($load('item-2849.json'), 2850) === null, 'item: id mismatch null');
+$check(RecipeData::parseItem(null, 2849) === null, 'item: 404 null');
+$check(RecipeData::parseItem(['id' => 1, 'name' => 'X'], 1) === null, 'item: without preview_item null');
+$check(RecipeData::parseItem(['id' => 1, 'preview_item' => ['name' => '  ']], 1) === null, 'item: empty name null');
 
 echo $failed === 0 ? "OK: {$checks} checks\n" : "FAILED: {$failed} of {$checks} checks\n";
 exit($failed === 0 ? 0 : 1);

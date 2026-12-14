@@ -1,0 +1,150 @@
+{
+ "_links": {
+  "self": {
+   "href": "https://eu.api.blizzard.com/data/wow/item/2849?namespace=static-1.60.1_70399-forever-eu"
+  }
+ },
+ "id": 2849,
+ "name": "Bronzene Axt",
+ "quality": {
+  "type": "UNCOMMON",
+  "name": "Selten"
+ },
+ "level": 23,
+ "required_level": 18,
+ "media": {
+  "key": {
+   "href": "https://eu.api.blizzard.com/data/wow/media/item/2849?namespace=static-1.60.1_70399-forever-eu"
+  },
+  "id": 2849
+ },
+ "item_class": {
+  "key": {
+   "href": "https://eu.api.blizzard.com/data/wow/item-class/2?namespace=static-1.60.1_70399-forever-eu"
+  },
+  "name": "Waffe",
+  "id": 2
+ },
+ "item_subclass": {
+  "key": {
+   "href": "https://eu.api.blizzard.com/data/wow/item-class/2/item-subclass/0?namespace=static-1.60.1_70399-forever-eu"
+  },
+  "name": "Axt",
+  "id": 0
+ },
+ "inventory_type": {
+  "type": "WEAPON",
+  "name": "Einhändig"
+ },
+ "purchase_price": 3668,
+ "sell_price": 917,
+ "max_count": 0,
+ "is_equippable": true,
+ "is_stackable": false,
+ "preview_item": {
+  "item": {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/item/2849?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "id": 2849
+  },
+  "quality": {
+   "type": "UNCOMMON",
+   "name": "Selten"
+  },
+  "name": "Bronzene Axt",
+  "media": {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/media/item/2849?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "id": 2849
+  },
+  "item_class": {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/item-class/2?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Waffe",
+   "id": 2
+  },
+  "item_subclass": {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/item-class/2/item-subclass/0?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Axt",
+   "id": 0
+  },
+  "inventory_type": {
+   "type": "WEAPON",
+   "name": "Einhändig"
+  },
+  "binding": {
+   "type": "ON_EQUIP",
+   "name": "Wird beim Anlegen gebunden"
+  },
+  "weapon": {
+   "damage": {
+    "min_value": 20,
+    "max_value": 38,
+    "display_string": "20 - 38 Schaden",
+    "damage_class": {
+     "type": "PHYSICAL",
+     "name": "Körperlich"
+    }
+   },
+   "attack_speed": {
+    "value": 2500,
+    "display_string": "Tempo 2,50"
+   },
+   "dps": {
+    "value": 11.6,
+    "display_string": "(11,6 Schaden pro Sekunde)"
+   }
+  },
+  "stats": [
+   {
+    "type": {
+     "type": "STRENGTH",
+     "name": "Stärke"
+    },
+    "value": 3,
+    "display": {
+     "display_string": "+3 Stärke",
+     "color": {
+      "r": 255,
+      "g": 255,
+      "b": 255,
+      "a": 1.0
+     }
+    }
+   }
+  ],
+  "sell_price": {
+   "value": 917,
+   "display_strings": {
+    "header": "Verkaufspreis:",
+    "gold": "0",
+    "silver": "9",
+    "copper": "17"
+   }
+  },
+  "requirements": {
+   "level": {
+    "value": 18,
+    "display_string": "Benötigt Stufe 18"
+   }
+  },
+  "durability": {
+   "value": 65,
+   "display_string": "Haltbarkeit 65 / 65"
+  }
+ },
+ "purchase_quantity": 1,
+ "appearances": [
+  {
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/item-appearance/64053?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "id": 64053
+  }
+ ]
+}
