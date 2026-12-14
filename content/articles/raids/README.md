@@ -177,8 +177,39 @@ Prüfung nur lesend (jede POST-Anfrage außer der Anmeldung blockiert):
   Kopf `rgb(216,188,148)` auf `rgb(36,34,34)`. Zielseite: installiert 2026-12-14 21:04–21:07 UTC
   (`docs/guild-forum-structure.md`).
 
-Die Zielseite braucht eine eigene Freigabe. Vorher dort den Bestand nur lesend prüfen: Kategorie-ID, Sprachen und ob die
-Optionen für Vorschaubilder geändert sind.
+## Stand auf der Zielseite (14.12.2026)
+
+Angelegt und veröffentlicht mit Freigabe des Projektverantwortlichen („Freigabe erteilt“ auf das Angebot, die Raid-Guides samt 34 Bildern
+auf der Zielseite anzulegen) mit demselben Skript, Konto `lao_bot`, `LO_POST_GAP_MS=20000`. Protokoll:
+`docs/guild-forum-structure.md`. Die IDs weichen von der Testinstanz ab.
+
+| Artikel | ID | Medien | Teaser-Bild | Status |
+|---|---:|---|---:|---|
+| Raid-Guide: Tiefengrabhügel (WoW Forever) | 2 | 1–13 | 1 | veröffentlicht 2026-12-14 |
+| Raid-Guide: Hyjalgipfel (WoW Forever) | 3 | 14–31 | 14 | veröffentlicht 2026-12-14 |
+| Raid-Guide: Onyxias Hort (WoW Forever) | 4 | 32–34 | 32 | veröffentlicht 2026-12-14 |
+
+- **Bestand vorher (nur lesend):** Kategorie 6 = „Dungeons & Raids“, zwei Sprachen (Formular mit `isMultilingual=0`),
+  Vorschaubilder mit den Standardgrößen (groß 1200 × 900, Seitenverhältnis bleibt), nur Artikel 1, keine Medien (die
+  neuen Medien beginnen bei ID 1).
+- **Editor:** Text gleich der Datei, Medien-IDs vollständig und in Reihenfolge, alle Bilder `thumbnail=large`,
+  Kategorie „Dungeons & Raids“, Status 0, Titel und Teaser gleich `manifest.json`, kein Artikelbild.
+- **Artikelseite (angemeldet), 1440 px und iPhone 13:** Bilder 13/13, 18/18, 3/3 geladen, jedes mit Alternativtext und
+  Lightbox; Tabellen 10/14/2, Spoiler 5/13/1; Tabellenkopf `rgb(216,188,148)` auf `rgb(36,34,34)` (Stil 1.0.5); kein
+  seitliches Scrollen, keine Skript- oder HTTP-Fehler.
+- **Als Gast:** Artikel 2–4 HTTP 403 (nicht veröffentlicht), nicht in Artikelliste und Kategorie. Die Bilddateien sind
+  für Gäste abrufbar (HTTP 200, wie auf der Testinstanz); alle 34 byte-gleich mit den lokalen Dateien.
+- **Veröffentlicht** am 2026-12-14 um 22:22 UTC (Freigabe „Ja“ auf die Frage, die Raid-Guides 2–4 auf der Zielseite zu
+  veröffentlichen) mit `scripts/testenv/publish-articles.cjs https://lootandorder.de 2,3,4`: eine Anmeldung, eine
+  Anfrage, beide HTTP 200, keine Seitenfehler. Beobachter der Kategorie wurden dabei vom Core benachrichtigt (nicht
+  geprüft, wie viele).
+- **Als Gast nach dem Veröffentlichen** (nur lesend, jeder POST gesperrt):
+  - Artikel 2–4 HTTP 200, in Artikelliste und Kategorie 6; bei 1440 px und auf dem iPhone 13 Bilder 13/13, 18/18, 3/3
+    mit Alternativtext und Lightbox, Tabellenköpfe 39/57/9 `rgb(216,188,148)` auf `rgb(36,34,34)`, kein seitliches
+    Scrollen, keine Skript- oder HTTP-Fehler, keine Anfrage gesperrt.
+  - `check-frontend.cjs`: Dashboard, Artikelliste, Kategorie 6 und die drei Guides × 5 Breiten = 30 Läufe, 26 ohne
+    Befund. Die 4 Befunde („Failed to load resource: net::ERR_FAILED“) stammen von den 4 gesperrten POSTs an die
+    Hintergrund-Warteschlange, jeweils von genau der Seite mit dem Befund.
 
 Optional: In den Raid-Vorlagen (Paket Raids, `docs/raids-package.md`) den jeweiligen Artikel als Guide-Artikel
 eintragen.
