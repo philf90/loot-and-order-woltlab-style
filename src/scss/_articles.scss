@@ -1,0 +1,133 @@
+// ---------------------------------------------------------------------------
+// Artikel (1.0.4): Artikelliste wie die Themenliste, Artikel wie ein Forenbeitrag
+// ---------------------------------------------------------------------------
+// Markup (Core 6.2.9, gelesen auf der Testinstanz 2026-12-14):
+//   Liste (article-list, category-article-list): .content > div.section.entryCardList__container > div.listView mit
+//     .listView__header (Bearbeiten/Sortierung/Filter), .listView__itemContainer (Karten .entryCardList__item),
+//     woltlab-core-notice (keine Einträge) und .listView__footer (Blätterleiste)
+//   Artikel (article): .content > div.section.entry.article mit .entry__teaser, .entry__content (htmlContent,
+//     Inhaltsverzeichnis .tableOfContentsWrapper) und footer.entry__footer (Reaktionen, Melden)
+// Core-Karte: .content > .section (0,2,0); die Selektoren hier liegen bei (0,3,0) und höher. Die Core-Box „Artikel“ im
+// Inhaltsbereich nutzt dasselbe .entryCardList__container, steht aber nicht als .section direkt in .content; sie
+// bleibt bei lo-box-parchment (_boxes.scss). Darum beginnen alle Listenselektoren mit .content > .section.
+
+// Liste: Metallrahmen, Kopf als Stahlleiste, Karten auf Pergament (wie .wbbThreadList in _threads.scss)
+.content > .section.entryCardList__container {
+	@include lo-frame-panel;
+
+	background-color: $lo-obsidian;
+	padding: 0;
+
+	@include screen-sm-down {
+		@include lo-frame-panel(8px);
+	}
+}
+
+.content > .section.entryCardList__container > .listView > .listView__header {
+	@include lo-steel-bar;
+
+	margin-bottom: 0;
+	padding: 6px 10px;
+
+	a:focus-visible,
+	button:focus-visible {
+		outline-color: $lo-focus-color;
+	}
+}
+
+.content > .section.entryCardList__container > .listView > .listView__itemContainer {
+	@include lo-parchment-surface;
+
+	// Kartentitel lesen --wcfContentHeadlineLink (.entryCardList__item__title); Werte wie im Forenbeitrag
+	--wcfContentHeadlineText: #{$lo-parchment-ink};
+	--wcfContentHeadlineLink: #{$lo-parchment-ink};
+	--wcfContentHeadlineLinkActive: #{$lo-parchment-link};
+
+	box-shadow: inset 0 0 18px rgba(60, 35, 15, 0.28);
+	padding: 20px;
+
+	@include screen-sm-down {
+		padding: 10px;
+	}
+}
+
+// Hinweis „keine Einträge“ und Blätterleiste liegen auf der dunklen Rahmenfläche
+.content > .section.entryCardList__container > .listView > woltlab-core-notice {
+	margin: 10px;
+}
+
+.content > .section.entryCardList__container > .listView > .listView__footer {
+	margin-bottom: 0;
+	padding: 10px;
+}
+
+// Artikel als Pergamentblatt (Werte wie $lo-post-sheet in _messages.scss)
+.content > .section.entry.article {
+	@include lo-parchment-surface;
+
+	--wcfContentHeadlineText: #{$lo-parchment-ink};
+	--wcfContentHeadlineLink: #{$lo-parchment-ink};
+	--wcfContentHeadlineLinkActive: #{$lo-parchment-link};
+	--wcfContentContainerBackground: #{$lo-parchment-hover};
+	--wcfContentContainerBorder: #{$lo-parchment-rule};
+
+	border: 1px solid $lo-border-strong;
+	border-radius: 0;
+	border-top: 3px solid $lo-red-dark;
+	box-shadow: $lo-post-sheet-shadow;
+
+	// Zitat, Codeblock, Tabellen, Erwähnung: wie im Forenbeitrag
+	.quoteBox {
+		background-color: $lo-parchment-hover;
+		border-color: $lo-parchment-rule;
+		border-left-color: $lo-red-dark;
+	}
+
+	.quoteBoxTitle,
+	.quoteBoxIcon {
+		color: $lo-parchment-ink;
+	}
+
+	.codeBox {
+		@include lo-dark-content-vars;
+	}
+
+	.htmlContent table {
+		td,
+		th {
+			border-bottom-color: $lo-parchment-rule;
+		}
+
+		tr:nth-child(even) td {
+			background-color: $lo-post-zebra;
+		}
+	}
+
+	.userMention {
+		--wcfSidebarBackground: #{$lo-steel};
+		--wcfSidebarLink: #{$lo-gold};
+		--wcfSidebarLinkActive: #{$lo-gold-light};
+	}
+}
+
+// Links im Artikeltext unterstrichen (WCAG 1.4.1, Begründung wie bei .messageText in _messages.scss: Link und Text
+// auf Pergament nur 1,12 : 1). Inhaltsverzeichnis ist eine Linkliste und bleibt ohne Unterstreichung.
+.entry.article > .entry__teaser a,
+.entry.article > .entry__content a {
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 2px;
+}
+
+.entry.article > .entry__teaser a.button,
+.entry.article > .entry__content a.button,
+.entry.article > .entry__content .codeBox a,
+.entry.article > .entry__content a.userMention,
+.entry.article > .entry__content .tableOfContentsWrapper a {
+	text-decoration: none;
+}
+
+.entry.article > .entry__teaser a:has(img),
+.entry.article > .entry__content a:has(img) {
+	text-decoration: none;
+}
