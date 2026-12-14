@@ -205,6 +205,8 @@ final class LootAndOrderCharacterOverviewPage extends AbstractPage
             'recipeRefreshRules' => [
                 'batch' => RecipeRefresh::BATCH_SIZE,
                 'iconBatch' => RecipeRefresh::ICON_BATCH_SIZE,
+                'tooltipBatch' => RecipeRefresh::TOOLTIP_BATCH_SIZE,
+                'tooltipMaxAgeDays' => intdiv(RecipeRefresh::TOOLTIP_MAX_AGE, 86400),
                 'notFoundRetryDays' => intdiv(RecipeRefresh::NOT_FOUND_RETRY, 86400),
             ],
             'armoryRefresh' => ArmoryRefresh::getStatus(),

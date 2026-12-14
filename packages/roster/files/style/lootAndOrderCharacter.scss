@@ -149,6 +149,31 @@
 	white-space: normal;
 }
 
+/* ab 0.18.0: Symbol als Schaltfläche für den Tooltip des Gegenstands (Rahmen und Qualitätsfarbe aus
+   lootAndOrderArmory.scss); Fokus und Hover wie die Ausrüstungsplätze der Armory. `display: flex`, weil das Symbol seine
+   Größe nur als Flex-Element bekommt (lootAndOrderArmory__icon setzt kein `display`; als Inline-Element in der
+   Schaltfläche wäre der Rahmen zusammengedrückt). */
+.lootAndOrderRecipe__iconButton {
+	background-color: transparent;
+	border: 0;
+	border-radius: var(--wcfBorderRadius);
+	cursor: pointer;
+	display: flex;
+	flex: 0 0 auto;
+	margin: 0;
+	padding: 0;
+
+	&:hover .lootAndOrderArmory__icon,
+	&:focus-visible .lootAndOrderArmory__icon {
+		box-shadow: 0 0 0 2px var(--wcfContentLinkActive);
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--wcfContentLinkActive);
+		outline-offset: 3px;
+	}
+}
+
 .lootAndOrderRecipe__itemText {
 	display: flex;
 	flex-direction: column;

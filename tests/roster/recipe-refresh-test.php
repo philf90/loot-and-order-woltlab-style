@@ -11,6 +11,9 @@
 // Erwartete Werte unabhängig aus den Fixtures ermittelt (Python, 2026-12-11): m01 und m03 (Gilde) kennen zusammen 196
 // Rezepte, davon 191 mit Reagenzien und 171 mit 171 verschiedenen Gegenständen; m07 (hier ohne Gildenrang) kennt
 // zusätzlich nur 7425; 1846 („Gold verhütten“) kennt nur m01.
+// Ab 0.18.0 auch die Tooltips der hergestellten Gegenstände (/data/wow/item/{id}): echte Antworten für 2679, 2849 und
+// 3577 (item-*.json, Rezepte 1535, 1650 und 1846 der Gilde), für die übrigen 168 eine erzeugte Minimalantwort; keine
+// zwei Gildenrezepte stellen denselben Gegenstand her (Python, 2026-12-14).
 declare(strict_types=1);
 
 use GuzzleHttp\Client;
@@ -23,6 +26,7 @@ use wcf\system\lootandorder\ArmoryData;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterArmory;
 use wcf\system\lootandorder\ProfileRefresh;
+use wcf\system\lootandorder\RecipeData;
 use wcf\system\lootandorder\RecipeRefresh;
 use wcf\system\registry\RegistryHandler;
 use wcf\system\WCF;
@@ -85,10 +89,11 @@ $jpeg = (static function (): string {
 // Medienabrufe; ['notFound'] Rezept-IDs mit 404; ['noIcon'] Gegenstände, deren Medien kein Symbol haben.
 $requests = [];
 $locales = [];
-$mode = ['recipeStatus' => null, 'mediaStatus' => null, 'notFound' => [], 'noIcon' => []];
+$itemLocales = [];
+$mode = ['recipeStatus' => null, 'mediaStatus' => null, 'notFound' => [], 'noIcon' => [], 'itemStatus' => null, 'itemNotFound' => []];
 $json = static fn (int $status, mixed $body): Response
     => new Response($status, ['Content-Type' => 'application/json'], is_string($body) ? $body : json_encode($body));
-$handler = static function (RequestInterface $request) use (&$requests, &$locales, &$mode, $recipes, $load, $json, $jpeg) {
+$handler = static function (RequestInterface $request) use (&$requests, &$locales, &$itemLocales, &$mode, $recipes, $load, $json, $jpeg) {
     $uri = $request->getUri();
     $path = $uri->getPath();
     $requests[] = $path;
@@ -106,6 +111,24 @@ $handler = static function (RequestInterface $request) use (&$requests, &$locale
         }
         if (isset($recipes[(int)$m[1]]) && !in_array((int)$m[1], $mode['notFound'], true)) {
             return Create::promiseFor($json(200, $recipes[(int)$m[1]]));
+        }
+    }
+    // ab 0.18.0: Gegenstände; $mode['itemStatus'] erzwingt einen HTTP-Status, ['itemNotFound'] Gegenstände mit 404
+    if (preg_match('~^/data/wow/item/(\d+)$~', $path, $m)) {
+        parse_str($uri->getQuery(), $query);
+        $itemLocales[] = $query['locale'] ?? null;
+        $itemID = (int)$m[1];
+        if ($mode['itemStatus'] !== null) {
+            return Create::promiseFor($json($mode['itemStatus'], ['code' => $mode['itemStatus']]));
+        }
+        if (!in_array($itemID, $mode['itemNotFound'], true)) {
+            if (in_array($itemID, [2679, 2849, 3577], true)) {
+                return Create::promiseFor($json(200, $load("item-{$itemID}.json")));
+            }
+
+            return Create::promiseFor($json(200, ['id' => $itemID, 'name' => "Item {$itemID}", 'preview_item' => [
+                'item' => ['id' => $itemID], 'name' => "Item {$itemID}", 'quality' => ['type' => 'COMMON', 'name' => 'Verbreitet'],
+            ]]));
         }
     }
     if (preg_match('~^/data/wow/media/item/(\d+)$~', $path, $m)) {
@@ -176,7 +199,8 @@ try {
     $check($r && $r['name'] === 'Smelt Gold' && (int)$r['professionID'] === 186 && (int)$r['isCraftable'] === 0, 'catalog: 1846 English name, Mining');
     $check(RecipeRefresh::getCandidates($locale, $now, 500) === $guildIDs, 'candidates: exactly the 196 guild recipes, by ID (7425 of m07 not)');
     $check(RecipeRefresh::getCandidates($locale, $now, 25) === array_slice($guildIDs, 0, 25), 'candidates: limit 25');
-    $check(RecipeRefresh::getProgress($locale, $now) === ['total' => 196, 'loaded' => 0, 'pending' => 196, 'iconsMissing' => 0], 'progress before: 0 of 196');
+    $check(RecipeRefresh::getProgress($locale, $now) === ['total' => 196, 'loaded' => 0, 'pending' => 196, 'iconsMissing' => 0, 'tooltipsMissing' => 0], 'progress before: 0 of 196');
+    $check(RecipeRefresh::getTooltipCandidates($locale, $now, 25) === [], 'tooltip candidates before: none (items unknown)');
     $check(RecipeRefresh::getIconCandidates($now, 25) === [], 'icon candidates before: none (items unknown)');
     CharacterArmory::storeRecipes($ids['m01'], $known['m01'], $now);
     $check((int)$scalar("SELECT COUNT(*) FROM wcf1_lootandorder_character_recipe WHERE characterID = ?", [$ids['m01']]) === 87,
@@ -192,6 +216,8 @@ try {
     $check($count($requests, '/data/wow/recipe/') === 25 && array_unique($locales) === [$locale], 'run 1: 25 recipe requests with forum locale');
     $check($status['icons'] === $itemsFirst && $count($requests, '/data/wow/media/item/') === $itemsFirst,
         "run 1: {$itemsFirst} icons of the crafted items fetched and stored");
+    $check($status['tooltips'] === $itemsFirst && $count($requests, '/data/wow/item/') === $itemsFirst
+        && array_unique($itemLocales) === [$locale], "run 1: {$itemsFirst} item tooltips fetched with forum locale and stored");
     $check(RecipeRefresh::getStatus() === $status, 'run 1: status stored');
     $check(RecipeRefresh::getCandidates($locale, $now, 500) === array_slice($guildIDs, 25), 'run 1: stored ones leave the candidates');
 
@@ -206,8 +232,20 @@ try {
         RecipeRefresh::run($client, $now, $noClock);
         $runs++;
     }
-    $check(RecipeRefresh::getProgress($locale, $now) === ['total' => 196, 'loaded' => 196, 'pending' => 0, 'iconsMissing' => 0],
-        'progress after: 196 of 196, all icons');
+    while (RecipeRefresh::getTooltipCandidates($locale, $now, 1) !== [] && $runs < 40) {
+        RecipeRefresh::run($client, $now, $noClock);
+        $runs++;
+    }
+    $check(RecipeRefresh::getProgress($locale, $now) === ['total' => 196, 'loaded' => 196, 'pending' => 0, 'iconsMissing' => 0, 'tooltipsMissing' => 0],
+        'progress after: 196 of 196, all icons and tooltips');
+    $check((int)$scalar("SELECT COUNT(*) FROM wcf1_lootandorder_recipe WHERE craftedItemTooltip IS NOT NULL") === 171
+        && (int)$scalar("SELECT COUNT(*) FROM wcf1_lootandorder_recipe WHERE craftedItemTooltip IS NOT NULL AND (craftedItemID = 0 OR lastItemFetch <> ?)", [$now]) === 0,
+        '171 tooltips stored, only for recipes with an item');
+    $tip = json_decode((string)$row(1650)['craftedItemTooltip'], true);
+    $check(($tip['name'] ?? null) === 'Bronzene Axt' && ($tip['quality'] ?? null) === 'UNCOMMON' && ($tip['damage'] ?? null) === '20 - 38 Schaden'
+        && ($tip['requirements'] ?? null) === ['Benötigt Stufe 18'], '1650: tooltip of item 2849 (weapon)');
+    $tip = json_decode((string)$row(1535)['craftedItemTooltip'], true);
+    $check(($tip['quality'] ?? null) === 'COMMON' && count($tip['spells'] ?? []) === 1, '1535: tooltip of item 2679 (use effect)');
     $check((int)$scalar("SELECT COUNT(*) FROM wcf1_lootandorder_armory_image WHERE imageKey LIKE 'item-%'") === 171, '171 item icons stored');
     $check($row(7425)['status'] === 'pending', 'recipe known only outside the guild (m07): not fetched');
     $r = $row(1846);
@@ -222,7 +260,7 @@ try {
     // 4) nichts fällig: kein Abruf
     $requests = [];
     $status = RecipeRefresh::run($client, $now + 60, $noClock);
-    $check($requests === [] && $status['checked'] === 0 && $status['icons'] === 0, 'run: nothing due, no request');
+    $check($requests === [] && $status['checked'] === 0 && $status['icons'] === 0 && $status['tooltips'] === 0, 'run: nothing due, no request');
 
     // 5) Rezeptliste der Seite: herstellbare Rezepte der Gilde, Bekannt bei, Anzahl
     $list = new GuildRecipeList('eu');
@@ -238,6 +276,11 @@ try {
     $check($known1846[0]->guildRank !== null && (int)$known1846[0]->guildRank === 3, 'list: knownBy carries guildRank (rank badge, 0.12.0)');
     $check($objects[1846]->getIconUrl() !== null && str_contains($objects[1846]->getIconUrl(), 'key=item-3577'),
         'list: 1846 icon from own server');
+    // ab 0.18.0: Tooltip und Qualitätsfarbe des Symbols
+    $slot1846 = $objects[1846]->getTooltipSlot();
+    $check($objects[1846]->getQuality() === 'uncommon' && $slot1846 !== null && $slot1846['quality'] === 'uncommon'
+        && $slot1846['item']['tooltip']['name'] === 'Goldbarren' && $slot1846['iconUrl'] === $objects[1846]->getIconUrl(),
+        'list: 1846 tooltip slot (Goldbarren, uncommon, own icon)');
     $check($objects[1846]->getProfessionName() === WCF::getLanguage()->get('wcf.lootandorder.profession.186'), 'list: profession name from language');
     $search = new GuildRecipeList('eu');
     $search->getConditionBuilder()->add('(lootandorder_recipe.name LIKE ? OR lootandorder_recipe.craftedItemName LIKE ?)', ['%Goldbarren%', '%Goldbarren%']);
@@ -253,7 +296,8 @@ try {
     $requests = [];
     $status = RecipeRefresh::run($client, $now + 120, $noClock);
     $check($status['result'] === 'error' && str_contains($status['message'], 'HTTP 503') && $status['checked'] === 0
-        && $count($requests, '/data/wow/media/') === 0, 'API error: aborted, message HTTP 503, no icon requests (' . json_encode($status) . ')');
+        && $count($requests, '/data/wow/media/') === 0 && $count($requests, '/data/wow/item/') === 0,
+        'API error: aborted, message HTTP 503, no icon or item requests (' . json_encode($status) . ')');
     $check($row(1846)['status'] === 'pending' && $row(1846)['name'] === 'Gold verhütten' && (int)$row(1846)['lastAttempt'] === $now,
         'API error: entry unchanged');
     $mode['recipeStatus'] = null;
@@ -276,6 +320,43 @@ try {
     $check(RecipeRefresh::getCandidates($locale, $now + 240, 500) === [1984], 'other locale: due again');
     RecipeRefresh::run($client, $now + 240, $noClock);
     $check($row(1984)['locale'] === $locale, 'other locale: reloaded');
+    $check($row(1984)['craftedItemTooltip'] !== null && (int)$row(1984)['lastItemFetch'] === $now + 240,
+        'other locale: tooltip discarded with the recipe and fetched again in the same run');
+
+    $item1984 = (int)$row(1984)['craftedItemID'];
+    // 8a) ab 0.18.0: Tooltip älter als TOOLTIP_MAX_AGE wieder fällig; Gegenstand unbekannt (404): Versuch vermerkt,
+    // nichts gespeichert, höchstens ein Versuch je ICON_RETRY; Fehler der API ändert die Namen nicht
+    $item1846 = 3577;
+    $check(RecipeRefresh::getTooltipCandidates($locale, $now + RecipeRefresh::TOOLTIP_MAX_AGE - 60, 500) === [],
+        'tooltip: not due before TOOLTIP_MAX_AGE');
+    $due = RecipeRefresh::getTooltipCandidates($locale, $now + RecipeRefresh::TOOLTIP_MAX_AGE + 1, 500);
+    // 3577 (1846, Schritt 7) und der Gegenstand von 1984 (Schritt 8) wurden später neu geholt; 1847 steht seit Schritt 7
+    // auf notFound und ist wie bei den Symbolen kein Kandidat (nur Rezepte mit Status ok)
+    $item1847 = (int)$row(1847)['craftedItemID'];
+    $check(count($due) === 168 && !in_array($item1846, $due, true) && !in_array($item1984, $due, true)
+        && !in_array($item1847, $due, true), 'tooltip: due again after TOOLTIP_MAX_AGE (168 items fetched at $now)');
+    $check(count(RecipeRefresh::getTooltipCandidates($locale, $now + 240 + RecipeRefresh::TOOLTIP_MAX_AGE + 1, 500)) === 170,
+        'tooltip: all 170 with status ok due after the last fetch + TOOLTIP_MAX_AGE');
+    $exec("UPDATE wcf1_lootandorder_recipe SET craftedItemTooltip = NULL, lastItemFetch = 0, lastItemAttempt = 0 WHERE craftedItemID = ?", [$item1846]);
+    $check(RecipeRefresh::getTooltipCandidates($locale, $now + 250, 25) === [$item1846], 'tooltip: missing one is a candidate');
+    $mode['itemNotFound'] = [$item1846];
+    $status = RecipeRefresh::run($client, $now + 250, $noClock);
+    $check($status['tooltips'] === 0 && $row(1846)['craftedItemTooltip'] === null && (int)$row(1846)['lastItemAttempt'] === $now + 250,
+        'tooltip 404: attempt recorded, nothing stored');
+    $check(RecipeRefresh::getTooltipCandidates($locale, $now + 260, 25) === [], 'tooltip 404: not retried within ICON_RETRY');
+    $check(RecipeRefresh::getProgress($locale, $now)['tooltipsMissing'] === 1, 'progress: 1 item without tooltip');
+    $mode['itemNotFound'] = [];
+    $mode['itemStatus'] = 503;
+    $exec("UPDATE wcf1_lootandorder_recipe SET lastItemAttempt = 0 WHERE craftedItemID = ?", [$item1846]);
+    $exec("UPDATE wcf1_lootandorder_recipe SET status = 'pending' WHERE recipeID = 1984");
+    $status = RecipeRefresh::run($client, $now + 270, $noClock);
+    $check($status['result'] === 'ok' && $status['updated'] === 1 && $status['tooltips'] === 0 && str_contains($status['message'], 'HTTP 503')
+        && $row(1984)['status'] === 'ok' && $row(1846)['craftedItemTooltip'] === null, 'tooltip error: names stored, message set (' . json_encode($status) . ')');
+    $mode['itemStatus'] = null;
+    $exec("UPDATE wcf1_lootandorder_recipe SET lastItemAttempt = 0 WHERE craftedItemID = ?", [$item1846]);
+    $status = RecipeRefresh::run($client, $now + 280, $noClock);
+    $check($status['tooltips'] >= 1 && json_decode((string)$row(1846)['craftedItemTooltip'], true)['name'] === 'Goldbarren', 'tooltip: stored on the next attempt');
+    $check(RecipeData::parseItem(null, 1) === null, 'RecipeData::parseItem reachable');
 
     // 9) Gegenstand ohne Symbol bei Blizzard: höchstens ein Versuch je ICON_RETRY
     $item1984 = (int)$row(1984)['craftedItemID'];
@@ -305,7 +386,8 @@ try {
     $status = RecipeRefresh::run($client, $t + 60 + RecipeRefresh::ICON_RETRY, static function () use (&$calls): float {
         return $calls++ < 1 ? 0.0 : (float)RecipeRefresh::TIME_BUDGET;
     });
-    $check($status['updated'] === 1 && $count($requests, '/data/wow/media/') === 0, 'time budget: names only, no icon requests');
+    $check($status['updated'] === 1 && $count($requests, '/data/wow/media/') === 0 && $count($requests, '/data/wow/item/') === 0,
+        'time budget: names only, no icon or item requests');
 
     // 12) leere Antwort (404) leert; Löschregel: Rezeptzeilen nach 30 Tagen ohne Abruf, Katalog bleibt; mit dem Charakter
     CharacterArmory::storeRecipes($ids['m07'], [], $now);

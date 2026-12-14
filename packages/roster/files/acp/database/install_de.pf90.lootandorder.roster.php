@@ -22,7 +22,8 @@
  * - lootandorder_character_recipe (ab 0.11.0): bekannte Rezepte je Roster-Charakter aus dem Armory-Abruf
  *   (CharacterArmory) für das Rezept-Verzeichnis; Löschung mit dem Charakter und nach 30 Tagen ohne Abruf.
  * - lootandorder_recipe (ab 0.11.0): Rezept-Katalog (Spieldaten, keine Personendaten) mit Namen in der Forensprache,
- *   hergestelltem Gegenstand und Reagenzien aus /data/wow/recipe/{id} (RecipeRefresh); bleibt bestehen.
+ *   hergestelltem Gegenstand und Reagenzien aus /data/wow/recipe/{id} (RecipeRefresh); bleibt bestehen. Ab 0.18.0 mit
+ *   dem Tooltip des hergestellten Gegenstands aus /data/wow/item/{id}.
  *
  * Wird bei Installation und Update ausgeführt (idempotent, DatabaseTableChangeProcessor); die Tabellen entfernt der
  * Core bei der Deinstallation über das SQL-Log des Pakets.
@@ -409,6 +410,14 @@ return [
             // letzter Versuch, das Symbol des Gegenstands zu holen (RecipeRefresh; verhindert, dass ein Gegenstand ohne
             // Symbol bei Blizzard jeden Lauf erneut abgefragt wird)
             NotNullInt10DatabaseTableColumn::create('lastIconAttempt')
+                ->defaultValue(0),
+            // ab 0.18.0: Tooltip des hergestellten Gegenstands (ArmoryData::tooltip() aus `preview_item` von
+            // /data/wow/item/{id}, Sprache `locale`) als JSON; null = noch nicht abgerufen oder bei Blizzard unbekannt
+            TextDatabaseTableColumn::create('craftedItemTooltip'),
+            // ab 0.18.0: letzter erfolgreicher Abruf und letzter Versuch des Tooltips (RecipeRefresh)
+            NotNullInt10DatabaseTableColumn::create('lastItemFetch')
+                ->defaultValue(0),
+            NotNullInt10DatabaseTableColumn::create('lastItemAttempt')
                 ->defaultValue(0),
         ])
         ->indices([

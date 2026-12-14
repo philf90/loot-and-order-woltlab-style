@@ -180,7 +180,13 @@ Echte Abrufe für drei Gildenmitglieder, alle HTTP 200; bereinigt in `tests/fixt
 - Berufsnamen kommen trotz `locale=de_DE` englisch („Mining“, „Blacksmithing“).
 - Erfolge: `total_quantity` passt nicht zur Länge der Liste; angezeigt wird nur `achievement_points` aus dem Profil.
 - Item-Symbole: `/data/wow/media/item/{id}` (`static-forever-eu`) liefert
-  `https://render.worldofwarcraft.com/forever-eu/icons/56/<fileDataID>.jpg`; `/data/wow/item/{id}` liefert 404.
+  `https://render.worldofwarcraft.com/forever-eu/icons/56/<fileDataID>.jpg`; `/data/wow/item/{id}` lieferte für das
+  geprüfte Item 274654 404. **Korrektur 2026-12-14** (eigene Abrufe, 1 Token, 6 API-Abrufe, `locale=de_DE`):
+  `/data/wow/item/{id}` liefert für die hergestellten Gegenstände 2679, 2849 und 3577 **200**, unversioniert
+  (`static-forever-eu`) wie versioniert (`static-1.60.1_70399-forever-eu`); 274654 bleibt auch versioniert 404 (Ursache
+  nicht geprüft). `preview_item` hat denselben Aufbau wie ein Item aus `/equipment` (Qualität, Bindung, Platz, Waffe,
+  Werte, Benutzen-Effekte, Haltbarkeit, Stufe, Verkaufspreis); `ArmoryData::tooltip()` liest es unverändert. Genutzt
+  ab Roster 0.18.0 für die Tooltips im Rezept-Verzeichnis (Fixtures `item-2679/2849/3577.json`).
 - Ganzkörperbild `main-raw`: PNG 1600 × 1200 mit transparentem Grund; Figur des Gildenmeisters bei x 497–940,
   y 414–975 (333 954 Byte). Das Roster schneidet es auf die Figur zu (516 × 628, WebP 22 770 Byte).
 
