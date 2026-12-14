@@ -57,6 +57,11 @@ Template-Event `eventDateParticipation`; gilt nur für Termine in einer zugeordn
   gesendeten entspricht. Sonst wiederholt das Skript bis zu 8-mal im Abstand von 1,5 s.
 - **Absage:** Bei „nein“ wird die Anmeldung gelöscht. Damit entfallen auch die Tank-Kennzeichen (E16).
 
+### Raid-Termine anlegen (E18)
+
+Raid-Termine immer mit „Teilnehmerliste aktivieren: Ja“ und „Öffentliche Teilnehmerliste: Ja“ anlegen. Sonst sehen
+nur Ersteller und Berechtigte das Roster, und ein Raidleiter ohne weitere Rechte kann keine Tank-Kennzeichen setzen.
+
 ### Raid-Roster auf der Terminseite
 
 Template-Event `afterMessageText`, nur für Benutzer, die die Teilnehmerliste sehen dürfen.
@@ -167,7 +172,8 @@ wurde nachgeprüft.
 **Befund für die Planung:** Bei einem Termin mit „Öffentliche Teilnehmerliste: Nein“ sehen nur Ersteller und
 Berechtigte das Roster. Ein Raidleiter ohne weitere Rechte kann dann keine Tank-Kennzeichen setzen, weil Anzeige und
 Schnittstelle der Sichtbarkeit der Teilnehmerliste folgen (Plan §2). Für Raid-Termine heißt das: „Öffentliche
-Teilnehmerliste“ auf Ja stellen. Ob das Paket davon abweichen soll, entscheidet der Inhaber.
+Teilnehmerliste“ auf Ja stellen. **Entscheidung E18 (2026-12-14):** „Ja immer mit öffentlicher Teilnehmerliste“.
+Das Paket bleibt unverändert und folgt weiter der Regel des Kalenders.
 
 **Nicht auf der Testinstanz geprüft:**
 - **Anmeldung mit verknüpftem Charakter:** Dafür hätte das Testkonto einen echten Gilden-Charakter gebraucht, also
@@ -357,8 +363,8 @@ Category“).
   Gruppenrecht, die Sicht eines Mitglieds und der Raidleiter ohne Gruppenrecht. Offen ist nur, ob `$participantList`
   bei vielen Teilnehmern vollständig ist oder seitenweise geladen wird. Bei Seiten fehlen im Roster Teilnehmer.
 - **Nicht öffentliche Teilnehmerliste:** Roster und Kennzeichen nur für Ersteller und Berechtigte; ein Raidleiter ohne
-  Rechte kann dann nichts setzen (s. „Zweites Testkonto“). Für Raid-Termine die Teilnehmerliste öffentlich machen;
-  eine Abweichung davon entscheidet der Inhaber.
+  Rechte kann dann nichts setzen (s. „Zweites Testkonto“). Entscheidung E18: Raid-Termine immer mit öffentlicher
+  Teilnehmerliste anlegen; das Paket bleibt bei der Regel des Kalenders.
 - **Nur im Browser wirksam:** Rollen-Pflicht und Begleiter = 0 hängen am Kalender-Skript. Wer den Kalender ohne dieses
   Skript bedient, umgeht beides. Das Roster zeigt solche Teilnehmer unter „ohne Rolle“ bzw. mit Begleiter-Warnung.
 - **Entscheidung über andere Wege:** Ändert sich die Entscheidung ohne das Skript, bleibt die gespeicherte Anmeldung

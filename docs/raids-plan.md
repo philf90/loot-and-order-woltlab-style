@@ -91,6 +91,7 @@ Weitere Befunde (geprüft, Templates der Testinstanz):
 | E15 | Raidleiter sagt ab | Kennzeichen bleibt, Roster warnt; wählbar nur Zusagen „ja“ |
 | E16 | Main/Off Tank | ein Main Tank, beliebig viele Off Tanks je Termin-Datum; nur Zusagen mit Rolle Tank; je Person Main oder Off; entfällt automatisch bei Rollenwechsel oder Absage |
 | E17 | Wiederholungen | Kennzeichen je Termin-Datum |
+| E18 | Sichtbarkeit (2026-12-14, nach dem Test auf der Testinstanz) | Raid-Termine immer mit „Öffentliche Teilnehmerliste: Ja“ anlegen; das Paket bleibt bei der Regel des Kalenders (Roster und Kennzeichen nur, wenn die Teilnehmerliste sichtbar ist). Inhaber: „Ja immer mit öffentlicher Teilnehmerliste“ |
 
 ## 5. Plan
 
