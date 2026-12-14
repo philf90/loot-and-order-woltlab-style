@@ -93,6 +93,13 @@
 	}
 
 	.htmlContent table {
+		// 1.0.5: Kopf wie im Beitrag (_messages.scss). Ohne eigenen Wert galt --wcfTabularBoxHeadline (Gold für dunkle
+		// Container): auf dem Blatt 1,2 : 1 (gemessen 2026-12-14, Raid-Guides auf der Testinstanz)
+		th {
+			background-color: $lo-steel;
+			color: $lo-parchment;
+		}
+
 		td,
 		th {
 			border-bottom-color: $lo-parchment-rule;

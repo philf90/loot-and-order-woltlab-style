@@ -156,7 +156,8 @@ Prüfung nur lesend (jede POST-Anfrage außer der Anmeldung blockiert):
 - Der Tabellenkopf in Artikeln ist Gold #E9A52B auf dem Blatt rgb(222,190,144), Kontrast 1,2 : 1 (gefordert 4,5 : 1).
 - `src/scss/_articles.scss` setzt für `.htmlContent table` nur Linien und Zebra. Beiträge haben dagegen einen
   Stahl-Kopf mit Pergament-Schrift (`_messages.scss`).
-- Nicht behoben; eine Korrektur braucht eine neue Stilversion.
+- Korrektur in Stil 1.0.5 (Stahl-Kopf, 8,70 : 1; `docs/release-notes.md`). Bisher nur lokal gebaut und als Vorschau
+  geprüft, nicht installiert.
 
 Die Zielseite braucht eine eigene Freigabe. Vorher dort den Bestand nur lesend prüfen: Kategorie-ID, Sprachen und ob die
 Optionen für Vorschaubilder geändert sind.

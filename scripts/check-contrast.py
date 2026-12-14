@@ -156,6 +156,8 @@ PAIRS = [
     ("ContentLink@$lo-signature-opacity", "ContentContainerBackground", T, "Signatur: Link (Deckkraft)"),
     # Phase 7 Nachtrag: Boxen auf Pergament – Rang-Plakette ohne Farbklasse dunkel abgesetzt
     ("$lo-parchment", "$lo-steel", T, "Box auf Pergament: Rang-Plakette"),
+    # 1.0.5: Tabellenkopf im Artikel (Pergamentblatt) wie im Beitrag
+    ("$lo-parchment", "$lo-steel", T, "Artikel: Tabellenkopf"),
     # 1.0.3: Überschriften im Boxinhalt (Kartentitel der Core-Box „Artikel“), --wcfContentHeadline* in lo-box-parchment
     ("$lo-parchment-ink", "$lo-parchment-bg", T, "Box auf Pergament: Überschrift/Kartentitel"),
     ("$lo-parchment-link", "$lo-parchment-bg", T, "Box auf Pergament: Kartentitel :hover"),
