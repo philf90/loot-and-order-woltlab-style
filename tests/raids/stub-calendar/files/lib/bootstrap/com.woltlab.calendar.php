@@ -1,12 +1,12 @@
 <?php
 
 /**
- * TEST-STUB: lädt Klassen im Namensraum calendar\ aus lib/stubcalendar/ und registriert die Stub-Endpunkte.
+ * TEST-STUB: lädt Klassen im Namensraum calendar\ aus lib/stubcalendar/ und registriert den Stub-Endpunkt für das
+ * Formular. Gespeichert wird wie im Kalender über den Ajax-Proxy (calendar\data\event\date\EventDateAction).
  */
 
 use wcf\event\endpoint\ControllerCollecting;
 use wcf\system\endpoint\controller\stubcalendar\GetParticipationForm;
-use wcf\system\endpoint\controller\stubcalendar\SaveParticipation;
 use wcf\system\event\EventHandler;
 
 return static function (): void {
@@ -21,6 +21,5 @@ return static function (): void {
 
     EventHandler::getInstance()->register(ControllerCollecting::class, static function (ControllerCollecting $event): void {
         $event->register(new GetParticipationForm());
-        $event->register(new SaveParticipation());
     });
 };

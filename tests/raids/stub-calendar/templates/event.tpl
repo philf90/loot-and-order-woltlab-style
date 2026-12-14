@@ -38,14 +38,25 @@
 		if (!data.isValid) {
 			return;
 		}
-		const body = { decision: api._ui.element.decision.val(), companions: parseInt(api._ui.element.companions.val() || "0", 10) };
-		backend(function (Backend) {
-			Backend.prepareRequest(base + "/save").post(body).fetchAsJson().then(function (result) {
-				$("#calendarParticipationContainer").html(result.template);
+		/* wie im Kalender: Ajax-Proxy des Core, Klasse EventDateAction, Aktion save (Testinstanz 2026-12-14) */
+		const proxy = new WCF.Action.Proxy({
+			success: function (data) {
+				$("#calendarParticipationContainer").html(data.returnValues.template);
 				dialog.hidden = true;
 				$(dialog).empty();
-			});
+			},
 		});
+		proxy.setOption("data", {
+			actionName: "save",
+			className: "calendar\\data\\event\\date\\EventDateAction",
+			objectIDs: [{$eventDate->eventDateID}],
+			parameters: {
+				companions: api._ui.element.companions.val(),
+				decision: api._ui.element.decision.val(),
+				username: "",
+			},
+		});
+		proxy.sendRequest();
 	}
 	document.getElementById("stubParticipate").addEventListener("click", function () {
 		backend(function (Backend) {

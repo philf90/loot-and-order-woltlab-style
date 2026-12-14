@@ -1,12 +1,15 @@
 <?php
-// Logiktest für RaidRoster (Raid-Paket 0.1.0), ohne Core: Plätze und Gruppen (E7, E8), Begleiter (E12), Raidleiter
-// (E15), Main/Off Tank (E16), Erhalt des Tank-Kennzeichens beim Speichern und Rechteprüfung für Kennzeichen (E13).
+// Logiktest für RaidRoster und RaidBuffs (Raid-Paket 0.2.0), ohne Core: Plätze und Gruppen (E7, E8), Begleiter (E12),
+// Raidleiter (E15), Main/Off Tank (E16), Erhalt des Tank-Kennzeichens beim Speichern, Rechteprüfung für Kennzeichen
+// (E13), Berechtigung nach Gilde und Mindeststufe (E19, E20), Buffs und Werkzeuge (E21–E25).
 // Aufruf: php tests/raids/raid-roster-test.php [<lib-Verzeichnis>]   (Exit-Code 0 = alle Prüfungen bestanden)
 declare(strict_types=1);
 
 $lib = $argv[1] ?? __DIR__ . '/../../packages/raids/files/lib';
 require $lib . '/system/lootandorder/raid/RaidRoster.class.php';
+require $lib . '/system/lootandorder/raid/RaidBuffs.class.php';
 
+use wcf\system\lootandorder\raid\RaidBuffs;
 use wcf\system\lootandorder\raid\RaidRoster;
 
 $checks = 0;
@@ -20,7 +23,8 @@ $check = static function (bool $ok, string $label) use (&$checks, &$failed): voi
 };
 $p = static fn (int $userID, string $decision, int $participants = 1): array
     => ['userID' => $userID, 'decision' => $decision, 'participants' => $participants];
-$s = static fn (string $role, string $tankMark = ''): array => ['role' => $role, 'tankMark' => $tankMark];
+$s = static fn (string $role, string $tankMark = '', bool $eligible = true): array
+    => ['role' => $role, 'tankMark' => $tankMark, 'eligible' => $eligible];
 $ids = static fn (array $entries): array => array_column($entries, 'userID');
 
 // 1) Leerer Termin (Tiefengrabhügel 10, 2/2/6): alles offen, keine Warnungen
@@ -41,11 +45,12 @@ $check($r['mainTank'] === 2 && $r['offTanks'] === [1], 'main tank 2, off tanks [
 $check($ids($r['roles']['damage']['entries']) === [6] && $r['roles']['damage']['open'] === 5, 'damage: 1 of 6');
 $check($ids($r['roles']['healer']['entries']) === [] && $r['roles']['healer']['open'] === 2, 'maybe takes no healer slot');
 $check($ids($r['maybe']) === [3] && $r['maybe'][0]['role'] === 'healer', 'maybe listed separately with role');
-$check($ids($r['noRole']) === [7], 'yes without sign-up → without role');
+$check($ids($r['ineligible']) === [7], 'yes without sign-up → not eligible');
 $check($r['confirmed'] === 4 && $r['occupied'] === 4, '4 confirmed (no, invited not counted)');
 $check($r['leader'] === ['userID' => 2, 'confirmed' => true], 'leader 2 confirmed');
 $check($r['roles']['tank']['entries'][0]['isLeader'] === true, 'leader flag on entry');
-$check(array_column($r['warnings'], 'key') === ['noRole'], 'only warning: sign-up without role');
+$check(array_column($r['warnings'], 'key') === ['ineligible'], 'only warning: not eligible');
+$check($r['warnings'][0]['count'] === 1, 'ineligible warning counts 1');
 
 // 3) Rolle über Soll (E7): weich, Warnung mit Anzahl; Größe überschritten
 $participants = [];
@@ -88,7 +93,7 @@ $check($r['roles']['damage']['entries'][0]['tankMark'] === '', 'no mark for role
 
 // 7) Doppelte Teilnehmer, Gäste (userID 0), unbekannte Rolle
 $r = RaidRoster::build(['tank' => 1, 'healer' => 1, 'damage' => 1], 3, [$p(1, 'yes'), $p(1, 'yes'), $p(0, 'yes'), $p(2, 'yes')], [1 => $s('tank'), 2 => $s('bard')], null);
-$check($r['confirmed'] === 2 && $ids($r['noRole']) === [2], 'duplicate and guest skipped, unknown role → without role');
+$check($r['confirmed'] === 2 && $ids($r['ineligible']) === [2], 'duplicate and guest skipped, unknown role → not eligible');
 
 // 8) keptTankMark (E16)
 $check(RaidRoster::keptTankMark('main', 'tank', 'yes') === 'main', 'kept: tank, yes');
@@ -113,6 +118,64 @@ $check(RaidRoster::checkMark('off', 5, $maybeTank, true, false) === 'notConfirme
 $check(RaidRoster::checkMark('none', 5, $maybeTank, true, false) === null, 'remove mark always possible');
 $check(RaidRoster::checkMark('none', 5, null, true, false) === 'notConfirmed', 'remove needs sign-up');
 $check(RaidRoster::checkMark('boss', 5, $yesTank, true, false) === 'mark', 'unknown mark');
+
+// 10) Berechtigung (E19, E20): Gildencharakter ab Mindeststufe; nicht berechtigte Zusagen zählen, ohne Rollenplatz
+$check(RaidRoster::isEligibleCharacter(60, 3, 60) === true, 'guild character level 60, min 60');
+$check(RaidRoster::isEligibleCharacter(59, 3, 60) === false, 'level 59 below min 60');
+$check(RaidRoster::isEligibleCharacter(60, null, 60) === false, 'no guild rank → not eligible');
+$check(RaidRoster::isEligibleCharacter(60, 0, 60) === true, 'guild rank 0 (guild master) is a guild character');
+$check(RaidRoster::isEligibleCharacter(1, 5, 0) === true, 'min level below 1 counts as 1');
+$r = RaidRoster::build(
+    ['tank' => 1, 'healer' => 1, 'damage' => 1],
+    3,
+    [$p(1, 'yes'), $p(2, 'yes'), $p(3, 'maybe'), $p(4, 'maybe')],
+    [1 => $s('tank', 'main', false), 2 => $s('healer'), 3 => $s('damage', '', false), 4 => $s('damage')],
+    1
+);
+$check($ids($r['ineligible']) === [1] && $r['roles']['tank']['count'] === 0 && $r['roles']['tank']['open'] === 1, 'ineligible yes takes no tank slot');
+$check($r['mainTank'] === null, 'ineligible tank gets no main tank mark');
+$check($r['confirmed'] === 2 && $r['occupied'] === 2, 'ineligible yes still counts as confirmed (calendar)');
+$check($r['leader']['confirmed'] === true, 'leader confirmed by calendar even if ineligible');
+$check($r['maybe'][0]['eligible'] === false && $r['maybe'][1]['eligible'] === true, 'maybe entries carry eligibility');
+$check(in_array(['key' => 'ineligible', 'count' => 1], $r['warnings'], true), 'warning ineligible 1 (maybe not counted)');
+
+// 11) Buffs und Werkzeuge (E21–E25); Spezialisierungs-IDs wie GameData::SPECIALIZATIONS des Roster-Pakets
+$check(count(RaidBuffs::EFFECTS) === 14, '14 effects (E22)');
+$blizzard = array_keys(array_filter(RaidBuffs::EFFECTS, static fn (array $e): bool => $e[1] === RaidBuffs::SOURCE_BLIZZARD));
+$check($blizzard === ['divineSpirit', 'blessingOfKings', 'markOfTheWild'], 'only the 3 Blizzard-verified effects have source blizzard');
+$tools = array_keys(array_filter(RaidBuffs::EFFECTS, static fn (array $e): bool => $e[0] === RaidBuffs::KIND_TOOL));
+$check($tools === ['removeCurse', 'curePoison', 'rebirthInnervate', 'soulstoneSummon'], 'tools are their own kind (E25)');
+$check(RaidBuffs::contribution('trueshotAura', 3, 163) === 'yes', 'hunter marksmanship brings trueshot aura');
+$check(RaidBuffs::contribution('trueshotAura', 3, 50) === 'no', 'beast mastery hunter does not');
+$check(RaidBuffs::contribution('trueshotAura', 3, null) === 'unclear', 'hunter without spec → unclear');
+$check(RaidBuffs::contribution('packOrMoonkin', 11, 574) === 'yes' && RaidBuffs::contribution('packOrMoonkin', 11, 134) === 'yes', 'balance or feral druid → A or B');
+$check(RaidBuffs::contribution('packOrMoonkin', 11, 573) === 'no', 'restoration druid brings neither');
+$check(RaidBuffs::contribution('markOfTheWild', 11, null) === 'yes', 'class-wide buff needs no spec');
+$check(RaidBuffs::contribution('battleShout', 5, null) === 'no', 'priest brings no battle shout');
+$check(RaidBuffs::provides(5, 613) === ['divineSpirit', 'fortitude'], 'priest provides divine spirit and fortitude');
+$check(RaidBuffs::providerList('packOrMoonkin') === '11:134,11:574', 'provider list with specs');
+$check(RaidBuffs::providerList('curePoison') === '11:0,7:0,2:0', 'provider list any spec = 0');
+$state = static function (array $evaluated): array {
+    $map = [];
+    foreach ($evaluated as $e) {
+        $map[$e['key']] = [$e['state'], $e['count'], $e['unclear']];
+    }
+
+    return $map;
+};
+$e = $state(RaidBuffs::evaluate([]));
+$check(count($e) === 14 && $e['divineSpirit'] === ['missing', 0, 0], 'empty raid: all missing');
+$e = $state(RaidBuffs::evaluate([
+    ['classID' => 5, 'specializationID' => 613],
+    ['classID' => 5, 'specializationID' => null],
+    ['classID' => 3, 'specializationID' => null],
+    ['classID' => 11, 'specializationID' => 573],
+]));
+$check($e['fortitude'] === ['covered', 2, 0], 'two priests cover fortitude');
+$check($e['trueshotAura'] === ['unclear', 0, 1], 'hunter without spec → trueshot unclear');
+$check($e['packOrMoonkin'] === ['missing', 0, 0], 'restoration druid: pack/moonkin missing');
+$check($e['markOfTheWild'] === ['covered', 1, 0] && $e['removeCurse'] === ['covered', 1, 0], 'druid covers mark and remove curse');
+$check($e['battleShout'] === ['missing', 0, 0], 'no warrior: battle shout missing');
 
 echo "raid-roster-test: {$checks} checks, {$failed} failed\n";
 exit($failed === 0 ? 0 : 1);

@@ -28,6 +28,13 @@ final class CalendarBridge
 
     public const CALENDAR_PACKAGE = 'com.woltlab.calendar';
 
+    /**
+     * Aktionsklasse, über die der Teilnahme-Dialog speichert (Aktion `save` über `index.php?ajax-proxy/` des Core, Parameter
+     * `decision` und `username`; leer = für sich selbst). Auf der Testinstanz am 2026-12-14 an der abgefangenen Anfrage
+     * beobachtet (E20 Punkt 5, `docs/raids-package.md`).
+     */
+    public const EVENT_DATE_ACTION_CLASS = 'calendar\\data\\event\\date\\EventDateAction';
+
     private const EVENT_DATE_METHODS = ['getEvent', 'getDecision', 'canViewParticipationList'];
 
     private const EVENT_METHODS = ['getCategory', 'canEdit'];

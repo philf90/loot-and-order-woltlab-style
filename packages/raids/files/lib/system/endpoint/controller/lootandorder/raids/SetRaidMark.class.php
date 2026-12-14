@@ -35,7 +35,8 @@ final class SetRaidMark implements IController
             throw new PermissionDeniedException();
         }
         $eventDate = CalendarBridge::getEventDate((int)$variables['id']);
-        if ($eventDate === null || LootAndOrderRaidHandler::getInstance()->getRaid($eventDate) === null) {
+        $raid = $eventDate !== null ? LootAndOrderRaidHandler::getInstance()->getRaid($eventDate) : null;
+        if ($raid === null) {
             throw new IllegalLinkException();
         }
         if (!CalendarBridge::canViewParticipationList($eventDate)) {
@@ -55,6 +56,11 @@ final class SetRaidMark implements IController
         }
         if ($error !== null) {
             throw new UserInputException('mark', $error);
+        }
+        // E20 (ab 0.2.0): Kennzeichen nur für Zusagen mit berechtigtem Charakter (wie die Menüs im Roster)
+        if ($parameters->userID > 0 && $parameters->mark !== 'none'
+            && !LootAndOrderRaidHandler::getInstance()->isEligibleSignup($parameters->userID, $target, $raid)) {
+            throw new UserInputException('mark', 'ineligible');
         }
 
         if ($parameters->mark === 'leader') {

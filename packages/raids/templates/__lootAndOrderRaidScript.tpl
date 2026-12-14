@@ -1,6 +1,7 @@
 {* Skript des Raid-Pakets (einmal je Seite; eingebunden vom Roster und von den Dialog-Feldern). Ablauf (docs/raids-plan.md §5):
    1. Kalender-Ereignis „validate“ (Calendar.Event.Date.Participation.Manager, Calendar.min.js 6.2.9): Rolle Pflicht
-      bei „ja“/„vielleicht“ (E4), Begleiter auf 0 (E12), nichts für fremde Benutzer (E6); Auswahl merken.
+      bei „ja“/„vielleicht“ (E4), ohne berechtigten Charakter nur „nein“ (E20), Begleiter auf 0 (E12), nichts für
+      fremde Benutzer (E6); Auswahl merken.
    2. Nach dem Speichern durch den Kalender (MutationObserver auf #calendarParticipationContainer, sonst Wiederholung)
       die Auswahl an api/rpc/lootandorder/raids/dates/<id>/signup senden. Der Server speichert nur, wenn die
       Entscheidung des Kalenders zur gesendeten passt.
@@ -36,11 +37,32 @@
 		return select && select.selectedIndex >= 0 ? select.options[select.selectedIndex] : null;
 	}
 
+	/* E24: „Dein Charakter bringt …“ aus der Liste der Effekte (data-providers „Klasse:Spezialisierung“, 0 = jede) */
+	function showBrings(box, classId, specializationId) {
+		const target = box.querySelector(".lootAndOrderRaidSignup__brings");
+		if (!target) {
+			return;
+		}
+		const names = [];
+		box.querySelectorAll(".lootAndOrderRaidSignup__effectList li[data-providers]").forEach(function (item) {
+			const providers = item.dataset.providers.split(",");
+			if (providers.indexOf(classId + ":0") !== -1 || (specializationId !== "0" && providers.indexOf(classId + ":" + specializationId) !== -1)) {
+				names.push(item.textContent.trim());
+			}
+		});
+		target.querySelector("span").textContent = names.join(" · ");
+		target.hidden = names.length === 0;
+	}
+
 	/* Spezialisierungen der Klasse des Charakters, Rollen der Spezialisierung (Regeln aus GameData) */
 	function sync(box, characterChanged) {
 		const character = box.querySelector("#lootAndOrderRaidCharacter");
 		const specialization = box.querySelector("#lootAndOrderRaidSpecialization");
 		const role = box.querySelector("#lootAndOrderRaidRole");
+		if (!character || !role) {
+			/* E20: kein berechtigter Charakter, nur der Hinweis wird angezeigt */
+			return;
+		}
 		const characterOption = selected(character);
 		const classId = characterOption ? characterOption.dataset.classId : "0";
 
@@ -94,6 +116,7 @@
 		if (role.value === "" && allowed.length === 1) {
 			role.value = allowed[0];
 		}
+		showBrings(box, classId, specialization ? specialization.value : "0");
 	}
 
 	function forOtherUser() {
@@ -196,12 +219,32 @@
 			return;
 		}
 		const decision = ui.decision.val();
-		const role = box.querySelector("#lootAndOrderRaidRole");
-		const container = role.closest("dd");
-		container.querySelectorAll("small.innerError").forEach(function (element) {
+		const accepting = decision === "yes" || decision === "maybe";
+		box.querySelectorAll("small.innerError").forEach(function (element) {
 			element.remove();
 		});
-		if ((decision === "yes" || decision === "maybe") && role.value === "") {
+		if (box.dataset.eligible !== "1") {
+			/* E20: ohne berechtigten Charakter ist nur eine Absage möglich */
+			if (accepting) {
+				const error = document.createElement("small");
+				error.className = "innerError";
+				error.textContent = box.querySelector(".lootAndOrderRaidSignup__errorText").textContent;
+				box.querySelector(".lootAndOrderRaidSignup__notEligible").insertAdjacentElement("afterend", error);
+				data.isValid = false;
+				return;
+			}
+			if (decision === "no") {
+				pending = {
+					eventDateId: parseInt(box.dataset.eventDateId, 10),
+					body: { decision: decision, role: "", characterID: 0, specializationID: 0 },
+				};
+				attempts = 0;
+				schedule(1000);
+			}
+			return;
+		}
+		const role = box.querySelector("#lootAndOrderRaidRole");
+		if (accepting && role.value === "") {
 			const error = document.createElement("small");
 			error.className = "innerError";
 			error.textContent = box.querySelector(".lootAndOrderRaidSignup__errorText").textContent;
@@ -214,12 +257,12 @@
 		}
 		const character = box.querySelector("#lootAndOrderRaidCharacter");
 		const specialization = box.querySelector("#lootAndOrderRaidSpecialization");
-		const characterId = character ? parseInt(character.value, 10) || 0 : 0;
+		const characterId = accepting && character ? parseInt(character.value, 10) || 0 : 0;
 		pending = {
 			eventDateId: parseInt(box.dataset.eventDateId, 10),
 			body: {
 				decision: decision,
-				role: decision === "yes" || decision === "maybe" ? role.value : "",
+				role: accepting ? role.value : "",
 				characterID: characterId,
 				specializationID: characterId > 0 && specialization ? parseInt(specialization.value, 10) || 0 : 0,
 			},

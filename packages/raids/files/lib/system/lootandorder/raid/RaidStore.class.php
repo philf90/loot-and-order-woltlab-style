@@ -182,6 +182,46 @@ final class RaidStore
     }
 
     /**
+     * Termin-Datum-IDs mit Anmeldungen oder Raidleiter, aufsteigend ab dem Cursor (E26).
+     *
+     * @return list<int>
+     */
+    public static function getEventDateIDsAfter(int $cursor, int $limit): array
+    {
+        $sql = "SELECT    eventDateID
+                FROM      (
+                              SELECT eventDateID FROM wcf1_lootandorder_raid_signup
+                              UNION
+                              SELECT eventDateID FROM wcf1_lootandorder_raid_date
+                          ) ids
+                WHERE     eventDateID > ?
+                ORDER BY  eventDateID";
+        $statement = WCF::getDB()->prepare($sql, \max(1, $limit));
+        $statement->execute([$cursor]);
+
+        return \array_map('intval', $statement->fetchAll(\PDO::FETCH_COLUMN));
+    }
+
+    /**
+     * Löscht Anmeldungen und Raidleiter der Termin-Daten (E26).
+     *
+     * @param list<int> $eventDateIDs
+     */
+    public static function deleteEventDates(array $eventDateIDs): void
+    {
+        if ($eventDateIDs === []) {
+            return;
+        }
+        foreach (['wcf1_lootandorder_raid_signup', 'wcf1_lootandorder_raid_date'] as $table) {
+            $conditions = new PreparedStatementConditionBuilder();
+            $conditions->add('eventDateID IN (?)', [$eventDateIDs]);
+            $sql = "DELETE FROM {$table}
+                    {$conditions}";
+            WCF::getDB()->prepare($sql)->execute($conditions->getParameters());
+        }
+    }
+
+    /**
      * @param array<string, mixed> $row
      * @return array{characterID: int|null, specializationID: int|null, role: string, tankMark: string, decision: string, time: int}
      */
