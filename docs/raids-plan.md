@@ -19,6 +19,8 @@ freigegeben. E11 (2026-12-14) gab einen Download-Versuch frei.
 | 2026-12-13 20:32:24–20:33:21 | Testinstanz | 1 POST (Anmeldung), 289 GET | 54 Kalender-Templates gelistet, 11 gelesen, `Calendar.min.js` (12 473 Byte); nur im Scratchpad |
 | 2026-12-13 20:34:05–20:34:19 | Testinstanz | 1 POST (Anmeldung), 65 GET | Kategorien, Eingabefelder, anstehende Termine |
 | 2026-12-14 08:57:36 | Paketserver | 1 POST (Kalender 6.2.9) | HTTP 401 „Please enter a valid WoltLab license number and serial.“ |
+| 2026-12-14 09:34:09–09:34:21 | Testinstanz | 1 POST (Anmeldung), 49 GET; Formular „Termin hinzufügen“ nicht abgeschickt | Vorgaben s. §2 |
+| 2026-12-14 09:34:37–09:34:56 | Zielseite, `lao_bot` | 1 POST (Anmeldung), 84 GET | Frage 4; ein GET auf eine nicht vorhandene Liste ergab 404 |
 
 Abstand der Anmeldungen ≥ 20 s (41 s, 102 s). Kalender-Quelltexte nicht ins Repository übernommen. Core 6.2.9
 (Commit `a0c961b3`) öffentlich von GitHub gelesen.
@@ -30,7 +32,7 @@ Abstand der Anmeldungen ≥ 20 s (41 s, 102 s). Kalender-Quelltexte nicht ins Re
 | 1 | Erbt `EventDateAction` von `AbstractDatabaseObjectAction`? Nicht feststellbar. Core-`AJAXProxyAction` verlangt nur `IDatabaseObjectAction`. Der Plan braucht keinen PHP-Listener auf diese Aktion. | offen, für den Plan unnötig |
 | 2 | Entscheidungswerte `yes`, `maybe`, `no`, zusätzlich `invited`. Teilnehmer-Felder in Templates: `decision`, `participants` (Person + Begleiter), `decisionTime`, `message`. Aktionsklasse `calendar\data\event\date\participation\EventDateParticipationAction` → Tabelle vermutlich `calendar1_event_date_participation`. Der Plan liest die Tabelle nicht, sondern `$participantList` der Terminseite. | Werte geprüft, Tabelle abgeleitet |
 | 3 | Nach erfolgreichem Speichern ersetzt das Kalender-Skript den Inhalt von `#calendarParticipationContainer`; kein Neuladen, kein Ereignis danach. Eigenes Skript erkennt das per `MutationObserver`. | geprüft |
-| 4 | Zielseite nicht geprüft (nicht freigegeben). Testinstanz: 1 Kategorie („Default Category“), 0 Eingabefelder, „Anstehende Termine“ 0 Einträge. | offen |
+| 4 | Zielseite (2026-12-14, Freigabe „Lesende Zugriffe freigegeben“): 1 Kategorie („Default Category“), 0 Eingabefelder, „Anstehende Termine“: „Es wurden keine Einträge gefunden.“ Vergangene Termine nicht geprüft. Testinstanz gleich (1 Kategorie, 0 Eingabefelder). Raid-Kategorien (E2) werden neu angelegt. | geprüft |
 | 5 | Eigenes Paket (E1). | entschieden |
 | 6 | Paketserver 401 (2026-12-14) → lokal nur Logiktests, Ende-zu-Ende auf der Testinstanz. | geprüft |
 
@@ -44,8 +46,9 @@ Weitere Befunde (geprüft, Templates der Testinstanz):
 - Das Skript begrenzt Begleiter auf freie Plätze; „ja“ ist gesperrt, wenn `$canParticipate` falsch ist. Serverseitige
   Prüfungen des Kalenders nicht eingesehen.
 - Das Feld „Begleiter“ ist im Dialog nur bei „ja“/„vielleicht“ und „maximale Begleiter“ > 0 sichtbar; bei „nein“ setzt
-  das Skript 0. Ein schon gespeicherter Wert bleibt (unsichtbar) stehen, wenn das Maximum später auf 0 sinkt. Der
-  Vorgabewert von „maximale Begleiter“ im Formular „Termin hinzufügen“ ist nicht geprüft.
+  das Skript 0. Ein schon gespeicherter Wert bleibt (unsichtbar) stehen, wenn das Maximum später auf 0 sinkt.
+- Vorgaben im Formular „Termin hinzufügen“ (Testinstanz 2026-12-14): „Maximale Teilnehmeranzahl“ 0 (das Skript wertet
+  0 als unbegrenzt), „Maximale Begleiteranzahl“ 0.
 
 ## 3. Raids, Guides, Buffs
 
@@ -106,4 +109,4 @@ Weitere Befunde (geprüft, Templates der Testinstanz):
 - **Vor der Umsetzung auf der Testinstanz zu prüfen (eigene Freigabe):** PHP-Klasse des Termin-Datums
   (`calendar\data\event\date\EventDate` abgeleitet) mit `getDecision()` und `getEvent()`; `$event->canEdit()` im
   Endpunkt; Kategorie-ID über `$event->getCategory()`; `$participantList` im Template-Listener auf `afterMessageText`.
-- **Offen:** Frage 4 (Zielseite, Kategorien und Termine) braucht eine eigene Freigabe.
+- **Frage 4** geklärt (2026-12-14), s. §2.
