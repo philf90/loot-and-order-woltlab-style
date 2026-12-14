@@ -156,6 +156,9 @@ PAIRS = [
     ("ContentLink@$lo-signature-opacity", "ContentContainerBackground", T, "Signatur: Link (Deckkraft)"),
     # Phase 7 Nachtrag: Boxen auf Pergament – Rang-Plakette ohne Farbklasse dunkel abgesetzt
     ("$lo-parchment", "$lo-steel", T, "Box auf Pergament: Rang-Plakette"),
+    # 1.0.3: Überschriften im Boxinhalt (Kartentitel der Core-Box „Artikel“), --wcfContentHeadline* in lo-box-parchment
+    ("$lo-parchment-ink", "$lo-parchment-bg", T, "Box auf Pergament: Überschrift/Kartentitel"),
+    ("$lo-parchment-link", "$lo-parchment-bg", T, "Box auf Pergament: Kartentitel :hover"),
     # Phase 8c: Beiträge auf Pergament ("Fläche+$token" = Overlay-Token über der Fläche)
     ("$lo-parchment-ink", "$lo-parchment-bg+$lo-post-sidebar-veil", T, "Beitrag: Autorenspalte Text"),
     ("$lo-parchment-dimmed", "$lo-parchment-bg+$lo-post-sidebar-veil", T, "Beitrag: Autorenspalte gedimmt (Credits)"),
