@@ -176,12 +176,28 @@ Teilnehmerliste“ auf Ja stellen. **Entscheidung E18 (2026-12-14):** „Ja imme
 Das Paket bleibt unverändert und folgt weiter der Regel des Kalenders.
 
 **Nicht auf der Testinstanz geprüft:**
-- **Anmeldung mit verknüpftem Charakter:** Dafür hätte das Testkonto einen echten Gilden-Charakter gebraucht, also
-  eine Änderung echter Roster-Daten. Lokal ist der Weg geprüft.
+- **Anmeldung mit verknüpftem Charakter durch eines der Testkonten:** Dafür hätte das Testkonto einen echten
+  Gilden-Charakter gebraucht, also eine Änderung echter Roster-Daten. Lokal ist der Weg geprüft. Auf der Testinstanz
+  hat sich später ein anderer Benutzer mit Charakter angemeldet (s. u.).
 - **Viele Teilnehmer:** ob `$participantList` dann vollständig ist.
 
+**Kategorien je Raid (2026-12-14):** Freigabe „Ja“ auf die Frage, je Raid eine eigene Kalender-Kategorie anzulegen und
+zuzuordnen (E2: Eine Kategorie gehört zu höchstens einer Vorlage, das Paket erkennt den Raid an der Kategorie des
+Termins).
+- „Raids“ in „Tiefengrabhügel“ umbenannt; Zuordnung und Termine bleiben erhalten.
+- „Hyjalgipfel“ und „Onyxias Hort“ neu angelegt und den gleichnamigen Vorlagen zugeordnet.
+- Das Termin-Formular bietet die drei Kategorien und „Default Category“ an.
+- Termine 6 und 7 werden weiter als „Tiefengrabhügel“ erkannt.
+- Eine Zuordnung gilt nur für genau die Kategorie des Termins. Liegen die Raid-Kategorien unter einer gemeinsamen
+  übergeordneten Kategorie, wird jede einzeln zugeordnet; die übergeordnete wirkt nicht auf ihre Unterkategorien.
+
+**Anmeldung mit Charakter:** Auf Termin 7 hat sich ein weiterer Benutzer angemeldet, weder `claude_test` noch
+`Raidtest_Mitglied`: als Schaden, mit verknüpftem Charakter. Das Roster zeigt Charakter, Klasse und Spezialisierung.
+Namen werden hier nicht genannt.
+
 **Testdaten auf der Testinstanz:**
-- Kategorie „Raids“, der Vorlage „Tiefengrabhügel“ zugeordnet.
+- Kalender-Kategorien „Tiefengrabhügel“ (vorher „Raids“), „Hyjalgipfel“ und „Onyxias Hort“, je der gleichnamigen
+  Vorlage zugeordnet.
 - Termin-Datum 6 von `claude_test`, mit öffentlicher Teilnehmerliste. Dort: `claude_test` Tank und Main Tank,
   `Raidtest_Mitglied` Schaden und Raidleiter.
 - Termin-Datum 7 von `Raidtest_Mitglied`: zugesagt als Tank und Raidleiter.
