@@ -6,14 +6,14 @@
 //      über index.php?media/<id>/), wird ersetzt (MediaAction::replaceFile, wie „Datei ersetzen“ im Medien-Editor).
 //   2. {{media:<datei>}} im Editor-HTML durch die Medien-IDs ersetzen.
 //   3. Artikel über „Artikel hinzufügen“ (einsprachig, isMultilingual=0) in „Dungeons & Raids“ anlegen,
-//      Status „nicht veröffentlicht“, Artikelbild = Übersichtsgrafik, Inhalt über getCkeditorById().setHtml().
+//      Status „nicht veröffentlicht“, Teaser-Bild = Übersichtsgrafik, Inhalt über getCkeditorById().setHtml().
 //
 //   node scripts/testenv/create-raid-articles.cjs <baseUrl> [raid-id …]
 //
 // Wiederaufnehmbar: Medien-IDs stehen in build/raid-articles/media-<host>.json; schon vorhandene Medien (gleicher
 // Dateiname in der Medienliste) und Artikel (gleicher Titel in der Artikelliste) werden übersprungen.
 // LO_PUBLICATION_STATUS (Vorgabe 0 = nicht veröffentlicht). LO_MEDIA_SIZE (Vorgabe large: Vorschaubild mit Link
-// zum Original; original: Datei ohne Link). LO_UPDATE=1 ersetzt bei vorhandenen Artikeln Titel, Teaser, Bild und
+// zum Original; original: Datei ohne Link). LO_UPDATE=1 ersetzt bei vorhandenen Artikeln Titel, Teaser, Bilder und
 // Inhalt (Status und Kategorie bleiben). Anmeldung wie acp-login.cjs, LO_POST_GAP_MS wie die
 // übrigen Skripte (Testinstanz: 20000). Nur mit Freigabe auf einer fremden Instanz einsetzen.
 const crypto = require('crypto');
@@ -204,7 +204,10 @@ async function articleIDs(page) {
     if (category !== manifest.category) throw new Error(`category "${category}", expected "${manifest.category}"`);
     await page.fill('#title0', article.title);
     await page.fill('#teaser0', article.teaser);
-    await page.$eval('#imageID0', (e, v) => { e.value = v; }, String(state[article.image].mediaID));
+    // Übersicht nur als Teaser-Bild (Listen, Boxen): als Artikelbild stünde sie zugeschnitten über dem Text und
+    // doppelt, weil sie auch im Inhalt steht (ViewableArticleContent::getTeaserImage() nutzt teaserImageID eigenständig)
+    await page.$eval('#imageID0', (e) => { e.value = ''; });
+    await page.$eval('#teaserImageID0', (e, v) => { e.value = v; }, String(state[article.image].mediaID));
     await page.waitForFunction(() => !!require('WoltLabSuite/Core/Component/Ckeditor').getCkeditorById('content0', false));
     await page.evaluate((h) => {
       const editor = require('WoltLabSuite/Core/Component/Ckeditor').getCkeditorById('content0');

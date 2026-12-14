@@ -24,7 +24,7 @@ bearbeitbar (wie die übrigen Inhalte unter `content/`).
 | `preview/template.html`, `preview/app.js` | Darstellung der Vorschau; aus ihr werden die Grafiken aufgenommen |
 | `*.html` | Editor-HTML für WoltLab 6.2.9; Bilder als Platzhalter `{{media:<datei>}}` |
 | `images/*.png` | 34 Grafiken (Übersicht, Karten, Phasen, Zeitleisten), 2× Pixeldichte, auf 256 Farben reduziert, zusammen 1,5 MB |
-| `manifest.json` | Kategorie, Titel, Teaser, Artikelbild und je Bild der Alternativtext |
+| `manifest.json` | Kategorie, Titel, Teaser, Teaser-Bild (`image`) und je Bild Titel, Alternativtext und Bildunterschrift |
 
 Erzeugen: `node scripts/build-raid-articles.cjs`. Das Skript braucht Playwright mit Chromium, `python3` mit Pillow und
 Netzzugang zu Google Fonts (Cinzel, Inter in den Grafiken). Zusätzlich schreibt es `build/raid-articles/preview.html`.
@@ -116,14 +116,47 @@ in Core-Dateien:
    mehreren Sprachen zum Auswahldialog um (`ArticleAddForm::readMultilingualSetting()`). Das Formular füllt:
    - Status „nicht veröffentlicht“ (`LO_PUBLICATION_STATUS`, Vorgabe 0)
    - Titel und Teaser aus `manifest.json`
-   - Bild `imageID[0]` = Übersichtsgrafik
+   - Teaser-Bild `teaserImageID[0]` = Übersichtsgrafik; das Artikelbild `imageID[0]` bleibt leer. Als Artikelbild
+     stünde die Übersicht zugeschnitten über dem Text und doppelt, weil sie auch im Inhalt steht. Listen und Boxen
+     zeigen das Teaser-Bild (`ViewableArticleContent::getTeaserImage()`).
    - Inhalt über `getCkeditorById('content0').setHtml()`
 3. **Wiederaufnehmbar:**
    - Die Medien-IDs stehen in `build/raid-articles/media-<host>.json`.
    - Medien mit gleichem Dateinamen in der Medienliste und Artikel mit gleichem Titel werden übersprungen.
-   - `LO_UPDATE=1` ersetzt bei vorhandenen Artikeln Titel, Teaser, Bild und Inhalt; Status und Kategorie bleiben.
+   - `LO_UPDATE=1` ersetzt bei vorhandenen Artikeln Titel, Teaser, Bilder und Inhalt; Status und Kategorie bleiben.
 4. **Abstand:** Mindestens 20 s zwischen zwei POST-Anfragen (`LO_POST_GAP_MS`). Ein Bild kostet drei POST-Anfragen,
    alle 34 Bilder zusammen etwa 35 Minuten.
+
+## Stand auf der Testinstanz (14.12.2026)
+
+Angelegt mit Freigabe des Projektverantwortlichen („Ja“ auf die Frage, die Artikel samt Bildern auf der Testinstanz
+unveröffentlicht anzulegen und dort zu prüfen). Protokoll: `docs/development-environment.md` §5c-38.
+
+| Artikel | ID | Medien | Teaser-Bild | Status |
+|---|---:|---|---:|---|
+| Raid-Guide: Onyxias Hort (WoW Forever) | 3 | 3–5 | 3 | nicht veröffentlicht |
+| Raid-Guide: Tiefengrabhügel (WoW Forever) | 4 | 6–18 | 6 | nicht veröffentlicht |
+| Raid-Guide: Hyjalgipfel (WoW Forever) | 5 | 19–36 | 19 | nicht veröffentlicht |
+
+Prüfung nur lesend (jede POST-Anfrage außer der Anmeldung blockiert):
+
+- **Editor:** Jeder Artikel wurde im Bearbeitungsformular neu geladen. Text gleich der Datei, Medien-IDs vollständig und
+  in Reihenfolge, alle Bilder mit `thumbnail=large`, Kategorie „Dungeons & Raids“, Status 0, Titel und Teaser gleich
+  `manifest.json`.
+- **Artikelseite, 1440 px und iPhone 13:**
+  - Bilder geladen: 3/3, 13/13, 18/18, jedes mit Lightbox-Link und Alternativtext.
+  - Spoiler 1/5/13, Tabellen 2/10/14.
+  - Kein horizontaler Überlauf der Seite, keine Skript- oder HTTP-Fehler, kein Titelbild.
+  - Breite Tabellen laufen auf dem Telefon im Core-Container `messageTableOverflow` (`overflow-x: auto`).
+- **Kategorieseite:** Alle drei Artikel mit Teaser-Bild.
+- **Medien:** Alle 34 ausgelieferten Dateien gleich den lokalen (SHA-256).
+
+**Befund im Stil:**
+
+- Der Tabellenkopf in Artikeln ist Gold #E9A52B auf dem Blatt rgb(222,190,144), Kontrast 1,2 : 1 (gefordert 4,5 : 1).
+- `src/scss/_articles.scss` setzt für `.htmlContent table` nur Linien und Zebra. Beiträge haben dagegen einen
+  Stahl-Kopf mit Pergament-Schrift (`_messages.scss`).
+- Nicht behoben; eine Korrektur braucht eine neue Stilversion.
 
 Die Zielseite braucht eine eigene Freigabe. Vorher dort den Bestand nur lesend prüfen: Kategorie-ID, Sprachen und ob die
 Optionen für Vorschaubilder geändert sind.

@@ -1311,6 +1311,28 @@ Vorübergehend und wieder entfernt: Zuordnung von Charakter M07 an den Testadmin
 gespeicherten Rollen; ein Hilfsskript in der lokalen Instanz für die Charakterauswahl der Bewerbung (gelöscht). Ein
 Eintrag im lokalen Fehlerprotokoll stammt absichtlich aus `game-icons-test` Fall 8 (HTTP 500 der Attrappe).
 
+### 5c-38. Raid-Guides als Artikel (2026-12-14, Testinstanz)
+
+Auftrag: Rückfrage „Soll ich die drei Artikel samt 34 Bildern auf der Testinstanz woltlab.pf90.de anlegen, zunächst
+unveröffentlicht, und dort Import und Darstellung prüfen?“, Antwort des Inhabers „Ja“. Konto `claude_test`,
+`LO_POST_GAP_MS=20000`, Skript `scripts/testenv/create-raid-articles.cjs`; Einzelheiten in
+`content/articles/raids/README.md`.
+
+| Schritt (UTC) | Ergebnis |
+|---|---|
+| Bestand, nur lesend | Kategorie „Dungeons & Raids“ = 6, Artikel nur 2, keine Medien; mehrere Sprachen (Formular nur mit `isMultilingual=0`) |
+| Editor-Roundtrip ohne Absenden | Text gleich; `small` und `data-width` gehen verloren → Generator ohne `small` |
+| 19:30–19:34 Onyxias Hort | Medien 3–5 hochgeladen und beschrieben, Artikel 3 angelegt |
+| 19:38 | Medium 3 ersetzt (korrigierte Übersichtsgrafik, gleiche ID) |
+| 19:38–20:10 Tiefengrabhügel, Hyjalgipfel | Medien 6–36, Artikel 4 und 5; alle POST-Antworten 200, keine WAF-403 |
+| 20:10–20:11 | Artikel 3–5 erneut gespeichert mit Bildgröße „large“ (Lightbox) |
+| 20:15–20:17 | Artikel 3–5 erneut gespeichert: Übersicht als Teaser-Bild statt Artikelbild |
+| Endprüfung, nur lesend | Editorinhalt gleich der Datei, 34/34 Bilder geladen mit Lightbox, keine Fehler, kein Überlauf (1440 px, iPhone 13) |
+
+Angelegt: Artikel 3, 4, 5 (Status „nicht veröffentlicht“, Kategorie 6), Medien 3–36 (Benutzer `claude_test`).
+Entfernen: Artikel im ACP löschen (Papierkorb, dann endgültig), danach Medien 3–36 in der Medienliste löschen.
+Befund Stil: Tabellenkopf in Artikeln Kontrast 1,2 : 1 (README, „Stand auf der Testinstanz“).
+
 ### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die
