@@ -24,7 +24,8 @@ Stand (2026-12-14):
 - **Massentest** mit 45 Testkonten auf einem 40er-Raid (Freigabe „Ja. Ergebnisse davon als Screenshots und Artefakt
   festhalten.“): 17/17 Prüfungen bestanden, Konten und Termin danach gelöscht (s. „Massentest auf der Testinstanz“).
 - **0.1.2** fasst offene Plätze je Rolle zu einer Zeile zusammen (Freigabe „Ja“ auf den Befund des Massentests; s.
-  „Versionshinweise 0.1.2“). Lokal getestet, nicht auf der Testinstanz installiert (braucht eine eigene Freigabe).
+  „Versionshinweise 0.1.2“). Lokal getestet, auf der Testinstanz als Update installiert und an Termin 6 geprüft
+  (Freigabe „Ja“; s. „0.1.2 auf der Testinstanz“). Nicht abgenommen, nicht veröffentlicht.
 
 ## Was das Paket tut
 
@@ -131,6 +132,26 @@ die freien Plätze im Roster in einer neuen Version je Rolle zu einer Zeile zusa
   - Vor der Anmeldung: Tank „2 Plätze offen“, Heiler „1 Platz offen“, Schaden „6 Plätze offen“.
   - Nach der Anmeldung als Tank: Tank „1 Platz offen“.
 - **Darstellung:** auf Desktop (1440 px) und iPhone 13 kein waagerechter Überlauf, 0 JS-Fehler.
+
+## 0.1.2 auf der Testinstanz (2026-12-14)
+
+Freigabe des Inhabers: „Ja“ auf die Frage, 0.1.2 als Update zu installieren und das Roster an Termin 6 zu prüfen.
+Konto `claude_test`, Schreibanfragen im Abstand von 20 s.
+
+- **Update:** 0.1.1 → 0.1.2 mit `install-package.cjs` (SHA-256 `742c7c08…a67d`), Paket 21, `step=success`,
+  0 Seitenfehler.
+- **Prüfung an Termin-Datum 6** (Tiefengrabhügel, 2/2/6), nur lesend: Schreibanfragen im Browser gesperrt, 0 versucht.
+
+| Prüfung | Desktop (1440 px) | iPhone 13 |
+|---|---|---|
+| Zeilen „offen“ je Rolle | Tank 1/2: „1 Platz offen“; Heiler 0/2: „2 Plätze offen“; Schaden 1/6: „5 Plätze offen“ | gleich |
+| waagerechter Überlauf | 0 px | 0 px |
+| Höhe des Rosters | 269 px | 598 px |
+| JS-Fehler | 0 | 0 |
+
+- Screenshot (Desktop) angesehen: Horde-Stil, gestrichelte Zeilen „offen“ unter den Einträgen, Abzeichen MT und RL
+  unverändert. Im Bild stehen nur die Testkonten `claude_test` und `Raidtest_Mitglied`.
+- Termin 7 wurde nicht geprüft, weil dort die Anmeldung eines echten Benutzers steht.
 
 ## Versionshinweise 0.1.1 (2026-12-14)
 
