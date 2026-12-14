@@ -2,7 +2,7 @@
 
 ## 1.0.3 (2026-12-14) – Kartentitel in Inhaltsboxen
 
-Stand: gebaut, auf der Testinstanz installiert (2026-12-14, 1.0.2 → 1.0.3, Freigabe „Ja“ auf die Frage „Soll ich die
+Stand: gebaut und auf der Testinstanz installiert und geprüft (2026-12-14, 1.0.2 → 1.0.3, Freigabe „Ja“ auf die Frage „Soll ich die
 Titelfarbe der Artikelkarten in Inhaltsboxen im Stil-Paket korrigieren …?“); Zielseite: Projektverantwortlicher.
 Anlass: Core-Box „Artikel“ (Box 34 „Neue Artikel (Dashboard)“, Position „Im Inhaltsbereich oben“) auf dem Dashboard der
 Testinstanz.
@@ -24,7 +24,12 @@ Testinstanz.
   Vorschau auf der Testinstanz ohne Installation (nur GET, Regel im Browser eingefügt), 10 Seiten (Dashboard,
   Artikelliste, Artikel, Forum, Forum 15, Mitglieder, Gilden-Roster, Kalender, Trophäen, Anmeldung) × 1440/390 px als
   Gast: geändert haben sich nur die Kartentitel der Box (hell → Tinte), sonst 0 Elemente. Lokale Installation nicht
-  wiederholt (keine lokale Instanz in dieser Sitzung). Testinstanz: siehe unten.
+  wiederholt (keine lokale Instanz in dieser Sitzung). Testinstanz 2026-12-14 16:24–16:26 UTC: `install-package.cjs`
+  (Konto `claude_test`, `LO_POST_GAP_MS=20000`, Paket 14: 1.0.2 → 1.0.3, Archiv `c257a556…`), alle POST HTTP 200,
+  `step=success`, keine WAF-403, keine Seitenfehler. Regel im ausgelieferten `style-4.css` (Selektor der Box-Positionen
+  mit `--wcfContentHeadlineLink: #1e0e0a`). QS Gast 10 Seiten (wie oben) × 1920/1440/1024/768/390 px = 50 Läufe,
+  0 Befunde (keine Skript- oder HTTP-Fehler, kein seitliches Scrollen); Kartentitel der Box 34 bei allen Breiten
+  `#1E0E0A` auf `#DEBE90`.
 
 ## 1.0.2 (2026-12-10) – Symbol der Verweis-Foren
 
