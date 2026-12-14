@@ -29,8 +29,9 @@ Stand (2026-12-14):
   öffnen, beobachten und mergen wenn grün“). Veröffentlichung von `releases/raids/0.1.2/` und Tag `raids-v0.1.2`
   durch GitHub Actions nach dem Merge.
 - **Veröffentlicht** am 2026-12-14: PR #36 gemergt (`202fa5e`), Release-Lauf grün, `releases/raids/0.1.2/` mit
-  SHA-256 `742c7c08…a67d` (gleich dem abgenommenen Archiv), Tag `raids-v0.1.2`. Auf der Zielseite nicht installiert
-  (s. „Zielseite vor der Installation“).
+  SHA-256 `742c7c08…a67d` (gleich dem abgenommenen Archiv), Tag `raids-v0.1.2`.
+- **Auf der Zielseite installiert** am 2026-12-14; Kategorien je Raid angelegt und zugeordnet (s. „Installation auf der
+  Zielseite“).
 
 ## Was das Paket tut
 
@@ -131,6 +132,36 @@ weitere Schreibanfrage einer Seite wurde gesperrt.
 - Die Installation legt die drei Vorlagen Tiefengrabhügel (10), Hyjalgipfel (20) und Onyxias Hort (40) an, ohne
   Kategorie.
 - Gruppenrechte „Kann Raid-Roster verwalten“ und „Kann Raid-Vorlagen verwalten“: Vorgabe 0, für Administratoren 1.
+
+## Installation auf der Zielseite (2026-12-14)
+
+Freigabe des Inhabers: „Ja, installieren und Kategorien anlegen“. Konto `lao_bot`, Schreibanfragen im Abstand von
+mindestens 20 s, der Wartungsmodus blieb unberührt.
+
+- **Installation:** `releases/raids/0.1.2/` (`sha256sum -c` OK) mit `install-package.cjs`, Paket 17,
+  `step=success`, 0 Seitenfehler.
+- **Kategorien:** „Tiefengrabhügel“, „Hyjalgipfel“ und „Onyxias Hort“ im Kalender-ACP angelegt, alle auf oberster
+  Ebene.
+- **Zuordnung:** Jede Kategorie ist der gleichnamigen Vorlage zugeordnet (E2).
+
+| Vorlage | Plätze | Tank / Heiler / Schaden | Kategorie |
+|---|---|---|---|
+| 1 Tiefengrabhügel | 10 | 2 / 2 / 6 | Tiefengrabhügel |
+| 2 Hyjalgipfel | 20 | 2 / 5 / 13 | Hyjalgipfel |
+| 3 Onyxias Hort | 40 | 3 / 10 / 27 | Onyxias Hort |
+
+- Das Termin-Formular bietet jetzt „Onyxias Hort“, „Hyjalgipfel“, „Tiefengrabhügel“ und „Default Category“ an.
+- **Nachkontrolle:**
+  - im ACP 0 JS-Fehler;
+  - als Gast lesend: Startseite und Kalender HTTP 200, 0 JS-Fehler, noch keine Raid-Teile (es gibt keine
+    Raid-Termine).
+- Erster Lauf des Zuordnungs-Skripts ohne Wirkung: Es suchte die Vorlagen am Link-Text, der aber „Bearbeiten“ lautet.
+  Im zweiten Lauf über ID und Titel der Tabellenzeile zugeordnet; vorhandene Kategorien wurden übersprungen.
+- **Noch offen, Entscheidung des Inhabers:**
+  - Gruppenrecht „Kann Raid-Roster verwalten“ (Vorgabe nur Administratoren), z. B. für Offiziere;
+  - Rechte der Gruppen in den neuen Kalender-Kategorien (Termine anlegen, teilnehmen). Die Kategorien übernehmen
+    die Kalender-Vorgaben, geprüft wurde das nicht.
+  - Raid-Termine immer mit öffentlicher Teilnehmerliste anlegen (E18).
 
 ## Versionshinweise 0.1.2 (2026-12-14)
 
