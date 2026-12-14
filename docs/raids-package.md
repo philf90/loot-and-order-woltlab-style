@@ -22,7 +22,7 @@ Stand (2026-12-14):
   Testinstanz als Update installiert und am selben Termin erneut getestet (Freigabe „Ja“; s. „0.1.1 auf der
   Testinstanz“). Nicht abgenommen, nicht veröffentlicht.
 - **Massentest** mit 45 Testkonten auf einem 40er-Raid (Freigabe „Ja. Ergebnisse davon als Screenshots und Artefakt
-  festhalten.“): 17/17 Prüfungen bestanden (s. „Massentest auf der Testinstanz“).
+  festhalten.“): 17/17 Prüfungen bestanden, Konten und Termin danach gelöscht (s. „Massentest auf der Testinstanz“).
 
 ## Was das Paket tut
 
@@ -252,13 +252,20 @@ geklärt: Der Kalender übergibt alle Teilnehmer, das Roster zählt vollständig
 - Möglich wäre, offene Plätze je Rolle zu einer Zeile („27 offen“) zusammenzufassen. Dafür braucht es eine
   Entscheidung des Inhabers.
 
-**Screenshots und Bericht:** Artefakt „Raid-Paket: Massentest mit 45 Zusagen“ (privat; Link folgt nach Veröffentlichung).
+**Screenshots und Bericht:** Artefakt „Raid-Paket: Massentest mit 45 Zusagen“ (privat, https://claude.ai/artifact/Ap3aQCC1t3RE6wGHtnwjBT).
 - Vier Bilder: Roster Desktop und iPhone 13, Teilnehmerliste des Kalenders, „Termin-Informationen“.
 - Vor jeder Aufnahme prüfte das Skript, dass alle Benutzernamen im Bildbereich Testkonten sind. Danach wurden die
   Bilder einzeln angesehen.
 - Die Bilder liegen nicht im Repository.
 
-**Aufräumen:** läuft (45 Konten und Termin-Datum 10 werden gelöscht); Ergebnis folgt.
+**Aufräumen:**
+- 45 Konten im ACP einzeln gelöscht, mit exaktem Namensvergleich: 45 gelöscht, 0 Fehler.
+- Der Termin kam zuerst in den Papierkorb und wurde dann endgültig gelöscht.
+- Gegenprüfung (nur lesend):
+  - kein Konto `Raidtest_NN` mehr in der Benutzerliste, `Raidtest_Mitglied` unberührt;
+  - Terminseite 10 liefert HTTP 404, Termine 6 und 7 liefern HTTP 200.
+- Für Termin-Datum 10 hat das Paket keine Anmeldung gespeichert (0 Signup-Anfragen) und kein Kennzeichen gesetzt.
+- Die übrigen Testdaten (s. „Testdaten auf der Testinstanz“) bleiben; ihr Löschen braucht eine eigene Freigabe.
 
 ## 0.1.0 auf der Testinstanz (2026-12-14)
 
