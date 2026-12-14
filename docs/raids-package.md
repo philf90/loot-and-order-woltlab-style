@@ -42,7 +42,8 @@ Stand (2026-12-14):
   Update installiert und geprüft (s. „0.2.0 auf der Testinstanz“). **Vom Inhaber abgenommen am 2026-12-14**
   („Aktuell abgenommen“), im vorliegenden Stand: Buff-Namen 11 von 14 noch englisch, bis der Inhaber die deutschen
   Namen im Spiel abliest; Anmeldung mit berechtigtem Charakter auf der Testinstanz nicht geprüft (noch kein Charakter
-  der Stufe 60). Nicht veröffentlicht, nicht auf der Zielseite.
+  der Stufe 60). **Veröffentlicht** (PR #41, Tag `raids-v0.2.0`, `releases/raids/0.2.0/`, SHA-256 wie getestet) und
+  **auf der Zielseite als Update installiert** (2026-12-14, s. „0.2.0 auf der Zielseite“).
 
 ## Was das Paket tut
 
@@ -151,6 +152,22 @@ bei jedem Aufruf, ob es Folgendes gibt:
 - Kategorie-Objekttypen des Pakets `com.woltlab.calendar`.
 
 Fehlt etwas, zeigt das Paket nichts an und die Endpunkte lehnen ab. Der Kalender selbst läuft unverändert weiter.
+
+## 0.2.0 auf der Zielseite (2026-12-14)
+
+Freigabe des Inhabers: „Ja“ auf die Frage, 0.2.0 auf der Zielseite mit `lao_bot` als Update zu installieren und danach
+nur lesend zu prüfen.
+
+- **Archiv:** `releases/raids/0.2.0/de.pf90.lootandorder.raids_v0.2.0.tar.gz` aus `main` (Release-Commit `fad6093`),
+  `sha256sum -c SHA256SUMS` OK (`6fdd7a23…7d70`, byte-gleich zum auf der Testinstanz getesteten Archiv).
+- **Update 0.1.2 → 0.2.0** über das ACP (`install-package.cjs`, Schreibanfragen mit 20 s Abstand), 20:42–20:45:
+  `step=success`, Paketliste zeigt 0.2.0, 0 Seitenfehler. Eine Anmeldung, kein Fehlversuch.
+- **Lesende Prüfung danach** (nur die Anmeldung als Schreibanfrage, keine weitere Nicht-GET-Anfrage, 0 Seitenfehler):
+  - Raid-Paket 0.2.0; 3 Vorlagen, alle mit Mindeststufe 60.
+  - Cronjob „Löscht Raid-Anmeldungen und Raidleiter …“ angelegt (1), laut Liste täglich um 9:57.
+  - Liste der anstehenden Termine: 0 Termine, also auch kein Raid-Termin und keine Anmeldung, die von der neuen
+    Berechtigungsregel betroffen wäre. Roster, Dialog und Darstellung auf der Zielseite sind deshalb nicht geprüft.
+- Wartungsmodus nicht angefasst.
 
 ## Zielseite vor der Installation (2026-12-14)
 
