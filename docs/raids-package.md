@@ -25,7 +25,9 @@ Stand (2026-12-14):
   festhalten.“): 17/17 Prüfungen bestanden, Konten und Termin danach gelöscht (s. „Massentest auf der Testinstanz“).
 - **0.1.2** fasst offene Plätze je Rolle zu einer Zeile zusammen (Freigabe „Ja“ auf den Befund des Massentests; s.
   „Versionshinweise 0.1.2“). Lokal getestet, auf der Testinstanz als Update installiert und an Termin 6 geprüft
-  (Freigabe „Ja“; s. „0.1.2 auf der Testinstanz“). Nicht abgenommen, nicht veröffentlicht.
+  (Freigabe „Ja“; s. „0.1.2 auf der Testinstanz“). **Vom Inhaber abgenommen am 2026-12-14** („Angenommen. PR
+  öffnen, beobachten und mergen wenn grün“). Veröffentlichung von `releases/raids/0.1.2/` und Tag `raids-v0.1.2`
+  durch GitHub Actions nach dem Merge. Die Installation auf der Zielseite braucht eine eigene Freigabe.
 
 ## Was das Paket tut
 
