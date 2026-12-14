@@ -121,6 +121,19 @@ Skript: `node scripts/testenv/create-article-categories.cjs <baseUrl>`. Rechte a
 | – Dungeons & Raids | Taktiken und Vorbereitung für Instanzen. |
 | – Berufe | Leveln, Rezepte und Materialien. |
 
+Kategorie **„Hilfe“** (2026-12-14, oberste Ebene, Reihenfolge 0, also vor „Guides“): „Anleitungen zur Website:
+Benutzerkonto, Battle.net, Charaktere, Forum und Kalender.“ Rechte auf den Vorgaben. Darin der Artikel „Willkommen bei
+Loot & Order: deine ersten Schritte auf der Seite“ (einsprachig, veröffentlicht). Auf dem Dashboard zeigt die Core-Box
+„Artikel“ die neuesten Artikel: Name „Neue Artikel (Dashboard)“, Position „Im Inhaltsbereich oben“ direkt unter dem
+Willkommensbanner, 3 Artikel, neueste zuerst, alle Kategorien, nur Seite „Dashboard“, Titel „Neu bei Loot & Order“ /
+„New at Loot & Order“. Angelegt über die ACP-Formulare (Playwright, `LO_POST_GAP_MS=20000`), kein Skript im Repository.
+
+| Objekt | Testinstanz | Zielseite |
+|---|---|---|
+| Kategorie „Hilfe“ | ID 18 | ID 18 |
+| Artikel | ID 2 (Autor `claude_test`) | ID 1 (Autor `lao_bot`) |
+| Box „Neue Artikel (Dashboard)“ | ID 34, Reihenfolge 1 (Banner 24) | ID 35, Reihenfolge 1 (Banner 27) |
+
 ## Testinstanz
 
 Angelegt am 2026-12-09 auf `https://woltlab.pf90.de` (Core 6.2.9, Forum 6.2.9), Anmeldung `claude_test`,
@@ -405,6 +418,35 @@ Cronjobs (Befund in `docs/roster-package.md`: im Wartungsmodus laufen keine): la
 Nicht geprüft: Ansicht als Mitglied und als Offizier (keine Testkonten auf der Zielseite; Gruppe „Offizier“ ohne
 Mitglieder).
 
+### Hilfe-Kategorie, Artikel, Dashboard-Box und Stil 1.0.4 (2026-12-14)
+
+Auftrag des Inhabers am 2026-12-14: „Installiere das Stil Update auch auf der Zielseite. Artikel Kategorie dort anlegen,
+Box auf dem Dashboard platzieren und Artikel übernehmen mit den links korrekt angepasst auf lootandorder.de“. Anmeldung
+`lao_bot`, `LO_POST_GAP_MS=20000`. Zeiten in UTC.
+
+| Zeit | Was | Ergebnis |
+|---|---|---|
+| vor 17:37 | Bestandsaufnahme, nur lesend (Sperre für jeden POST außer der Anmeldung) | Stil **1.0.2** (nicht 1.0.3), keine Artikel, Artikel-Kategorien Guides 3, Einsteiger 4, Klassen 5, Dungeons & Raids 6, Berufe 7; im Inhaltsbereich oben nur Box 27 (Banner); Foren Gildeninfo & Regeln 5, Vorstellungen 6, Klassen, Talente & Fragen 12, Berufe & Handel 13, Abwesenheiten 14 |
+| 17:37–17:40 | Stil 1.0.4 aus `releases/style/1.0.4/` (SHA-256 `6ce3392f…`, gleich dem Release) mit `install-package.cjs` | Paket 9: 1.0.2 → 1.0.4, alle POST HTTP 200, `step=success`, keine Seitenfehler |
+| 17:40 | Kategorie „Hilfe“ | ID 18, keine Formularfehler |
+| 17:41 | Artikel (Text wie Testinstanz-Artikel 2, Links umgestellt) | ID 1, veröffentlicht, 14 Links im Editor, Meldung „gespeichert“ |
+| 17:42 | Box „Neue Artikel (Dashboard)“ (Controller „Artikel“ 248, Seite „Dashboard“ 49) | ID 35, Reihenfolge 1 unter Box 27 |
+
+Links im Artikel: alle von `woltlab.pf90.de/index.php?…` auf die umgeschriebenen Adressen der Zielseite umgestellt
+(`/calendar/`, `/loot-and-order-roster/`, `/loot-and-order-character-list/`, `/loot-and-order-profession-list/`,
+`/loot-and-order-recipe-list/`, `/trophy-list/`, `/forum/board/<ID>-<name>/` mit den IDs oben). Zusätzlich verweisen die
+beiden Regelpunkte wie im Entwurf auf die Themen 2 und 3. Jedes Ziel als Gast abgerufen (nur GET): 8 × 200, 5 × 403
+(die vier Mitgliederforen und „Meine Charaktere“, nur für angemeldete Benutzer), kein 404, keine Weiterleitung.
+
+Prüfung danach (nur GET, ACP nur lesend): Box 35 in der ACP-Liste; als Gast bei 1440 px und auf dem iPhone 13
+Dashboard mit Box „Neu bei Loot & Order“ und Karte des Artikels (Titel `#1E0E0A`), Artikelliste mit Pergamenttextur,
+Artikel `https://lootandorder.de/article/1-willkommen-bei-loot-order-deine-ersten-schritte-auf-der-seite/` als
+Pergamentblatt (rote Kopfkante 3 px), Brotkrumen Loot & Order › Artikel › Hilfe, 14 Links ohne fremden Host,
+Kategorie `/category-article-list/18-hilfe/` mit 1 Artikel. QS Gast 13 Seiten (Dashboard, Artikelliste, Artikel,
+Kategorie „Hilfe“, Forum, Forum 5, Thema 2, Mitglieder, Gilden-Roster, Berufe, Kalender, Trophäen, Anmeldung) ×
+1920/1440/1024/768/390 px = 65 Läufe, 0 Befunde (alle HTTP 200, keine Skript- oder HTTP-Fehler, kein seitliches
+Scrollen). Nicht geprüft: Ansicht als angemeldetes Mitglied; englische Oberfläche (Artikel nur Deutsch).
+
 ## Offene Punkte (Stand 2026-12-11)
 
 - **Übertragung auf die Zielseite:** Schritte 1–7 erledigt am 2026-12-10 (Abschnitt „Zielseite“). Offen dort: Einrichtung des Bewerbungs-Pakets durch den Inhaber, Prüfung als Offizier, sobald die
@@ -424,4 +466,4 @@ Mitglieder).
 - **Bewerbung ohne Benutzerkonto:** erledigt. Eigene Bewerbungsseite (Bewerbungs-Paket, `docs/applications-package.md`),
   auf der Testinstanz seit 2026-12-10; Forum „Bewerbung einreichen“ ist ein Verweis dorthin (E9, oben).
 - **Symbol der Verweis-Foren** kaum sichtbar (Befund oben): behoben in Stil 1.0.2 (auf der Testinstanz seit
-  2026-12-10); auf der Zielseite ist Stil 1.0.2 installiert (Paketliste 2026-12-10, 14:50).
+  2026-12-10); auf der Zielseite ist seit 2026-12-14 Stil 1.0.4 installiert (Abschnitt „Hilfe-Kategorie, Artikel, Dashboard-Box und Stil 1.0.4“).
