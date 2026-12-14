@@ -157,8 +157,11 @@ mindestens 20 s, der Wartungsmodus blieb unberührt.
     Raid-Termine).
 - Erster Lauf des Zuordnungs-Skripts ohne Wirkung: Es suchte die Vorlagen am Link-Text, der aber „Bearbeiten“ lautet.
   Im zweiten Lauf über ID und Titel der Tabellenzeile zugeordnet; vorhandene Kategorien wurden übersprungen.
+- **Gruppenrecht (2026-12-14):** Der Inhaber hat entschieden: „Offiziere dürfen Raid-Roster verwalten, bitte
+  einstellen“.
+  - Gruppe „Offizier“ (id 6): `user.lootandorder.canManageRaidRoster` 0 → 1, mit `set-group-options.cjs`.
+  - Nachgelesen nach dem Neuladen: Wert 1, 269 Felder, keine weiteren Änderungen.
 - **Noch offen, Entscheidung des Inhabers:**
-  - Gruppenrecht „Kann Raid-Roster verwalten“ (Vorgabe nur Administratoren), z. B. für Offiziere;
   - Rechte der Gruppen in den neuen Kalender-Kategorien (Termine anlegen, teilnehmen). Die Kategorien übernehmen
     die Kalender-Vorgaben, geprüft wurde das nicht.
   - Raid-Termine immer mit öffentlicher Teilnehmerliste anlegen (E18).
