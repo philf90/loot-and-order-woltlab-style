@@ -37,8 +37,10 @@ Stand (2026-12-14):
 - **Kategorie-Rechte der Raid-Kategorien auf der Zielseite gesetzt** am 2026-12-14: Nur Offiziere und Administratoren
   tragen Raid-Termine ein; Gildenmitglieder und Moderatoren sehen sie; Gäste, Registrierte Benutzer und „Jeder“ sehen
   sie nicht. Als Gast geprüft: verborgen; als `lao_bot` angeboten (s. „Kategorie-Rechte auf der Zielseite“).
-- **0.2.0** (E19–E26) lokal gebaut und getestet, einschließlich Update vom veröffentlichten 0.1.2 und Neuinstallation
-  (s. „Versionshinweise 0.2.0“, „Tests 0.2.0“). Nicht auf der Testinstanz, nicht abgenommen, nicht veröffentlicht.
+- **0.2.0** (E19–E26, einschließlich serverseitiger Sperre E20 Punkt 5) lokal gebaut und getestet, einschließlich Update
+  vom veröffentlichten 0.1.2 und Neuinstallation (s. „Versionshinweise 0.2.0“, „Tests 0.2.0“). Auf der Testinstanz als
+  Update installiert und geprüft (s. „0.2.0 auf der Testinstanz“). Nicht abgenommen, nicht veröffentlicht, nicht auf
+  der Zielseite. Buff-Namen: 11 von 14 noch englisch, bis der Inhaber die deutschen Namen im Spiel abliest.
 
 ## Was das Paket tut
 
@@ -340,8 +342,21 @@ Setzt E19–E26 aus `docs/raids-0.2.0-plan.md` um. Freigabe des Inhabers: „Fre
     möglich.
   - Roster: Gruppe „Nicht berechtigt“ statt „Zusage ohne Rolle“, Warnung `ineligible` statt `noRole`, Abzeichen „nicht
     berechtigt“ bei „vielleicht“.
-  - Nicht umgesetzt: Punkt 5 (serverseitige Sperre der Kalender-Teilnahme selbst). Dafür ist erst eine lesende
-    Prüfung auf der Testinstanz nötig, die eine eigene Freigabe braucht.
+  - **Serverseitige Sperre der Kalender-Teilnahme (Punkt 5):** neuer Event-Listener
+    `LootAndOrderRaidParticipationListener` (`eventListener.xml`: `wcf\action\AJAXProxyAction`, Ereignis `execute`,
+    Umgebung `user`). Er greift nur bei `className` = `calendar\data\event\date\EventDateAction`, `actionName` =
+    `save`, Entscheidung „ja“ oder „vielleicht“ und leerem `username` (Anmeldung für sich selbst). Gehört der Termin zu
+    einem Raid und hat der Benutzer keinen eigenen Gildencharakter ab Mindeststufe, bricht er mit
+    `NamedUserException` ab; WoltLab antwortet dann mit HTTP 400 und der Meldung „Ohne Gildencharakter ab Stufe … ist
+    nur „Nein“ möglich.“. Die Anfrage-Form (Ajax-Proxy, Klasse, Aktion, Parameter) ist auf der Testinstanz
+    beobachtet (s. „0.2.0 auf der Testinstanz“), nicht aus Kalender-Quelltext übernommen.
+  - Grenzen der Sperre: Sie prüft nur, ob der Benutzer überhaupt einen berechtigten Charakter hat, nicht welchen er im
+    Dialog gewählt hat (das prüft der Endpunkt `…/signup`). Anmeldungen für andere Benutzer (`username` gesetzt, E6)
+    sperrt sie nicht. Ändert der Kalender Klasse, Aktion oder Parameter, greift sie nicht mehr; das Roster zeigt solche
+    Zusagen weiter unter „Nicht berechtigt“.
+  - Kalender-Ersatz für die lokalen Tests: speichert die Teilnahme jetzt über den Ajax-Proxy mit derselben Klasse und
+    Aktion wie der Kalender (`stub-calendar/files/lib/stubcalendar/data/event/date/EventDateAction.class.php`); die
+    eigene Aktion `SaveParticipation` entfällt.
 - **Buffs und Werkzeuge (E21–E25):** neue Klasse `RaidBuffs` (feste Tabelle, Zählung, Zustände), Chips im Roster,
   Hinweise im Dialog, Stile in `lootAndOrderRaid.scss`.
 - **Aufräumen (E26):** Cronjob `LootAndOrderRaidCleanupCronjob` mit `RaidCleanup`; neue PIP-Anweisung `cronjob` bei
@@ -349,7 +364,8 @@ Setzt E19–E26 aus `docs/raids-0.2.0-plan.md` um. Freigabe des Inhabers: „Fre
 - **Sprachvariablen:** 102 je Sprache (vorher 71). Entfernt: `…signup.character.none`, `…roster.noRole`,
   `…roster.warning.noRole`. Geändert: `…signup.noCharacter` (Text mit Mindeststufe).
 - Update von 0.1.x über `fromversion="0.*"`; die Datenbank-PIP ergänzt die Spalte.
-- Paket (lokaler Build) 39 796 Byte, SHA-256 `d2278a0687188ad3ccc2428108a4ba7c5ef77cd08d03e599ab638a58412c8396`.
+- Paket (lokaler Build mit Listener) 41 333 Byte, SHA-256
+  `6fdd7a231b4b3bba3e3b6fe64005697ea31db347a5ba1f2d49564808b71d7d70`.
   Das endgültige Archiv erzeugt GitHub Actions; es kann wegen des Datums im Paket abweichen.
 
 ## Tests 0.2.0 (lokal, 2026-12-14)
@@ -367,7 +383,7 @@ Umgebung wie bei 0.1.x: lokale WSC 6.2.9 mit Kalender-Ersatz (`tests/raids/stub-
 - **Neuinstallation** 0.2.0 nach Deinstallation: `step=success`, 0 Seitenfehler, 3 Vorlagen mit `minLevel` 60.
 - **Cronjob** `tests/raids/cleanup-local.php` (neu): 8/8. Ein angelegtes verwaistes Termin-Datum wird gelöscht
   (Anmeldung und Raidleiter), die Zeilen des vorhandenen Termins bleiben, zweiter Lauf löscht nichts.
-- **`e2e-local.cjs`: 85/85 bestanden** (vorher 63). Testdaten (`seed-local.php`, alle erfunden): neu ein Konto mit
+- **`e2e-local.cjs`: 87/87 bestanden** (vorher 63; 85/85 vor dem Listener). Testdaten (`seed-local.php`, alle erfunden): neu ein Konto mit
   Gildencharakter der Stufe 58 und Charakter der Stufe 60 außerhalb der Gilde, ein Konto mit Zusage „ja“ und
   Krieger außerhalb der Gilde. Neu geprüft unter anderem:
   - ACP: Mindeststufe 60 in Liste, Formular und neuer Vorlage;
@@ -381,10 +397,51 @@ Umgebung wie bei 0.1.x: lokale WSC 6.2.9 mit Kalender-Ersatz (`tests/raids/stub-
   - ohne berechtigten Charakter: Hinweis mit „Stufe 60“, keine Auswahl, „vielleicht“ blockiert, „nein“ gespeichert;
   - Server: „ja“ ohne Charakter, Gildencharakter unter Stufe 60, Charakter außerhalb der Gilde, Raidleiter für nicht
     Berechtigte: je HTTP 400;
-  - genau die erwarteten 9 Ablehnungen (7× 400, 2× 403), keine weiteren JS-Fehler.
+  - Kalender-Teilnahme ohne berechtigten Charakter direkt über den Ajax-Proxy („vielleicht“, am Skript vorbei):
+    HTTP 400 mit „Stufe 60“ in der Meldung, gespeicherte Entscheidung danach unverändert;
+  - genau die erwarteten 10 Ablehnungen (8× 400, 2× 403), keine weiteren JS-Fehler.
+- **Nach Einbau des Listeners erneut:** Kalender-Ersatz neu installiert, veröffentlichtes 0.1.2 installiert und auf
+  0.2.0 aktualisiert: Erfolg, 0 Seitenfehler, 2 Anmeldungen und Kategorie-Zuordnung erhalten, Listener registriert.
+  Logiktest 77/77, Cronjob-Test 8/8, e2e 87/87, Lint ok.
 - **Darstellung:** Desktop (1440 px) und iPhone 13 ohne waagerechten Überlauf, 0 JS-Fehler; Roster 898 px bzw. 1490 px
   hoch (mit Chips). Screenshot angesehen; dabei gefunden und behoben: `.htmlContent` gab jedem Chip 5 px Rand oben und
   unten (gemessen), jetzt 0; im Dialog trennt „·“ die Einträge, weil einzelne Namen Kommas enthalten.
+
+## 0.2.0 auf der Testinstanz (2026-12-14)
+
+Freigaben des Inhabers: Update auf der Testinstanz installieren und mit `claude_test` prüfen; lesend prüfen, wie der
+Kalender die Teilnahme speichert. Alle Schreibanfragen mit mindestens 20 s Abstand. Geprüft nur an Termin 6.
+
+- **Lesende Prüfung der Teilnahme (vor dem Listener):** Den Speichern-Aufruf des Teilnahme-Dialogs abgefangen und
+  abgebrochen, nichts gespeichert. Befund: `POST index.php?ajax-proxy/&t=…` mit `className`
+  `calendar\data\event\date\EventDateAction`, `actionName` `save`, `objectIDs[0]` = Termin-Datum, Parameter
+  `companions`, `decision`, `invitedUsernames`, `message`, `username` (leer = für sich selbst). Das Formular lädt der
+  Kalender mit `actionName` `getParticipationForm`. Darauf beruht der Listener.
+- **Update 0.1.2 → 0.2.0** über das ACP (Archiv mit SHA-256 `6fdd7a23…7d70`): `step=success`, Version 0.2.0,
+  0 Seitenfehler.
+- **Lesende Prüfung nach dem Update:**
+  - ACP: Spalte „Mindeststufe“, alle 3 Vorlagen mit 60; Cronjob gelistet (1).
+  - Roster Termin 6: 14 Chips, alle „fehlt“; Rahmen durchgezogen und gestrichelt; Chip-Rand 0 px. Die 2 vorhandenen
+    Zusagen stehen jetzt unter „Nicht berechtigt“ (Tank, Heiler, Schaden je 0), 1 Warnung `ineligible`, Belegung 2/10.
+  - Dialog für `claude_test`: kein berechtigter Charakter, Hinweis mit „Stufe 60“, keine Charakter-Auswahl.
+  - Desktop und iPhone 13 ohne waagerechten Überlauf, 0 JS-Fehler.
+- **Sperre im Browser:** „vielleicht“ im Dialog: Meldung „Ohne Gildencharakter ab Stufe 60 ist nur „Nein“ möglich.“,
+  Dialog bleibt offen, keine Anfrage an den Server.
+- **Sperre auf dem Server:** „vielleicht“ direkt über den Ajax-Proxy (am Skript vorbei), 4 Läufe (der erste mit
+  falscher URL, 404). Antwort jeweils **HTTP 403 vom Webserver** („You don't have permission …“ mit dem Zusatz, beim
+  Ausliefern der Fehlerseite sei ein 400 aufgetreten), nicht die JSON-Antwort von WoltLab. Gespeicherte Entscheidung
+  vorher und nachher in allen Läufen „ja“, also nicht überschrieben.
+- **Gegenproben:** Ein nicht vorhandenes Termin-Datum und eine unbekannte Klasse, auf die WoltLab mit HTTP 400
+  antwortet, liefern dieselbe 403-Seite; `getParticipationForm` liefert 200. Folgerung: Der Webserver der Testinstanz
+  ersetzt Fehlerantworten (400) des Ajax-Proxys durch eine eigene 403-Seite. Das betrifft auch Fehlermeldungen des
+  Kalenders selbst. Benutzer sähen bei einer Sperre durch den Listener deshalb eine allgemeine Fehlerseite statt der
+  Meldung; im normalen Ablauf sperrt aber schon das Skript im Dialog.
+- **Nicht sicher belegt:** Dass der Listener (und nicht eine vorgelagerte Sperre des Webservers) die Speicherung
+  verhindert hat. Ein Gegenbeweis bräuchte eine erfolgreiche Schreibprobe (z. B. „nein“), die die Zusage von
+  `claude_test` auf „nein“ setzt; ohne berechtigten Charakter lässt sie sich mit 0.2.0 nicht wieder auf „ja“
+  zurückstellen. Nicht gemacht. Lokal ist die Sperre mit HTTP 400 und Meldung belegt (e2e).
+- **Nicht geprüft:** Anmeldung mit berechtigtem Charakter (kein Testkonto hat einen Gildencharakter ab Stufe 60),
+  „nein“ ohne berechtigten Charakter, Lauf des Cronjobs.
 
 ## Versionshinweise 0.1.2 (2026-12-14)
 
@@ -782,10 +839,12 @@ Category“).
 - **Nicht öffentliche Teilnehmerliste:** Roster und Kennzeichen nur für Ersteller und Berechtigte; ein Raidleiter ohne
   Rechte kann dann nichts setzen (s. „Zweites Testkonto“). Entscheidung E18: Raid-Termine immer mit öffentlicher
   Teilnehmerliste anlegen; das Paket bleibt bei der Regel des Kalenders.
-- **Nur im Browser wirksam:** Rollen- und Charakter-Pflicht (E20) und Begleiter = 0 hängen am Kalender-Skript. Wer den
-  Kalender ohne dieses Skript bedient, umgeht sie; die Teilnahme speichert der Kalender selbst. Das Roster zeigt solche
-  Teilnehmer unter „Nicht berechtigt“ bzw. mit Begleiter-Warnung, sie belegen keinen Rollenplatz. Eine serverseitige
-  Sperre (E20 Punkt 5) braucht erst eine lesende Prüfung auf der Testinstanz (eigene Freigabe).
+- **Teils nur im Browser wirksam:** Rollen-Pflicht und Begleiter = 0 hängen am Kalender-Skript; wer den Kalender ohne
+  dieses Skript bedient, umgeht sie. Serverseitig gesperrt ist seit 0.2.0 nur „ja“/„vielleicht“ für sich selbst ohne
+  jeden berechtigten Charakter (Listener am Ajax-Proxy, s. „Versionshinweise 0.2.0“). Nicht gesperrt: Anmeldungen für
+  andere (E6) und geänderte Aufrufe einer künftigen Kalender-Version. Das Roster zeigt solche Teilnehmer unter „Nicht
+  berechtigt“ bzw. mit Begleiter-Warnung, sie belegen keinen Rollenplatz. Auf der Testinstanz ersetzt der Webserver
+  die Fehlermeldung durch eine 403-Seite (s. „0.2.0 auf der Testinstanz“).
 - **Aktualität der Stufe:** Charaktere außerhalb der Gilde gleicht das Roster-Paket frühestens nach 7 Tagen ab; für die
   Berechtigung zählen sie ohnehin nicht. Wer die Gilde verlässt, verliert die Berechtigung erst, wenn der Charakter
   in zwei Gilden-Abgleichen nacheinander fehlt (Roster-Paket, `CharacterStore::applyGuildRoster`,
