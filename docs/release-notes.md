@@ -2,7 +2,7 @@
 
 ## 1.0.4 (2026-12-14) – Artikel auf Pergament
 
-Stand: gebaut, Vorschau auf der Testinstanz geprüft; Installation dort ausstehend (2026-12-14, 1.0.3 → 1.0.4, Auftrag „Die Übersicht der
+Stand: gebaut und auf der Testinstanz installiert und geprüft (2026-12-14, 1.0.3 → 1.0.4, Auftrag „Die Übersicht der
 Artikel und der Artikel selbst haben nicht den Pergament Hintergrund … Anpassung erforderlich.“); Zielseite:
 Projektverantwortlicher.
 
@@ -28,6 +28,20 @@ Projektverantwortlicher.
 - **Kontrast:** keine neuen Farbpaare; es gelten die vorhandenen Paare Pergament Text 10,58 : 1, gedimmt 5,98 : 1,
   Link 6,21 : 1 (`scripts/check-contrast.py`, 207/0). Die Stahlleiste trägt nur Schaltflächen (eigene Paare).
 - **Update-Weg:** aus `1.*` und `0.*` (unverändert).
+- Getestet: Build zweimal byte-gleich, SCSS-Testkompilat (scssphp 2.1.0), Kontrastpaare 207/0, `lint.sh` ok,
+  `releases.sh check` (übrige Pakete unverändert, „build identical“). Vorschau auf der Testinstanz ohne Installation
+  (nur GET, Kompilat im Browser eingefügt), 10 Seiten (Dashboard, Artikelliste, Artikel, Forum, Forum 15, Mitglieder,
+  Gilden-Roster, Kalender, Trophäen, Anmeldung) × 1440/390 px als Gast: geändert haben sich nur Artikelliste und
+  Artikel, sonst 0 Elemente (Dashboard mit Box 34 eingeschlossen). Lokale Installation nicht wiederholt (keine lokale
+  Instanz in dieser Sitzung). Testinstanz 2026-12-14 17:14–17:17 UTC: `install-package.cjs` (Konto `claude_test`,
+  `LO_POST_GAP_MS=20000`, Paket 14: 1.0.3 → 1.0.4, Archiv `6ce3392f…`), alle POST HTTP 200, `step=success`, keine
+  WAF-403, keine Seitenfehler. Regeln im ausgelieferten `style-4.css` (`section.entry.article`,
+  `entryCardList__container`). QS Gast 12 Seiten (wie oben, dazu Kategorie „Hilfe“ und Thema 7) ×
+  1920/1440/1024/768/390 px = 60 Läufe, 0 Befunde (keine Skript- oder HTTP-Fehler, kein seitliches Scrollen); bei allen
+  Breiten Artikelliste und Kategorieliste mit Pergamenttextur und Kartentitel `#1E0E0A`, Artikel `#1E0E0A` auf
+  Pergament mit roter Kopfkante 3 px (`#7A110D`); Textlinks im Artikel unterstrichen, Inhaltsverzeichnis nicht. Nicht
+  getestet: Seiten nur für angemeldete Benutzer, Artikel mit Zitat, Code, Tabelle oder Erwähnung (Testartikel 2 enthält
+  keine; Regeln aus dem Forenbeitrag übernommen), Liste ohne Einträge, Blätterleiste (nur 1 Artikel).
 
 ## 1.0.3 (2026-12-14) – Kartentitel in Inhaltsboxen
 
