@@ -4,7 +4,8 @@
  * Datenbanktabellen des Raid-Pakets (docs/raids-plan.md §5, docs/raids-package.md).
  *
  * - lootandorder_raid: Raid-Vorlage (E3): Name (i18n über TI18nDatabaseObjectAction), Spielerzahl, Soll-Plätze je
- *   Rolle, optionaler Guide-Artikel (E10), Sortierung.
+ *   Rolle, optionaler Guide-Artikel (E10), Sortierung; ab 0.2.0 Mindeststufe der Charaktere (E19, Vorgabe 60 wie die
+ *   Roster-Option „Höchststufe“; bestehende Vorlagen erhalten beim Update den Vorgabewert).
  * - lootandorder_raid_category: Kalender-Kategorie → Vorlage (E2); je Kategorie höchstens eine Vorlage.
  * - lootandorder_raid_signup: Anmeldung je Termin-Datum und Benutzer (Charakter, Spezialisierung, Rolle, Tank-Kennzeichen
  *   Main/Off nach E16, Entscheidung zum Zeitpunkt des Speicherns). Die maßgebliche Entscheidung bleibt die des Kalenders.
@@ -55,6 +56,11 @@ return [
                 ->defaultValue(null),
             NotNullInt10DatabaseTableColumn::create('showOrder')
                 ->defaultValue(0),
+            // ab 0.2.0 (E19): nur Gildencharaktere ab dieser Stufe dürfen sich anmelden
+            SmallintDatabaseTableColumn::create('minLevel')
+                ->length(5)
+                ->notNull()
+                ->defaultValue(60),
         ])
         ->indices([
             DatabaseTablePrimaryIndex::create()

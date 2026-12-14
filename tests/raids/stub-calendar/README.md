@@ -10,8 +10,9 @@ die das Raid-Paket nutzt und die auf der Testinstanz in Templates und Skript beo
 `afterMessageText`, Container `#calendarParticipationContainer`) und `eventDateParticipationForm` (Event
 `eventDateParticipation`, Felder `#eventDateParticipationDecision`, `#eventDateParticipationCompanions`,
 `#eventDateParticipationCompanionsContainer`, Knöpfe `eventDateParticipationUsername`); Skript-Ereignis
-`Calendar.Event.Date.Participation.Manager`/`validate` mit `{ api, isValid }` vor dem Speichern und Ersetzen des
-Containers nach dem Speichern.
+`Calendar.Event.Date.Participation.Manager`/`validate` mit `{ api, isValid }` vor dem Speichern, Speichern über den
+Ajax-Proxy des Core (`calendar\data\event\date\EventDateAction`, Aktion `save`, wie auf der Testinstanz am
+2026-12-14 beobachtet) und Ersetzen des Containers nach dem Speichern.
 
 Eigener Code, kein Quelltext des Kalenders. Was der Stub nicht prüfen kann: ob der echte Kalender sich genauso verhält
 (Klassenname, Rückgabewerte, Zeitpunkt des Speicherns). Das klärt erst der Test auf der Testinstanz.

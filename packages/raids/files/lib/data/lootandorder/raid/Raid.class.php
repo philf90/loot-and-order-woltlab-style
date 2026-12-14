@@ -19,6 +19,7 @@ use wcf\system\WCF;
  * @property-read int $damage
  * @property-read int|null $articleID
  * @property-read int $showOrder
+ * @property-read int $minLevel ab 0.2.0: Mindeststufe der Charaktere (E19)
  *
  * @license MIT
  */
@@ -42,6 +43,14 @@ class Raid extends DatabaseObject implements ITitledObject
     public function getSlots(): array
     {
         return ['tank' => (int)$this->tanks, 'healer' => (int)$this->healers, 'damage' => (int)$this->damage];
+    }
+
+    /**
+     * Mindeststufe der Charaktere für die Anmeldung (E19), mindestens 1.
+     */
+    public function getMinLevel(): int
+    {
+        return \max(1, (int)$this->minLevel);
     }
 
     /**

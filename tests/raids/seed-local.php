@@ -1,6 +1,7 @@
 <?php
 // Testdaten für das Raid-Paket auf einer LOKALEN Testinstanz mit dem Kalender-Stub (tests/raids/stub-calendar/):
-// Kategorien „Raids“ und „Allgemein“, je ein Termin mit Datum (Ersteller TestAdmin), Benutzer RaidHealer und RaidMember
+// Kategorien „Raids“ und „Allgemein“, je ein Termin mit Datum (Ersteller TestAdmin), Benutzer RaidHealer, RaidMember und
+// RaidRecruit
 // (Zufallspasswörter in $RAIDS_TESTENV_STATE (Standard /var/lib/wsc-testenv-raids, www-data, 0700), nicht ausgegeben), erfundene Charaktere (keine echten Namen), Teilnahmen.
 //   sudo install -d -o www-data -m 0700 /var/lib/wsc-testenv-raids
 //   sudo -u www-data php tests/raids/seed-local.php /var/www/wsc
@@ -47,6 +48,7 @@ $user = static function (string $name) use ($state): int {
 $admin = (int)User::getUserByUsername('TestAdmin')->userID;
 $healer = $user('RaidHealer');
 $member = $user('RaidMember');
+$recruit = $user('RaidRecruit');
 
 $objectTypeID = ObjectTypeCache::getInstance()->getObjectTypeIDByName('com.woltlab.wcf.category', 'com.woltlab.calendar.stubCategory');
 $category = static function (string $title) use ($objectTypeID, $db): int {
@@ -79,8 +81,9 @@ $event = static function (string $subject, int $categoryID) use ($db, $admin): i
 $raidDate = $event('Testraid', $raidCategory);
 $otherDate = $event('Stammtisch', $otherCategory);
 
-// erfundene Charaktere (Region „eu“, Blizzard-IDs im Testbereich 900000+)
-$character = static function (int $blizzardID, string $name, int $classID, int $userID, bool $isMain, ?int $spec, ?string $role) use ($db): int {
+// erfundene Charaktere (Region „eu“, Blizzard-IDs im Testbereich 900000+); Stufe und Gildenrang (null = nicht in der
+// Gilde) werden bei jedem Lauf gesetzt (Berechtigung E20: Gildencharakter ab Mindeststufe)
+$character = static function (int $blizzardID, string $name, int $classID, int $userID, bool $isMain, ?int $spec, ?string $role, int $level = 60, ?int $guildRank = 3) use ($db): int {
     $statement = $db->prepare("SELECT characterID FROM wcf1_lootandorder_character WHERE region = 'eu' AND blizzardCharacterID = ?");
     $statement->execute([$blizzardID]);
     if (!($id = $statement->fetchSingleColumn())) {
@@ -89,7 +92,8 @@ $character = static function (int $blizzardID, string $name, int $classID, int $
         $id = $db->getInsertID('wcf1_lootandorder_character', 'characterID');
     }
     // lastUpdate = jetzt: sonst löscht der Roster-Cronjob den Charakter (30-Tage-Regel, CharacterStore::deleteExpired)
-    $db->prepare("UPDATE wcf1_lootandorder_character SET lastUpdate = ? WHERE characterID = ?")->execute([TIME_NOW, $id]);
+    $db->prepare("UPDATE wcf1_lootandorder_character SET lastUpdate = ?, level = ?, guildRank = ? WHERE characterID = ?")
+        ->execute([TIME_NOW, $level, $guildRank, $id]);
     $db->prepare("REPLACE INTO wcf1_lootandorder_character_to_user (characterID, userID, verification, isMain, time, specializationID, role)
                   VALUES (?, ?, 'officer', ?, ?, ?, ?)")->execute([$id, $userID, $isMain ? 1 : 0, TIME_NOW, $spec, $role]);
 
@@ -98,9 +102,15 @@ $character = static function (int $blizzardID, string $name, int $classID, int $
 $adminWarrior = $character(900001, 'Testkrieger', 1, $admin, true, 257, 'tank');
 $adminPriest = $character(900002, 'Testpriester', 5, $admin, false, 56, 'healer');
 $healerDruid = $character(900003, 'Testdruide', 11, $healer, true, 573, 'healer');
+// RaidMember: kein berechtigter Charakter (Gildencharakter unter Stufe 60, Charakter der Stufe 60 außerhalb der Gilde)
+$memberHunter = $character(900004, 'Testjaeger', 3, $member, true, 163, 'damage', 58, 3);
+$memberMage = $character(900005, 'Testmagier', 8, $member, false, 8, 'damage', 60, null);
+// RaidRecruit: Charakter außerhalb der Gilde, Zusage „ja“ mit gespeicherter Anmeldung (wie aus 0.1.x)
+$recruitWarrior = $character(900006, 'Testkaempfer', 1, $recruit, true, 26, 'damage', 60, null);
 
 // Teilnahmen (bei jedem Lauf zurückgesetzt): RaidHealer „ja“ mit 1 Begleiter und gespeicherter Anmeldung,
-// RaidMember „vielleicht“ ohne Anmeldung; keine Kennzeichen, kein Raidleiter
+// RaidMember „vielleicht“ ohne Anmeldung, RaidRecruit „ja“ mit nicht berechtigtem Charakter; keine Kennzeichen, kein
+// Raidleiter
 foreach (['wcf1_stubcal_participation', 'wcf1_lootandorder_raid_signup', 'wcf1_lootandorder_raid_date'] as $table) {
     $db->prepare("DELETE FROM {$table} WHERE eventDateID IN (?, ?)")->execute([$raidDate, $otherDate]);
 }
@@ -110,10 +120,17 @@ $db->prepare("INSERT INTO wcf1_stubcal_participation (eventDateID, userID, decis
     ->execute([$raidDate, $member]);
 $db->prepare("INSERT INTO wcf1_lootandorder_raid_signup (eventDateID, userID, characterID, specializationID, role, tankMark, decision, time)
               VALUES (?, ?, ?, 573, 'healer', '', 'yes', ?)")->execute([$raidDate, $healer, $healerDruid, TIME_NOW]);
+$db->prepare("INSERT INTO wcf1_stubcal_participation (eventDateID, userID, decision, participants) VALUES (?, ?, 'yes', 1)")
+    ->execute([$raidDate, $recruit]);
+$db->prepare("INSERT INTO wcf1_lootandorder_raid_signup (eventDateID, userID, characterID, specializationID, role, tankMark, decision, time)
+              VALUES (?, ?, ?, 26, 'damage', '', 'yes', ?)")->execute([$raidDate, $recruit, $recruitWarrior, TIME_NOW]);
 
 echo json_encode([
-    'admin' => $admin, 'healer' => $healer, 'member' => $member,
+    'admin' => $admin, 'healer' => $healer, 'member' => $member, 'recruit' => $recruit,
     'raidCategory' => $raidCategory, 'otherCategory' => $otherCategory,
     'raidDate' => $raidDate, 'otherDate' => $otherDate,
-    'characters' => ['adminWarrior' => $adminWarrior, 'adminPriest' => $adminPriest, 'healerDruid' => $healerDruid],
+    'characters' => [
+        'adminWarrior' => $adminWarrior, 'adminPriest' => $adminPriest, 'healerDruid' => $healerDruid,
+        'memberHunter' => $memberHunter, 'memberMage' => $memberMage, 'recruitWarrior' => $recruitWarrior,
+    ],
 ]), "\n";
