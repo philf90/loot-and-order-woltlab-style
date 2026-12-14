@@ -2,7 +2,7 @@
 // Erzeugt die Raid-Guide-Artikel für die Artikel-Kategorie „Dungeons & Raids“ aus content/articles/raids/data/*.js:
 //   content/articles/raids/<raid>.html      Editor-HTML (WoltLab 6.2.9, Platzhalter {{media:<datei>}} für Mediathek-IDs)
 //   content/articles/raids/images/*.png     Grafiken (Übersicht, Aufstellungskarten, Phasenbalken, Zeitleisten)
-//   content/articles/raids/manifest.json    Titel, Teaser, Kategorie, Artikelbild, Bilder mit Alternativtext
+//   content/articles/raids/manifest.json    Titel, Teaser, Kategorie, Teaser-Bild, Bilder mit Titel und Alternativtext
 //   build/raid-articles/preview.html        Vorschau (gleiche Darstellung wie das Vorschau-Artefakt)
 // Aufruf: node scripts/build-raid-articles.cjs   (braucht Playwright mit Chromium sowie python3 mit Pillow)
 'use strict';
