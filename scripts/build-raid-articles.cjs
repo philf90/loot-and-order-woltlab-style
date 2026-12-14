@@ -38,10 +38,29 @@ const rich = s => String(s).replace(/<b>/g, '<strong>').replace(/<\/b>/g, '</str
 const evText = { gut: 'gut belegt (mehrere unabhängige Guides)', zwei: 'zwei Hauptquellen (WT und CC)', eine: 'eine Hauptquelle (nur CC mit voller Taktik)', offen: 'nicht verifiziert (nur Spieldaten, kein Kill)' };
 const fmt = t => Math.floor(t / 60) + ':' + String(Math.round(t % 60)).padStart(2, '0');
 
-const images = {}; // raidId -> [{file, alt, caption, selector}]
-function addImage(r, file, selector, alt, caption) {
-  (images[r.id] ||= []).push({ file, selector, alt, caption: caption || '' });
-  return `<figure class="image"><img src="" class="woltlabSuiteMedia" data-media-id="{{media:${file}}}" data-media-size="original" alt="${esc(alt)}"></figure>` +
+const images = {}; // raidId -> [{file, title, alt, caption, selector}]
+// Der Core speichert Titel und Alternativtext eines Mediums mit höchstens 255 Zeichen (MediaAction::update(),
+// mb_substr) und verwirft das alt-Attribut im Artikel (HtmlInputNodeImg::handleMedium()). Längere Texte werden
+// deshalb an einer Satzgrenze gekürzt; was dabei wegfällt, steht vollständig in der Bildunterschrift im Artikel.
+const ALT_MAX = 255;
+function shortAlt(alt, suffix) {
+  if ([...alt].length <= ALT_MAX) return alt;
+  let out = '';
+  for (const sentence of alt.split(/(?<=\.)\s+/)) {
+    const next = out ? out + ' ' + sentence : sentence;
+    if ([...next].length + [...suffix].length > ALT_MAX) break;
+    out = next;
+  }
+  if (!out) throw new Error('Alternativtext ohne kurzen ersten Satz: ' + alt.slice(0, 80));
+  return out + suffix;
+}
+function addImage(r, file, selector, title, alt, caption, inText = false) {
+  caption = caption || '';
+  // inText: der volle Text steht schon im Artikel (Teaser bzw. gleiche Bildunterschrift)
+  if ([...alt].length > ALT_MAX && !inText && caption !== alt) caption = alt + (caption ? ' ' + caption : '');
+  const shortened = shortAlt(alt, inText || caption === alt ? '' : ' Vollständig in der Bildunterschrift.');
+  (images[r.id] ||= []).push({ file, selector, title, alt: shortened, caption });
+  return `<figure class="image"><img src="" class="woltlabSuiteMedia" data-media-id="{{media:${file}}}" data-media-size="original" alt="${esc(shortened)}"></figure>` +
     (caption ? `<p><em>${esc(caption)}</em></p>` : '');
 }
 
@@ -73,9 +92,9 @@ function bossHtml(r, b, i) {
   h += `<ul>${meta.map(m => `<li>${m}</li>`).join('')}</ul>`;
   h += `<p>${rich(b.intro)}</p>`;
   if (b.flow) h += `<h3>Ablauf</h3><ol>${b.flow.map(f => `<li><strong>${esc(f[0])}:</strong> ${rich(f[1])}</li>`).join('')}</ol>`;
-  if (b.map) h += addImage(r, `${id}-karte.png`, `#${id} .map`, strip(b.map.cap), strip(b.map.cap));
-  if (b.ph) h += addImage(r, `${id}-phasen.png`, `#${id} .ph`, phaseAlt(b), b.phNote ? strip(b.phNote) : '');
-  if (b.tl) h += addImage(r, `${id}-zeitleiste.png`, `#${id} .tl`, timelineAlt(b), `Zeitleiste: Quelle ${b.tl.src}, ungefähre Werte.`);
+  if (b.map) h += addImage(r, `${id}-karte.png`, `#${id} .map`, `${r.name}: ${b.name} – Aufstellung`, strip(b.map.cap), strip(b.map.cap));
+  if (b.ph) h += addImage(r, `${id}-phasen.png`, `#${id} .ph`, `${r.name}: ${b.name} – Phasen`, phaseAlt(b), b.phNote ? strip(b.phNote) : '');
+  if (b.tl) h += addImage(r, `${id}-zeitleiste.png`, `#${id} .tl`, `${r.name}: ${b.name} – Zeitleiste`, timelineAlt(b), `Zeitleiste: Quelle ${b.tl.src}, ungefähre Werte.`);
   if (b.prio) {
     h += `<h4>${esc(b.prio.t)}</h4><table><thead><tr><th>Quelle</th><th>Reihenfolge</th></tr></thead><tbody>` +
       b.prio.rows.map(p => `<tr><td>${esc(p[0])}</td><td><strong>${esc(p[1])}</strong></td></tr>`).join('') + `</tbody></table><p>${rich(b.prio.rec)}</p>`;
@@ -94,14 +113,14 @@ function bossHtml(r, b, i) {
     h += `<p><strong>Rollen-Kurzfassung folgt nach den ersten Kills.</strong> Für diesen Boss gibt es noch keine erprobte Taktik. Aus den Fähigkeitsnamen allein wären die Hinweise geraten, deshalb bleiben sie bewusst weg.</p>`;
   }
   if (b.diff) h += `<woltlab-spoiler data-label="Abweichungen zwischen den Quellen"><ul>${b.diff.map(d => `<li>${rich(d)}</li>`).join('')}</ul></woltlab-spoiler>`;
-  h += `<p><small>Quellen: ${b.src.map(esc).join(', ')} (siehe Quellenverzeichnis am Ende)</small></p>`;
+  h += `<p><em>Quellen: ${b.src.map(esc).join(', ')} (siehe Quellenverzeichnis am Ende)</em></p>`;
   return h;
 }
 
 function raidHtml(r) {
   let h = `<p><strong>Quellenlage:</strong> ${rich(r.status)}</p>`;
   h += `<table><thead><tr>${r.facts.map(f => `<th>${esc(f[1])}</th>`).join('')}</tr></thead><tbody><tr>${r.facts.map(f => `<td>${esc(f[0])}</td>`).join('')}</tr></tbody></table>`;
-  h += addImage(r, `${r.id}-uebersicht.png`, `#${r.id} .hv`, strip(r.lead), '');
+  h += addImage(r, `${r.id}-uebersicht.png`, `#${r.id} .hv`, `${r.name} – Übersicht`, strip(r.lead), '', true);
   h += `<p><strong>Bosse in diesem Guide:</strong> ${r.bosses.map(b => esc(b.name)).join(' · ')}</p>`;
   h += `<h2>Überblick</h2>` + r.overview.map(o => `<h3>${o[0]}</h3>${blocks(o[1])}`).join('');
   h += r.bosses.map((b, i) => bossHtml(r, b, i)).join('');
@@ -132,7 +151,7 @@ function blocks(s) {
       teaser: strip(r.lead),
       image: `${r.id}-uebersicht.png`,
       bosses: r.bosses.map(b => b.name),
-      images: images[r.id].map(({ file, alt, caption }) => ({ file, alt, caption })),
+      images: images[r.id].map(({ file, title, alt, caption }) => ({ file, title, alt, caption })),
     });
   }
   const browser = await chromium.launch();

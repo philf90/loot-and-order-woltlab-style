@@ -22,66 +22,79 @@
       "images": [
         {
           "file": "tiefengrabhuegel-uebersicht.png",
+          "title": "Tiefengrabhügel – Übersicht",
           "alt": "Ein uraltes Gefängnis unter Kalimdor und die Wächterinnen, die es bewachen: Hier saß Illidan zehntausend Jahre ein. Zehn Spieler, acht Bosse, drei Eingänge. Die letzten drei Bosse liegen hinter einer verschlossenen Tür.",
           "caption": ""
         },
         {
           "file": "tiefengrabhuegel-chillhowl-karte.png",
+          "title": "Tiefengrabhügel: Chillhowl – Aufstellung",
           "alt": "Schematische Aufstellung bei Chillhowl, nicht maßstabsgetreu: Boss an der Außenwand, Nahkampf dahinter, Fernkampf verteilt. Die Pfeile zeigen die Wanderung entlang der Wand nach jedem Furious Smash.",
           "caption": "Schematische Aufstellung bei Chillhowl, nicht maßstabsgetreu: Boss an der Außenwand, Nahkampf dahinter, Fernkampf verteilt. Die Pfeile zeigen die Wanderung entlang der Wand nach jedem Furious Smash."
         },
         {
           "file": "tiefengrabhuegel-chillhowl-zeitleiste.png",
+          "title": "Tiefengrabhügel: Chillhowl – Zeitleiste",
           "alt": "Zeitleiste Chillhowl (Quelle TF (Logs vor dem Hotfix)): Frigid Squall + Blizzard 0:40–0:50, 1:30–1:40, 2:20–2:30. Furious Smash → Snowdrift 0:50, 1:40, 2:30. Rime Slam (Tank) etwa alle 10 s; der erste Zeitpunkt ist nicht belegt.",
           "caption": "Zeitleiste: Quelle TF (Logs vor dem Hotfix), ungefähre Werte."
         },
         {
           "file": "tiefengrabhuegel-tangleclaw-karte.png",
+          "title": "Tiefengrabhügel: Elder Tangleclaw – Aufstellung",
           "alt": "Schematische Aufstellung bei Elder Tangleclaw: Boss getankt, Fernkampf mit 5 m Abstand verteilt, Totems um den Boss. Die Heiler stehen abseits des Rumbler-Wegs.",
           "caption": "Schematische Aufstellung bei Elder Tangleclaw: Boss getankt, Fernkampf mit 5 m Abstand verteilt, Totems um den Boss. Die Heiler stehen abseits des Rumbler-Wegs."
         },
         {
           "file": "tiefengrabhuegel-tangleclaw-phasen.png",
+          "title": "Tiefengrabhügel: Elder Tangleclaw – Phasen",
           "alt": "Phasenverlauf Elder Tangleclaw: 100 % Totem-Paare (zwei zufällige Totems je Wirken), 30 % Totemic Resurgence (bei 30 % alle vier, danach wieder Paare).",
           "caption": ""
         },
         {
           "file": "tiefengrabhuegel-tangleclaw-zeitleiste.png",
+          "title": "Tiefengrabhügel: Elder Tangleclaw – Zeitleiste",
           "alt": "Zeitleiste Elder Tangleclaw (Quelle TF): Totem-Paar 0:15, 1:00, 1:45, 2:30. Chain Lightning 0:06, 0:21, 0:35, 0:50, 1:04, 1:19, 1:33, 1:48, 2:02, 2:17.",
           "caption": "Zeitleiste: Quelle TF, ungefähre Werte."
         },
         {
           "file": "tiefengrabhuegel-khalith-karte.png",
+          "title": "Tiefengrabhügel: Khalith the Dreadspinner – Aufstellung",
           "alt": "Schematische Aufstellung bei Khalith und Arrax: Arrax steht getankt in der Mitte, der verfolgte Spieler führt Khalith im Kreis um sie. Der Fernkampf steht südlich außerhalb der Netze.",
           "caption": "Schematische Aufstellung bei Khalith und Arrax: Arrax steht getankt in der Mitte, der verfolgte Spieler führt Khalith im Kreis um sie. Der Fernkampf steht südlich außerhalb der Netze."
         },
         {
           "file": "tiefengrabhuegel-khalith-zeitleiste.png",
+          "title": "Tiefengrabhügel: Khalith the Dreadspinner – Zeitleiste",
           "alt": "Zeitleiste Khalith the Dreadspinner (Quelle TF): Dreadful Pierce (Tank) 0:11, 0:26, 0:41, 0:56, 1:11, 1:26. Ruinous Blight (Raid) 0:20, 0:46, 1:11. Fixate (20 s) alle ~21 s; der erste Zeitpunkt ist nicht belegt.",
           "caption": "Zeitleiste: Quelle TF, ungefähre Werte."
         },
         {
           "file": "tiefengrabhuegel-well-karte.png",
+          "title": "Tiefengrabhügel: Well of Sorrow – Aufstellung",
           "alt": "Schematische Aufstellung beim Well of Sorrow: stationärer Brunnen in der Mitte, Tank im Nahkampf. Die Tears erscheinen im Westen und sterben 8–10 m auseinander. Die Träger von Power Overwhelming halten 8 m Abstand.",
           "caption": "Schematische Aufstellung beim Well of Sorrow: stationärer Brunnen in der Mitte, Tank im Nahkampf. Die Tears erscheinen im Westen und sterben 8–10 m auseinander. Die Träger von Power Overwhelming halten 8 m Abstand."
         },
         {
           "file": "tiefengrabhuegel-well-phasen.png",
+          "title": "Tiefengrabhügel: Well of Sorrow – Phasen",
           "alt": "Phasenverlauf Well of Sorrow: 100 % Kontrolliert (PO bei ~18 Stapeln in Pfützen abbauen), 30 % Burn (nicht mehr abbauen, alle Cooldowns).",
           "caption": ""
         },
         {
           "file": "tiefengrabhuegel-well-zeitleiste.png",
-          "alt": "Zeitleiste Well of Sorrow (Quelle TF): Power Overwhelming (3 Spieler) 0:11, 0:41, 1:11, 1:41, 2:11, 2:41, 3:11, 3:41. Corrupted Tears (3 Adds) 0:30, 1:10, 1:50, 2:30, 3:10, 3:50. Merciless Flood (Raid) 0:23, 0:51, 1:19, 1:47, 2:15, 2:43, 3:11, 3:39. Hydraulic Press (Tank) 0:17, 0:35, 0:53, 1:11, 1:29, 1:47, 2:05, 2:23, 2:41, 2:59, 3:17, 3:35, 3:53. Enrage nach 4:00.",
-          "caption": "Zeitleiste: Quelle TF, ungefähre Werte."
+          "title": "Tiefengrabhügel: Well of Sorrow – Zeitleiste",
+          "alt": "Zeitleiste Well of Sorrow (Quelle TF): Power Overwhelming (3 Spieler) 0:11, 0:41, 1:11, 1:41, 2:11, 2:41, 3:11, 3:41. Corrupted Tears (3 Adds) 0:30, 1:10, 1:50, 2:30, 3:10, 3:50. Vollständig in der Bildunterschrift.",
+          "caption": "Zeitleiste Well of Sorrow (Quelle TF): Power Overwhelming (3 Spieler) 0:11, 0:41, 1:11, 1:41, 2:11, 2:41, 3:11, 3:41. Corrupted Tears (3 Adds) 0:30, 1:10, 1:50, 2:30, 3:10, 3:50. Merciless Flood (Raid) 0:23, 0:51, 1:19, 1:47, 2:15, 2:43, 3:11, 3:39. Hydraulic Press (Tank) 0:17, 0:35, 0:53, 1:11, 1:29, 1:47, 2:05, 2:23, 2:41, 2:59, 3:17, 3:35, 3:53. Enrage nach 4:00. Zeitleiste: Quelle TF, ungefähre Werte."
         },
         {
           "file": "tiefengrabhuegel-amethrax-karte.png",
+          "title": "Tiefengrabhügel: Amethrax – Aufstellung",
           "alt": "Schematische Aufstellung bei Amethrax: Tank mit dem Rücken zur Wand, Raid hinter dem Boss. Nach jedem großen Kristall wandert die Gruppe im Uhrzeigersinn weiter.",
           "caption": "Schematische Aufstellung bei Amethrax: Tank mit dem Rücken zur Wand, Raid hinter dem Boss. Nach jedem großen Kristall wandert die Gruppe im Uhrzeigersinn weiter."
         },
         {
           "file": "tiefengrabhuegel-amethrax-zeitleiste.png",
+          "title": "Tiefengrabhügel: Amethrax – Zeitleiste",
           "alt": "Zeitleiste Amethrax (Quelle TF, eine Schleife): Geode Pulse (Raid) 0:06, 0:18. Attunement / Expulsion 0:30, 1:01. Crystal Breaker (Tank) 0:40, 0:50, 1:00.",
           "caption": "Zeitleiste: Quelle TF, eine Schleife, ungefähre Werte."
         }
@@ -111,91 +124,109 @@
       "images": [
         {
           "file": "hyjalgipfel-uebersicht.png",
-          "alt": "Ein Raid für 20 Spieler auf dem Gipfel des Hyjal, nahe Nordrassil. Zuerst kommt Bandalar, dann drei Flügel mit je drei Bossen in beliebiger Reihenfolge. Sind alle drei geräumt, öffnet sich unter Bandalars Kreis der Weg in den Rootspire zu den letzten drei Bossen.",
+          "title": "Hyjalgipfel – Übersicht",
+          "alt": "Ein Raid für 20 Spieler auf dem Gipfel des Hyjal, nahe Nordrassil. Zuerst kommt Bandalar, dann drei Flügel mit je drei Bossen in beliebiger Reihenfolge.",
           "caption": ""
         },
         {
           "file": "hyjalgipfel-bandalar-karte.png",
+          "title": "Hyjalgipfel: Bandalar – Aufstellung",
           "alt": "Schematische Aufstellung bei Bandalar: Der Tank dreht den Kegel vom Raid weg. Markierte Spieler laufen zur Plattformkante, der Off-Tank zieht die Treants auf den Boss.",
           "caption": "Schematische Aufstellung bei Bandalar: Der Tank dreht den Kegel vom Raid weg. Markierte Spieler laufen zur Plattformkante, der Off-Tank zieht die Treants auf den Boss."
         },
         {
           "file": "hyjalgipfel-ancient-karte.png",
+          "title": "Hyjalgipfel: Ancient of Decay – Aufstellung",
           "alt": "Schematisches Prinzip beim Ancient of Decay: Pilzflächen wachsen am Rand des genutzten Bodens. Der Raid verschiebt sich gemeinsam auf sauberen Boden, Bannungen erfolgen am Rand.",
           "caption": "Schematisches Prinzip beim Ancient of Decay: Pilzflächen wachsen am Rand des genutzten Bodens. Der Raid verschiebt sich gemeinsam auf sauberen Boden, Bannungen erfolgen am Rand."
         },
         {
           "file": "hyjalgipfel-battalion-phasen.png",
+          "title": "Hyjalgipfel: Time-Lost Battalion – Phasen",
           "alt": "Phasenverlauf Time-Lost Battalion: V 100 % Vaelorian (CC: Basaltus kommt bei ~45 %), V ~45 % Basaltus (CC: Astraea bei ~40 %), B ~40 % Astraea → alle drei (CC: Vaelorian kehrt bei ~50 % von Astraea zurück; am Ende alle unter 50 %, einzeln töten).",
           "caption": "Die Prozentwerte beziehen sich auf den jeweils aktiven Kommandanten, die Balkenbreite ist schematisch. Nach WT kommt der nächste bei 50 % des aktiven, und der aktive geht bei 40 %."
         },
         {
           "file": "hyjalgipfel-sylvestris-phasen.png",
+          "title": "Hyjalgipfel: Sylvestris Dusksong – Phasen",
           "alt": "Phasenverlauf Sylvestris Dusksong: 100 % Vogel in der Luft (Sylvestris allein am Boden), 75 % Vogel gelandet (WT: 75–80 %, Sylvestris kniet), 50 % Beritten (WT: ab ~60 %, CC: ab ~50 %).",
           "caption": ""
         },
         {
           "file": "hyjalgipfel-gloomlurker-karte.png",
+          "title": "Hyjalgipfel: Old Gloomlurker – Aufstellung",
           "alt": "Schematische Aufstellung beim Old Gloomlurker: Boss und Tanks im Nebel, Fernkampf und Heiler außerhalb von 30 m. Der Foglurker steht abseits, der Horror wird markiert und sofort getötet.",
           "caption": "Schematische Aufstellung beim Old Gloomlurker: Boss und Tanks im Nebel, Fernkampf und Heiler außerhalb von 30 m. Der Foglurker steht abseits, der Horror wird markiert und sofort getötet."
         },
         {
           "file": "hyjalgipfel-gharalis-karte.png",
+          "title": "Hyjalgipfel: Gharalis the Abyssal – Aufstellung",
           "alt": "Schematische Aufstellung bei Gharalis: Plattform am See mit vier Perlensockeln. Der Boss zeigt mit den Säurepfützen vom Raid weg, Miasma-Opfer springen ins Wasser.",
           "caption": "Schematische Aufstellung bei Gharalis: Plattform am See mit vier Perlensockeln. Der Boss zeigt mit den Säurepfützen vom Raid weg, Miasma-Opfer springen ins Wasser."
         },
         {
           "file": "hyjalgipfel-gharalis-phasen.png",
+          "title": "Hyjalgipfel: Gharalis the Abyssal – Phasen",
           "alt": "Phasenverlauf Gharalis the Abyssal: Start Gharalis (auf 0 % bringen), → Kathris (1) (bis ~40 % (WT: ~60 %)), → Gharalis (2) (Unstable Possession), → Kathris (2) (bis ~40 %, Kampfende).",
           "caption": "Balken zeigt die Reihenfolge, nicht Lebensanteile. Ablauf laut CC: Gharalis auf 0 % → Geist von Kathris ~30 s bzw. bis ~40 % (Cooldown-Fenster) → Körper steht fast voll wieder auf, mit Unstable Possession (+20 % Schaden genommen; Tränke hier) → Kathris kehrt zurück und flieht bei ~40 %. WT nennt ~60 % statt ~40 % für den ersten Kathris-Abschnitt."
         },
         {
           "file": "hyjalgipfel-kathris-karte.png",
+          "title": "Hyjalgipfel: Kathris the Haunted – Aufstellung",
           "alt": "Schematisches Prinzip bei Kathris: Die Bossin steht in der Mitte, die Seelen der markierten Spieler laufen zu ihr. Sie werden unterwegs verlangsamt, betäubt und mit Flächenschaden getötet.",
           "caption": "Schematisches Prinzip bei Kathris: Die Bossin steht in der Mitte, die Seelen der markierten Spieler laufen zu ihr. Sie werden unterwegs verlangsamt, betäubt und mit Flächenschaden getötet."
         },
         {
           "file": "hyjalgipfel-kathris-phasen.png",
+          "title": "Hyjalgipfel: Kathris the Haunted – Phasen",
           "alt": "Phasenverlauf Kathris the Haunted: 40 % Start (ab ~40 %), 30 % Welle 1 (WT: 5 Seelen), 20 % Welle 2 (WT: 8 Seelen), 10 % Welle 3 (WT: 10 Seelen).",
           "caption": "Schwellen und Anzahl nach WT (Soul Tether bei 30/20/10 %). Laut CC kommen die Wellen dagegen zeitgesteuert alle 30–45 s mit ~5, 8 und 11–12 Seelen. Ziel ist, sie vor oder früh in der dritten Welle zu töten."
         },
         {
           "file": "hyjalgipfel-anara-karte.png",
+          "title": "Hyjalgipfel: Anara Chillwind – Aufstellung",
           "alt": "Schematische Aufstellung bei Anara: Der Raid wandert gegen den Uhrzeigersinn. Markierte Spieler gehen voraus an den Rand und werden erst dort gebannt (Umbral ≥ 20 m).",
           "caption": "Schematische Aufstellung bei Anara: Der Raid wandert gegen den Uhrzeigersinn. Markierte Spieler gehen voraus an den Rand und werden erst dort gebannt (Umbral ≥ 20 m)."
         },
         {
           "file": "hyjalgipfel-anara-phasen.png",
+          "title": "Hyjalgipfel: Anara Chillwind – Phasen",
           "alt": "Phasenverlauf Anara Chillwind: 100 % Mondphase (Lunar Mark, Lunar Fire, Starfall), 55 % Kaskade → Schattenphase (bei ~55 % Teleport zur Mitte, Lunar Cascade; Umbral folgt bald).",
           "caption": ""
         },
         {
           "file": "hyjalgipfel-minderel-phasen.png",
+          "title": "Hyjalgipfel: Elder Minderel – Phasen",
           "alt": "Phasenverlauf Elder Minderel: Start Phase 1 · Ala’ro heilen (Thorns Aura, Add-Wellen; fast 2 min), Ala’ro voll Phase 2 · Minderel (Crystallize = Burst-Fenster).",
           "caption": "Der Balken zeigt die Abfolge, keine Lebensanteile."
         },
         {
           "file": "hyjalgipfel-stillwind-karte.png",
+          "title": "Hyjalgipfel: Tracker Stillwind – Aufstellung",
           "alt": "Schematische Aufstellung bei Tracker Stillwind: Raid nah am Boss in der Mitte, Fallen an den Rändern. Howling Wind drückt Richtung Kante, deshalb dagegen anlaufen.",
           "caption": "Schematische Aufstellung bei Tracker Stillwind: Raid nah am Boss in der Mitte, Fallen an den Rändern. Howling Wind drückt Richtung Kante, deshalb dagegen anlaufen."
         },
         {
           "file": "hyjalgipfel-council-karte.png",
+          "title": "Hyjalgipfel: Council of Thorns – Aufstellung",
           "alt": "Schematische Aufstellung beim Council of Thorns: Sendariel bleibt mit eigener Gruppe auf seiner Seite (Hurricane, 40 m), die anderen drei Druiden ziehen getrennt die Rampe hinauf.",
           "caption": "Schematische Aufstellung beim Council of Thorns: Sendariel bleibt mit eigener Gruppe auf seiner Seite (Hurricane, 40 m), die anderen drei Druiden ziehen getrennt die Rampe hinauf."
         },
         {
           "file": "hyjalgipfel-nythus-phasen.png",
+          "title": "Hyjalgipfel: Nythus the Dreambound – Phasen",
           "alt": "Phasenverlauf Nythus the Dreambound: Start Phase 1 (Energie füllt sich), volle Energie Unstable Dream (Raidschaden, dafür Mana und Tempo), danach Dreamless Waking (~10 s betäubt, doppelter Schaden).",
           "caption": "Der Balken zeigt die Abfolge, keine Lebensanteile. Laut CC kommt der Traum meist einmal pro Kill."
         },
         {
           "file": "hyjalgipfel-wildking-karte.png",
+          "title": "Hyjalgipfel: The Wild King – Aufstellung",
           "alt": "Schematisches Prinzip bei The Wild King in Phase 2 und 3: Fixierte Spieler führen ihren Geist durch den Boss. Der Haupttank steht wegen Chain Lightning abseits, Assimilation-Pfützen werden gemieden.",
           "caption": "Schematisches Prinzip bei The Wild King in Phase 2 und 3: Fixierte Spieler führen ihren Geist durch den Boss. Der Haupttank steht wegen Chain Lightning abseits, Assimilation-Pfützen werden gemieden."
         },
         {
           "file": "hyjalgipfel-wildking-phasen.png",
+          "title": "Hyjalgipfel: The Wild King – Phasen",
           "alt": "Phasenverlauf The Wild King: 100 % Tiergestalten (Spinne, Donnerechse, Rabe), ? Convoke the Spirits (Geister mit Fixierung), 45 % Wild Form (Assimilation, Chain Lightning).",
           "caption": "Die Grenze zwischen Phase 1 und 2 nennt keine Quelle; die Balkenbreite ist dort schematisch. ~45 % für Phase 3 stammt von CC."
         }
@@ -213,16 +244,19 @@
       "images": [
         {
           "file": "onyxias-hort-uebersicht.png",
+          "title": "Onyxias Hort – Übersicht",
           "alt": "Die Brutmutter der schwarzen Drachen im Düstermarschen-Sumpf: 40 Spieler, ein Boss, drei Phasen und viel Feuerschaden. Als einziger Start-Raid von WoW Forever verlangt Onyxias Hort eine Einstimmung, das Drakefire-Amulett.",
           "caption": ""
         },
         {
           "file": "onyxias-hort-onyxia-karte.png",
-          "alt": "Schematische Aufstellung in Onyxias Hort, nicht maßstabsgetreu. Phase 1/3: Tank an der Nordwand, Raid an den Seiten, nie vor dem Kopf oder hinter dem Schwanz. Phase 2: Welpen-Höhlen links und rechts, die gestrichelten Linien zeigen die vier Deep-Breath-Achsen laut WT.",
+          "title": "Onyxias Hort: Onyxia – Aufstellung",
+          "alt": "Schematische Aufstellung in Onyxias Hort, nicht maßstabsgetreu. Phase 1/3: Tank an der Nordwand, Raid an den Seiten, nie vor dem Kopf oder hinter dem Schwanz.",
           "caption": "Schematische Aufstellung in Onyxias Hort, nicht maßstabsgetreu. Phase 1/3: Tank an der Nordwand, Raid an den Seiten, nie vor dem Kopf oder hinter dem Schwanz. Phase 2: Welpen-Höhlen links und rechts, die gestrichelten Linien zeigen die vier Deep-Breath-Achsen laut WT."
         },
         {
           "file": "onyxias-hort-onyxia-phasen.png",
+          "title": "Onyxias Hort: Onyxia – Phasen",
           "alt": "Phasenverlauf Onyxia: 100 % Phase 1 · Boden (Tank an der Nordwand, Raid an den Seiten), 65 % Phase 2 · Luft (Welpen, Fireball, Deep Breath), 40 % Phase 3 · Boden (Bellowing Roar und Eruption).",
           "caption": ""
         }

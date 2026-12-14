@@ -56,45 +56,80 @@ Skript meldete alle vier Verluste und endete mit Exit 1.
 
 Verwendet werden nur Elemente, die der Editor selbst erzeugt:
 
-- `h2`–`h4`, `p`, `ul`/`ol`, `strong`, `em`, `small`, `a`
+- `h2`–`h4`, `p`, `ul`/`ol`, `strong`, `em`, `a`
 - Tabellen mit `thead`/`th`; Zwischenüberschriften als `td colspan="4"`
-- `figure class="image"` mit `img class="woltlabSuiteMedia" data-media-id data-media-size="original"`
+- `figure class="image"` mit `img class="woltlabSuiteMedia" data-media-id data-media-size`
 - `woltlab-spoiler data-label`
 
 Es gibt keine `style`-Attribute. Inline-Bilder ohne Mediathek würde der Core ohne die BBCode-Berechtigung `[img]`
 entfernen (`HtmlInputNodeImg`). Deshalb laufen alle Bilder über die Mediathek.
 
-**Nicht geprüft** (geht nur auf einer Instanz):
+## Editor und Mediathek (Befunde auf der Testinstanz, 14.12.2026)
 
-- ob das Modell von CKEditor 5 beim Einfügen (`setHtml`) etwas verändert, vor allem Abbildungen, Spoiler, `colspan` und `h4`
-- die Darstellung im Stil Loot & Order auf Desktop und Telefon
-- der Upload in die Mediathek
+**Editor-Roundtrip** ohne Absenden: alle drei Dateien mit `setHtml()` in den Editor des Formulars „Artikel hinzufügen“
+geladen und mit `getHtml()` wieder gelesen; dabei wurde jede POST-Anfrage außer der Anmeldung blockiert.
 
-## Anlegen (erst nach Freigabe)
+- Text in allen drei Artikeln gleich (11 872 / 28 998 / 40 019 Zeichen).
+- `h4`, Spoiler, `colspan` und Medien-IDs bleiben erhalten.
+- Folgende Änderungen nimmt CKEditor vor:
+  - aus `em` wird `i`
+  - Tabellen und Bilder werden in `figure` gefasst
+  - Listen erhalten `data-list-item-id`
+- Verloren gehen `<small>` (nur die Formatierung, der Text bleibt) und `data-width`.
+- Folge: Der Generator schreibt seither kein `<small>` mehr.
 
-Die Reihenfolge ist: zuerst die Testinstanz, dann nach eigener Freigabe die Zielseite. Kategorie „Dungeons & Raids“ hat
-auf beiden die ID 6 (`docs/guild-forum-structure.md`; angelegt mit `create-article-categories.cjs`).
+**Alternativtext und Titel gehören zum Medium.** Der Core verwirft das `alt`-Attribut im Artikel und speichert nur
+`[wsm=ID,Größe,Ausrichtung,Breite]` (`HtmlInputNodeImg::handleMedium()`). Ausgegeben werden `alt` und `title` des
+Mediums (`shared_bbcode_wsm.tpl`). Beides speichert der Core mit höchstens 255 Zeichen (`MediaAction::update()`).
 
-1. **Mediathek:** Alle PNGs aus `images/` hochladen, jeweils mit dem Titel und Alternativtext aus `manifest.json`. Der
-   Upload nimmt `image/png` an (`DefaultUploadFileSaveStrategy` 6.2.9). Die vergebene Medien-ID je Datei notieren.
-2. **HTML vorbereiten:** In der Artikeldatei jedes `{{media:<datei>}}` durch die zugehörige Medien-ID ersetzen.
-3. **ACP → Inhalte → Artikel → Artikel hinzufügen** (einsprachig):
-   - Kategorie: „Dungeons & Raids“.
-   - Titel und Teaser aus `manifest.json`.
-   - Bild: `<raid>-uebersicht.png` (Feld `imageID[0]`).
-   - Inhalt im Editor `content0` über `getCkeditorById('content0').setHtml(html)`. Das ist die Core-API aus
-     `WoltLabSuite/Core/Component/Ckeditor`; Einfügen über die Zwischenablage würde Struktur verlieren.
-   - Veröffentlichung: zuerst „nicht veröffentlicht“ (`publicationStatus` 0).
-   - Abstand zwischen zwei Absendungen wie bei den bisherigen Skripten mindestens 20 s (`LO_POST_GAP_MS=20000`).
-4. **Prüfen:**
-   - Artikel im Editor erneut öffnen und mit der Datei vergleichen (Bilder, Spoiler, Tabellen, Überschriften).
-   - Ansicht im Stil auf 1440 px und iPhone-Emulation; Bilder in Originalgröße und Lightbox; Links der Quellen.
-   - Danach veröffentlichen.
-5. **Optional:** In den Raid-Vorlagen (Paket Raids, `docs/raids-package.md`) den jeweiligen Artikel als Guide-Artikel
-   eintragen.
+- Der Generator kürzt längere Alternativtexte an einer Satzgrenze.
+- Was dabei wegfällt, steht in der Bildunterschrift im Artikel. Bei der Übersichtsgrafik steht es im Teaser.
+- Die Bildunterschrift des Mediums bleibt leer, weil der Artikel sie schon als Text enthält.
 
-Ein Anlage-Skript (`scripts/testenv/`) gibt es noch nicht. Es wird erst geschrieben, wenn ein Zugang zur Testinstanz
-vorliegt und Schritt 3 dort einmal geprüft ist.
+**Bildgröße „large“:**
+
+- Bei „original“ gibt der Core das Bild ohne Link aus.
+- Bei einer Vorschaugröße gibt er das Vorschaubild mit Link und Lightbox zum Original aus. Das hilft auf dem Telefon bei
+  kleinen Kartenbeschriftungen.
+- Die Größe liest der Core aus `thumbnail=…` im `src` (`HtmlInputNodeImg::handleMedium()`). Das Skript setzt deshalb
+  `src` auf `index.php?media/<id>/&thumbnail=large`.
+- Vorgabe des Core für „large“: höchstens 1200 × 900 px bei erhaltenem Seitenverhältnis (`option.xml`). Alle 34 Grafiken
+  sind breiter.
+
+## Anlegen mit dem Skript
+
+```sh
+WSC_ADMIN_USER=claude_test WSC_ADMIN_PASSWORD="$WSC_TEST_ADMIN_PASSWORD" LO_POST_GAP_MS=20000 \
+  node scripts/testenv/create-raid-articles.cjs https://woltlab.pf90.de [tiefengrabhuegel hyjalgipfel onyxias-hort]
+```
+
+`scripts/testenv/create-raid-articles.cjs` arbeitet über die ACP-Oberfläche und die Core-JavaScript-APIs, ohne Eingriff
+in Core-Dateien:
+
+1. **Mediathek:**
+   - Upload über die Schaltfläche der Medienliste (`MediaAction::upload`).
+   - Titel und Alternativtext setzen wie der Medien-Editor (`MediaAction::update`, einsprachig in der Sprache der
+     Sitzung).
+   - Ein vorhandenes Medium, dessen ausgelieferte Datei (SHA-256) von der lokalen abweicht, wird wie mit „Datei
+     ersetzen“ ausgetauscht (`MediaAction::replaceFile`). Die Medien-ID bleibt dabei gleich.
+2. **Artikel:** „Artikel hinzufügen“ mit `isMultilingual=0&categoryID=6`; ohne `isMultilingual` leitet der Core bei
+   mehreren Sprachen zum Auswahldialog um (`ArticleAddForm::readMultilingualSetting()`). Das Formular füllt:
+   - Status „nicht veröffentlicht“ (`LO_PUBLICATION_STATUS`, Vorgabe 0)
+   - Titel und Teaser aus `manifest.json`
+   - Bild `imageID[0]` = Übersichtsgrafik
+   - Inhalt über `getCkeditorById('content0').setHtml()`
+3. **Wiederaufnehmbar:**
+   - Die Medien-IDs stehen in `build/raid-articles/media-<host>.json`.
+   - Medien mit gleichem Dateinamen in der Medienliste und Artikel mit gleichem Titel werden übersprungen.
+   - `LO_UPDATE=1` ersetzt bei vorhandenen Artikeln Titel, Teaser, Bild und Inhalt; Status und Kategorie bleiben.
+4. **Abstand:** Mindestens 20 s zwischen zwei POST-Anfragen (`LO_POST_GAP_MS`). Ein Bild kostet drei POST-Anfragen,
+   alle 34 Bilder zusammen etwa 35 Minuten.
+
+Die Zielseite braucht eine eigene Freigabe. Vorher dort den Bestand nur lesend prüfen: Kategorie-ID, Sprachen und ob die
+Optionen für Vorschaubilder geändert sind.
+
+Optional: In den Raid-Vorlagen (Paket Raids, `docs/raids-package.md`) den jeweiligen Artikel als Guide-Artikel
+eintragen.
 
 ## Inhalte, Quellen, Rechte
 

@@ -65,25 +65,25 @@ const HERO={
   <path d="M214 64 L208 64 L208 304 L214 304" class="br"/>${ln([[129,80],[216,64]])}${ln([[129,180],[216,244]])}${ln([[129,280],[204,280]],1)}
   ${node(280,64,'Chillhowl')}${node(280,124,'Tangleclaw')}${node(280,184,'Khalith')}${node(280,224+20,'Well of Sorrow')}${node(280,304,'Amethrax')}
   <path d="M342 64 C380 64 380 304 342 304" class="br"/>
-  ${ln([[384,184],[420,184]])}<g class="door"><rect x="420" y="160" width="40" height="48" rx="20"/><text x="440" y="226" text-anchor="middle">Tür</text></g>
+  ${ln([[376,184],[396,184]])}<g class="door"><rect x="398" y="160" width="36" height="48" rx="18"/><text x="416" y="226" text-anchor="middle">Tür</text></g>
   <text x="372" y="340" class="hs" text-anchor="middle">5 Splitter → Edelstein → Quest → Brosche</text>
-  ${node(500,96,"Del'lynar",{lock:1,w:100})}${node(500,184,'Ravus &amp; D.',{lock:1,w:100})}${node(500,272,'Sonya',{lock:1,w:100})}
-  ${ln([[460,176],[470,104]],1)}${ln([[460,184],[450,184]],1)}${ln([[460,192],[470,264]],1)}</svg>`,
+  ${node(502,96,"Del'lynar",{lock:1,w:96})}${node(502,184,'Ravus &amp; D.',{lock:1,w:96})}${node(502,272,'Sonya',{lock:1,w:96})}
+  ${ln([[434,172],[474,114]],1)}${ln([[434,184],[451,184]],1)}${ln([[434,196],[474,254]],1)}</svg>`,
  hy:()=>{const W=[['Undergrove','Gloomlurker','Gharalis','Kathris'],['Verdant Lab.','Ancient','Battalion','Sylvestris'],['Südflügel','Anara','Minderel','Stillwind']];
   return `<svg viewBox="0 0 560 380" role="img" aria-label="Aufbau Hyjalgipfel: Bandalar öffnet drei Flügel mit je drei Bossen in beliebiger Reihenfolge; danach folgen im Rootspire Council, Nythus und The Wild King.">${HD}
   ${node(280,32,'Bandalar',{w:140})}
   ${W.map((w,i)=>{const x=95+i*185;return `${ln([[280,47],[x,86]])}<text x="${x}" y="100" text-anchor="middle" class="hh">${w[0]}</text>${node(x,128,w[1])}${node(x,172,w[2])}${node(x,216,w[3])}${ln([[x,143],[x,157]])}${ln([[x,187],[x,201]])}${ln([[x,231],[280,282]])}`}).join('')}
-  <text x="280" y="270" class="hs" text-anchor="middle">alle drei Flügel → Weg unter Bandalars Kreis</text>
   ${node(110,320,'Council of Thorns',{w:150,cls:'fin'})}${node(280,320,'Nythus',{cls:'fin'})}${node(450,320,'The Wild King',{w:140,cls:'fin'})}
-  ${ln([[185,320],[221,320]])}${ln([[339,320],[380,320]])}<text x="280" y="364" class="hh" text-anchor="middle">Rootspire</text></svg>`},
- ony:()=>{const S=[['Kargath',40,300],['Schwarzfels',120,250],['Orgrimmar',70,180],['Desolace',150,120],['Pestländer',250,150],['Emberstrife',300,230],['4 Drachen',390,280],['Drakkisath',420,180],['Rexxar',370,100]];
+  ${ln([[185,320],[221,320]])}${ln([[339,320],[380,320]])}<text x="280" y="355" class="hh" text-anchor="middle">Rootspire</text><text x="280" y="373" class="hs" text-anchor="middle">nach allen drei Flügeln: Weg unter Bandalars Kreis</text></svg>`},
+ ony:()=>{const S=[['Kargath',34,300],['Schwarzfels',102,250],['Orgrimmar',60,180],['Desolace',128,120],['Pestländer',212,150],['Emberstrife',255,230],['4 Drachen',332,280],['Drakkisath',357,180],['Rexxar',315,100]];
+  const P=[['p1','P1 · 100–65 % Boden'],['p2','P2 · 65–40 % Luft'],['p3','P3 · 40–0 % Boden']];
   return `<svg viewBox="0 0 560 360" role="img" aria-label="Einstimmung Horde als Weg von Kargath über Schwarzfels, Orgrimmar, Desolace, Pestländer, Emberstrife, vier Drachen und Drakkisath zu Rexxar; danach Onyxias Hort mit drei Phasen.">${HD}
   <path d="M${S.map(s=>s[1]+' '+s[2]).join(' L')}" class="trail"/>
   ${S.map((s,i)=>`<circle cx="${s[1]}" cy="${s[2]}" r="7" class="stop"/><text x="${s[1]}" y="${s[2]+(i%2?-14:22)}" text-anchor="middle" class="sl">${s[0]}</text>`).join('')}
-  ${ln([[378,94],[456,70]])}<text x="200" y="30" class="hh" text-anchor="middle">Einstimmung (Horde)</text>
-  <g transform="translate(490 120)"><circle r="56" class="ring1"/><path d="M0 -56 A56 56 0 0 1 49.4 26.4 L0 0Z" class="p1"/><path d="M49.4 26.4 A56 56 0 0 1 -11 54.9 L0 0Z" class="p2"/><path d="M-11 54.9 A56 56 0 0 1 0 -56 L0 0Z" class="p3"/><circle r="22" fill="#100e0d"/><text y="5" text-anchor="middle" class="hh">Onyxia</text></g>
-  <text x="490" y="200" text-anchor="middle" class="hs">100–65 Boden · 65–40 Luft · 40–0 Boden</text>
-  <text x="380" y="330" class="hs" text-anchor="middle">Drakefire-Amulett: tragen, nicht anlegen</text></svg>`}
+  ${ln([[323,98],[416,100]])}<text x="180" y="30" class="hh" text-anchor="middle">Einstimmung (Horde)</text><text x="470" y="30" class="hh" text-anchor="middle">Onyxias Hort</text>
+  <g transform="translate(470 100)"><circle r="48" class="ring1"/><path d="M0 -48 A48 48 0 0 1 42.3 22.6 L0 0Z" class="p1"/><path d="M42.3 22.6 A48 48 0 0 1 -9.4 47.1 L0 0Z" class="p2"/><path d="M-9.4 47.1 A48 48 0 0 1 0 -48 L0 0Z" class="p3"/><circle r="24" fill="#100e0d"/></g>
+  ${P.map((p,i)=>`<rect x="404" y="${170+i*22}" width="11" height="11" rx="2" class="${p[0]}"/><text x="422" y="${180+i*22}" class="hs">${p[1]}</text>`).join('')}
+  <text x="470" y="262" class="hs" text-anchor="middle">Drakefire-Amulett:</text><text x="470" y="278" class="hs" text-anchor="middle">tragen, nicht anlegen</text></svg>`}
 };
 
 /* ---------- Bausteine ---------- */
