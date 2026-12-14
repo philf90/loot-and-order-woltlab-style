@@ -1,5 +1,55 @@
 # Versionshinweise – Loot & Order – Horde Edition
 
+## 1.0.5 (2026-12-14) – Tabellenkopf im Artikel
+
+Stand: nur lokal gebaut und geprüft (Auftrag 2026-12-14: Frage „Soll ich den Stil so anpassen, dass Tabellenköpfe in
+Artikeln wie in Beiträgen aussehen (dunkler Kopf, helle Schrift), und das zunächst nur lokal bauen und testen?“,
+Antwort „Ja“). Testinstanz: installiert und geprüft (2026-12-14, 1.0.4 → 1.0.5, Freigabe „Ja“ auf die Frage „Soll ich
+Stil 1.0.5 aus dem CI-Paket auf der Testinstanz woltlab.pf90.de installieren (Update von 1.0.4) und die Artikel dort
+danach noch einmal prüfen?“). Zielseite: nicht installiert.
+
+- **Tabellenkopf im Artikel:** `th` in `.htmlContent` des Artikelblatts mit Stahl-Hintergrund und Pergament-Schrift wie
+  im Forenbeitrag (`src/scss/_articles.scss`, Werte aus `_messages.scss`). Vorher galt `--wcfTabularBoxHeadline`
+  (Gold für dunkle Container): auf dem Blatt 1,2 : 1 (gemessen auf der Testinstanz an den Raid-Guides, Artikel 3–5).
+  Neu 8,70 : 1 (`$lo-parchment` auf `$lo-steel`, neues Paar „Artikel: Tabellenkopf“ in `scripts/check-contrast.py`).
+- **Nicht betroffen:** Tabellen in Beiträgen, Boxen und im ACP; Zeilen, Linien und Zebra im Artikel unverändert.
+- **Update-Weg:** aus `1.*` und `0.*` (unverändert).
+
+| Datei | Größe | SHA-256 |
+|---|---|---|
+| `de.pf90.lootandorder.style_v1.0.5.tar.gz` (Paket, empfohlen) | 2 155 316 Byte | `b3c862c82bea4265e349a6b9ec7972d1f9f6fdc32597b84092d67d5cbbbb4ea7` |
+| `de.pf90.lootandorder.style_v1.0.5_import.tgz` (nur Stil, ohne Cinzel) | 2 103 295 Byte | `4843c3c15970b1abbc98d53e3ff65c0d4dd81780e0c33b6cc670ad1eeb5ca1dc` |
+
+Getestet (2026-12-14, lokal gebaut):
+
+- **Build:** zweimal byte-gleich; XSD 6.2.9 gültig; SCSS-Testkompilat mit scssphp 2.1.0 des Core; Kontrastpaare 208/0;
+  `lint.sh` ok.
+- **Release-Regeln:** `releases.sh check` mit allen sechs Builds: Stil 1.0.5 neu, übrige Pakete „build identical“.
+- **Unterschied zum Kompilat 1.0.4:** Das Kompilat 1.0.4 wurde aus Tag `style-v1.0.4` neu gebaut und ist byte-gleich
+  mit dem veröffentlichten Paket. Es unterscheidet sich vom Kompilat 1.0.5 nur durch die neue Regel (4 Zeilen).
+- **Vorschau ohne Installation auf der Testinstanz:**
+  - Ablauf: nur lesend (jede POST-Anfrage außer der Anmeldung blockiert), Kompilat im Browser eingefügt; berechnete
+    Stile aller Elemente vorher und nachher verglichen; 1440 px und iPhone 13.
+  - Artikel 3/4/5: geändert nur 9/39/57 `th`, Kopf `rgb(216,188,148)` auf `rgb(36,34,34)` = 8,70 : 1.
+  - Artikel 2, Dashboard, Artikelliste, Forum, Thema 7, Kalender: keine Änderung.
+  - Ausnahme Thema 7 auf dem iPhone: 15 Elemente weichen ab, genauso beim Einfügen des Kompilats 1.0.4. Das ist ein
+    Effekt der Methode (Stil-CSS doppelt eingefügt), nicht von 1.0.5.
+  - Kein seitliches Scrollen, keine Skript- oder HTTP-Fehler.
+- **Installation auf der Testinstanz (2026-12-14 20:33–20:35 UTC):**
+  - Paket aus dem CI-Artefakt `pakete-164bd30…` (Lauf 49385010746); SHA-256 `b3c862c8…` gleich dem lokalen Build.
+  - `install-package.cjs` mit Konto `claude_test` und `LO_POST_GAP_MS=20000`: Paket 14 von 1.0.4 auf 1.0.5, alle POST
+    HTTP 200, `step=success`, keine WAF-403, keine Seitenfehler.
+  - Ausgeliefertes `style-4.css?m=1797280548` enthält die Regel
+    `.content>.section.entry.article .htmlContent table th,…{background-color:#242222;color:#d8bc94}`.
+- **Prüfung nach der Installation:**
+  - Raid-Guides (Artikel 3–5, nicht veröffentlicht, als `claude_test`), 1440 px und iPhone 13: Tabellenkopf
+    `rgb(216,188,148)` auf `rgb(36,34,34)`, alle Bilder geladen mit Lightbox, kein seitliches Scrollen, keine Fehler.
+  - QS als Gast mit `check-frontend.cjs`: 12 Seiten (Dashboard, Artikelliste, Artikel 2, Forum, Forum 15, Mitglieder,
+    Gilden-Roster, Kalender, Trophäen, Anmeldung, Kategorie „Hilfe“, Thema 7) × 1920/1440/1024/768/390 px = 60 Läufe,
+    0 Befunde (keine Skript- oder HTTP-Fehler, kein seitliches Scrollen, Cinzel geladen).
+- **Nicht getestet:** lokale Installation (keine lokale Instanz in dieser Sitzung); Zielseite; Artikel mit Tabelle als
+  Gast (die Raid-Guides sind nicht veröffentlicht, Artikel 2 hat keine Tabelle).
+
 ## 1.0.4 (2026-12-14) – Artikel auf Pergament
 
 Stand: gebaut und auf der Testinstanz installiert und geprüft (2026-12-14, 1.0.3 → 1.0.4, Auftrag „Die Übersicht der

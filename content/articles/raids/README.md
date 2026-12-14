@@ -1,0 +1,184 @@
+# Raid-Guides für „Dungeons & Raids“ (WoW Forever)
+
+Drei eigene Artikel für die Artikel-Kategorie „Dungeons & Raids“ (Entscheidung E10 in `docs/raids-plan.md`: eigene
+Artikel, externe Seiten nur als Link). Stand der Inhalte: 14.12.2026, fünf Tage nach dem Start der Raids am 09.12.2026.
+
+| Artikel | Datei | Bosse | Bilder |
+|---|---|---|---|
+| Raid-Guide: Tiefengrabhügel (WoW Forever) | `tiefengrabhuegel.html` | 8 (5 mit Taktik, 3 hinter der verschlossenen Tür nur mit Stand) | 13 |
+| Raid-Guide: Hyjalgipfel (WoW Forever) | `hyjalgipfel.html` | 13 | 18 |
+| Raid-Guide: Onyxias Hort (WoW Forever) | `onyxias-hort.html` | 1 | 3 |
+
+Je Boss: Ablauf, Aufstellungskarte und/oder Phasen- bzw. Zeitleiste, Prioritäten, Fähigkeiten mit Gegenmaßnahme,
+„Kurz für deine Rolle“ (Tank, Heiler, Schaden), Abweichungen zwischen den Quellen (Spoiler), Quellen. Am Ende jedes
+Artikels steht die Quellenliste.
+
+Die Dateien sind **nicht** Teil eines Pakets. Sie werden im ACP als Artikel angelegt und sind danach dort frei
+bearbeitbar (wie die übrigen Inhalte unter `content/`).
+
+## Dateien
+
+| Pfad | Inhalt |
+|---|---|
+| `data/*.js` | Inhalte je Raid (Texte, Fähigkeiten, Rollen, Kartenelemente, Quellen). **Nur hier ändern.** |
+| `preview/template.html`, `preview/app.js` | Darstellung der Vorschau; aus ihr werden die Grafiken aufgenommen |
+| `*.html` | Editor-HTML für WoltLab 6.2.9; Bilder als Platzhalter `{{media:<datei>}}` |
+| `images/*.png` | 34 Grafiken (Übersicht, Karten, Phasen, Zeitleisten), 2× Pixeldichte, auf 256 Farben reduziert, zusammen 1,5 MB |
+| `manifest.json` | Kategorie, Titel, Teaser, Teaser-Bild (`image`) und je Bild Titel, Alternativtext und Bildunterschrift |
+
+Erzeugen: `node scripts/build-raid-articles.cjs`. Das Skript braucht Playwright mit Chromium, `python3` mit Pillow und
+Netzzugang zu Google Fonts (Cinzel, Inter in den Grafiken). Zusätzlich schreibt es `build/raid-articles/preview.html`.
+Ein zweiter Lauf am 14.12.2026 ergab byte-gleiche Dateien (md5 aller 38 Ausgabedateien unverändert).
+
+Die Vorschau entspricht dem privaten Vorschau-Artefakt, das der Projektverantwortliche am 14.12.2026 gesehen hat.
+
+## Prüfung gegen den Eingabefilter des Core
+
+`scripts/check-raid-articles.php` bildet die Konfiguration von `MessageHtmlInputFilter` aus WoltLab Suite 6.2.9 nach
+(Commit `a0c961b3`, HTMLPurifier 4.19.0, zusätzliche Elemente und Attribute, erlaubte CSS-Eigenschaften, Tabellenregel
+aus `HtmlInputNodeTable`). Es vergleicht vor und nach dem Filter, welche Elemente, Attribute und Texte vorhanden sind.
+Bei jedem Verlust endet es mit Exit-Code 1.
+
+```sh
+php scripts/check-raid-articles.php "$(scripts/ci/setup-wcf.sh)" content/articles/raids/*.html
+```
+
+Ergebnis 14.12.2026: Exit 0, keine Verluste.
+
+| Datei | Elemente | Mediathek-Bilder |
+|---|---|---|
+| `hyjalgipfel.html` | 1472 | 18 |
+| `onyxias-hort.html` | 278 | 3 |
+| `tiefengrabhuegel.html` | 920 | 13 |
+
+Als Gegenprobe wurde ein Text mit `p@id`, `style="display:…"`, `<svg>` und einer leeren Tabellenzeile geprüft. Das
+Skript meldete alle vier Verluste und endete mit Exit 1.
+
+Verwendet werden nur Elemente, die der Editor selbst erzeugt:
+
+- `h2`–`h4`, `p`, `ul`/`ol`, `strong`, `em`, `a`
+- Tabellen mit `thead`/`th`; Zwischenüberschriften als `td colspan="4"`
+- `figure class="image"` mit `img class="woltlabSuiteMedia" data-media-id data-media-size`
+- `woltlab-spoiler data-label`
+
+Es gibt keine `style`-Attribute. Inline-Bilder ohne Mediathek würde der Core ohne die BBCode-Berechtigung `[img]`
+entfernen (`HtmlInputNodeImg`). Deshalb laufen alle Bilder über die Mediathek.
+
+## Editor und Mediathek (Befunde auf der Testinstanz, 14.12.2026)
+
+**Editor-Roundtrip** ohne Absenden: alle drei Dateien mit `setHtml()` in den Editor des Formulars „Artikel hinzufügen“
+geladen und mit `getHtml()` wieder gelesen; dabei wurde jede POST-Anfrage außer der Anmeldung blockiert.
+
+- Text in allen drei Artikeln gleich (11 872 / 28 998 / 40 019 Zeichen).
+- `h4`, Spoiler, `colspan` und Medien-IDs bleiben erhalten.
+- Folgende Änderungen nimmt CKEditor vor:
+  - aus `em` wird `i`
+  - Tabellen und Bilder werden in `figure` gefasst
+  - Listen erhalten `data-list-item-id`
+- Verloren gehen `<small>` (nur die Formatierung, der Text bleibt) und `data-width`.
+- Folge: Der Generator schreibt seither kein `<small>` mehr.
+
+**Alternativtext und Titel gehören zum Medium.** Der Core verwirft das `alt`-Attribut im Artikel und speichert nur
+`[wsm=ID,Größe,Ausrichtung,Breite]` (`HtmlInputNodeImg::handleMedium()`). Ausgegeben werden `alt` und `title` des
+Mediums (`shared_bbcode_wsm.tpl`). Beides speichert der Core mit höchstens 255 Zeichen (`MediaAction::update()`).
+
+- Der Generator kürzt längere Alternativtexte an einer Satzgrenze.
+- Was dabei wegfällt, steht in der Bildunterschrift im Artikel. Bei der Übersichtsgrafik steht es im Teaser.
+- Die Bildunterschrift des Mediums bleibt leer, weil der Artikel sie schon als Text enthält.
+
+**Bildgröße „large“:**
+
+- Bei „original“ gibt der Core das Bild ohne Link aus.
+- Bei einer Vorschaugröße gibt er das Vorschaubild mit Link und Lightbox zum Original aus. Das hilft auf dem Telefon bei
+  kleinen Kartenbeschriftungen.
+- Die Größe liest der Core aus `thumbnail=…` im `src` (`HtmlInputNodeImg::handleMedium()`). Das Skript setzt deshalb
+  `src` auf `index.php?media/<id>/&thumbnail=large`.
+- Vorgabe des Core für „large“: höchstens 1200 × 900 px bei erhaltenem Seitenverhältnis (`option.xml`). Alle 34 Grafiken
+  sind breiter.
+
+## Anlegen mit dem Skript
+
+```sh
+WSC_ADMIN_USER=claude_test WSC_ADMIN_PASSWORD="$WSC_TEST_ADMIN_PASSWORD" LO_POST_GAP_MS=20000 \
+  node scripts/testenv/create-raid-articles.cjs https://woltlab.pf90.de [tiefengrabhuegel hyjalgipfel onyxias-hort]
+```
+
+`scripts/testenv/create-raid-articles.cjs` arbeitet über die ACP-Oberfläche und die Core-JavaScript-APIs, ohne Eingriff
+in Core-Dateien:
+
+1. **Mediathek:**
+   - Upload über die Schaltfläche der Medienliste (`MediaAction::upload`).
+   - Titel und Alternativtext setzen wie der Medien-Editor (`MediaAction::update`, einsprachig in der Sprache der
+     Sitzung).
+   - Ein vorhandenes Medium, dessen ausgelieferte Datei (SHA-256) von der lokalen abweicht, wird wie mit „Datei
+     ersetzen“ ausgetauscht (`MediaAction::replaceFile`). Die Medien-ID bleibt dabei gleich.
+2. **Artikel:** „Artikel hinzufügen“ mit `isMultilingual=0&categoryID=6`; ohne `isMultilingual` leitet der Core bei
+   mehreren Sprachen zum Auswahldialog um (`ArticleAddForm::readMultilingualSetting()`). Das Formular füllt:
+   - Status „nicht veröffentlicht“ (`LO_PUBLICATION_STATUS`, Vorgabe 0)
+   - Titel und Teaser aus `manifest.json`
+   - Teaser-Bild `teaserImageID[0]` = Übersichtsgrafik; das Artikelbild `imageID[0]` bleibt leer. Als Artikelbild
+     stünde die Übersicht zugeschnitten über dem Text und doppelt, weil sie auch im Inhalt steht. Listen und Boxen
+     zeigen das Teaser-Bild (`ViewableArticleContent::getTeaserImage()`).
+   - Inhalt über `getCkeditorById('content0').setHtml()`
+3. **Wiederaufnehmbar:**
+   - Die Medien-IDs stehen in `build/raid-articles/media-<host>.json`.
+   - Medien mit gleichem Dateinamen in der Medienliste und Artikel mit gleichem Titel werden übersprungen.
+   - `LO_UPDATE=1` ersetzt bei vorhandenen Artikeln Titel, Teaser, Bilder und Inhalt; Status und Kategorie bleiben.
+4. **Abstand:** Mindestens 20 s zwischen zwei POST-Anfragen (`LO_POST_GAP_MS`). Ein Bild kostet drei POST-Anfragen,
+   alle 34 Bilder zusammen etwa 35 Minuten.
+
+## Stand auf der Testinstanz (14.12.2026)
+
+Angelegt mit Freigabe des Projektverantwortlichen („Ja“ auf die Frage, die Artikel samt Bildern auf der Testinstanz
+unveröffentlicht anzulegen und dort zu prüfen). Protokoll: `docs/development-environment.md` §5c-38.
+
+| Artikel | ID | Medien | Teaser-Bild | Status |
+|---|---:|---|---:|---|
+| Raid-Guide: Onyxias Hort (WoW Forever) | 3 | 3–5 | 3 | nicht veröffentlicht |
+| Raid-Guide: Tiefengrabhügel (WoW Forever) | 4 | 6–18 | 6 | nicht veröffentlicht |
+| Raid-Guide: Hyjalgipfel (WoW Forever) | 5 | 19–36 | 19 | nicht veröffentlicht |
+
+Prüfung nur lesend (jede POST-Anfrage außer der Anmeldung blockiert):
+
+- **Editor:** Jeder Artikel wurde im Bearbeitungsformular neu geladen. Text gleich der Datei, Medien-IDs vollständig und
+  in Reihenfolge, alle Bilder mit `thumbnail=large`, Kategorie „Dungeons & Raids“, Status 0, Titel und Teaser gleich
+  `manifest.json`.
+- **Artikelseite, 1440 px und iPhone 13:**
+  - Bilder geladen: 3/3, 13/13, 18/18, jedes mit Lightbox-Link und Alternativtext.
+  - Spoiler 1/5/13, Tabellen 2/10/14.
+  - Kein horizontaler Überlauf der Seite, keine Skript- oder HTTP-Fehler, kein Titelbild.
+  - Breite Tabellen laufen auf dem Telefon im Core-Container `messageTableOverflow` (`overflow-x: auto`).
+- **Kategorieseite:** Alle drei Artikel mit Teaser-Bild.
+- **Medien:** Alle 34 ausgelieferten Dateien gleich den lokalen (SHA-256).
+
+**Befund im Stil:**
+
+- Der Tabellenkopf in Artikeln ist Gold #E9A52B auf dem Blatt rgb(222,190,144), Kontrast 1,2 : 1 (gefordert 4,5 : 1).
+- `src/scss/_articles.scss` setzt für `.htmlContent table` nur Linien und Zebra. Beiträge haben dagegen einen
+  Stahl-Kopf mit Pergament-Schrift (`_messages.scss`).
+- Korrektur in Stil 1.0.5 (Stahl-Kopf, 8,70 : 1; `docs/release-notes.md`). Auf der Testinstanz installiert
+  (2026-12-14 20:33–20:35 UTC, 1.0.4 → 1.0.5). Danach in Artikel 3–5 bei 1440 px und auf dem iPhone 13 gemessen:
+  Kopf `rgb(216,188,148)` auf `rgb(36,34,34)`. Zielseite: nicht installiert.
+
+Die Zielseite braucht eine eigene Freigabe. Vorher dort den Bestand nur lesend prüfen: Kategorie-ID, Sprachen und ob die
+Optionen für Vorschaubilder geändert sind.
+
+Optional: In den Raid-Vorlagen (Paket Raids, `docs/raids-package.md`) den jeweiligen Artikel als Guide-Artikel
+eintragen.
+
+## Inhalte, Quellen, Rechte
+
+- Texte und Grafiken sind eigene Arbeit. Recherchiert wurde unter anderem bei Blizzard (Ankündigungen, Hotfixes im
+  Forum), Method, Warcraft Tavern, Conquest Capped, Talents Forever, Icy Veins, Skycoach und warcraft.wiki.gg. Die
+  vollständige Liste (35 / 30 / 14 Einträge) steht am Ende jedes Artikels.
+- Von den Guide-Seiten wurden weder Text noch Bilder übernommen. Für deren Inhalte gibt es keine Lizenz. Sie sind nur
+  verlinkt.
+- Karten sind schematisch, nicht maßstabsgetreu und keine Spielgrafik.
+- Boss- und Fähigkeitsnamen stehen auf Englisch, wie in den meisten Quellen und in den Logs.
+- Unsichere Angaben sind im Text gekennzeichnet:
+  - „nicht belegt“, „unbestätigt“ oder nur eine Quelle
+  - Werte aus Logs vor einem Hotfix
+- Die Bosse 6–8 im Tiefengrabhügel hatte bis 14.12.2026, 18:03 UTC, niemand besiegt. Ihre Fähigkeiten stammen nur aus
+  den Spieldateien (Talents Forever). Deshalb gibt es dort weder Grafiken noch Rollenhinweise, nur den bekannten Stand.
+- Die Inhalte veralten mit jedem Hotfix. Zum Aktualisieren `data/*.js` ändern und neu erzeugen. Bei einem schon
+  angelegten Artikel den Inhalt im ACP ersetzen und neue oder geänderte Bilder in der Mediathek austauschen.
