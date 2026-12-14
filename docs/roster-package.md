@@ -7,7 +7,8 @@ Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster
 
 Stand: **0.18.0 (Rezept-Verzeichnis: Tooltip des hergestellten Gegenstands wie in der Armory, Symbolrahmen in der
 Qualitätsfarbe; Spalte „Anzahl“ mit Sortierung bleibt, Entscheidung des Inhabers 2026-12-14) gebaut und lokal getestet
-(2026-12-14; Abschnitte „Versionshinweise 0.18.0“ und „Tests 0.18.0“); noch nicht auf der Testinstanz.**
+(2026-12-14; Abschnitte „Versionshinweise 0.18.0“ und „Tests 0.18.0“) und auf der Testinstanz installiert
+(2026-12-14, Update von Paket 18 von 0.17.1; Abschnitt „0.18.0 auf der Testinstanz“).**
 Davor: **0.17.1 (O6: bei Völkern ohne Zuordnung kein Vorschlag, Entscheidung des Inhabers) gebaut und lokal getestet
 (2026-12-13; Abschnitte „Versionshinweise 0.17.1“ und „Tests 0.17.1“) und auf der Testinstanz installiert (2026-12-13,
 Update von Paket 18 von 0.17.0; Abschnitt „0.17.1 auf der Testinstanz“), vom Inhaber abgenommen (2026-12-13, „Ich habe keine
@@ -176,6 +177,27 @@ Danach nur lesend geprüft.
 
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
+
+## 0.18.0 auf der Testinstanz (2026-12-14)
+
+Freigabe des Inhabers (2026-12-14, wörtlich): „Ja, auf der Testinstanz installieren“.
+
+- **Update 0.17.1 → 0.18.0 (14:59:32–15:02:06 UTC):**
+  - lokal gebautes Paket, SHA-256 `1afeaa86…faed02` wie in „Versionshinweise 0.18.0“;
+  - `step=success`, alle POST HTTP 200, keine WAF-403, Paketliste 0.18.0, keine Seitenfehler;
+  - POST-Abstand 20 s.
+- **Fehlbedienung bei der Nachkontrolle:** Der erste Aufruf des Prüfskripts (15:02:20 UTC) lief ohne die Zugangsdaten
+  des Testkontos und schickte deshalb einen Anmeldeversuch als `TestAdmin` (Standard der lokalen Instanz) an die
+  Testinstanz. Er schlug fehl und hat nichts geändert. Danach mit `claude_test` wiederholt.
+- **Nachkontrolle, nur lesend (Start 15:02:27 UTC; außer der Anmeldung keine POST-Anfrage):**
+  - Paketliste: Avatare 1.1.0, Stil 1.0.2, Roster 0.18.0, Bewerbungen 0.3.0, Trophäen 0.1.0, Raid-Anmeldung 0.1.2.
+  - ACP „Rezepte im Hintergrund“: neue Beschreibung mit dem Tooltip-Schritt; letzter Lauf (vor dem Update) „0 Tooltips
+    gespeichert“; offen: 193 von 193 Rezepten mit deutschem Namen, 0 Gegenstände ohne Symbol, **177 ohne Tooltip**.
+    Bei 25 je Lauf alle 15 Minuten sind das 8 Läufe, also etwa 2 Stunden.
+  - Seite „Rezepte“: HTTP 200; Spalten Rezept, Gegenstand, Beruf, Bekannt bei, Anzahl; 50 Zeilen; noch 0 Schaltflächen
+    und 0 Qualitätsrahmen (erwartet, solange der Cronjob die Tooltips nicht geholt hat); neue Beschreibung sichtbar;
+    die Regel `lootAndOrderRecipe__iconButton` steht im ausgelieferten `style-4.css`; keine Skriptfehler.
+- **Noch offen:** Darstellung mit echten Tooltip-Daten im Horde-Stil, sobald der Cronjob die 177 Gegenstände geladen hat.
 
 ## 0.17.1 auf der Zielseite (2026-12-13)
 
