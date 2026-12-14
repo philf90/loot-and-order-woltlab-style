@@ -39,8 +39,10 @@ Stand (2026-12-14):
   sie nicht. Als Gast geprüft: verborgen; als `lao_bot` angeboten (s. „Kategorie-Rechte auf der Zielseite“).
 - **0.2.0** (E19–E26, einschließlich serverseitiger Sperre E20 Punkt 5) lokal gebaut und getestet, einschließlich Update
   vom veröffentlichten 0.1.2 und Neuinstallation (s. „Versionshinweise 0.2.0“, „Tests 0.2.0“). Auf der Testinstanz als
-  Update installiert und geprüft (s. „0.2.0 auf der Testinstanz“). Nicht abgenommen, nicht veröffentlicht, nicht auf
-  der Zielseite. Buff-Namen: 11 von 14 noch englisch, bis der Inhaber die deutschen Namen im Spiel abliest.
+  Update installiert und geprüft (s. „0.2.0 auf der Testinstanz“). **Vom Inhaber abgenommen am 2026-12-14**
+  („Aktuell abgenommen“), im vorliegenden Stand: Buff-Namen 11 von 14 noch englisch, bis der Inhaber die deutschen
+  Namen im Spiel abliest; Anmeldung mit berechtigtem Charakter auf der Testinstanz nicht geprüft (noch kein Charakter
+  der Stufe 60). Nicht veröffentlicht, nicht auf der Zielseite.
 
 ## Was das Paket tut
 
