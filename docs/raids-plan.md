@@ -83,7 +83,7 @@ Weitere Befunde (geprüft, Templates der Testinstanz):
 | E7 | Rolle voll | weich: Zähler rot, „über Soll“, keine Sperre |
 | E8 | Darstellung | Roster über `afterMessageText`, Kurzfassung über `eventData`; „vielleicht“ getrennt, belegt keinen Platz |
 | E9 | Buff-Prüfung | 0.2.0, nur raidweite Effekte und Werkzeuge, nur Hinweis, Community-Einträge gekennzeichnet |
-| E10 | Guides | eigene Artikel in „Dungeons & Raids“, optionaler Artikel je Vorlage, externe Seiten nur als Link |
+| E10 | Guides | eigene Artikel in „Dungeons & Raids“, optionaler Artikel je Vorlage, externe Seiten nur als Link. **Stand 2026-12-14:** Artikel für die drei Raids vorbereitet (`content/articles/raids/`, Freigabe „Ja, bereite die Artikel für Dungeons & Raids auf“); noch nicht im ACP angelegt |
 | E11 | Lokale Tests | Download versucht: 401 → Alternative: lokal Logiktests, Ende-zu-Ende auf der Testinstanz |
 | E12 | Begleiter | Kalender-Feld „Begleiter“ (zusätzliche Personen eines Teilnehmers, keine Hunter-Pets); in Raid-Termin „maximale Begleiter“ = 0. **Erweitert 2026-12-14 (Weg B, „Ja E12 um die Empfehlung B erweitern“):** in Raid-Kategorien blendet das Paket das Feld immer aus und setzt die Zahl vor dem Senden auf 0 (`validate`, nur im Browser wirksam); sind trotzdem Begleiter eingetragen, zeigt das Roster sie am Eintrag und warnt, dass sie Plätze belegen |
 | E13 | Wer kennzeichnet | Bearbeitungsrecht des Termins (`$event->canEdit()`) und neues Gruppenrecht „Kann Raid-Roster verwalten“; Main/Off Tank zusätzlich der Raidleiter |
