@@ -447,6 +447,24 @@ Kategorie „Hilfe“, Forum, Forum 5, Thema 2, Mitglieder, Gilden-Roster, Beruf
 1920/1440/1024/768/390 px = 65 Läufe, 0 Befunde (alle HTTP 200, keine Skript- oder HTTP-Fehler, kein seitliches
 Scrollen). Nicht geprüft: Ansicht als angemeldetes Mitglied; englische Oberfläche (Artikel nur Deutsch).
 
+### Stil 1.0.5 (2026-12-14)
+
+Auftrag des Inhabers am 2026-12-14: „Stil 1.0.5 auf der Zielseite installieren“. Die Entscheidung vom 2026-12-09
+(Stil-Updates installiert der Projektverantwortliche selbst) ist damit für diese Version durch den Auftrag ersetzt.
+Anmeldung `lao_bot`, `LO_POST_GAP_MS=20000`, eine Anmeldung. Zeiten in UTC.
+
+| Zeit | Was | Ergebnis |
+|---|---|---|
+| vor 21:04 | Stand als Gast (nur GET) | Stil 1.0.4 (Cinzel `?v=1.0.4`), `style-2.css` |
+| 21:04–21:07 | Stil 1.0.5 aus `releases/style/1.0.5/` (SHA-256 `b3c862c8…`, gleich dem Release und dem auf der Testinstanz getesteten Archiv) mit `install-package.cjs` | Paket 9: 1.0.4 → 1.0.5, alle POST HTTP 200, `step=success`, keine Seitenfehler; übrige Pakete unverändert (Avatare 1.1.0, Roster 0.18.0, Bewerbungen 0.3.0, Trophäen 0.1.0, Raids 0.2.0) |
+
+Prüfung danach als Gast (nur GET, jeder POST gesperrt): `style-2.css?m=1797282415` enthält die Regel für den
+Tabellenkopf im Artikel (`#242222` / `#d8bc94`); Cinzel `?v=1.0.5` HTTP 200. QS 13 Seiten wie bei 1.0.4 × 5 Breiten =
+65 Läufe: 56 ohne Befund; 9 × „Failed to load resource: net::ERR_FAILED“, verursacht durch die Sperre (9 gesperrte
+POSTs; Gegenprobe 6 = 6, gleiche Seite und Reihenfolge: Core-Abfrage „neue Beiträge“ in Thema 2 und
+Hintergrund-Warteschlange). Kein seitliches Scrollen, keine Skriptfehler. Nicht sichtbar prüfbar: Artikel 1 enthält
+keine Tabelle, weitere Artikel gibt es nicht.
+
 ## Offene Punkte (Stand 2026-12-11)
 
 - **Übertragung auf die Zielseite:** Schritte 1–7 erledigt am 2026-12-10 (Abschnitt „Zielseite“). Offen dort: Einrichtung des Bewerbungs-Pakets durch den Inhaber, Prüfung als Offizier, sobald die
