@@ -179,15 +179,15 @@ Prüfung nur lesend (jede POST-Anfrage außer der Anmeldung blockiert):
 
 ## Stand auf der Zielseite (14.12.2026)
 
-Angelegt mit Freigabe des Projektverantwortlichen („Freigabe erteilt“ auf das Angebot, die Raid-Guides samt 34 Bildern
+Angelegt und veröffentlicht mit Freigabe des Projektverantwortlichen („Freigabe erteilt“ auf das Angebot, die Raid-Guides samt 34 Bildern
 auf der Zielseite anzulegen) mit demselben Skript, Konto `lao_bot`, `LO_POST_GAP_MS=20000`. Protokoll:
 `docs/guild-forum-structure.md`. Die IDs weichen von der Testinstanz ab.
 
 | Artikel | ID | Medien | Teaser-Bild | Status |
 |---|---:|---|---:|---|
-| Raid-Guide: Tiefengrabhügel (WoW Forever) | 2 | 1–13 | 1 | nicht veröffentlicht |
-| Raid-Guide: Hyjalgipfel (WoW Forever) | 3 | 14–31 | 14 | nicht veröffentlicht |
-| Raid-Guide: Onyxias Hort (WoW Forever) | 4 | 32–34 | 32 | nicht veröffentlicht |
+| Raid-Guide: Tiefengrabhügel (WoW Forever) | 2 | 1–13 | 1 | veröffentlicht 2026-12-14 |
+| Raid-Guide: Hyjalgipfel (WoW Forever) | 3 | 14–31 | 14 | veröffentlicht 2026-12-14 |
+| Raid-Guide: Onyxias Hort (WoW Forever) | 4 | 32–34 | 32 | veröffentlicht 2026-12-14 |
 
 - **Bestand vorher (nur lesend):** Kategorie 6 = „Dungeons & Raids“, zwei Sprachen (Formular mit `isMultilingual=0`),
   Vorschaubilder mit den Standardgrößen (groß 1200 × 900, Seitenverhältnis bleibt), nur Artikel 1, keine Medien (die
@@ -199,8 +199,17 @@ auf der Zielseite anzulegen) mit demselben Skript, Konto `lao_bot`, `LO_POST_GAP
   seitliches Scrollen, keine Skript- oder HTTP-Fehler.
 - **Als Gast:** Artikel 2–4 HTTP 403 (nicht veröffentlicht), nicht in Artikelliste und Kategorie. Die Bilddateien sind
   für Gäste abrufbar (HTTP 200, wie auf der Testinstanz); alle 34 byte-gleich mit den lokalen Dateien.
-- **Veröffentlichen:** braucht eine eigene Freigabe, weil Beobachter der Kategorie benachrichtigt werden. Weg:
-  `scripts/testenv/publish-articles.cjs https://lootandorder.de 2,3,4`.
+- **Veröffentlicht** am 2026-12-14 um 22:22 UTC (Freigabe „Ja“ auf die Frage, die Raid-Guides 2–4 auf der Zielseite zu
+  veröffentlichen) mit `scripts/testenv/publish-articles.cjs https://lootandorder.de 2,3,4`: eine Anmeldung, eine
+  Anfrage, beide HTTP 200, keine Seitenfehler. Beobachter der Kategorie wurden dabei vom Core benachrichtigt (nicht
+  geprüft, wie viele).
+- **Als Gast nach dem Veröffentlichen** (nur lesend, jeder POST gesperrt):
+  - Artikel 2–4 HTTP 200, in Artikelliste und Kategorie 6; bei 1440 px und auf dem iPhone 13 Bilder 13/13, 18/18, 3/3
+    mit Alternativtext und Lightbox, Tabellenköpfe 39/57/9 `rgb(216,188,148)` auf `rgb(36,34,34)`, kein seitliches
+    Scrollen, keine Skript- oder HTTP-Fehler, keine Anfrage gesperrt.
+  - `check-frontend.cjs`: Dashboard, Artikelliste, Kategorie 6 und die drei Guides × 5 Breiten = 30 Läufe, 26 ohne
+    Befund. Die 4 Befunde („Failed to load resource: net::ERR_FAILED“) stammen von den 4 gesperrten POSTs an die
+    Hintergrund-Warteschlange, jeweils von genau der Seite mit dem Befund.
 
 Optional: In den Raid-Vorlagen (Paket Raids, `docs/raids-package.md`) den jeweiligen Artikel als Guide-Artikel
 eintragen.

@@ -477,8 +477,10 @@ Zielseite anzulegen. Anmeldung `lao_bot`, `LO_POST_GAP_MS=20000`, Skript `script
 | 21:37–22:12 | 34 Bilder hochgeladen und beschrieben (Titel, Alternativtext), Artikel angelegt | 72 Anfragen HTTP 200, 34 Uploads, keine WAF-403, keine Fehler; Medien 1–34; Artikel 2 Tiefengrabhügel, 3 Hyjalgipfel, 4 Onyxias Hort (nicht veröffentlicht) |
 | danach | Endprüfung, nur lesend | Editorinhalt gleich der Datei, Medien in Reihenfolge, Teaser-Bilder 1/14/32, kein Artikelbild; 34/34 Bilder geladen mit Lightbox und Alternativtext, Tabellenkopf 8,70 : 1, kein Überlauf, keine Fehler (1440 px, iPhone 13); als Gast Artikel 403, Bilder 200 und byte-gleich |
 
+| 22:21–22:22 | Veröffentlichen (Freigabe „Ja“) mit `scripts/testenv/publish-articles.cjs` (Core-Aktion `ArticleAction::publish`) | Anmeldung und Anfrage HTTP 200, Artikel 2–4 ohne „Unveröffentlicht“, keine Seitenfehler |
+| danach | Gast, nur lesend (jeder POST gesperrt) | Artikel 2–4 HTTP 200, in Liste und Kategorie 6; Bilder, Tabellen und Tabellenkopf wie oben; `check-frontend.cjs` 30 Läufe, 26 ohne Befund, 4 × `net::ERR_FAILED` = 4 gesperrte POSTs an die Hintergrund-Warteschlange (gleiche Seite) |
+
 Entfernen: Artikel 2–4 im ACP löschen (Papierkorb, dann endgültig), danach Medien 1–34 in der Medienliste löschen.
-Veröffentlichen: eigene Freigabe (Benachrichtigung an Beobachter der Kategorie).
 
 ## Offene Punkte (Stand 2026-12-11)
 
