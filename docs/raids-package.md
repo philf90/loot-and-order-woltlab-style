@@ -141,8 +141,45 @@ Testtermin erneut zu prüfen). Konto `claude_test`, Schreibanfragen im Abstand v
   - Alle übrigen Prüfungen wie bei 0.1.0 bestanden; keine JS-Fehler.
 - **Darstellung (Screenshot mit gesetzten Kennzeichen):** Das Roster steht bündig zwischen Termintext und
   Teilnehmerliste; die Abzeichen RL und MT erscheinen im Horde-Stil.
-- **Stand danach:** `claude_test` hat abgesagt, es ist kein Raidleiter gesetzt. Kategorie „Raids“ und Testtermin sind
-  noch vorhanden.
+- **Stand danach:** `claude_test` hat abgesagt, es ist kein Raidleiter gesetzt.
+
+### Zweites Testkonto (2026-12-14)
+
+Freigabe des Inhabers: „Freigabe dafür“ (auf den Vorschlag, die offenen Punkte mit einem zweiten Testkonto zu
+prüfen). Angelegt im ACP: Konto `Raidtest_Mitglied`, nur Standardgruppen, also ohne Gruppenrecht „Kann Raid-Roster
+verwalten“. Das Passwort ist zufällig und steht nur im Arbeitsverzeichnis der Sitzung. Schreibanfragen beider Konten
+liefen über eine gemeinsame Drossel mit 20 s Abstand.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Mitglied, Termin mit nicht öffentlicher Teilnehmerliste | Kalender zeigt dem Mitglied keine Teilnehmerliste, auch nach eigener Zusage; das Paket folgerichtig auch kein Roster und keine Kurzfassung |
+| Mitglied im Dialog | Raid-Felder vorhanden, kein Feld für andere Benutzer (kein `canAddParticipant`), Begleiter ausgeblendet; Zusage als Schaden gespeichert, 1 Anfrage |
+| Mitglied ohne Recht | Raidleiter setzen über die Schnittstelle: 403 |
+| Verwalter (`claude_test`) | sieht das Mitglied unter Schaden; setzt es als Raidleiter |
+| Raidleiter ohne Gruppenrecht, Teilnehmerliste öffentlich (am Testtermin umgestellt) | sieht Roster und RL-Abzeichen; am Tank die Aktionen Main Tank und Off Tank, keine Raidleiter-Aktion; setzt Main Tank (200); Raidleiter setzen über die Schnittstelle: 403; am eigenen Eintrag (Schaden) keine Aktionen |
+| Ersteller ohne Gruppenrecht (`canEdit()` allein) | Mitglied legt einen eigenen Termin in „Raids“ an (Termin-Datum 7): Roster erscheint; am eigenen Eintrag Raidleiter, Main Tank, Off Tank; setzt sich als Raidleiter (200) |
+| Browser | keine JS-Fehler außer den beabsichtigten 403 |
+
+Eine Prüfung im Skript schlug zunächst fehl, weil der Test einen Fehler hatte, nicht das Paket: Nach dem Anlegen
+eines Termins bleibt die Adresse `event-add/`, und das Neuladen öffnete das leere Formular. Auf der Terminseite selbst
+wurde nachgeprüft.
+
+**Befund für die Planung:** Bei einem Termin mit „Öffentliche Teilnehmerliste: Nein“ sehen nur Ersteller und
+Berechtigte das Roster. Ein Raidleiter ohne weitere Rechte kann dann keine Tank-Kennzeichen setzen, weil Anzeige und
+Schnittstelle der Sichtbarkeit der Teilnehmerliste folgen (Plan §2). Für Raid-Termine heißt das: „Öffentliche
+Teilnehmerliste“ auf Ja stellen. Ob das Paket davon abweichen soll, entscheidet der Inhaber.
+
+**Nicht auf der Testinstanz geprüft:**
+- **Anmeldung mit verknüpftem Charakter:** Dafür hätte das Testkonto einen echten Gilden-Charakter gebraucht, also
+  eine Änderung echter Roster-Daten. Lokal ist der Weg geprüft.
+- **Viele Teilnehmer:** ob `$participantList` dann vollständig ist.
+
+**Testdaten auf der Testinstanz:**
+- Kategorie „Raids“, der Vorlage „Tiefengrabhügel“ zugeordnet.
+- Termin-Datum 6 von `claude_test`, mit öffentlicher Teilnehmerliste. Dort: `claude_test` Tank und Main Tank,
+  `Raidtest_Mitglied` Schaden und Raidleiter.
+- Termin-Datum 7 von `Raidtest_Mitglied`: zugesagt als Tank und Raidleiter.
+- Konto `Raidtest_Mitglied`.
 
 ## 0.1.0 auf der Testinstanz (2026-12-14)
 
@@ -315,12 +352,13 @@ Category“).
 
 ## Offen und Grenzen
 
-- **Echter Kalender:** Auf der Testinstanz bestätigt (0.1.0): Klasse und Methoden, Kategorie, Markup von
-  `eventData`, Ersetzen von `#calendarParticipationContainer`, der ganze Anmelde- und Kennzeichen-Ablauf. Offen sind:
-  - `$event->canEdit()` allein, ohne Gruppenrecht;
-  - die Sicht anderer Benutzer;
-  - ob `$participantList` bei vielen Teilnehmern vollständig ist oder seitenweise geladen wird. Bei Seiten fehlen im
-    Roster Teilnehmer.
+- **Echter Kalender:** Auf der Testinstanz bestätigt: Klasse und Methoden, Kategorie, Markup von `eventData`,
+  Ersetzen von `#calendarParticipationContainer`, der ganze Anmelde- und Kennzeichen-Ablauf, `canEdit()` ohne
+  Gruppenrecht, die Sicht eines Mitglieds und der Raidleiter ohne Gruppenrecht. Offen ist nur, ob `$participantList`
+  bei vielen Teilnehmern vollständig ist oder seitenweise geladen wird. Bei Seiten fehlen im Roster Teilnehmer.
+- **Nicht öffentliche Teilnehmerliste:** Roster und Kennzeichen nur für Ersteller und Berechtigte; ein Raidleiter ohne
+  Rechte kann dann nichts setzen (s. „Zweites Testkonto“). Für Raid-Termine die Teilnehmerliste öffentlich machen;
+  eine Abweichung davon entscheidet der Inhaber.
 - **Nur im Browser wirksam:** Rollen-Pflicht und Begleiter = 0 hängen am Kalender-Skript. Wer den Kalender ohne dieses
   Skript bedient, umgeht beides. Das Roster zeigt solche Teilnehmer unter „ohne Rolle“ bzw. mit Begleiter-Warnung.
 - **Entscheidung über andere Wege:** Ändert sich die Entscheidung ohne das Skript, bleibt die gespeicherte Anmeldung
