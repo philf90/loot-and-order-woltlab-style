@@ -6,7 +6,8 @@ Stand: nur lokal gebaut und geprüft (Auftrag 2026-12-14: Frage „Soll ich den 
 Artikeln wie in Beiträgen aussehen (dunkler Kopf, helle Schrift), und das zunächst nur lokal bauen und testen?“,
 Antwort „Ja“). Testinstanz: installiert und geprüft (2026-12-14, 1.0.4 → 1.0.5, Freigabe „Ja“ auf die Frage „Soll ich
 Stil 1.0.5 aus dem CI-Paket auf der Testinstanz woltlab.pf90.de installieren (Update von 1.0.4) und die Artikel dort
-danach noch einmal prüfen?“). Zielseite: nicht installiert.
+danach noch einmal prüfen?“). Zielseite: installiert und geprüft (2026-12-14, 1.0.4 → 1.0.5, Auftrag „Stil 1.0.5 auf
+der Zielseite installieren“; Protokoll in `docs/guild-forum-structure.md`).
 
 - **Tabellenkopf im Artikel:** `th` in `.htmlContent` des Artikelblatts mit Stahl-Hintergrund und Pergament-Schrift wie
   im Forenbeitrag (`src/scss/_articles.scss`, Werte aus `_messages.scss`). Vorher galt `--wcfTabularBoxHeadline`
@@ -47,8 +48,18 @@ Getestet (2026-12-14, lokal gebaut):
   - QS als Gast mit `check-frontend.cjs`: 12 Seiten (Dashboard, Artikelliste, Artikel 2, Forum, Forum 15, Mitglieder,
     Gilden-Roster, Kalender, Trophäen, Anmeldung, Kategorie „Hilfe“, Thema 7) × 1920/1440/1024/768/390 px = 60 Läufe,
     0 Befunde (keine Skript- oder HTTP-Fehler, kein seitliches Scrollen, Cinzel geladen).
-- **Nicht getestet:** lokale Installation (keine lokale Instanz in dieser Sitzung); Zielseite; Artikel mit Tabelle als
-  Gast (die Raid-Guides sind nicht veröffentlicht, Artikel 2 hat keine Tabelle).
+- **Installation auf der Zielseite (2026-12-14 21:04–21:07 UTC):**
+  - Archiv aus `releases/style/1.0.5/` (SHA-256 `b3c862c8…`, gleich dem getesteten).
+  - `install-package.cjs` mit Konto `lao_bot` und `LO_POST_GAP_MS=20000`: Paket 9 von 1.0.4 auf 1.0.5, alle POST
+    HTTP 200, `step=success`, keine Seitenfehler.
+  - Ausgeliefertes `style-2.css?m=1797282415` enthält die neue Regel; Cinzel `?v=1.0.5` HTTP 200 `font/woff2`.
+  - QS als Gast, nur lesend (jeder POST gesperrt): 13 Seiten × 5 Breiten = 65 Läufe, 56 ohne Befund. Die 9 Befunde
+    lauten alle „Failed to load resource: net::ERR_FAILED“ und stammen von den 9 gesperrten POSTs. Gegenprobe mit den
+    betroffenen Seiten: 6 Befunde = 6 gesperrte POSTs, gleiche Seite und Reihenfolge (5 × Core-Abfrage „neue
+    Beiträge“ in Thema 2, 1 × Hintergrund-Warteschlange). Kein seitliches Scrollen, keine Skriptfehler.
+- **Nicht getestet:** lokale Installation (keine lokale Instanz in dieser Sitzung). Tabelle im Artikel als Gast: auf
+  der Testinstanz sind die Raid-Guides nicht veröffentlicht; auf der Zielseite gibt es nur Artikel 1 ohne Tabelle,
+  die Regel ist dort also noch an keinem Inhalt sichtbar.
 
 ## 1.0.4 (2026-12-14) – Artikel auf Pergament
 

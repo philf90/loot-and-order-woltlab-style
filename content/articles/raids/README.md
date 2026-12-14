@@ -158,7 +158,8 @@ Prüfung nur lesend (jede POST-Anfrage außer der Anmeldung blockiert):
   Stahl-Kopf mit Pergament-Schrift (`_messages.scss`).
 - Korrektur in Stil 1.0.5 (Stahl-Kopf, 8,70 : 1; `docs/release-notes.md`). Auf der Testinstanz installiert
   (2026-12-14 20:33–20:35 UTC, 1.0.4 → 1.0.5). Danach in Artikel 3–5 bei 1440 px und auf dem iPhone 13 gemessen:
-  Kopf `rgb(216,188,148)` auf `rgb(36,34,34)`. Zielseite: nicht installiert.
+  Kopf `rgb(216,188,148)` auf `rgb(36,34,34)`. Zielseite: installiert 2026-12-14 21:04–21:07 UTC
+  (`docs/guild-forum-structure.md`).
 
 Die Zielseite braucht eine eigene Freigabe. Vorher dort den Bestand nur lesend prüfen: Kategorie-ID, Sprachen und ob die
 Optionen für Vorschaubilder geändert sind.
