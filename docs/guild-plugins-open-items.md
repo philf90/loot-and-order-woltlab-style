@@ -12,7 +12,7 @@ nicht geprüft oder nicht entschieden.
 
 | Nr. | Punkt | Priorität (§4) | Stand | Nächster Schritt |
 |---|---|---|---|---|
-| O1 | Raid-Anmeldung mit Rolle im Kalender | 2 | Plan mit E1–E17 freigegeben (2026-12-14, `docs/raids-plan.md`); Paket `de.pf90.lootandorder.raids`: 0.1.0 lokal und auf der Testinstanz mit dem echten Kalender getestet, 0.1.1 behebt zwei dort gefundene Fehler und ist auf der Testinstanz installiert und getestet, Massentest mit 45 Zusagen bestanden; 0.1.2 fasst offene Plätze je Rolle zu einer Zeile zusammen, lokal und auf der Testinstanz getestet, vom Inhaber abgenommen, veröffentlicht (`raids-v0.1.2`) und auf der Zielseite installiert, Kategorien je Raid angelegt und zugeordnet; Kategorie-Rechte gesetzt (nur Offiziere und Admins tragen ein, Gildenmitglieder und Moderatoren sehen, Gäste und Registrierte nicht), als Gast verborgen, als `lao_bot` im Termin-Formular angeboten (2026-12-14, `docs/raids-package.md`) | Plan 0.2.0 (Stufengrenze 60, Buff-Prüfung E9) in `docs/raids-0.2.0-plan.md`, Entscheidungen E19–E26 offen; Sicht von Gildenmitglied, Registriertem ohne Gilde und Offizier ohne Adminrechte auf der Zielseite prüfen (keine Testkonten, Freigabe nötig); offene Punkte in `docs/raids-package.md` |
+| O1 | Raid-Anmeldung mit Rolle im Kalender | 2 | Plan mit E1–E17 freigegeben (2026-12-14, `docs/raids-plan.md`); Paket `de.pf90.lootandorder.raids`: 0.1.0 lokal und auf der Testinstanz mit dem echten Kalender getestet, 0.1.1 behebt zwei dort gefundene Fehler und ist auf der Testinstanz installiert und getestet, Massentest mit 45 Zusagen bestanden; 0.1.2 fasst offene Plätze je Rolle zu einer Zeile zusammen, lokal und auf der Testinstanz getestet, vom Inhaber abgenommen, veröffentlicht (`raids-v0.1.2`) und auf der Zielseite installiert, Kategorien je Raid angelegt und zugeordnet; Kategorie-Rechte gesetzt (nur Offiziere und Admins tragen ein, Gildenmitglieder und Moderatoren sehen, Gäste und Registrierte nicht), als Gast verborgen, als `lao_bot` im Termin-Formular angeboten (2026-12-14, `docs/raids-package.md`) | 0.2.0 (E19–E26 freigegeben: Mindeststufe 60, nur Gildencharaktere, Buff- und Werkzeug-Chips, Aufräum-Cronjob) lokal gebaut und getestet (85/85 im Browser), Installation auf der Testinstanz (Freigabe nötig), Abnahme, Release; E20 Punkt 5 (serverseitige Sperre der Teilnahme) braucht lesende Prüfung auf der Testinstanz (Freigabe nötig); deutsche Buff-Namen im Spiel ablesen (Inhaber); Sicht von Gildenmitglied, Registriertem ohne Gilde und Offizier ohne Adminrechte auf der Zielseite prüfen (keine Testkonten, Freigabe nötig); offene Punkte in `docs/raids-package.md` |
 | O2 | Gildenrang → Benutzergruppe | 2 | Gruppe „Gildenmitglied“ mit Weg C (Roster 0.15.0) umgesetzt; auf Testinstanz und Zielseite installiert und eingestellt (Zielseite durch den Inhaber, lesend bestätigt 2026-12-13) | Rang → Gruppe (mehrere Gruppen je Rang) nur auf Wunsch |
 | O3 | Discord-Anbindung | 3 (kaufen) | entfällt vorerst (Inhaber 2026-12-13) | – |
 | O4 | Anzeigen: Level-Fortschritt, Berufe-Verzeichnis, Gilden-Erfolge/-Aktivität | 3 | B1, L1, L2 (0.10.0), B2 Rezeptsuche (0.11.x), Rang-Badges (0.12.0) veröffentlicht und auf der Zielseite installiert (2026-12-11) | erledigt: Offiziersränge vom Inhaber eingestellt, Rezeptdaten auf der Zielseite vorhanden (beides lesend geprüft 2026-12-12, `docs/roster-package.md` „Nachprüfung 2026-12-12“); E2/E3 nur auf Wunsch |
@@ -52,9 +52,12 @@ nicht geprüft oder nicht entschieden.
   Als Gast geprüft: Raid-Kategorien auf keiner Kalender-Seite sichtbar. Als `lao_bot` lesend geprüft: Termin-Formular
   bietet alle drei an.
 - **2026-12-14:** Auftrag „erst alle Entscheidungen und damit 0.2.0 abarbeiten“ mit Ergänzung „nur Charaktere der
-  Maximalstufe 60“. Plan mit E19–E26 in `docs/raids-0.2.0-plan.md` (nicht freigegeben). Befund: Die
-  Blizzard-Entwicklernotizen zu den raidweiten Buffs antworten mit HTTP 404, die Liste ist nur noch über Drittseiten
-  belegt.
+  Maximalstufe 60“. Plan mit E19–E26 in `docs/raids-0.2.0-plan.md`, freigegeben („Freigegeben wie empfohlen.“).
+  Befund: Die Blizzard-Entwicklernotizen zu den raidweiten Buffs antworten mit HTTP 404, die Liste ist nur noch über
+  Drittseiten belegt.
+- **2026-12-14:** 0.2.0 gebaut und lokal getestet: Logiktest 77/77, Cronjob-Test 8/8, Browser 85/85, Update vom
+  veröffentlichten 0.1.2 und Neuinstallation ohne Fehler (`docs/raids-package.md`, „Tests 0.2.0“). Nicht auf der
+  Testinstanz.
 - **Offen:** Erbt `calendar\data\event\date\EventDateAction` von `AbstractDatabaseObjectAction`? Name der
   Teilnahmetabelle? (Aktualisierung der Übersicht ohne Neuladen: erledigt, Skript erkennt das Speichern und lädt Roster und Kurzfassung im Hintergrund; auf der Testinstanz geprüft.) Zielseite am 2026-12-14 lesend geprüft: nur
   „Default Category“, keine anstehenden Termine. Kalender-Quelltexte nicht ins Repository übernehmen (Lizenz).

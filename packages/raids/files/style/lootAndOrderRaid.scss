@@ -1,5 +1,5 @@
 /*
- * Raid-Anmeldung und Raid-Roster (Raid-Paket 0.1.0): Templates __lootAndOrderRaidSignupFields, __lootAndOrderRaidRoster,
+ * Raid-Anmeldung und Raid-Roster (Raid-Paket 0.1.0, Buffs ab 0.2.0): Templates __lootAndOrderRaidSignupFields, __lootAndOrderRaidRoster,
  * __lootAndOrderRaidRosterEntry, __lootAndOrderRaidSummary.
  *
  * Wie die Stil-Dateien des Roster-Pakets: Farben nur über die Stilvariablen var(--wcf…), damit es zu jedem Stil passt
@@ -44,6 +44,82 @@
 		list-style: disc;
 		margin: 0 0 0 20px;
 	}
+
+	.lootAndOrderRaidRoster__chips {
+		list-style: none;
+		margin: 0 0 10px;
+		padding: 0;
+	}
+
+	/* .htmlContent gibt jedem li 5px Rand oben und unten (gemessen 2026-12-14, Kalender-Ersatz); Abstand regelt gap */
+	.lootAndOrderRaidChip {
+		margin: 0;
+	}
+
+	.lootAndOrderRaidRoster__hint {
+		margin: 0 0 10px;
+	}
+}
+
+/* E24/E25: Buffs und Werkzeuge als Chips; Zustand über die Statusfarben des Stils, nur von Community-Seiten belegte
+   Einträge gestrichelt umrandet */
+.lootAndOrderRaidRoster__effects {
+	margin-top: 15px;
+}
+
+.lootAndOrderRaidRoster__chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 5px;
+}
+
+.lootAndOrderRaidRoster__hint {
+	color: var(--wcfContentDimmedText);
+
+	@include wcfFontSmall;
+}
+
+.lootAndOrderRaidChip {
+	border: 1px solid transparent;
+	border-radius: var(--wcfBorderRadius);
+	padding: 2px 8px;
+
+	@include wcfFontSmall;
+}
+
+.lootAndOrderRaidChip--covered {
+	background-color: var(--wcfStatusSuccessBackground);
+	border-color: var(--wcfStatusSuccessBorder);
+	color: var(--wcfStatusSuccessText);
+}
+
+.lootAndOrderRaidChip--unclear {
+	background-color: var(--wcfStatusWarningBackground);
+	border-color: var(--wcfStatusWarningBorder);
+	color: var(--wcfStatusWarningText);
+}
+
+.lootAndOrderRaidChip--missing {
+	background-color: var(--wcfStatusErrorBackground);
+	border-color: var(--wcfStatusErrorBorder);
+	color: var(--wcfStatusErrorText);
+}
+
+.lootAndOrderRaidChip--community {
+	border-style: dashed;
+}
+
+.lootAndOrderRaidSignup__effects {
+	margin-top: 10px;
+
+	p {
+		margin: 0 0 5px;
+	}
+}
+
+.lootAndOrderRaidSignup__brings[hidden],
+.lootAndOrderRaidSignup__effectList[hidden] {
+	display: none;
 }
 
 .lootAndOrderRaidRoster__marks {

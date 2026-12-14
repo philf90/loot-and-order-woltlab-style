@@ -41,6 +41,8 @@ foreach ($presets as $showOrder => $preset) {
             'healers' => $preset['healers'],
             'damage' => $preset['damage'],
             'showOrder' => $showOrder + 1,
+            // E19: Mindeststufe wie die Roster-Option „Höchststufe“ (Vorgabe 60)
+            'minLevel' => \defined('LOOTANDORDER_MAX_LEVEL') ? \max(1, (int)\LOOTANDORDER_MAX_LEVEL) : 60,
         ],
         'title_i18n' => $titles,
         // $this ist das Script-PIP (ScriptPackageInstallationPlugin::run(), include im Objektkontext)

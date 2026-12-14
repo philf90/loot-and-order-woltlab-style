@@ -6,6 +6,8 @@ mit Rolle (Tank / Heiler / Schaden) im WoltLab-Kalender 6.2.9. Grundlage sind Kl
 E17 sind freigegeben wie empfohlen. Bei E16 auch bitte den Off Tank kennzeichnen.“; E12 mit Weg B). Die Umsetzung von
 0.1.0 hat er am 2026-12-14 beauftragt („Ja“), und zwar mit Selbstprüfung der noch nicht belegten Kalender-Stellen und
 Abschaltung, falls sie fehlen. Die Installation auf der Testinstanz braucht eine eigene Freigabe.
+Die Entscheidungen E19–E26 für 0.2.0 (Stufengrenze, Buff-Prüfung, Aufräumen) stehen in `docs/raids-0.2.0-plan.md`;
+freigegeben am 2026-12-14 („Freigegeben wie empfohlen.“).
 
 | | |
 |---|---|
@@ -35,6 +37,8 @@ Stand (2026-12-14):
 - **Kategorie-Rechte der Raid-Kategorien auf der Zielseite gesetzt** am 2026-12-14: Nur Offiziere und Administratoren
   tragen Raid-Termine ein; Gildenmitglieder und Moderatoren sehen sie; Gäste, Registrierte Benutzer und „Jeder“ sehen
   sie nicht. Als Gast geprüft: verborgen; als `lao_bot` angeboten (s. „Kategorie-Rechte auf der Zielseite“).
+- **0.2.0** (E19–E26) lokal gebaut und getestet, einschließlich Update vom veröffentlichten 0.1.2 und Neuinstallation
+  (s. „Versionshinweise 0.2.0“, „Tests 0.2.0“). Nicht auf der Testinstanz, nicht abgenommen, nicht veröffentlicht.
 
 ## Was das Paket tut
 
@@ -42,8 +46,10 @@ Stand (2026-12-14):
 
 Zu finden unter Apps → „Raids (Loot & Order)“ → „Raid-Vorlagen“.
 
-- Eine Vorlage hat Name (mehrsprachig), Spielerzahl, Plätze je Rolle, Reihenfolge, Kalender-Kategorien und optional
-  einen Guide-Artikel.
+- Eine Vorlage hat Name (mehrsprachig), Spielerzahl, Plätze je Rolle, Mindeststufe (ab 0.2.0, E19), Reihenfolge,
+  Kalender-Kategorien und optional einen Guide-Artikel.
+- Die Mindeststufe ist mit der Roster-Option „Höchststufe“ vorbelegt (Vorgabe 60). Beim Update auf 0.2.0 erhalten
+  vorhandene Vorlagen 60.
 - Die Installation legt drei Vorlagen an:
 
   | Vorlage | Spielerzahl | Tank / Heiler / Schaden |
@@ -60,7 +66,15 @@ Zu finden unter Apps → „Raids (Loot & Order)“ → „Raid-Vorlagen“.
 
 Template-Event `eventDateParticipation`; gilt nur für Termine in einer zugeordneten Kategorie.
 
-- **Felder:** Charakter (eigene verknüpfte, Vorgabe Main), Spezialisierung (nur die der Klasse) und Rolle (E5).
+- **Felder:** Charakter, Spezialisierung (nur die der Klasse) und Rolle (E5).
+- **Wer sich anmelden kann (ab 0.2.0, E20):** Zur Wahl stehen nur eigene Gildencharaktere (Gildenrang gesetzt) mit
+  Stufe ≥ Mindeststufe der Vorlage, der Main zuerst. Ein Charakter ist bei „ja“ und „vielleicht“ Pflicht.
+  - Ohne solchen Charakter zeigt der Dialog einen Hinweis mit dem Grund; nur „nein“ lässt sich speichern.
+  - Der Endpunkt lehnt fehlenden, fremden oder nicht berechtigten Charakter ab (HTTP 400).
+  - Stufe und Gilde kommen aus dem Roster-Paket: Gildencharaktere gleicht es stündlich ab, andere verknüpfte
+    Charaktere frühestens nach 7 Tagen.
+- **Buff-Hinweis (ab 0.2.0, E24):** „Dein Charakter bringt …“ (je nach Charakter und Spezialisierung) und „Im Raid fehlt
+  noch …“ (aus den gespeicherten Zusagen „ja“ der anderen mit berechtigtem Charakter). Nur Hinweis, keine Sperre.
 - **Pflicht:** Die Rolle ist bei „ja“ und „vielleicht“ Pflicht. Geprüft wird am Kalender-Ereignis `validate`, also vor
   dem Speichern (E4).
 - **Für andere Benutzer:** Wer einen anderen Benutzer einträgt, sieht die Felder nicht (E6).
@@ -82,9 +96,21 @@ Template-Event `afterMessageText`, nur für Benutzer, die die Teilnehmerliste se
 
 - **Spalten:** je Rolle eine Spalte mit Ist/Soll, Einträgen und offenen Plätzen.
 - **Einträge:** Benutzer, Charakter, Klasse und Spezialisierung, Abzeichen RL / MT / OT / „+N Begleiter“.
-- **Weitere Gruppen:** „ohne Rolle“ und „vielleicht“ stehen getrennt; „vielleicht“ belegt keinen Platz (E8).
-- **Warnungen:** über Soll (weich, keine Sperre; E7), mehr Zusagen als Plätze, Begleiter, Zusagen ohne Rolle,
-  Raidleiter ohne Zusage (E15).
+- **Weitere Gruppen:** „Nicht berechtigt“ (ab 0.2.0 statt „ohne Rolle“) und „vielleicht“ stehen getrennt;
+  „vielleicht“ belegt keinen Platz (E8).
+  - „Nicht berechtigt“: Zusagen „ja“ ohne berechtigten Charakter oder ohne Rolle. Sie zählen als Zusage (Kalender),
+    belegen aber keinen Rollenplatz und bekommen keine Kennzeichen.
+  - „vielleicht“ ohne berechtigten Charakter trägt das Abzeichen „nicht berechtigt“.
+- **Warnungen:** über Soll (weich, keine Sperre; E7), mehr Zusagen als Plätze, Begleiter, Zusagen ohne berechtigten
+  Charakter, Raidleiter ohne Zusage (E15).
+- **Buffs und Werkzeuge (ab 0.2.0, E21–E25):** zwei Chip-Zeilen unter dem Roster, für alle, die das Roster sehen.
+  - Je Eintrag: „abgedeckt durch N“ (grün), „unklar“ (gelb: Klasse passt, Spezialisierung fehlt) oder „fehlt“ (rot).
+  - Gezählt werden nur Zusagen „ja“ mit berechtigtem Charakter. Die Anzeige sagt „möglich“: Ob ein Effekt im Spiel
+    aktiv ist, weiß das Forum nicht.
+  - Einträge, die nur Community-Seiten belegen, sind gestrichelt umrandet; Quelle als Tooltip.
+  - Feste Tabelle `RaidBuffs::EFFECTS` mit 14 Einträgen (10 Buffs, 4 Werkzeuge) nach Plan §3. Deutsche Namen nur für
+    die drei von Blizzard belegten (Göttlicher Wille, Segen der Könige, Verbessertes Mal der Wildnis); die übrigen
+    stehen englisch, bis der Inhaber sie im Spiel abliest.
 - **Charaktere:** Ein Charakter wird nur angezeigt, solange er noch dem angemeldeten Benutzer gehört.
 - **Kurzfassung:** Template-Event `eventData`, in der Box „Termin-Informationen“. Sie zeigt Raid und Belegung, Ist/Soll
   je Rolle, Raidleiter, Main Tank und Off Tanks.
@@ -94,13 +120,22 @@ Template-Event `afterMessageText`, nur für Benutzer, die die Teilnehmerliste se
 Gesetzt über das Menü am Roster-Eintrag (E13–E17, je Termin-Datum).
 
 - **Raidleiter:** setzen dürfen der Bearbeiter des Termins und die Gruppe mit `user.lootandorder.canManageRaidRoster`.
-  Wählbar sind nur Zusagen „ja“; es gibt keine Automatik (E14).
+  Wählbar sind nur Zusagen „ja“; es gibt keine Automatik (E14). Ab 0.2.0 nur Zusagen mit berechtigtem Charakter; ein
+  schon gesetzter Raidleiter ohne Berechtigung lässt sich weiter entfernen.
 - **Main Tank und Off Tank:** setzen dürfen dieselben und zusätzlich der Raidleiter. Wählbar sind nur Zusagen „ja“ mit
   Rolle Tank.
   - Je Termin-Datum gibt es einen Main Tank und beliebig viele Off Tanks.
   - Setzt man einen neuen Main Tank, wird der bisherige frei.
   - Bei Rollenwechsel oder Absage entfällt das Kennzeichen.
 - Nach jeder Änderung lädt das Skript Roster und Kurzfassung neu, ohne die ganze Seite neu zu laden.
+
+### Aufräumen verwaister Einträge (ab 0.2.0, E26)
+
+- Cronjob `de.pf90.lootandorder.raids.cleanup`, täglich zu einer bei der Installation gewürfelten Uhrzeit.
+- Löscht Anmeldungen und Raidleiter zu Termin-Daten, die der Kalender nicht mehr findet
+  (`CalendarBridge::getEventDate()` gibt `null`).
+- Höchstens 100 Termin-Daten je Lauf; ein Cursor in der Registry merkt sich die zuletzt geprüfte ID.
+- Läuft nur, wenn die Selbstprüfung gelingt. Sonst wäre jedes Termin-Datum „unbekannt“, und alles würde gelöscht.
 
 ### Selbstprüfung
 
@@ -289,6 +324,67 @@ JS-Fehler.
   Administratorrechte: Auf der Zielseite gibt es dafür keine Testkonten.
 - Ob ein Gildenmitglied sich an einem Raid-Termin anmelden kann: Das Recht „Termine sehen“ hat die Gruppe; die
   Anmeldung selbst ist nicht ausprobiert.
+
+## Versionshinweise 0.2.0 (2026-12-14)
+
+Setzt E19–E26 aus `docs/raids-0.2.0-plan.md` um. Freigabe des Inhabers: „Freigegeben wie empfohlen.“ Auftrag:
+„… es können sich für einen raid nur Charaktere der maximalstufe 60 anmelden“.
+
+- **Mindeststufe je Vorlage (E19):** neue Spalte `minLevel` in `wcf1_lootandorder_raid` (Vorgabe 60), Feld im ACP-Formular
+  (1–255), Spalte in der Liste. Neue Installation: vorbelegt mit der Roster-Option „Höchststufe“.
+- **Berechtigung (E20):** Dialog nur mit eigenen Gildencharakteren ab Mindeststufe, Charakter Pflicht bei „ja“ und
+  „vielleicht“, ohne berechtigten Charakter nur „nein“ (Prüfung am Kalender-Ereignis `validate`). Die Option „Ohne
+  Charakter“ entfällt.
+  - Endpunkt `…/signup`: lehnt `characterID` 0, fremde und nicht berechtigte Charaktere ab (HTTP 400).
+  - Endpunkt `…/marks`: lehnt Kennzeichen für Zusagen ohne berechtigten Charakter ab (HTTP 400); Entfernen bleibt
+    möglich.
+  - Roster: Gruppe „Nicht berechtigt“ statt „Zusage ohne Rolle“, Warnung `ineligible` statt `noRole`, Abzeichen „nicht
+    berechtigt“ bei „vielleicht“.
+  - Nicht umgesetzt: Punkt 5 (serverseitige Sperre der Kalender-Teilnahme selbst). Dafür ist erst eine lesende
+    Prüfung auf der Testinstanz nötig, die eine eigene Freigabe braucht.
+- **Buffs und Werkzeuge (E21–E25):** neue Klasse `RaidBuffs` (feste Tabelle, Zählung, Zustände), Chips im Roster,
+  Hinweise im Dialog, Stile in `lootAndOrderRaid.scss`.
+- **Aufräumen (E26):** Cronjob `LootAndOrderRaidCleanupCronjob` mit `RaidCleanup`; neue PIP-Anweisung `cronjob` bei
+  Installation und Update.
+- **Sprachvariablen:** 102 je Sprache (vorher 71). Entfernt: `…signup.character.none`, `…roster.noRole`,
+  `…roster.warning.noRole`. Geändert: `…signup.noCharacter` (Text mit Mindeststufe).
+- Update von 0.1.x über `fromversion="0.*"`; die Datenbank-PIP ergänzt die Spalte.
+- Paket (lokaler Build) 39 796 Byte, SHA-256 `d2278a0687188ad3ccc2428108a4ba7c5ef77cd08d03e599ab638a58412c8396`.
+  Das endgültige Archiv erzeugt GitHub Actions; es kann wegen des Datums im Paket abweichen.
+
+## Tests 0.2.0 (lokal, 2026-12-14)
+
+Umgebung wie bei 0.1.x: lokale WSC 6.2.9 mit Kalender-Ersatz (`tests/raids/stub-calendar/`), Roster 0.17.1.
+
+- **Build:** `scripts/build-raids.sh` ok. XML gültig (neu: `cronjob.xml` gegen `cronjob.xsd`), 102 Sprachvariablen in
+  beiden Sprachen, SCSS kompiliert.
+- **Logiktest** `tests/raids/raid-roster-test.php`: 77/77 (vorher 46). Neu: Berechtigung nach Gilde und Stufe,
+  nicht berechtigte Zusagen ohne Rollenplatz und ohne Main Tank, Buff-Zuordnung je Klasse und Spezialisierung
+  („unklar“ ohne Spezialisierung, „A oder B“), Zählung.
+- **Update vom veröffentlichten 0.1.2** (`releases/raids/0.1.2/`, `sha256sum -c` OK) auf 0.2.0 über das ACP:
+  Version 0.2.0, 0 Seitenfehler; `minLevel` 60 bei allen 3 Vorlagen; 2 vorhandene Anmeldungen und die
+  Kategorie-Zuordnung erhalten; Cronjob angelegt.
+- **Neuinstallation** 0.2.0 nach Deinstallation: `step=success`, 0 Seitenfehler, 3 Vorlagen mit `minLevel` 60.
+- **Cronjob** `tests/raids/cleanup-local.php` (neu): 8/8. Ein angelegtes verwaistes Termin-Datum wird gelöscht
+  (Anmeldung und Raidleiter), die Zeilen des vorhandenen Termins bleiben, zweiter Lauf löscht nichts.
+- **`e2e-local.cjs`: 85/85 bestanden** (vorher 63). Testdaten (`seed-local.php`, alle erfunden): neu ein Konto mit
+  Gildencharakter der Stufe 58 und Charakter der Stufe 60 außerhalb der Gilde, ein Konto mit Zusage „ja“ und
+  Krieger außerhalb der Gilde. Neu geprüft unter anderem:
+  - ACP: Mindeststufe 60 in Liste, Formular und neuer Vorlage;
+  - Roster: Gruppe „Nicht berechtigt“, Warnung, Abzeichen bei „vielleicht“, keine Kennzeichen-Menüs für nicht
+    Berechtigte; Belegung zählt die nicht berechtigte Zusage mit (3/10), die Rollen nicht;
+  - Buffs: 14 Chips; „Verbessertes Mal der Wildnis: abgedeckt durch 1“; Battle Shout „fehlt“, obwohl der nicht
+    berechtigte Krieger zugesagt hat, nach Anmeldung des berechtigten Kriegers „abgedeckt“; Community-Einträge
+    gestrichelt, Blizzard-Einträge durchgezogen;
+  - Dialog: keine Option „ohne Charakter“; „Dein Charakter bringt: Battle Shout“ (Krieger), „Göttlicher Wille · Power
+    Word: Fortitude“ (Priester); „Im Raid fehlt noch“ ohne Mal der Wildnis;
+  - ohne berechtigten Charakter: Hinweis mit „Stufe 60“, keine Auswahl, „vielleicht“ blockiert, „nein“ gespeichert;
+  - Server: „ja“ ohne Charakter, Gildencharakter unter Stufe 60, Charakter außerhalb der Gilde, Raidleiter für nicht
+    Berechtigte: je HTTP 400;
+  - genau die erwarteten 9 Ablehnungen (7× 400, 2× 403), keine weiteren JS-Fehler.
+- **Darstellung:** Desktop (1440 px) und iPhone 13 ohne waagerechten Überlauf, 0 JS-Fehler; Roster 898 px bzw. 1490 px
+  hoch (mit Chips). Screenshot angesehen; dabei gefunden und behoben: `.htmlContent` gab jedem Chip 5 px Rand oben und
+  unten (gemessen), jetzt 0; im Dialog trennt „·“ die Einträge, weil einzelne Namen Kommas enthalten.
 
 ## Versionshinweise 0.1.2 (2026-12-14)
 
@@ -686,18 +782,30 @@ Category“).
 - **Nicht öffentliche Teilnehmerliste:** Roster und Kennzeichen nur für Ersteller und Berechtigte; ein Raidleiter ohne
   Rechte kann dann nichts setzen (s. „Zweites Testkonto“). Entscheidung E18: Raid-Termine immer mit öffentlicher
   Teilnehmerliste anlegen; das Paket bleibt bei der Regel des Kalenders.
-- **Nur im Browser wirksam:** Rollen-Pflicht und Begleiter = 0 hängen am Kalender-Skript. Wer den Kalender ohne dieses
-  Skript bedient, umgeht beides. Das Roster zeigt solche Teilnehmer unter „ohne Rolle“ bzw. mit Begleiter-Warnung.
+- **Nur im Browser wirksam:** Rollen- und Charakter-Pflicht (E20) und Begleiter = 0 hängen am Kalender-Skript. Wer den
+  Kalender ohne dieses Skript bedient, umgeht sie; die Teilnahme speichert der Kalender selbst. Das Roster zeigt solche
+  Teilnehmer unter „Nicht berechtigt“ bzw. mit Begleiter-Warnung, sie belegen keinen Rollenplatz. Eine serverseitige
+  Sperre (E20 Punkt 5) braucht erst eine lesende Prüfung auf der Testinstanz (eigene Freigabe).
+- **Aktualität der Stufe:** Charaktere außerhalb der Gilde gleicht das Roster-Paket frühestens nach 7 Tagen ab; für die
+  Berechtigung zählen sie ohnehin nicht. Wer die Gilde verlässt, verliert die Berechtigung erst, wenn der Charakter
+  in zwei Gilden-Abgleichen nacheinander fehlt (Roster-Paket, `CharacterStore::applyGuildRoster`,
+  `rosterMissingCount >= 2`), bei stündlichem Abgleich also nach etwa zwei Stunden. Eine schon gespeicherte Zusage
+  steht dann unter „Nicht berechtigt“.
 - **Entscheidung über andere Wege:** Ändert sich die Entscheidung ohne das Skript, bleibt die gespeicherte Anmeldung
   stehen. Beispiele: der Ersteller entfernt einen Teilnehmer, eine Absage per E-Mail-Link.
   - Das Roster richtet sich nach der Teilnehmerliste des Kalenders. Wer dort fehlt, erscheint nicht.
   - Die Rolle bleibt aber für eine spätere Zusage erhalten.
-- **Gelöschte Termine:** Anmeldungen und Raidleiter zu gelöschten Termin-Daten bleiben in den Tabellen. Es gibt
-  keinen Fremdschlüssel auf Kalender-Tabellen (Plan §5). Ein Aufräumen (z. B. per Cronjob) ist nicht Teil von 0.1.0.
+- **Gelöschte Termine:** Es gibt keinen Fremdschlüssel auf Kalender-Tabellen (Plan §5). Seit 0.2.0 löscht ein
+  täglicher Cronjob die Einträge (E26). Bis zu einem Tag bleiben sie stehen; bei mehr als 100 Termin-Daten mit
+  Einträgen braucht ein voller Durchlauf mehrere Tage. Geprüft nur mit dem Kalender-Ersatz.
 - **Große Raids auf dem Smartphone:**
   - Bis 0.1.1 stand jeder freie Platz als eigene Zeile da, bei 40 Spielern bis zu 27 Zeilen in der Spalte Schaden.
   - Im Massentest ohne Rollen war das Roster damit auf dem iPhone 13 3671 px hoch, auf dem Desktop 2054 px.
   - Seit 0.1.2 steht je Rolle höchstens eine Zeile „N Plätze offen“.
   - Die Zusagen ohne Rolle stehen weiter einzeln da: Bei 45 Konten sind das auf dem iPhone 23 Zeilen zu je zwei
     Namen.
-- **Buff-Prüfung (E9):** geplant für 0.2.0.
+- **Buff-Prüfung (E9):** seit 0.2.0 umgesetzt (E21–E25).
+  - Nur 3 der 14 Einträge sind von Blizzard belegt, 11 nur von Community-Seiten (Plan §3). Die Entwicklernotizen, auf
+    die sie sich berufen, antworteten mit HTTP 404.
+  - Englische Namen bei 11 Einträgen, bis der Inhaber die deutschen im Spiel abliest.
+  - Die Tabelle ist fest im Paket; Änderungen brauchen eine neue Version.

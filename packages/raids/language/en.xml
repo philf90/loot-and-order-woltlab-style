@@ -23,6 +23,8 @@
 			<item name="wcf.acp.lootandorder.raid.tanks"><![CDATA[Tank slots]]></item>
 			<item name="wcf.acp.lootandorder.raid.healers"><![CDATA[Healer slots]]></item>
 			<item name="wcf.acp.lootandorder.raid.damage"><![CDATA[Damage slots]]></item>
+			<item name="wcf.acp.lootandorder.raid.minLevel"><![CDATA[Minimum level]]></item>
+			<item name="wcf.acp.lootandorder.raid.minLevel.description"><![CDATA[Only guild characters of at least this level can sign up with “Yes” or “Maybe”. Prefilled with the level cap from the roster package options.]]></item>
 			<item name="wcf.acp.lootandorder.raid.slots"><![CDATA[Slots T / H / D]]></item>
 			<item name="wcf.acp.lootandorder.raid.slots.description"><![CDATA[Target per role. More sign-ups are possible; the roster marks them as “over target”.]]></item>
 			<item name="wcf.acp.lootandorder.raid.slots.error.slotSum"><![CDATA[The slots per role ({#$sum}) exceed the player count ({#$size}).]]></item>
@@ -40,27 +42,33 @@
 			<item name="wcf.lootandorder.raid.signup.title"><![CDATA[Raid sign-up]]></item>
 			<item name="wcf.lootandorder.raid.signup.description"><![CDATA[{$raid}: Which character and which role are you bringing?]]></item>
 			<item name="wcf.lootandorder.raid.signup.character"><![CDATA[Character]]></item>
-			<item name="wcf.lootandorder.raid.signup.character.none"><![CDATA[No character]]></item>
+			<item name="wcf.lootandorder.raid.signup.character.description"><![CDATA[Only your guild characters of level {#$minLevel} or higher.]]></item>
 			<item name="wcf.lootandorder.raid.signup.character.main"><![CDATA[main]]></item>
 			<item name="wcf.lootandorder.raid.signup.specialization"><![CDATA[Specialization]]></item>
 			<item name="wcf.lootandorder.raid.signup.specialization.none"><![CDATA[Not specified]]></item>
-			<item name="wcf.lootandorder.raid.signup.noCharacter"><![CDATA[You have not linked a character yet. You can still sign up with a role.]]></item>
+			<item name="wcf.lootandorder.raid.signup.noCharacter"><![CDATA[You have no linked guild character of level {#$minLevel} or higher. For this raid you can only answer “No”. Link characters under “My characters”; the forum takes level and guild from the Battle.net API.]]></item>
 			<item name="wcf.lootandorder.raid.signup.role"><![CDATA[Role]]></item>
 			<item name="wcf.lootandorder.raid.signup.role.choose"><![CDATA[Choose role]]></item>
 			<item name="wcf.lootandorder.raid.signup.role.description"><![CDATA[Required for “Yes” and “Maybe”. Applies only to you, not to other users you sign up.]]></item>
 			<item name="wcf.lootandorder.raid.signup.error.role"><![CDATA[Please choose a role.]]></item>
+			<item name="wcf.lootandorder.raid.signup.error.noCharacter"><![CDATA[Without a guild character of level {#$minLevel} or higher only “No” is possible.]]></item>
+			<item name="wcf.lootandorder.raid.signup.effects.brings"><![CDATA[Your character brings:]]></item>
+			<item name="wcf.lootandorder.raid.signup.effects.missing"><![CDATA[Still missing in the raid:]]></item>
+			<item name="wcf.lootandorder.raid.signup.effects.description"><![CDATA[Just a hint; it does not block a sign-up. Based on the other members’ saved “Yes” sign-ups with an eligible character.]]></item>
 			<item name="wcf.lootandorder.raid.roster.title"><![CDATA[Raid roster]]></item>
 			<item name="wcf.lootandorder.raid.roster.description"><![CDATA[{$raid}, {#$size} slots. Only confirmed sign-ups take slots.]]></item>
 			<item name="wcf.lootandorder.raid.roster.guide"><![CDATA[Guide]]></item>
 			<item name="wcf.lootandorder.raid.roster.count"><![CDATA[{#$count}/{#$target}]]></item>
 			<item name="wcf.lootandorder.raid.roster.open"><![CDATA[{#$count} {if $count == 1}slot{else}slots{/if} open]]></item>
-			<item name="wcf.lootandorder.raid.roster.noRole"><![CDATA[Confirmed without role]]></item>
+			<item name="wcf.lootandorder.raid.roster.ineligible"><![CDATA[Not eligible]]></item>
+			<item name="wcf.lootandorder.raid.roster.ineligible.short"><![CDATA[not eligible]]></item>
+			<item name="wcf.lootandorder.raid.roster.ineligible.description"><![CDATA[Sign-ups without a guild character of level {#$minLevel} or higher. They count as sign-ups but take no role slot.]]></item>
 			<item name="wcf.lootandorder.raid.roster.maybe"><![CDATA[Maybe]]></item>
 			<item name="wcf.lootandorder.raid.roster.companions"><![CDATA[+{#$count} {if $count == 1}companion{else}companions{/if}]]></item>
 			<item name="wcf.lootandorder.raid.roster.warning.roleOver"><![CDATA[{lang}wcf.lootandorder.role.{$role}{/lang}: {#$count} over target.]]></item>
 			<item name="wcf.lootandorder.raid.roster.warning.overSize"><![CDATA[{#$count} {if $count == 1}person{else}people{/if} more than slots in the raid.]]></item>
 			<item name="wcf.lootandorder.raid.roster.warning.companions"><![CDATA[{#$count} {if $count == 1}companion is{else}companions are{/if} registered. Companions take slots but have no role.]]></item>
-			<item name="wcf.lootandorder.raid.roster.warning.noRole"><![CDATA[{#$count} {if $count == 1}sign-up has{else}sign-ups have{/if} no role yet.]]></item>
+			<item name="wcf.lootandorder.raid.roster.warning.ineligible"><![CDATA[{#$count} {if $count == 1}sign-up has{else}sign-ups have{/if} no guild character of level {#$minLevel} or higher.]]></item>
 			<item name="wcf.lootandorder.raid.roster.warning.leaderNotConfirmed"><![CDATA[The raid leader has not confirmed (any more).]]></item>
 			<item name="wcf.lootandorder.raid.leader"><![CDATA[Raid leader]]></item>
 			<item name="wcf.lootandorder.raid.leader.short"><![CDATA[RL]]></item>
@@ -79,6 +87,29 @@
 			<item name="wcf.lootandorder.raid.mark.tank.remove"><![CDATA[Remove tank mark]]></item>
 			<item name="wcf.lootandorder.raid.summary.raid"><![CDATA[Raid]]></item>
 			<item name="wcf.lootandorder.raid.summary.roles"><![CDATA[Roles]]></item>
+			<item name="wcf.lootandorder.raid.effects.buff"><![CDATA[Buffs (possible)]]></item>
+			<item name="wcf.lootandorder.raid.effects.tool"><![CDATA[Utilities (possible)]]></item>
+			<item name="wcf.lootandorder.raid.effects.state.covered"><![CDATA[{lang}wcf.lootandorder.raid.buff.{$name}{/lang}: covered by {#$count}]]></item>
+			<item name="wcf.lootandorder.raid.effects.state.unclear"><![CDATA[{lang}wcf.lootandorder.raid.buff.{$name}{/lang}: unclear ({#$unclear} without specialization)]]></item>
+			<item name="wcf.lootandorder.raid.effects.state.missing"><![CDATA[{lang}wcf.lootandorder.raid.buff.{$name}{/lang}: missing]]></item>
+			<item name="wcf.lootandorder.raid.effects.source.blizzard"><![CDATA[Source: Blizzard]]></item>
+			<item name="wcf.lootandorder.raid.effects.source.community"><![CDATA[Source: community sites, not confirmed by Blizzard]]></item>
+			<item name="wcf.lootandorder.raid.effects.description"><![CDATA[“Possible” means: the class (and specialization, where needed) can bring the effect; the forum does not know whether it is active in the raid. Only “Yes” sign-ups with an eligible character count.]]></item>
+			<item name="wcf.lootandorder.raid.effects.communityHint"><![CDATA[Dashed: sourced from community sites only.]]></item>
+			<item name="wcf.lootandorder.raid.buff.divineSpirit"><![CDATA[Divine Spirit]]></item>
+			<item name="wcf.lootandorder.raid.buff.blessingOfKings"><![CDATA[Blessing of Kings]]></item>
+			<item name="wcf.lootandorder.raid.buff.markOfTheWild"><![CDATA[Improved Mark of the Wild]]></item>
+			<item name="wcf.lootandorder.raid.buff.fortitude"><![CDATA[Power Word: Fortitude]]></item>
+			<item name="wcf.lootandorder.raid.buff.arcaneIntellect"><![CDATA[Arcane Intellect]]></item>
+			<item name="wcf.lootandorder.raid.buff.battleShout"><![CDATA[Battle Shout]]></item>
+			<item name="wcf.lootandorder.raid.buff.trueshotAura"><![CDATA[Trueshot Aura]]></item>
+			<item name="wcf.lootandorder.raid.buff.packOrMoonkin"><![CDATA[Leader of the Pack or Moonkin Aura]]></item>
+			<item name="wcf.lootandorder.raid.buff.earthAndAirTotems"><![CDATA[Strength of Earth Totem, Grace of Air Totem]]></item>
+			<item name="wcf.lootandorder.raid.buff.windfuryOrFlametongue"><![CDATA[Windfury Totem or Flametongue Totem]]></item>
+			<item name="wcf.lootandorder.raid.buff.removeCurse"><![CDATA[Remove curses]]></item>
+			<item name="wcf.lootandorder.raid.buff.curePoison"><![CDATA[Cure poisons]]></item>
+			<item name="wcf.lootandorder.raid.buff.rebirthInnervate"><![CDATA[Rebirth, Innervate]]></item>
+			<item name="wcf.lootandorder.raid.buff.soulstoneSummon"><![CDATA[Soulstone, Ritual of Summoning]]></item>
 		</category>
 	</import>
 </language>

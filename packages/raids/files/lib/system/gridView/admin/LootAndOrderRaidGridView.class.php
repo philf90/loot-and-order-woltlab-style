@@ -63,6 +63,10 @@ final class LootAndOrderRaidGridView extends AbstractGridView
                         return \sprintf('%d / %d / %d', $row->tanks, $row->healers, $row->damage);
                     }
                 }),
+            GridViewColumn::for('minLevel')
+                ->label('wcf.acp.lootandorder.raid.minLevel')
+                ->renderer(new NumberColumnRenderer())
+                ->sortable(),
             GridViewColumn::for('categories')
                 ->label('wcf.acp.lootandorder.raid.categoryIDs')
                 ->renderer(new class ($categories) extends DefaultColumnRenderer {

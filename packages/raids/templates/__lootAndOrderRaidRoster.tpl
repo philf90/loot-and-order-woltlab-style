@@ -1,4 +1,4 @@
-{* Raid-Roster auf der Terminseite (Template-Event afterMessageText, E7, E8, E12–E16).
+{* Raid-Roster auf der Terminseite (Template-Event afterMessageText, E7, E8, E12–E16; ab 0.2.0 E19–E25).
    Variable: $lootAndOrderRaidRoster (RaidRosterView). Das Skript ersetzt den Block nach Änderungen
    (data-lootandorder-raid, data-lootandorder-raid-part). *}
 <section class="section lootAndOrderRaidRoster" data-lootandorder-raid="{$lootAndOrderRaidRoster->eventDateID}" data-lootandorder-raid-part="roster">
@@ -11,7 +11,7 @@
 		<woltlab-core-notice type="warning">
 			<ul class="lootAndOrderRaidRoster__warnings">
 				{foreach from=$lootAndOrderRaidRoster->warnings item=lootAndOrderRaidWarning}
-					<li>{lang count=$lootAndOrderRaidWarning->count role=$lootAndOrderRaidWarning->role}wcf.lootandorder.raid.roster.warning.{$lootAndOrderRaidWarning->key}{/lang}{if $lootAndOrderRaidWarning->key == 'leaderNotConfirmed' && $lootAndOrderRaidRoster->canManage} <a href="#" role="button" data-lootandorder-raid-mark="leader" data-user-id="0" data-event-date-id="{$lootAndOrderRaidRoster->eventDateID}">{lang}wcf.lootandorder.raid.mark.leader.remove{/lang}</a>{/if}</li>
+					<li>{lang count=$lootAndOrderRaidWarning->count role=$lootAndOrderRaidWarning->role minLevel=$lootAndOrderRaidRoster->raid->getMinLevel()}wcf.lootandorder.raid.roster.warning.{$lootAndOrderRaidWarning->key}{/lang}{if $lootAndOrderRaidWarning->key == 'leaderNotConfirmed' && $lootAndOrderRaidRoster->canManage} <a href="#" role="button" data-lootandorder-raid-mark="leader" data-user-id="0" data-event-date-id="{$lootAndOrderRaidRoster->eventDateID}">{lang}wcf.lootandorder.raid.mark.leader.remove{/lang}</a>{/if}</li>
 				{/foreach}
 			</ul>
 		</woltlab-core-notice>
@@ -46,11 +46,12 @@
 		{/foreach}
 	</div>
 
-	{if $lootAndOrderRaidRoster->noRole|count}
+	{if $lootAndOrderRaidRoster->ineligible|count}
 		<div class="lootAndOrderRaidRoster__group lootAndOrderRaidRoster__group--none">
-			<h3 class="lootAndOrderRaidRoster__groupTitle"><span>{lang}wcf.lootandorder.raid.roster.noRole{/lang}</span> <span class="lootAndOrderRaidRoster__count">{$lootAndOrderRaidRoster->noRole|count}</span></h3>
+			<h3 class="lootAndOrderRaidRoster__groupTitle"><span>{lang}wcf.lootandorder.raid.roster.ineligible{/lang}</span> <span class="lootAndOrderRaidRoster__count">{$lootAndOrderRaidRoster->ineligible|count}</span></h3>
+			<p class="lootAndOrderRaidRoster__hint">{lang minLevel=$lootAndOrderRaidRoster->raid->getMinLevel()}wcf.lootandorder.raid.roster.ineligible.description{/lang}</p>
 			<ul class="lootAndOrderRaidRoster__list lootAndOrderRaidRoster__list--inline">
-				{foreach from=$lootAndOrderRaidRoster->noRole item=lootAndOrderRaidEntry}
+				{foreach from=$lootAndOrderRaidRoster->ineligible item=lootAndOrderRaidEntry}
 					{include file='__lootAndOrderRaidRosterEntry'}
 				{/foreach}
 			</ul>
@@ -67,5 +68,18 @@
 			</ul>
 		</div>
 	{/if}
+
+	{* E21–E25: Buffs und Werkzeuge aus den Zusagen „ja“ mit berechtigtem Charakter; nur Hinweis *}
+	<div class="lootAndOrderRaidRoster__effects" data-lootandorder-raid-effects>
+		{foreach from=$lootAndOrderRaidRoster->getEffectKinds() item=lootAndOrderRaidKind}
+			<h3 class="lootAndOrderRaidRoster__groupTitle"><span>{lang}wcf.lootandorder.raid.effects.{$lootAndOrderRaidKind}{/lang}</span></h3>
+			<ul class="lootAndOrderRaidRoster__chips">
+				{foreach from=$lootAndOrderRaidRoster->getEffects($lootAndOrderRaidKind) item=lootAndOrderRaidEffect}
+					<li class="lootAndOrderRaidChip lootAndOrderRaidChip--{$lootAndOrderRaidEffect->state}{if $lootAndOrderRaidEffect->source == 'community'} lootAndOrderRaidChip--community{/if}" data-effect="{$lootAndOrderRaidEffect->key}" data-state="{$lootAndOrderRaidEffect->state}" title="{lang}wcf.lootandorder.raid.effects.source.{$lootAndOrderRaidEffect->source}{/lang}">{lang name=$lootAndOrderRaidEffect->key count=$lootAndOrderRaidEffect->count unclear=$lootAndOrderRaidEffect->unclear}wcf.lootandorder.raid.effects.state.{$lootAndOrderRaidEffect->state}{/lang}</li>
+				{/foreach}
+			</ul>
+		{/foreach}
+		<p class="lootAndOrderRaidRoster__hint">{lang}wcf.lootandorder.raid.effects.description{/lang}{if $lootAndOrderRaidRoster->hasCommunityEffects()} {lang}wcf.lootandorder.raid.effects.communityHint{/lang}{/if}</p>
+	</div>
 </section>
 {include file='__lootAndOrderRaidScript'}

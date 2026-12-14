@@ -60,6 +60,8 @@ final class LootAndOrderRaidHandler extends SingletonFactory
         $participants = CalendarBridge::readParticipants($participantList);
         $signups = RaidStore::getSignups($eventDateID);
         $leaderUserID = RaidStore::getLeaderUserID($eventDateID);
+        $characters = $this->readCharacters($signups);
+        $signups = self::withEligibility($signups, $characters, $raid->getMinLevel());
         $data = RaidRoster::build(
             $raid->getSlots(),
             (int)$raid->raidSize,
@@ -76,7 +78,6 @@ final class LootAndOrderRaidHandler extends SingletonFactory
         foreach ($participants as $participant) {
             $profiles[$participant['userID']] = $participant['profile'];
         }
-        $characters = $this->readCharacters($signups);
 
         $toEntry = function (array $entry) use ($profiles, $signups, $characters): RaidRosterEntry {
             $signup = $signups[$entry['userID']] ?? null;
@@ -92,6 +93,7 @@ final class LootAndOrderRaidHandler extends SingletonFactory
                 $profiles[$entry['userID']],
                 $entry['decision'],
                 $entry['role'],
+                $entry['eligible'],
                 $entry['tankMark'],
                 $entry['isLeader'],
                 $entry['companions'],
@@ -99,6 +101,17 @@ final class LootAndOrderRaidHandler extends SingletonFactory
                 $specializationName,
             );
         };
+
+        // E23: Buffs aus den Zusagen „ja“ mit berechtigtem Charakter (nur diese stehen in den Rollen)
+        $members = [];
+        foreach ($data['roles'] as $group) {
+            foreach ($group['entries'] as $entry) {
+                $member = self::buffMember($signups[$entry['userID']] ?? null, $characters);
+                if ($member !== null) {
+                    $members[] = $member;
+                }
+            }
+        }
 
         $groups = [];
         foreach ($data['roles'] as $role => $group) {
@@ -120,7 +133,7 @@ final class LootAndOrderRaidHandler extends SingletonFactory
             $raid,
             $eventDateID,
             $groups,
-            \array_map($toEntry, $data['noRole']),
+            \array_map($toEntry, $data['ineligible']),
             \array_map($toEntry, $data['maybe']),
             $data['confirmed'],
             $data['occupied'],
@@ -137,6 +150,7 @@ final class LootAndOrderRaidHandler extends SingletonFactory
             $canManage,
             $canManage || ($userID > 0 && $leaderUserID === $userID),
             $raid->getReadableArticle(),
+            \array_map(static fn (array $effect) => (object)$effect, RaidBuffs::evaluate($members)),
         );
     }
 
@@ -155,8 +169,17 @@ final class LootAndOrderRaidHandler extends SingletonFactory
 
         $characterList = new UserCharacterList($userID);
         $characterList->readObjects();
+        // E20: nur eigene Gildencharaktere ab der Mindeststufe der Vorlage (Reihenfolge: Main zuerst)
+        $minLevel = $raid->getMinLevel();
         /** @var list<Character> $characters */
-        $characters = \array_values($characterList->getObjects());
+        $characters = \array_values(\array_filter(
+            $characterList->getObjects(),
+            static fn (Character $character): bool => RaidRoster::isEligibleCharacter(
+                (int)$character->level,
+                $character->guildRank !== null ? (int)$character->guildRank : null,
+                $minLevel
+            )
+        ));
 
         $specializations = [];
         $classes = [];
@@ -184,17 +207,33 @@ final class LootAndOrderRaidHandler extends SingletonFactory
         foreach ($characters as $character) {
             $own[(int)$character->characterID] = $character;
         }
-        if ($signup !== null) {
+        if ($signup !== null && $signup['characterID'] !== null && isset($own[$signup['characterID']])) {
             $selectedRole = $signup['role'];
-            if ($signup['characterID'] !== null && isset($own[$signup['characterID']])) {
-                $selectedCharacterID = $signup['characterID'];
-                $selectedSpecializationID = (int)($signup['specializationID'] ?? 0);
-            }
+            $selectedCharacterID = $signup['characterID'];
+            $selectedSpecializationID = (int)($signup['specializationID'] ?? 0);
         } elseif ($characters !== []) {
             $main = $characters[0];
             $selectedCharacterID = (int)$main->characterID;
             $selectedSpecializationID = (int)($main->getSpecializationID() ?? 0);
             $selectedRole = (string)($main->getRole() ?? '');
+        }
+
+        // E24: was im Raid noch fehlt, aus den gespeicherten Zusagen „ja“ der anderen (ohne den eigenen Eintrag). Die
+        // Teilnehmerliste des Kalenders steht im Dialog nicht zur Verfügung; Grundlage sind daher die Anmeldungen.
+        $others = RaidStore::getSignups($eventDateID);
+        unset($others[$userID]);
+        $others = \array_filter($others, static fn (array $other): bool => $other['decision'] === 'yes');
+        $otherCharacters = $this->readCharacters($others);
+        $members = [];
+        foreach (self::withEligibility($others, $otherCharacters, $minLevel) as $other) {
+            $member = self::buffMember($other, $otherCharacters);
+            if ($member !== null) {
+                $members[] = $member;
+            }
+        }
+        $effects = [];
+        foreach (RaidBuffs::evaluate($members) as $effect) {
+            $effects[] = (object)($effect + ['providers' => RaidBuffs::providerList($effect['key'])]);
         }
 
         return new RaidSignupView(
@@ -206,7 +245,73 @@ final class LootAndOrderRaidHandler extends SingletonFactory
             $selectedCharacterID,
             $selectedSpecializationID,
             $selectedRole,
+            $minLevel,
+            $effects,
         );
+    }
+
+    /**
+     * Ob die gespeicherte Anmeldung eines Benutzers berechtigt ist (E20; für Kennzeichen, SetRaidMark).
+     *
+     * @param array{characterID: int|null, role: string}|null $signup
+     */
+    public function isEligibleSignup(int $userID, ?array $signup, Raid $raid): bool
+    {
+        if ($signup === null) {
+            return false;
+        }
+        $signups = [$userID => $signup];
+
+        return self::withEligibility($signups, $this->readCharacters($signups), $raid->getMinLevel())[$userID]['eligible'];
+    }
+
+    /**
+     * Ergänzt jede Anmeldung um `eligible` (E20): Charakter noch dem Benutzer zugeordnet, Gildencharakter, Stufe ≥
+     * Mindeststufe, gültige Rolle.
+     *
+     * @param array<int, array{characterID: int|null, role: string}> $signups userID => Anmeldung
+     * @param array<int, Character> $characters characterID => Charakter (readCharacters())
+     * @return array<int, array> userID => Anmeldung mit `eligible`
+     */
+    private static function withEligibility(array $signups, array $characters, int $minLevel): array
+    {
+        foreach ($signups as $userID => $signup) {
+            $character = $signup['characterID'] !== null ? ($characters[$signup['characterID']] ?? null) : null;
+            $signups[$userID]['eligible'] = $character !== null
+                && GameData::isRole($signup['role'])
+                && RaidRoster::isEligibleCharacter(
+                    (int)$character->level,
+                    $character->guildRank !== null ? (int)$character->guildRank : null,
+                    $minLevel
+                );
+        }
+
+        return $signups;
+    }
+
+    /**
+     * Klasse und gültige Spezialisierung einer berechtigten Anmeldung für RaidBuffs (null: nicht berechtigt).
+     *
+     * @param array{characterID: int|null, specializationID: int|null, eligible?: bool}|null $signup
+     * @param array<int, Character> $characters
+     * @return array{classID: int, specializationID: int|null}|null
+     */
+    private static function buffMember(?array $signup, array $characters): ?array
+    {
+        if ($signup === null || !($signup['eligible'] ?? false)) {
+            return null;
+        }
+        $character = $characters[$signup['characterID']] ?? null;
+        if ($character === null) {
+            return null;
+        }
+        $classID = (int)$character->classID;
+        $specializationID = $signup['specializationID'];
+        if ($specializationID !== null && !\in_array($specializationID, GameData::specializationIDs($classID), true)) {
+            $specializationID = null;
+        }
+
+        return ['classID' => $classID, 'specializationID' => $specializationID];
     }
 
     /**

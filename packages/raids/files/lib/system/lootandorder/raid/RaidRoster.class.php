@@ -8,7 +8,9 @@ namespace wcf\system\lootandorder\raid;
  * Eingaben sind die Teilnehmer des Kalenders (maßgebliche Entscheidung) und die gespeicherten Anmeldungen des Pakets.
  * Regeln aus docs/raids-plan.md:
  * - E7: Eine Rolle über Soll ist erlaubt; der Zähler zeigt es an (Warnung `roleOver`), nichts wird gesperrt.
- * - E8: Nur „ja“ belegt Plätze; „vielleicht“ steht getrennt. Zusagen ohne gespeicherte Rolle stehen unter „ohne Rolle“.
+ * - E8: Nur „ja“ belegt Plätze; „vielleicht“ steht getrennt.
+ * - E20 (ab 0.2.0): Zusagen ohne berechtigten Charakter (Gildencharakter ab Mindeststufe, mit Rolle) stehen unter
+ *   „nicht berechtigt“ und belegen keinen Rollenplatz; „vielleicht“ ohne berechtigten Charakter ist gekennzeichnet.
  * - E12: Begleiter (participants − 1) belegen Plätze des Kalenders, haben aber keine Rolle (Warnung `companions`).
  * - E15: Der Raidleiter bleibt gesetzt, auch wenn er nicht (mehr) „ja“ gesagt hat (Warnung `leaderNotConfirmed`).
  * - E16: Main/Off Tank gelten nur bei Zusage „ja“ mit Rolle Tank; höchstens ein Main Tank (der erste zählt).
@@ -25,11 +27,12 @@ final class RaidRoster
      * @param array{tank: int, healer: int, damage: int} $slots Soll-Plätze je Rolle
      * @param int $size Spielerzahl des Raids (0 = keine Prüfung)
      * @param list<array{userID: int, decision: string, participants: int}> $participants aus der Teilnehmerliste
-     * @param array<int, array{role: string, tankMark: string}> $signups userID => gespeicherte Anmeldung
+     * @param array<int, array{role: string, tankMark: string, eligible: bool}> $signups userID => gespeicherte Anmeldung;
+     *        eligible: Charakter berechtigt (RaidRoster::isEligibleCharacter())
      * @param int|null $leaderUserID gesetzter Raidleiter
      * @return array{
      *     roles: array<string, array{target: int, count: int, open: int, over: int, entries: list<array>}>,
-     *     noRole: list<array>,
+     *     ineligible: list<array>,
      *     maybe: list<array>,
      *     confirmed: int,
      *     companions: int,
@@ -47,7 +50,7 @@ final class RaidRoster
         foreach (self::ROLES as $role) {
             $roles[$role] = ['target' => \max(0, (int)($slots[$role] ?? 0)), 'count' => 0, 'open' => 0, 'over' => 0, 'entries' => []];
         }
-        $noRole = $maybe = [];
+        $ineligible = $maybe = [];
         $confirmed = $companions = 0;
         $mainTank = null;
         $offTanks = [];
@@ -69,6 +72,7 @@ final class RaidRoster
                 'userID' => $userID,
                 'decision' => $decision,
                 'role' => $role,
+                'eligible' => $role !== null && ($signup['eligible'] ?? false) === true,
                 'tankMark' => '',
                 'isLeader' => $leaderUserID !== null && $leaderUserID === $userID,
                 'companions' => $extra,
@@ -84,8 +88,8 @@ final class RaidRoster
             if ($entry['isLeader']) {
                 $leaderConfirmed = true;
             }
-            if ($role === null) {
-                $noRole[] = $entry;
+            if (!$entry['eligible']) {
+                $ineligible[] = $entry;
                 continue;
             }
             if ($role === 'tank' && $signup !== null && \in_array($signup['tankMark'], self::TANK_MARKS, true)) {
@@ -126,8 +130,8 @@ final class RaidRoster
         if ($companions + $maybeCompanions > 0) {
             $warnings[] = ['key' => 'companions', 'count' => $companions + $maybeCompanions];
         }
-        if ($noRole !== []) {
-            $warnings[] = ['key' => 'noRole', 'count' => \count($noRole)];
+        if ($ineligible !== []) {
+            $warnings[] = ['key' => 'ineligible', 'count' => \count($ineligible)];
         }
         if ($leaderUserID !== null && !$leaderConfirmed) {
             $warnings[] = ['key' => 'leaderNotConfirmed'];
@@ -135,7 +139,7 @@ final class RaidRoster
 
         return [
             'roles' => $roles,
-            'noRole' => $noRole,
+            'ineligible' => $ineligible,
             'maybe' => $maybe,
             'confirmed' => $confirmed,
             'companions' => $companions,
@@ -146,6 +150,14 @@ final class RaidRoster
             'offTanks' => $offTanks,
             'warnings' => $warnings,
         ];
+    }
+
+    /**
+     * Ob ein Charakter für einen Raid berechtigt ist (E20): Gildencharakter (Gildenrang gesetzt) mit Stufe ≥ Mindeststufe.
+     */
+    public static function isEligibleCharacter(int $level, ?int $guildRank, int $minLevel): bool
+    {
+        return $guildRank !== null && $level >= \max(1, $minLevel);
     }
 
     /**

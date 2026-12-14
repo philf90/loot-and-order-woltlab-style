@@ -15,11 +15,13 @@ use wcf\system\form\builder\field\TextFormField;
 use wcf\system\form\builder\field\validation\FormFieldValidationError;
 use wcf\system\form\builder\field\validation\FormFieldValidator;
 use wcf\system\form\builder\IFormDocument;
+use wcf\system\lootandorder\GameData;
 use wcf\system\lootandorder\raid\CalendarBridge;
 use wcf\system\WCF;
 
 /**
- * Raid-Vorlage anlegen (E2, E3, E10): Name, Spielerzahl, Soll-Plätze je Rolle, Kalender-Kategorien, Guide-Artikel.
+ * Raid-Vorlage anlegen (E2, E3, E10, E19): Name, Spielerzahl, Soll-Plätze je Rolle, Mindeststufe, Kalender-Kategorien,
+ * Guide-Artikel.
  *
  * @property Raid|null $formObject
  * @license MIT
@@ -87,6 +89,13 @@ class LootAndOrderRaidAddForm extends AbstractFormBuilderForm
                                 ));
                             }
                         })),
+                    IntegerFormField::create('minLevel')
+                        ->label('wcf.acp.lootandorder.raid.minLevel')
+                        ->description('wcf.acp.lootandorder.raid.minLevel.description')
+                        ->minimum(1)
+                        ->maximum(255)
+                        ->value(\defined('LOOTANDORDER_MAX_LEVEL') ? (int)\LOOTANDORDER_MAX_LEVEL : GameData::DEFAULT_MAX_LEVEL)
+                        ->required(),
                     IntegerFormField::create('showOrder')
                         ->label('wcf.global.showOrder')
                         ->description('wcf.acp.lootandorder.raid.showOrder.description')

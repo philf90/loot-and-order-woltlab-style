@@ -1,4 +1,9 @@
-# Raid-Paket 0.2.0: Klärung und Plan (Entwurf, nicht freigegeben)
+# Raid-Paket 0.2.0: Klärung und Plan
+
+**Freigegeben** vom Inhaber am 2026-12-14: „Freigegeben wie empfohlen.“ (E19–E26 wie unten empfohlen). Umgesetzt in
+0.2.0, lokal getestet (`docs/raids-package.md`, „Versionshinweise 0.2.0“, „Tests 0.2.0“). Nicht umgesetzt: E20 Punkt 5
+(serverseitige Sperre der Kalender-Teilnahme), weil die dafür nötige lesende Prüfung auf der Testinstanz eine eigene
+Freigabe braucht (§5).
 
 Auftrag des Inhabers (2026-12-14): „Ein echter Raid Termin ist noch in weiter Ferne. Daher erst alle Entscheidungen und
 damit 0.2.0 abarbeiten. Ergänzung dazu: es können sich für einen raid nur Charaktere der maximalstufe 60 anmelden“.

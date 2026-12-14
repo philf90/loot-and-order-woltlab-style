@@ -3,7 +3,8 @@
 #
 # Ausgabe:
 #   dist/raids/<paket>_v<version>.tar.gz   package.xml, files.tar (acp/, lib/, style/), templates.tar, acptemplates.tar,
-#                                          coreObject.xml, userGroupOption.xml, templateListener.xml, language/*.xml
+#                                          coreObject.xml, userGroupOption.xml, templateListener.xml, cronjob.xml,
+#                                          language/*.xml
 #   dist/raids/SHA256SUMS
 #
 # Zwischenstände in build/raids-stage/ (nicht versioniert). Prüft: XML gegen die WoltLab-XSDs 6.2.9 (Commit und
@@ -44,7 +45,7 @@ for k in ("RA_PACKAGE", "RA_VERSION", "RA_DATE", "RA_NAME", "RA_AUTHOR"):
     s = s.replace("@@" + k + "@@", os.environ[k])
 assert not re.search(r"@@[A-Z_]+@@", s), "unreplaced placeholder"
 open(sys.argv[2], "w", encoding="utf-8").write(s)' "$PKG/package.xml.in" "$STAGE/package/package.xml"
-cp "$PKG/coreObject.xml" "$PKG/userGroupOption.xml" "$PKG/templateListener.xml" "$STAGE/package/"
+cp "$PKG/coreObject.xml" "$PKG/userGroupOption.xml" "$PKG/templateListener.xml" "$PKG/cronjob.xml" "$STAGE/package/"
 cp "$PKG"/language/*.xml "$STAGE/package/language/"
 
 # 2) files.tar (PHP-Klassen, Bootstrap, Datenbank- und Installationsskript, style/*.scss), templates.tar, acptemplates.tar
@@ -63,6 +64,7 @@ declare -A XSD_SHA=(
 	[userGroupOption.xsd]=8bb5d9c4f1295e0594d28f117f59e6bcb9673ddc6631ed201a8e1222367d31f1
 	[templateListener.xsd]=c19b69e497e90283f69c004d034daee7d8bdfd93810fa98a1a1793989c955966
 	[coreObject.xsd]=0d87478aef8cd74756cd4eb7e627ee36d26802690d5caf2fd1e88b79174a6acd
+	[cronjob.xsd]=e6f4c397ee291de2abf4687d9fb3db08c679bcad98ce074885ca60a3ba8a3f80
 )
 mkdir -p "$XSD_DIR"
 for f in "${!XSD_SHA[@]}"; do
@@ -76,6 +78,7 @@ xmllint --noout --schema "$XSD_DIR/package.xsd" "$STAGE/package/package.xml"
 xmllint --noout --schema "$XSD_DIR/userGroupOption.xsd" "$STAGE/package/userGroupOption.xml"
 xmllint --noout --schema "$XSD_DIR/templateListener.xsd" "$STAGE/package/templateListener.xml"
 xmllint --noout --schema "$XSD_DIR/coreObject.xsd" "$STAGE/package/coreObject.xml"
+xmllint --noout --schema "$XSD_DIR/cronjob.xsd" "$STAGE/package/cronjob.xml"
 for f in "$STAGE"/package/language/*.xml; do xmllint --noout --schema "$XSD_DIR/language.xsd" "$f"; done
 find "$STAGE/files" -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
 php -l tests/raids/raid-roster-test.php > /dev/null
@@ -138,12 +141,23 @@ for p in php + tpls:
 # Elternknoten des Core im ACP-Menü, Phrasen des Core
 needed -= {"wcf.lootandorder.raid.title.raid", "wcf.lootandorder.raid", "wcf.lootandorder.role",
            "wcf.lootandorder.specialization", "wcf.lootandorder.raid.roster.warning", "wcf.acp.lootandorder.raid",
-           "wcf.acp.menu.link.application", "wcf.global.objectID", "wcf.global.showOrder", "wcf.global.button.delete"}
+           "wcf.acp.menu.link.application", "wcf.global.objectID", "wcf.global.showOrder", "wcf.global.button.delete",
+           "wcf.lootandorder.raid.buff", "wcf.lootandorder.raid.effects", "wcf.lootandorder.raid.effects.state",
+           "wcf.lootandorder.raid.effects.source"}
 # dynamische Teile: Warnungen aus RaidRoster, Gruppenrechte
 roster_php = (stage / "files/lib/system/lootandorder/raid/RaidRoster.class.php").read_text()
 warnings = set(re.findall(r"'key' => '([A-Za-z]+)'", roster_php))
-assert warnings == {"roleOver", "overSize", "companions", "noRole", "leaderNotConfirmed"}, warnings
+assert warnings == {"roleOver", "overSize", "companions", "ineligible", "leaderNotConfirmed"}, warnings
 needed |= {"wcf.lootandorder.raid.roster.warning." + w for w in warnings}
+# Buffs und Werkzeuge (E21–E25): Namen je Schlüssel aus RaidBuffs::EFFECTS, Arten, Zustände und Quellen
+buffs_php = (stage / "files/lib/system/lootandorder/raid/RaidBuffs.class.php").read_text()
+effects = re.findall(r"^\s+'([A-Za-z]+)' => \[self::KIND_", buffs_php, re.M)
+assert len(effects) == 14 and len(set(effects)) == 14, effects
+needed |= {"wcf.lootandorder.raid.buff." + e for e in effects}
+for prefix, group in (("effects", "KIND"), ("effects.source", "SOURCE"), ("effects.state", "STATE")):
+    values = re.findall(rf"public const {group}_[A-Z]+ = '([a-z]+)';", buffs_php)
+    assert values, group
+    needed |= {f"wcf.lootandorder.raid.{prefix}.{v}" for v in values}
 needed |= {f"wcf.acp.lootandorder.raid.{a}" for a in ("add", "edit")}
 for o in ET.parse(stage / "package/userGroupOption.xml").getroot().iter(W + "option"):
     needed |= {"wcf.acp.group.option." + o.get("name"), "wcf.acp.group.option." + o.get("name") + ".description"}
@@ -199,7 +213,7 @@ PY
 (cd "$STAGE/acptemplates" && "${TAR[@]}" -cf "$STAGE/package/acptemplates.tar" -- *.tpl)
 OUT="${RA_PACKAGE}_v${RA_VERSION}.tar.gz"
 rm -f "$OUTDIR"/*.tar.gz "$OUTDIR/SHA256SUMS"
-(cd "$STAGE/package" && "${TAR[@]}" -cf - package.xml files.tar templates.tar acptemplates.tar coreObject.xml userGroupOption.xml templateListener.xml language | gzip -n -9 > "$OUTDIR/$OUT")
+(cd "$STAGE/package" && "${TAR[@]}" -cf - package.xml files.tar templates.tar acptemplates.tar coreObject.xml userGroupOption.xml templateListener.xml cronjob.xml language | gzip -n -9 > "$OUTDIR/$OUT")
 (cd "$OUTDIR" && sha256sum "$OUT" > SHA256SUMS)
 stat -c '%s bytes' "$OUTDIR/$OUT"
 cat "$OUTDIR/SHA256SUMS"
