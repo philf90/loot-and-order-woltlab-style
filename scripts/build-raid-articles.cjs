@@ -160,7 +160,8 @@ function blocks(s) {
     manifest.articles.push({
       id: r.id,
       file: r.id + '.html',
-      title: `Raid-Guide: ${r.name} (WoW Forever)`,
+      // bis 2026-12-15 mit dem Zusatz „(WoW Forever)“; auf der Zielseite von Hand gekürzt, Manifest angeglichen
+      title: `Raid-Guide: ${r.name}`,
       teaser: strip(r.lead),
       image: `${r.id}-uebersicht.png`,
       teaserImage: { file: `${r.id}-teaser.jpg`, dir: 'teaser', ...TEASERS[r.id] },

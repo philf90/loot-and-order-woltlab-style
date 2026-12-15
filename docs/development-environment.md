@@ -49,6 +49,7 @@ Skripte unter `scripts/testenv/` (Ubuntu 24.04, Root-Rechte, nur für flüchtige
 | `create-guild-member-group.cjs <baseUrl> [Vorlage]` | legt „Gildenmitglied“ als Kopie von „Registrierte Benutzer“ an (Mitglieder nein, Rechte und ACL ja), Name und Beschreibung einsprachig, Priorität 50, liest nach (2026-12-13) |
 | `delete-user-group.cjs <baseUrl> <Gruppe>` | löscht eine Gruppe über das ACP, nur wenn sie laut Gruppenliste 0 Mitglieder hat; prüft die Liste danach |
 | `update-raid-article-content.cjs <baseUrl> <raid>=<artikel-id>[,…]` | ersetzt nur den Inhalt vorhandener Raid-Guides; speichert nur, wenn der Server-Inhalt dem Stand `LO_EXPECT_REV` entspricht; `LO_DRY_RUN=1` vergleicht nur; liest alle Felder zurück |
+| `set-raid-article-titles.cjs <baseUrl> <raid>=<artikel-id>[,…]` | setzt nur den Titel aus `manifest.json` (nur wenn der alte Titel der Manifest-Titel mit „(WoW Forever)“ ist); `LO_DRY_RUN=1` liest nur; liest alle übrigen Felder und den Inhalt zurück |
 | `set-guild-member-group.cjs <baseUrl> <Gruppe\|none>` | setzt die Roster-Option „Gruppe für Gildenmitglieder“ (ab 0.15.0), liest nach, prüft die übrigen Felder der Seite |
 | `seed-guild-member.php <wsc-dir>` | nur lokal: Roster-Fixture anwenden und Benutzer `TestMember` anlegen (für die Prüfung von Roster 0.15.0) |
 | `reset.sh` | leert die Datenbank und löscht `/var/www/wsc` für einen Neuaufbau |
@@ -1342,6 +1343,7 @@ unveröffentlicht, und dort Import und Darstellung prüfen?“, Antwort des Inha
 | 2026-12-15 07:17–07:18 Teaser-Bilder, dritte Fassung (Auftrag „… Bitte einspielen und die vorherigen ersetzen. Danach prüfen“) | `create-raid-articles.cjs`: Dateien der Medien 37–39 ersetzt (`replaceFile`, IDs bleiben), Alternativtexte unverändert, Artikel nicht gespeichert; 4 POST ohne Fehler; Prüfung als Gast in `content/articles/raids/README.md`, Abschnitt „Dritte Fassung“ |
 | 2026-12-15 07:35–07:36 Teaser-Bilder als Artikelbild (Auftrag „Setze die Bilder auch als Artikel Bilder.“) | `set-article-image.cjs`: Artikel 3 → Medium 39, 4 → 37, 5 → 38 (vorher leer); 4 POST HTTP 200, Rücklesen gleich; Prüfung in `content/articles/raids/README.md` |
 | 2026-12-15 13:31–13:33 Hotfix vom 14.12. in den Raid-Guides (Auftrag „prüfen und dann ausrollen auf dem Testsystem und dem Live System“) | `update-raid-article-content.cjs`: Probelauf (1 POST), dann Artikel 3–5 nur Inhalt ersetzt; 4 POST HTTP 200, Rücklesen gleich, übrige Felder unverändert; Prüfung in `content/articles/raids/README.md`, Abschnitt „Hotfix vom 14.12.2026“ |
+| 2026-12-15 15:49–15:51 Titel der Raid-Guides ohne „(WoW Forever)“ (Auftrag „Ja“) | `set-raid-article-titles.cjs`: Probelauf (1 POST), dann Artikel 3–5 nur Titel; 4 POST HTTP 200, übrige Felder und Inhalt unverändert; als Gast geprüft (`content/articles/raids/README.md`, Abschnitt „Titel“) |
 
 Angelegt: Artikel 3, 4, 5 (Kategorie 6, seit 2026-12-14 21:26 UTC veröffentlicht), Medien 3–39 (Benutzer `claude_test`).
 Entfernen: Artikel im ACP löschen (Papierkorb, dann endgültig), danach Medien 3–39 in der Medienliste löschen.
