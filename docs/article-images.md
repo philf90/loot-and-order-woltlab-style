@@ -116,7 +116,8 @@ Folgerungen:
 - Das ist die Miniatur large in voller Breite. In der breitesten Spalte wird sie als 1000 × 400 angezeigt
   (1,2 Bildpixel je CSS-Pixel) und nirgends beschnitten.
 - Ein 3 : 1-Bild wie die Teaser geht auch: ebenfalls ohne Zuschnitt, nur flacher (höchstens 333 px).
-- Die Raid-Guides nutzen kein Artikelbild.
+- Die Raid-Guides nutzen ihr Teaser-Banner (3 : 1) seit 2026-12-15 auch als Artikelbild. Gemessen als Gast auf beiden
+  Instanzen: angezeigt wie in der Tabelle oben, ohne Zuschnitt (`content/articles/raids/README.md`).
 
 ## 4. Bilder im Text
 

@@ -1339,6 +1339,7 @@ unveröffentlicht, und dort Import und Darstellung prüfen?“, Antwort des Inha
 | 2026-12-15 06:14–06:18 Teaser-Bilder, zweite Fassung (Auftrag „… die alten ersetzen und danach überprüfen“) | `create-raid-articles.cjs`: Dateien der Medien 37–39 ersetzt (`replaceFile`, IDs bleiben) und neu beschrieben, Artikel nicht gespeichert; 7 POST ohne Fehler; Prüfung als Gast in `content/articles/raids/README.md`, Abschnitt „Zweite Fassung“ |
 | 2026-12-15 06:41 Veröffentlichungszeiten (Auftrag „Befund B bitte umsetzen“) | `set-article-times.cjs`: Artikel 4 → 22:25:54, Artikel 3 → 22:24:54 MEZ, Artikel 5 bleibt 22:26:54; 3 POST HTTP 200; Prüfung in `content/articles/raids/README.md` |
 | 2026-12-15 07:17–07:18 Teaser-Bilder, dritte Fassung (Auftrag „… Bitte einspielen und die vorherigen ersetzen. Danach prüfen“) | `create-raid-articles.cjs`: Dateien der Medien 37–39 ersetzt (`replaceFile`, IDs bleiben), Alternativtexte unverändert, Artikel nicht gespeichert; 4 POST ohne Fehler; Prüfung als Gast in `content/articles/raids/README.md`, Abschnitt „Dritte Fassung“ |
+| 2026-12-15 07:35–07:36 Teaser-Bilder als Artikelbild (Auftrag „Setze die Bilder auch als Artikel Bilder.“) | `set-article-image.cjs`: Artikel 3 → Medium 39, 4 → 37, 5 → 38 (vorher leer); 4 POST HTTP 200, Rücklesen gleich; Prüfung in `content/articles/raids/README.md` |
 
 Angelegt: Artikel 3, 4, 5 (Kategorie 6, seit 2026-12-14 21:26 UTC veröffentlicht), Medien 3–39 (Benutzer `claude_test`).
 Entfernen: Artikel im ACP löschen (Papierkorb, dann endgültig), danach Medien 3–39 in der Medienliste löschen.

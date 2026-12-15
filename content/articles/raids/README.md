@@ -121,9 +121,11 @@ in Core-Dateien:
    mehreren Sprachen zum Auswahldialog um (`ArticleAddForm::readMultilingualSetting()`). Das Formular füllt:
    - Status „nicht veröffentlicht“ (`LO_PUBLICATION_STATUS`, Vorgabe 0)
    - Titel und Teaser aus `manifest.json`
-   - Teaser-Bild `teaserImageID[0]` = Übersichtsgrafik; das Artikelbild `imageID[0]` bleibt leer. Als Artikelbild
-     stünde die Übersicht zugeschnitten über dem Text und doppelt, weil sie auch im Inhalt steht. Listen und Boxen
-     zeigen das Teaser-Bild (`ViewableArticleContent::getTeaserImage()`).
+   - Teaser-Bild `teaserImageID[0]` und Artikelbild `imageID[0]` = Teaser-Banner (`teaser/*-teaser.jpg`, seit
+     2026-12-15). Listen und Boxen zeigen das Teaser-Bild (`ViewableArticleContent::getTeaserImage()`), die
+     Artikelseite das Artikelbild über dem Text. Ursprünglich war das Teaser-Bild die Übersichtsgrafik und das
+     Artikelbild leer (sie stünde sonst zugeschnitten und doppelt über dem Text); die Abschnitte unten halten den
+     jeweiligen Stand fest.
    - Inhalt über `getCkeditorById('content0').setHtml()`
 3. **Wiederaufnehmbar:**
    - Die Medien-IDs stehen in `build/raid-articles/media-<host>.json`.
@@ -444,6 +446,33 @@ Alternativtexte unverändert (Inhalt der Bilder gleich); die Medien wurden desha
 - **Artikelseiten**, 1440 px und iPhone 13: Bilder 3/13/18 geladen, kein seitliches Scrollen, keine Fehler.
 - **Vor/Zurück-Navigation:** wie nach Befund B; Bilder tiny HTTP 200, 144 × 144, angezeigt 96 × 96.
   Hinweis C besteht weiter (mittleres Quadrat, Raid-Name angeschnitten, z. B. „…fengrabhü…“).
+
+### Teaser-Bilder auch als Artikelbild (15.12.2026)
+
+Auftrag: „Setze die Bilder auch als Artikel Bilder.“ Das Banner jedes Guides ist jetzt zusätzlich das Artikelbild
+(ACP: „Bild“, Feld `imageID`) und steht über dem Text. Vorher war das Feld leer.
+
+- Darstellung (Core `article.tpl`, `figure.entry__coverPhoto`): Miniatur large 1200 × 400, so breit wie die
+  Inhaltsspalte, höchstens 400 px hoch. Ein 3 : 1-Bild wird dabei nirgends beschnitten (`docs/article-images.md`,
+  Abschnitt 3).
+- Werkzeug: neues Skript `scripts/testenv/set-article-image.cjs`. Es setzt im Formular „Artikel bearbeiten“ nur das
+  Feld `imageID`, speichert und liest Titel, Status, Veröffentlichungszeit, Teaser-Bild und Artikelbild zurück.
+- `create-raid-articles.cjs` setzt das Artikelbild jetzt ebenfalls auf das Teaser-Medium. Sonst würde ein späterer
+  Lauf mit `LO_UPDATE=1` es wieder leeren.
+
+| Instanz | Zeit (UTC) | Konto | Änderung | Anfragen |
+|---|---|---|---|---|
+| Testinstanz | 15.12. 07:35–07:36 | `claude_test` | Artikel 3 → Medium 39, 4 → 37, 5 → 38 | 4 POST HTTP 200 (Anmeldung, 3 × Speichern); Rücklesen gleich |
+| Zielseite | 15.12. 07:39–07:40 | `lao_bot` | Artikel 2 → Medium 35, 3 → 36, 4 → 37 | 4 POST HTTP 200; Rücklesen gleich |
+
+Prüfung danach, auf beiden Instanzen gleich (als Gast, nur GET, jeder POST gesperrt):
+- **Artikelbild** bei 1920/1440/1280/1024/768/390/360 px: vor dem Inhalt, Quelle large 1200 × 400, angezeigt
+  1000 × 333, 1000 × 333, 840 × 280, 950 × 317, 714 × 238, 344 × 115, 314 × 105. Seitenverhältnis gleich dem Bild,
+  also kein Zuschnitt; kein seitliches Scrollen, keine Fehler. 21 Fälle je Instanz, 0 mit Befund.
+- **Titel, Teaser, gerenderter Inhalt, Veröffentlichungszeit, Vor/Zurück-Navigation:** zeichengleich mit dem Stand
+  direkt vor der Änderung.
+- **og:image:** unverändert das Teaser-Medium, large.
+- **Karten** (Kategorie 6 und Dashboard, 7 Breiten): unverändert, 0 Seiten mit Befund.
 
 ## Inhalte, Quellen, Rechte
 
