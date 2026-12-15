@@ -15,8 +15,11 @@ Artikels steht die Quellenliste.
 
 **Titel:** seit 15.12.2026 ohne den Zusatz „(WoW Forever)“ (`manifest.json`, Generator). Auf der Zielseite wurden die
 Titel am 15.12.2026 von Hand gekürzt (Abschnitt „Hotfix vom 14.12.2026 eingearbeitet“); das Manifest folgt ihr. Auf der
-Testinstanz tragen die Artikel 3–5 noch den Zusatz. `create-raid-articles.cjs` erkennt beide Fassungen; ein Lauf mit
-`LO_UPDATE=1` setzt den Titel aus dem Manifest.
+Testinstanz am 15.12.2026 um 15:50–15:51 UTC angeglichen (Auftrag „Ja“) mit `scripts/testenv/set-raid-article-titles.cjs`:
+nur der Titel, 4 POST HTTP 200 (Anmeldung, 3 × Speichern), Teaser, Status, Zeit, Kategorie, Bilder und Inhalt
+zurückgelesen und unverändert. Als Gast danach: Artikel 3–5 HTTP 200, Text zeichengleich mit dem Stand davor, Zeit,
+og:image und Artikelbild gleich, Bilder 3/3, 13/13, 18/18; Artikelliste und Kategorie 6 mit den neuen Titeln.
+`create-raid-articles.cjs` erkennt Artikel mit und ohne den alten Zusatz.
 
 Die Dateien sind **nicht** Teil eines Pakets. Sie werden im ACP als Artikel angelegt und sind danach dort frei
 bearbeitbar (wie die übrigen Inhalte unter `content/`).
@@ -162,9 +165,11 @@ Kategorie werden benachrichtigt. Danach als Gast (nur lesend, jeder POST gesperr
 
 | Artikel | ID | Medien | Teaser-Bild | Status |
 |---|---:|---|---:|---|
-| Raid-Guide: Onyxias Hort (WoW Forever) | 3 | 3–5, 39 | 39 (bis 15.12.: 3) | veröffentlicht 2026-12-14 |
-| Raid-Guide: Tiefengrabhügel (WoW Forever) | 4 | 6–18, 37 | 37 (bis 15.12.: 6) | veröffentlicht 2026-12-14 |
-| Raid-Guide: Hyjalgipfel (WoW Forever) | 5 | 19–36, 38 | 38 (bis 15.12.: 19) | veröffentlicht 2026-12-14 |
+| Raid-Guide: Onyxias Hort | 3 | 3–5, 39 | 39 (bis 15.12.: 3) | veröffentlicht 2026-12-14 |
+| Raid-Guide: Tiefengrabhügel | 4 | 6–18, 37 | 37 (bis 15.12.: 6) | veröffentlicht 2026-12-14 |
+| Raid-Guide: Hyjalgipfel | 5 | 19–36, 38 | 38 (bis 15.12.: 19) | veröffentlicht 2026-12-14 |
+
+Titel seit 15.12.2026 ohne „(WoW Forever)“ (Abschnitt „Titel“ oben).
 
 Prüfung nur lesend (jede POST-Anfrage außer der Anmeldung blockiert):
 
