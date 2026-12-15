@@ -1331,8 +1331,10 @@ unveröffentlicht, und dort Import und Darstellung prüfen?“, Antwort des Inha
 | 21:26 Veröffentlichen (Auftrag „Raid guides auf der testinstanz veröffentlichen“) | `scripts/testenv/publish-articles.cjs` (Core-Aktion `ArticleAction::publish`): eine Anmeldung, eine Anfrage, beide HTTP 200; danach Artikel 3–5 ohne „Unveröffentlicht“, keine Seitenfehler |
 | Gastprüfung danach, nur lesend | 3 × HTTP 200 in Liste und Kategorie 6; Bilder, Tabellen und Tabellenkopf wie oben (1440 px, iPhone 13); erster Durchlauf mit vorübergehenden HTTP-502 des Servers für JS-Dateien, Wiederholung ohne Fehler; `check-frontend.cjs` 30 Läufe, 27 ohne Befund, 3 × `net::ERR_FAILED` bei 3 gesperrten POSTs |
 
-Angelegt: Artikel 3, 4, 5 (Kategorie 6, seit 2026-12-14 21:26 UTC veröffentlicht), Medien 3–36 (Benutzer `claude_test`).
-Entfernen: Artikel im ACP löschen (Papierkorb, dann endgültig), danach Medien 3–36 in der Medienliste löschen.
+| 2026-12-15 04:47–04:51 Teaser-Bilder (Freigabe „Ja, erst Testinstanz, dann Zielseite“) | `create-raid-articles.cjs` mit `LO_UPDATE=1`: Medien 37–39 hochgeladen und beschrieben, Artikel 3–5 mit neuem Teaser-Bild gespeichert; 10 POST ohne Fehler; Prüfung in `content/articles/raids/README.md`, Abschnitt „Teaser-Bilder“ |
+
+Angelegt: Artikel 3, 4, 5 (Kategorie 6, seit 2026-12-14 21:26 UTC veröffentlicht), Medien 3–39 (Benutzer `claude_test`).
+Entfernen: Artikel im ACP löschen (Papierkorb, dann endgültig), danach Medien 3–39 in der Medienliste löschen.
 Befund Stil: Tabellenkopf in Artikeln Kontrast 1,2 : 1 (README, „Stand auf der Testinstanz“). Behoben in Stil 1.0.5,
 auf der Testinstanz installiert 2026-12-14 20:33–20:35 UTC (Paket 14: 1.0.4 → 1.0.5, Freigabe „Ja“). Danach
 Tabellenkopf in Artikel 3–5 = 8,70 : 1 und QS als Gast 60/60 ohne Befund (`docs/release-notes.md`, 1.0.5).

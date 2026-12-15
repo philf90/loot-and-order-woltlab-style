@@ -24,11 +24,16 @@ bearbeitbar (wie die übrigen Inhalte unter `content/`).
 | `preview/template.html`, `preview/app.js` | Darstellung der Vorschau; aus ihr werden die Grafiken aufgenommen |
 | `*.html` | Editor-HTML für WoltLab 6.2.9; Bilder als Platzhalter `{{media:<datei>}}` |
 | `images/*.png` | 34 Grafiken (Übersicht, Karten, Phasen, Zeitleisten), 2× Pixeldichte, auf 256 Farben reduziert, zusammen 1,5 MB |
-| `manifest.json` | Kategorie, Titel, Teaser, Teaser-Bild (`image`) und je Bild Titel, Alternativtext und Bildunterschrift |
+| `teaser/*-teaser.jpg` | 3 Teaser-Bilder für Listen und Karten (1555 × 520, JPEG), aus Bildern des Projektverantwortlichen zugeschnitten mit `scripts/build-raid-teasers.py`; Abschnitt „Teaser-Bilder“ |
+| `manifest.json` | Kategorie, Titel, Teaser, Übersichtsgrafik (`image`), Teaser-Bild (`teaserImage`) und je Bild Titel, Alternativtext und Bildunterschrift |
 
 Erzeugen: `node scripts/build-raid-articles.cjs`. Das Skript braucht Playwright mit Chromium, `python3` mit Pillow und
 Netzzugang zu Google Fonts (Cinzel, Inter in den Grafiken). Zusätzlich schreibt es `build/raid-articles/preview.html`.
-Ein zweiter Lauf am 14.12.2026 ergab byte-gleiche Dateien (md5 aller 38 Ausgabedateien unverändert).
+Ein zweiter Lauf am 14.12.2026 ergab byte-gleiche Dateien (md5 aller 38 Ausgabedateien unverändert). Ein Lauf am
+15.12.2026 in einer neuen Sitzung ergab dagegen andere PNG-Dateien bei gleichem Inhalt: gleiche Bildgrößen, im Mittel
+0,04 % und höchstens 0,15 % der Pixel um mehr als 8/255 abweichend (Kantenglättung, Farbreduktion), HTML unverändert.
+Die Grafiken im Repository wurden deshalb nicht ersetzt; sie sind byte-gleich mit den Medien auf Testinstanz und
+Zielseite. Wer die Grafiken neu erzeugt, muss sie danach mit `LO_UPDATE=1` auch auf den Instanzen ersetzen.
 
 Die Vorschau entspricht dem privaten Vorschau-Artefakt, das der Projektverantwortliche am 14.12.2026 gesehen hat.
 
@@ -150,9 +155,9 @@ Kategorie werden benachrichtigt. Danach als Gast (nur lesend, jeder POST gesperr
 
 | Artikel | ID | Medien | Teaser-Bild | Status |
 |---|---:|---|---:|---|
-| Raid-Guide: Onyxias Hort (WoW Forever) | 3 | 3–5 | 3 | veröffentlicht 2026-12-14 |
-| Raid-Guide: Tiefengrabhügel (WoW Forever) | 4 | 6–18 | 6 | veröffentlicht 2026-12-14 |
-| Raid-Guide: Hyjalgipfel (WoW Forever) | 5 | 19–36 | 19 | veröffentlicht 2026-12-14 |
+| Raid-Guide: Onyxias Hort (WoW Forever) | 3 | 3–5, 39 | 39 (bis 15.12.: 3) | veröffentlicht 2026-12-14 |
+| Raid-Guide: Tiefengrabhügel (WoW Forever) | 4 | 6–18, 37 | 37 (bis 15.12.: 6) | veröffentlicht 2026-12-14 |
+| Raid-Guide: Hyjalgipfel (WoW Forever) | 5 | 19–36, 38 | 38 (bis 15.12.: 19) | veröffentlicht 2026-12-14 |
 
 Prüfung nur lesend (jede POST-Anfrage außer der Anmeldung blockiert):
 
@@ -185,9 +190,9 @@ auf der Zielseite anzulegen) mit demselben Skript, Konto `lao_bot`, `LO_POST_GAP
 
 | Artikel | ID | Medien | Teaser-Bild | Status |
 |---|---:|---|---:|---|
-| Raid-Guide: Tiefengrabhügel (WoW Forever) | 2 | 1–13 | 1 | veröffentlicht 2026-12-14 |
-| Raid-Guide: Hyjalgipfel (WoW Forever) | 3 | 14–31 | 14 | veröffentlicht 2026-12-14 |
-| Raid-Guide: Onyxias Hort (WoW Forever) | 4 | 32–34 | 32 | veröffentlicht 2026-12-14 |
+| Raid-Guide: Tiefengrabhügel (WoW Forever) | 2 | 1–13, 35 | 35 (bis 15.12.: 1) | veröffentlicht 2026-12-14 |
+| Raid-Guide: Hyjalgipfel (WoW Forever) | 3 | 14–31, 36 | 36 (bis 15.12.: 14) | veröffentlicht 2026-12-14 |
+| Raid-Guide: Onyxias Hort (WoW Forever) | 4 | 32–34, 37 | 37 (bis 15.12.: 32) | veröffentlicht 2026-12-14 |
 
 - **Bestand vorher (nur lesend):** Kategorie 6 = „Dungeons & Raids“, zwei Sprachen (Formular mit `isMultilingual=0`),
   Vorschaubilder mit den Standardgrößen (groß 1200 × 900, Seitenverhältnis bleibt), nur Artikel 1, keine Medien (die
@@ -210,9 +215,84 @@ auf der Zielseite anzulegen) mit demselben Skript, Konto `lao_bot`, `LO_POST_GAP
   - `check-frontend.cjs`: Dashboard, Artikelliste, Kategorie 6 und die drei Guides × 5 Breiten = 30 Läufe, 26 ohne
     Befund. Die 4 Befunde („Failed to load resource: net::ERR_FAILED“) stammen von den 4 gesperrten POSTs an die
     Hintergrund-Warteschlange, jeweils von genau der Seite mit dem Befund.
+- **Kategorieseite als Gast und angemeldet** (2026-12-15, `lao_bot`, eine Anmeldung, jeder weitere POST gesperrt, keiner
+  gesperrt außer einmal der Hintergrund-Warteschlange als Gast; 1440 px und iPhone 13):
+  - Beide Ansichten HTTP 200, „Dungeons & Raids“ unter Loot & Order › Artikel › Guides, 3 Karten (neueste zuerst:
+    Onyxia, Hyjal, Tiefengrabhügel), Teaser-Bilder geladen (Größe „medium“, 560 px), Teaser vollständig, Kartentitel
+    `#1E0E0A` auf Pergament `#DEBE90`, kein seitliches Scrollen, keine Skript- oder HTTP-Fehler.
+  - Nur angemeldet: „Artikel hinzufügen“, „Abonnieren“, „Alle als gelesen markieren“, Kontrollkästchen und
+    „Bearbeiten“ in der Listenleiste (Rechte von `lao_bot`; Ansicht als einfaches Mitglied nicht geprüft, kein
+    Testkonto auf der Zielseite).
+  - **Befund 1, Abzeichen „Neu“:** Für angemeldete Benutzer setzt der Core bei ungelesenen Artikeln das Abzeichen „Neu“
+    oben links auf das Teaser-Bild (`articleListItems.tpl`, `.entryCardList__item__badges`). Der Stil färbt es
+    `#1E0E0A` mit Schrift `#DEBE90` (Text 10,58 : 1, gut lesbar). Der Hintergrund der Übersichtsgrafiken ist aber
+    `#14100E`: Abzeichen zu Bild 1,01 : 1. Das Abzeichen hat dadurch keine sichtbare Kante, wirkt wie loses Wort und
+    verdeckt Beschriftungen der Grafik (Tiefengrabhügel: Kasten links oben; Hyjal: „DERGROVE“). Für Gäste erscheint es
+    nicht.
+  - **Befund 2, Bildausschnitt:** Der Core zeigt Kartenbilder 150 px hoch mit `object-fit: cover`
+    (`entryCardList.scss`). Bei 313 bzw. 330 px Breite sind von den Übersichtsgrafiken nur 66–73 % der Höhe sichtbar,
+    oben und unten fehlen Beschriftungen.
 
 Optional: In den Raid-Vorlagen (Paket Raids, `docs/raids-package.md`) den jeweiligen Artikel als Guide-Artikel
 eintragen.
+
+## Teaser-Bilder (15.12.2026)
+
+Anlass: Befund 2 auf der Kategorieseite der Zielseite (Übersichtsgrafik als Teaser-Bild zu stark beschnitten).
+
+**Herkunft:** drei Bilder des Projektverantwortlichen, mit ChatGPT erzeugt und am 15.12.2026 als Freigabelink
+bereitgestellt (Auftrag: „Kannst du dir drei Bilder unter … abrufen und für Befund 2 nutzen?“). Abgerufen im Browser in
+Originalgröße (PNG, 1555 × 1011); die Seite selbst liefert ohne JavaScript nur ein verkleinertes Vorschaubild
+(1200 × 630, JPEG). Die Originale liegen nicht im Repository.
+
+| Raid | Titel im Freigabelink | SHA-256 des Originals | Teaser-Datei | SHA-256 |
+|---|---|---|---|---|
+| Onyxias Hort | Onyxias Hort im Lavabann | `003c2450…0829883` | `onyxias-hort-teaser.jpg` (219 831 Byte) | `9c502d11…1c823` |
+| Hyjalgipfel | Hyjalgipfel: Das Heiligtum des Weltenbaums | `aaa49672…6fc62fb` | `hyjalgipfel-teaser.jpg` (290 640 Byte) | `dcdd5056…b04e2` |
+| Tiefengrabhügel | Tiefengrabhügel: Illidans versiegeltes Gefängnis | `83b06237…0e3675f` | `tiefengrabhuegel-teaser.jpg` (246 317 Byte) | `ba4132f2…d4a74` |
+
+Vollständige Prüfsummen der Originale stehen in `scripts/build-raid-teasers.py` (das Skript bricht bei Abweichung ab).
+
+**Zuschnitt:** volle Breite, Zeilen 170–690 (1555 × 520, 2,99 : 1), JPEG Qualität 88; zwei Läufe byte-gleich.
+Begründung aus Messungen auf der Zielseite (als Gast, nur GET):
+
+- Der Core zeigt Kartenbilder 150 px hoch mit `object-fit: cover`, mittig (`entryCardList.scss`), und lädt die
+  Vorschaugröße „medium“ (höchstens 560 × 420).
+- Kartenbreiten: Kategorie und Artikelliste 300–454 px, Dashboard-Box 288–477 px (1920/1440/1280/1024/768/390/360 px
+  Fensterbreite), also 1,9 : 1 bis 3,2 : 1.
+- In den Originalen steht der Raid-Name in Zeile 705–890 und „Loot & Order“ mit Wappen in Zeile 30–165. Unverändert
+  verwendet, würde der Name bei 399 und 477 px Breite angeschnitten (simuliert). Der Ausschnitt enthält deshalb nur die
+  Szene; den Raid-Namen zeigt die Karte direkt darunter als Titel. Der Schriftzug im Bild ist nicht das Original-Logo
+  und ist im Ausschnitt nicht enthalten.
+
+**Vorschau ohne Installation** (Zielseite als Gast, nur GET; die drei bisherigen Teaser-Bilder im Browser durch die
+neuen in Größe „medium“, 560 × 187, ersetzt): Kategorie und Dashboard bei 1920/1440/1280/1024/768/390/360 px, jeweils
+3 Karten, Bild 288–477 × 150 px, kein angeschnittener Text; Drache, Heiligtum und Tor stehen bei allen Breiten im
+Ausschnitt.
+
+**Befund 1 bleibt:** Das Abzeichen „Neu“ (`#1E0E0A`) hebt sich auch von den neuen Bildern nur schwach ab (Mittelwert
+unter dem Abzeichen, je nach Breite 1,14–3,91 : 1); es verdeckt aber keine Schrift mehr. Abhilfe nur im Stil.
+
+**Einspielen:** `create-raid-articles.cjs` lädt `teaserImage` mit hoch und setzt es als Teaser-Bild; vorhandene
+Artikel mit `LO_UPDATE=1` (Inhalt bleibt gleich, Status bleibt). Freigabe „Ja, erst Testinstanz, dann Zielseite“:
+
+| Instanz | Zeit (UTC) | Konto | Medien | Artikel → Teaser-Bild | Anfragen |
+|---|---|---|---|---|---|
+| Testinstanz | 15.12. 04:47–04:51 | `claude_test` | 37 Tiefengrabhügel, 38 Hyjal, 39 Onyxia | 4 → 37, 5 → 38, 3 → 39 | 10 POST, alle HTTP 200 bzw. Upload erfolgreich, keine WAF-403 |
+| Zielseite | 15.12. 04:53–04:58 | `lao_bot` | 35 Tiefengrabhügel, 36 Hyjal, 37 Onyxia | 2 → 35, 3 → 36, 4 → 37 | 10 POST, alle HTTP 200 bzw. Upload erfolgreich, keine WAF-403 |
+
+Prüfung danach, auf beiden Instanzen gleich:
+
+- **Editor (nur lesend, angemeldet):** Teaser-Bild wie oben, kein Artikelbild, Status 1 (veröffentlicht), Kategorie,
+  Titel, Teaser und Text gleich den Dateien, Medien im Text vollständig und in Reihenfolge.
+- **Medien:** ausgelieferte Teaser-Dateien byte-gleich mit `teaser/*.jpg`; Vorschaugröße „medium“ 560 × 187.
+- **Karten als Gast** (jeder POST gesperrt): Kategorie 6, Artikelliste und Dashboard bei 1920/1440/1280/1024/768/390/360
+  px, je 3 Karten mit dem neuen Bild (288–477 × 150 px), geladen, kein seitliches Scrollen, keine Skript- oder
+  HTTP-Fehler (42 Seitenaufrufe je Instanz, 0 mit Befund).
+- **Artikelseiten als Gast**, 1440 px und iPhone 13: Bilder 3/13/18 geladen mit Lightbox, Tabellenköpfe wie vorher,
+  keine Fehler.
+
+Die bisherigen Teaser-Bilder (Übersichtsgrafiken) bleiben als Bilder im Artikeltext; es wurde nichts gelöscht.
 
 ## Inhalte, Quellen, Rechte
 
