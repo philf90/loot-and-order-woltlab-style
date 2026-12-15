@@ -2,15 +2,16 @@ R.push({
 id:'hyjalgipfel', name:'Hyjalgipfel', en:'Hyjal Summit', short:'Hyjalgipfel',
 lead:'Ein Raid für 20 Spieler auf dem Gipfel des Hyjal, nahe Nordrassil. Zuerst kommt Bandalar, dann drei Flügel mit je drei Bossen in beliebiger Reihenfolge. Sind alle drei geräumt, öffnet sich unter Bandalars Kreis der Weg in den Rootspire zu den letzten drei Bossen.',
 facts:[['20','Spieler'],['13','Bosse'],['60','Stufe'],['keine','Einstimmung'],['Mi 05:00','Reset (EU)']],
-status:'Stand 14.12.2026. Taktiken für alle 13 Bosse hat nur Conquest Capped (aktualisiert 13.12.). Warcraft Tavern deckt 8 Bosse ab. Elder Minderel, Tracker Stillwind, Council of Thorns, Nythus und The Wild King stützen sich damit im Kern auf eine einzige Quelle. Die Hotfixes vom 10. und 11.12. sind eingearbeitet. Keine Quelle nennt einen harten Enrage-Timer.',
+status:'Stand 14.12.2026. Taktiken für alle 13 Bosse hat nur Conquest Capped (aktualisiert 13.12.). Warcraft Tavern deckt 8 Bosse ab. Elder Minderel, Tracker Stillwind, Council of Thorns, Nythus und The Wild King stützen sich damit im Kern auf eine einzige Quelle. Die Hotfixes vom 10., 11. und 14.12. sind eingearbeitet. Keine Quelle nennt einen harten Enrage-Timer.',
 hero:'hy',
 overview:[
+ ['Bossbeute (Hotfix 14.12.)',`Blizzard hat den Großteil der Ausrüstungsbeute aus Bosskämpfen in Tiefengrabhügel, Hyjalgipfel und Onyxias Hort leicht verbessert.`],
  ['Anreise',`<ul><li><b>Flugpunkt:</b> Summit of Eternity (68,6 44,1).</li><li><b>Beim ersten Besuch:</b> Von Everlook nach Süden durch die Darkwhisper Gorge, dort den Flugpunkt Tainted Foothills (55,1 82,5) holen und weiterfliegen.</li><li><b>Eingang:</b> hinter dem Summit of Eternity, ca. 89,32 (WT) bzw. Portal bei 85,33 (CC). Man betritt den Raid am Rootspire, auf der Westseite.</li></ul>`],
  ['Aufbau',`<ul><li><b>Bandalar</b> (Eröffnung)</li><li><b>Undergrove</b> (Nord): Old Gloomlurker → Gharalis → Kathris</li><li><b>Verdant Labyrinth</b> (Ost): Ancient of Decay → Time-Lost Battalion → Sylvestris Dusksong</li><li><b>Südflügel</b> (Southern Peaks, verschneit): Anara Chillwind → Elder Minderel → Tracker Stillwind</li><li><b>Rootspire</b> (Finale, nach allen drei Flügeln): Council of Thorns → Nythus → The Wild King</li></ul>Am Ende jedes Flügels fliegt euch ein Summit Hippogryph zurück (WT).`],
  ['Gruppe',`Die Empfehlungen gehen auseinander: <b>2 Tanks, 4–5 Heiler</b>, der Rest Schaden (WT 2/5/14 mit Rechenfehler, AG 2/4/14, wowforevertalent 2–3/4–5). Mehr Tanks brauchen <b>Council of Thorns</b> (4) und <b>Elder Minderel</b> (3 sind bequem).`],
  ['Resistenzen &amp; Bannungen',`<ul><li><b>Naturresistenz:</b> Bandalar, Ancient of Decay, Old Gloomlurker, Sylvestris, The Wild King.</li><li><b>Schattenresistenz:</b> Kathris, Anara (WT).</li><li><b>Bannungen:</b> Mehrere Bosse brauchen Magie-, Fluch-, Gift- und Krankheitsbannung, siehe die einzelnen Bosse.</li></ul>`],
  ['Fläschchen',`Vier neue Fläschchen, jeweils +30 Ausdauer, 2 Std. Dazu nur in Mount Hyjal, Hyjalgipfel und Tiefengrabhügel ein Bonus von 2 %:<ul><li>Natural Accuracy: Trefferchance</li><li>Natural Aggression: kritischer Treffer</li><li>Natural Precision: wird seltener ausgewichen bzw. pariert</li><li>Natural Swiftness: Tempo</li></ul>Weltbuffs fallen beim Betreten ab (Hotfix 23.11.).`],
- ['Schwerste Bosse',`Die höchsten Wipe-Raten haben laut Conquest Capped (Logs) <b>Anara</b>, <b>Council of Thorns</b>, <b>The Wild King</b> und <b>Kathris</b>. Frostyboost nennt Anara die erste große Hürde. Trash: Die meisten Gegner sind Elite. Die Fischgruppen bei Gharalis (je ~4) treffen am härtesten (CC).`]
+ ['Schwerste Bosse',`Die höchsten Wipe-Raten haben laut Conquest Capped (Logs) <b>Anara</b>, <b>Council of Thorns</b>, <b>The Wild King</b> und <b>Kathris</b>. Frostyboost nennt Anara die erste große Hürde. Trash: Die meisten Gegner sind Elite. Conquest Capped beschreibt die Fischgruppen bei Gharalis (je ~4) als besonders gefährlich. Hotfix vom 14.12.: Blizzard hat die Nahkampfstärke der Underdusk Frenzies deutlich gesenkt. Einen Zahlenwert nennt Blizzard nicht.`]
 ],
 bosses:[
 { id:'bandalar', name:'Bandalar', sub:'Summit Guardian · Eröffnungsboss auf dem Rootspire',
@@ -296,6 +297,7 @@ bosses:[
  src:['CC-WK','AG','FB','BZ-1012','WW']}
 ],
 sources:[
+ ['BLZ-1214','Blizzard – WoW Forever Hotfixes, 14.12.2026','https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-14-2026','offiziell'],
  ['WT','Warcraft Tavern – Hyjal Summit Raid Guide (Luxrah)','https://www.warcrafttavern.com/forever/guides/hyjal-summit/','Aufbau, Gruppe'],
  ['WT-BA','Warcraft Tavern – Bandalar','https://www.warcrafttavern.com/forever/guides/bandalar/',''],
  ['WT-AD','Warcraft Tavern – Ancient of Decay','https://www.warcrafttavern.com/forever/guides/ancient-of-decay/',''],

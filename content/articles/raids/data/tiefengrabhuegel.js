@@ -2,9 +2,10 @@ R.push({
 id:'tiefengrabhuegel', name:'Tiefengrabhügel', en:'The Barrow Deeps', short:'Tiefengrabhügel',
 lead:'Ein uraltes Gefängnis unter Kalimdor und die Wächterinnen, die es bewachen: Hier saß Illidan zehntausend Jahre ein. Zehn Spieler, acht Bosse, drei Eingänge. Die letzten drei Bosse liegen hinter einer verschlossenen Tür.',
 facts:[['10','Spieler'],['8','Bosse'],['60','Stufe'],['keine','Einstimmung'],['Mi 05:00','Reset (EU)']],
-status:'Stand 14.12.2026. Die Bosse 1–5 sind gut belegt, mehrere unabhängige Guides stimmen überein. Die Bosse 6–8 hatte bis 14.12., 18:03 UTC, noch niemand besiegt: Für sie gibt es nur Fähigkeiten aus den Spieldateien (eine Fanseite), keine erprobte Taktik. Der Hotfix vom 10.12. ist eingearbeitet.',
+status:'Stand 14.12.2026. Die Bosse 1–5 sind gut belegt, mehrere unabhängige Guides stimmen überein. Für die Bosse 6–8 waren bis 14.12., 18:03 UTC, keine Kills öffentlich dokumentiert: Für sie gibt es nur Fähigkeiten aus den Spieldateien (eine Fanseite), keine erprobte Taktik. Die Hotfixes vom 10. und 14.12. sind eingearbeitet.',
 hero:'bd',
 overview:[
+ ['Bossbeute (Hotfix 14.12.)',`Blizzard hat den Großteil der Ausrüstungsbeute aus Bosskämpfen in Tiefengrabhügel, Hyjalgipfel und Onyxias Hort leicht verbessert.`],
  ['Eingänge',`<ul><li><b>Winterquell:</b> Ruinen von Kel'Theril, südlich des Kel'Theril-Sees (ca. 51,47 laut WT; 50,47 laut TF). Hier triffst du zuerst <b>Chillhowl</b>.</li><li><b>Hyjal:</b> Tainted Foothills, ca. 70,62 (WT, TF, CC). Hier triffst du zuerst <b>Well of Sorrow</b>, laut Kami den schwersten offenen Boss. Kami rät deshalb zum Weg über Winterquell.</li><li><b>Schwarzschlundfeste:</b> Portal hinter dem Endboss des Dungeons, Varrox Bleakhoof.</li></ul>`],
  ['Reihenfolge',`Es gibt <b>keine feste Reihenfolge</b>. Die fünf offenen Bosse sind frei wählbar (CC), und die Nummerierung im Spiel ist nur ein Listenindex (TS). Die meisten Guides führen sie so: Chillhowl, Elder Tangleclaw, Khalith, Well of Sorrow, Amethrax. Danach folgen hinter der Tür Del'lynar Songwood, Ravus &amp; Darlissa und Sonya Darkhallow, vermutlich der Endboss. warcraft.wiki.gg nennt eine andere Reihenfolge.`],
  ['Tür zum Gefängnis Vord\'anaar',`<ol><li>Jeder der ersten fünf Bosse lässt einen <b>Corrupted Shard</b> fallen.</li><li>Die fünf Splitter werden zum <b>Corrupted Gemstone</b> („Verderbter Edelstein“) kombiniert.</li><li>Den Edelstein bringst du zu <b>Thera Duskwhisper</b> am Kel'Theril-See (52,89 40,38).</li><li>Es folgt die Quest <b>„Secret of the Barrow Deeps“</b>: 2× Arcanitbarren, 1× Große ewige Essenz und <b>Intricate Filigree</b>. Das Filigree verkauft Nelanna Keeneye, Rüstmeisterin der Watchers, ab <b>Wohlwollend</b>.</li></ol>Laut Method deutet der Questtext an, dass man dafür die <b>Brooch of the Wardens</b> erhält, den Schlüssel zur Tür. Belegt ist das nicht, und ob noch weitere Schritte folgen, war am 12.12. unbekannt. Trash gibt Ruf bis Freundlich, danach zählen Unsullied Owl Statuettes vom Trash (CC).`],
@@ -120,7 +121,7 @@ bosses:[
 
 { id:'well', name:'Well of Sorrow', sub:'Wasserelementar im verderbten Mondbrunnen · Boss 1 über Hyjal',
  meta:{diff:'4/5',dur:'3–4 min',comp:[1,2,7],enr:'4:00 (fast immer Wipe)'}, ev:'gut',
- intro:'Ein reines DPS-Rennen gegen einen stationären Boss, vergleichbar mit Vaelastrasz. Power Overwhelming gibt kostenloses Zaubern und Tempo, kostet aber Gesundheit. Die Stapel lassen sich in den Pfützen der Corrupted Tears abbauen. Nach 4:00 rastet der Brunnen aus, und das bedeutet fast immer den Wipe.',
+ intro:'Ein reines DPS-Rennen gegen einen stationären Boss, vergleichbar mit Vaelastrasz. Power Overwhelming gibt kostenloses Zaubern und Tempo, kostet aber Gesundheit. Die Stapel lassen sich in den Pfützen der Corrupted Tears abbauen. Nach 4:00 rastet der Brunnen aus, und das bedeutet fast immer den Wipe. Hotfix vom 14.12.: Ein Fehler ist behoben, der das Zaubern bei gleichzeitig aktivem Power Overwhelming und Clearcasting verhinderte. Power Overwhelming lässt sich außerdem nicht mehr aus der Raidinstanz mitnehmen.',
  flow:[
   ['Pull','Den Boss nehmen nur einen Tank, der immer in Nahkampfreichweite bleibt. Ist dort niemand, wirkt der Brunnen <b>Violent Swell</b> auf den ganzen Raid.'],
   ['ab ~0:11, alle 30 s','<b>Power Overwhelming</b> auf 3 Spieler. Sie halten 8 m Abstand zu anderen und nutzen die Stapel so lange, wie die Heiler mithalten.'],
@@ -154,7 +155,7 @@ bosses:[
   h:['Merciless Flood (alle 28 s) vorab einplanen und den Raid vorher hochziehen.','Hast du Power Overwhelming, heilst du kostenlos: so lange halten, wie es der Puls zulässt.','Die Pulse der PO-Träger wachsen mit den Stapeln. Bei ~18 Stapeln den Abbau ansagen.','Unter 30 % kommt der volle Schaden ohne Abbau: Heil-Cooldowns aufheben.'],
   d:['Der Kampf ist ein DPS-Rennen bis 4:00. PO bedeutet kostenlose Zauber und +3 % Tempo je Stapel, also lange halten.','Mit PO 8 m Abstand zu anderen halten.','Tears 8–10 m auseinander töten, sonst verschmelzen die Pfützen.','Unter 30 % nicht mehr abbauen, alle Cooldowns zünden. Krieger setzen Hinrichten mit hohen Stapeln ein.']},
  diff:['Ressourcen: Laut Method und der CC-Tabelle kosten Mana, Wut und Energie nichts. Ein Hinweis bei CC und ein Blizzard-Forenbeitrag sagen, Wut und Energie würden weiter verbraucht.','Leben: CC ~800.000 (nach Hotfix), Kami ~1 Mio. (vor Hotfix).'],
- src:['M-WS','CC-WS','TF-WS','WT-WS','KAMI','BLZ-HF']},
+ src:['M-WS','CC-WS','TF-WS','WT-WS','KAMI','BLZ-HF','BLZ-1214']},
 
 { id:'amethrax', name:'Amethrax', sub:'Stein- und Amethystriese der Kristallhöhle',
  meta:{diff:'3/5',dur:'3–5 min',comp:[2,2,6],enr:'Soft-Enrage (Kristalle)'}, ev:'gut',
@@ -224,6 +225,7 @@ bosses:[
  roles:null, src:['TF-SD','WFP','WIKI-I']}
 ],
 sources:[
+ ['BLZ-1214','Blizzard – WoW Forever Hotfixes, 14.12.2026','https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-14-2026','offiziell'],
  ['BLZ','Blizzard News – WoW Forever: Raids go live December 9','https://news.blizzard.com/en-us/article/24320506/world-of-warcraft-forever-raids-go-live-december-9','offiziell; Größe, Eingänge, Reset'],
  ['BLZ-HF','Blizzard-Forum – WoW Forever Raid Adjustments, 10.12.2026 (Kaivax)','https://us.forums.blizzard.com/en/wow/t/wow-forever-raid-adjustments-%E2%80%93-december-10/2446356','offiziell; Hotfix'],
  ['M-CH','Method – Chillhowl (Celz, 10.12.2026)','https://www.method.gg/wow-forever/raids/the-barrow-deeps/chillhowl',''],
