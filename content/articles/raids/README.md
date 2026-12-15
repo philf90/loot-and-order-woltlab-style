@@ -24,7 +24,7 @@ bearbeitbar (wie die übrigen Inhalte unter `content/`).
 | `preview/template.html`, `preview/app.js` | Darstellung der Vorschau; aus ihr werden die Grafiken aufgenommen |
 | `*.html` | Editor-HTML für WoltLab 6.2.9; Bilder als Platzhalter `{{media:<datei>}}` |
 | `images/*.png` | 34 Grafiken (Übersicht, Karten, Phasen, Zeitleisten), 2× Pixeldichte, auf 256 Farben reduziert, zusammen 1,5 MB |
-| `teaser/*-teaser.jpg` | 3 Teaser-Bilder für Listen und Karten (2172 × 724, 3 : 1, JPEG), aus Bildern des Projektverantwortlichen umgewandelt mit `scripts/build-raid-teasers.py`; Abschnitt „Teaser-Bilder“, zweite Fassung |
+| `teaser/*-teaser.jpg` | 3 Teaser-Bilder für Listen und Karten (2172 × 724, 3 : 1, JPEG), aus Bildern des Projektverantwortlichen umgewandelt mit `scripts/build-raid-teasers.py`; Abschnitt „Teaser-Bilder“, dritte Fassung |
 | `manifest.json` | Kategorie, Titel, Teaser, Übersichtsgrafik (`image`), Teaser-Bild (`teaserImage`) und je Bild Titel, Alternativtext und Bildunterschrift |
 
 Erzeugen: `node scripts/build-raid-articles.cjs`. Das Skript braucht Playwright mit Chromium, `python3` mit Pillow und
@@ -328,7 +328,7 @@ Schriftzug im Bild.
 - **Befund A (kosmetisch):** Der Schriftzug „Loot & Order“ steht im Bild ganz oben (über der sicheren Zone y ≥ 20 bei
   dieser Größe). In der 477-px-Karte (Dashboard bei 1920 und 1440 px) schneidet der Core 4,5 px oben ab, also die
   Oberkanten der Buchstaben. Bei 452/454 px ist es rechnerisch weniger als 1 px, darunter nichts. Abhilfe nur über
-  ein Bild mit mehr Rand über dem Schriftzug.
+  ein Bild mit mehr Rand über dem Schriftzug. **Behoben mit der dritten Fassung** (unten).
 
 **Eingespielt** mit `create-raid-articles.cjs`:
 - Ablauf:
@@ -389,6 +389,61 @@ Prüfung danach, als Gast (nur GET):
 - **Hinweis C (kosmetisch):** Die Navigation zeigt nur das mittlere Quadrat des 3 : 1-Bildes (Core: Miniatur tiny,
   mittiger Zuschnitt). Der Raid-Name ist breiter als dieses Drittel und erscheint dort angeschnitten
   (z. B. „nyxias Hor“).
+
+### Dritte Fassung (15.12.2026, Befund A behoben)
+
+Auftrag: „Hier sind nochmal überarbeitete Teaser Bilder entsprechend dem Befund. … Bitte einspielen und die vorherigen
+ersetzen. Danach prüfen“. Der erste Link (Bibliotheksfreigabe) war hinter einer Cloudflare-Prüfung und wurde nicht
+abgerufen; der Projektverantwortliche hat danach einen Freigabelink geschickt („Hier die neuen Bilder“).
+
+**Herkunft:** wie bei der zweiten Fassung (ChatGPT, PNG je **2172 × 724**, im Browser in Originalgröße abgerufen,
+Originale nicht im Repository). Gleiche Szenen und Raid-Namen; der Schriftzug „Loot & Order“ steht tiefer.
+`scripts/build-raid-teasers.py` (neue Prüfsummen) wandelt unbeschnitten in JPEG um; zwei Läufe byte-gleich.
+
+| Raid | Titel im Freigabelink | SHA-256 des Originals | Teaser-Datei | SHA-256 |
+|---|---|---|---|---|
+| Onyxias Hort | Fantasybanner mit Onyxias Hort | `67306eee…b1e06` | `onyxias-hort-teaser.jpg` (349 677 Byte) | `98a0b3ef…88f0` |
+| Hyjalgipfel | Lumineuse Fantasy-Landschaft mit verschobenem Logo | `4b9a5b17…2991c8` | `hyjalgipfel-teaser.jpg` (431 540 Byte) | `b5543c60…c4ad` |
+| Tiefengrabhügel | Magisches Tiefengrabhügel-Festungsbanner | `8c6afcfa…eed3740` | `tiefengrabhuegel-teaser.jpg` (401 868 Byte) | `184c6185…4ed5` |
+
+Alternativtexte unverändert (Inhalt der Bilder gleich); die Medien wurden deshalb nicht neu beschrieben.
+
+**Befund A, gemessen** (Originalpixel, 2172 × 724). In der 477-px-Karte schneidet der Core oben rund 21,7 px ab
+(Abschnitt „Zweite Fassung“). Erste Zeile der Buchstaben (Gold, „LOOT“):
+
+| Raid | Buchstaben ab y | Abstand zur Schnittgrenze | in der 477-px-Karte |
+|---|---|---|---|
+| Onyxias Hort | 48 | 26 px | 5,8 CSS-px unter dem Kartenrand |
+| Hyjalgipfel | 74 | 52 px | 11,5 CSS-px |
+| Tiefengrabhügel | 64 | 42 px | 9,3 CSS-px |
+
+- Vorher (zweite Fassung) lagen die Oberkanten der Buchstaben innerhalb der abgeschnittenen Zeilen.
+- Abgeschnitten werden jetzt nur die dünnen Rahmenlinien am oberen Bildrand (y 16–20).
+- **Hinweis D (kosmetisch):** Bei Onyxias Hort reicht die Spitze des Wappens schon im Original bis an den oberen
+  Bildrand (erste rote Zeile y = 0); in der 477-px-Karte fehlen davon zusätzlich die obersten 21,7 px. Bei
+  Tiefengrabhügel beginnt das Wappen bei y = 22, bei Hyjalgipfel bei y = 32.
+
+**Eingespielt** mit `create-raid-articles.cjs` (`LO_MEDIA_SIZE=original`, `LO_POST_GAP_MS=20000`): Dateien ersetzt
+(`replaceFile`, IDs bleiben, alle Vorschaugrößen neu); Artikel nicht gespeichert.
+
+| Instanz | Zeit (UTC) | Konto | Medien | Anfragen |
+|---|---|---|---|---|
+| Testinstanz | 15.12. 07:17–07:18 | `claude_test` | 37, 38, 39 ersetzt | 4 POST: Anmeldung HTTP 200, 3 × Hochladen erfolgreich |
+| Zielseite | 15.12. 07:21–07:22 | `lao_bot` | 35, 36, 37 ersetzt | 4 POST wie oben |
+
+**Prüfung danach**, auf beiden Instanzen gleich (als Gast, nur GET, jeder POST gesperrt):
+- **Dateien:** Original byte-gleich mit `teaser/*.jpg`; tiny 144 × 144, medium 560 × 187, large 1200 × 400, alle
+  HTTP 200.
+  - Abweichung zur zweiten Fassung im Mittel 7–17 Tonwerte je Kanal, also neu erzeugt. medium weicht von der lokal
+    verkleinerten neuen Fassung 2,9–4,6 Tonwerte ab (JPEG, anderes Verkleinern).
+  - Die Vorschaugrößen der Zielseite sind byte-gleich mit denen der Testinstanz.
+- **Karten:** Kategorie 6, Artikelliste und Dashboard bei 1920/1440/1280/1024/768/390/360 px: je 3 Karten mit
+  Bild 560 × 187, 288–477 × 150 px; 63 Kartenbilder je Instanz, 0 Seiten mit Befund.
+  - Sichtprüfung der 477-px-Karten (Dashboard 1440 px): Schriftzug vollständig sichtbar.
+- **og:image** der drei Artikel: Teaser-Medium, large, 1200 × 400.
+- **Artikelseiten**, 1440 px und iPhone 13: Bilder 3/13/18 geladen, kein seitliches Scrollen, keine Fehler.
+- **Vor/Zurück-Navigation:** wie nach Befund B; Bilder tiny HTTP 200, 144 × 144, angezeigt 96 × 96.
+  Hinweis C besteht weiter (mittleres Quadrat, Raid-Name angeschnitten, z. B. „…fengrabhü…“).
 
 ## Inhalte, Quellen, Rechte
 

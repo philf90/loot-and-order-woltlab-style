@@ -6,9 +6,11 @@
 Erwartet im Verzeichnis onyxias-hort.png, hyjalgipfel.png und tiefengrabhuegel.png (je 2172 x 724, Prüfsummen unten)
 und schreibt content/articles/raids/teaser/<id>-teaser.jpg.
 
-Zweite Fassung (2026-12-15): Die Originale sind schon im empfohlenen Format 3 : 1 (docs/article-images.md) mit
-Raid-Name unten mittig und Schriftzug "Loot & Order" oben mittig. Sie werden unbeschnitten nur nach JPEG umgewandelt.
-Der Raid-Name liegt in jeder gemessenen Karte (288-477 x 150 px, object-fit: cover) im sichtbaren Bereich.
+Dritte Fassung (2026-12-15): Die Originale sind schon im empfohlenen Format 3 : 1 (docs/article-images.md) mit
+Raid-Name unten mittig und Schriftzug "Loot & Order" oben mittig, der Schriftzug gegenüber der zweiten Fassung tiefer
+(Befund A). Sie werden unbeschnitten nur nach JPEG umgewandelt. Raid-Name und Schriftzug liegen in jeder gemessenen
+Karte (288-477 x 150 px, object-fit: cover) im sichtbaren Bereich.
+Zweite Fassung (gleiches Format, Schriftzug am oberen Rand): Git-Verlauf bis Commit b3f05fb.
 Erste Fassung (1555 x 1011, Ausschnitt Zeilen 170-690 ohne Schrift): Git-Verlauf bis Commit 5a7d70a.
 """
 import hashlib
@@ -20,9 +22,9 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'content', 'articles', 'raids', 'teaser')
 SOURCES = {
-    'onyxias-hort': '6d52d9912684ecba75cfa66062101109baa631ecd86ffc2bd0057f1922329b26',
-    'hyjalgipfel': 'c71c50627010a6bde47f756c21d1838d13642d37b846f464a24c51ee411db747',
-    'tiefengrabhuegel': '67f2dfa8d1ba84addc0852f6329883bd798cddd4209bba72899562b79e27f759',
+    'onyxias-hort': '67306eee6801d09ec26fc6adbdc91d9b5adbfeb407a3a97c16675fae1b0b1e06',
+    'hyjalgipfel': '4b9a5b179a40e78f07de7dd3c016200a0f3fc584938bfe21c05a9b19f52991c8',
+    'tiefengrabhuegel': '8c6afcfa283495700c67f052eb38b4f3557512620a6297b4626400555eed3740',
 }
 SIZE = (2172, 724)
 
