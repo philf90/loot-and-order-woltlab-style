@@ -138,3 +138,22 @@
 .entry.article > .entry__content a:has(img) {
 	text-decoration: none;
 }
+
+// Plaketten auf dem Kartenbild (1.0.6): Core legt „Neu“, „Nicht veröffentlicht“ und „Gelöscht“ absolut auf das
+// Teaserbild (entryCardList.scss: .entryCardList__item__badges, left/top 10px, Abstand 3px). Auf Pergament ist die
+// Plakette dunkel ($lo-parchment-ink, Schrift $lo-parchment-bg, 10,58 : 1) und verschwand auf dunklen Bildern (lokal
+// an den Raid-Teasern gemessen: 56–97 % der Randpixel unter 3 : 1, Minimum 1,00 : 1). Abhilfe: 2px Ring in der
+// Schriftfarbe der Plakette (--color, gilt auch für .red/.green) und 1px Tintenring außen. Gegen eine beliebige
+// Bildfarbe ist das größere der Verhältnisse heller Ring / dunkler Rand mindestens die Wurzel aus hell : dunkel:
+// Pergament ≥ 3,25 : 1, Grün/Rot ≥ 4,1 : 1 (Paare „Artikelkarte: Plakette auf Bild“ in scripts/check-contrast.py).
+// Abstand 3px + 2 × 3px Ring, damit sich die Ringe gestapelter Plaketten nicht berühren. Gilt für alle Kartenlisten
+// (Artikelliste, Kategorie, Box „Artikel“).
+.entryCardList__item__badges {
+	gap: 9px;
+}
+
+.entryCardList__item__badges > .badge {
+	box-shadow:
+		0 0 0 2px var(--color),
+		0 0 0 3px $lo-parchment-ink;
+}

@@ -158,6 +158,12 @@ PAIRS = [
     ("$lo-parchment", "$lo-steel", T, "Box auf Pergament: Rang-Plakette"),
     # 1.0.5: Tabellenkopf im Artikel (Pergamentblatt) wie im Beitrag
     ("$lo-parchment", "$lo-steel", T, "Artikel: Tabellenkopf"),
+    # 1.0.6: Plakette auf dem Kartenbild, 2px Ring in Schriftfarbe (--color) und 1px Tintenring außen. Gegen eine
+    # beliebige Bildfarbe ist das größere der Verhältnisse (heller Ring, dunkler Rand) mindestens die Wurzel aus
+    # hell : dunkel; ≥ 3 : 1 verlangt daher ≥ 9 : 1. Grün/Rot: --color der Core-Klassen (ui/badge.scss).
+    ("$lo-parchment-bg", "$lo-parchment-ink", 9.0, "Artikelkarte: Plakette auf Bild (Ring : Tinte, Soll √9 = 3)"),
+    ("#eeffee", "$lo-parchment-ink", 9.0, "Artikelkarte: Plakette .green auf Bild (Ring : Tinte)"),
+    ("#ffeeee", "$lo-parchment-ink", 9.0, "Artikelkarte: Plakette .red auf Bild (Ring : Tinte)"),
     # 1.0.3: Überschriften im Boxinhalt (Kartentitel der Core-Box „Artikel“), --wcfContentHeadline* in lo-box-parchment
     ("$lo-parchment-ink", "$lo-parchment-bg", T, "Box auf Pergament: Überschrift/Kartentitel"),
     ("$lo-parchment-link", "$lo-parchment-bg", T, "Box auf Pergament: Kartentitel :hover"),
