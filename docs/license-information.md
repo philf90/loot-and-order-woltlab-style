@@ -35,6 +35,17 @@ Bilder zeigen Horde-Banner (Marke von Blizzard) wie die übrigen Grafiken der Ho
 Fan-Art-/Markenprüfung V8 entsprechend. Der Schriftzug „Loot & Order“ der Originale ist nicht das Gildenlogo und ist im
 Ausschnitt nicht enthalten.
 
+**Teaser-Bilder, zweite Fassung (2026-12-15):** Seit 06:14 UTC ersetzen drei neue Bilder des Inhabers die erste
+Fassung (Auftrag „Hier sind 3 neue teaser Bilder. Bitte die alten ersetzen …“). Auch sie sind mit ChatGPT erzeugt und
+kein Paketinhalt. Sie werden unbeschnitten verwendet und enthalten den Raid-Namen und einen Schriftzug
+„Loot & Order“ mit Wappen. Der Schriftzug ist eine Bilderzeugung, nicht das Gildenlogo des Stils; das Logo selbst
+bleibt unverändert. Die Bilder zeigen Szenen aus World of Warcraft; V8 gilt entsprechend. Herkunft und Prüfsummen:
+`content/articles/raids/README.md`, Abschnitt „Zweite Fassung“.
+
+**Teaser-Bilder, dritte Fassung (2026-12-15):** Seit 07:17 UTC (Testinstanz) bzw. 07:21 UTC (Zielseite) ersetzen
+überarbeitete Bilder des Inhabers die zweite Fassung: gleiche Szenen, Schriftzug tiefer gesetzt. Herkunft, Rechtelage
+und Hinweise wie bei der zweiten Fassung. Prüfsummen: `content/articles/raids/README.md`, Abschnitt „Dritte Fassung“.
+
 **Rollen-Symbole (Roster 0.9.0, 2026-12-11):** `assets/icons/roles/{tank,healer,dps}-{16x16,32x32,48x48,64x64}.png`,
 vom Inhaber „selbst erstellt“ (Aussage vom 2026-12-11) und mit Commit `bf72c2d` hochgeladen. Die Größen 32 und 64 px
 liegen byte-gleich im Roster-Paket (`images/lootandorder/roles/`, `dps` als `damage`) und gelten nach LICENSE Teil 2

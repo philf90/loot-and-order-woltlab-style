@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Teaser-Bilder der Raid-Guides aus den Bildern des Projektverantwortlichen zuschneiden.
+"""Teaser-Bilder der Raid-Guides aus den Bildern des Projektverantwortlichen erzeugen.
 
     python3 -I scripts/build-raid-teasers.py <verzeichnis-mit-originalen>
 
-Erwartet im Verzeichnis onyxias-hort.png, hyjalgipfel.png und tiefengrabhuegel.png (je 1555 x 1011, Prüfsummen unten)
+Erwartet im Verzeichnis onyxias-hort.png, hyjalgipfel.png und tiefengrabhuegel.png (je 2172 x 724, Prüfsummen unten)
 und schreibt content/articles/raids/teaser/<id>-teaser.jpg.
 
-Zuschnitt: volle Breite, Zeilen 170-690 (2,99 : 1). Die Artikelkarten des Core zeigen das Bild 150 px hoch mit
-object-fit: cover, gemessen 288-477 px breit (1,9 : 1 bis 3,2 : 1). Der Raid-Name steht in den Originalen in Zeile
-705-890 und der Schriftzug "Loot & Order" mit Wappen in Zeile 30-165; beides würde bei breiten Karten angeschnitten.
-Der Ausschnitt enthält nur die Szene; den Raid-Namen zeigt die Karte als Titel darunter.
+Dritte Fassung (2026-12-15): Die Originale sind schon im empfohlenen Format 3 : 1 (docs/article-images.md) mit
+Raid-Name unten mittig und Schriftzug "Loot & Order" oben mittig, der Schriftzug gegenüber der zweiten Fassung tiefer
+(Befund A). Sie werden unbeschnitten nur nach JPEG umgewandelt. Raid-Name und Schriftzug liegen in jeder gemessenen
+Karte (288-477 x 150 px, object-fit: cover) im sichtbaren Bereich.
+Zweite Fassung (gleiches Format, Schriftzug am oberen Rand): Git-Verlauf bis Commit b3f05fb.
+Erste Fassung (1555 x 1011, Ausschnitt Zeilen 170-690 ohne Schrift): Git-Verlauf bis Commit 5a7d70a.
 """
 import hashlib
 import os
@@ -20,12 +22,11 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'content', 'articles', 'raids', 'teaser')
 SOURCES = {
-    'onyxias-hort': '003c24503a0be36bb59217d00d77bbe9028ff3228b0be7126fe6756000829883',
-    'hyjalgipfel': 'aaa4967241857b0606fdb60e8365114860977528299c7c12826ad9cee6fc62fb',
-    'tiefengrabhuegel': '83b0623748eacd6a2602a3069b159b19469eff94cba854357423557a50e3675f',
+    'onyxias-hort': '67306eee6801d09ec26fc6adbdc91d9b5adbfeb407a3a97c16675fae1b0b1e06',
+    'hyjalgipfel': '4b9a5b179a40e78f07de7dd3c016200a0f3fc584938bfe21c05a9b19f52991c8',
+    'tiefengrabhuegel': '8c6afcfa283495700c67f052eb38b4f3557512620a6297b4626400555eed3740',
 }
-SIZE = (1555, 1011)
-BOX = (0, 170, 1555, 690)
+SIZE = (2172, 724)
 
 
 def main():
@@ -42,7 +43,7 @@ def main():
         if im.size != SIZE:
             sys.exit(f'{src}: {im.size}, erwartet {SIZE}')
         dst = os.path.join(OUT, rid + '-teaser.jpg')
-        im.crop(BOX).save(dst, 'JPEG', quality=88, optimize=True, progressive=True)
+        im.save(dst, 'JPEG', quality=88, optimize=True, progressive=True)
         print(dst, os.path.getsize(dst), 'Byte')
 
 

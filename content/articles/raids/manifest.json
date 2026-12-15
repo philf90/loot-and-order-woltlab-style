@@ -13,7 +13,7 @@
         "file": "tiefengrabhuegel-teaser.jpg",
         "dir": "teaser",
         "title": "Tiefengrabhügel – Teaser",
-        "alt": "Ein mit Ketten verschlossenes Tor zwischen zwei Statuen von Wächterinnen mit Gleven, hinter dem Tor ein grün leuchtender, gehörnter Dämon. Ringsum unterirdische Brücken, violette Flammen und Kristalle."
+        "alt": "Schriftzug „Tiefengrabhügel“ unter einem mit Ketten verschlossenen Tor zwischen zwei Statuen von Wächterinnen mit Mondsichelstäben, hinter dem Tor ein grün leuchtender, gehörnter Dämon. Ringsum unterirdische Brücken, violette Flammen und Kristalle; oben der Schriftzug „Loot & Order“ mit Wappen."
       },
       "bosses": [
         "Chillhowl",
@@ -116,7 +116,7 @@
         "file": "hyjalgipfel-teaser.jpg",
         "dir": "teaser",
         "title": "Hyjalgipfel – Teaser",
-        "alt": "Ein Heiligtum aus Steinbögen auf den Wurzeln eines riesigen Baums, ein Treppenweg mit Fackeln führt hinauf. Ringsum Wälder, Wasserfälle, Berge und Polarlicht."
+        "alt": "Schriftzug „Hyjalgipfel“ unter einem Heiligtum aus Steinbögen auf den Wurzeln eines riesigen Baums, ein Treppenweg mit Fackeln führt zu einer Gestalt mit Geweih hinauf. Ringsum Wälder, Wasserfälle, Berge, Mond und Polarlicht; oben der Schriftzug „Loot & Order“ mit Wappen."
       },
       "bosses": [
         "Bandalar",
@@ -254,7 +254,7 @@
         "file": "onyxias-hort-teaser.jpg",
         "dir": "teaser",
         "title": "Onyxias Hort – Teaser",
-        "alt": "Ein schwarzer Drache speit in einer Höhle Feuer über ein Lavafeld. Links stehen Drachkin mit Hellebarden, oben fliegt ein kleinerer Drache."
+        "alt": "Schriftzug „Onyxias Hort“ unter einem schwarzroten Drachen, der in einer Höhle Feuer über ein Lavafeld speit. Links stehen Drachkin mit Hellebarden, oben fliegt ein kleinerer Drache; oben der Schriftzug „Loot & Order“ mit Wappen."
       },
       "bosses": [
         "Onyxia"

@@ -65,6 +65,9 @@ Teaserbild 1555 × 520 entsteht also medium **560 × 187** (an den drei Raid-Tea
   Die Plaketten für Redakteure sind breiter.
 - **Mitte für die Navigation:** Der quadratische Ausschnitt der Navigation ist die mittlere Bildfläche, bei
   1200 × 400 also x 400–800.
+  - Schrift, die breiter ist, erscheint dort angeschnitten (so bei den Raid-Teasern, 2026-12-15).
+  - Die Navigation erscheint nur, wenn es in derselben Kategorie einen Artikel mit echt früherer oder späterer
+    Veröffentlichungszeit gibt (`ArticlePage`).
 - **Keine Schrift im Bild an den Rändern:** Bei schmalen Karten fehlen links und rechts je 18 % der Breite
   (Befund 2, 2026-12-15).
 
@@ -113,7 +116,8 @@ Folgerungen:
 - Das ist die Miniatur large in voller Breite. In der breitesten Spalte wird sie als 1000 × 400 angezeigt
   (1,2 Bildpixel je CSS-Pixel) und nirgends beschnitten.
 - Ein 3 : 1-Bild wie die Teaser geht auch: ebenfalls ohne Zuschnitt, nur flacher (höchstens 333 px).
-- Die Raid-Guides nutzen kein Artikelbild.
+- Die Raid-Guides nutzen ihr Teaser-Banner (3 : 1) seit 2026-12-15 auch als Artikelbild. Gemessen als Gast auf beiden
+  Instanzen: angezeigt wie in der Tabelle oben, ohne Zuschnitt (`content/articles/raids/README.md`).
 
 ## 4. Bilder im Text
 

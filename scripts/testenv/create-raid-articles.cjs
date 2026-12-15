@@ -210,9 +210,10 @@ async function articleIDs(page) {
     if (category !== manifest.category) throw new Error(`category "${category}", expected "${manifest.category}"`);
     await page.fill('#title0', article.title);
     await page.fill('#teaser0', article.teaser);
-    // Übersicht nur als Teaser-Bild (Listen, Boxen): als Artikelbild stünde sie zugeschnitten über dem Text und
-    // doppelt, weil sie auch im Inhalt steht (ViewableArticleContent::getTeaserImage() nutzt teaserImageID eigenständig)
-    await page.$eval('#imageID0', (e) => { e.value = ''; });
+    // Das Teaser-Banner (3 : 1) ist Teaser-Bild (Listen, Karten) und Artikelbild (über dem Text, in der höchstens
+    // 1000 px breiten Spalte ohne Zuschnitt, docs/article-images.md). Auftrag „Setze die Bilder auch als Artikel
+    // Bilder“ (2026-12-15); vorher leer, als das Teaser-Bild noch die Übersichtsgrafik aus dem Inhalt war.
+    await page.$eval('#imageID0', (e, v) => { e.value = v; }, String(state[teaserFile(article)].mediaID));
     await page.$eval('#teaserImageID0', (e, v) => { e.value = v; }, String(state[teaserFile(article)].mediaID));
     await page.waitForFunction(() => !!require('WoltLabSuite/Core/Component/Ckeditor').getCkeditorById('content0', false));
     await page.evaluate((h) => {

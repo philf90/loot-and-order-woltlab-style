@@ -24,7 +24,7 @@ bearbeitbar (wie die übrigen Inhalte unter `content/`).
 | `preview/template.html`, `preview/app.js` | Darstellung der Vorschau; aus ihr werden die Grafiken aufgenommen |
 | `*.html` | Editor-HTML für WoltLab 6.2.9; Bilder als Platzhalter `{{media:<datei>}}` |
 | `images/*.png` | 34 Grafiken (Übersicht, Karten, Phasen, Zeitleisten), 2× Pixeldichte, auf 256 Farben reduziert, zusammen 1,5 MB |
-| `teaser/*-teaser.jpg` | 3 Teaser-Bilder für Listen und Karten (1555 × 520, JPEG), aus Bildern des Projektverantwortlichen zugeschnitten mit `scripts/build-raid-teasers.py`; Abschnitt „Teaser-Bilder“ |
+| `teaser/*-teaser.jpg` | 3 Teaser-Bilder für Listen und Karten (2172 × 724, 3 : 1, JPEG), aus Bildern des Projektverantwortlichen umgewandelt mit `scripts/build-raid-teasers.py`; Abschnitt „Teaser-Bilder“, dritte Fassung |
 | `manifest.json` | Kategorie, Titel, Teaser, Übersichtsgrafik (`image`), Teaser-Bild (`teaserImage`) und je Bild Titel, Alternativtext und Bildunterschrift |
 
 Erzeugen: `node scripts/build-raid-articles.cjs`. Das Skript braucht Playwright mit Chromium, `python3` mit Pillow und
@@ -121,9 +121,11 @@ in Core-Dateien:
    mehreren Sprachen zum Auswahldialog um (`ArticleAddForm::readMultilingualSetting()`). Das Formular füllt:
    - Status „nicht veröffentlicht“ (`LO_PUBLICATION_STATUS`, Vorgabe 0)
    - Titel und Teaser aus `manifest.json`
-   - Teaser-Bild `teaserImageID[0]` = Übersichtsgrafik; das Artikelbild `imageID[0]` bleibt leer. Als Artikelbild
-     stünde die Übersicht zugeschnitten über dem Text und doppelt, weil sie auch im Inhalt steht. Listen und Boxen
-     zeigen das Teaser-Bild (`ViewableArticleContent::getTeaserImage()`).
+   - Teaser-Bild `teaserImageID[0]` und Artikelbild `imageID[0]` = Teaser-Banner (`teaser/*-teaser.jpg`, seit
+     2026-12-15). Listen und Boxen zeigen das Teaser-Bild (`ViewableArticleContent::getTeaserImage()`), die
+     Artikelseite das Artikelbild über dem Text. Ursprünglich war das Teaser-Bild die Übersichtsgrafik und das
+     Artikelbild leer (sie stünde sonst zugeschnitten und doppelt über dem Text); die Abschnitte unten halten den
+     jeweiligen Stand fest.
    - Inhalt über `getCkeditorById('content0').setHtml()`
 3. **Wiederaufnehmbar:**
    - Die Medien-IDs stehen in `build/raid-articles/media-<host>.json`.
@@ -239,6 +241,8 @@ eintragen.
 ## Teaser-Bilder (15.12.2026)
 
 Anlass: Befund 2 auf der Kategorieseite der Zielseite (Übersichtsgrafik als Teaser-Bild zu stark beschnitten).
+Erste Fassung 04:47–04:58 UTC (dieser Abschnitt); seit 06:14–06:22 UTC gilt die zweite Fassung (Abschnitt „Zweite
+Fassung“ unten).
 
 **Herkunft:** drei Bilder des Projektverantwortlichen, mit ChatGPT erzeugt und am 15.12.2026 als Freigabelink
 bereitgestellt (Auftrag: „Kannst du dir drei Bilder unter … abrufen und für Befund 2 nutzen?“). Abgerufen im Browser in
@@ -251,7 +255,7 @@ Originalgröße (PNG, 1555 × 1011); die Seite selbst liefert ohne JavaScript nu
 | Hyjalgipfel | Hyjalgipfel: Das Heiligtum des Weltenbaums | `aaa49672…6fc62fb` | `hyjalgipfel-teaser.jpg` (290 640 Byte) | `dcdd5056…b04e2` |
 | Tiefengrabhügel | Tiefengrabhügel: Illidans versiegeltes Gefängnis | `83b06237…0e3675f` | `tiefengrabhuegel-teaser.jpg` (246 317 Byte) | `ba4132f2…d4a74` |
 
-Vollständige Prüfsummen der Originale stehen in `scripts/build-raid-teasers.py` (das Skript bricht bei Abweichung ab).
+Vollständige Prüfsummen der Originale standen in `scripts/build-raid-teasers.py` bis Commit `5a7d70a` (das Skript bricht bei Abweichung ab).
 
 **Zuschnitt:** volle Breite, Zeilen 170–690 (1555 × 520, 2,99 : 1), JPEG Qualität 88; zwei Läufe byte-gleich.
 Begründung aus Messungen auf der Zielseite (als Gast, nur GET):
@@ -272,7 +276,7 @@ Ausschnitt.
 
 **Befund 1 bleibt:** Das Abzeichen „Neu“ (`#1E0E0A`) hebt sich auch von den neuen Bildern nur schwach ab (Mittelwert
 unter dem Abzeichen, je nach Breite 1,14–3,91 : 1); es verdeckt aber keine Schrift mehr. Abhilfe nur im Stil:
-Stil 1.0.6 (2026-12-15, lokal gebaut, auf der Testinstanz nur als Vorschau ohne Installation geprüft) setzt Plaketten
+Stil 1.0.6 (2026-12-15, veröffentlicht, auf Testinstanz und Zielseite installiert und geprüft) setzt Plaketten
 auf Kartenbildern mit hellem und dunklem Ring ab: gemessen mindestens 3,25 : 1 gegen das Bild, vorher 65–76 % der
 Randpixel unter 3 : 1 (`docs/release-notes.md`). Bildmaße für Teaser- und Artikelbilder:
 `docs/article-images.md`.
@@ -297,6 +301,178 @@ Prüfung danach, auf beiden Instanzen gleich:
   keine Fehler.
 
 Die bisherigen Teaser-Bilder (Übersichtsgrafiken) bleiben als Bilder im Artikeltext; es wurde nichts gelöscht.
+
+### Zweite Fassung (15.12.2026)
+
+Auftrag: „Hier sind 3 neue teaser Bilder. Bitte die alten ersetzen und danach überprüfen“ (Freigabelink des
+Projektverantwortlichen).
+
+**Herkunft:**
+- Drei mit ChatGPT erzeugte Bilder, im Browser in Originalgröße abgerufen: PNG, je **2172 × 724** (3 : 1, das in
+  `docs/article-images.md` empfohlene Format).
+- Jedes Bild zeigt die Szene, unten mittig den Raid-Namen und oben mittig den Schriftzug „Loot & Order“ mit Wappen.
+- Die Originale liegen nicht im Repository.
+- `scripts/build-raid-teasers.py` prüft die SHA-256 und wandelt die Bilder **unbeschnitten** in JPEG (Qualität 88)
+  um. Zwei Läufe ergaben byte-gleiche Dateien.
+
+| Raid | Titel im Freigabelink | SHA-256 des Originals | Teaser-Datei | SHA-256 |
+|---|---|---|---|---|
+| Onyxias Hort | Onyxias Hort im Feuergewölbe | `6d52d991…2329b26` | `onyxias-hort-teaser.jpg` (369 944 Byte) | `08896890…b3d8` |
+| Hyjalgipfel | Hyjalgipfel: Heiliger Gipfel der Druiden | `c71c5062…1db747` | `hyjalgipfel-teaser.jpg` (466 428 Byte) | `7d07c604…29e1` |
+| Tiefengrabhügel | Tiefengrabhügel: Das versiegelte Tor | `67f2dfa8…df27f759` | `tiefengrabhuegel-teaser.jpg` (414 421 Byte) | `5ca3633b…1132` |
+
+Alternativtexte (`manifest.json`, `scripts/build-raid-articles.cjs`) nennen jetzt auch den Raid-Namen und den
+Schriftzug im Bild.
+
+**Vorab lokal geprüft** (Nachbildung der Karte, Bild in Größe medium 560 × 187, Breiten 288–477 px):
+- Der Raid-Name ist in jeder Breite vollständig sichtbar.
+- Die Plakette „Neu“ verdeckt nichts.
+- **Befund A (kosmetisch):** Der Schriftzug „Loot & Order“ steht im Bild ganz oben (über der sicheren Zone y ≥ 20 bei
+  dieser Größe). In der 477-px-Karte (Dashboard bei 1920 und 1440 px) schneidet der Core 4,5 px oben ab, also die
+  Oberkanten der Buchstaben. Bei 452/454 px ist es rechnerisch weniger als 1 px, darunter nichts. Abhilfe nur über
+  ein Bild mit mehr Rand über dem Schriftzug. **Behoben mit der dritten Fassung** (unten).
+
+**Eingespielt** mit `create-raid-articles.cjs`:
+- Ablauf:
+  - Die Medien-IDs bleiben.
+  - Der Dateiinhalt wird ersetzt (`MediaAction::replaceFile`, wie „Datei ersetzen“). Der Core erzeugt dabei alle
+    Vorschaugrößen neu.
+  - Danach werden Titel und Alternativtext gesetzt.
+- Die Artikel wurden nicht gespeichert (Teaser-ID unverändert).
+
+| Instanz | Zeit (UTC) | Konto | Medien | Anfragen |
+|---|---|---|---|---|
+| Testinstanz | 15.12. 06:14–06:17 | `claude_test` | 37, 38, 39 ersetzt und beschrieben | 7 POST: Anmeldung und 3 × Beschreiben HTTP 200, 3 × Hochladen erfolgreich; keine WAF-403 |
+| Zielseite | 15.12. 06:19–06:22 | `lao_bot` | 35, 36, 37 ersetzt und beschrieben | 7 POST wie oben |
+
+**Prüfung danach**, auf beiden Instanzen gleich (als Gast, nur GET, jeder POST gesperrt):
+- **Dateien:** Original byte-gleich mit `teaser/*.jpg`.
+  - Vorschaugrößen: medium 560 × 187, large 1200 × 400, tiny 144 × 144, wie in `docs/article-images.md` berechnet.
+  - medium weicht im Mittel 3,3–4,3 Tonwerte von der lokal verkleinerten neuen Fassung ab (JPEG). Von der alten
+    Fassung weicht es 41–58 Tonwerte ab, ist also neu.
+- **Karten:** Kategorie 6, Artikelliste und Dashboard bei 1920/1440/1280/1024/768/390/360 px.
+  - Je 3 Karten mit neuem Bild 560 × 187, 288–477 × 150 px.
+  - 63 Kartenbilder je Instanz, 0 Seiten mit Befund.
+  - Sichtprüfung: Befund A wie vorhergesagt, sonst ohne Befund.
+- **og:image** der drei Artikel: das jeweilige Teaser-Medium, Größe large, 1200 × 400.
+- **Artikelseiten**, 1440 px und iPhone 13: Bilder 3/13/18 geladen, kein seitliches Scrollen, keine Fehler.
+- **Alternativtexte:** gespeichert ohne Fehler (`MediaAction::update`), aber nicht zurückgelesen. Die Teaser-Bilder
+  geben ihren Alternativtext im Frontend nirgends aus (Karten mit `alt=""`). Lesbar ist er nur über den Medien-Editor,
+  und der lädt per POST.
+
+**Befund B (schon vorher, nicht durch die Bilder):** Die Vor/Zurück-Navigation unter dem Artikel erscheint bei
+den drei Guides nicht.
+- Ursache: Alle drei haben dieselbe Veröffentlichungszeit (Testinstanz 2026-12-14 22:26:54, Zielseite 23:22:07
+  MEZ), weil `publish-articles.cjs` sie in einer Aktion veröffentlicht hat.
+- `ArticlePage` sucht den Nachbarn nur mit strikt kleinerer oder größerer Zeit in derselben Kategorie, und
+  Kategorie 6 enthält nur diese drei Artikel.
+- Abhilfe wären unterschiedliche Veröffentlichungszeiten (eigene Freigabe nötig).
+
+**Befund B behoben** (Auftrag „Befund B bitte umsetzen“, 2026-12-15):
+- Werkzeug: neues Skript `scripts/testenv/set-article-times.cjs`. Es setzt im ACP-Formular „Artikel bearbeiten“ nur
+  das Feld `time` (Datumsauswahl des Core) und liest danach zurück.
+- Zeiten: Der bisher zuerst gelistete Guide behält seine Zeit, die anderen beiden gehen 1 bzw. 2 Minuten zurück. Die
+  Reihenfolge in Listen bleibt damit gleich.
+
+| Instanz | Zeit (UTC) | Konto | Änderung (MEZ) | Anfragen |
+|---|---|---|---|---|
+| Testinstanz | 15.12. 06:41 | `claude_test` | Artikel 4 Tiefengrabhügel 22:26:54 → 22:25:54, Artikel 3 Onyxia → 22:24:54; Artikel 5 Hyjal bleibt 22:26:54 | 3 POST HTTP 200 (Anmeldung, 2 × Speichern) |
+| Zielseite | 15.12. 06:42–06:43 | `lao_bot` | Artikel 3 Hyjal 23:22:07 → 23:21:07, Artikel 2 Tiefengrabhügel → 23:20:07; Artikel 4 Onyxia bleibt 23:22:07 | 3 POST HTTP 200 |
+
+Prüfung danach, als Gast (nur GET):
+- Titel, Teaser und gerenderter Inhalt sind zeichengleich mit dem Stand vor der Änderung.
+- `datePublished` hat die neuen Zeiten.
+- Die Vor/Zurück-Navigation erscheint:
+  - Testinstanz: Onyxia → Tiefengrabhügel → Hyjal.
+  - Zielseite: Tiefengrabhügel → Hyjal → Onyxia.
+- Navigationsbilder: Miniatur tiny des jeweiligen Teaser-Mediums, HTTP 200, 144 × 144, angezeigt mit 96 × 96. Sie
+  werden verzögert geladen (`loading="lazy"`); erst nach dem Scrollen messbar.
+- Reihenfolge in Kategorie 6 unverändert (Testinstanz 5, 4, 3; Zielseite 4, 3, 2).
+- **Hinweis C (kosmetisch):** Die Navigation zeigt nur das mittlere Quadrat des 3 : 1-Bildes (Core: Miniatur tiny,
+  mittiger Zuschnitt). Der Raid-Name ist breiter als dieses Drittel und erscheint dort angeschnitten
+  (z. B. „nyxias Hor“).
+
+### Dritte Fassung (15.12.2026, Befund A behoben)
+
+Auftrag: „Hier sind nochmal überarbeitete Teaser Bilder entsprechend dem Befund. … Bitte einspielen und die vorherigen
+ersetzen. Danach prüfen“. Der erste Link (Bibliotheksfreigabe) war hinter einer Cloudflare-Prüfung und wurde nicht
+abgerufen; der Projektverantwortliche hat danach einen Freigabelink geschickt („Hier die neuen Bilder“).
+
+**Herkunft:** wie bei der zweiten Fassung (ChatGPT, PNG je **2172 × 724**, im Browser in Originalgröße abgerufen,
+Originale nicht im Repository). Gleiche Szenen und Raid-Namen; der Schriftzug „Loot & Order“ steht tiefer.
+`scripts/build-raid-teasers.py` (neue Prüfsummen) wandelt unbeschnitten in JPEG um; zwei Läufe byte-gleich.
+
+| Raid | Titel im Freigabelink | SHA-256 des Originals | Teaser-Datei | SHA-256 |
+|---|---|---|---|---|
+| Onyxias Hort | Fantasybanner mit Onyxias Hort | `67306eee…b1e06` | `onyxias-hort-teaser.jpg` (349 677 Byte) | `98a0b3ef…88f0` |
+| Hyjalgipfel | Lumineuse Fantasy-Landschaft mit verschobenem Logo | `4b9a5b17…2991c8` | `hyjalgipfel-teaser.jpg` (431 540 Byte) | `b5543c60…c4ad` |
+| Tiefengrabhügel | Magisches Tiefengrabhügel-Festungsbanner | `8c6afcfa…eed3740` | `tiefengrabhuegel-teaser.jpg` (401 868 Byte) | `184c6185…4ed5` |
+
+Alternativtexte unverändert (Inhalt der Bilder gleich); die Medien wurden deshalb nicht neu beschrieben.
+
+**Befund A, gemessen** (Originalpixel, 2172 × 724). In der 477-px-Karte schneidet der Core oben rund 21,7 px ab
+(Abschnitt „Zweite Fassung“). Erste Zeile der Buchstaben (Gold, „LOOT“):
+
+| Raid | Buchstaben ab y | Abstand zur Schnittgrenze | in der 477-px-Karte |
+|---|---|---|---|
+| Onyxias Hort | 48 | 26 px | 5,8 CSS-px unter dem Kartenrand |
+| Hyjalgipfel | 74 | 52 px | 11,5 CSS-px |
+| Tiefengrabhügel | 64 | 42 px | 9,3 CSS-px |
+
+- Vorher (zweite Fassung) lagen die Oberkanten der Buchstaben innerhalb der abgeschnittenen Zeilen.
+- Abgeschnitten werden jetzt nur die dünnen Rahmenlinien am oberen Bildrand (y 16–20).
+- **Hinweis D (kosmetisch):** Bei Onyxias Hort reicht die Spitze des Wappens schon im Original bis an den oberen
+  Bildrand (erste rote Zeile y = 0); in der 477-px-Karte fehlen davon zusätzlich die obersten 21,7 px. Bei
+  Tiefengrabhügel beginnt das Wappen bei y = 22, bei Hyjalgipfel bei y = 32.
+
+**Eingespielt** mit `create-raid-articles.cjs` (`LO_MEDIA_SIZE=original`, `LO_POST_GAP_MS=20000`): Dateien ersetzt
+(`replaceFile`, IDs bleiben, alle Vorschaugrößen neu); Artikel nicht gespeichert.
+
+| Instanz | Zeit (UTC) | Konto | Medien | Anfragen |
+|---|---|---|---|---|
+| Testinstanz | 15.12. 07:17–07:18 | `claude_test` | 37, 38, 39 ersetzt | 4 POST: Anmeldung HTTP 200, 3 × Hochladen erfolgreich |
+| Zielseite | 15.12. 07:21–07:22 | `lao_bot` | 35, 36, 37 ersetzt | 4 POST wie oben |
+
+**Prüfung danach**, auf beiden Instanzen gleich (als Gast, nur GET, jeder POST gesperrt):
+- **Dateien:** Original byte-gleich mit `teaser/*.jpg`; tiny 144 × 144, medium 560 × 187, large 1200 × 400, alle
+  HTTP 200.
+  - Abweichung zur zweiten Fassung im Mittel 7–17 Tonwerte je Kanal, also neu erzeugt. medium weicht von der lokal
+    verkleinerten neuen Fassung 2,9–4,6 Tonwerte ab (JPEG, anderes Verkleinern).
+  - Die Vorschaugrößen der Zielseite sind byte-gleich mit denen der Testinstanz.
+- **Karten:** Kategorie 6, Artikelliste und Dashboard bei 1920/1440/1280/1024/768/390/360 px: je 3 Karten mit
+  Bild 560 × 187, 288–477 × 150 px; 63 Kartenbilder je Instanz, 0 Seiten mit Befund.
+  - Sichtprüfung der 477-px-Karten (Dashboard 1440 px): Schriftzug vollständig sichtbar.
+- **og:image** der drei Artikel: Teaser-Medium, large, 1200 × 400.
+- **Artikelseiten**, 1440 px und iPhone 13: Bilder 3/13/18 geladen, kein seitliches Scrollen, keine Fehler.
+- **Vor/Zurück-Navigation:** wie nach Befund B; Bilder tiny HTTP 200, 144 × 144, angezeigt 96 × 96.
+  Hinweis C besteht weiter (mittleres Quadrat, Raid-Name angeschnitten, z. B. „…fengrabhü…“).
+
+### Teaser-Bilder auch als Artikelbild (15.12.2026)
+
+Auftrag: „Setze die Bilder auch als Artikel Bilder.“ Das Banner jedes Guides ist jetzt zusätzlich das Artikelbild
+(ACP: „Bild“, Feld `imageID`) und steht über dem Text. Vorher war das Feld leer.
+
+- Darstellung (Core `article.tpl`, `figure.entry__coverPhoto`): Miniatur large 1200 × 400, so breit wie die
+  Inhaltsspalte, höchstens 400 px hoch. Ein 3 : 1-Bild wird dabei nirgends beschnitten (`docs/article-images.md`,
+  Abschnitt 3).
+- Werkzeug: neues Skript `scripts/testenv/set-article-image.cjs`. Es setzt im Formular „Artikel bearbeiten“ nur das
+  Feld `imageID`, speichert und liest Titel, Status, Veröffentlichungszeit, Teaser-Bild und Artikelbild zurück.
+- `create-raid-articles.cjs` setzt das Artikelbild jetzt ebenfalls auf das Teaser-Medium. Sonst würde ein späterer
+  Lauf mit `LO_UPDATE=1` es wieder leeren.
+
+| Instanz | Zeit (UTC) | Konto | Änderung | Anfragen |
+|---|---|---|---|---|
+| Testinstanz | 15.12. 07:35–07:36 | `claude_test` | Artikel 3 → Medium 39, 4 → 37, 5 → 38 | 4 POST HTTP 200 (Anmeldung, 3 × Speichern); Rücklesen gleich |
+| Zielseite | 15.12. 07:39–07:40 | `lao_bot` | Artikel 2 → Medium 35, 3 → 36, 4 → 37 | 4 POST HTTP 200; Rücklesen gleich |
+
+Prüfung danach, auf beiden Instanzen gleich (als Gast, nur GET, jeder POST gesperrt):
+- **Artikelbild** bei 1920/1440/1280/1024/768/390/360 px: vor dem Inhalt, Quelle large 1200 × 400, angezeigt
+  1000 × 333, 1000 × 333, 840 × 280, 950 × 317, 714 × 238, 344 × 115, 314 × 105. Seitenverhältnis gleich dem Bild,
+  also kein Zuschnitt; kein seitliches Scrollen, keine Fehler. 21 Fälle je Instanz, 0 mit Befund.
+- **Titel, Teaser, gerenderter Inhalt, Veröffentlichungszeit, Vor/Zurück-Navigation:** zeichengleich mit dem Stand
+  direkt vor der Änderung.
+- **og:image:** unverändert das Teaser-Medium, large.
+- **Karten** (Kategorie 6 und Dashboard, 7 Breiten): unverändert, 0 Seiten mit Befund.
 
 ## Inhalte, Quellen, Rechte
 

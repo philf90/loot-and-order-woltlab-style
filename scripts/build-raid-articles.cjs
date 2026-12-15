@@ -22,9 +22,9 @@ const CATEGORY = 'Dungeons & Raids';
 // scripts/build-raid-teasers.py). Der Core setzt in Karten alt="" (articleListItems.tpl); Titel und Alternativtext
 // gelten für die Mediathek und jede andere Verwendung des Mediums.
 const TEASERS = {
-  'tiefengrabhuegel': { title: 'Tiefengrabhügel – Teaser', alt: 'Ein mit Ketten verschlossenes Tor zwischen zwei Statuen von Wächterinnen mit Gleven, hinter dem Tor ein grün leuchtender, gehörnter Dämon. Ringsum unterirdische Brücken, violette Flammen und Kristalle.' },
-  'hyjalgipfel': { title: 'Hyjalgipfel – Teaser', alt: 'Ein Heiligtum aus Steinbögen auf den Wurzeln eines riesigen Baums, ein Treppenweg mit Fackeln führt hinauf. Ringsum Wälder, Wasserfälle, Berge und Polarlicht.' },
-  'onyxias-hort': { title: 'Onyxias Hort – Teaser', alt: 'Ein schwarzer Drache speit in einer Höhle Feuer über ein Lavafeld. Links stehen Drachkin mit Hellebarden, oben fliegt ein kleinerer Drache.' },
+  'tiefengrabhuegel': { title: 'Tiefengrabhügel – Teaser', alt: 'Schriftzug „Tiefengrabhügel“ unter einem mit Ketten verschlossenen Tor zwischen zwei Statuen von Wächterinnen mit Mondsichelstäben, hinter dem Tor ein grün leuchtender, gehörnter Dämon. Ringsum unterirdische Brücken, violette Flammen und Kristalle; oben der Schriftzug „Loot & Order“ mit Wappen.' },
+  'hyjalgipfel': { title: 'Hyjalgipfel – Teaser', alt: 'Schriftzug „Hyjalgipfel“ unter einem Heiligtum aus Steinbögen auf den Wurzeln eines riesigen Baums, ein Treppenweg mit Fackeln führt zu einer Gestalt mit Geweih hinauf. Ringsum Wälder, Wasserfälle, Berge, Mond und Polarlicht; oben der Schriftzug „Loot & Order“ mit Wappen.' },
+  'onyxias-hort': { title: 'Onyxias Hort – Teaser', alt: 'Schriftzug „Onyxias Hort“ unter einem schwarzroten Drachen, der in einer Höhle Feuer über ein Lavafeld speit. Links stehen Drachkin mit Hellebarden, oben fliegt ein kleinerer Drache; oben der Schriftzug „Loot & Order“ mit Wappen.' },
 };
 for (const id of FILES) {
   const f = path.join(SRC, 'teaser', `${id}-teaser.jpg`);
