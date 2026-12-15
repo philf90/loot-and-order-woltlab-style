@@ -1336,6 +1336,7 @@ unveröffentlicht, und dort Import und Darstellung prüfen?“, Antwort des Inha
 | 2026-12-15 05:23–05:24 Inhaltsspalte der Artikelseite (Freigabe „Messung auf der Testinstanz“) | als Gast, nur GET (3 × `POST /index.php` gesperrt); Artikel 3–5 × 7 Breiten, alle HTTP 200; Artikelbild nur im Browser eingesetzt; Ergebnis in `docs/article-images.md`, Abschnitt 3 |
 | 2026-12-15 05:30–05:33 Stil 1.0.6 installiert (Freigabe „Ja“) | `install-package.cjs` mit `claude_test`, `LO_POST_GAP_MS=20000`: Paket 14 1.0.5 → 1.0.6 aus `releases/style/1.0.6/` (`03a04dae…`), 7 POST (Anmeldung und 5 Schritte HTTP 200, Hochladen ohne protokollierten Status), `step=success` |
 | 2026-12-15 05:33–05:40 Prüfung danach | Kartenseiten als `claude_test` (2 Anmeldungen, sonst nur GET), QS als Gast mit `check-frontend.cjs` (jeder POST gesperrt), 80 Läufe; Ergebnis in `docs/release-notes.md`, 1.0.6 |
+| 2026-12-15 06:14–06:18 Teaser-Bilder, zweite Fassung (Auftrag „… die alten ersetzen und danach überprüfen“) | `create-raid-articles.cjs`: Dateien der Medien 37–39 ersetzt (`replaceFile`, IDs bleiben) und neu beschrieben, Artikel nicht gespeichert; 7 POST ohne Fehler; Prüfung als Gast in `content/articles/raids/README.md`, Abschnitt „Zweite Fassung“ |
 
 Angelegt: Artikel 3, 4, 5 (Kategorie 6, seit 2026-12-14 21:26 UTC veröffentlicht), Medien 3–39 (Benutzer `claude_test`).
 Entfernen: Artikel im ACP löschen (Papierkorb, dann endgültig), danach Medien 3–39 in der Medienliste löschen.
