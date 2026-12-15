@@ -4,6 +4,9 @@ Vorlagen für Inhalte, die im ACP einer Instanz angelegt werden. Sie sind **nich
 enthalten: Der Stil bleibt ohne Templates und funktioniert ohne diese Inhalte. Angelegt werden sie mit Skripten unter
 `scripts/testenv/`, danach sind sie im ACP frei bearbeitbar.
 
+Bildmaße für Artikel (Teaserbild, Artikelbild, Bilder im Text) mit Herleitung aus Core 6.2.9 und Messungen:
+`docs/article-images.md`.
+
 | Datei | Inhalt | Anlage | Darstellung |
 |---|---|---|---|
 | `boxes/character-box.tpl` | Box „Dein Charakter“ (CMS-Box Typ „Template“, CSS-Klasse `loCharacterBox`): Profilteil wie die Core-Box „Angemeldet als“ (`boxSignedInAs.tpl` 6.2.9) plus Kontrollzentrum, Benachrichtigungen, Moderation mit Zählern wie in der Benutzerleiste (`pageHeaderUser.tpl`); seit 2026-12-08 Link zur Administrationsoberfläche unter dem Rang (nur mit `admin.general.canUseAcp`) und Fortschritt des Fremdpakets „Gamification“ zwischen Profil und Links (nur wenn dessen Box geladen ist) | `scripts/testenv/create-character-box.cjs` (übernimmt Position, Reihenfolge und Seitenzuordnung von „Angemeldet als“, beschränkt den Zugang auf „Registrierte Benutzer“, deaktiviert „Angemeldet als“; `--revert` löscht die Box und aktiviert „Angemeldet als“; `--update` ersetzt nur den Vorlagentext) | `src/scss/_sidebar.scss` (Gäste ausblenden, Linkliste, ACP-Link), `src/scss/_gamification.scss` (Fortschritt, eigenständige Box ausblenden) |

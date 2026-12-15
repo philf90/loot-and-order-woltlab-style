@@ -1,5 +1,80 @@
 # Versionshinweise – Loot & Order – Horde Edition
 
+## 1.0.6 (2026-12-15) – Plaketten auf Kartenbildern
+
+Stand: lokal gebaut und geprüft (Auftrag 2026-12-15: Frage „Soll ich für Befund 1 den Stil 1.0.6 zunächst nur
+lokal bauen und testen?“, Antwort „Ja und ja“). Vorschau ohne Installation auf der Testinstanz (Freigabe „Ja“ auf die
+Frage nach einer nur lesenden Prüfung als `claude_test`). Nicht auf Testinstanz oder Zielseite installiert.
+
+- **Plaketten auf dem Kartenbild** (Befund 1 der Kategorieprüfung, `content/articles/raids/README.md`): Core legt
+  „Neu“ (angemeldete Benutzer, ungelesen), „Nicht veröffentlicht“ und „Gelöscht“ auf das Teaserbild. Auf Pergament
+  ist „Neu“ dunkel (`#1E0E0A`, Schrift `#DEBE90`) und hob sich von dunklen Bildern nicht ab.
+  - Neu: Ring 2 px in der Schriftfarbe der Plakette (`--color`), außen 1 px `$lo-parchment-ink`; Abstand zwischen
+    gestapelten Plaketten 9 statt 3 px (`src/scss/_articles.scss`).
+  - Begründung: Gegen jede Bildfarbe ist von hellem Ring und dunklem Rand mindestens einer um die Wurzel aus ihrem
+    Verhältnis abgesetzt.
+    - Pergament: √10,58 = 3,25 : 1.
+    - Grün: √17,97 = 4,24 : 1.
+    - Rot: √16,68 = 4,08 : 1.
+    - Drei neue Paare mit Soll 9 : 1 in `scripts/check-contrast.py`.
+- **Nicht betroffen:** Plaketten außerhalb von `.entryCardList__item__badges`, Kartentitel, Bilder, alles andere.
+- **Update-Weg:** aus `1.*` und `0.*` (unverändert).
+
+| Datei | Größe | SHA-256 |
+|---|---|---|
+| `de.pf90.lootandorder.style_v1.0.6.tar.gz` (Paket, empfohlen) | 2 155 743 Byte | `03a04dae7501724647826ec598d1ae52c3e08b0fed31024f6c412236c152f4ee` |
+| `de.pf90.lootandorder.style_v1.0.6_import.tgz` (nur Stil, ohne Cinzel) | 2 103 710 Byte | `723d543811c62b9146249d2213c518cf463d8342e42882d43280bfdeae616020` |
+
+Getestet (2026-12-15, lokal gebaut):
+
+- **Build:** zweimal byte-gleich; XSD 6.2.9 gültig; SCSS-Testkompilat mit scssphp 2.1.0 des Core; Kontrastpaare
+  211/0; `lint.sh` ok.
+- **Release-Regeln:** `releases.sh check` mit allen sechs Builds: Stil 1.0.6 neu, übrige Pakete „build identical“.
+- **Unterschied zum Kompilat 1.0.5:**
+  - Das Kompilat 1.0.5 wurde aus Tag `style-v1.0.5` neu gebaut; das Paket ist byte-gleich mit dem veröffentlichten
+    (`b3c862c8…`).
+  - Es unterscheidet sich vom Kompilat 1.0.6 nur durch die Versionsangabe an der Schrift-URL (2 Zeilen) und die neue
+    Regel (8 Zeilen).
+- **Lokale Nachbildung der Karte** (ohne Zugriff auf eine Instanz):
+  - Aufbau:
+    - Core-Regeln aus `entryCardList.scss` und `ui/badge.scss` nachgebaut.
+    - Die neue Regel kommt unverändert aus dem Kompilat.
+    - Bilder: die drei Raid-Teaser in Größe medium (560 × 187).
+    - Kartenbreiten 288/313/340/399/454/477 × 150 px.
+    - Plaketten „Neu“ und „Nicht veröffentlicht“.
+  - Ringfarben am Pixel nachgeprüft.
+  - Gemessen wurde jedes Randpixel der Plakette gegen das Bildpixel daneben.
+
+  | Plakette | 1.0.5: Randpixel < 3 : 1 | 1.0.5: Minimum | 1.0.6: Randpixel < 3 : 1 | 1.0.6: Minimum |
+  |---|---|---|---|---|
+  | „Neu“ | 55,7–96,5 % | 1,00 : 1 | 0 % | 3,25 : 1 |
+  | „Nicht veröffentlicht“ | 59,5–77,8 % | 1,00 : 1 | 0 % | 4,24 : 1 |
+
+- **Vorschau ohne Installation auf der Testinstanz** (2026-12-15 05:21–05:23 UTC):
+  - Ablauf:
+    - Angemeldet als `claude_test`; Anmeldung als einziger POST, 2 × `background-queue-perform` gesperrt.
+    - Kompilat 1.0.6 (`build/stage/individual.css`) im Browser über Stil 1.0.5 eingefügt.
+    - Kategorie 6, Artikelliste und Dashboard bei 1920/1440/1280/1024/768/390/360 px.
+    - Keine Artikelseite aufgerufen, damit der Gelesen-Status unverändert bleibt.
+  - Echte Plaketten:
+    - `claude_test` hat die Artikel schon gelesen und sieht kein „Neu“.
+    - Deshalb wurde in jede Karte das Core-Markup `<div class="entryCardList__item__badges"><span class="badge">Neu</span></div>`
+      nur im Browser eingesetzt. Seitenaufbau, Bilder und Stil-CSS sind echt.
+  - Berechnete Stile aller Elemente vorher/nachher: In allen 21 Aufrufen ändern sich nur die Plaketten und ihr Behälter
+    (je 3 bzw. 4 Karten). Kein seitliches Scrollen, keine Skript- oder HTTP-Fehler.
+  - Randpixel gegen das Bild (70 Kartenbilder, 288–477 px breit; Ringfarben am Pixel nachgeprüft):
+
+    | Seite | 1.0.5: < 3 : 1 | 1.0.5: Minimum | 1.0.6: < 3 : 1 | 1.0.6: Minimum |
+    |---|---|---|---|---|
+    | Kategorie 6 | 65,0 % | 1,00 : 1 | 0 % | 3,25 : 1 |
+    | Artikelliste | 69,4 % | 1,00 : 1 | 0 % | 3,26 : 1 |
+    | Dashboard | 76,0 % | 1,00 : 1 | 0 % | 3,26 : 1 |
+
+  - Erster Durchlauf (05:18–05:20): Bei 390/360 px lag die feste Kopfleiste über der ersten Karte der Aufnahme. Das war
+    ein Fehler der Messmethode. Wiederholt mit mittig gescrollten Karten.
+  - „Nicht veröffentlicht“ und „Gelöscht“ kamen auf der Testinstanz nicht vor; geprüft nur in der lokalen
+    Nachbildung.
+
 ## 1.0.5 (2026-12-14) – Tabellenkopf im Artikel
 
 Stand: nur lokal gebaut und geprüft (Auftrag 2026-12-14: Frage „Soll ich den Stil so anpassen, dass Tabellenköpfe in
