@@ -3,6 +3,7 @@
 //   content/articles/raids/<raid>.html      Editor-HTML (WoltLab 6.2.9, Platzhalter {{media:<datei>}} für Mediathek-IDs)
 //   content/articles/raids/images/*.png     Grafiken (Übersicht, Aufstellungskarten, Phasenbalken, Zeitleisten)
 //   content/articles/raids/manifest.json    Titel, Teaser, Kategorie, Teaser-Bild, Bilder mit Titel und Alternativtext
+// Die Teaser-Bilder (content/articles/raids/teaser/*.jpg) erzeugt dieser Generator nicht: scripts/build-raid-teasers.py.
 //   build/raid-articles/preview.html        Vorschau (gleiche Darstellung wie das Vorschau-Artefakt)
 // Aufruf: node scripts/build-raid-articles.cjs   (braucht Playwright mit Chromium sowie python3 mit Pillow)
 'use strict';
@@ -17,6 +18,18 @@ const OUT_IMG = path.join(SRC, 'images');
 const BUILD = path.join(ROOT, 'build/raid-articles');
 const FILES = ['tiefengrabhuegel', 'hyjalgipfel', 'onyxias-hort'];
 const CATEGORY = 'Dungeons & Raids';
+// Teaser-Bilder für Listen und Kartenansichten (Bilder vom Projektverantwortlichen, zugeschnitten mit
+// scripts/build-raid-teasers.py). Der Core setzt in Karten alt="" (articleListItems.tpl); Titel und Alternativtext
+// gelten für die Mediathek und jede andere Verwendung des Mediums.
+const TEASERS = {
+  'tiefengrabhuegel': { title: 'Tiefengrabhügel – Teaser', alt: 'Ein mit Ketten verschlossenes Tor zwischen zwei Statuen von Wächterinnen mit Gleven, hinter dem Tor ein grün leuchtender, gehörnter Dämon. Ringsum unterirdische Brücken, violette Flammen und Kristalle.' },
+  'hyjalgipfel': { title: 'Hyjalgipfel – Teaser', alt: 'Ein Heiligtum aus Steinbögen auf den Wurzeln eines riesigen Baums, ein Treppenweg mit Fackeln führt hinauf. Ringsum Wälder, Wasserfälle, Berge und Polarlicht.' },
+  'onyxias-hort': { title: 'Onyxias Hort – Teaser', alt: 'Ein schwarzer Drache speit in einer Höhle Feuer über ein Lavafeld. Links stehen Drachkin mit Hellebarden, oben fliegt ein kleinerer Drache.' },
+};
+for (const id of FILES) {
+  const f = path.join(SRC, 'teaser', `${id}-teaser.jpg`);
+  if (!fs.existsSync(f)) throw new Error(`Teaser-Bild fehlt: ${f} (scripts/build-raid-teasers.py)`);
+}
 
 // ---------- Daten laden ----------
 global.R = [];
@@ -150,6 +163,7 @@ function blocks(s) {
       title: `Raid-Guide: ${r.name} (WoW Forever)`,
       teaser: strip(r.lead),
       image: `${r.id}-uebersicht.png`,
+      teaserImage: { file: `${r.id}-teaser.jpg`, dir: 'teaser', ...TEASERS[r.id] },
       bosses: r.bosses.map(b => b.name),
       images: images[r.id].map(({ file, title, alt, caption }) => ({ file, title, alt, caption })),
     });

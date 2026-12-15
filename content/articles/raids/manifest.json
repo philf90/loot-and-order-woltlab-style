@@ -9,6 +9,12 @@
       "title": "Raid-Guide: Tiefengrabhügel (WoW Forever)",
       "teaser": "Ein uraltes Gefängnis unter Kalimdor und die Wächterinnen, die es bewachen: Hier saß Illidan zehntausend Jahre ein. Zehn Spieler, acht Bosse, drei Eingänge. Die letzten drei Bosse liegen hinter einer verschlossenen Tür.",
       "image": "tiefengrabhuegel-uebersicht.png",
+      "teaserImage": {
+        "file": "tiefengrabhuegel-teaser.jpg",
+        "dir": "teaser",
+        "title": "Tiefengrabhügel – Teaser",
+        "alt": "Ein mit Ketten verschlossenes Tor zwischen zwei Statuen von Wächterinnen mit Gleven, hinter dem Tor ein grün leuchtender, gehörnter Dämon. Ringsum unterirdische Brücken, violette Flammen und Kristalle."
+      },
       "bosses": [
         "Chillhowl",
         "Elder Tangleclaw",
@@ -106,6 +112,12 @@
       "title": "Raid-Guide: Hyjalgipfel (WoW Forever)",
       "teaser": "Ein Raid für 20 Spieler auf dem Gipfel des Hyjal, nahe Nordrassil. Zuerst kommt Bandalar, dann drei Flügel mit je drei Bossen in beliebiger Reihenfolge. Sind alle drei geräumt, öffnet sich unter Bandalars Kreis der Weg in den Rootspire zu den letzten drei Bossen.",
       "image": "hyjalgipfel-uebersicht.png",
+      "teaserImage": {
+        "file": "hyjalgipfel-teaser.jpg",
+        "dir": "teaser",
+        "title": "Hyjalgipfel – Teaser",
+        "alt": "Ein Heiligtum aus Steinbögen auf den Wurzeln eines riesigen Baums, ein Treppenweg mit Fackeln führt hinauf. Ringsum Wälder, Wasserfälle, Berge und Polarlicht."
+      },
       "bosses": [
         "Bandalar",
         "Ancient of Decay",
@@ -238,6 +250,12 @@
       "title": "Raid-Guide: Onyxias Hort (WoW Forever)",
       "teaser": "Die Brutmutter der schwarzen Drachen im Düstermarschen-Sumpf: 40 Spieler, ein Boss, drei Phasen und viel Feuerschaden. Als einziger Start-Raid von WoW Forever verlangt Onyxias Hort eine Einstimmung, das Drakefire-Amulett.",
       "image": "onyxias-hort-uebersicht.png",
+      "teaserImage": {
+        "file": "onyxias-hort-teaser.jpg",
+        "dir": "teaser",
+        "title": "Onyxias Hort – Teaser",
+        "alt": "Ein schwarzer Drache speit in einer Höhle Feuer über ein Lavafeld. Links stehen Drachkin mit Hellebarden, oben fliegt ein kleinerer Drache."
+      },
       "bosses": [
         "Onyxia"
       ],

@@ -6,7 +6,8 @@
 //      über index.php?media/<id>/), wird ersetzt (MediaAction::replaceFile, wie „Datei ersetzen“ im Medien-Editor).
 //   2. {{media:<datei>}} im Editor-HTML durch die Medien-IDs ersetzen.
 //   3. Artikel über „Artikel hinzufügen“ (einsprachig, isMultilingual=0) in „Dungeons & Raids“ anlegen,
-//      Status „nicht veröffentlicht“, Teaser-Bild = Übersichtsgrafik, Inhalt über getCkeditorById().setHtml().
+//      Status „nicht veröffentlicht“, Teaser-Bild = teaserImage aus dem Manifest (teaser/*.jpg; ohne Eintrag die
+//      Übersichtsgrafik), Inhalt über getCkeditorById().setHtml().
 //
 //   node scripts/testenv/create-raid-articles.cjs <baseUrl> [raid-id …]
 //
@@ -39,6 +40,11 @@ const SRC = path.join(ROOT, 'content/articles/raids');
 const manifest = JSON.parse(fs.readFileSync(path.join(SRC, 'manifest.json'), 'utf8'));
 const articles = manifest.articles.filter((a) => !only.length || only.includes(a.id));
 if (!articles.length) throw new Error(`no article matches ${only.join(', ')}`);
+// Bilder im Artikel (images/) und Teaser-Bild für Listen und Karten (teaser/, falls im Manifest)
+const mediaOf = (a) => [...a.images, ...(a.teaserImage ? [a.teaserImage] : [])];
+const FILE_PATH = Object.fromEntries(manifest.articles.flatMap(mediaOf).map((m) => [m.file, path.join(SRC, m.dir || 'images', m.file)]));
+const filePath = (file) => { if (!FILE_PATH[file]) throw new Error(`${file} not in manifest`); return FILE_PATH[file]; };
+const teaserFile = (a) => (a.teaserImage ? a.teaserImage.file : a.image);
 const STATE_FILE = path.join(ROOT, 'build/raid-articles', `media-${new URL(BASE).host}.json`);
 const state = fs.existsSync(STATE_FILE) ? JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')) : {};
 const saveState = () => {
@@ -67,7 +73,7 @@ async function mediaOnServer(page) {
 async function upload(page, file) {
   await page.goto(`${BASE}/acp/index.php?media-list/`, { waitUntil: 'networkidle' });
   const response = page.waitForResponse((r) => r.url().includes('ajax-upload/') && r.request().method() === 'POST', { timeout: GAP ? 300000 : 60000 });
-  await page.setInputFiles('#uploadButton input[type=file]', path.join(SRC, 'images', file));
+  await page.setInputFiles('#uploadButton input[type=file]', filePath(file));
   const r = await response;
   const text = await r.text();
   let data;
@@ -84,7 +90,7 @@ const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 async function serverMatches(page, mediaID, file) {
   const r = await page.request.get(`${BASE}/index.php?media/${mediaID}/`);
   if (!r.ok()) throw new Error(`${file}: media ${mediaID} HTTP ${r.status()}`);
-  return sha256(await r.body()) === sha256(fs.readFileSync(path.join(SRC, 'images', file)));
+  return sha256(await r.body()) === sha256(fs.readFileSync(filePath(file)));
 }
 
 async function replaceFile(page, mediaID, file) {
@@ -99,7 +105,7 @@ async function replaceFile(page, mediaID, file) {
     const url = `${window.WSC_API_URL}index.php?ajax-upload/&t=${require('WoltLabSuite/Core/Core').getXsrfToken()}`;
     const r = await fetch(url, { method: 'POST', body: form, credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } });
     return { status: r.status, text: await r.text() };
-  }, { mediaID, file, b64: fs.readFileSync(path.join(SRC, 'images', file)).toString('base64') });
+  }, { mediaID, file, b64: fs.readFileSync(filePath(file)).toString('base64') });
   let json;
   try { json = JSON.parse(data.text); } catch (e) { throw new Error(`${file}: replace HTTP ${data.status}, no JSON: ${data.text.slice(0, 200)}`); }
   const media = Object.values(json.returnValues?.media || {});
@@ -158,7 +164,7 @@ async function articleIDs(page) {
 
   const existing = await mediaOnServer(page);
   for (const article of articles) {
-    for (const image of article.images) {
+    for (const image of mediaOf(article)) {
       const entry = state[image.file] || (existing[image.file] ? { mediaID: existing[image.file], described: false } : null);
       if (entry) state[image.file] = entry;
       if (!entry) {
@@ -207,7 +213,7 @@ async function articleIDs(page) {
     // Übersicht nur als Teaser-Bild (Listen, Boxen): als Artikelbild stünde sie zugeschnitten über dem Text und
     // doppelt, weil sie auch im Inhalt steht (ViewableArticleContent::getTeaserImage() nutzt teaserImageID eigenständig)
     await page.$eval('#imageID0', (e) => { e.value = ''; });
-    await page.$eval('#teaserImageID0', (e, v) => { e.value = v; }, String(state[article.image].mediaID));
+    await page.$eval('#teaserImageID0', (e, v) => { e.value = v; }, String(state[teaserFile(article)].mediaID));
     await page.waitForFunction(() => !!require('WoltLabSuite/Core/Component/Ckeditor').getCkeditorById('content0', false));
     await page.evaluate((h) => {
       const editor = require('WoltLabSuite/Core/Component/Ckeditor').getCkeditorById('content0');

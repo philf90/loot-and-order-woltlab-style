@@ -27,6 +27,14 @@ gilt entsprechend). Die Phase-7-Ableitungen `header-background-md.webp` (verklei
 `corner-top-left-160.webp` (zugeschnitten, skaliert, gespiegelt) teilen den Rechtestatus ihrer Quellen
 `header-background.webp` bzw. `corner-top-right.webp`. Das Original-Gildenlogo (`reference/guild-logo-original.webp`) wird nicht verwendet oder verändert.
 
+**Teaser-Bilder der Raid-Guides (2026-12-15):** `content/articles/raids/teaser/*-teaser.jpg` sind Ausschnitte aus
+drei Bildern, die der Inhaber mit ChatGPT erzeugt und am 2026-12-15 zur Verwendung für die Raid-Guides bereitgestellt
+hat (Auftrag „… abrufen und für Befund 2 nutzen“). Sie sind kein Paketinhalt, sondern Inhalt der Artikel auf den
+Instanzen. Herkunft, Prüfsummen und Zuschnitt: `content/articles/raids/README.md`, Abschnitt „Teaser-Bilder“. Die
+Bilder zeigen Horde-Banner (Marke von Blizzard) wie die übrigen Grafiken der Horde Edition; für sie gilt die offene
+Fan-Art-/Markenprüfung V8 entsprechend. Der Schriftzug „Loot & Order“ der Originale ist nicht das Gildenlogo und ist im
+Ausschnitt nicht enthalten.
+
 **Rollen-Symbole (Roster 0.9.0, 2026-12-11):** `assets/icons/roles/{tank,healer,dps}-{16x16,32x32,48x48,64x64}.png`,
 vom Inhaber „selbst erstellt“ (Aussage vom 2026-12-11) und mit Commit `bf72c2d` hochgeladen. Die Größen 32 und 64 px
 liegen byte-gleich im Roster-Paket (`images/lootandorder/roles/`, `dps` als `damage`) und gelten nach LICENSE Teil 2
