@@ -192,7 +192,9 @@ async function articleIDs(page) {
   const result = [];
   for (const article of articles) {
     // die Titelzelle enthält bei nicht veröffentlichten Artikeln zusätzlich das Abzeichen „Unveröffentlicht“
-    const known = before.find((a) => a.title.endsWith(article.title));
+    // bis 2026-12-15 hießen die Artikel „Raid-Guide: <Raid> (WoW Forever)“ (Testinstanz noch so); beide Fassungen gelten
+    const titles = [article.title, `${article.title} (WoW Forever)`];
+    const known = before.find((a) => titles.some((t) => a.title.endsWith(t)));
     if (known && !UPDATE) {
       log(`skip (exists): ${article.title} = article ${known.id}`);
       result.push({ id: article.id, articleID: known.id, created: false });
@@ -201,7 +203,7 @@ async function articleIDs(page) {
     const html = articleHtml(article);
     if (known) {
       await page.goto(`${BASE}/acp/index.php?article-edit/&id=${known.id}`, { waitUntil: 'networkidle' });
-      if ((await page.inputValue('#title0')) !== article.title) throw new Error(`article ${known.id}: edit form shows another title`);
+      if (!titles.includes(await page.inputValue('#title0'))) throw new Error(`article ${known.id}: edit form shows another title`);
     } else {
       await page.goto(`${BASE}/acp/index.php?article-add/&isMultilingual=0&categoryID=6`, { waitUntil: 'networkidle' });
       await page.check(`input[name=publicationStatus][value="${STATUS}"]`);

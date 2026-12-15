@@ -5,13 +5,18 @@ Artikel, externe Seiten nur als Link). Stand der Inhalte: 14.12.2026, fünf Tage
 
 | Artikel | Datei | Bosse | Bilder |
 |---|---|---|---|
-| Raid-Guide: Tiefengrabhügel (WoW Forever) | `tiefengrabhuegel.html` | 8 (5 mit Taktik, 3 hinter der verschlossenen Tür nur mit Stand) | 13 |
-| Raid-Guide: Hyjalgipfel (WoW Forever) | `hyjalgipfel.html` | 13 | 18 |
-| Raid-Guide: Onyxias Hort (WoW Forever) | `onyxias-hort.html` | 1 | 3 |
+| Raid-Guide: Tiefengrabhügel | `tiefengrabhuegel.html` | 8 (5 mit Taktik, 3 hinter der verschlossenen Tür nur mit Stand) | 13 |
+| Raid-Guide: Hyjalgipfel | `hyjalgipfel.html` | 13 | 18 |
+| Raid-Guide: Onyxias Hort | `onyxias-hort.html` | 1 | 3 |
 
 Je Boss: Ablauf, Aufstellungskarte und/oder Phasen- bzw. Zeitleiste, Prioritäten, Fähigkeiten mit Gegenmaßnahme,
 „Kurz für deine Rolle“ (Tank, Heiler, Schaden), Abweichungen zwischen den Quellen (Spoiler), Quellen. Am Ende jedes
 Artikels steht die Quellenliste.
+
+**Titel:** seit 15.12.2026 ohne den Zusatz „(WoW Forever)“ (`manifest.json`, Generator). Auf der Zielseite wurden die
+Titel am 15.12.2026 von Hand gekürzt (Abschnitt „Hotfix vom 14.12.2026 eingearbeitet“); das Manifest folgt ihr. Auf der
+Testinstanz tragen die Artikel 3–5 noch den Zusatz. `create-raid-articles.cjs` erkennt beide Fassungen; ein Lauf mit
+`LO_UPDATE=1` setzt den Titel aus dem Manifest.
 
 Die Dateien sind **nicht** Teil eines Pakets. Sie werden im ACP als Artikel angelegt und sind danach dort frei
 bearbeitbar (wie die übrigen Inhalte unter `content/`).
@@ -192,9 +197,11 @@ auf der Zielseite anzulegen) mit demselben Skript, Konto `lao_bot`, `LO_POST_GAP
 
 | Artikel | ID | Medien | Teaser-Bild | Status |
 |---|---:|---|---:|---|
-| Raid-Guide: Tiefengrabhügel (WoW Forever) | 2 | 1–13, 35 | 35 (bis 15.12.: 1) | veröffentlicht 2026-12-14 |
-| Raid-Guide: Hyjalgipfel (WoW Forever) | 3 | 14–31, 36 | 36 (bis 15.12.: 14) | veröffentlicht 2026-12-14 |
-| Raid-Guide: Onyxias Hort (WoW Forever) | 4 | 32–34, 37 | 37 (bis 15.12.: 32) | veröffentlicht 2026-12-14 |
+| Raid-Guide: Tiefengrabhügel | 2 | 1–13, 35 | 35 (bis 15.12.: 1) | veröffentlicht 2026-12-14 |
+| Raid-Guide: Hyjalgipfel | 3 | 14–31, 36 | 36 (bis 15.12.: 14) | veröffentlicht 2026-12-14 |
+| Raid-Guide: Onyxias Hort | 4 | 32–34, 37 | 37 (bis 15.12.: 32) | veröffentlicht 2026-12-14 |
+
+Titel seit 15.12.2026 ohne „(WoW Forever)“ (von Hand gekürzt, Abschnitt „Hotfix vom 14.12.2026 eingearbeitet“).
 
 - **Bestand vorher (nur lesend):** Kategorie 6 = „Dungeons & Raids“, zwei Sprachen (Formular mit `isMultilingual=0`),
   Vorschaubilder mit den Standardgrößen (groß 1200 × 900, Seitenverhältnis bleibt), nur Artikel 1, keine Medien (die
@@ -509,6 +516,8 @@ Einzige Abweichung vom Stand vor dem Patch: In Artikel 2 der Zielseite lag seit 
 `<a href="tel:+140156">` um „+ 140–156“ (Schaden je Sekunde bei Amethrax, Telefonnummern-Erkennung). Er wurde mit
 `LO_IGNORE_TEL_LINKS=1` beim Vergleich übergangen und beim Speichern entfernt; die Version davor steht in der
 Versionsliste des Artikels. Die gekürzten Titel und die Teaser blieben unverändert.
+Danach wurden `manifest.json` und der Generator auf die gekürzten Titel umgestellt (Auftrag „Ja“ auf die Frage, die Titel im Manifest anzugleichen); die Teaser waren auf beiden Instanzen schon gleich
+dem Manifest (nur lesend geprüft).
 
 | Instanz | Zeit (UTC) | Konto | Artikel | Anfragen |
 |---|---|---|---|---|
