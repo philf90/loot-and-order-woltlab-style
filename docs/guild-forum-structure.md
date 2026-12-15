@@ -465,6 +465,37 @@ POSTs; Gegenprobe 6 = 6, gleiche Seite und Reihenfolge: Core-Abfrage „neue Bei
 Hintergrund-Warteschlange). Kein seitliches Scrollen, keine Skriptfehler. Nicht sichtbar prüfbar: Artikel 1 enthält
 keine Tabelle, weitere Artikel gibt es nicht.
 
+### Stil 1.0.6 (2026-12-15)
+
+Auftrag des Inhabers am 2026-12-15: „Ja auf der Zielseite installieren und prüfen“, als Antwort auf die Frage „Soll
+ich Stil 1.0.6 auf der Zielseite installieren (Update von 1.0.5, als lao_bot, Archiv aus `releases/style/1.0.6/`) und
+dort anschließend als Gast prüfen?“. Anmeldung `lao_bot`, `LO_POST_GAP_MS=20000`, eine Anmeldung. Zeiten in UTC.
+
+| Zeit | Was | Ergebnis |
+|---|---|---|
+| vor 06:01 | Stand | Stil 1.0.5 (seit 2026-12-14) |
+| 06:01–06:03 | Stil 1.0.6 aus `releases/style/1.0.6/` (SHA-256 `03a04dae…`, gleich dem Release und dem auf der Testinstanz getesteten Archiv) mit `install-package.cjs` | Paket 9: 1.0.5 → 1.0.6. 7 POST: Anmeldung und 5 Schritte HTTP 200, das Hochladen ohne protokollierten Status. `step=success`, keine Seitenfehler. Übrige Pakete unverändert (Avatare 1.1.0, Roster 0.18.0, Bewerbungen 0.3.0, Trophäen 0.1.0, Raids 0.2.0) |
+| 06:03 | Gast, nur GET | `style-2.css?m=1797314605` enthält `.entryCardList__item__badges{gap:9px}` und den Ring `0 0 0 2px var(--color),0 0 0 3px #1e0e0a`; Cinzel `?v=1.0.6` HTTP 200 `font/woff2`; kein Wartungshinweis |
+| 06:03–06:05 | Kartenseiten als Gast (jeder POST gesperrt, 1 × `background-queue-perform`): Kategorie 6, Artikelliste, Dashboard × 7 Breiten | siehe unten |
+| 06:05–06:09 | QS als Gast mit `check-frontend.cjs` (jeder POST gesperrt) | siehe unten |
+
+**Kartenseiten:**
+
+- Gäste sehen keine Plakette „Neu“. Darum wurde in jede Karte das Core-Markup
+  `<div class="entryCardList__item__badges"><span class="badge">Neu</span></div>` nur im Browser eingesetzt.
+- Berechneter Ring: `rgb(222,190,144) 0 0 0 2px, rgb(30,14,10) 0 0 0 3px`.
+- 70 Kartenbilder (288–477 px breit): 0 % der Randpixel unter 3 : 1 gegen das Bild, Minimum 3,25 : 1.
+- Sonst keine Änderung, kein seitliches Scrollen, keine Fehler.
+
+**QS:**
+
+- 17 Seiten × 1920/1440/1024/768/390 px = 85 Läufe. Seiten: die 13 Seiten wie bei 1.0.5, dazu Kategorie 6 und
+  Artikel 2–4.
+- 69 Läufe ohne Befund.
+- 16 × „Failed to load resource: net::ERR_FAILED“. Das sind genau die 16 gesperrten POSTs, gleiche Seite und
+  Reihenfolge: 5 × Core-Abfrage „neue Beiträge“ in Thema 2, 11 × Hintergrund-Warteschlange.
+- Kein seitliches Scrollen, Cinzel überall geladen.
+
 ### Raid-Guides (2026-12-14)
 
 Auftrag des Inhabers am 2026-12-14: „Freigabe erteilt“ auf das Angebot, die Raid-Guides samt 34 Bildern auf der

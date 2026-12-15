@@ -272,7 +272,7 @@ Ausschnitt.
 
 **Befund 1 bleibt:** Das Abzeichen „Neu“ (`#1E0E0A`) hebt sich auch von den neuen Bildern nur schwach ab (Mittelwert
 unter dem Abzeichen, je nach Breite 1,14–3,91 : 1); es verdeckt aber keine Schrift mehr. Abhilfe nur im Stil:
-Stil 1.0.6 (2026-12-15, veröffentlicht, auf der Testinstanz installiert und geprüft, Zielseite noch 1.0.5) setzt Plaketten
+Stil 1.0.6 (2026-12-15, veröffentlicht, auf Testinstanz und Zielseite installiert und geprüft) setzt Plaketten
 auf Kartenbildern mit hellem und dunklem Ring ab: gemessen mindestens 3,25 : 1 gegen das Bild, vorher 65–76 % der
 Randpixel unter 3 : 1 (`docs/release-notes.md`). Bildmaße für Teaser- und Artikelbilder:
 `docs/article-images.md`.

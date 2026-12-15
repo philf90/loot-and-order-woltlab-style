@@ -7,7 +7,8 @@ lokal bauen und testen?“, Antwort „Ja und ja“). Vorschau ohne Installation
 Frage nach einer nur lesenden Prüfung als `claude_test`). Veröffentlicht nach Merge (PR #47, Release-Lauf 49471091614,
 Tag `style-v1.0.6`). Testinstanz: installiert und geprüft (2026-12-15, 1.0.5 → 1.0.6, Freigabe „Ja“ auf die Frage
 „Soll ich Stil 1.0.6 aus dem veröffentlichten Paket auf der Testinstanz installieren (Update von 1.0.5) und die
-Kartenseiten dort danach noch einmal prüfen?“). Zielseite: nicht installiert.
+Kartenseiten dort danach noch einmal prüfen?“). Zielseite: installiert und geprüft (2026-12-15, 1.0.5 → 1.0.6, Auftrag
+„Ja auf der Zielseite installieren und prüfen“; Protokoll in `docs/guild-forum-structure.md`).
 
 - **Plaketten auf dem Kartenbild** (Befund 1 der Kategorieprüfung, `content/articles/raids/README.md`): Core legt
   „Neu“ (angemeldete Benutzer, ungelesen), „Nicht veröffentlicht“ und „Gelöscht“ auf das Teaserbild. Auf Pergament
@@ -102,6 +103,16 @@ Getestet (2026-12-15, lokal gebaut):
     - Die 7 Befunde lauten alle „Failed to load resource: net::ERR_FAILED“. Sie entsprechen den 7 gesperrten
       `POST /index.php` in Reihenfolge und Seite.
     - Kein seitliches Scrollen, Cinzel überall geladen.
+- **Installation auf der Zielseite (2026-12-15 06:01–06:03 UTC):**
+  - Archiv aus `releases/style/1.0.6/` (SHA-256 `03a04dae…`).
+  - `install-package.cjs` mit Konto `lao_bot` und `LO_POST_GAP_MS=20000`: Paket 9 von 1.0.5 auf 1.0.6,
+    `step=success`, keine Seitenfehler.
+  - Ausgeliefertes `style-2.css?m=1797314605` enthält die neue Regel; Cinzel `?v=1.0.6` HTTP 200 `font/woff2`.
+  - Kartenseiten als Gast mit eingesetzter Plakette: 70 Kartenbilder, 0 % der Randpixel unter 3 : 1,
+    Minimum 3,25 : 1.
+  - QS als Gast (jeder POST gesperrt): 17 Seiten × 5 Breiten = 85 Läufe, 69 ohne Befund. Die 16 Befunde
+    „net::ERR_FAILED“ entsprechen den 16 gesperrten POSTs, gleiche Seite und Reihenfolge.
+  - Kein seitliches Scrollen, keine Skriptfehler.
 
 ## 1.0.5 (2026-12-14) – Tabellenkopf im Artikel
 
