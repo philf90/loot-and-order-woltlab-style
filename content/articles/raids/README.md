@@ -210,6 +210,23 @@ auf der Zielseite anzulegen) mit demselben Skript, Konto `lao_bot`, `LO_POST_GAP
   - `check-frontend.cjs`: Dashboard, Artikelliste, Kategorie 6 und die drei Guides × 5 Breiten = 30 Läufe, 26 ohne
     Befund. Die 4 Befunde („Failed to load resource: net::ERR_FAILED“) stammen von den 4 gesperrten POSTs an die
     Hintergrund-Warteschlange, jeweils von genau der Seite mit dem Befund.
+- **Kategorieseite als Gast und angemeldet** (2026-12-15, `lao_bot`, eine Anmeldung, jeder weitere POST gesperrt, keiner
+  gesperrt außer einmal der Hintergrund-Warteschlange als Gast; 1440 px und iPhone 13):
+  - Beide Ansichten HTTP 200, „Dungeons & Raids“ unter Loot & Order › Artikel › Guides, 3 Karten (neueste zuerst:
+    Onyxia, Hyjal, Tiefengrabhügel), Teaser-Bilder geladen (Größe „medium“, 560 px), Teaser vollständig, Kartentitel
+    `#1E0E0A` auf Pergament `#DEBE90`, kein seitliches Scrollen, keine Skript- oder HTTP-Fehler.
+  - Nur angemeldet: „Artikel hinzufügen“, „Abonnieren“, „Alle als gelesen markieren“, Kontrollkästchen und
+    „Bearbeiten“ in der Listenleiste (Rechte von `lao_bot`; Ansicht als einfaches Mitglied nicht geprüft, kein
+    Testkonto auf der Zielseite).
+  - **Befund 1, Abzeichen „Neu“:** Für angemeldete Benutzer setzt der Core bei ungelesenen Artikeln das Abzeichen „Neu“
+    oben links auf das Teaser-Bild (`articleListItems.tpl`, `.entryCardList__item__badges`). Der Stil färbt es
+    `#1E0E0A` mit Schrift `#DEBE90` (Text 10,58 : 1, gut lesbar). Der Hintergrund der Übersichtsgrafiken ist aber
+    `#14100E`: Abzeichen zu Bild 1,01 : 1. Das Abzeichen hat dadurch keine sichtbare Kante, wirkt wie loses Wort und
+    verdeckt Beschriftungen der Grafik (Tiefengrabhügel: Kasten links oben; Hyjal: „DERGROVE“). Für Gäste erscheint es
+    nicht.
+  - **Befund 2, Bildausschnitt:** Der Core zeigt Kartenbilder 150 px hoch mit `object-fit: cover`
+    (`entryCardList.scss`). Bei 313 bzw. 330 px Breite sind von den Übersichtsgrafiken nur 66–73 % der Höhe sichtbar,
+    oben und unten fehlen Beschriftungen.
 
 Optional: In den Raid-Vorlagen (Paket Raids, `docs/raids-package.md`) den jeweiligen Artikel als Guide-Artikel
 eintragen.
