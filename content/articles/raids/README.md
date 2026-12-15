@@ -474,11 +474,62 @@ Prüfung danach, auf beiden Instanzen gleich (als Gast, nur GET, jeder POST gesp
 - **og:image:** unverändert das Teaser-Medium, large.
 - **Karten** (Kategorie 6 und Dashboard, 7 Breiten): unverändert, 0 Seiten mit Befund.
 
+## Hotfix vom 14.12.2026 eingearbeitet (15.12.2026)
+
+Auftrag: Vorschlag (Patch `loot-and-order-raid-hotfix-2026-12-14.patch`) prüfen und auf Testinstanz und Zielseite
+ausrollen.
+
+**Prüfung des Patches** gegen die offizielle Quelle „WoW: Forever Hotfixes – December 14, 2026“
+(news.blizzard.com/en-us/article/24315281, am 15.12.2026 abgerufen, neu als `BLZ-1214` in allen drei Quellenlisten):
+
+| Änderung im Guide | Blizzard-Text (14.12.) | Ergebnis |
+|---|---|---|
+| alle drei: Überblick „Bossbeute (Hotfix 14.12.)“ | „Most gear rewards from raid encounters in Barrow Deeps, Hyjal Summit, and Onyxia’s Lair have been modestly improved“ | gedeckt |
+| Well of Sorrow: Fehler PO + Clearcasting behoben | „Fixed an issue that prevented spells from being cast while both Power Overwhelming and Clearcasting are active.“ | gedeckt |
+| Well of Sorrow: PO nicht mehr außerhalb der Raidinstanz | „Resolved an issue that allowed Power Overwhelming to be brought outside of raid instances.“ (Abschnitt Spells) | gedeckt |
+| Hyjal: Nahkampfstärke der Underdusk Frenzies deutlich gesenkt, ohne Zahl | „Significantly reduced the melee power of the Underdusk Frenzies.“ | gedeckt; dass es die Gruppen bei Gharalis sind, belegt Method („Guarding the pearls are packs of Underdusk Frenzy mobs“), nicht Blizzard |
+| Onyxia: kein Hotfix zum Kampf bis 14.12. | auf der Seite keine Einträge vom 12. und 13.12.; „Onyxia“ nur im Beute-Eintrag | gedeckt |
+| Hyjal „Hotfixes vom 10., 11. und 14.12.“ | Hyjal-Einträge am 10., 11. und 14.12. | gedeckt |
+
+Nicht hotfixbedingt, aber im Patch: Tiefengrabhügel „hatte … noch niemand besiegt“ → „waren … keine Kills öffentlich
+dokumentiert“ (vorsichtigere Aussage, gleiche Datenlage); Hyjal „treffen am härtesten (CC)“ → „Conquest Capped
+beschreibt … als besonders gefährlich“. Das Editor-HTML des Patches ist byte-gleich mit der Ausgabe von
+`scripts/build-raid-articles.cjs`. Die Grafiken ändern sich nicht (Status, Überblick und Boss-Einleitungen stehen in
+keiner Grafik); die bei diesem Lauf neu erzeugten PNG-Dateien wurden verworfen (Kantenglättung, siehe „Dateien“).
+
+**Ausrollen** mit dem neuen Skript `scripts/testenv/update-raid-article-content.cjs`. `create-raid-articles.cjs` mit
+`LO_UPDATE=1` kam nicht in Frage: Auf der Zielseite hat der Benutzer „Knochen Werner“ am 15.12.2026 um
+11:58–11:59 UTC alle drei Artikel bearbeitet (ACP-Versionsliste) und die Titel gekürzt („Raid-Guide: Tiefengrabhügel“
+usw., ohne „(WoW Forever)“). Das alte Skript sucht Artikel über den Titel aus `manifest.json`; es hätte die Artikel
+nicht gefunden und neue angelegt, und es überschreibt Titel und Teaser. Das neue Skript ersetzt nur den Inhalt und
+speichert nur, wenn der Inhalt auf dem Server dem Stand vor dem Patch entspricht (Gegenprobe gegen den neuen Stand:
+bricht an der geänderten Stelle ab).
+
+Einzige Abweichung vom Stand vor dem Patch: In Artikel 2 der Zielseite lag seit der Bearbeitung vom 15.12. ein Link
+`<a href="tel:+140156">` um „+ 140–156“ (Schaden je Sekunde bei Amethrax, Telefonnummern-Erkennung). Er wurde mit
+`LO_IGNORE_TEL_LINKS=1` beim Vergleich übergangen und beim Speichern entfernt; die Version davor steht in der
+Versionsliste des Artikels. Die gekürzten Titel und die Teaser blieben unverändert.
+
+| Instanz | Zeit (UTC) | Konto | Artikel | Anfragen |
+|---|---|---|---|---|
+| Testinstanz | 15.12. 13:32–13:33 | `claude_test` | 3, 4, 5 | 4 POST HTTP 200 (Anmeldung, 3 × Speichern); vorher Probelauf mit 1 POST (Anmeldung) |
+| Zielseite | 15.12. 13:37–13:38 | `lao_bot` | 2, 3, 4 | 4 POST HTTP 200; vorher zwei Probeläufe mit je 1 POST, eine Versionsliste je Artikel nur lesend |
+
+Prüfung danach, auf beiden Instanzen gleich:
+- **Rücklesen im Editor:** Inhalt gleich der Datei (Medien-ID und Größe, Text, Struktur); Titel, Teaser, Status,
+  Veröffentlichungszeit, Kategorie, Artikelbild und Teaser-Bild unverändert.
+- **Als Gast** (nur GET, jeder POST gesperrt), 1440 px: HTTP 200; Bilder 3/3, 13/13, 18/18 geladen; Tabellen 2/10/14;
+  Spoiler 1/5/13; Textlänge 12 050 / 30 103 / 40 870 Zeichen auf beiden Instanzen; neue Texte vorhanden; Titel,
+  Veröffentlichungszeit, og:image und Artikelbild gleich dem Stand vor der Änderung; kein seitliches Scrollen,
+  keine Skript- oder HTTP-Fehler. Gesperrt: 1 POST auf der Testinstanz (Hintergrund-Warteschlange).
+- **iPhone 13:** HTTP 200, kein seitliches Scrollen, kein `tel:`-Link, keine Fehler.
+
 ## Inhalte, Quellen, Rechte
 
 - Texte und Grafiken sind eigene Arbeit. Recherchiert wurde unter anderem bei Blizzard (Ankündigungen, Hotfixes im
   Forum), Method, Warcraft Tavern, Conquest Capped, Talents Forever, Icy Veins, Skycoach und warcraft.wiki.gg. Die
-  vollständige Liste (35 / 30 / 14 Einträge) steht am Ende jedes Artikels.
+  vollständige Liste (36 / 32 / 15 Einträge, Stand 15.12.2026; vor dem Hotfix-Nachtrag 35 / 31 / 14) steht am Ende jedes
+  Artikels.
 - Von den Guide-Seiten wurden weder Text noch Bilder übernommen. Für deren Inhalte gibt es keine Lizenz. Sie sind nur
   verlinkt.
 - Karten sind schematisch, nicht maßstabsgetreu und keine Spielgrafik.
@@ -486,7 +537,7 @@ Prüfung danach, auf beiden Instanzen gleich (als Gast, nur GET, jeder POST gesp
 - Unsichere Angaben sind im Text gekennzeichnet:
   - „nicht belegt“, „unbestätigt“ oder nur eine Quelle
   - Werte aus Logs vor einem Hotfix
-- Die Bosse 6–8 im Tiefengrabhügel hatte bis 14.12.2026, 18:03 UTC, niemand besiegt. Ihre Fähigkeiten stammen nur aus
+- Für die Bosse 6–8 im Tiefengrabhügel waren bis 14.12.2026, 18:03 UTC, keine Kills öffentlich dokumentiert. Ihre Fähigkeiten stammen nur aus
   den Spieldateien (Talents Forever). Deshalb gibt es dort weder Grafiken noch Rollenhinweise, nur den bekannten Stand.
 - Die Inhalte veralten mit jedem Hotfix. Zum Aktualisieren `data/*.js` ändern und neu erzeugen. Bei einem schon
   angelegten Artikel den Inhalt im ACP ersetzen und neue oder geänderte Bilder in der Mediathek austauschen.
