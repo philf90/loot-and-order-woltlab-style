@@ -366,6 +366,30 @@ den drei Guides nicht.
   Kategorie 6 enthält nur diese drei Artikel.
 - Abhilfe wären unterschiedliche Veröffentlichungszeiten (eigene Freigabe nötig).
 
+**Befund B behoben** (Auftrag „Befund B bitte umsetzen“, 2026-12-15):
+- Werkzeug: neues Skript `scripts/testenv/set-article-times.cjs`. Es setzt im ACP-Formular „Artikel bearbeiten“ nur
+  das Feld `time` (Datumsauswahl des Core) und liest danach zurück.
+- Zeiten: Der bisher zuerst gelistete Guide behält seine Zeit, die anderen beiden gehen 1 bzw. 2 Minuten zurück. Die
+  Reihenfolge in Listen bleibt damit gleich.
+
+| Instanz | Zeit (UTC) | Konto | Änderung (MEZ) | Anfragen |
+|---|---|---|---|---|
+| Testinstanz | 15.12. 06:41 | `claude_test` | Artikel 4 Tiefengrabhügel 22:26:54 → 22:25:54, Artikel 3 Onyxia → 22:24:54; Artikel 5 Hyjal bleibt 22:26:54 | 3 POST HTTP 200 (Anmeldung, 2 × Speichern) |
+| Zielseite | 15.12. 06:42–06:43 | `lao_bot` | Artikel 3 Hyjal 23:22:07 → 23:21:07, Artikel 2 Tiefengrabhügel → 23:20:07; Artikel 4 Onyxia bleibt 23:22:07 | 3 POST HTTP 200 |
+
+Prüfung danach, als Gast (nur GET):
+- Titel, Teaser und gerenderter Inhalt sind zeichengleich mit dem Stand vor der Änderung.
+- `datePublished` hat die neuen Zeiten.
+- Die Vor/Zurück-Navigation erscheint:
+  - Testinstanz: Onyxia → Tiefengrabhügel → Hyjal.
+  - Zielseite: Tiefengrabhügel → Hyjal → Onyxia.
+- Navigationsbilder: Miniatur tiny des jeweiligen Teaser-Mediums, HTTP 200, 144 × 144, angezeigt mit 96 × 96. Sie
+  werden verzögert geladen (`loading="lazy"`); erst nach dem Scrollen messbar.
+- Reihenfolge in Kategorie 6 unverändert (Testinstanz 5, 4, 3; Zielseite 4, 3, 2).
+- **Hinweis C (kosmetisch):** Die Navigation zeigt nur das mittlere Quadrat des 3 : 1-Bildes (Core: Miniatur tiny,
+  mittiger Zuschnitt). Der Raid-Name ist breiter als dieses Drittel und erscheint dort angeschnitten
+  (z. B. „nyxias Hor“).
+
 ## Inhalte, Quellen, Rechte
 
 - Texte und Grafiken sind eigene Arbeit. Recherchiert wurde unter anderem bei Blizzard (Ankündigungen, Hotfixes im

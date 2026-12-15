@@ -65,6 +65,9 @@ Teaserbild 1555 × 520 entsteht also medium **560 × 187** (an den drei Raid-Tea
   Die Plaketten für Redakteure sind breiter.
 - **Mitte für die Navigation:** Der quadratische Ausschnitt der Navigation ist die mittlere Bildfläche, bei
   1200 × 400 also x 400–800.
+  - Schrift, die breiter ist, erscheint dort angeschnitten (so bei den Raid-Teasern, 2026-12-15).
+  - Die Navigation erscheint nur, wenn es in derselben Kategorie einen Artikel mit echt früherer oder späterer
+    Veröffentlichungszeit gibt (`ArticlePage`).
 - **Keine Schrift im Bild an den Rändern:** Bei schmalen Karten fehlen links und rechts je 18 % der Breite
   (Befund 2, 2026-12-15).
 
