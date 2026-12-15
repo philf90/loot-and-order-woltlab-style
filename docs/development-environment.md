@@ -1332,6 +1332,8 @@ unveröffentlicht, und dort Import und Darstellung prüfen?“, Antwort des Inha
 | Gastprüfung danach, nur lesend | 3 × HTTP 200 in Liste und Kategorie 6; Bilder, Tabellen und Tabellenkopf wie oben (1440 px, iPhone 13); erster Durchlauf mit vorübergehenden HTTP-502 des Servers für JS-Dateien, Wiederholung ohne Fehler; `check-frontend.cjs` 30 Läufe, 27 ohne Befund, 3 × `net::ERR_FAILED` bei 3 gesperrten POSTs |
 
 | 2026-12-15 04:47–04:51 Teaser-Bilder (Freigabe „Ja, erst Testinstanz, dann Zielseite“) | `create-raid-articles.cjs` mit `LO_UPDATE=1`: Medien 37–39 hochgeladen und beschrieben, Artikel 3–5 mit neuem Teaser-Bild gespeichert; 10 POST ohne Fehler; Prüfung in `content/articles/raids/README.md`, Abschnitt „Teaser-Bilder“ |
+| 2026-12-15 05:18–05:23 Stil 1.0.6, Vorschau ohne Installation (Freigabe „Ja und ja“) | als `claude_test` angemeldet (2 Durchläufe, je 1 Login-POST, sonst nur GET; 2 × `background-queue-perform` gesperrt); Kompilat 1.0.6 im Browser eingefügt; Kategorie 6, Artikelliste, Dashboard × 7 Breiten; keine Artikelseite aufgerufen (Gelesen-Status bleibt); Ergebnis in `docs/release-notes.md`, 1.0.6 |
+| 2026-12-15 05:23–05:24 Inhaltsspalte der Artikelseite (Freigabe „Messung auf der Testinstanz“) | als Gast, nur GET (3 × `POST /index.php` gesperrt); Artikel 3–5 × 7 Breiten, alle HTTP 200; Artikelbild nur im Browser eingesetzt; Ergebnis in `docs/article-images.md`, Abschnitt 3 |
 
 Angelegt: Artikel 3, 4, 5 (Kategorie 6, seit 2026-12-14 21:26 UTC veröffentlicht), Medien 3–39 (Benutzer `claude_test`).
 Entfernen: Artikel im ACP löschen (Papierkorb, dann endgültig), danach Medien 3–39 in der Medienliste löschen.

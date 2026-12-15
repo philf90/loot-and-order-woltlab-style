@@ -9,8 +9,8 @@ Stand 2026-12-15. Grundlage:
 - Miniaturoptionen im ACP der Zielseite, gelesen 2026-12-15.
 - Kartenmaße, gemessen auf Zielseite und Testinstanz als Gast (2026-12-15, beide gleich; siehe
   `content/articles/raids/README.md`).
-
-Nicht gemessen ist die Breite der Inhaltsspalte auf der Artikelseite (Artikelbild, siehe unten).
+- Inhaltsspalte der Artikelseite, gemessen auf der Testinstanz als Gast (2026-12-15, Artikel 3–5, Stil 1.0.5). Auf
+  der Zielseite nicht gemessen: Dort kann eine andere Seitenleiste die Spalte verändern.
 
 ## 1. Wie der Core Bilder verkleinert
 
@@ -85,11 +85,34 @@ Teaserbild 1555 × 520 entsteht also medium **560 × 187** (an den drei Raid-Tea
 - Quelle: Miniatur large, höchstens 1200 × 900.
 - CSS (`entry.scss`): `width: 100%; height: auto; max-height: 400px; object-fit: cover`. Das Bild ist so breit wie die
   Inhaltsspalte und höchstens 400 px hoch. Was darüber hinausgeht, wird oben und unten gleichmäßig abgeschnitten.
-- Ohne Zuschnitt angezeigt wird ein Bild, wenn **Spaltenbreite ÷ Seitenverhältnis ≤ 400 px** ist. Beispiel: bei 3 : 1
-  bis 1200 px Spaltenbreite.
-- **Offen:** Die Spaltenbreite der Artikelseite in diesem Stil wurde nicht gemessen. Die Layoutbreite ist höchstens
-  1440 px (`wcfLayoutMaxWidth`), die Spalte also schmaler. Für ein genaues Maß braucht es eine Messung auf einer
-  Instanz.
+- Ohne Zuschnitt angezeigt wird ein Bild, wenn **Spaltenbreite ÷ Seitenverhältnis ≤ 400 px** ist.
+
+**Gemessene Inhaltsspalte** (Testinstanz, Gast, 2026-12-15):
+
+- Messung: Breite des Pergamentblatts `.section.entry.article` abzüglich Innenabstand, gleich der Breite von
+  `.entry__content`.
+- Das Artikelbild wurde im Core-Markup nur im Browser eingesetzt (Graufläche 1200 × 400 und 1200 × 900) und
+  gemessen.
+- Artikel 3, 4 und 5 ergaben identische Werte.
+
+| Fenster | 1920 | 1440 | 1280 | 1024 | 768 | 390 | 360 |
+|---|---|---|---|---|---|---|---|
+| Inhaltsspalte (CSS-px) | 1000 | 1000 | 840 | 950 | 714 | 344 | 314 |
+| Seitenleiste | rechts, 310 | rechts, 310 | rechts, 310 | darunter | darunter | darunter | darunter |
+| Bild 1200 × 400 (3 : 1) angezeigt | 1000 × 333 | 1000 × 333 | 840 × 280 | 950 × 317 | 714 × 238 | 344 × 115 | 314 × 105 |
+| Bild 1200 × 900 (4 : 3) angezeigt | 1000 × 400 | 1000 × 400 | 840 × 400 | 950 × 400 | 714 × 400 | 344 × 258 | 314 × 236 |
+
+Folgerungen:
+
+- Die Spalte ist höchstens **1000 px** breit.
+- Ohne Zuschnitt bleibt jedes Bild, das **2,5 : 1 oder breiter** ist (1000 ÷ 400).
+- Bei 4 : 3 sind auf dem Desktop nur 53 % der Höhe sichtbar (400 von 750 px), bei 16 : 9 sind es 71 %.
+
+**Empfehlung: 1200 × 480 px (2,5 : 1).**
+
+- Das ist die Miniatur large in voller Breite. In der breitesten Spalte wird sie als 1000 × 400 angezeigt
+  (1,2 Bildpixel je CSS-Pixel) und nirgends beschnitten.
+- Ein 3 : 1-Bild wie die Teaser geht auch: ebenfalls ohne Zuschnitt, nur flacher (höchstens 333 px).
 - Die Raid-Guides nutzen kein Artikelbild.
 
 ## 4. Bilder im Text
@@ -97,4 +120,6 @@ Teaserbild 1555 × 520 entsteht also medium **560 × 187** (an den drei Raid-Tea
 - Die Raid-Guides binden ihre 34 Bilder mit `data-media-size="original"` ein. Das ist das Original, durch das
   Core-CSS auf die Spaltenbreite begrenzt (`global.scss`: `.htmlContent img { max-width: 100%; height: auto }`).
 - Breiten: Übersichten 2000 px, Bossgrafiken 1240 px oder 1522 px (`content/articles/raids/images/`).
+- Angezeigt werden sie höchstens 1000 px breit (Inhaltsspalte, Abschnitt 3). Die 2000-px-Übersichten reichen
+  damit auch für doppelte Pixeldichte.
 - Für eingebundene Miniaturen gelten die Größen aus Abschnitt 1.

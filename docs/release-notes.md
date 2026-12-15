@@ -2,8 +2,9 @@
 
 ## 1.0.6 (2026-12-15) – Plaketten auf Kartenbildern
 
-Stand: nur lokal gebaut und geprüft (Auftrag 2026-12-15: Frage „Soll ich für Befund 1 den Stil 1.0.6 zunächst nur
-lokal bauen und testen?“, Antwort „Ja und ja“). Nicht auf Testinstanz oder Zielseite installiert.
+Stand: lokal gebaut und geprüft (Auftrag 2026-12-15: Frage „Soll ich für Befund 1 den Stil 1.0.6 zunächst nur
+lokal bauen und testen?“, Antwort „Ja und ja“). Vorschau ohne Installation auf der Testinstanz (Freigabe „Ja“ auf die
+Frage nach einer nur lesenden Prüfung als `claude_test`). Nicht auf Testinstanz oder Zielseite installiert.
 
 - **Plaketten auf dem Kartenbild** (Befund 1 der Kategorieprüfung, `content/articles/raids/README.md`): Core legt
   „Neu“ (angemeldete Benutzer, ungelesen), „Nicht veröffentlicht“ und „Gelöscht“ auf das Teaserbild. Auf Pergament
@@ -49,7 +50,30 @@ Getestet (2026-12-15, lokal gebaut):
   | „Neu“ | 55,7–96,5 % | 1,00 : 1 | 0 % | 3,25 : 1 |
   | „Nicht veröffentlicht“ | 59,5–77,8 % | 1,00 : 1 | 0 % | 4,24 : 1 |
 
-- **Offen:** Prüfung im echten Seitenaufbau (Testinstanz, angemeldet) – braucht eine eigene Freigabe.
+- **Vorschau ohne Installation auf der Testinstanz** (2026-12-15 05:21–05:23 UTC):
+  - Ablauf:
+    - Angemeldet als `claude_test`; Anmeldung als einziger POST, 2 × `background-queue-perform` gesperrt.
+    - Kompilat 1.0.6 (`build/stage/individual.css`) im Browser über Stil 1.0.5 eingefügt.
+    - Kategorie 6, Artikelliste und Dashboard bei 1920/1440/1280/1024/768/390/360 px.
+    - Keine Artikelseite aufgerufen, damit der Gelesen-Status unverändert bleibt.
+  - Echte Plaketten:
+    - `claude_test` hat die Artikel schon gelesen und sieht kein „Neu“.
+    - Deshalb wurde in jede Karte das Core-Markup `<div class="entryCardList__item__badges"><span class="badge">Neu</span></div>`
+      nur im Browser eingesetzt. Seitenaufbau, Bilder und Stil-CSS sind echt.
+  - Berechnete Stile aller Elemente vorher/nachher: In allen 21 Aufrufen ändern sich nur die Plaketten und ihr Behälter
+    (je 3 bzw. 4 Karten). Kein seitliches Scrollen, keine Skript- oder HTTP-Fehler.
+  - Randpixel gegen das Bild (70 Kartenbilder, 288–477 px breit; Ringfarben am Pixel nachgeprüft):
+
+    | Seite | 1.0.5: < 3 : 1 | 1.0.5: Minimum | 1.0.6: < 3 : 1 | 1.0.6: Minimum |
+    |---|---|---|---|---|
+    | Kategorie 6 | 65,0 % | 1,00 : 1 | 0 % | 3,25 : 1 |
+    | Artikelliste | 69,4 % | 1,00 : 1 | 0 % | 3,26 : 1 |
+    | Dashboard | 76,0 % | 1,00 : 1 | 0 % | 3,26 : 1 |
+
+  - Erster Durchlauf (05:18–05:20): Bei 390/360 px lag die feste Kopfleiste über der ersten Karte der Aufnahme. Das war
+    ein Fehler der Messmethode. Wiederholt mit mittig gescrollten Karten.
+  - „Nicht veröffentlicht“ und „Gelöscht“ kamen auf der Testinstanz nicht vor; geprüft nur in der lokalen
+    Nachbildung.
 
 ## 1.0.5 (2026-12-14) – Tabellenkopf im Artikel
 

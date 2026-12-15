@@ -272,8 +272,9 @@ Ausschnitt.
 
 **Befund 1 bleibt:** Das Abzeichen „Neu“ (`#1E0E0A`) hebt sich auch von den neuen Bildern nur schwach ab (Mittelwert
 unter dem Abzeichen, je nach Breite 1,14–3,91 : 1); es verdeckt aber keine Schrift mehr. Abhilfe nur im Stil:
-Stil 1.0.6 (2026-12-15, nur lokal gebaut und geprüft) setzt Plaketten auf Kartenbildern mit hellem und dunklem Ring ab,
-lokal gemessen mindestens 3,25 : 1 gegen das Bild (`docs/release-notes.md`). Bildmaße für Teaser- und Artikelbilder:
+Stil 1.0.6 (2026-12-15, lokal gebaut, auf der Testinstanz nur als Vorschau ohne Installation geprüft) setzt Plaketten
+auf Kartenbildern mit hellem und dunklem Ring ab: gemessen mindestens 3,25 : 1 gegen das Bild, vorher 65–76 % der
+Randpixel unter 3 : 1 (`docs/release-notes.md`). Bildmaße für Teaser- und Artikelbilder:
 `docs/article-images.md`.
 
 **Einspielen:** `create-raid-articles.cjs` lädt `teaserImage` mit hoch und setzt es als Teaser-Bild; vorhandene
