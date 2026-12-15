@@ -482,7 +482,9 @@ Zielseite anzulegen. Anmeldung `lao_bot`, `LO_POST_GAP_MS=20000`, Skript `script
 
 | 2026-12-15 03:03–03:05 | Kategorieseite 6 als Gast und als `lao_bot` (Auftrag „Kategorieseite als angemeldeter Benutzer prüfen“; je eine Anmeldung, jeder weitere POST gesperrt) | beide HTTP 200, 3 Karten mit Bild und Teaser, keine Fehler, kein Überlauf; angemeldet zusätzlich Schaltflächen nach Rechten; Befunde: Abzeichen „Neu“ auf dem dunklen Teaser-Bild ohne sichtbare Kante (1,01 : 1) und verdeckt Beschriftungen; Kartenbild zeigt nur 66–73 % der Grafikhöhe (`content/articles/raids/README.md`) |
 
-Entfernen: Artikel 2–4 im ACP löschen (Papierkorb, dann endgültig), danach Medien 1–34 in der Medienliste löschen.
+| 2026-12-15 04:53–04:58 | Teaser-Bilder (Freigabe „Ja, erst Testinstanz, dann Zielseite“) mit `create-raid-articles.cjs`, `LO_UPDATE=1` | Medien 35–37 hochgeladen und beschrieben, Artikel 2–4 mit neuem Teaser-Bild gespeichert (Status bleibt veröffentlicht); 10 POST ohne Fehler, keine WAF-403; danach Editor gleich der Datei, Dateien byte-gleich, als Gast 42 Seitenaufrufe (Kategorie, Artikelliste, Dashboard × 7 Breiten) ohne Befund |
+
+Entfernen: Artikel 2–4 im ACP löschen (Papierkorb, dann endgültig), danach Medien 1–37 in der Medienliste löschen.
 
 ## Offene Punkte (Stand 2026-12-11)
 

@@ -155,9 +155,9 @@ Kategorie werden benachrichtigt. Danach als Gast (nur lesend, jeder POST gesperr
 
 | Artikel | ID | Medien | Teaser-Bild | Status |
 |---|---:|---|---:|---|
-| Raid-Guide: Onyxias Hort (WoW Forever) | 3 | 3–5 | 3 | veröffentlicht 2026-12-14 |
-| Raid-Guide: Tiefengrabhügel (WoW Forever) | 4 | 6–18 | 6 | veröffentlicht 2026-12-14 |
-| Raid-Guide: Hyjalgipfel (WoW Forever) | 5 | 19–36 | 19 | veröffentlicht 2026-12-14 |
+| Raid-Guide: Onyxias Hort (WoW Forever) | 3 | 3–5, 39 | 39 (bis 15.12.: 3) | veröffentlicht 2026-12-14 |
+| Raid-Guide: Tiefengrabhügel (WoW Forever) | 4 | 6–18, 37 | 37 (bis 15.12.: 6) | veröffentlicht 2026-12-14 |
+| Raid-Guide: Hyjalgipfel (WoW Forever) | 5 | 19–36, 38 | 38 (bis 15.12.: 19) | veröffentlicht 2026-12-14 |
 
 Prüfung nur lesend (jede POST-Anfrage außer der Anmeldung blockiert):
 
@@ -190,9 +190,9 @@ auf der Zielseite anzulegen) mit demselben Skript, Konto `lao_bot`, `LO_POST_GAP
 
 | Artikel | ID | Medien | Teaser-Bild | Status |
 |---|---:|---|---:|---|
-| Raid-Guide: Tiefengrabhügel (WoW Forever) | 2 | 1–13 | 1 | veröffentlicht 2026-12-14 |
-| Raid-Guide: Hyjalgipfel (WoW Forever) | 3 | 14–31 | 14 | veröffentlicht 2026-12-14 |
-| Raid-Guide: Onyxias Hort (WoW Forever) | 4 | 32–34 | 32 | veröffentlicht 2026-12-14 |
+| Raid-Guide: Tiefengrabhügel (WoW Forever) | 2 | 1–13, 35 | 35 (bis 15.12.: 1) | veröffentlicht 2026-12-14 |
+| Raid-Guide: Hyjalgipfel (WoW Forever) | 3 | 14–31, 36 | 36 (bis 15.12.: 14) | veröffentlicht 2026-12-14 |
+| Raid-Guide: Onyxias Hort (WoW Forever) | 4 | 32–34, 37 | 37 (bis 15.12.: 32) | veröffentlicht 2026-12-14 |
 
 - **Bestand vorher (nur lesend):** Kategorie 6 = „Dungeons & Raids“, zwei Sprachen (Formular mit `isMultilingual=0`),
   Vorschaubilder mit den Standardgrößen (groß 1200 × 900, Seitenverhältnis bleibt), nur Artikel 1, keine Medien (die
@@ -236,7 +236,7 @@ auf der Zielseite anzulegen) mit demselben Skript, Konto `lao_bot`, `LO_POST_GAP
 Optional: In den Raid-Vorlagen (Paket Raids, `docs/raids-package.md`) den jeweiligen Artikel als Guide-Artikel
 eintragen.
 
-## Teaser-Bilder (15.12.2026, nur lokal)
+## Teaser-Bilder (15.12.2026)
 
 Anlass: Befund 2 auf der Kategorieseite der Zielseite (Übersichtsgrafik als Teaser-Bild zu stark beschnitten).
 
@@ -274,7 +274,25 @@ Ausschnitt.
 unter dem Abzeichen, je nach Breite 1,14–3,91 : 1); es verdeckt aber keine Schrift mehr. Abhilfe nur im Stil.
 
 **Einspielen:** `create-raid-articles.cjs` lädt `teaserImage` mit hoch und setzt es als Teaser-Bild; vorhandene
-Artikel mit `LO_UPDATE=1` (Inhalt bleibt gleich, Status bleibt). Auf Testinstanz und Zielseite noch nicht eingespielt.
+Artikel mit `LO_UPDATE=1` (Inhalt bleibt gleich, Status bleibt). Freigabe „Ja, erst Testinstanz, dann Zielseite“:
+
+| Instanz | Zeit (UTC) | Konto | Medien | Artikel → Teaser-Bild | Anfragen |
+|---|---|---|---|---|---|
+| Testinstanz | 15.12. 04:47–04:51 | `claude_test` | 37 Tiefengrabhügel, 38 Hyjal, 39 Onyxia | 4 → 37, 5 → 38, 3 → 39 | 10 POST, alle HTTP 200 bzw. Upload erfolgreich, keine WAF-403 |
+| Zielseite | 15.12. 04:53–04:58 | `lao_bot` | 35 Tiefengrabhügel, 36 Hyjal, 37 Onyxia | 2 → 35, 3 → 36, 4 → 37 | 10 POST, alle HTTP 200 bzw. Upload erfolgreich, keine WAF-403 |
+
+Prüfung danach, auf beiden Instanzen gleich:
+
+- **Editor (nur lesend, angemeldet):** Teaser-Bild wie oben, kein Artikelbild, Status 1 (veröffentlicht), Kategorie,
+  Titel, Teaser und Text gleich den Dateien, Medien im Text vollständig und in Reihenfolge.
+- **Medien:** ausgelieferte Teaser-Dateien byte-gleich mit `teaser/*.jpg`; Vorschaugröße „medium“ 560 × 187.
+- **Karten als Gast** (jeder POST gesperrt): Kategorie 6, Artikelliste und Dashboard bei 1920/1440/1280/1024/768/390/360
+  px, je 3 Karten mit dem neuen Bild (288–477 × 150 px), geladen, kein seitliches Scrollen, keine Skript- oder
+  HTTP-Fehler (42 Seitenaufrufe je Instanz, 0 mit Befund).
+- **Artikelseiten als Gast**, 1440 px und iPhone 13: Bilder 3/13/18 geladen mit Lightbox, Tabellenköpfe wie vorher,
+  keine Fehler.
+
+Die bisherigen Teaser-Bilder (Übersichtsgrafiken) bleiben als Bilder im Artikeltext; es wurde nichts gelöscht.
 
 ## Inhalte, Quellen, Rechte
 
