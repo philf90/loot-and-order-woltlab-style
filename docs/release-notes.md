@@ -4,7 +4,10 @@
 
 Stand: lokal gebaut und geprüft (Auftrag 2026-12-15: Frage „Soll ich für Befund 1 den Stil 1.0.6 zunächst nur
 lokal bauen und testen?“, Antwort „Ja und ja“). Vorschau ohne Installation auf der Testinstanz (Freigabe „Ja“ auf die
-Frage nach einer nur lesenden Prüfung als `claude_test`). Nicht auf Testinstanz oder Zielseite installiert.
+Frage nach einer nur lesenden Prüfung als `claude_test`). Veröffentlicht nach Merge (PR #47, Release-Lauf 49471091614,
+Tag `style-v1.0.6`). Testinstanz: installiert und geprüft (2026-12-15, 1.0.5 → 1.0.6, Freigabe „Ja“ auf die Frage
+„Soll ich Stil 1.0.6 aus dem veröffentlichten Paket auf der Testinstanz installieren (Update von 1.0.5) und die
+Kartenseiten dort danach noch einmal prüfen?“). Zielseite: nicht installiert.
 
 - **Plaketten auf dem Kartenbild** (Befund 1 der Kategorieprüfung, `content/articles/raids/README.md`): Core legt
   „Neu“ (angemeldete Benutzer, ungelesen), „Nicht veröffentlicht“ und „Gelöscht“ auf das Teaserbild. Auf Pergament
@@ -74,6 +77,31 @@ Getestet (2026-12-15, lokal gebaut):
     ein Fehler der Messmethode. Wiederholt mit mittig gescrollten Karten.
   - „Nicht veröffentlicht“ und „Gelöscht“ kamen auf der Testinstanz nicht vor; geprüft nur in der lokalen
     Nachbildung.
+- **Installation auf der Testinstanz (2026-12-15 05:30–05:33 UTC):**
+  - Archiv aus `releases/style/1.0.6/` (SHA-256 `03a04dae…`, gleich dem lokal geprüften Build).
+  - `install-package.cjs` mit Konto `claude_test` und `LO_POST_GAP_MS=20000`: Paket 14 von 1.0.5 auf 1.0.6.
+  - 7 POST: Anmeldung und 5 Installationsschritte HTTP 200; das Hochladen protokolliert keinen Status, der nächste
+    Schritt lief. `step=success`, keine WAF-403, keine Seitenfehler.
+  - Ausgeliefertes `style-4.css?m=1797312801` enthält
+    `.entryCardList__item__badges{gap:9px}` und
+    `.entryCardList__item__badges>.badge{box-shadow:0 0 0 2px var(--color),0 0 0 3px #1e0e0a}`.
+  - Cinzel `?v=1.0.6`: HTTP 200 `font/woff2`.
+- **Prüfung nach der Installation:**
+  - Kartenseiten als `claude_test` (05:34–05:36):
+    - Ablauf wie in der Vorschau: nur Login-POST; Kategorie 6, Artikelliste und Dashboard × 7 Breiten; synthetische
+      Plakette „Neu“ im Core-Markup.
+    - Ohne eingefügtes CSS: berechneter Ring `rgb(222,190,144) 0 0 0 2px, rgb(30,14,10) 0 0 0 3px`.
+    - 70 Kartenbilder, 0 % der Randpixel unter 3 : 1, Minimum 3,25 : 1; gleich der Vorschau.
+    - Kein seitliches Scrollen, keine Fehler.
+    - Ein erster Aufruf um 05:33 brach vor der Messung ab: Das Skript lehnte leeres CSS ab. Er bestand nur aus der
+      Anmeldung, ohne weiteren POST.
+  - QS als Gast mit `check-frontend.cjs` (05:36–05:40, jeder POST gesperrt):
+    - 16 Seiten × 1920/1440/1024/768/390 px = 80 Läufe. Seiten: die 12 Seiten der QS zu 1.0.5, dazu Kategorie 6 und
+      Artikel 3–5.
+    - 73 Läufe ohne Befund.
+    - Die 7 Befunde lauten alle „Failed to load resource: net::ERR_FAILED“. Sie entsprechen den 7 gesperrten
+      `POST /index.php` in Reihenfolge und Seite.
+    - Kein seitliches Scrollen, Cinzel überall geladen.
 
 ## 1.0.5 (2026-12-14) – Tabellenkopf im Artikel
 
