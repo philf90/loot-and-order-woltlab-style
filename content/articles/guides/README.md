@@ -75,7 +75,7 @@ Teaser-Grafik die Elemente an anderer Stelle aufnimmt. Die Dateien im Repository
 ## Prüfungen (16.12.2026)
 
 - **Eingabefilter:** `php scripts/check-raid-articles.php "$(scripts/ci/setup-wcf.sh)" content/articles/guides/*.html`
-  (das Skript prüft beliebige Artikeldateien): 283 Elemente, 7 Mediathek-Bilder, Text unverändert, keine Verluste,
+  (das Skript prüft beliebige Artikeldateien): 281 Elemente (vor der Liste „Auf einen Blick“ 283), 7 Mediathek-Bilder, Text unverändert, keine Verluste,
   Tabellen in Ordnung, Exit 0. Die Raid-Guides danach unverändert ebenfalls Exit 0.
 - **Elemente:** nur `h2`–`h3`, `p`, `ul`, `strong`, `em`, `a`, Tabellen mit `thead`/`th`, `figure class="image"` mit
   Mediathek-`img`, `woltlab-spoiler`; keine `style`-Attribute, kein `<code>`, kein `<small>`.
@@ -98,5 +98,52 @@ LO_ARTICLE_DIR=content/articles/guides WSC_ADMIN_USER=claude_test WSC_ADMIN_PASS
 
 Das Skript öffnet „Artikel hinzufügen“ mit `categoryID` aus dem Manifest, prüft, dass das Formular „Einsteiger“ zeigt,
 legt den Artikel unveröffentlicht an und setzt das Teaser-Banner als Teaser- und Artikelbild. Medien-IDs:
-`build/guide-articles/media-<host>.json`. Acht Bilder kosten je drei POST-Anfragen, dazu Anmeldung und Speichern: etwa 26, mit 20 s Abstand rund 9 Minuten.
-Bisher nicht ausgeführt.
+`build/guide-articles/media-<host>.json`. Acht Bilder kosten je drei POST-Anfragen, dazu Anmeldung und Speichern: etwa
+26, mit 20 s Abstand rund 9 Minuten.
+
+## Stand auf der Testinstanz (16.12.2026)
+
+Auftrag: „Ja, erst Testinstanz, dann Zielseite“ (Angebot: unveröffentlicht anlegen und prüfen). Konto `claude_test`,
+`LO_POST_GAP_MS=20000`, alle POST-Anfragen HTTP 200 bzw. Upload erfolgreich, keine WAF-403. Zeiten UTC.
+
+| Zeit | Schritt | Ergebnis |
+|---|---|---|
+| 14:32–14:39 | erster Lauf | Medien 40–46 (7 Grafiken) hochgeladen und beschrieben; Abbruch vor dem Teaser, weil die eigene Teaser-Grafik inzwischen durch das Bild des Inhabers ersetzt war (Abschnitt „Teaser-Bild“); kein POST für den Teaser |
+| 14:40–14:41 | zweiter Lauf | 7 Medien erkannt und byte-gleich, Medium 47 (Teaser-JPEG) hochgeladen und beschrieben, **Artikel 6** angelegt (6 POST) |
+| 14:43 | `LO_UPDATE=1` | Inhalt mit Liste „Auf einen Blick“ statt Faktentabelle gespeichert (2 POST); Grund unten |
+
+**Prüfung nur lesend** (jede POST-Anfrage außer der Anmeldung blockiert; Skript im Sitzungsverzeichnis, nicht im
+Repository):
+
+- **Editor:** Titel und Teaser gleich `manifest.json`, Kategorie „Einsteiger“, Status 0 (nicht veröffentlicht),
+  Artikel- und Teaser-Bild = Medium 47, Text gleich der Datei (ohne Leerraum verglichen), Medien 40–46 vollständig und
+  in Reihenfolge, alle Größe `large`, 2 Spoiler, 2 Tabellen.
+- **Medien:** alle 8 ausgelieferten Dateien byte-gleich mit den lokalen (SHA-256).
+- **Artikelseite angemeldet, 1440 px und iPhone 13:** HTTP 200, Artikelbild über dem Text, Bilder 7/7 geladen, jedes
+  mit Alternativtext und Lightbox-Link, 2 Tabellen mit Kopf `rgb(216,188,148)` auf `rgb(36,34,34)`, beide Spoiler mit
+  Beschriftung, kein seitliches Scrollen, keine Skript- oder HTTP-Fehler. Gesperrt nur einmal die
+  Hintergrund-Warteschlange (iPhone, erster Lauf der Prüfung).
+- **Befund und Korrektur:** Der Core setzt automatisch ein Inhaltsverzeichnis rechts neben den Textanfang. Die
+  Faktentabelle mit sechs Spalten stand daneben und war bei 1440 px rechts abgeschnitten („Buffda…“, scrollbar). Seit
+  Commit „Fakten als Liste statt Tabelle“ eine Liste; nach dem Speichern geprüft wie oben.
+- `strong` erscheint mit Schriftstärke 600 (Inter), wie in den Raid-Guides (Artikel 3 verglichen); Stilvorgabe.
+
+## Stand auf der Zielseite (16.12.2026)
+
+Gleicher Auftrag. Konto `lao_bot`, `LO_POST_GAP_MS=20000`, 14:44–14:53 UTC, mit dem Stand nach der Liste „Auf einen
+Blick“: 26 POST-Anfragen (Anmeldung, je Bild Upload und zweimal Beschreiben, Speichern), alle HTTP 200 bzw. Upload
+erfolgreich, keine WAF-403. Die IDs weichen von der Testinstanz ab.
+
+| Instanz | Artikel | Medien im Text | Teaser- und Artikelbild | Status |
+|---|---:|---|---:|---|
+| Testinstanz | 6 | 40–46 | 47 | nicht veröffentlicht |
+| Zielseite | 5 | 38–44 | 45 | nicht veröffentlicht |
+
+Prüfung nur lesend wie auf der Testinstanz, Ergebnis gleich: Editor (Titel, Teaser, Kategorie „Einsteiger“, Status 0,
+Bilder, Text, Medien in Reihenfolge, Größe `large`), 8/8 Medien byte-gleich, Artikelseite angemeldet bei 1440 px und
+iPhone 13 mit Artikelbild, Bildern 7/7 mit Alternativtext und Lightbox, 2 Tabellen, 2 Spoilern, ohne seitliches
+Scrollen, Skript- oder HTTP-Fehler; keine Anfrage gesperrt. Als Gast: Artikel 5 HTTP 403 (nicht veröffentlicht).
+
+Nicht geprüft, weil erst nach dem Veröffentlichen sichtbar: Karte in Kategorie und Artikelliste (Teaser-Ausschnitt,
+Plakette „Neu“), Vor/Zurück-Navigation, Ansicht als Gast. Veröffentlichen nur mit eigener Freigabe
+(`scripts/testenv/publish-articles.cjs`).
