@@ -25,13 +25,18 @@ for (const f of FILES) require(path.join(SRC, 'data', f + '.js'));
 const GUIDES = global.G;
 const categories = new Set(GUIDES.map(g => `${g.categoryID}:${g.category}`));
 if (categories.size !== 1) throw new Error('Alle Guides eines Manifests brauchen dieselbe Kategorie: ' + [...categories].join(', '));
-// Teaser- und Artikelbild (Listen, Karten, über dem Text); Titel und Alternativtext für die Mediathek
+// Artikelbild (über dem Text, <id>-teaser.jpg, 3 : 1) und Teaser-Bild für Listen und Karten (<id>-karte.jpg, gleiches
+// Bild mit dunklem Rand oben und unten, damit der Schriftzug auch in der 288 px schmalen Karte ganz sichtbar bleibt;
+// content/articles/guides/README.md, Abschnitt „Teaser-Bild“). Titel und Alternativtext für die Mediathek; die
+// Kartenfassung bekommt den Titel mit dem Zusatz „für Karten“.
 const TEASERS = {
   'gemuetlicher-schlafsack': { title: 'Gemütlicher Schlafsack – Teaser', alt: 'Schriftzug „Schlafsack Questreihe“ unter einem Lagerplatz an einem großen Baum: roter Schlafsack mit Fellrolle, Lagerfeuer, Rucksack, Karte, Laterne und Wegweiser. Dahinter Wasserfall, Burg, Berge und Mond; oben der Schriftzug „Loot & Order“ mit Wappen.' },
 };
 for (const g of GUIDES) {
-  const f = path.join(SRC, 'teaser', `${g.id}-teaser.jpg`);
-  if (!fs.existsSync(f)) throw new Error(`Teaser-Bild fehlt: ${f} (scripts/build-guide-teasers.py)`);
+  for (const name of [`${g.id}-teaser.jpg`, `${g.id}-karte.jpg`]) {
+    const f = path.join(SRC, 'teaser', name);
+    if (!fs.existsSync(f)) throw new Error(`Teaser-Bild fehlt: ${f} (scripts/build-guide-teasers.py)`);
+  }
   if (!TEASERS[g.id] || [...TEASERS[g.id].alt].length > 255) throw new Error(`Teaser-Text fehlt oder zu lang: ${g.id}`);
 }
 
@@ -119,11 +124,12 @@ function guideHtml(g) {
   const shots = [];
   for (const g of GUIDES) {
     fs.writeFileSync(path.join(SRC, g.id + '.html'), guideHtml(g) + '\n');
-    const teaser = { file: `${g.id}-teaser.jpg`, dir: 'teaser', ...TEASERS[g.id] };
+    const articleImage = { file: `${g.id}-teaser.jpg`, dir: 'teaser', ...TEASERS[g.id] };
+    const teaser = { file: `${g.id}-karte.jpg`, dir: 'teaser', title: `${TEASERS[g.id].title} für Karten`, alt: TEASERS[g.id].alt };
     for (const im of images[g.id]) shots.push({ selector: im.selector, out: path.join(OUT_IMG, im.file) });
     manifest.articles.push({
       id: g.id, file: g.id + '.html', title: g.title, teaser: strip(g.lead),
-      image: images[g.id][0].file, teaserImage: teaser,
+      image: images[g.id][0].file, teaserImage: teaser, articleImage,
       images: images[g.id].map(({ file, title, alt, caption }) => ({ file, title, alt, caption })),
     });
   }

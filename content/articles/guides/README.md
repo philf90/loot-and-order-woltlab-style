@@ -19,8 +19,9 @@ Die Kategorie „Einsteiger“ ist ein Vorschlag (Questreihe ab Stufe 14, Leveli
 | `preview/template.html`, `preview/app.js` | Darstellung der Grafiken; aus ihr werden die PNG-Dateien aufgenommen |
 | `*.html` | Editor-HTML für WoltLab 6.2.9; Bilder als Platzhalter `{{media:<datei>}}` |
 | `images/*.png` | Routenschema (2000 × 708) und je Station eine Koordinatenkarte (2000 × 922), 2× Pixeldichte, 256 Farben |
-| `teaser/*-teaser.jpg` | Teaser- und Artikelbild 2172 × 724 (3 : 1), Bild des Projektverantwortlichen, umgewandelt mit `scripts/build-guide-teasers.py` (Abschnitt „Teaser-Bild“) |
-| `manifest.json` | Kategorie, Kategorie-ID, Titel, Teaser, Teaser-Bild und je Bild Titel, Alternativtext und Bildunterschrift |
+| `teaser/*-teaser.jpg` | Artikelbild 2172 × 724 (3 : 1), Bild des Projektverantwortlichen, umgewandelt mit `scripts/build-guide-teasers.py` (Abschnitt „Teaser-Bild“) |
+| `teaser/*-karte.jpg` | Teaser-Bild für Listen und Karten 2172 × 828: dasselbe Bild mit 52 px dunklem Rand oben und unten (Abschnitt „Teaser-Bild für Karten“) |
+| `manifest.json` | Kategorie, Kategorie-ID, Titel, Teaser, Teaser-Bild (`teaserImage`), Artikelbild (`articleImage`) und je Bild Titel, Alternativtext und Bildunterschrift |
 
 Erzeugen: `node scripts/build-guide-articles.cjs` (Playwright mit Chromium, `python3` mit Pillow, Netzzugang zu Google
 Fonts für Cinzel und Inter). Zusätzlich entsteht `build/guide-articles/preview.html`. Das Teaser-Bild muss vorher mit
@@ -60,8 +61,8 @@ Questreihe im Mondlicht“). Vorher war eine eigene Grafik vorgesehen (Commit `d
   Breiten aus `docs/article-images.md`): 313 px x 329–1843, 330 px x 288–1884, 477 px y 21–703.
   - In allen Karten ab 313 px Breite sind beide Schriftzüge vollständig.
   - **Befund (kosmetisch):** Bei 360 px Fensterbreite (Karten 300 und 288 px, sichtbar ab x 361 bzw. 390) fehlen links
-    31 bzw. 60 Bildpixel, also etwa 6 bzw. 12 CSS-Pixel vom „S“ in „Schlafsack“. Abhilfe nur über ein Bild mit mehr
-    Rand links und rechts.
+    31 bzw. 60 Bildpixel, also etwa 6 bzw. 12 CSS-Pixel vom „S“ in „Schlafsack“. **Behoben** mit eigenem Teaser-Bild
+    für Karten (Abschnitt „Teaser-Bild für Karten“).
   - Die Plakette „Neu“ (oben links) liegt über Landschaft, nicht über Schrift.
 - **Artikelbild:** 3 : 1 wird in der höchstens 1000 px breiten Spalte ohne Zuschnitt gezeigt (`docs/article-images.md`).
 
@@ -136,8 +137,8 @@ erfolgreich, keine WAF-403. Die IDs weichen von der Testinstanz ab.
 
 | Instanz | Artikel | Medien im Text | Teaser- und Artikelbild | Status |
 |---|---:|---|---:|---|
-| Testinstanz | 6 | 40–46 | 47 | veröffentlicht 16.12.2026 (unten) |
-| Zielseite | 5 | 38–44 | 45 | veröffentlicht 16.12.2026 (unten) |
+| Testinstanz | 6 | 40–46 | 47 (ab 15:18 UTC nur Artikelbild, Teaser-Bild 48) | veröffentlicht 16.12.2026 (unten) |
+| Zielseite | 5 | 38–44 | 45 (ab 15:20 UTC nur Artikelbild, Teaser-Bild 46) | veröffentlicht 16.12.2026 (unten) |
 
 Prüfung nur lesend wie auf der Testinstanz, Ergebnis gleich: Editor (Titel, Teaser, Kategorie „Einsteiger“, Status 0,
 Bilder, Text, Medien in Reihenfolge, Größe `large`), 8/8 Medien byte-gleich, Artikelseite angemeldet bei 1440 px und
@@ -167,7 +168,56 @@ Seitenfehler.
   `docs/article-images.md` gemessen; kein seitliches Scrollen, keine Skriptfehler. Gesperrt wurde nur die
   Hintergrund-Warteschlange (Testinstanz 1-mal, Zielseite 3-mal).
 - **Sichtprüfung der Karten:** bei 1920 px (477 px) beide Schriftzüge vollständig; in der 288-px-Karte (Dashboard bei
-  360 px) ist das „S“ links knapp angeschnitten, wie im Abschnitt „Teaser-Bild“ vorhergesagt.
+  360 px) ist das „S“ links knapp angeschnitten, wie im Abschnitt „Teaser-Bild“ vorhergesagt (danach behoben, nächster
+  Abschnitt).
 - **Vor/Zurück-Navigation:** erscheint nicht, weil der Guide der einzige Artikel in „Einsteiger“ ist (`ArticlePage`
   sucht nur in derselben Kategorie). Kein Fehler.
 - Plakette „Neu“ (nur für angemeldete Benutzer) nicht geprüft.
+
+## Teaser-Bild für Karten (16.12.2026)
+
+Auftrag: „Verschieb das Teaser-Bild, damit das S nicht abgeschnitten wird“.
+
+**Warum Verschieben allein nicht reicht:** Karten zeigen das Bild 150 px hoch mit `object-fit: cover`. In der
+schmalsten Karte (288 × 150, Verhältnis 1,92) ist darum nur ein Ausschnitt von 1,92 × Bildhöhe sichtbar, beim Original
+1,92 × 724 = 1390 px. Der Schriftzug ist 1442 px breit (x 330–1772) und damit breiter als jeder mögliche Ausschnitt;
+mittig verschoben fehlten links und rechts noch je etwa 26 px. Mehr Breite wird nur sichtbar, wenn das Bild höher wird.
+
+**Lösung:** eigenes Teaser-Bild `gemuetlicher-schlafsack-karte.jpg`, 2172 × 828: das Original unverändert und
+unskaliert, oben und unten je 52 px Rand in der Farbe des schon vorhandenen dunklen Außenrands (Mittel der obersten
+8 Zeilen: RGB 10/8/7; verwendet 10/8/6). Erzeugt von `scripts/build-guide-teasers.py`, zwei Läufe byte-gleich
+(SHA-256 `19bda727…219bd0e9`, 510 671 Byte).
+
+- Sichtbar in der 288-px-Karte: 1,92 × 828 = 1590 px, x 291–1881; Abstand des „S“ zum Rand 39 Bildpixel = 7 CSS-px.
+- In der 477-px-Karte (Verhältnis 3,18) bleiben 683 px der Höhe sichtbar (y 73–756): Der Rand ist dort ganz
+  abgeschnitten, beide Schriftzüge liegen innerhalb (y 91–127 und 432–717).
+- In den Karten 288–340 px erscheint der Rand als dunkler Streifen von etwa 9 CSS-px oben und unten.
+- Der Schriftzug wird in diesen Karten entsprechend kleiner (Faktor 724/828 = 0,87).
+- **Artikelbild** über dem Text bleibt das Original 3 : 1 (`gemuetlicher-schlafsack-teaser.jpg`, Medium 47 bzw. 45).
+  Es wird in der Spalte ohne Zuschnitt gezeigt, ein Rand hätte dort nur einen Balken ergeben. Dafür hat
+  `manifest.json` jetzt `articleImage`. `scripts/testenv/create-raid-articles.cjs` setzt `imageID` auf
+  `articleImage`, sonst wie bisher auf das Teaser-Bild; für die Raids ändert sich nichts.
+- `og:image` (Vorschau beim Teilen) kommt vom Teaser-Bild und zeigt damit die Fassung mit Rand.
+
+**Umsetzung** mit `LO_UPDATE=1` und `LO_ARTICLE_DIR=content/articles/guides`: Upload, zweimal Beschreiben,
+Speichern des Artikels mit `teaserImageID` = neues Medium. Status, Kategorie und Inhalt bleiben gleich; die 8
+vorhandenen Medien wurden nur per GET verglichen (byte-gleich, nicht ersetzt).
+
+| Instanz | Artikel | neues Medium | Zeit (UTC) | POST |
+|---|---:|---:|---|---|
+| Testinstanz | 6 | 48 | 15:16–15:18 | Anmeldung, Upload, 2× Beschreiben, Speichern; alle HTTP 200 |
+| Zielseite | 5 | 46 | 15:20 | gleiche Schritte, alle erfolgreich (das Skript bricht sonst ab) |
+
+**Prüfung danach**, auf beiden Instanzen gleich:
+
+- **Editor:** Status 1 (veröffentlicht), Kategorie „Einsteiger“, Artikelbild = Medium 47 bzw. 45, Teaser-Bild = 48 bzw.
+  46, Text unverändert, 9/9 Medien byte-gleich mit dem Repository.
+- **Als Gast:** Artikelseite bei 1440 px und iPhone 13 HTTP 200, Artikelbild 1200 × 400 (Original) mit 1000 × 333 bzw.
+  344 × 115 px angezeigt, Bilder 7/7 mit Alternativtext und Lightbox, `og:image` = neues Medium (large).
+- **Karten:** alle 21 Aufrufe je Instanz (Kategorie, Artikelliste, Dashboard bei 1920 bis 360 px) zeigen das neue
+  Medium in medium 560 × 213, geladen, 288–477 × 150 px, kein seitliches Scrollen, keine Skriptfehler. Gesperrt nur die
+  Hintergrund-Warteschlange (Zielseite 2-mal bei 360 px).
+- **Sichtprüfung** (Bildschirmfotos der Karten bei 360 px, 288 und 300 px breit, und bei 1920 px, 477 px breit):
+  „Schlafsack Questreihe“ und „Loot & Order“ vollständig. Auf dem Bildschirmfoto der Kategorie bei 360 px liegt die
+  fixierte Kopfleiste der Seite über dem oberen Kartenrand, das kommt vom Bildschirmfoto der Seite, nicht vom Bild.
+- Die bisherigen Teaser-Medien 47 bzw. 45 bleiben als Artikelbild in Gebrauch; kein Medium ist verwaist.
