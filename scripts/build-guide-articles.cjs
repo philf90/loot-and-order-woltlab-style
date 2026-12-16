@@ -1,0 +1,147 @@
+#!/usr/bin/env node
+// Erzeugt Guide-Artikel (außer Raids) aus content/articles/guides/data/*.js:
+//   content/articles/guides/<id>.html           Editor-HTML (WoltLab 6.2.9, Platzhalter {{media:<datei>}} für Mediathek-IDs)
+//   content/articles/guides/images/*.png        Grafiken (Routenschema, Koordinatenkarte je Station)
+//   content/articles/guides/teaser/*-teaser.png Teaser- und Artikelbild 1200 × 400 (3 : 1, docs/article-images.md)
+//   content/articles/guides/manifest.json       Kategorie, Titel, Teaser, Teaser-Bild, Bilder mit Titel und Alternativtext
+//   build/guide-articles/preview.html           Vorschau der Grafiken (Quelle der PNG-Dateien)
+// Aufruf: node scripts/build-guide-articles.cjs   (braucht Playwright mit Chromium, python3 mit Pillow und Netzzugang
+// zu Google Fonts für Cinzel und Inter in den Grafiken). Gleiche Regeln wie scripts/build-raid-articles.cjs.
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+const { execFileSync } = require('child_process');
+
+const ROOT = path.resolve(__dirname, '..');
+const SRC = path.join(ROOT, 'content/articles/guides');
+const OUT_IMG = path.join(SRC, 'images');
+const OUT_TEASER = path.join(SRC, 'teaser');
+const BUILD = path.join(ROOT, 'build/guide-articles');
+const FILES = ['gemuetlicher-schlafsack'];
+
+global.G = [];
+for (const f of FILES) require(path.join(SRC, 'data', f + '.js'));
+const GUIDES = global.G;
+const categories = new Set(GUIDES.map(g => `${g.categoryID}:${g.category}`));
+if (categories.size !== 1) throw new Error('Alle Guides eines Manifests brauchen dieselbe Kategorie: ' + [...categories].join(', '));
+
+fs.mkdirSync(BUILD, { recursive: true });
+const tpl = fs.readFileSync(path.join(SRC, 'preview/template.html'), 'utf8');
+const data = FILES.map(f => fs.readFileSync(path.join(SRC, 'data', f + '.js'), 'utf8')).join('');
+const preview = tpl.replace('/*DATA*/', () => data).replace('/*APP*/', () => fs.readFileSync(path.join(SRC, 'preview/app.js'), 'utf8'));
+fs.writeFileSync(path.join(BUILD, 'preview.html'), preview);
+
+const strip = s => String(s).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// eigene Inhalte enthalten nur <b>, <em> und Entitäten; <b> wird zu <strong> wie im Editor
+const rich = s => String(s).replace(/<b>/g, '<strong>').replace(/<\/b>/g, '</strong>');
+const de = v => v.toFixed(1).replace('.', ',');
+
+// Der Core speichert Titel und Alternativtext eines Mediums mit höchstens 255 Zeichen (MediaAction::update()) und
+// verwirft das alt-Attribut im Artikel (HtmlInputNodeImg::handleMedium()); wie build-raid-articles.cjs.
+const ALT_MAX = 255;
+const images = {};
+function addImage(g, file, selector, title, alt, caption) {
+  if ([...alt].length > ALT_MAX) throw new Error(`Alternativtext zu lang (${[...alt].length}): ${file}`);
+  if ([...title].length > ALT_MAX) throw new Error(`Titel zu lang: ${file}`);
+  (images[g.id] ||= []).push({ file, selector, title, alt, caption: caption || '' });
+  return `<figure class="image"><img src="" class="woltlabSuiteMedia" data-media-id="{{media:${file}}}" data-media-size="original" alt="${esc(alt)}"></figure>` +
+    (caption ? `<p><em>${esc(caption)}</em></p>` : '');
+}
+
+function stationAlt(s) {
+  const main = s.pts.filter(p => p.k !== 'sub'), sub = s.pts.filter(p => p.k === 'sub');
+  let a = `Station ${s.n}, schematische Koordinatenkarte ${s.zone} (Raster 0–100 der Zonenkarte, keine Spielgrafik): `;
+  a += main.map(p => `${p.l} bei ${de(p.x)} / ${de(p.y)}`).join(', ');
+  if (sub.length) a += '; zur Orientierung ' + sub.map(p => `${p.l} bei ${de(p.x)} / ${de(p.y)}`).join(', ');
+  if (s.ghost) a += `; gestrichelt Methods abweichender Punkt ${de(s.ghost.x)} / ${de(s.ghost.y)}`;
+  return a + `. Anklicken: ${s.objShort}.`;
+}
+
+function stepHtml(g, s) {
+  let h = `<h3>Station ${s.n}: ${esc(s.zone)}</h3>`;
+  h += `<p><em>${esc(s.en)} · ${esc(s.place)}</em></p>`;
+  h += addImage(g, `${g.id}-station-${s.n}.png`, `#${g.id}-station-${s.n}`, `${g.name}: Station ${s.n} – ${s.zone}`, stationAlt(s));
+  const items = s.way.map((w, i) => {
+    const p = s.wayp ? s.pts[s.wayp[i]] : s.pts.find(q => q.k !== 'sub');
+    const label = s.wayl ? ` (${esc(s.wayl[i])})` : '';
+    return `<li><strong>Koordinaten${label}:</strong> ${de(p.x)} / ${de(p.y)} · TomTom: ${esc(w)}</li>`;
+  });
+  items.push(`<li><strong>Anklicken:</strong> ${esc(s.obj)}</li>`);
+  items.push(`<li><strong>Quest:</strong> ${rich(s.quest)}</li>`);
+  items.push(`<li><strong>Anreise:</strong> ${esc(s.go)}</li>`);
+  if (s.tip) items.push(`<li><strong>Tipp:</strong> ${esc(s.tip)}</li>`);
+  return h + `<ul>${items.join('')}</ul>`;
+}
+
+function guideHtml(g) {
+  let h = `<p><strong>Quellenlage:</strong> ${rich(g.status)}</p>`;
+  h += `<table><thead><tr>${g.facts.map(f => `<th>${esc(f[1])}</th>`).join('')}</tr></thead><tbody><tr>${g.facts.map(f => `<td>${esc(f[0])}</td>`).join('')}</tr></tbody></table>`;
+  h += addImage(g, `${g.id}-route.png`, `#${g.id}-route`, `${g.name}: Route der Horde`, g.route.alt,
+    'Schema der Route der Horde, keine Landkarte. Die Allianz tauscht Station 1 und 2.');
+  h += `<h2>So lest ihr die Koordinaten</h2>` + g.coords.map(p => `<p>${rich(p)}</p>`).join('');
+  h += `<h2>Vorbereitung</h2>` + g.prep.map(([t, l]) => `<h3>${esc(t)}</h3><ul>${l.map(x => `<li>${rich(x)}</li>`).join('')}</ul>`).join('');
+  h += `<h2>Die sechs Stationen (Route der Horde)</h2><p>${rich(g.stepsIntro)}</p>`;
+  h += g.steps.map(s => stepHtml(g, s)).join('');
+  h += `<h2>Allianz: nur der Anfang ist anders</h2><p>${rich(g.alliance.intro)}</p>`;
+  h += `<table><thead><tr><th>Station</th><th>Zone, Koordinaten</th><th>Anklicken</th><th>Quest</th></tr></thead><tbody>` +
+    g.alliance.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('') + `</tbody></table>`;
+  h += `<h3>Reisewege der Allianz</h3><ul>${g.alliance.travel.map(x => `<li>${rich(x)}</li>`).join('')}</ul>`;
+  h += `<h2>Alle Quests und Belohnungen</h2><p>${rich(g.questsIntro)}</p>`;
+  h += `<table><thead><tr><th>ID</th><th>Quest (deutsch / englisch)</th><th>Abgabe an</th><th>Belohnung</th></tr></thead><tbody>` +
+    g.quests.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('') + `</tbody></table>`;
+  h += `<woltlab-spoiler data-label="Optional: Neu entfachen (Lagerfeuer-Quest)"><p>${rich(g.rekindle)}</p></woltlab-spoiler>`;
+  h += `<h2>Der Schlafsack: 1 % pro Minute, höchstens 3 %</h2><p>${rich(g.bag.intro)}</p>`;
+  h += `<h3>Regeln laut Guides</h3><ul>${g.bag.rules.map(x => `<li>${rich(x)}</li>`).join('')}</ul>`;
+  h += `<h2>Wo sich die Quellen widersprechen</h2><woltlab-spoiler data-label="Abweichungen zwischen den Quellen"><ul>${g.diffs.map(x => `<li>${rich(x)}</li>`).join('')}</ul></woltlab-spoiler>`;
+  h += `<h2>Quellen</h2><p>${rich(g.sourcesNote)}</p>`;
+  h += `<ul>${g.sources.map(s => `<li><strong>${esc(s[0])}</strong>: <a href="${esc(s[2])}">${esc(s[1])}</a>${s[3] ? ` (${esc(s[3])})` : ''}</li>`).join('')}</ul>`;
+  return h;
+}
+
+(async () => {
+  for (const d of [OUT_IMG, OUT_TEASER]) { fs.rmSync(d, { recursive: true, force: true }); fs.mkdirSync(d, { recursive: true }); }
+  const g0 = GUIDES[0];
+  const manifest = { category: g0.category, categoryID: g0.categoryID, language: 'de', generatedFrom: 'content/articles/guides/data', articles: [] };
+  const shots = [];
+  for (const g of GUIDES) {
+    fs.writeFileSync(path.join(SRC, g.id + '.html'), guideHtml(g) + '\n');
+    const teaser = {
+      file: `${g.id}-teaser.png`, dir: 'teaser', title: `${g.name} – Teaser`,
+      alt: `Schriftzug „${g.name}“ über sechs nummerierten Stationen auf einer gestrichelten roten Linie, darunter „6 Stationen · 5 Zonen · +3 % Erfahrung“. Eigene Grafik.`,
+    };
+    shots.push({ selector: `#${g.id}-teaser`, out: path.join(OUT_TEASER, teaser.file) });
+    for (const im of images[g.id]) shots.push({ selector: im.selector, out: path.join(OUT_IMG, im.file) });
+    manifest.articles.push({
+      id: g.id, file: g.id + '.html', title: g.title, teaser: strip(g.lead),
+      image: images[g.id][0].file, teaserImage: teaser,
+      images: images[g.id].map(({ file, title, alt, caption }) => ({ file, title, alt, caption })),
+    });
+  }
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1300, height: 900 }, deviceScaleFactor: 2 });
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto('file://' + path.join(BUILD, 'preview.html'), { waitUntil: 'networkidle' });
+  await page.evaluate(() => document.fonts.ready);
+  const fonts = await page.evaluate(() => ['Cinzel', 'Inter'].map(f => document.fonts.check(`700 20px "${f}"`)));
+  if (fonts.includes(false)) throw new Error('Schriften nicht geladen (Cinzel, Inter): ' + fonts);
+  for (const s of shots) {
+    const el = page.locator(s.selector);
+    if ((await el.count()) !== 1) throw new Error('Element fehlt: ' + s.selector);
+    await el.screenshot({ path: s.out });
+  }
+  await browser.close();
+  if (errors.length) throw new Error('Seitenfehler: ' + errors.join('; '));
+  // Palette mit 256 Farben wie build-raid-articles.cjs
+  execFileSync('python3', ['-I', '-c', `
+import sys, glob
+from PIL import Image
+for d in sys.argv[1:]:
+    for f in sorted(glob.glob(d + '/*.png')):
+        Image.open(f).convert('RGB').quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG).save(f, optimize=True)
+`, OUT_IMG, OUT_TEASER], { stdio: 'inherit' });
+  fs.writeFileSync(path.join(SRC, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+  console.log(`Artikel: ${GUIDES.length}, Bilder: ${shots.length}`);
+})().catch(e => { console.error(e); process.exit(1); });

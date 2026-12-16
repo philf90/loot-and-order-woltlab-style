@@ -1,0 +1,65 @@
+{
+  "category": "Einsteiger",
+  "categoryID": 4,
+  "language": "de",
+  "generatedFrom": "content/articles/guides/data",
+  "articles": [
+    {
+      "id": "gemuetlicher-schlafsack",
+      "file": "gemuetlicher-schlafsack.html",
+      "title": "Guide: Gemütlicher Schlafsack",
+      "teaser": "Eine versteckte Questreihe ohne Questgeber: Ihr klickt sechs Gegenstände in fünf Zonen auf zwei Kontinenten an. Gekämpft wird nicht, die Arbeit ist die Reise. Am Ende steht der Gemütliche Schlafsack, auf dem ihr euch bis zu 3 % mehr Erfahrung erschlaft. Ab Stufe 14 startbar.",
+      "image": "gemuetlicher-schlafsack-route.png",
+      "teaserImage": {
+        "file": "gemuetlicher-schlafsack-teaser.png",
+        "dir": "teaser",
+        "title": "Gemütlicher Schlafsack – Teaser",
+        "alt": "Schriftzug „Gemütlicher Schlafsack“ über sechs nummerierten Stationen auf einer gestrichelten roten Linie, darunter „6 Stationen · 5 Zonen · +3 % Erfahrung“. Eigene Grafik."
+      },
+      "images": [
+        {
+          "file": "gemuetlicher-schlafsack-route.png",
+          "title": "Gemütlicher Schlafsack: Route der Horde",
+          "alt": "Routenschema Horde, keine Landkarte: Brachland 46,1 / 74,3 → Westfall 37,1 / 50,1 → Steinkrallengebirge 40,6 / 52,4 und 39,6 / 49,8 → Loch Modan 49,4 / 12,9 → Thoradinswall 87,3 / 49,6. Reisen per Zeppelin, Flug und zu Fuß.",
+          "caption": "Schema der Route der Horde, keine Landkarte. Die Allianz tauscht Station 1 und 2."
+        },
+        {
+          "file": "gemuetlicher-schlafsack-station-1.png",
+          "title": "Gemütlicher Schlafsack: Station 1 – Brachland",
+          "alt": "Station 1, schematische Koordinatenkarte Brachland (Raster 0–100 der Zonenkarte, keine Spielgrafik): Verbrannter Turm bei 46,1 / 74,3. Anklicken: Burned-Out Remains.",
+          "caption": ""
+        },
+        {
+          "file": "gemuetlicher-schlafsack-station-2.png",
+          "title": "Gemütlicher Schlafsack: Station 2 – Westfall",
+          "alt": "Station 2, schematische Koordinatenkarte Westfall (Raster 0–100 der Zonenkarte, keine Spielgrafik): Wagenwrack bei 37,1 / 50,1. Anklicken: Nailed Plank.",
+          "caption": ""
+        },
+        {
+          "file": "gemuetlicher-schlafsack-station-3.png",
+          "title": "Gemütlicher Schlafsack: Station 3 – Steinkrallengebirge",
+          "alt": "Station 3, schematische Koordinatenkarte Steinkrallengebirge (Raster 0–100 der Zonenkarte, keine Spielgrafik): Lager bei 40,6 / 52,4; zur Orientierung Pfad bei 50,9 / 52,3; gestrichelt Methods abweichender Punkt 54,6 / 52,4. Anklicken: Pocket Litter.",
+          "caption": ""
+        },
+        {
+          "file": "gemuetlicher-schlafsack-station-4.png",
+          "title": "Gemütlicher Schlafsack: Station 4 – Steinkrallengebirge",
+          "alt": "Station 4, schematische Koordinatenkarte Steinkrallengebirge (Raster 0–100 der Zonenkarte, keine Spielgrafik): Erdhaufen bei 39,6 / 49,8; zur Orientierung Lager bei 40,6 / 52,4. Anklicken: Mound of Dirt.",
+          "caption": ""
+        },
+        {
+          "file": "gemuetlicher-schlafsack-station-5.png",
+          "title": "Gemütlicher Schlafsack: Station 5 – Loch Modan",
+          "alt": "Station 5, schematische Koordinatenkarte Loch Modan (Raster 0–100 der Zonenkarte, keine Spielgrafik): Statuette am Damm bei 49,4 / 12,9. Anklicken: Carved Figurine.",
+          "caption": ""
+        },
+        {
+          "file": "gemuetlicher-schlafsack-station-6.png",
+          "title": "Gemütlicher Schlafsack: Station 6 – Vorgebirge des Hügellands",
+          "alt": "Station 6, schematische Koordinatenkarte Vorgebirge des Hügellands (Raster 0–100 der Zonenkarte, keine Spielgrafik): Umgestürzter Wagen bei 87,3 / 49,6. Anklicken: Messenger Bag, dann Satchel darunter.",
+          "caption": ""
+        }
+      ]
+    }
+  ]
+}

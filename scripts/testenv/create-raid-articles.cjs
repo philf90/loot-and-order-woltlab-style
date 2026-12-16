@@ -11,8 +11,12 @@
 //
 //   node scripts/testenv/create-raid-articles.cjs <baseUrl> [raid-id …]
 //
-// Wiederaufnehmbar: Medien-IDs stehen in build/raid-articles/media-<host>.json; schon vorhandene Medien (gleicher
-// Dateiname in der Medienliste) und Artikel (gleicher Titel in der Artikelliste) werden übersprungen.
+// Andere Artikel mit gleichem Aufbau (manifest.json, images/, teaser/): LO_ARTICLE_DIR, relativ zum Repository
+// (Vorgabe content/articles/raids; z. B. content/articles/guides). Kategorie: manifest.categoryID (Vorgabe 6 =
+// „Dungeons & Raids“); das Formular muss danach die Kategorie manifest.category zeigen, sonst bricht das Skript ab.
+//
+// Wiederaufnehmbar: Medien-IDs stehen in build/raid-articles/media-<host>.json (guides: build/guide-articles/);
+// schon vorhandene Medien (gleicher Dateiname in der Medienliste) und Artikel (gleicher Titel in der Artikelliste) werden übersprungen.
 // LO_PUBLICATION_STATUS (Vorgabe 0 = nicht veröffentlicht). LO_MEDIA_SIZE (Vorgabe large: Vorschaubild mit Link
 // zum Original; original: Datei ohne Link). LO_UPDATE=1 ersetzt bei vorhandenen Artikeln Titel, Teaser, Bilder und
 // Inhalt (Status und Kategorie bleiben). Anmeldung wie acp-login.cjs, LO_POST_GAP_MS wie die
@@ -36,7 +40,7 @@ const SIZE = process.env.LO_MEDIA_SIZE || 'large';
 if (!['small', 'medium', 'large', 'original'].includes(SIZE)) throw new Error(`LO_MEDIA_SIZE ${SIZE}`);
 const UPDATE = process.env.LO_UPDATE === '1';
 const ROOT = path.resolve(__dirname, '../..');
-const SRC = path.join(ROOT, 'content/articles/raids');
+const SRC = path.join(ROOT, process.env.LO_ARTICLE_DIR || 'content/articles/raids');
 const manifest = JSON.parse(fs.readFileSync(path.join(SRC, 'manifest.json'), 'utf8'));
 const articles = manifest.articles.filter((a) => !only.length || only.includes(a.id));
 if (!articles.length) throw new Error(`no article matches ${only.join(', ')}`);
@@ -45,7 +49,8 @@ const mediaOf = (a) => [...a.images, ...(a.teaserImage ? [a.teaserImage] : [])];
 const FILE_PATH = Object.fromEntries(manifest.articles.flatMap(mediaOf).map((m) => [m.file, path.join(SRC, m.dir || 'images', m.file)]));
 const filePath = (file) => { if (!FILE_PATH[file]) throw new Error(`${file} not in manifest`); return FILE_PATH[file]; };
 const teaserFile = (a) => (a.teaserImage ? a.teaserImage.file : a.image);
-const STATE_FILE = path.join(ROOT, 'build/raid-articles', `media-${new URL(BASE).host}.json`);
+// raids -> build/raid-articles (wie bisher), guides -> build/guide-articles
+const STATE_FILE = path.join(ROOT, 'build', `${path.basename(SRC).replace(/s$/, '')}-articles`, `media-${new URL(BASE).host}.json`);
 const state = fs.existsSync(STATE_FILE) ? JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')) : {};
 const saveState = () => {
   fs.mkdirSync(path.dirname(STATE_FILE), { recursive: true });
@@ -205,7 +210,7 @@ async function articleIDs(page) {
       await page.goto(`${BASE}/acp/index.php?article-edit/&id=${known.id}`, { waitUntil: 'networkidle' });
       if (!titles.includes(await page.inputValue('#title0'))) throw new Error(`article ${known.id}: edit form shows another title`);
     } else {
-      await page.goto(`${BASE}/acp/index.php?article-add/&isMultilingual=0&categoryID=6`, { waitUntil: 'networkidle' });
+      await page.goto(`${BASE}/acp/index.php?article-add/&isMultilingual=0&categoryID=${manifest.categoryID ?? 6}`, { waitUntil: 'networkidle' });
       await page.check(`input[name=publicationStatus][value="${STATUS}"]`);
     }
     const category = await page.$eval('select[name=categoryID]', (s) => s.options[s.selectedIndex].textContent.trim());
