@@ -86,7 +86,9 @@ function stepHtml(g, s) {
 
 function guideHtml(g) {
   let h = `<p><strong>Quellenlage:</strong> ${rich(g.status)}</p>`;
-  h += `<table><thead><tr>${g.facts.map(f => `<th>${esc(f[1])}</th>`).join('')}</tr></thead><tbody><tr>${g.facts.map(f => `<td>${esc(f[0])}</td>`).join('')}</tr></tbody></table>`;
+  // Liste statt Tabelle: Der Core setzt das Inhaltsverzeichnis rechts neben den Textanfang, eine Tabelle mit sechs
+  // Spalten wurde daneben abgeschnitten (Testinstanz, 16.12.2026)
+  h += `<p><strong>Auf einen Blick:</strong></p><ul>${g.facts.map(f => `<li><strong>${esc(f[1])}:</strong> ${esc(f[0])}</li>`).join('')}</ul>`;
   h += addImage(g, `${g.id}-route.png`, `#${g.id}-route`, `${g.name}: Route der Horde`, g.route.alt,
     'Schema der Route der Horde, keine Landkarte. Die Allianz tauscht Station 1 und 2.');
   h += `<h2>So lest ihr die Koordinaten</h2>` + g.coords.map(p => `<p>${rich(p)}</p>`).join('');
