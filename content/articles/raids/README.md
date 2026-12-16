@@ -116,6 +116,9 @@ WSC_ADMIN_USER=claude_test WSC_ADMIN_PASSWORD="$WSC_TEST_ADMIN_PASSWORD" LO_POST
   node scripts/testenv/create-raid-articles.cjs https://woltlab.pf90.de [tiefengrabhuegel hyjalgipfel onyxias-hort]
 ```
 
+Mit `LO_ARTICLE_DIR` legt dasselbe Skript auch andere Artikel mit gleichem Aufbau an (seit 16.12.2026,
+`content/articles/guides/README.md`); ohne die Variable verhält es sich wie bisher.
+
 `scripts/testenv/create-raid-articles.cjs` arbeitet über die ACP-Oberfläche und die Core-JavaScript-APIs, ohne Eingriff
 in Core-Dateien:
 
