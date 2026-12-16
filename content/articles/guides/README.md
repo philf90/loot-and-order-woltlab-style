@@ -136,14 +136,38 @@ erfolgreich, keine WAF-403. Die IDs weichen von der Testinstanz ab.
 
 | Instanz | Artikel | Medien im Text | Teaser- und Artikelbild | Status |
 |---|---:|---|---:|---|
-| Testinstanz | 6 | 40–46 | 47 | nicht veröffentlicht |
-| Zielseite | 5 | 38–44 | 45 | nicht veröffentlicht |
+| Testinstanz | 6 | 40–46 | 47 | veröffentlicht 16.12.2026 (unten) |
+| Zielseite | 5 | 38–44 | 45 | veröffentlicht 16.12.2026 (unten) |
 
 Prüfung nur lesend wie auf der Testinstanz, Ergebnis gleich: Editor (Titel, Teaser, Kategorie „Einsteiger“, Status 0,
 Bilder, Text, Medien in Reihenfolge, Größe `large`), 8/8 Medien byte-gleich, Artikelseite angemeldet bei 1440 px und
 iPhone 13 mit Artikelbild, Bildern 7/7 mit Alternativtext und Lightbox, 2 Tabellen, 2 Spoilern, ohne seitliches
 Scrollen, Skript- oder HTTP-Fehler; keine Anfrage gesperrt. Als Gast: Artikel 5 HTTP 403 (nicht veröffentlicht).
 
-Nicht geprüft, weil erst nach dem Veröffentlichen sichtbar: Karte in Kategorie und Artikelliste (Teaser-Ausschnitt,
-Plakette „Neu“), Vor/Zurück-Navigation, Ansicht als Gast. Veröffentlichen nur mit eigener Freigabe
-(`scripts/testenv/publish-articles.cjs`).
+## Veröffentlicht (16.12.2026)
+
+Auftrag: „Ja, erst Testinstanz, dann Zielseite veröffentlichen“. Mit `scripts/testenv/publish-articles.cjs`
+(Core-Aktion `ArticleAction::publish`, wie der Knopf „Veröffentlichen“; Inhalt unverändert, Beobachter der Kategorie
+werden vom Core benachrichtigt, nicht geprüft wie viele), je eine Anmeldung und eine Anfrage, beide HTTP 200, keine
+Seitenfehler.
+
+| Instanz | Artikel | Zeit (UTC) | Konto |
+|---|---:|---|---|
+| Testinstanz | 6 | 15:05:44 | `claude_test` |
+| Zielseite | 5 | 15:08:20 | `lao_bot` |
+
+**Prüfung als Gast danach** (nur GET, jede POST-Anfrage blockiert), auf beiden Instanzen gleich:
+
+- **Artikelseite, 1440 px und iPhone 13:** HTTP 200, Brotkrumen „Artikel › Guides › Einsteiger“, kein Hinweis
+  „nicht veröffentlicht“, Artikelbild 1200 × 400 (large) angezeigt mit 1000 × 333 bzw. 344 × 115 px ohne Zuschnitt,
+  `og:image` = Teaser-Medium in Größe large, Bilder 7/7 mit Alternativtext und Lightbox, kein seitliches Scrollen,
+  keine Skript- oder HTTP-Fehler.
+- **Karten:** Kategorie „Einsteiger“, Artikelliste und Dashboard bei 1920/1440/1280/1024/768/390/360 px, 21 Aufrufe je
+  Instanz, jeweils Karte mit Titel und Teaser-Bild (medium 560 × 187, geladen) in 288–477 × 150 px, wie in
+  `docs/article-images.md` gemessen; kein seitliches Scrollen, keine Skriptfehler. Gesperrt wurde nur die
+  Hintergrund-Warteschlange (Testinstanz 1-mal, Zielseite 3-mal).
+- **Sichtprüfung der Karten:** bei 1920 px (477 px) beide Schriftzüge vollständig; in der 288-px-Karte (Dashboard bei
+  360 px) ist das „S“ links knapp angeschnitten, wie im Abschnitt „Teaser-Bild“ vorhergesagt.
+- **Vor/Zurück-Navigation:** erscheint nicht, weil der Guide der einzige Artikel in „Einsteiger“ ist (`ArticlePage`
+  sucht nur in derselben Kategorie). Kein Fehler.
+- Plakette „Neu“ (nur für angemeldete Benutzer) nicht geprüft.
