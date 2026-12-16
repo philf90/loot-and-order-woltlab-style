@@ -1,4 +1,4 @@
-// Zeichnet die Grafiken der Guides aus G (data/*.js). Quelle der PNG-Dateien in images/ und teaser/
+// Zeichnet die Grafiken der Guides aus G (data/*.js). Quelle der PNG-Dateien in images/
 // (scripts/build-guide-articles.cjs nimmt die Elemente per Screenshot auf).
 (() => {
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -73,20 +73,6 @@ function route(gd) {
   return `<figure class="route" id="${gd.id}-route"><svg viewBox="0 0 1000 340" role="img" aria-label="Route">${r}</svg></figure>`;
 }
 
-// Teaser-Bild 1200 × 400 (3 : 1, docs/article-images.md): Motiv in x 216–984, oben links frei für Plaketten
-function teaser(gd) {
-  let t = `<defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a0d0a"/><stop offset="1" stop-color="#100e0d"/></linearGradient></defs>`;
-  t += `<rect width="1200" height="400" fill="url(#tg)"/>`;
-  t += `<text x="600" y="150" fill="#ece6dc" font-family="Cinzel" font-weight="700" font-size="50" text-anchor="middle">${esc(gd.name)}</text>`;
-  const xs = [260, 396, 532, 668, 804, 940], y = 245;
-  t += `<path d="M${xs[0]} ${y} L${xs[5]} ${y}" stroke="#c51b14" stroke-width="4" stroke-dasharray="12 9"/>`;
-  xs.forEach((x, i) => {
-    t += `<circle cx="${x}" cy="${y}" r="30" fill="#c51b14" stroke="#e9a52b" stroke-width="4"/><text x="${x}" y="${y + 10}" fill="#fff" font-family="Cinzel" font-weight="700" font-size="28" text-anchor="middle">${i + 1}</text>`;
-  });
-  t += `<text x="600" y="335" fill="#e9a52b" font-size="30" font-weight="600" text-anchor="middle" ${F}>6 Stationen · 5 Zonen · +3 % Erfahrung</text>`;
-  return `<figure class="teaser" id="${gd.id}-teaser"><svg viewBox="0 0 1200 400" role="img" aria-label="Teaser">${t}</svg></figure>`;
-}
-
 document.getElementById('app').innerHTML = G.map(gd => `<section class="guide"><h1>${esc(gd.title)}</h1><p>Grafiken für den Artikel</p>
-  ${teaser(gd)}${route(gd)}${gd.steps.map(s => station(gd, s)).join('')}</section>`).join('');
+  ${route(gd)}${gd.steps.map(s => station(gd, s)).join('')}</section>`).join('');
 })();

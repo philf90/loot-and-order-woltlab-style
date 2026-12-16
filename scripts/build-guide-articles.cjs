@@ -2,7 +2,8 @@
 // Erzeugt Guide-Artikel (außer Raids) aus content/articles/guides/data/*.js:
 //   content/articles/guides/<id>.html           Editor-HTML (WoltLab 6.2.9, Platzhalter {{media:<datei>}} für Mediathek-IDs)
 //   content/articles/guides/images/*.png        Grafiken (Routenschema, Koordinatenkarte je Station)
-//   content/articles/guides/teaser/*-teaser.png Teaser- und Artikelbild 1200 × 400 (3 : 1, docs/article-images.md)
+// Die Teaser-Bilder (content/articles/guides/teaser/*-teaser.jpg) erzeugt dieser Generator nicht:
+// scripts/build-guide-teasers.py (Bilder des Projektverantwortlichen).
 //   content/articles/guides/manifest.json       Kategorie, Titel, Teaser, Teaser-Bild, Bilder mit Titel und Alternativtext
 //   build/guide-articles/preview.html           Vorschau der Grafiken (Quelle der PNG-Dateien)
 // Aufruf: node scripts/build-guide-articles.cjs   (braucht Playwright mit Chromium, python3 mit Pillow und Netzzugang
@@ -16,7 +17,6 @@ const { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, 'content/articles/guides');
 const OUT_IMG = path.join(SRC, 'images');
-const OUT_TEASER = path.join(SRC, 'teaser');
 const BUILD = path.join(ROOT, 'build/guide-articles');
 const FILES = ['gemuetlicher-schlafsack'];
 
@@ -25,6 +25,15 @@ for (const f of FILES) require(path.join(SRC, 'data', f + '.js'));
 const GUIDES = global.G;
 const categories = new Set(GUIDES.map(g => `${g.categoryID}:${g.category}`));
 if (categories.size !== 1) throw new Error('Alle Guides eines Manifests brauchen dieselbe Kategorie: ' + [...categories].join(', '));
+// Teaser- und Artikelbild (Listen, Karten, über dem Text); Titel und Alternativtext für die Mediathek
+const TEASERS = {
+  'gemuetlicher-schlafsack': { title: 'Gemütlicher Schlafsack – Teaser', alt: 'Schriftzug „Schlafsack Questreihe“ unter einem Lagerplatz an einem großen Baum: roter Schlafsack mit Fellrolle, Lagerfeuer, Rucksack, Karte, Laterne und Wegweiser. Dahinter Wasserfall, Burg, Berge und Mond; oben der Schriftzug „Loot & Order“ mit Wappen.' },
+};
+for (const g of GUIDES) {
+  const f = path.join(SRC, 'teaser', `${g.id}-teaser.jpg`);
+  if (!fs.existsSync(f)) throw new Error(`Teaser-Bild fehlt: ${f} (scripts/build-guide-teasers.py)`);
+  if (!TEASERS[g.id] || [...TEASERS[g.id].alt].length > 255) throw new Error(`Teaser-Text fehlt oder zu lang: ${g.id}`);
+}
 
 fs.mkdirSync(BUILD, { recursive: true });
 const tpl = fs.readFileSync(path.join(SRC, 'preview/template.html'), 'utf8');
@@ -101,17 +110,14 @@ function guideHtml(g) {
 }
 
 (async () => {
-  for (const d of [OUT_IMG, OUT_TEASER]) { fs.rmSync(d, { recursive: true, force: true }); fs.mkdirSync(d, { recursive: true }); }
+  fs.rmSync(OUT_IMG, { recursive: true, force: true });
+  fs.mkdirSync(OUT_IMG, { recursive: true });
   const g0 = GUIDES[0];
   const manifest = { category: g0.category, categoryID: g0.categoryID, language: 'de', generatedFrom: 'content/articles/guides/data', articles: [] };
   const shots = [];
   for (const g of GUIDES) {
     fs.writeFileSync(path.join(SRC, g.id + '.html'), guideHtml(g) + '\n');
-    const teaser = {
-      file: `${g.id}-teaser.png`, dir: 'teaser', title: `${g.name} – Teaser`,
-      alt: `Schriftzug „${g.name}“ über sechs nummerierten Stationen auf einer gestrichelten roten Linie, darunter „6 Stationen · 5 Zonen · +3 % Erfahrung“. Eigene Grafik.`,
-    };
-    shots.push({ selector: `#${g.id}-teaser`, out: path.join(OUT_TEASER, teaser.file) });
+    const teaser = { file: `${g.id}-teaser.jpg`, dir: 'teaser', ...TEASERS[g.id] };
     for (const im of images[g.id]) shots.push({ selector: im.selector, out: path.join(OUT_IMG, im.file) });
     manifest.articles.push({
       id: g.id, file: g.id + '.html', title: g.title, teaser: strip(g.lead),
@@ -141,7 +147,7 @@ from PIL import Image
 for d in sys.argv[1:]:
     for f in sorted(glob.glob(d + '/*.png')):
         Image.open(f).convert('RGB').quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG).save(f, optimize=True)
-`, OUT_IMG, OUT_TEASER], { stdio: 'inherit' });
+`, OUT_IMG], { stdio: 'inherit' });
   fs.writeFileSync(path.join(SRC, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   console.log(`Artikel: ${GUIDES.length}, Bilder: ${shots.length}`);
 })().catch(e => { console.error(e); process.exit(1); });
