@@ -787,6 +787,80 @@ Danach nur lesend geprüft:
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
 
+## Versionshinweise 0.19.0 (2026-12-17)
+
+Wunsch des Inhabers (2026-12-17, mit Bildschirmfoto des Berufe-Blocks einer Armory): Von der Armory eines Charakters
+aus sollen sich seine Berufe bzw. Rezepte aufrufen lassen, „ähnlich der vorhandenen Rezepte seite, diese soll die Basis
+sein, nur hart gefiltert auf den jeweiligen Charakter“. Nach der Machbarkeitsprüfung freigegeben mit „Version 0.19.0
+umsetzen“.
+
+- **Neue Seite „Rezepte von <Charakter>“** (`LootAndOrderCharacterRecipeListPage`, Kennung
+  `de.pf90.lootandorder.roster.CharacterRecipeList`, z. B. `index.php?loot-and-order-character-recipe-list/12-name/`):
+  - dieselbe Tabelle wie „Rezepte“ (`LootAndOrderRecipeGridView`): Rezept, Gegenstand mit Symbol, Menge, Reagenzien und
+    Tooltip, Beruf; Suche und Filter „Beruf“ (Auswahl nur mit den Berufen dieses Charakters); 50 Zeilen je Seite;
+  - ohne die Spalten „Bekannt bei“ und „Anzahl“, die bei einem einzelnen Charakter nichts aussagen;
+  - **fest auf den Charakter beschränkt**: Die Charakter-ID ist kein Filter der Oberfläche, sondern ein Parameter der
+    Grid View. Sie geht über `getParameters()` an die Schnittstellen, mit denen der Core die Zeilen beim Blättern,
+    Sortieren und Filtern nachlädt (`core/grid-views/rows`, `…/row`, `GridViewFilterAction`); diese erzeugen die Grid
+    View laut Quelltext von 6.2.9 mit `new $gridView(...$gridViewParameters)`. Entfernt man den Filter „Beruf“, bleibt
+    es beim Charakter.
+  - Auswahl wie „Rezepte“: Rezepte mit Reagenzien und noch nicht abgerufene, ohne Berufszauber wie „Angeln“ selbst
+    (herstellbare Rezepte unter Angeln, z. B. „Fischglas“, stehen in der Liste).
+  - Kopf „Rezepte von <Name>“ mit Verweis „Zurück zur Armory“; Brotkrumen Gilden-Roster › Armory des Charakters.
+- **Verweise in der Armory** (Berufe-Block, `__lootAndOrderArmoryPanels`): Jeder Beruf mit mindestens einem gezeigten
+  Rezept ist ein Verweis mit der Anzahl („Schmiedekunst 63 Rezepte“) auf die neue Seite mit vorgewähltem Beruf
+  (`filters[professionID]`, abwählbar); darunter „Alle N Rezepte anzeigen“. Berufe ohne gezeigtes Rezept bleiben Text.
+  Die Adressen baut `LootAndOrderCharacterPage`; das Bewerbungspaket, das das Template ebenfalls nutzt, übergibt sie
+  nicht und zeigt den Block unverändert (die Build-Prüfung verbietet `$character` in den geteilten Templates).
+- **Sichtbarkeit wie die Armory** (`CharacterArmory::canViewCurrentUser()`), nicht wie „Rezepte“: Gildenmitglieder mit
+  Roster-Recht, der verknüpfte Benutzer auch ohne Roster-Recht und außerhalb der Gilde, Gruppen mit „alle Charaktere
+  sehen“. Fehler wie in der Armory: unbekannter Charakter oder andere Region 404, Gildenmitglied ohne Recht 403,
+  fremder Charakter außerhalb der Gilde 404. Dieselbe Prüfung steht in `isAccessible()` der Grid View, weil die
+  Schnittstellen des Core die Charakter-ID aus der Anfrage übernehmen.
+- **Charaktere außerhalb der Gilde**: Ihre Rezepte stehen in der Liste (`CharacterRecipeList` ohne Gildenbezug). Rezepte,
+  die *nur* solche Charaktere kennen, lädt der Hintergrundabruf aber weiterhin nicht nach
+  (`RecipeRefresh::knownByGuildCondition()`, unverändert); sie erscheinen mit englischem Namen als „Noch nicht geladen“.
+  Eine Erweiterung des Abrufs würde zusätzliche API-Abrufe kosten und ist nicht Teil dieser Version.
+- Code: neue Liste `CharacterRecipeList` (mit `countByProfession()` für die Verweise); `LootAndOrderRecipeGridView` mit
+  optionalem Konstruktorparameter `characterID` (ohne ihn unverändert); Tooltip-Skript der Rezepttabelle als eigenes
+  Template `__lootAndOrderRecipeTooltipScript` (Inhalt unverändert, genutzt von beiden Seiten); Symbolzeiten über
+  `Recipe::loadIconTimes()` (vorher in `GuildRecipeList`); `Character` implementiert `ITitledLinkObject` statt
+  `ILinkableObject` (gleiche Methoden, nötig für die Brotkrume).
+- Neue Phrasen (de/en): `wcf.lootandorder.characterRecipes.title`, `.armory`, `.description`, `.noData`,
+  `wcf.lootandorder.armory.professionRecipes`, `wcf.lootandorder.armory.allRecipes`.
+- Keine Änderung an Datenbank, Optionen, Rechten, Menü und Cronjobs; keine zusätzlichen Abrufe bei Blizzard (die Zahlen
+  kommen aus `wcf1_lootandorder_character_recipe`, die der Armory-Abruf schon füllt).
+- Update von 0.18.0 über `fromversion="0.*"`.
+- Paket (lokaler Build, zweimal byte-gleich) 180 222 Byte, SHA-256
+  `d99db355f27bac27ff0f38e4b14c842f2bbaee1bb4c012396586187b5da5012d` (= lokal installiert und getestet).
+
+## Tests 0.19.0 (lokal, 2026-12-17)
+
+Frische lokale Instanz (Core 6.2.9 nach `docs/development-environment.md` §3). Roster 0.18.0 aus `releases/`
+(Prüfsumme OK) installiert, dann Update auf 0.19.0: `step=success`. API-Zugangsdaten nur als Attrappe; keine Anfrage an
+Blizzard. Testdaten für die Oberfläche mit dem neuen `scripts/testenv/seed-character-recipes.php` (m01 Rang 3, m03 Rang 5,
+m07 ohne Gildenrang; Armory und alle 196 Gildenrezepte aus den Fixtures, 9 Läufe).
+
+| Prüfung | Ergebnis |
+|---|---|
+| Build | alle Roster-Logiktests grün (unverändert); XSD 6.2.9; SCSS-Testkompilat mit den Core-Mixins; Phrasenprüfung (408 je Sprache); Prüfung „kein `$character` in den geteilten Armory-Templates“ hat den ersten Entwurf abgelehnt, danach grün |
+| `recipe-refresh-test` | **83/83** (vorher 66, 17 neu): m01 84 von 87 Rezepten, ohne 4344 „Angeln“ und ohne 7425 eines anderen Charakters; je Beruf 129: 4, 164: 63, 185: 7, 186: 9, 356: 1; m03 119 von 121; m07 außerhalb der Gilde 24 von 25 inkl. 7425 (pending); Grid View ohne Charakter unverändert (keine Parameter, beide Gildenspalten, 191 Zeilen); mit Charakter als Zeichenkette über benannte Argumente wie im Core: Parameter `characterID`, ohne Gildenspalten, 84 Zeilen, Filter Bergbau 9; Beruf eines anderen Charakters (197) keine Auswahl, Filter verworfen; unbekannter Charakter und m07 (für die Sitzung des Tests) nicht zugänglich. Erwartete Zahlen unabhängig per Python aus den Fixtures |
+| `armory-refresh-test` | **46/46** (1 neu): `__lootAndOrderArmoryPanels` wie im Bewerbungspaket gerendert: 5 Berufe, keine Verweise |
+| `game-icons-test`, `character-store-test`, `guild-member-group-test`, `api-client-test` | 25/25, 106/106, 38/38, 5/5 + 94/94 |
+| Oberfläche (neues `scripts/testenv/check-character-recipes.cjs`, Playwright, 1440 px und iPhone 13) | **31/31**: Armory m01 mit 5 Verweisen „Bergbau 9 Rezepte“, „Schmiedekunst 63 Rezepte“, „Kochkunst 7 Rezepte“, „Angeln 1 Rezept“, „Erste Hilfe 4 Rezepte“ und „Alle 84 Rezepte anzeigen“; Klick auf Bergbau: „Rezepte von M01 Surname“, 9 Zeilen inkl. „Gold verhütten“, Spalten Rezept/Gegenstand/Beruf, Brotkrumen Gilden-Roster › M01 Surname, Verweis zurück; alle Rezepte: Seite 1 mit 50, Seite 2 nach Nachladen durch den Core mit 34 Zeilen; Schnittstelle `core/grid-views/rows` mit Charakter 84 Zeilen auf 2 Seiten, sortiert Seite 2 weiter 84, „Kojotensteak“ (nur m03) 0 Treffer, im Gildenverzeichnis 1, Filter Bergbau 9; Tooltip beim Überfahren; m07 außerhalb der Gilde (Administrator) 24 Zeilen mit „Noch nicht geladen“; unbekannter Charakter 404; Gast: Rezeptseite wie Armory (403), m07 404, Schnittstelle mit m07 403; keine Überbreite; keine Skriptfehler |
+
+Beim Testen gefunden und behoben:
+- **Beschreibungstext** behauptete zuerst „Berufe ohne herstellbare Rezepte wie Angeln erscheinen hier nicht“. Die
+  Fixtures zeigen unter Angeln das herstellbare „Fischglas“ (52639, 2 Reagenzien); der Text nennt jetzt nur den
+  Berufszauber „Angeln“ selbst.
+- **Testskript:** `sortField` und `sortOrder` sind Pflichtfelder von `GetRowsParameters` (Antwort 400 ohne sie); der
+  erwartete Titel lautet „M01 Surname“ (`Character::getTitle()` mit Nachname).
+
+Nicht geprüft: englische Darstellung (nur Build-Prüfung der Phrasen); Darstellung im Horde-Stil (lokal ohne
+Stil-Paket); Bewerbungspaket nur über das Rendern des geteilten Templates, nicht installiert; Zugriff des verknüpften
+Benutzers ohne Roster-Recht nur über die unveränderte Logik `CharacterArmory::canView()`, nicht in der Oberfläche;
+Testinstanz und Zielseite mit echten Daten.
+
 ## Versionshinweise 0.18.0 (2026-12-14)
 
 Wunsch des Inhabers (2026-12-14, mit zwei Bildschirmfotos der Seite „Rezepte“ auf dem iPhone): Beim Rezept- bzw.

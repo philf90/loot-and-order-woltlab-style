@@ -3,7 +3,7 @@
 namespace wcf\data\lootandorder\character;
 
 use wcf\data\DatabaseObject;
-use wcf\data\ILinkableObject;
+use wcf\data\ITitledLinkObject;
 use wcf\page\LootAndOrderCharacterPage;
 use wcf\system\request\IRouteController;
 use wcf\system\request\LinkHandler;
@@ -38,9 +38,12 @@ use wcf\util\StringUtil;
  * @property-read int|null $specializationID ab 0.9.0, nur in UserCharacterList und RosterCharacterList
  * @property-read string|null $role ab 0.9.0, nur in UserCharacterList und RosterCharacterList
  *
+ * Ab 0.19.0 ITitledLinkObject statt ILinkableObject (gleiche Methoden), damit die Armory als Brotkrume der Seite
+ * „Rezepte von <Charakter>“ dienen kann (PageLocationManager::addParentLocation()).
+ *
  * @license MIT
  */
-class Character extends DatabaseObject implements IRouteController, ILinkableObject
+class Character extends DatabaseObject implements IRouteController, ITitledLinkObject
 {
     protected static $databaseTableName = 'lootandorder_character';
 

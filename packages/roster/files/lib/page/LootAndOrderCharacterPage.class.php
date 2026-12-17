@@ -3,6 +3,7 @@
 namespace wcf\page;
 
 use wcf\data\lootandorder\character\Character;
+use wcf\data\lootandorder\recipe\CharacterRecipeList;
 use wcf\data\user\UserProfile;
 use wcf\system\cache\runtime\UserProfileRuntimeCache;
 use wcf\system\exception\IllegalLinkException;
@@ -12,6 +13,7 @@ use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterArmory;
 use wcf\system\lootandorder\CharacterStore;
 use wcf\system\lootandorder\GuildRosterSync;
+use wcf\system\request\LinkHandler;
 use wcf\system\WCF;
 
 /**
@@ -105,6 +107,25 @@ class LootAndOrderCharacterPage extends AbstractPage
             CharacterArmory::gameIconKeys([$this->character->classID], [$this->character->raceID])
         ));
 
+        $view = ArmoryView::variables($data, $imageTimes);
+        // ab 0.19.0: Verweise vom Berufe-Block auf „Rezepte von <Charakter>“, je Beruf mit vorgewähltem Filter „Beruf“.
+        // Fertige Adressen statt $character im Template: __lootAndOrderArmoryPanels nutzt auch das Bewerbungspaket, das
+        // keinen Charakter übergibt; ohne diese Werte bleibt der Block dort wie bisher.
+        $recipeCounts = CharacterRecipeList::countByProfession($id);
+        $recipeListParameters = ['object' => $this->character];
+        foreach ($view['professions'] as &$profession) {
+            $professionID = $profession['id'] ?? null;
+            if (\is_int($professionID) && isset($recipeCounts[$professionID])) {
+                $profession['recipeCount'] = $recipeCounts[$professionID];
+                $profession['recipeUrl'] = LinkHandler::getInstance()->getControllerLink(
+                    LootAndOrderCharacterRecipeListPage::class,
+                    $recipeListParameters,
+                    'filters[professionID]=' . $professionID
+                );
+            }
+        }
+        unset($profession);
+
         WCF::getTPL()->assign([
             'character' => $this->character,
             'owner' => $this->owner,
@@ -117,6 +138,11 @@ class LootAndOrderCharacterPage extends AbstractPage
             'figureUrl' => ArmoryView::imageUrl("character-{$id}-main", $imageTimes),
             'classIconUrl' => ArmoryView::imageUrl('class-' . $this->character->classID, $imageTimes),
             'raceIconUrl' => ArmoryView::imageUrl('race-' . $this->character->raceID, $imageTimes),
-        ] + ArmoryView::variables($data, $imageTimes));
+            'recipeCountTotal' => \array_sum($recipeCounts),
+            'recipeListUrl' => LinkHandler::getInstance()->getControllerLink(
+                LootAndOrderCharacterRecipeListPage::class,
+                $recipeListParameters
+            ),
+        ] + $view);
     }
 }

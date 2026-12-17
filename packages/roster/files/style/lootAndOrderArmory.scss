@@ -282,6 +282,27 @@ $lootAndOrderArmoryQualities: (
 	}
 }
 
+/* ab 0.19.0: Beruf mit Rezepten verweist auf „Rezepte von <Charakter>“ (gefiltert auf den Beruf); auch bei Nebenberufen
+   in Verweisfarbe, die Anzahl gedämpft dahinter */
+.lootAndOrderArmory__professionLink,
+.lootAndOrderArmory__profession--secondary .lootAndOrderArmory__professionLink {
+	color: var(--wcfContentLink);
+
+	&:hover,
+	&:focus-visible {
+		color: var(--wcfContentLinkActive);
+	}
+
+	small {
+		color: var(--wcfContentDimmedText);
+		font-weight: 400;
+	}
+}
+
+.lootAndOrderArmory__professionsLink {
+	margin-top: 15px;
+}
+
 .lootAndOrderArmory__professionSkill {
 	color: var(--wcfContentDimmedText);
 	font-variant-numeric: tabular-nums;

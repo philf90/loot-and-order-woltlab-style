@@ -4,7 +4,6 @@ namespace wcf\data\lootandorder\recipe;
 
 use wcf\data\DatabaseObjectList;
 use wcf\data\lootandorder\character\Character;
-use wcf\system\lootandorder\CharacterArmory;
 use wcf\system\WCF;
 
 /**
@@ -89,14 +88,9 @@ class GuildRecipeList extends DatabaseObjectList
                 'guildRank' => $row['guildRank'],
             ]);
         }
-        $iconTimes = CharacterArmory::getImageTimes(\array_values(\array_filter(\array_map(
-            static fn (Recipe $recipe) => $recipe->getIconKey(),
-            $this->objects
-        ))));
         foreach ($this->objects as $recipeID => $recipe) {
             $recipe->setKnownBy($knownBy[$recipeID] ?? []);
-            $key = $recipe->getIconKey();
-            $recipe->setIconTime($key !== null ? ($iconTimes[$key] ?? null) : null);
         }
+        Recipe::loadIconTimes($this->objects);
     }
 }

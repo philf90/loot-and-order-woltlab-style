@@ -274,6 +274,10 @@
 			<item name="wcf.lootandorder.recipes.description"><![CDATA[Recipes known by guild members according to Battle.net, with the crafted item and the reagents. The search finds recipes and items. The data comes from the armory; new recipes first appear with their English name, the name in the forum language is loaded in the background. With many characters the first three are shown; “more” shows the rest. The icon shows the item’s stats as in the armory (hover or tap).]]></item>
 			<item name="wcf.lootandorder.recipes.progress"><![CDATA[Names in the forum language: {#$loaded} of {#$total} loaded]]></item>
 			<item name="wcf.lootandorder.recipes.noData"><![CDATA[No recipe data yet. It appears once the armory of the guild members has been fetched (in the background every 15 minutes).]]></item>
+			<item name="wcf.lootandorder.characterRecipes.title"><![CDATA[Recipes of {$name}]]></item>
+			<item name="wcf.lootandorder.characterRecipes.armory"><![CDATA[Back to the armory]]></item>
+			<item name="wcf.lootandorder.characterRecipes.description"><![CDATA[Recipes this character knows according to Battle.net, with the crafted item and the reagents. The search finds recipes and items, the filter “Profession” shows a single profession. Recipes with reagents are listed; profession spells such as “Fishing” itself are not. New recipes first appear with their English name, the name in the forum language is loaded in the background. The icon shows the item’s stats as in the armory (hover or tap).]]></item>
+			<item name="wcf.lootandorder.characterRecipes.noData"><![CDATA[No craftable recipes are stored for this character. They appear after the next armory fetch (in the background about every hour).]]></item>
 			<item name="wcf.lootandorder.professions.recipes"><![CDATA[Who can craft what? Go to the recipe search]]></item>
 			<item name="wcf.lootandorder.professions.noData"><![CDATA[No profession data yet. It appears once the armory of the guild members has been fetched (in the background every 15 minutes).]]></item>
 			<item name="wcf.lootandorder.levelUps.item"><![CDATA[Level {#$oldLevel} → {#$newLevel}]]></item>
@@ -313,6 +317,8 @@
 			<item name="wcf.lootandorder.armory.talentTreePoints"><![CDATA[{#$points} {if $points == 1}point{else}points{/if}]]></item>
 			<item name="wcf.lootandorder.armory.professions"><![CDATA[Professions]]></item>
 			<item name="wcf.lootandorder.armory.professionSkill"><![CDATA[{#$skill} / {#$max}]]></item>
+			<item name="wcf.lootandorder.armory.professionRecipes"><![CDATA[{if $count == 1}1 recipe{else}{#$count} recipes{/if}]]></item>
+			<item name="wcf.lootandorder.armory.allRecipes"><![CDATA[{if $count == 1}Show recipe{else}Show all {#$count} recipes{/if}]]></item>
 			<item name="wcf.lootandorder.armory.source"><![CDATA[Data: Blizzard API (World of Warcraft: Forever), refreshed in the background about every hour; the date is shown above. Images are served by this forum, not directly by Blizzard.]]></item>
 			<item name="wcf.lootandorder.armory.emptySlot"><![CDATA[empty]]></item>
 			<item name="wcf.lootandorder.armory.emptySocket"><![CDATA[empty socket]]></item>

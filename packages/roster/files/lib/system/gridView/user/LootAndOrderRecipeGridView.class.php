@@ -4,6 +4,8 @@ namespace wcf\system\gridView\user;
 
 use wcf\data\DatabaseObject;
 use wcf\data\DatabaseObjectList;
+use wcf\data\lootandorder\character\Character;
+use wcf\data\lootandorder\recipe\CharacterRecipeList;
 use wcf\data\lootandorder\recipe\GuildRecipeList;
 use wcf\data\lootandorder\recipe\Recipe;
 use wcf\system\gridView\AbstractGridView;
@@ -12,6 +14,7 @@ use wcf\system\gridView\renderer\DefaultColumnRenderer;
 use wcf\system\gridView\renderer\NumberColumnRenderer;
 use wcf\system\lootandorder\ArmoryView;
 use wcf\system\lootandorder\BlizzardApiClient;
+use wcf\system\lootandorder\CharacterArmory;
 use wcf\system\view\filter\SelectFilter;
 use wcf\system\view\filter\TextFilter;
 use wcf\system\WCF;
@@ -25,8 +28,15 @@ use wcf\util\StringUtil;
  * `user.lootandorder.canViewRoster`; die Prüfung steht in isAccessible(), weil der Core die Zeilen auch über eine
  * eigene Schnittstelle nachlädt (`core/grid-views/…`).
  *
+ * Ab 0.19.0 auch für einen einzelnen Charakter (Seite „Rezepte von <Charakter>“, verlinkt aus der Armory): Mit
+ * `$characterID` zeigt sie nur dessen Rezepte (CharacterRecipeList), ohne die Spalten „Bekannt bei“ und „Anzahl“. Die
+ * ID ist kein Filter, den man in der Oberfläche entfernen kann: Sie geht über getParameters() an die Schnittstellen,
+ * mit denen der Core die Zeilen nachlädt; diese rufen den Konstruktor mit diesen Werten als benannte Argumente auf
+ * (`GetRows`/`GetRow`/`GridViewFilterAction` in 6.2.9, Werte dort als Zeichenkette). Sichtbar wie die Armory
+ * (CharacterArmory::canViewCurrentUser()), also auch eigene Charaktere außerhalb der Gilde ohne Roster-Recht.
+ *
  * @license MIT
- * @extends AbstractGridView<Recipe, GuildRecipeList>
+ * @extends AbstractGridView<Recipe, GuildRecipeList|CharacterRecipeList>
  */
 final class LootAndOrderRecipeGridView extends AbstractGridView
 {
@@ -38,8 +48,17 @@ final class LootAndOrderRecipeGridView extends AbstractGridView
     // 2026-12-11, damit Rezepte vieler Charaktere die Zeile nicht sprengen)
     public const KNOWN_BY_VISIBLE = 3;
 
-    public function __construct()
+    private readonly ?int $characterID;
+
+    private Character|false|null $character = false;
+
+    /**
+     * @param int|string|null $characterID ab 0.19.0: nur die Rezepte dieses Charakters; als Zeichenkette, wenn der Core
+     *                                     die Zeilen nachlädt
+     */
+    public function __construct(int|string|null $characterID = null)
     {
+        $this->characterID = $characterID !== null && $characterID !== '' ? (int)$characterID : null;
         $professions = $this->getProfessionOptions();
 
         $this->addColumns([
@@ -86,6 +105,24 @@ final class LootAndOrderRecipeGridView extends AbstractGridView
                         return StringUtil::encodeHTML($row->getProfessionName());
                     }
                 }),
+        ]);
+        if ($this->characterID === null) {
+            $this->addColumns($this->getGuildColumns());
+        }
+
+        $this->setRowsPerPage(self::ROWS_PER_PAGE);
+        $this->setDefaultSortField('name');
+        $this->setDefaultSortOrder('ASC');
+    }
+
+    /**
+     * Spalten nur im Verzeichnis der Gilde: wer das Rezept kennt und wie viele.
+     *
+     * @return list<GridViewColumn>
+     */
+    private function getGuildColumns(): array
+    {
+        return [
             GridViewColumn::for('knownBy')
                 ->label('wcf.lootandorder.recipe.knownBy')
                 ->renderer(new class extends DefaultColumnRenderer {
@@ -121,34 +158,64 @@ final class LootAndOrderRecipeGridView extends AbstractGridView
                 ->label('wcf.lootandorder.recipe.knownCount')
                 ->sortable(sortByDatabaseColumn: 'known.knownCount')
                 ->renderer(new NumberColumnRenderer()),
-        ]);
-
-        $this->setRowsPerPage(self::ROWS_PER_PAGE);
-        $this->setDefaultSortField('name');
-        $this->setDefaultSortOrder('ASC');
+        ];
     }
 
     #[\Override]
     public function isAccessible(): bool
     {
-        return (bool)WCF::getSession()->getPermission(self::PERMISSION);
+        if ($this->characterID === null) {
+            return (bool)WCF::getSession()->getPermission(self::PERMISSION);
+        }
+
+        $character = $this->getCharacter();
+
+        return $character !== null
+            && CharacterArmory::canViewCurrentUser($character, CharacterArmory::getOwnerUserID($character->characterID));
     }
 
     #[\Override]
-    protected function createObjectList(): GuildRecipeList
+    public function getParameters(): array
     {
-        return new GuildRecipeList(BlizzardApiClient::getRegion());
+        return $this->characterID !== null ? ['characterID' => (string)$this->characterID] : [];
     }
 
     /**
-     * Auswahlwerte des Filters „Beruf“: die Berufe der Rezepte in der Liste, beschriftet wie in der Tabelle und
-     * alphabetisch sortiert.
+     * Charakter der Ansicht (ab 0.19.0); null ohne Charakter-ID, bei unbekannter ID oder einem Charakter einer anderen
+     * Region (wie LootAndOrderCharacterPage).
+     */
+    public function getCharacter(): ?Character
+    {
+        if ($this->character === false) {
+            $this->character = null;
+            if ($this->characterID !== null) {
+                $character = new Character($this->characterID);
+                if ($character->characterID && $character->region === BlizzardApiClient::getRegion()) {
+                    $this->character = $character;
+                }
+            }
+        }
+
+        return $this->character;
+    }
+
+    #[\Override]
+    protected function createObjectList(): GuildRecipeList|CharacterRecipeList
+    {
+        return $this->characterID !== null
+            ? new CharacterRecipeList($this->characterID)
+            : new GuildRecipeList(BlizzardApiClient::getRegion());
+    }
+
+    /**
+     * Auswahlwerte des Filters „Beruf“: die Berufe der Rezepte in der Liste (ab 0.19.0 ggf. nur die des Charakters),
+     * beschriftet wie in der Tabelle und alphabetisch sortiert.
      *
      * @return array<int, string>
      */
     private function getProfessionOptions(): array
     {
-        $list = new GuildRecipeList(BlizzardApiClient::getRegion());
+        $list = $this->createObjectList();
         $sql = "SELECT      lootandorder_recipe.professionID, (
                                 SELECT  MIN(p.name)
                                 FROM    wcf1_lootandorder_character_profession p
