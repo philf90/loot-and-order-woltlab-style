@@ -52,6 +52,8 @@ Skripte unter `scripts/testenv/` (Ubuntu 24.04, Root-Rechte, nur für flüchtige
 | `set-raid-article-titles.cjs <baseUrl> <raid>=<artikel-id>[,…]` | setzt nur den Titel aus `manifest.json` (nur wenn der alte Titel der Manifest-Titel mit „(WoW Forever)“ ist); `LO_DRY_RUN=1` liest nur; liest alle übrigen Felder und den Inhalt zurück |
 | `set-guild-member-group.cjs <baseUrl> <Gruppe\|none>` | setzt die Roster-Option „Gruppe für Gildenmitglieder“ (ab 0.15.0), liest nach, prüft die übrigen Felder der Seite |
 | `seed-guild-member.php <wsc-dir>` | nur lokal: Roster-Fixture anwenden und Benutzer `TestMember` anlegen (für die Prüfung von Roster 0.15.0) |
+| `seed-character-recipes.php <wsc-dir>` | nur lokal: leert die Charakter-, Rezept- und Bildtabellen des Roster-Pakets, legt m01, m03 und m07 an und lädt Armory und Rezepte aus den Fixtures (Attrappe, keine Anfrage an Blizzard; für die Prüfung von Roster 0.19.0) |
+| `check-character-recipes.cjs <m01-id> <m07-id> [baseUrl] [screenshotDir]` | Oberflächenprüfung „Rezepte von <Charakter>“ (Roster 0.19.0) mit den Daten aus `seed-character-recipes.php`, nur lesend |
 | `reset.sh` | leert die Datenbank und löscht `/var/www/wsc` für einen Neuaufbau |
 
 Vollständiger Ablauf (getestet, Laufzeit ca. 27 s nach Paketinstallation):

@@ -274,6 +274,10 @@
 			<item name="wcf.lootandorder.recipes.description"><![CDATA[Rezepte, die Mitglieder der Gilde laut Battle.net kennen, mit dem hergestellten Gegenstand und den Reagenzien. Die Suche findet Rezepte und Gegenstände. Die Daten kommen aus der Armory; neue Rezepte erscheinen zuerst mit englischem Namen, der deutsche Name wird im Hintergrund nachgeladen. Bei vielen Charakteren stehen die ersten drei; „weitere“ zeigt den Rest. Das Symbol zeigt die Werte des Gegenstands wie in der Armory (Maus darüber oder antippen).]]></item>
 			<item name="wcf.lootandorder.recipes.progress"><![CDATA[Deutsche Namen: {#$loaded} von {#$total} geladen]]></item>
 			<item name="wcf.lootandorder.recipes.noData"><![CDATA[Noch keine Rezeptdaten. Sie erscheinen, sobald die Armory der Gildenmitglieder abgerufen wurde (im Hintergrund alle 15 Minuten).]]></item>
+			<item name="wcf.lootandorder.characterRecipes.title"><![CDATA[Rezepte von {$name}]]></item>
+			<item name="wcf.lootandorder.characterRecipes.armory"><![CDATA[Zurück zur Armory]]></item>
+			<item name="wcf.lootandorder.characterRecipes.description"><![CDATA[Rezepte, die dieser Charakter laut Battle.net kennt, mit dem hergestellten Gegenstand und den Reagenzien. Die Suche findet Rezepte und Gegenstände, der Filter „Beruf“ zeigt nur einen Beruf. Gezeigt werden Rezepte mit Reagenzien; Berufszauber wie „Angeln“ selbst stehen nicht in der Liste. Neue Rezepte erscheinen zuerst mit englischem Namen, der deutsche Name wird im Hintergrund nachgeladen. Das Symbol zeigt die Werte des Gegenstands wie in der Armory (Maus darüber oder antippen).]]></item>
+			<item name="wcf.lootandorder.characterRecipes.noData"><![CDATA[Für diesen Charakter sind keine herstellbaren Rezepte gespeichert. Sie erscheinen nach dem nächsten Armory-Abruf (im Hintergrund etwa stündlich).]]></item>
 			<item name="wcf.lootandorder.professions.recipes"><![CDATA[Wer kann was herstellen? Zur Rezeptsuche]]></item>
 			<item name="wcf.lootandorder.professions.noData"><![CDATA[Noch keine Berufsdaten. Sie erscheinen, sobald die Armory der Gildenmitglieder abgerufen wurde (im Hintergrund alle 15 Minuten).]]></item>
 			<item name="wcf.lootandorder.levelUps.item"><![CDATA[Stufe {#$oldLevel} → {#$newLevel}]]></item>
@@ -313,6 +317,8 @@
 			<item name="wcf.lootandorder.armory.talentTreePoints"><![CDATA[{#$points} {if $points == 1}Punkt{else}Punkte{/if}]]></item>
 			<item name="wcf.lootandorder.armory.professions"><![CDATA[Berufe]]></item>
 			<item name="wcf.lootandorder.armory.professionSkill"><![CDATA[{#$skill} / {#$max}]]></item>
+			<item name="wcf.lootandorder.armory.professionRecipes"><![CDATA[{if $count == 1}1 Rezept{else}{#$count} Rezepte{/if}]]></item>
+			<item name="wcf.lootandorder.armory.allRecipes"><![CDATA[{if $count == 1}Rezept anzeigen{else}Alle {#$count} Rezepte anzeigen{/if}]]></item>
 			<item name="wcf.lootandorder.armory.source"><![CDATA[Daten: Blizzard-API (World of Warcraft: Forever), im Hintergrund etwa stündlich aufgefrischt; der Stand steht oben. Bilder werden über dieses Forum ausgeliefert, nicht direkt von Blizzard.]]></item>
 			<item name="wcf.lootandorder.armory.emptySlot"><![CDATA[leer]]></item>
 			<item name="wcf.lootandorder.armory.emptySocket"><![CDATA[freier Sockel]]></item>

@@ -1,6 +1,8 @@
 {* Werte, Talente, Berufe, Quellenhinweis und Tooltip-Skript der Armory (seit Roster 0.8.3 eigenes Template, genutzt
    von lootAndOrderCharacter und dem Bewerbungspaket). Erwartet $armory, $statGroups und $professions (ArmoryView); das
-   Skript erwartet genau ein Element .lootAndOrderArmory auf der Seite. *}
+   Skript erwartet genau ein Element .lootAndOrderArmory auf der Seite. Ab 0.19.0 optional je Beruf `recipeUrl` und
+   `recipeCount` sowie $recipeCountTotal und $recipeListUrl (LootAndOrderCharacterPage): Verweise auf „Rezepte von
+   <Charakter>“; ohne diese Werte (Bewerbungspaket) bleibt der Berufe-Block wie bisher. *}
 {if $armory !== null && ($statGroups|count || $armory[talents]|count || $professions|count)}
 	<div class="lootAndOrderArmory__panels">
 		{if $statGroups|count}
@@ -40,12 +42,19 @@
 				<ul class="lootAndOrderArmory__professions">
 					{foreach from=$professions item=profession}
 						<li class="lootAndOrderArmory__profession{if !$profession[primary]} lootAndOrderArmory__profession--secondary{/if}">
-							<span class="lootAndOrderArmory__professionName">{$profession[label]}</span>
+							{if $profession[recipeUrl]|isset}
+								<a href="{$profession[recipeUrl]}" class="lootAndOrderArmory__professionName lootAndOrderArmory__professionLink">{$profession[label]} <small>{lang count=$profession[recipeCount]}wcf.lootandorder.armory.professionRecipes{/lang}</small></a>
+							{else}
+								<span class="lootAndOrderArmory__professionName">{$profession[label]}</span>
+							{/if}
 							<span class="lootAndOrderArmory__professionSkill">{lang skill=$profession[skill] max=$profession[max]}wcf.lootandorder.armory.professionSkill{/lang}</span>
 							<span class="lootAndOrderArmory__bar" aria-hidden="true"><span style="width: {$profession[percent]}%"></span></span>
 						</li>
 					{/foreach}
 				</ul>
+				{if $recipeCountTotal|isset && $recipeCountTotal}
+					<p class="lootAndOrderArmory__professionsLink"><a href="{$recipeListUrl}">{lang count=$recipeCountTotal}wcf.lootandorder.armory.allRecipes{/lang}</a></p>
+				{/if}
 			</section>
 		{/if}
 	</div>

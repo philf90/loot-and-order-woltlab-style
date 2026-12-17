@@ -6,13 +6,15 @@ use wcf\data\DatabaseObject;
 use wcf\data\lootandorder\character\Character;
 use wcf\system\lootandorder\ArmoryData;
 use wcf\system\lootandorder\ArmoryView;
+use wcf\system\lootandorder\CharacterArmory;
 use wcf\system\lootandorder\RecipeRefresh;
 use wcf\util\JSON;
 
 /**
  * Ein Rezept aus dem Katalog (Tabelle wcf1_lootandorder_recipe, ab Roster 0.11.0): Spieldaten aus
  * `/data/wow/recipe/{id}` (RecipeRefresh), angelegt beim Armory-Abruf (CharacterArmory::storeRecipes()). In
- * GuildRecipeList mit der Anzahl und den Charakteren der Gilde, die es kennen.
+ * GuildRecipeList mit der Anzahl und den Charakteren der Gilde, die es kennen; ab 0.19.0 in CharacterRecipeList die
+ * Rezepte eines einzelnen Charakters.
  *
  * @property-read int $recipeID
  * @property-read int $professionID
@@ -32,7 +34,8 @@ use wcf\util\JSON;
  * @property-read int $lastItemFetch ab 0.18.0
  * @property-read int $lastItemAttempt ab 0.18.0
  * @property-read int|null $knownCount nur in GuildRecipeList
- * @property-read string|null $professionApiName nur in GuildRecipeList (englischer Berufsname aus der API)
+ * @property-read string|null $professionApiName nur in GuildRecipeList und CharacterRecipeList (englischer Berufsname aus
+ *     der API)
  *
  * @license MIT
  */
@@ -165,6 +168,24 @@ class Recipe extends DatabaseObject
     public function setIconTime(?int $time): void
     {
         $this->iconTime = $time;
+    }
+
+    /**
+     * Setzt den Zeitpunkt des gespeicherten Symbols für mehrere Rezepte mit einem Abruf (GuildRecipeList, ab 0.19.0
+     * auch CharacterRecipeList).
+     *
+     * @param array<int, Recipe> $recipes
+     */
+    public static function loadIconTimes(array $recipes): void
+    {
+        $iconTimes = CharacterArmory::getImageTimes(\array_values(\array_filter(\array_map(
+            static fn (Recipe $recipe) => $recipe->getIconKey(),
+            $recipes
+        ))));
+        foreach ($recipes as $recipe) {
+            $key = $recipe->getIconKey();
+            $recipe->setIconTime($key !== null ? ($iconTimes[$key] ?? null) : null);
+        }
     }
 
     /**

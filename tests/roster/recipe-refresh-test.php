@@ -1,7 +1,7 @@
 <?php
 // Integrationstest für das Rezept-Verzeichnis (Roster 0.11.0): CharacterArmory::storeRecipes(), RecipeRefresh (Namen,
-// Gegenstände, Reagenzien, Symbole) und GuildRecipeList, gegen eine lokale Testinstanz mit installiertem Roster-Paket
-// und gesetzten API-Optionen. Aufruf (als Webserver-Benutzer, z. B. www-data):
+// Gegenstände, Reagenzien, Symbole), GuildRecipeList und ab 0.19.0 CharacterRecipeList mit der Grid View je Charakter,
+// gegen eine lokale Testinstanz mit installiertem Roster-Paket und gesetzten API-Optionen. Aufruf (als Webserver-Benutzer, z. B. www-data):
 //   php tests/roster/recipe-refresh-test.php /var/www/wsc
 // HTTP über einen Guzzle-Handler, der nach URL antwortet (197 echte Rezept-Antworten aus recipes-de.json,
 // media-item-3577.json, mit GD erzeugte Bilder): es geht keine Anfrage an Blizzard. Alles läuft in einer Transaktion,
@@ -21,7 +21,9 @@ use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Psr7\Response;
 use Psr\Http\Message\RequestInterface;
+use wcf\data\lootandorder\recipe\CharacterRecipeList;
 use wcf\data\lootandorder\recipe\GuildRecipeList;
+use wcf\system\gridView\user\LootAndOrderRecipeGridView;
 use wcf\system\lootandorder\ArmoryData;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterArmory;
@@ -286,6 +288,63 @@ try {
     $search->getConditionBuilder()->add('(lootandorder_recipe.name LIKE ? OR lootandorder_recipe.craftedItemName LIKE ?)', ['%Goldbarren%', '%Goldbarren%']);
     $search->readObjects();
     $check(array_keys($search->getObjects()) === [1846], 'search condition: "Goldbarren" finds "Gold verhütten"');
+
+    // 5a) ab 0.19.0: Rezepte eines Charakters (CharacterRecipeList, Grid View mit Charakter-ID). Erwartete Werte
+    // unabhängig aus den Fixtures (Python, 2026-12-17): m01 kennt 87 Rezepte, davon 84 mit Reagenzien (ohne 1570, 2036
+    // und 4344 „Angeln“), nach Beruf 129: 4, 164: 63, 185: 7, 186: 9, 356: 1 („Fischglas“); m03 119 von 121; m07 (ohne
+    // Gildenrang) 24 von 25: 23 mit Reagenzien aus Gildenrezepten und 7425, das nur m07 kennt und deshalb nicht
+    // abgerufen wird (pending, wird gezeigt); nach Beruf 164: 14, 333: 10
+    $mine = new CharacterRecipeList($ids['m01']);
+    $check($mine->countObjects() === 84, 'character list: m01 shows 84 of 87 recipes');
+    $mine->readObjects();
+    $mineIDs = array_keys($mine->getObjects());
+    $check(in_array(1846, $mineIDs, true) && !in_array(4344, $mineIDs, true) && !in_array(7425, $mineIDs, true),
+        'character list: m01 with 1846, without 4344 (Fishing spell) and 7425 (other character)');
+    $check($mine->getObjects()[1846]->getIconUrl() !== null, 'character list: icon of 1846 from own server');
+    $byProfession = CharacterRecipeList::countByProfession($ids['m01']);
+    ksort($byProfession);
+    $check($byProfession === [129 => 4, 164 => 63, 185 => 7, 186 => 9, 356 => 1], 'countByProfession: m01 by profession');
+    $check((new CharacterRecipeList($ids['m03']))->countObjects() === 119, 'character list: m03 shows 119 of 121');
+    $outside = new CharacterRecipeList($ids['m07']);
+    $check($outside->countObjects() === 24, 'character list: m07 outside the guild shows 24 of 25 (no guild restriction)');
+    $outside->getConditionBuilder()->add('lootandorder_recipe.recipeID = ?', [7425]);
+    $outside->readObjects();
+    $check(isset($outside->getObjects()[7425]) && $outside->getObjects()[7425]->isPending(),
+        'character list: 7425 (known only outside the guild) shown as pending');
+    $byProfession = CharacterRecipeList::countByProfession($ids['m07']);
+    ksort($byProfession);
+    $check($byProfession === [164 => 14, 333 => 10], 'countByProfession: m07 by profession');
+    $check(CharacterRecipeList::countByProfession(999999999) === [], 'countByProfession: unknown character, no rows');
+
+    $guildView = new LootAndOrderRecipeGridView();
+    $check($guildView->getParameters() === [] && $guildView->getColumn('knownBy') !== null
+        && $guildView->getColumn('knownCount') !== null && $guildView->countRows() === 191,
+        'grid view without character: unchanged (no parameters, knownBy/knownCount, 191 rows)');
+    // so ruft der Core den Konstruktor beim Nachladen auf (GetRows: new $gridView(...$gridViewParameters), Zeichenkette)
+    $characterView = new LootAndOrderRecipeGridView(...['characterID' => (string)$ids['m01']]);
+    $check($characterView->getParameters() === ['characterID' => (string)$ids['m01']],
+        'grid view with character: characterID passed on to the reload endpoints');
+    $check($characterView->getColumn('knownBy') === null && $characterView->getColumn('knownCount') === null
+        && $characterView->getColumn('name') !== null && $characterView->getColumn('professionID') !== null,
+        'grid view with character: without knownBy/knownCount');
+    $check($characterView->countRows() === 84 && $characterView->getCharacter()?->characterID === $ids['m01'],
+        'grid view with character: 84 rows of m01');
+    $filtered = new LootAndOrderRecipeGridView($ids['m01']);
+    $filtered->setActiveFilters(['professionID' => '186']);
+    $check($filtered->countRows() === 9, 'grid view with character: filter Mining (186) gives 9 rows');
+    // Beruf, den nur ein anderer Charakter hat (197): keine Auswahl, der Core verwirft den Filter (im Debug-Modus Ausnahme)
+    $other = new LootAndOrderRecipeGridView($ids['m01']);
+    $other->setActiveFilters(['professionID' => '197']);
+    try {
+        $check(!ENABLE_DEBUG_MODE && $other->countRows() === 84 && $other->getActiveFilters() === [],
+            'grid view with character: profession of another character (197) is no option, filter dropped');
+    } catch (\wcf\system\view\filter\exception\InvalidFilterValue) {
+        $check(ENABLE_DEBUG_MODE, 'grid view with character: profession 197 rejected (debug mode)');
+    }
+    $check((new LootAndOrderRecipeGridView(999999999))->getCharacter() === null
+        && !(new LootAndOrderRecipeGridView(999999999))->isAccessible(), 'grid view: unknown character not accessible');
+    // Gast ohne Besitz: m07 steht außerhalb der Gilde, also nur für Besitzer und „alle sehen“
+    $check(!(new LootAndOrderRecipeGridView($ids['m07']))->isAccessible(), 'grid view: m07 (outside guild) not accessible for this session');
 
     // 6) Fehler der API: Lauf bricht ab, nichts geändert, keine Symbole
     $exec("UPDATE wcf1_lootandorder_recipe SET status = 'pending' WHERE recipeID IN (1846, 1847)");

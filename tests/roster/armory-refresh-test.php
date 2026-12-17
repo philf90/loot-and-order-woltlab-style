@@ -17,6 +17,7 @@ use Psr\Http\Message\RequestInterface;
 use wcf\data\lootandorder\character\Character;
 use wcf\system\lootandorder\ArmoryData;
 use wcf\system\lootandorder\ArmoryRefresh;
+use wcf\system\lootandorder\ArmoryView;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterArmory;
 use wcf\system\registry\RegistryHandler;
@@ -238,6 +239,13 @@ try {
     $requests = [];
     $result = $armory->get(new Character($ids['m01']), $now + 60);
     $check($requests === [] && $result['refreshed'] === false && $result['data'] !== null, 'page: stored data, no request');
+    // ab 0.19.0: geteiltes Template __lootAndOrderArmoryPanels so, wie es das Bewerbungspaket rendert (nur
+    // ArmoryView::variables, ohne Verweis-Variablen): Berufe unverändert, keine Verweise auf die Rezepte
+    $panels = WCF::getTPL()->render('wcf', '__lootAndOrderArmoryPanels', ['armory' => $result['data']]
+        + ArmoryView::variables($result['data'], []));
+    $check(substr_count($panels, 'lootAndOrderArmory__professionName') === 5
+        && !str_contains($panels, 'lootAndOrderArmory__professionLink') && !str_contains($panels, 'lootAndOrderArmory__professionsLink'),
+        'panels template without recipe link variables (applications package): 5 professions, no recipe links');
 
     // 4) gleich danach: nichts fällig (m99 wartet RETRY_AFTER)
     $requests = [];
