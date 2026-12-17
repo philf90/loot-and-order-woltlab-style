@@ -178,6 +178,33 @@ Danach nur lesend geprüft.
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
 
+## 0.19.0 auf der Zielseite (2026-12-17)
+
+Freigabe des Inhabers (2026-12-17, wörtlich): „Auf der Zielseite installieren“. Anmeldung `lao_bot`,
+`LO_POST_GAP_MS=20000`. Ausgegeben wurden nur Versionen, Zählwerte und Texte der Seite, keine Zugangsdaten.
+
+- **Vorab, nur lesend (22:32:18–22:32:50 UTC; nach der Anmeldung jede Anfrage außer GET/HEAD blockiert):**
+  - Paketliste: Stil 1.0.6 (Paket 9), Avatare 1.1.0 (Paket 10), Roster 0.18.0 (Paket 13), Bewerbungen 0.3.0 (Paket 14),
+    Trophäen 0.1.0 (Paket 15), Raid-Anmeldung 0.2.0 (Paket 17).
+  - Armory der 6 Charaktere der ersten Roster-Seite: Berufe ohne Verweise (Stand 0.18.0); Seite „Rezepte“ mit „Bekannt
+    bei“ und „Anzahl“, 50 Zeilen.
+  - Die Sperre hat 1 POST-Anfrage der Seite im Hintergrund abgefangen (eine Meldung `net::ERR_FAILED` im Browser,
+    Folge der Sperre).
+- **Update 0.18.0 → 0.19.0 (22:32:59–22:35:09 UTC):**
+  - veröffentlichtes Paket aus `releases/roster/0.19.0/` (Prüfsumme OK, SHA-256 `d99db355…5012d`, = lokal getestet und
+    auf der Testinstanz installiert);
+  - `step=success`, alle POST HTTP 200, Paketliste 0.19.0 (Paket 13), keine Seitenfehler.
+- **Nachkontrolle, nur lesend (22:35:11–22:36:04 UTC; nach der Anmeldung jede Anfrage außer GET/HEAD blockiert, 2 POST
+  im Hintergrund abgefangen):**
+  - Paketliste wie oben, Roster 0.19.0 (Paket 13).
+  - Alle 6 Charaktere zeigen Verweise mit Anzahl und „Alle N Rezepte anzeigen“ (84, 23, 31, 131, 24, 21), Werte wie auf
+    der Testinstanz; Angeln bei Maylady Happypunch ohne Rezept bleibt Text.
+  - Knochen Werner: alle 5 Berufsverweise mit passender Zeilenzahl (Bergbau 9, Schmiedekunst 63 = 50 auf Seite 1 von 2,
+    Kochkunst 7, Angeln 1, Erste Hilfe 4), Spalten Rezept/Gegenstand/Beruf; „Alle 84“: 50 Zeilen auf Seite 1, 50
+    Tooltip-Schaltflächen, Tooltip beim Überfahren; Brotkrumen Loot & Order › Gilden-Roster › Knochen Werner.
+  - Seite „Rezepte“ der Gilde unverändert; keine Überbreite (1440 px, iPhone 13); Horde-Stil per Bildschirmfoto geprüft.
+- Keine Option geändert; Wartungsmodus nicht berührt.
+
 ## 0.19.0 auf der Testinstanz (2026-12-17)
 
 Freigabe des Inhabers (2026-12-17, wörtlich): „Auf der Testinstanz installieren“.
