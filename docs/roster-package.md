@@ -180,6 +180,8 @@ aufgetreten, sie sind nur lokal belegt.
 
 ## 0.19.0 auf der Zielseite (2026-12-17)
 
+**Abgenommen** vom Inhaber am 2026-12-17, wörtlich: „Abnahme erteilt, Roster 0.19.0 ist abgenommen“.
+
 Freigabe des Inhabers (2026-12-17, wörtlich): „Auf der Zielseite installieren“. Anmeldung `lao_bot`,
 `LO_POST_GAP_MS=20000`. Ausgegeben wurden nur Versionen, Zählwerte und Texte der Seite, keine Zugangsdaten.
 
@@ -231,7 +233,7 @@ Freigabe des Inhabers (2026-12-17, wörtlich): „Auf der Testinstanz installier
     beim Scrollen am unteren Fensterrand über den Zeilen, am Seitenende unter der Tabelle; auf der Seite „Rezepte“
     genauso, also keine Änderung durch 0.19.0.
   - Die Fußzeile der Testinstanz nennt „WoltLab Suite 6.2.10“ (Zielversion des Projekts: 6.2.9).
-- **Noch offen:** Abnahme durch den Inhaber; Zielseite.
+- Danach auf der Zielseite installiert und am 2026-12-17 vom Inhaber abgenommen (Abschnitt „0.19.0 auf der Zielseite“).
 
 ## 0.18.0 auf der Zielseite (2026-12-14)
 
