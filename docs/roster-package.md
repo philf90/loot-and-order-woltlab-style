@@ -178,6 +178,34 @@ Danach nur lesend geprüft.
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
 
+## 0.19.0 auf der Testinstanz (2026-12-17)
+
+Freigabe des Inhabers (2026-12-17, wörtlich): „Auf der Testinstanz installieren“.
+
+- **Update 0.18.0 → 0.19.0 (22:03:18–22:05:32 UTC):**
+  - veröffentlichtes Paket aus `releases/roster/0.19.0/` (Prüfsumme OK, SHA-256 `d99db355…5012d`, = lokal getestet);
+  - Testkonto `claude_test`, POST-Abstand 20 s; `step=success`, alle POST HTTP 200, keine WAF-403, Paketliste 0.19.0
+    (Paket 18), keine Seitenfehler.
+- **Nachkontrolle, nur lesend (22:05:59–22:06:45 UTC; außer der Anmeldung keine POST-Anfrage), echte Daten:**
+  - Alle 6 Charaktere der ersten Roster-Seite zeigen im Berufe-Block Verweise mit Anzahl und „Alle N Rezepte anzeigen“
+    (84, 23, 31, 131, 24, 21). Ein Beruf ohne gezeigtes Rezept (Angeln bei Maylady Happypunch) bleibt Text; echte Daten
+    haben auch je 1 Rezept unter Kürschnerei und Kräuterkunde.
+  - Knochen Werner: jeder der 5 Berufsverweise führt auf „Rezepte von Knochen Werner“ mit genau so vielen Zeilen wie
+    angegeben (Bergbau 9, Kochkunst 7, Angeln 1, Erste Hilfe 4; Schmiedekunst 63 = 50 auf Seite 1 von 2); Spalten
+    Rezept/Gegenstand/Beruf; „Alle 84“: 50 Zeilen auf Seite 1, 50 Tooltip-Schaltflächen, Tooltip beim Überfahren;
+    Brotkrumen Loot & Order (Test) › Gilden-Roster › Knochen Werner; Schnittstelle `core/grid-views/rows` mit
+    `gridViewParameters[characterID]=1`: HTTP 200, 84 Zeilen auf 2 Seiten.
+  - Seite „Rezepte“ der Gilde unverändert (Spalten mit „Bekannt bei“ und „Anzahl“, 50 Zeilen).
+  - Gast: Armory und Rezeptseite beide HTTP 200 (Gäste haben auf der Testinstanz das Roster-Recht; gleiche Regel wie
+    die Armory).
+  - Keine Überbreite (1440 px und iPhone 13), keine Skriptfehler; Darstellung im Horde-Stil per Bildschirmfoto geprüft
+    (Verweise in Gold, Anzahl gedämpft).
+  - Die Seitennavigation der Tabelle ist im Core ein klebender Fuß (`div.gridView__footer`, `position: sticky`) und liegt
+    beim Scrollen am unteren Fensterrand über den Zeilen, am Seitenende unter der Tabelle; auf der Seite „Rezepte“
+    genauso, also keine Änderung durch 0.19.0.
+  - Die Fußzeile der Testinstanz nennt „WoltLab Suite 6.2.10“ (Zielversion des Projekts: 6.2.9).
+- **Noch offen:** Abnahme durch den Inhaber; Zielseite.
+
 ## 0.18.0 auf der Zielseite (2026-12-14)
 
 Freigabe des Inhabers (2026-12-14, wörtlich): „passt nach erster Sichtprüfung. Auch auf der Zielseite installieren.“
