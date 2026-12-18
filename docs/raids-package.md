@@ -45,8 +45,10 @@ Stand (2026-12-14):
   der Stufe 60). Nicht veröffentlicht, nicht auf der Zielseite.
 - **0.2.1** (2026-12-18): offizielles Symbol der Spezialisierung in der Raid-Aufstellung, setzt Roster 0.20.0 voraus
   (s. „Versionshinweise 0.2.1“). Lokal gebaut und getestet, einschließlich Update von 0.2.0. Auf der Testinstanz als
-  Update installiert und lesend geprüft (2026-12-18; s. „0.2.1 auf der Testinstanz“). Nicht veröffentlicht, nicht auf
-  der Zielseite, nicht abgenommen.
+  Update installiert und lesend geprüft (2026-12-18; s. „0.2.1 auf der Testinstanz“). **Vom Inhaber abgenommen am
+  2026-12-18** („Abgenommen, PR öffnen, beobachten und mergen wenn grün“). Veröffentlichung von `releases/raids/0.2.1/`
+  und Tag `raids-v0.2.1` durch GitHub Actions nach dem Merge von PR #56; 0.2.0 wird nicht eigens veröffentlicht, sein
+  Inhalt steckt in 0.2.1. Nicht auf der Zielseite.
 
 ## Was das Paket tut
 

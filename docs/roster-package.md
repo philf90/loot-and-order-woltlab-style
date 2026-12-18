@@ -7,8 +7,10 @@ Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster
 
 Stand: **0.20.0 (offizielle Symbole der Spezialisierungen überall, wo die Spezialisierung als Text steht; Wunsch des
 Inhabers 2026-12-18) gebaut und lokal getestet (2026-12-18; Abschnitte „Versionshinweise 0.20.0“ und „Tests 0.20.0“)
-und auf der Testinstanz installiert und lesend geprüft (2026-12-18; Abschnitt „0.20.0 auf der Testinstanz“); nicht
-veröffentlicht, nicht auf der Zielseite, nicht abgenommen.**
+und auf der Testinstanz installiert und lesend geprüft (2026-12-18; Abschnitt „0.20.0 auf der Testinstanz“); **vom
+Inhaber abgenommen am 2026-12-18** („Abgenommen, PR öffnen, beobachten und mergen wenn grün“); Veröffentlichung von
+`releases/roster/0.20.0/` und Tag `roster-v0.20.0` durch GitHub Actions nach dem Merge von PR #56; nicht auf der
+Zielseite.**
 Davor: **0.19.0 („Rezepte von <Charakter>“ aus der Armory) veröffentlicht (PR #52, Tag `roster-v0.19.0`), auf
 Testinstanz und Zielseite installiert und vom Inhaber abgenommen (2026-12-17; Abschnitte „0.19.0 auf der Testinstanz“
 und „0.19.0 auf der Zielseite“).**
