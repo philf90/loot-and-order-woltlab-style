@@ -6,8 +6,9 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
 Stand: **0.20.0 (offizielle Symbole der Spezialisierungen überall, wo die Spezialisierung als Text steht; Wunsch des
-Inhabers 2026-12-18) gebaut und lokal getestet (2026-12-18; Abschnitte „Versionshinweise 0.20.0“ und „Tests 0.20.0“);
-nicht auf Testinstanz oder Zielseite installiert, nicht abgenommen.**
+Inhabers 2026-12-18) gebaut und lokal getestet (2026-12-18; Abschnitte „Versionshinweise 0.20.0“ und „Tests 0.20.0“)
+und auf der Testinstanz installiert und lesend geprüft (2026-12-18; Abschnitt „0.20.0 auf der Testinstanz“); nicht
+veröffentlicht, nicht auf der Zielseite, nicht abgenommen.**
 Davor: **0.19.0 („Rezepte von <Charakter>“ aus der Armory) veröffentlicht (PR #52, Tag `roster-v0.19.0`), auf
 Testinstanz und Zielseite installiert und vom Inhaber abgenommen (2026-12-17; Abschnitte „0.19.0 auf der Testinstanz“
 und „0.19.0 auf der Zielseite“).**
@@ -183,6 +184,47 @@ Danach nur lesend geprüft.
 
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
+
+## 0.20.0 auf der Testinstanz (2026-12-18)
+
+Freigabe des Inhabers (2026-12-18, wörtlich): „Ja“ auf die Frage „Soll ich Roster 0.20.0 und danach Raids 0.2.1 auf
+der Testinstanz installieren?“.
+
+- **Vorher, nur lesend:** Paketliste Roster 0.19.0 (Paket 18), Raids 0.2.0 (21), Bewerbungen 0.3.0 (19), Trophäen 0.1.0
+  (20), Avatare 1.1.0 (13), Stil 1.0.6 (14), Kalender 6.2.10 (15).
+- **Update 0.19.0 → 0.20.0 (07:00:34–07:02:45 UTC):**
+  - lokal gebautes Archiv (182 037 Byte, SHA-256 `f6a153de…ca2e`), byte-gleich mit dem CI-Build des Commits `16549b8`
+    (noch nicht über `releases/` veröffentlicht);
+  - Testkonto `claude_test`, POST-Abstand 20 s; `step=success`, Paketliste 0.20.0 (Paket 18), keine Seitenfehler.
+- **Erster Abruf der Symbole:** Der Gildenabgleich (Cronjob 29, sonst „20 * * * *“) lief laut Cronjob-Protokoll
+  (Eintrag 4505, „Erfolgreich“) um 07:05:39 UTC zusammen mit den anderen fälligen Cronjobs (Einträge 4496–4509, alle
+  „Erfolgreich“), ausgelöst durch den ersten Seitenaufruf der Nachkontrolle. Auf dieser ersten Seite (Gilden-Roster,
+  Gast) fehlte das Symbol in der Rollenspalte noch, auf allen danach geladenen Seiten war es da. Von Hand ausgelöst habe
+  ich den Abgleich nicht.
+- **Nachkontrolle, nur lesend (07:05–07:09 UTC), echte Daten:**
+  - Als Gast (Gäste haben auf der Testinstanz das Roster-Recht): Gilden-Roster und Armory aller 6 Charaktere der
+    ersten Roster-Seite, je bei 1440 px und iPhone 13. Bilder vor dem Prüfen geladen (`loading="lazy"` aufgehoben).
+  - Rollenspalte des Rosters: 1 Charakter mit gewählter Spezialisierung (Knochen Werner, „Vergeltung“) mit Symbol
+    `spec-184`; die übrigen 5 haben keine gewählte Spezialisierung und zeigen weder Text noch Symbol.
+  - Armory-Kopf: Knochen Werner mit Rollen-Symbol, `spec-184` und „Vergeltung“; die anderen ohne Spezialisierung im
+    Kopf (wie vorher).
+  - Talente-Block, jede Zeile mit Symbol, 14 Bäume:
+    - Knochen Werner: Heilig `spec-594`, Vergeltung `spec-184`.
+    - Paperla Papse: Tierherrschaft `spec-50`.
+    - Winona Aufderlauer: Arkan `spec-237`, Feuer `spec-8`, Frost `spec-6`.
+    - Maylady Happypunch: Disziplin `spec-613`, Heilig `spec-56`, Schattenmagie `spec-78`.
+    - Tank Marie: Gleichgewicht `spec-574`.
+    - Pang Xiongmao: Wilder Kampf `spec-134`.
+  - Alle Symbole geladen in 56 × 56 px (Eigenmaße) vom eigenen Host; keine Anfrage an fremde Hosts, keine Antwort
+    ≥ 400, keine Skriptfehler, keine Überbreite; in den Talenten steht jede Zeile auf Höhe ihres Werts (Abweichung der
+    Oberkante < 1 px).
+  - Darstellung im Horde-Stil per Bildschirmfoto geprüft (Roster-Zeile, Armory-Kopf, Talente-Block mit 3 Bäumen).
+  - Mein Prüfskript hat nichts angeklickt und kein Formular abgeschickt. Beim ersten Durchlauf schickten die Seiten
+    selbst 1–2 POST-Anfragen (URL nicht protokolliert; zeitgleich mit dem Cronjob-Lauf). Ein späterer Aufruf von Roster
+    und Armory ohne fällige Cronjobs schickte keine POST-Anfrage.
+- **Nicht geprüft:** „Meine Charaktere“ (dafür bräuchte es ein Konto mit verknüpften Charakteren), Bewerbungen-Paket
+  (installiert, aber keine offene Bewerbung angesehen), englische Anzeige.
+- Danach Raids 0.2.1 installiert (`docs/raids-package.md`, „0.2.1 auf der Testinstanz“).
 
 ## 0.19.0 auf der Zielseite (2026-12-17)
 

@@ -44,8 +44,9 @@ Stand (2026-12-14):
   Namen im Spiel abliest; Anmeldung mit berechtigtem Charakter auf der Testinstanz nicht geprüft (noch kein Charakter
   der Stufe 60). Nicht veröffentlicht, nicht auf der Zielseite.
 - **0.2.1** (2026-12-18): offizielles Symbol der Spezialisierung in der Raid-Aufstellung, setzt Roster 0.20.0 voraus
-  (s. „Versionshinweise 0.2.1“). Lokal gebaut und getestet, einschließlich Update von 0.2.0. Nicht auf Testinstanz oder
-  Zielseite, nicht abgenommen.
+  (s. „Versionshinweise 0.2.1“). Lokal gebaut und getestet, einschließlich Update von 0.2.0. Auf der Testinstanz als
+  Update installiert und lesend geprüft (2026-12-18; s. „0.2.1 auf der Testinstanz“). Nicht veröffentlicht, nicht auf
+  der Zielseite, nicht abgenommen.
 
 ## Was das Paket tut
 
@@ -331,6 +332,25 @@ JS-Fehler.
   Administratorrechte: Auf der Zielseite gibt es dafür keine Testkonten.
 - Ob ein Gildenmitglied sich an einem Raid-Termin anmelden kann: Das Recht „Termine sehen“ hat die Gruppe; die
   Anmeldung selbst ist nicht ausprobiert.
+
+## 0.2.1 auf der Testinstanz (2026-12-18)
+
+Freigabe des Inhabers (2026-12-18, wörtlich): „Ja“ auf die Frage „Soll ich Roster 0.20.0 und danach Raids 0.2.1 auf
+der Testinstanz installieren?“. Vorher Roster 0.20.0 installiert (`docs/roster-package.md`, „0.20.0 auf der
+Testinstanz“).
+
+- **Update 0.2.0 → 0.2.1 (07:02:52–07:05:03 UTC):**
+  - lokal gebautes Archiv (41 616 Byte, SHA-256 `1ba9c5b4…dcd8`), byte-gleich mit dem CI-Build des Commits `16549b8`;
+  - Testkonto `claude_test`, POST-Abstand 20 s; `step=success`, Paketliste 0.2.1 (Paket 21), keine Seitenfehler,
+    keine POST-Antwort 403 oder 5xx.
+- **Nachkontrolle, nur lesend (außer der Anmeldung), 07:09 UTC:** als `claude_test` die 4 Termine der Kalender-Übersicht
+  (6–9, alle Testraids) mit Raid-Aufstellung (5, 5, 3 und 3 Einträge).
+  - Nur Termin 7 hat eine Anmeldung mit Charakter: „Knochen Werner · Paladin · Vergeltung“ mit Symbol `spec-184`,
+    geladen in 56 × 56 px. Die übrigen Einträge haben keinen Charakter und deshalb weder Spezialisierung noch Symbol.
+  - Keine Skriptfehler auf den Terminseiten. Der eine gemeldete 404 stammt von meiner eigenen Probe-URL
+    `calendar/index.php?event-list/` (gibt es nicht), nicht von einer Terminseite.
+- **Nicht geprüft:** Raid-Aufstellung mit mehreren Spezialisierungen (keine weiteren Anmeldungen mit Charakter
+  vorhanden), Mobilansicht der Terminseiten auf der Testinstanz (lokal geprüft, s. „Tests 0.2.1“).
 
 ## Versionshinweise 0.2.1 (2026-12-18)
 
