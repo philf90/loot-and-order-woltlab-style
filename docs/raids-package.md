@@ -47,8 +47,9 @@ Stand (2026-12-14):
   (s. „Versionshinweise 0.2.1“). Lokal gebaut und getestet, einschließlich Update von 0.2.0. Auf der Testinstanz als
   Update installiert und lesend geprüft (2026-12-18; s. „0.2.1 auf der Testinstanz“). **Vom Inhaber abgenommen am
   2026-12-18** („Abgenommen, PR öffnen, beobachten und mergen wenn grün“). Veröffentlichung von `releases/raids/0.2.1/`
-  und Tag `raids-v0.2.1` durch GitHub Actions nach dem Merge von PR #56; 0.2.0 wird nicht eigens veröffentlicht, sein
-  Inhalt steckt in 0.2.1. Nicht auf der Zielseite.
+  und Tag `raids-v0.2.1` durch GitHub Actions nach dem Merge von PR #56 (Release-Commit `6e459ba`, Prüfsumme =
+  getestetes Archiv); 0.2.0 wird nicht eigens veröffentlicht, sein Inhalt steckt in 0.2.1. **Auf der Zielseite als
+  Update von 0.2.0 installiert** (2026-12-18; s. „0.2.1 auf der Zielseite“).
 
 ## Was das Paket tut
 
@@ -334,6 +335,23 @@ JS-Fehler.
   Administratorrechte: Auf der Zielseite gibt es dafür keine Testkonten.
 - Ob ein Gildenmitglied sich an einem Raid-Termin anmelden kann: Das Recht „Termine sehen“ hat die Gruppe; die
   Anmeldung selbst ist nicht ausprobiert.
+
+## 0.2.1 auf der Zielseite (2026-12-18)
+
+Freigabe des Inhabers (2026-12-18, wörtlich): „Ja“ auf die Frage „Soll ich Roster 0.20.0 und danach Raids 0.2.1 auf
+der Zielseite installieren?“. Vorher Roster 0.20.0 installiert (`docs/roster-package.md`, „0.20.0 auf der
+Zielseite“). Konto `lao_bot`, `LO_POST_GAP_MS=20000`, Wartungsmodus unberührt.
+
+- **Vorher:** Laut Paketliste stand auf der Zielseite Raid-Anmeldung **0.2.0** (Paket 17). So stand es dort schon am
+  2026-12-17 (`docs/roster-package.md`, „0.19.0 auf der Zielseite“). Dieses Dokument nannte 0.2.0 bis hierher „nicht
+  auf der Zielseite“. Wer 0.2.0 wann installiert hat, ist im Repository nicht festgehalten.
+- **Update 0.2.0 → 0.2.1 (08:39:03–08:41:14 UTC):** `releases/raids/0.2.1/` (`sha256sum -c` OK, SHA-256
+  `1ba9c5b4…dcd8`, = lokal und auf der Testinstanz getestet); `step=success`, alle POST HTTP 200, Paketliste 0.2.1
+  (Paket 17), keine Seitenfehler.
+- **Nachkontrolle, nur lesend (08:43 UTC, als `lao_bot`, jede Anfrage außer GET/HEAD gesperrt, 0 abgefangen):**
+  Kalender und „Kommende Termine“ HTTP 200, 0 Termine, 0 Skriptfehler. Ohne Termin gibt es keine Raid-Aufstellung;
+  das Symbol in der Aufstellung ist auf der Zielseite deshalb noch nicht gesehen (auf der Testinstanz an Termin 7
+  geprüft).
 
 ## 0.2.1 auf der Testinstanz (2026-12-18)
 

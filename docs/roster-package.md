@@ -9,8 +9,9 @@ Stand: **0.20.0 (offizielle Symbole der Spezialisierungen überall, wo die Spezi
 Inhabers 2026-12-18) gebaut und lokal getestet (2026-12-18; Abschnitte „Versionshinweise 0.20.0“ und „Tests 0.20.0“)
 und auf der Testinstanz installiert und lesend geprüft (2026-12-18; Abschnitt „0.20.0 auf der Testinstanz“); **vom
 Inhaber abgenommen am 2026-12-18** („Abgenommen, PR öffnen, beobachten und mergen wenn grün“); Veröffentlichung von
-`releases/roster/0.20.0/` und Tag `roster-v0.20.0` durch GitHub Actions nach dem Merge von PR #56; nicht auf der
-Zielseite.**
+`releases/roster/0.20.0/` und Tag `roster-v0.20.0` durch GitHub Actions nach dem Merge von PR #56 (Release-Commit
+`6e459ba`, Prüfsumme = getestetes Archiv); auf der Zielseite installiert und lesend geprüft (2026-12-18; Abschnitt
+„0.20.0 auf der Zielseite“).**
 Davor: **0.19.0 („Rezepte von <Charakter>“ aus der Armory) veröffentlicht (PR #52, Tag `roster-v0.19.0`), auf
 Testinstanz und Zielseite installiert und vom Inhaber abgenommen (2026-12-17; Abschnitte „0.19.0 auf der Testinstanz“
 und „0.19.0 auf der Zielseite“).**
@@ -187,6 +188,42 @@ Danach nur lesend geprüft.
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
 
+## 0.20.0 auf der Zielseite (2026-12-18)
+
+**Abgenommen** vom Inhaber am 2026-12-18 (Wortlaut unter „Stand“). Freigabe zur Installation (2026-12-18, wörtlich):
+„Ja“ auf die Frage „Soll ich Roster 0.20.0 und danach Raids 0.2.1 auf der Zielseite installieren?“. Anmeldung
+`lao_bot`, `LO_POST_GAP_MS=20000`. Ausgegeben wurden nur Versionen, Zählwerte und Texte der Seite, keine Zugangsdaten.
+
+- **Vorab, nur lesend (08:36:31–08:36:40 UTC; nach der Anmeldung jede Anfrage außer GET/HEAD blockiert, 0
+  abgefangen):** Paketliste: Stil 1.0.6 (Paket 9), Avatare 1.1.0 (10), Kalender 6.2.10 (11), Roster 0.19.0 (13),
+  Bewerbungen 0.3.0 (14), Trophäen 0.1.0 (15), Raid-Anmeldung 0.2.0 (17).
+- **Update 0.19.0 → 0.20.0 (08:36:47–08:38:59 UTC):**
+  - veröffentlichtes Paket aus `releases/roster/0.20.0/` (`sha256sum -c` OK, SHA-256 `f6a153de…ca2e`, = lokal getestet
+    und auf der Testinstanz installiert);
+  - `step=success`, alle POST HTTP 200, Paketliste 0.20.0 (Paket 13), keine Seitenfehler.
+- Danach Raids 0.2.1 (`docs/raids-package.md`, „0.2.1 auf der Zielseite“).
+- **Erster Abruf der Symbole:** Laut Cronjob-Protokoll liefen die Cronjobs zuletzt um 06:22:07 UTC (Einträge bis
+  2193). Der Gildenabgleich (zu Minute 11 jeder Stunde) war also seit 07:11 UTC überfällig. Er lief um 08:41:49 UTC
+  zusammen mit den anderen fälligen Cronjobs, alle „Erfolgreich“ (Einträge 2208–2215, Gildenabgleich 2211).
+  Angestoßen hat ihn der erste Seitenaufruf meiner Gast-Prüfung, obwohl dort jede Anfrage außer GET/HEAD gesperrt war.
+  Grund: Der Core ruft fällige Cronjobs per GET auf `CronjobPerform` auf (`BootstrapFrontend.js` 6.2.9, Zeilen 80–87),
+  wie bei jedem anderen Besucher. Auf der ersten Seite (Gilden-Roster, 1440 px) fehlte das Symbol deshalb noch, auf
+  allen folgenden war es da.
+- **Nachkontrolle als Gast, nur lesend (zwei Durchläufe ab 08:41:45 und 08:43:16 UTC; jede Anfrage außer GET/HEAD gesperrt, 1 bzw. 3 POST der
+  Seite im Hintergrund abgefangen, daher je eine Meldung `net::ERR_FAILED` im Browser), 1440 px und iPhone 13, echte
+  Daten, gleiche Charaktere und Werte wie auf der Testinstanz:**
+  - Rollenspalte: Knochen Werner „Vergeltung“ mit `spec-184`; die übrigen 5 Charaktere ohne gewählte Spezialisierung.
+  - Armory-Kopf: Knochen Werner mit Rollen-Symbol, `spec-184` und „Vergeltung“.
+  - Talente: alle 11 Bäume der 6 Charaktere mit Symbol (Heilig `spec-594`, Vergeltung `spec-184`, Tierherrschaft
+    `spec-50`, Arkan `spec-237`, Feuer `spec-8`, Frost `spec-6`, Disziplin `spec-613`, Heilig `spec-56`, Schattenmagie
+    `spec-78`, Gleichgewicht `spec-574`, Wilder Kampf `spec-134`), jede Zeile auf Höhe ihres Werts.
+  - Alle Symbole 56 × 56 px vom eigenen Host; keine fremden Hosts, keine Antwort ≥ 400, keine Überbreite; außer den
+    Folgen der Sperre keine Skriptfehler. Horde-Stil per Bildschirmfoto geprüft (Roster-Zeile, Armory-Kopf).
+  - Als `lao_bot` (nur GET/HEAD): Kalender und „Kommende Termine“ HTTP 200, 0 Termine; eine Raid-Aufstellung gibt es
+    auf der Zielseite noch nicht, daher dort nicht geprüft.
+- Keine Option geändert; Wartungsmodus nicht berührt.
+- **Nicht geprüft:** „Meine Charaktere“, Raid-Aufstellung (keine Termine), englische Anzeige.
+
 ## 0.20.0 auf der Testinstanz (2026-12-18)
 
 Freigabe des Inhabers (2026-12-18, wörtlich): „Ja“ auf die Frage „Soll ich Roster 0.20.0 und danach Raids 0.2.1 auf
@@ -210,7 +247,7 @@ der Testinstanz installieren?“.
     `spec-184`; die übrigen 5 haben keine gewählte Spezialisierung und zeigen weder Text noch Symbol.
   - Armory-Kopf: Knochen Werner mit Rollen-Symbol, `spec-184` und „Vergeltung“; die anderen ohne Spezialisierung im
     Kopf (wie vorher).
-  - Talente-Block, jede Zeile mit Symbol, 14 Bäume:
+  - Talente-Block, jede Zeile mit Symbol, 11 Bäume:
     - Knochen Werner: Heilig `spec-594`, Vergeltung `spec-184`.
     - Paperla Papse: Tierherrschaft `spec-50`.
     - Winona Aufderlauer: Arkan `spec-237`, Feuer `spec-8`, Frost `spec-6`.
@@ -222,8 +259,10 @@ der Testinstanz installieren?“.
     Oberkante < 1 px).
   - Darstellung im Horde-Stil per Bildschirmfoto geprüft (Roster-Zeile, Armory-Kopf, Talente-Block mit 3 Bäumen).
   - Mein Prüfskript hat nichts angeklickt und kein Formular abgeschickt. Beim ersten Durchlauf schickten die Seiten
-    selbst 1–2 POST-Anfragen (URL nicht protokolliert; zeitgleich mit dem Cronjob-Lauf). Ein späterer Aufruf von Roster
-    und Armory ohne fällige Cronjobs schickte keine POST-Anfrage.
+    selbst 1–2 POST-Anfragen (URL nicht protokolliert). Ein späterer Aufruf von Roster und Armory schickte keine
+    POST-Anfrage. Die Cronjobs stößt der Core nicht per POST an, sondern per GET auf den Controller `CronjobPerform`
+    (`BootstrapFrontend.js` 6.2.9, Zeilen 80–87); das zeigte die Zielseite am selben Tag mit gesperrten
+    Schreibanfragen (Abschnitt „0.20.0 auf der Zielseite“).
 - **Nicht geprüft:** „Meine Charaktere“ (dafür bräuchte es ein Konto mit verknüpften Charakteren), Bewerbungen-Paket
   (installiert, aber keine offene Bewerbung angesehen), englische Anzeige.
 - Danach Raids 0.2.1 installiert (`docs/raids-package.md`, „0.2.1 auf der Testinstanz“).
