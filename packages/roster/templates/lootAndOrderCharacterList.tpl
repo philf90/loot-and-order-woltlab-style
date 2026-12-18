@@ -81,7 +81,7 @@
 							<td>{$character->getRaceName()}</td>
 							<td class="lootAndOrderCharacterList__role">
 								{if $character->getRole() !== null || $character->getSpecializationName() !== ''}
-									{include file='__lootAndOrderRoleText' role=$character->getRole() roleLabel=$character->getRoleLabel() specialization=$character->getSpecializationName()}
+									{include file='__lootAndOrderRoleText' role=$character->getRole() roleLabel=$character->getRoleLabel() specialization=$character->getSpecializationName() specializationIconUrl=$character->getSpecializationIconUrl()}
 								{/if}
 								<a href="{link controller='LootAndOrderCharacterEdit' id=$character->characterID}{/link}" class="button small" aria-label="{lang name=$character->getTitle()}wcf.lootandorder.character.edit.label{/lang}">{lang}wcf.lootandorder.character.edit.button{/lang}</a>
 							</td>

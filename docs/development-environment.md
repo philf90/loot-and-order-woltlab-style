@@ -54,6 +54,7 @@ Skripte unter `scripts/testenv/` (Ubuntu 24.04, Root-Rechte, nur für flüchtige
 | `seed-guild-member.php <wsc-dir>` | nur lokal: Roster-Fixture anwenden und Benutzer `TestMember` anlegen (für die Prüfung von Roster 0.15.0) |
 | `seed-character-recipes.php <wsc-dir>` | nur lokal: leert die Charakter-, Rezept- und Bildtabellen des Roster-Pakets, legt m01, m03 und m07 an und lädt Armory und Rezepte aus den Fixtures (Attrappe, keine Anfrage an Blizzard; für die Prüfung von Roster 0.19.0) |
 | `check-character-recipes.cjs <m01-id> <m07-id> [baseUrl] [screenshotDir]` | Oberflächenprüfung „Rezepte von <Charakter>“ (Roster 0.19.0) mit den Daten aus `seed-character-recipes.php`, nur lesend |
+| `check-specialization-icons.cjs <m01-id> <m03-id> <m07-id> [baseUrl] [screenshotDir]` | Oberflächenprüfung der Spezialisierungs-Symbole (Roster 0.20.0): „Meine Charaktere“, Gilden-Roster, Armory-Kopf und Talente bei 1440 px und iPhone 13; Charaktere aus `seed-character-recipes.php`, mit TestAdmin verknüpft (m01 184, m03 613, m07 134), Symbole gespeichert; nur lesend. Nicht zusammen mit `tests/raids/seed-local.php` (gleiche Blizzard-IDs) |
 | `reset.sh` | leert die Datenbank und löscht `/var/www/wsc` für einen Neuaufbau |
 
 Vollständiger Ablauf (getestet, Laufzeit ca. 27 s nach Paketinstallation):

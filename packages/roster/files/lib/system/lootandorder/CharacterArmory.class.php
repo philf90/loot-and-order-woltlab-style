@@ -361,12 +361,12 @@ final class CharacterArmory
 
     /**
      * Schlüssel lokal gespeicherter Bilder: „character-<id>-avatar“, „character-<id>-main“, „item-<mediaID>“, ab 0.8.4
-     * „class-<Klassen-ID>“ und „race-<Volk-ID>“ (storeGameIcons()).
+     * „class-<Klassen-ID>“ und „race-<Volk-ID>“, ab 0.20.0 „spec-<Spezialisierungs-ID>“ (storeGameIcons()).
      */
     public static function isValidImageKey(string $key): bool
     {
         return (bool)\preg_match(
-            '~^(?:character-[1-9]\d{0,9}-(?:avatar|main)|item-[1-9]\d{0,9}|(?:class|race)-[1-9]\d{0,2})$~',
+            '~^(?:character-[1-9]\d{0,9}-(?:avatar|main)|item-[1-9]\d{0,9}|(?:class|race|spec)-[1-9]\d{0,2})$~',
             $key
         );
     }
@@ -521,13 +521,15 @@ final class CharacterArmory
     }
 
     /**
-     * Bildschlüssel der Klassen- und Volks-Symbole (Völker nur mit bekanntem Symbol, RACE_ICONS). Seit 0.8.4.
+     * Bildschlüssel der Klassen- und Volks-Symbole (Völker nur mit bekanntem Symbol, RACE_ICONS). Seit 0.8.4; ab 0.20.0
+     * auch der Spezialisierungs-Symbole (nur bekannte Spezialisierungen, GameData::isSpecialization()).
      *
      * @param list<int> $classIDs
      * @param list<int> $raceIDs
+     * @param list<int> $specializationIDs
      * @return list<string>
      */
-    public static function gameIconKeys(array $classIDs, array $raceIDs): array
+    public static function gameIconKeys(array $classIDs, array $raceIDs, array $specializationIDs = []): array
     {
         $keys = [];
         foreach (self::positiveIDs($classIDs) as $classID) {
@@ -538,6 +540,9 @@ final class CharacterArmory
                 $keys[] = "race-{$raceID}";
             }
         }
+        foreach (self::specializationIconIDs($specializationIDs) as $specializationID) {
+            $keys[] = "spec-{$specializationID}";
+        }
 
         return $keys;
     }
@@ -546,16 +551,24 @@ final class CharacterArmory
      * Klassen- und Volks-Symbole, die noch nicht (oder vor über 30 Tagen) gespeichert wurden, abrufen und speichern
      * (wie storeItemIcons(); nicht personenbezogen, für alle ausgeliefert). Klassen über die API
      * (getPlayableClassMedia()), Völker mit dem Dateinamen aus RACE_ICONS im Verzeichnis eines Klassensymbols
-     * (ArmoryData::siblingIconUrl()). Seit 0.8.4.
+     * (ArmoryData::siblingIconUrl()). Seit 0.8.4. Ab 0.20.0 auch Spezialisierungs-Symbole über die API
+     * (getPlayableSpecializationMedia()); der Parameter steht hinten, damit bestehende Aufrufe (Bewerbungspaket)
+     * unverändert gelten.
      *
      * @param list<int> $classIDs
      * @param list<int> $raceIDs
+     * @param list<int> $specializationIDs
      * @return array<string, int> Zeitpunkte je Bildschlüssel (gespeicherte Symbole)
      */
-    public function storeGameIcons(BlizzardApiClient $client, array $classIDs, array $raceIDs, int $time): array
-    {
+    public function storeGameIcons(
+        BlizzardApiClient $client,
+        array $classIDs,
+        array $raceIDs,
+        int $time,
+        array $specializationIDs = []
+    ): array {
         $classIDs = self::positiveIDs($classIDs);
-        $known = self::getImageTimes(self::gameIconKeys($classIDs, $raceIDs));
+        $known = self::getImageTimes(self::gameIconKeys($classIDs, $raceIDs, $specializationIDs));
         $stale = static fn (string $key): bool
             => ($known[$key] ?? 0) < $time - ProfileRefresh::EXPIRE_AGE + self::IMAGE_TTL;
         $classes = \array_values(\array_filter($classIDs, static fn (int $id) => $stale("class-{$id}")));
@@ -563,28 +576,44 @@ final class CharacterArmory
             self::positiveIDs($raceIDs),
             static fn (int $id) => isset(self::RACE_ICONS[$id]) && $stale("race-{$id}")
         ));
-        if ($classes === [] && $races === []) {
+        $specializations = \array_values(\array_filter(
+            self::specializationIconIDs($specializationIDs),
+            static fn (int $id) => $stale("spec-{$id}")
+        ));
+        if ($classes === [] && $races === [] && $specializations === []) {
             return $known;
         }
 
         // Völker brauchen das Verzeichnis eines Klassensymbols; sind alle Klassensymbole aktuell, eine Klasse abfragen
         $urls = [];
-        $base = null;
-        foreach ($client->getPlayableClassMedia($classes !== [] ? $classes : [$classIDs[0] ?? 1]) as $classID => $media) {
-            $icon = ArmoryData::itemIcon($media);
-            if ($icon === null) {
-                continue;
+        if ($classes !== [] || $races !== []) {
+            $base = null;
+            foreach ($client->getPlayableClassMedia($classes !== [] ? $classes : [$classIDs[0] ?? 1]) as $classID => $media) {
+                $icon = ArmoryData::itemIcon($media);
+                if ($icon === null) {
+                    continue;
+                }
+                $base ??= $icon['url'];
+                if (\in_array($classID, $classes, true)) {
+                    $urls["class-{$classID}"] = $icon['url'];
+                }
             }
-            $base ??= $icon['url'];
-            if (\in_array($classID, $classes, true)) {
-                $urls["class-{$classID}"] = $icon['url'];
+            if ($base !== null) {
+                foreach ($races as $raceID) {
+                    $url = ArmoryData::siblingIconUrl($base, self::RACE_ICONS[$raceID]);
+                    if ($url !== null) {
+                        $urls["race-{$raceID}"] = $url;
+                    }
+                }
             }
         }
-        if ($base !== null) {
-            foreach ($races as $raceID) {
-                $url = ArmoryData::siblingIconUrl($base, self::RACE_ICONS[$raceID]);
-                if ($url !== null) {
-                    $urls["race-{$raceID}"] = $url;
+        // Spezialisierungen (ab 0.20.0): Waffen/Meucheln und Heilig (Paladin/Priester) haben in WoW Forever dieselbe
+        // Datei (geprüft 2026-12-18); downloadImages() lädt jede Adresse nur einmal
+        if ($specializations !== []) {
+            foreach ($client->getPlayableSpecializationMedia($specializations) as $specializationID => $media) {
+                $icon = ArmoryData::itemIcon($media);
+                if ($icon !== null) {
+                    $urls["spec-{$specializationID}"] = $icon['url'];
                 }
             }
         }
@@ -601,6 +630,17 @@ final class CharacterArmory
         }
 
         return $known;
+    }
+
+    /**
+     * Bekannte Spezialisierungs-IDs ohne Doppelte (ab 0.20.0).
+     *
+     * @param list<mixed> $ids
+     * @return list<int>
+     */
+    private static function specializationIconIDs(array $ids): array
+    {
+        return \array_values(\array_filter(self::positiveIDs($ids), GameData::isSpecialization(...)));
     }
 
     /**

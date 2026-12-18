@@ -20,8 +20,9 @@
 		<requiredpackage minversion="6.2.9">com.woltlab.wcf</requiredpackage>
 		<!-- Template-Events und Skript-Ereignis „validate“ des Kalenders: auf der Testinstanz mit 6.2.9 gelesen -->
 		<requiredpackage minversion="6.2.9">com.woltlab.calendar</requiredpackage>
-		<!-- Charaktere, Spezialisierung und Rolle (GameData, UserCharacterList, Sprachvariablen und Rollen-Symbole) -->
-		<requiredpackage minversion="0.17.1">de.pf90.lootandorder.roster</requiredpackage>
+		<!-- Charaktere, Spezialisierung und Rolle (GameData, UserCharacterList, Sprachvariablen und Rollen-Symbole);
+		     ab Raids 0.2.1 Symbole der Spezialisierungen (ArmoryView::specializationIconUrl(), Roster 0.20.0) -->
+		<requiredpackage minversion="0.20.0">de.pf90.lootandorder.roster</requiredpackage>
 	</requiredpackages>
 	<excludedpackages>
 		<excludedpackage version="7.0.0 Alpha 1">com.woltlab.wcf</excludedpackage>

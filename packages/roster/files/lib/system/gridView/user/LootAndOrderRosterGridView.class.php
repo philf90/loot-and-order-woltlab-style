@@ -159,6 +159,8 @@ final class LootAndOrderRosterGridView extends AbstractGridView
                             'role' => $role,
                             'roleLabel' => $row->getRoleLabel(),
                             'specialization' => $specialization,
+                            // ab 0.20.0: offizielles Symbol der Spezialisierung
+                            'specializationIconUrl' => $row->getSpecializationIconUrl(),
                         ]);
                     }
                 }),

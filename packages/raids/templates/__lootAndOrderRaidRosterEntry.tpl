@@ -1,6 +1,7 @@
 {* Ein Eintrag im Raid-Roster. Variablen: $lootAndOrderRaidRoster (RaidRosterView), $lootAndOrderRaidEntry
    (RaidRosterEntry). Kennzeichen RL/MT/OT nur bei Zusagen „ja“ (RaidRoster::build); Aktionen nur für Berechtigte.
-   „vielleicht“ ohne berechtigten Charakter bekommt ab 0.2.0 das Abzeichen „nicht berechtigt“ (E20). *}
+   „vielleicht“ ohne berechtigten Charakter bekommt ab 0.2.0 das Abzeichen „nicht berechtigt“ (E20). Ab 0.2.1 steht vor
+   der Spezialisierung ihr Symbol (Template __lootAndOrderGameIcons des Roster-Pakets ab 0.20.0). *}
 <li class="lootAndOrderRaidRoster__slot{if $lootAndOrderRaidEntry->decision == 'maybe'} lootAndOrderRaidRoster__slot--maybe{/if}">
 	<span class="lootAndOrderRaidRoster__who">
 		{user object=$lootAndOrderRaidEntry->profile type='avatar24' ariaHidden='true' tabindex='-1'}
@@ -14,7 +15,7 @@
 	{if $lootAndOrderRaidEntry->character !== null || $lootAndOrderRaidEntry->decision == 'maybe'}
 		<small class="lootAndOrderRaidRoster__character">
 			{if $lootAndOrderRaidEntry->decision == 'maybe' && $lootAndOrderRaidEntry->role !== null}{lang}wcf.lootandorder.role.{$lootAndOrderRaidEntry->role}{/lang}{if $lootAndOrderRaidEntry->character !== null} · {/if}{/if}
-			{if $lootAndOrderRaidEntry->character !== null}{$lootAndOrderRaidEntry->character->getTitle()} · {$lootAndOrderRaidEntry->character->getClassName()}{if $lootAndOrderRaidEntry->specializationName !== ''} · {$lootAndOrderRaidEntry->specializationName}{/if}{/if}
+			{if $lootAndOrderRaidEntry->character !== null}{$lootAndOrderRaidEntry->character->getTitle()} · {$lootAndOrderRaidEntry->character->getClassName()}{if $lootAndOrderRaidEntry->specializationName !== ''} · {if $lootAndOrderRaidEntry->specializationIconUrl !== null}{include file='__lootAndOrderGameIcons' gameIconUrl=$lootAndOrderRaidEntry->specializationIconUrl gameIconTitle=$lootAndOrderRaidEntry->specializationName} {/if}{$lootAndOrderRaidEntry->specializationName}{/if}{/if}
 		</small>
 	{/if}
 	{if $lootAndOrderRaidRoster->hasMarkActions($lootAndOrderRaidEntry)}

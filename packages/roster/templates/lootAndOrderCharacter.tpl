@@ -1,6 +1,7 @@
 {* Armory eines Charakters (Roster 0.8.0), Aufbau nach der Karte „WoW Arsenal“ von HA-WOW; Daten: LootAndOrderCharacterPage.
    Ausrüstung und Werte seit 0.8.3 in __lootAndOrderArmoryDoll und __lootAndOrderArmoryPanels (auch im Bewerbungspaket).
-   Seit 0.9.0 im Kopf Volks- und Klassen-Symbol sowie Rolle und Spezialisierung des Besitzers. *}
+   Seit 0.9.0 im Kopf Volks- und Klassen-Symbol sowie Rolle und Spezialisierung des Besitzers, ab 0.20.0 mit Symbol
+   der Spezialisierung. *}
 {capture assign='pageTitle'}{$character->getTitle()} – {lang}wcf.lootandorder.armory{/lang}{/capture}
 
 {capture assign='contentHeader'}
@@ -16,7 +17,7 @@
 				{if $character->level}<li>{lang level=$character->level}wcf.lootandorder.armory.level{/lang}</li>{/if}
 				{if $character->getRaceName() !== ''}<li class="lootAndOrderGameIconText">{include file='__lootAndOrderGameIcons' gameIconUrl=$raceIconUrl gameIconTitle=$character->getRaceName()}{$character->getRaceName()}</li>{/if}
 				{if $character->getClassName() !== ''}<li class="lootAndOrderGameIconText">{include file='__lootAndOrderGameIcons' gameIconUrl=$classIconUrl gameIconTitle=$character->getClassName()}{$character->getClassName()}</li>{/if}
-				{if $character->getRole() !== null || $character->getSpecializationName() !== ''}<li class="lootAndOrderGameIconText">{include file='__lootAndOrderRoleText' role=$character->getRole() roleLabel=$character->getRoleLabel() specialization=$character->getSpecializationName()}</li>{/if}
+				{if $character->getRole() !== null || $character->getSpecializationName() !== ''}<li class="lootAndOrderGameIconText">{include file='__lootAndOrderRoleText' role=$character->getRole() roleLabel=$character->getRoleLabel() specialization=$character->getSpecializationName() specializationIconUrl=$character->getSpecializationIconUrl()}</li>{/if}
 			</ul>
 		</div>
 	</header>
