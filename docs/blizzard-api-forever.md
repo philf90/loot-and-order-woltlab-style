@@ -259,3 +259,39 @@ Schutz auswählbar sein.“). Zugangsdaten wie in Abschnitt 1; Namespace `static
   an, „dass dann vermutlich über die API abrufbar ist“. **Nicht selbst geprüft** (kein Charakter unter Stufe 10
   abgefragt); das Formular zeigt deshalb nur einen Hinweis, der Charakter bleibt wählbar.
 - Anzahl Abrufe: 2 Index-, 9 Klassen- und 3 Spezialisierungs-Abrufe (Antworten im Scratchpad belegt; Token wie in Abschnitt 1).
+
+## 8. Symbole der Spezialisierungen (Roster 0.20.0, 2026-12-18)
+
+Frage des Inhabers (2026-12-18), ob sich über die angebundene API Symbole der Spezialisierungen abrufen lassen. Eigene
+Abrufe: 1 Token (`POST https://oauth.battle.net/token`, Client-Credentials über den Netzwerk-Proxy, HTTP 200,
+`expires_in` 86 399 s), Namespace `static-forever-eu`, Region EU.
+
+- `GET /data/wow/media/playable-specialization/{id}` → **HTTP 200 für alle 27 Spezialisierungen** (IDs aus Abschnitt 7).
+  Jede Antwort hat genau ein Asset `key: icon` mit `https://render.worldofwarcraft.com/forever-eu/icons/56/<fileDataID>.jpg`
+  und `file_data_id`, Aufbau wie bei den Klassen (Abschnitt 6). Inhaltlich unverändert, ohne `_links`, in
+  `tests/fixtures/blizzard-forever/playable-specialization-media.json`.
+- Bildserver: **27 von 27 Bildern HTTP 200**, JPEG 56 × 56, 1 915–3 124 Byte.
+- **Zwei Dateien sind doppelt** (byte-gleich, SHA-256 verglichen): 132292 für Krieger **Waffen (26)** und Schurke
+  **Meucheln (253)**, 135920 für Paladin **Heilig (594)** und Priester **Heilig (56)**. Es sind also 25 verschiedene
+  Dateien. Innerhalb einer Klasse sind die drei Symbole immer verschieden.
+
+  | Klasse | Spezialisierung → `file_data_id` |
+  |---|---|
+  | 1 Krieger | 26 → 132292, 256 → 132347, 257 → 132341 |
+  | 2 Paladin | 594 → 135920, 267 → 135893, 184 → 135873 |
+  | 3 Jäger | 50 → 132164, 163 → 132222, 51 → 132215 |
+  | 4 Schurke | 253 → 132292, 38 → 132090, 39 → 132320 |
+  | 5 Priester | 613 → 135987, 56 → 135920, 78 → 136207 |
+  | 7 Schamane | 375 → 136048, 373 → 136051, 374 → 136052 |
+  | 8 Magier | 237 → 135932, 8 → 135810, 6 → 135846 |
+  | 9 Hexenmeister | 355 → 136145, 354 → 136172, 593 → 136186 |
+  | 11 Druide | 574 → 136096, 134 → 132276, 573 → 136041 |
+
+- Damit bestätigt sich der Nebensatz in Abschnitt 6. Rollen-Symbole liefert die API weiterhin nicht; die eigenen
+  Rollen-Symbole des Inhabers bleiben.
+- Derselbe Abruf über den Code des Pakets (`CharacterArmory::storeGameIcons()`, lokale Testinstanz, Token nur im
+  statischen Cache der Klasse): 27/27 gespeichert (`docs/roster-package.md`, „Tests 0.20.0“).
+- Anzahl Abrufe: je Lauf 1 Token, 27 API- und 27 Bildserver-Abrufe (beim Paket 25, geteilte Dateien einmal); gesamt 4
+  Läufe (1 manuelle Prüfung, 3 Läufe über das Paket auf der lokalen Testinstanz). Dazu ein Token-Abruf mit den
+  erfundenen Test-Zugangsdaten der Instanz, HTTP 401 (der Proxy ersetzt einen vorhandenen `Authorization`-Kopf nicht).
+  Antworten und Bilder im Scratchpad, Token nicht gespeichert.

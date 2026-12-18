@@ -2,7 +2,9 @@
    von lootAndOrderCharacter und dem Bewerbungspaket). Erwartet $armory, $statGroups und $professions (ArmoryView); das
    Skript erwartet genau ein Element .lootAndOrderArmory auf der Seite. Ab 0.19.0 optional je Beruf `recipeUrl` und
    `recipeCount` sowie $recipeCountTotal und $recipeListUrl (LootAndOrderCharacterPage): Verweise auf „Rezepte von
-   <Charakter>“; ohne diese Werte (Bewerbungspaket) bleibt der Berufe-Block wie bisher. *}
+   <Charakter>“; ohne diese Werte (Bewerbungspaket) bleibt der Berufe-Block wie bisher. Ab 0.20.0 die Talentbäume aus
+   $talentTrees (ArmoryView::variables(), je Baum `iconUrl`: Symbol der Spezialisierung, Platzhalter ohne Symbol). *}
+{if $armory !== null && !$talentTrees|isset}{assign var=talentTrees value=$armory[talents]}{/if}
 {if $armory !== null && ($statGroups|count || $armory[talents]|count || $professions|count)}
 	<div class="lootAndOrderArmory__panels">
 		{if $statGroups|count}
@@ -27,9 +29,10 @@
 		{if $armory[talents]|count}
 			<section class="section lootAndOrderArmory__panel">
 				<h2 class="sectionTitle">{lang}wcf.lootandorder.armory.talents{/lang}</h2>
-				<dl class="plain dataList">
-					{foreach from=$armory[talents] item=tree}
-						<dt>{$tree[name]}</dt>
+				<dl class="plain dataList lootAndOrderArmory__talents">
+					{foreach from=$talentTrees item=tree}
+						{if $tree[iconUrl]|isset}{assign var=talentIconUrl value=$tree[iconUrl]}{else}{assign var=talentIconUrl value=null}{/if}
+						<dt>{include file='__lootAndOrderGameIcons' gameIconUrl=$talentIconUrl gameIconTitle=$tree[name]}{$tree[name]}</dt>
 						<dd>{lang points=$tree[points]}wcf.lootandorder.armory.talentTreePoints{/lang}</dd>
 					{/foreach}
 				</dl>

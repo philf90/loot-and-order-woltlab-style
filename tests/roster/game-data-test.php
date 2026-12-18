@@ -115,5 +115,36 @@ $check(count(GameData::PROFESSIONS) === 12, '12 professions');
 $check(GameData::isKnownProfession(186) && GameData::isKnownProfession(129), 'Bergbau, Erste Hilfe known');
 $check(!GameData::isKnownProfession(2933) && !GameData::isKnownProfession(0), 'test profession and 0 unknown');
 
+// 6) Spezialisierungs-Symbole (ab 0.20.0): alle IDs, Prüfung, und je Spezialisierung ein Symbol in der echten Antwort
+// von /data/wow/media/playable-specialization/{id} (playable-specialization-media.json, Abruf 2026-12-18)
+$allSpecs = GameData::allSpecializationIDs();
+$sortedSpecs = $allSpecs;
+sort($sortedSpecs);
+$check(count($allSpecs) === 27 && $sortedSpecs === $index, 'allSpecializationIDs: the 27 of the index');
+$check(array_slice($allSpecs, 0, 3) === [26, 256, 257] && array_slice($allSpecs, -3) === [574, 134, 573], 'allSpecializationIDs: ordered by class');
+$check(GameData::isSpecialization(26) && GameData::isSpecialization(613) && GameData::isSpecialization(6), 'isSpecialization: known');
+$check(!GameData::isSpecialization(0) && !GameData::isSpecialization(1) && !GameData::isSpecialization(62) && !GameData::isSpecialization(-26), 'isSpecialization: unknown');
+$media = $json('playable-specialization-media.json');
+$mediaIDs = array_map('intval', array_keys($media));
+sort($mediaIDs);
+$check($mediaIDs === $index, 'media fixture: one response per specialization');
+$files = [];
+foreach ($media as $id => $response) {
+    $icons = array_values(array_filter($response['assets'] ?? [], static fn ($a) => ($a['key'] ?? null) === 'icon'));
+    $ok = (int)$id === ($response['id'] ?? null) && count($icons) === 1
+        && preg_match('~^https://render\.worldofwarcraft\.com/forever-eu/icons/56/(\d+)\.jpg$~', $icons[0]['value'], $m) === 1
+        && (int)$m[1] === $icons[0]['file_data_id'];
+    $check($ok, "media {$id}: one icon on the image server");
+    $files[$icons[0]['file_data_id'] ?? 0][] = (int)$id;
+}
+// in WoW Forever teilen sich Waffen/Meucheln und Heilig (Paladin/Priester) dieselbe Datei
+$shared = array_map(static function (array $ids): array {
+    sort($ids);
+
+    return $ids;
+}, array_values(array_filter($files, static fn (array $ids) => count($ids) > 1)));
+sort($shared);
+$check(count($files) === 25 && $shared === [[26, 253], [56, 594]], 'media: 25 files, 2 shared (Waffen/Meucheln, Heilig/Heilig)');
+
 echo "game-data-test: {$checks} checks, {$failed} failed\n";
 exit($failed === 0 ? 0 : 1);

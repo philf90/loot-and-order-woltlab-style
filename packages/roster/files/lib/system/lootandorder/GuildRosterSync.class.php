@@ -19,8 +19,8 @@ use wcf\util\JSON;
  * Der Status des letzten Abrufs liegt in der Registry (keine Charakterdaten, nur Zeit, Ergebnis und Anzahl).
  *
  * Seit 0.9.0 holt ein erfolgreicher Abruf fehlende oder veraltete Klassen- und Volks-Symbole der Gildenmitglieder
- * (CharacterArmory::storeGameIcons(), für das Gilden-Roster); ein Fehler dabei wird protokolliert und ändert den
- * Status nicht.
+ * (CharacterArmory::storeGameIcons(), für das Gilden-Roster), ab 0.20.0 auch die Spezialisierungs-Symbole; ein Fehler
+ * dabei wird protokolliert und ändert den Status nicht.
  *
  * @license MIT
  */
@@ -83,8 +83,9 @@ final class GuildRosterSync
     }
 
     /**
-     * Klassen- und Volks-Symbole der Gildenmitglieder speichern, soweit sie fehlen oder veraltet sind (ab 0.9.0).
-     * Sind alle aktuell, gibt es keine Anfrage an die API.
+     * Klassen- und Volks-Symbole der Gildenmitglieder speichern, soweit sie fehlen oder veraltet sind (ab 0.9.0), ab
+     * 0.20.0 auch die Symbole aller 27 Spezialisierungen (nicht nur der Klassen in der Gilde: „Meine Charaktere“ und
+     * das Raid-Paket zeigen auch Charaktere außerhalb der Gilde). Sind alle aktuell, gibt es keine Anfrage an die API.
      */
     private static function storeGameIcons(BlizzardApiClient $client, string $region, int $time): void
     {
@@ -101,7 +102,13 @@ final class GuildRosterSync
                 $raceIDs[] = (int)$row['raceID'];
             }
             if ($classIDs !== []) {
-                (new CharacterArmory($client))->storeGameIcons($client, $classIDs, $raceIDs, $time);
+                (new CharacterArmory($client))->storeGameIcons(
+                    $client,
+                    $classIDs,
+                    $raceIDs,
+                    $time,
+                    GameData::allSpecializationIDs()
+                );
             }
         } catch (\Throwable $e) {
             \wcf\functions\exception\logThrowable($e);

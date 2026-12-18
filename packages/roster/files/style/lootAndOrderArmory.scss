@@ -250,6 +250,18 @@ $lootAndOrderArmoryQualities: (
 	}
 }
 
+/* Talente (ab 0.20.0): Symbol der Spezialisierung vor dem Namen. Der Core setzt in dl.dataList dt auf float: left;
+   clear: right und dd auf float: right; mit Symbol ist dt höher als dd, der nächste dt bliebe daneben hängen */
+.lootAndOrderArmory__talents {
+	> dt {
+		clear: both;
+	}
+
+	.lootAndOrderGameIcon {
+		margin-right: 6px;
+	}
+}
+
 .lootAndOrderArmory__statGroups {
 	display: grid;
 	gap: 20px 40px;

@@ -275,6 +275,29 @@ final class BlizzardApiClient
     }
 
     /**
+     * Medien mehrerer Spezialisierungen gleichzeitig (`/data/wow/media/playable-specialization/{id}`, statischer
+     * Namespace; Symbol unter `assets[key=icon]`, geprüft 2026-12-18 für alle 27 Spezialisierungen von WoW Forever:
+     * je HTTP 200, JPEG 56 × 56); null je Spezialisierung bei 404. Seit 0.20.0.
+     *
+     * @param list<int> $specializationIDs
+     * @return array<int, ?array>
+     */
+    public function getPlayableSpecializationMedia(array $specializationIDs): array
+    {
+        $token = $this->getAppToken();
+        $requests = [];
+        foreach ($specializationIDs as $specializationID) {
+            $requests[(int)$specializationID] = $this->buildGet(
+                '/data/wow/media/playable-specialization/' . (int)$specializationID,
+                self::getStaticNamespace(),
+                $token
+            );
+        }
+
+        return $this->requestMany($requests);
+    }
+
+    /**
      * Lädt Bilder von Blizzards Bildserver (nur Adressen, die ArmoryData::isRenderUrl() erlaubt), gleichzeitig.
      * Ergebnis je Adresse: Bytes und MIME-Typ (nur PNG, JPEG, WebP; geprüft mit getimagesizefromstring) oder null
      * bei 404, zu großer oder ungültiger Antwort. Andere HTTP-Fehler werfen eine BlizzardApiException.

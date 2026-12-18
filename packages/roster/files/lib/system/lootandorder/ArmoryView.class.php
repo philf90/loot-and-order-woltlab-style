@@ -17,12 +17,23 @@ use wcf\system\WCF;
 final class ArmoryView
 {
     /**
+     * Zeitpunkte der gespeicherten Spezialisierungs-Symbole (`spec-<id>`), beim ersten Aufruf einer Anfrage geladen
+     * (specializationIconUrl()); ab 0.20.0.
+     *
+     * @var array<string, int>|null
+     */
+    private static ?array $specializationIconTimes = null;
+
+    /**
      * Template-Variablen für __lootAndOrderArmoryDoll und __lootAndOrderArmoryPanels (ohne Avatar und Ganzkörperbild,
      * deren Adressen je nach Speicherort der Aufrufer setzt).
      *
      * @param array<string, int> $imageTimes Zeitpunkte der gespeicherten Bilder (CharacterArmory::getImageTimes())
+     * Ab 0.20.0 `talentTrees`: die Talentbäume aus `$data['talents']` mit `iconUrl` (Symbol der Spezialisierung oder
+     * null, auch für gespeicherte Stände ohne `id`).
+     *
      * @return array{slots: array<string, list<array>>, statGroups: array<string, list<array>>, talentPoints: int|float,
-     *         professions: list<array>}
+     *         professions: list<array>, talentTrees: list<array>}
      */
     public static function variables(?array $data, array $imageTimes): array
     {
@@ -39,7 +50,38 @@ final class ArmoryView
             'statGroups' => self::statGroups($data['stats'] ?? []),
             'talentPoints' => \array_sum(\array_column($data['talents'] ?? [], 'points')),
             'professions' => self::professions($data['professions'] ?? []),
+            'talentTrees' => \array_map(
+                static fn (array $tree) => $tree + [
+                    'iconUrl' => \is_int($tree['id'] ?? null) ? self::specializationIconUrl($tree['id']) : null,
+                ],
+                \array_values(\array_filter($data['talents'] ?? [], 'is_array'))
+            ),
         ];
+    }
+
+    /**
+     * Adresse des gespeicherten Symbols einer Spezialisierung oder null (keine bekannte Spezialisierung, Symbol noch
+     * nicht abgerufen). Ab 0.20.0; die Zeitpunkte aller 27 Symbole werden je Anfrage einmal gelesen.
+     */
+    public static function specializationIconUrl(?int $specializationID): ?string
+    {
+        if ($specializationID === null || !GameData::isSpecialization($specializationID)) {
+            return null;
+        }
+        self::$specializationIconTimes ??= CharacterArmory::getImageTimes(
+            CharacterArmory::gameIconKeys([], [], GameData::allSpecializationIDs())
+        );
+
+        return self::imageUrl('spec-' . $specializationID, self::$specializationIconTimes);
+    }
+
+    /**
+     * Verwirft die in specializationIconUrl() gelesenen Zeitpunkte (für Tests, die Symbole in derselben Anfrage
+     * speichern und danach anzeigen).
+     */
+    public static function resetSpecializationIconTimes(): void
+    {
+        self::$specializationIconTimes = null;
     }
 
     /**

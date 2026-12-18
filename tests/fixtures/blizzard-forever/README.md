@@ -52,6 +52,7 @@ nichts Personenbezogenes). Grundlage von `GameData::SPECIALIZATIONS` und der Spr
 | `specializations.json` | `/data/wow/playable-specialization/index`, `locale=de_DE` (27 Spezialisierungen) |
 | `specializations-en.json` | dasselbe mit `locale=en_US` |
 | `playable-class-<id>.json` | `/data/wow/playable-class/{id}`, `locale=de_DE`, für die 9 Klassen (je 3 Spezialisierungen unter `specializations`) |
+| `playable-specialization-media.json` | `/data/wow/media/playable-specialization/{id}` für alle 27 Spezialisierungen (Abruf 2026-12-18, Roster 0.20.0), gesammelt als `{"<id>": <Antwort>}` in der Reihenfolge des Index, ohne `_links`, sonst unverändert. Je Antwort genau ein Symbol unter `…/forever-eu/icons/56/`; Waffen/Meucheln und Heilig/Heilig teilen sich je eine Datei (`docs/blizzard-api-forever.md` Abschnitt 8). Verwendet von `game-data-test.php` (Build) und `game-icons-test.php` |
 
 Berufe (Roster 0.10.0): echte Antworten vom 2026-12-11 (`static-forever-eu`, inhaltlich unverändert und wie die übrigen
 Dateien eingerückt – Spieldaten, nichts Personenbezogenes). Grundlage von `GameData::PROFESSIONS` und der

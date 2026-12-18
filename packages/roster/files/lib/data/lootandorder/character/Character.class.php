@@ -8,6 +8,7 @@ use wcf\page\LootAndOrderCharacterPage;
 use wcf\system\request\IRouteController;
 use wcf\system\request\LinkHandler;
 use wcf\system\WCF;
+use wcf\system\lootandorder\ArmoryView;
 use wcf\system\lootandorder\GameData;
 use wcf\system\lootandorder\GuildRankNames;
 use wcf\util\StringUtil;
@@ -116,6 +117,15 @@ class Character extends DatabaseObject implements IRouteController, ITitledLinkO
         $id = $this->getSpecializationID();
 
         return $id !== null ? $this->getLabel('specialization', $id) : '';
+    }
+
+    /**
+     * Adresse des Symbols der gewählten Spezialisierung (ab 0.20.0, vom Gildenabgleich gespeichert); null ohne Auswahl
+     * oder solange das Symbol noch nicht abgerufen wurde.
+     */
+    public function getSpecializationIconUrl(): ?string
+    {
+        return ArmoryView::specializationIconUrl($this->getSpecializationID());
     }
 
     /**

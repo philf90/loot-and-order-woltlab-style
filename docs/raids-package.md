@@ -43,6 +43,12 @@ Stand (2026-12-14):
   („Aktuell abgenommen“), im vorliegenden Stand: Buff-Namen 11 von 14 noch englisch, bis der Inhaber die deutschen
   Namen im Spiel abliest; Anmeldung mit berechtigtem Charakter auf der Testinstanz nicht geprüft (noch kein Charakter
   der Stufe 60). Nicht veröffentlicht, nicht auf der Zielseite.
+- **0.2.1** (2026-12-18): offizielles Symbol der Spezialisierung in der Raid-Aufstellung, setzt Roster 0.20.0 voraus
+  (s. „Versionshinweise 0.2.1“). Lokal gebaut und getestet, einschließlich Update von 0.2.0. Auf der Testinstanz als
+  Update installiert und lesend geprüft (2026-12-18; s. „0.2.1 auf der Testinstanz“). **Vom Inhaber abgenommen am
+  2026-12-18** („Abgenommen, PR öffnen, beobachten und mergen wenn grün“). Veröffentlichung von `releases/raids/0.2.1/`
+  und Tag `raids-v0.2.1` durch GitHub Actions nach dem Merge von PR #56; 0.2.0 wird nicht eigens veröffentlicht, sein
+  Inhalt steckt in 0.2.1. Nicht auf der Zielseite.
 
 ## Was das Paket tut
 
@@ -328,6 +334,63 @@ JS-Fehler.
   Administratorrechte: Auf der Zielseite gibt es dafür keine Testkonten.
 - Ob ein Gildenmitglied sich an einem Raid-Termin anmelden kann: Das Recht „Termine sehen“ hat die Gruppe; die
   Anmeldung selbst ist nicht ausprobiert.
+
+## 0.2.1 auf der Testinstanz (2026-12-18)
+
+Freigabe des Inhabers (2026-12-18, wörtlich): „Ja“ auf die Frage „Soll ich Roster 0.20.0 und danach Raids 0.2.1 auf
+der Testinstanz installieren?“. Vorher Roster 0.20.0 installiert (`docs/roster-package.md`, „0.20.0 auf der
+Testinstanz“).
+
+- **Update 0.2.0 → 0.2.1 (07:02:52–07:05:03 UTC):**
+  - lokal gebautes Archiv (41 616 Byte, SHA-256 `1ba9c5b4…dcd8`), byte-gleich mit dem CI-Build des Commits `16549b8`;
+  - Testkonto `claude_test`, POST-Abstand 20 s; `step=success`, Paketliste 0.2.1 (Paket 21), keine Seitenfehler,
+    keine POST-Antwort 403 oder 5xx.
+- **Nachkontrolle, nur lesend (außer der Anmeldung), 07:09 UTC:** als `claude_test` die 4 Termine der Kalender-Übersicht
+  (6–9, alle Testraids) mit Raid-Aufstellung (5, 5, 3 und 3 Einträge).
+  - Nur Termin 7 hat eine Anmeldung mit Charakter: „Knochen Werner · Paladin · Vergeltung“ mit Symbol `spec-184`,
+    geladen in 56 × 56 px. Die übrigen Einträge haben keinen Charakter und deshalb weder Spezialisierung noch Symbol.
+  - Keine Skriptfehler auf den Terminseiten. Der eine gemeldete 404 stammt von meiner eigenen Probe-URL
+    `calendar/index.php?event-list/` (gibt es nicht), nicht von einer Terminseite.
+- **Nicht geprüft:** Raid-Aufstellung mit mehreren Spezialisierungen (keine weiteren Anmeldungen mit Charakter
+  vorhanden), Mobilansicht der Terminseiten auf der Testinstanz (lokal geprüft, s. „Tests 0.2.1“).
+
+## Versionshinweise 0.2.1 (2026-12-18)
+
+Auftrag des Inhabers (2026-12-18): Symbole der Spezialisierungen aus der API „überall dort wo die Spezialisierung heute
+schon als Text steht“. Im Raid-Paket ist das die Charakterzeile eines Eintrags in der Raid-Aufstellung („Name · Klasse ·
+Spezialisierung“).
+
+- Vor dem Namen der Spezialisierung steht ihr Symbol (20 px, `alt` leer, Name als `title`). Es kommt aus dem Roster-Paket
+  (`ArmoryView::specializationIconUrl()`, Template `__lootAndOrderGameIcons`). Das Roster holt die Symbole beim
+  Gildenabgleich und liefert sie vom eigenen Server aus (`docs/roster-package.md`, „Versionshinweise 0.20.0“). Solange
+  kein Symbol gespeichert ist, steht der Name wie bisher allein.
+- Das Symbol steht direkt im Fließtext, nicht in einer `inline-flex`-Hülle. Mit Hülle saß der Name einige Pixel höher
+  als „Name · Klasse ·“ (beim Testen gesehen). Jetzt ist die Grundlinie gleich (gemessen).
+- Nicht in der Auswahl der Spezialisierung im Anmeldedialog: Ein natives `<option>` kann kein Bild enthalten.
+- `RaidRosterEntry` hat das neue Feld `specializationIconUrl` (optional, null).
+- **Voraussetzung Roster 0.20.0** (vorher 0.17.1).
+- Keine Änderung an Datenbank, Phrasen, Endpunkten und Rechten. Update von 0.2.0 über `fromversion="0.*"`.
+- Paket (lokaler Build, zweimal byte-gleich) 41 616 Byte, SHA-256
+  `1ba9c5b44798a491904d022c8732572bd92bfb86e3f27d2956020c53bb3ddcd8` (= lokal installiert und getestet).
+
+### Tests 0.2.1 (lokal, 2026-12-18)
+
+Lokale WSC 6.2.9 mit Kalender-Ersatz (`tests/raids/stub-calendar/`). Roster 0.19.0 → 0.20.0, danach Raid-Paket 0.2.0
+aus `releases/` (Prüfsumme OK) → 0.2.1: je `step=success`, 0 Seitenfehler. Die Zahlen stammen aus dem letzten
+Durchlauf mit den finalen Archiven.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Build | `raid-roster-test` 77/77, XSD, SCSS, Phrasen- und Template-Prüfungen grün |
+| `e2e-local.cjs` | **87/87** (wie 0.2.0) |
+| `cleanup-local.php` | 8/8 |
+| Raid-Aufstellung (Playwright, 1440 px und iPhone 13; Loot-&-Order-Stil 1.0.6) | „Testdruide · Druide · Wiederherstellung“ mit `spec-573`, „Testkaempfer · Krieger · Waffen“ mit `spec-26`; beide vom eigenen Server geladen (56 × 56), Grundlinie der Textteile gleich, keine Skriptfehler, keine fehlgeschlagenen Anfragen, keine Überbreite. Bildschirmfoto angesehen |
+
+Beim Testen gefunden: `seed-local.php` übernimmt Charaktere mit denselben Blizzard-IDs aus
+`scripts/testenv/seed-character-recipes.php`, ohne deren Klasse zu ändern; mit beiden Seeds schlugen 6 Prüfungen fehl.
+Ohne die Roster-Testcharaktere: 87/87. Kein Fehler im Paket.
+
+Nicht geprüft: echter Kalender (nur Ersatz), Testinstanz und Zielseite, englische Darstellung.
 
 ## Versionshinweise 0.2.0 (2026-12-14)
 

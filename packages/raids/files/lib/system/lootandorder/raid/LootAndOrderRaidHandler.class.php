@@ -8,6 +8,7 @@ use wcf\data\lootandorder\character\UserCharacterList;
 use wcf\data\lootandorder\raid\Raid;
 use wcf\system\cache\runtime\UserProfileRuntimeCache;
 use wcf\system\exception\NamedUserException;
+use wcf\system\lootandorder\ArmoryView;
 use wcf\system\lootandorder\GameData;
 use wcf\system\SingletonFactory;
 use wcf\system\WCF;
@@ -84,9 +85,12 @@ final class LootAndOrderRaidHandler extends SingletonFactory
             $signup = $signups[$entry['userID']] ?? null;
             $character = ($signup !== null && $signup['characterID'] !== null) ? ($characters[$signup['characterID']] ?? null) : null;
             $specializationName = '';
+            $specializationIconUrl = null;
             if ($character !== null && $signup['specializationID'] !== null
                 && \in_array($signup['specializationID'], GameData::specializationIDs((int)$character->classID), true)) {
                 $specializationName = WCF::getLanguage()->get('wcf.lootandorder.specialization.' . $signup['specializationID']);
+                // ab 0.2.1: Symbol der Spezialisierung (Roster ab 0.20.0)
+                $specializationIconUrl = ArmoryView::specializationIconUrl((int)$signup['specializationID']);
             }
 
             return new RaidRosterEntry(
@@ -100,6 +104,7 @@ final class LootAndOrderRaidHandler extends SingletonFactory
                 $entry['companions'],
                 $character,
                 $specializationName,
+                $specializationIconUrl,
             );
         };
 

@@ -5,7 +5,16 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.18.0 (Rezept-Verzeichnis: Tooltip des hergestellten Gegenstands wie in der Armory, Symbolrahmen in der
+Stand: **0.20.0 (offizielle Symbole der Spezialisierungen überall, wo die Spezialisierung als Text steht; Wunsch des
+Inhabers 2026-12-18) gebaut und lokal getestet (2026-12-18; Abschnitte „Versionshinweise 0.20.0“ und „Tests 0.20.0“)
+und auf der Testinstanz installiert und lesend geprüft (2026-12-18; Abschnitt „0.20.0 auf der Testinstanz“); **vom
+Inhaber abgenommen am 2026-12-18** („Abgenommen, PR öffnen, beobachten und mergen wenn grün“); Veröffentlichung von
+`releases/roster/0.20.0/` und Tag `roster-v0.20.0` durch GitHub Actions nach dem Merge von PR #56; nicht auf der
+Zielseite.**
+Davor: **0.19.0 („Rezepte von <Charakter>“ aus der Armory) veröffentlicht (PR #52, Tag `roster-v0.19.0`), auf
+Testinstanz und Zielseite installiert und vom Inhaber abgenommen (2026-12-17; Abschnitte „0.19.0 auf der Testinstanz“
+und „0.19.0 auf der Zielseite“).**
+Davor: **0.18.0 (Rezept-Verzeichnis: Tooltip des hergestellten Gegenstands wie in der Armory, Symbolrahmen in der
 Qualitätsfarbe; Spalte „Anzahl“ mit Sortierung bleibt, Entscheidung des Inhabers 2026-12-14) gebaut und lokal getestet
 (2026-12-14; Abschnitte „Versionshinweise 0.18.0“ und „Tests 0.18.0“) und auf der Testinstanz installiert
 (2026-12-14, Update von Paket 18 von 0.17.1; Abschnitt „0.18.0 auf der Testinstanz“).**
@@ -177,6 +186,47 @@ Danach nur lesend geprüft.
 
 Die beiden Korrekturen greifen nur bei Fehlern (HTTP 5xx, unlesbarer Registry-Eintrag); auf der Testinstanz ist keiner
 aufgetreten, sie sind nur lokal belegt.
+
+## 0.20.0 auf der Testinstanz (2026-12-18)
+
+Freigabe des Inhabers (2026-12-18, wörtlich): „Ja“ auf die Frage „Soll ich Roster 0.20.0 und danach Raids 0.2.1 auf
+der Testinstanz installieren?“.
+
+- **Vorher, nur lesend:** Paketliste Roster 0.19.0 (Paket 18), Raids 0.2.0 (21), Bewerbungen 0.3.0 (19), Trophäen 0.1.0
+  (20), Avatare 1.1.0 (13), Stil 1.0.6 (14), Kalender 6.2.10 (15).
+- **Update 0.19.0 → 0.20.0 (07:00:34–07:02:45 UTC):**
+  - lokal gebautes Archiv (182 037 Byte, SHA-256 `f6a153de…ca2e`), byte-gleich mit dem CI-Build des Commits `16549b8`
+    (noch nicht über `releases/` veröffentlicht);
+  - Testkonto `claude_test`, POST-Abstand 20 s; `step=success`, Paketliste 0.20.0 (Paket 18), keine Seitenfehler.
+- **Erster Abruf der Symbole:** Der Gildenabgleich (Cronjob 29, sonst „20 * * * *“) lief laut Cronjob-Protokoll
+  (Eintrag 4505, „Erfolgreich“) um 07:05:39 UTC zusammen mit den anderen fälligen Cronjobs (Einträge 4496–4509, alle
+  „Erfolgreich“), ausgelöst durch den ersten Seitenaufruf der Nachkontrolle. Auf dieser ersten Seite (Gilden-Roster,
+  Gast) fehlte das Symbol in der Rollenspalte noch, auf allen danach geladenen Seiten war es da. Von Hand ausgelöst habe
+  ich den Abgleich nicht.
+- **Nachkontrolle, nur lesend (07:05–07:09 UTC), echte Daten:**
+  - Als Gast (Gäste haben auf der Testinstanz das Roster-Recht): Gilden-Roster und Armory aller 6 Charaktere der
+    ersten Roster-Seite, je bei 1440 px und iPhone 13. Bilder vor dem Prüfen geladen (`loading="lazy"` aufgehoben).
+  - Rollenspalte des Rosters: 1 Charakter mit gewählter Spezialisierung (Knochen Werner, „Vergeltung“) mit Symbol
+    `spec-184`; die übrigen 5 haben keine gewählte Spezialisierung und zeigen weder Text noch Symbol.
+  - Armory-Kopf: Knochen Werner mit Rollen-Symbol, `spec-184` und „Vergeltung“; die anderen ohne Spezialisierung im
+    Kopf (wie vorher).
+  - Talente-Block, jede Zeile mit Symbol, 14 Bäume:
+    - Knochen Werner: Heilig `spec-594`, Vergeltung `spec-184`.
+    - Paperla Papse: Tierherrschaft `spec-50`.
+    - Winona Aufderlauer: Arkan `spec-237`, Feuer `spec-8`, Frost `spec-6`.
+    - Maylady Happypunch: Disziplin `spec-613`, Heilig `spec-56`, Schattenmagie `spec-78`.
+    - Tank Marie: Gleichgewicht `spec-574`.
+    - Pang Xiongmao: Wilder Kampf `spec-134`.
+  - Alle Symbole geladen in 56 × 56 px (Eigenmaße) vom eigenen Host; keine Anfrage an fremde Hosts, keine Antwort
+    ≥ 400, keine Skriptfehler, keine Überbreite; in den Talenten steht jede Zeile auf Höhe ihres Werts (Abweichung der
+    Oberkante < 1 px).
+  - Darstellung im Horde-Stil per Bildschirmfoto geprüft (Roster-Zeile, Armory-Kopf, Talente-Block mit 3 Bäumen).
+  - Mein Prüfskript hat nichts angeklickt und kein Formular abgeschickt. Beim ersten Durchlauf schickten die Seiten
+    selbst 1–2 POST-Anfragen (URL nicht protokolliert; zeitgleich mit dem Cronjob-Lauf). Ein späterer Aufruf von Roster
+    und Armory ohne fällige Cronjobs schickte keine POST-Anfrage.
+- **Nicht geprüft:** „Meine Charaktere“ (dafür bräuchte es ein Konto mit verknüpften Charakteren), Bewerbungen-Paket
+  (installiert, aber keine offene Bewerbung angesehen), englische Anzeige.
+- Danach Raids 0.2.1 installiert (`docs/raids-package.md`, „0.2.1 auf der Testinstanz“).
 
 ## 0.19.0 auf der Zielseite (2026-12-17)
 
@@ -843,6 +893,87 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.20.0 (2026-12-18)
+
+Wunsch des Inhabers (2026-12-18): Ob sich über die angebundene WoW-API Symbole der Spezialisierungen abrufen lassen,
+statt der bisherigen eigenen Symbole. Nach der Prüfung (alle 27 Spezialisierungen liefern ein Symbol, s.
+`docs/blizzard-api-forever.md` Abschnitt 8) beauftragt: „Ja einbauen, überall dort wo die Spezialisierung heute schon als
+Text steht.“
+
+Klarstellung vorab: Die eigenen Symbole des Inhabers sind die **Rollen-Symbole** (Tank/Heiler/Schaden). Für Rollen hat
+die API weder Symbole noch ein Feld `role` (Abschnitte 6 und 7 dort). Sie bleiben deshalb unverändert. Das Symbol der
+Spezialisierung kommt **dazu**, zwischen Rollen-Symbol und Namen.
+
+- **Abruf und Speicherung** wie bei den Klassen-Symbolen (seit 0.8.4):
+  - `BlizzardApiClient::getPlayableSpecializationMedia()` → `/data/wow/media/playable-specialization/{id}`
+    (statischer Namespace, gleichzeitig, 404 = null);
+  - `CharacterArmory::storeGameIcons()` hat den neuen optionalen letzten Parameter `$specializationIDs`. Er steht
+    hinten, damit der Aufruf des Bewerbungspakets unverändert gilt. Gespeichert wird lokal unter dem Bildschlüssel
+    `spec-<id>`, ohne Charakterbezug, also öffentlich wie Klassen-Symbole. Nur bekannte Spezialisierungen
+    (`GameData::isSpecialization()`) werden abgefragt. Neu geladen wird nach derselben Frist wie bei den
+    Klassen-Symbolen;
+  - Der **Gildenabgleich** (stündlicher Cronjob, `GuildRosterSync`) holt fehlende oder veraltete Symbole aller 27
+    Spezialisierungen, nicht nur der Klassen in der Gilde. „Meine Charaktere“ und das Raid-Paket zeigen auch Charaktere
+    außerhalb der Gilde. Sind alle aktuell, gibt es keine Anfrage. Erster Lauf: 27 API-Abrufe und 25 Bilder. In WoW
+    Forever teilen sich Waffen/Meucheln und Heilig (Paladin/Priester) je eine Datei; jede Adresse wird nur einmal
+    geladen. Ein Fehler wird wie bisher protokolliert und ändert den Status des Abgleichs nicht. Scheitert der
+    Abruf der Spezialisierungen, speichert dieser Lauf auch fällige Klassen- und Volks-Symbole nicht (die Ausnahme kommt
+    vor dem Herunterladen). Der nächste stündliche Lauf versucht es erneut.
+  - Ausgeliefert wie alle Armory-Bilder über `LootAndOrderArmoryImageAction` vom eigenen Server (eine Woche Cache);
+    der Browser fragt Blizzard nicht an.
+- **Anzeige** (20 px, Schmuck mit `alt=""` und dem Namen als `title`, weil der Name daneben steht):
+  - Armory-Kopf, „Meine Charaktere“ und Spalte „Rolle“ im Gilden-Roster: über `__lootAndOrderRoleText` mit dem neuen
+    optionalen Parameter `specializationIconUrl` (ohne ihn wie bisher). Ohne gespeichertes Symbol erscheint kein
+    Platzhalter, weil das Rollen-Symbol schon davor steht;
+  - **Talente-Block der Armory** (`__lootAndOrderArmoryPanels`, auch im Bewerbungspaket): Symbol vor jedem Baum mit
+    bekannter ID, sonst der gestrichelte Platzhalter der Klassen-Symbole. Die Daten kommen aus `talentTrees` von
+    `ArmoryView::variables()`. Die Liste hat die Klasse `lootAndOrderArmory__talents` mit `clear: both`. Ohne diese
+    Regel stand der zweite Baum neben dem ersten, weil der Begriff mit Symbol höher ist als der Wert (Core:
+    `dl.dataList` mit `dt` `float: left; clear: right`). Beim Testen gefunden, s. „Tests 0.20.0“;
+  - Raid-Aufstellung: im Raid-Paket 0.2.1 (`docs/raids-package.md`).
+  - **Nicht** in Auswahllisten (Bearbeiten-Seite des Charakters, Raid-Anmeldung): Ein natives `<option>` kann kein Bild
+    enthalten.
+- Code: `GameData::allSpecializationIDs()`, `GameData::isSpecialization()`; `ArmoryView::specializationIconUrl()`
+  liest die Zeitpunkte aller 27 Symbole einmal je Anfrage; `Character::getSpecializationIconUrl()`;
+  `CharacterArmory::isValidImageKey()` und `gameIconKeys()` kennen `spec-<id>`.
+- Neue Fixture `tests/fixtures/blizzard-forever/playable-specialization-media.json`: echte Antworten aller 27 Abrufe
+  vom 2026-12-18, ohne `_links`. `game-data-test.php` prüft sie gegen den Index (Build).
+- Keine Änderung an Datenbank, Optionen, Rechten, Phrasen, Menü und Cronjobs.
+- Update von 0.19.0 über `fromversion="0.*"`.
+- Paket (lokaler Build, zweimal byte-gleich) 182 037 Byte, SHA-256
+  `f6a153de0dcdd4b06f1f22a79c2dfa31bc85c596fdd98fc72a64791f8bf7ca2e` (= lokal installiert und getestet).
+
+## Tests 0.20.0 (lokal, 2026-12-18)
+
+Frische lokale Instanz (Core 6.2.9 nach `docs/development-environment.md` §3). Roster 0.19.0 aus `releases/`
+(Prüfsumme OK) installiert, dann Update auf 0.20.0: `step=success`, 0 Seitenfehler. Zum Schluss beide Pakete
+deinstalliert und den Update-Weg mit dem finalen Archiv wiederholt; die Zahlen unten stammen aus diesem letzten
+Durchlauf. Raid-Paket 0.2.0 → 0.2.1 dazu mit dem Kalender-Ersatz (`docs/raids-package.md`).
+
+| Prüfung | Ergebnis |
+|---|---|
+| Build | alle Roster-Logiktests grün; `game-data-test` **186/186** (vorher 153, 33 neu: alle IDs, Prüfung, Fixture mit je einem Symbol auf dem Bildserver, 25 Dateien und die 2 geteilten); XSD 6.2.9; SCSS-Testkompilat mit den Core-Mixins; Phrasenprüfung |
+| `game-icons-test` | **54/54** (vorher 25; Attrappe mit den echten Antworten aus der Fixture): Schlüssel `spec-<id>`; Abruf nur bekannter IDs, Doppelte und 62 verworfen; 3 Abrufe, 2 Downloads (geteilte Datei einmal); zweiter Aufruf ohne Anfrage; Aufruf wie im Bewerbungspaket fragt keine Spezialisierung an; Ablauf lädt neu; Adressen über `ArmoryView` und `Character` (keine bei fremder oder fehlender Spezialisierung); Templates Rolle/Spezialisierung (Reihenfolge Rollen-Symbol → Symbol → Name, ohne Adresse kein Symbol) und Talente (1 Symbol, 2 Platzhalter); Gildenabgleich: 27 Abrufe, 25 + 5 + 3 Downloads, 27 Symbole gespeichert, zweiter Lauf ohne Medienabruf; HTTP 500 bei den Spezialisierungen ändert den Status nicht |
+| Gegenprobe `game-icons-test` | absichtlich eingebaute Fehler in der installierten Kopie: ohne Prüfung bekannter IDs 2 Fehlschläge, Gildenabgleich ohne Spezialisierungen 3 Fehlschläge; danach wiederhergestellt, 54/54 |
+| **Echter Abruf** über den Code des installierten Pakets (`CharacterArmory::storeGameIcons()` mit allen 27 IDs; App-Token per curl über den Netzwerk-Proxy geholt und nur in den statischen Cache der Klasse gelegt, nicht in die Registry) | **27/27** gespeichert in 1,9 s, alle `image/jpeg`, 56 × 56, 1 915–3 124 Byte, ohne Charakterbezug |
+| `armory-refresh-test`, `recipe-refresh-test`, `character-store-test`, `api-client-test`, `guild-member-group-test` | 46/46, 83/83, 106/106 (107 ohne gesetzte API-Optionen: eine Prüfung läuft nur dann), 94/94, 38/38 |
+| Oberfläche (neues `scripts/testenv/check-specialization-icons.cjs`, Playwright, 1440 px und iPhone 13; Testdaten `seed-character-recipes.php`, mit TestAdmin verknüpft: m01 Vergeltung, m03 Disziplin, m07 Wilder Kampf) | **34/34** im Core-Stil und **34/34** im Loot-&-Order-Stil 1.0.6 (aus `releases/`): „Meine Charaktere“ 3 Symbole, Gilden-Roster 2 (m07 nicht in der Gilde), Armory-Kopf je Charakter, Talente mit Symbol je Baum und Begriff/Wert auf einer Zeile; alle Symbole vom eigenen Server geladen (56 × 56, angezeigt 20 px), `alt` leer, nach dem Rollen-Symbol; keine Skriptfehler, keine fehlgeschlagenen Anfragen, keine fremden Hosts, keine Überbreite. Bildschirmfotos angesehen |
+
+Beim Testen gefunden und behoben:
+- **Talente-Block:** Im ersten Entwurf stand das Symbol mit Name in einer `inline-flex`-Hülle. Der Begriff wurde
+  dadurch 27,3 px hoch, der Wert nur 22,2 px. Der zweite Baum rutschte neben den ersten, und der Doppelpunkt aus
+  `dt::after` stand abgesetzt. Jetzt steht das Symbol direkt im `dt`, dazu `clear: both`: Begriff und Wert je 22 px auf
+  einer Zeile (gemessen). Die Oberflächenprüfung kontrolliert das jetzt.
+- **Testdaten:** `tests/raids/seed-local.php` und `seed-character-recipes.php` nutzen dieselben Blizzard-IDs (900001
+  usw.). Der Raid-Seed übernahm den Paladin m01 als „Krieger“, und 6 Raid-Prüfungen schlugen fehl. Nach dem Entfernen
+  der Roster-Testcharaktere lief alles grün. Kein Fehler im Paket; beim nächsten Test die Seeds nicht mischen.
+- **Eigener Testfehler:** Vorrang von `&&` vor `||` in einer neuen Prüfung von `game-data-test`; korrigiert.
+
+Nicht geprüft: Testinstanz und Zielseite (dort holt der erste stündliche Gildenabgleich nach dem Update die Symbole;
+solange fehlen sie ohne Platzhalter bzw. mit Platzhalter im Talente-Block); englische Darstellung (keine neuen
+Phrasen); Bewerbungspaket nur über das Rendern des geteilten Templates (`armory-refresh-test`), nicht installiert;
+eine frische Neuinstallation von 0.20.0 ohne Vorversion (nur der Update-Weg).
 
 ## Versionshinweise 0.19.0 (2026-12-17)
 

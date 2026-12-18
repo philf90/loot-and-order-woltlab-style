@@ -83,6 +83,24 @@ final class GameData
     }
 
     /**
+     * Alle 27 Spezialisierungs-IDs, nach Klasse geordnet (für die Spezialisierungs-Symbole, ab 0.20.0).
+     *
+     * @return list<int>
+     */
+    public static function allSpecializationIDs(): array
+    {
+        return \array_merge(...\array_map('array_keys', \array_values(self::SPECIALIZATIONS)));
+    }
+
+    /**
+     * Ob die ID eine bekannte Spezialisierung ist (gleich welcher Klasse; ab 0.20.0).
+     */
+    public static function isSpecialization(int $specializationID): bool
+    {
+        return \in_array($specializationID, self::allSpecializationIDs(), true);
+    }
+
+    /**
      * Erlaubte Rollen der Klasse (ohne Spezialisierung) bzw. der Spezialisierung, in der Reihenfolge von ROLES.
      * Leer, wenn die Spezialisierung nicht zur Klasse gehört.
      *

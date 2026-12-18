@@ -9,6 +9,10 @@
 // Blizzard. Alles läuft in einer Transaktion, die am Ende zurückgerollt wird; der Registry-Eintrag `appToken` wird auf
 // den vorherigen Stand zurückgesetzt, ebenso `guildSync` (Status des Gildenabgleichs). Fall 8 schreibt absichtlich einen
 // Eintrag ins Fehlerprotokoll (fehlgeschlagener Symbolabruf). Nur für lokale Testinstanzen.
+// Ab Roster 0.20.0 auch die Spezialisierungs-Symbole (Fälle 9–16): Medien-Antworten aus
+// tests/fixtures/blizzard-forever/playable-specialization-media.json (echte Antworten vom 2026-12-18), Anzeige über
+// ArmoryView::specializationIconUrl(), Character::getSpecializationIconUrl() und die Templates __lootAndOrderRoleText
+// und __lootAndOrderArmoryPanels. Fall 16 schreibt absichtlich einen zweiten Eintrag ins Fehlerprotokoll.
 declare(strict_types=1);
 
 use GuzzleHttp\Client;
@@ -16,8 +20,11 @@ use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Psr7\Response;
 use Psr\Http\Message\RequestInterface;
+use wcf\data\lootandorder\character\Character;
+use wcf\system\lootandorder\ArmoryView;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterArmory;
+use wcf\system\lootandorder\GameData;
 use wcf\system\lootandorder\GuildRosterSync;
 use wcf\system\lootandorder\ProfileRefresh;
 use wcf\system\registry\RegistryHandler;
@@ -60,6 +67,19 @@ $rows = static function () use ($db): array {
 
     return $statement->fetchAll(\PDO::FETCH_ASSOC);
 };
+$specRows = static function () use ($db): array {
+    $statement = $db->prepare("SELECT imageKey FROM wcf1_lootandorder_armory_image WHERE imageKey LIKE 'spec-%'
+                                AND characterID IS NULL AND mimeType = 'image/jpeg' ORDER BY imageKey");
+    $statement->execute();
+
+    return $statement->fetchAll(\PDO::FETCH_COLUMN);
+};
+$specMedia = json_decode(
+    (string)file_get_contents(__DIR__ . '/../fixtures/blizzard-forever/playable-specialization-media.json'),
+    true,
+    512,
+    JSON_THROW_ON_ERROR
+);
 
 $jpeg = (static function (): string {
     ob_start();
@@ -69,11 +89,11 @@ $jpeg = (static function (): string {
 })();
 // $mode['foreignHost']: Klassenmedien mit fremder Bildadresse
 $requests = [];
-$mode = ['foreignHost' => false, 'mediaError' => false];
+$mode = ['foreignHost' => false, 'mediaError' => false, 'specError' => false];
 $guildRoster = (string)file_get_contents(__DIR__ . '/../fixtures/blizzard-forever/guild-roster.json');
 $json = static fn (int $status, mixed $body): Response
     => new Response($status, ['Content-Type' => 'application/json'], is_string($body) ? $body : json_encode($body));
-$handler = static function (RequestInterface $request) use (&$requests, &$mode, $json, $jpeg, $guildRoster) {
+$handler = static function (RequestInterface $request) use (&$requests, &$mode, $json, $jpeg, $guildRoster, $specMedia) {
     $uri = $request->getUri();
     $path = $uri->getPath();
     if (str_ends_with($uri->getHost(), 'battle.net') && str_contains($path, 'token')) {
@@ -98,6 +118,14 @@ $handler = static function (RequestInterface $request) use (&$requests, &$mode, 
         ]], 'id' => (int)$m[1]]));
     }
 
+    if (preg_match('~^/data/wow/media/playable-specialization/(\d+)$~', $path, $m) && isset($specMedia[$m[1]])) {
+        if ($mode['specError']) {
+            return Create::promiseFor($json(500, ['code' => 500, 'type' => 'BLZWEBAPI00000500', 'detail' => 'Internal']));
+        }
+
+        return Create::promiseFor($json(200, $specMedia[$m[1]]));
+    }
+
     return Create::promiseFor($json(404, ['code' => 404, 'type' => 'BLZWEBAPI00000404', 'detail' => 'Not Found']));
 };
 $client = new BlizzardApiClient();
@@ -109,17 +137,19 @@ $savedToken = $registry->get('de.pf90.lootandorder.roster', 'appToken');
 $savedSync = $registry->get('de.pf90.lootandorder.roster', 'guildSync');
 
 // Schlüssel
-foreach (['class-1', 'class-11', 'race-2', 'race-96'] as $key) {
+foreach (['class-1', 'class-11', 'race-2', 'race-96', 'spec-6', 'spec-613'] as $key) {
     $check(CharacterArmory::isValidImageKey($key), "key ok: {$key}");
 }
-foreach (['class-0', 'class-1000', 'race-', 'race-x', 'class-1-avatar', 'classes-1'] as $key) {
+foreach (['class-0', 'class-1000', 'race-', 'race-x', 'class-1-avatar', 'classes-1', 'spec-0', 'spec-1000', 'specs-26', 'spec-26-x'] as $key) {
     $check(!CharacterArmory::isValidImageKey($key), "key rejected: {$key}");
 }
 $check(CharacterArmory::gameIconKeys([7, 1, 7, 0, -3], [2, 96, 4, 8]) === ['class-7', 'class-1', 'race-2', 'race-8'], 'keys: unique, races only with a known icon');
+$check(CharacterArmory::gameIconKeys([7], [], [26, 62, 26, 0, 613]) === ['class-7', 'spec-26', 'spec-613'], 'keys: specializations unique, only known ones');
+$check(CharacterArmory::gameIconKeys([], [], GameData::allSpecializationIDs()) === array_map(static fn (int $id) => "spec-{$id}", GameData::allSpecializationIDs()), 'keys: all 27 specializations');
 
 $db->beginTransaction();
 try {
-    $db->prepare("DELETE FROM wcf1_lootandorder_armory_image WHERE imageKey LIKE 'class-%' OR imageKey LIKE 'race-%'")->execute();
+    $db->prepare("DELETE FROM wcf1_lootandorder_armory_image WHERE imageKey LIKE 'class-%' OR imageKey LIKE 'race-%' OR imageKey LIKE 'spec-%'")->execute();
     $now = TIME_NOW;
 
     // 1) erster Abruf: Klassenmedien über die API, Volkssymbol im Verzeichnis eines Klassensymbols
@@ -188,6 +218,94 @@ try {
     $status = GuildRosterSync::run($client);
     $mode['mediaError'] = false;
     $check($status['result'] === GuildRosterSync::RESULT_OK && $rows() === [], 'sync: icon error does not change the status');
+
+    // 9) Spezialisierungen (ab 0.20.0): nur bekannte IDs, Medien über die API, gleiche Datei nur einmal geladen
+    // (Waffen 26 und Meucheln 253 teilen sich 132292.jpg); 62 ist keine Spezialisierung
+    $db->prepare("DELETE FROM wcf1_lootandorder_armory_image WHERE imageKey LIKE 'class-%' OR imageKey LIKE 'race-%' OR imageKey LIKE 'spec-%'")->execute();
+    $requests = [];
+    $known = $armory->storeGameIcons($client, [], [], $now, [26, 253, 594, 0, 62, 26]);
+    sort($requests);
+    $check($requests === [
+        'eu.api.blizzard.com/data/wow/media/playable-specialization/253',
+        'eu.api.blizzard.com/data/wow/media/playable-specialization/26',
+        'eu.api.blizzard.com/data/wow/media/playable-specialization/594',
+        'render.worldofwarcraft.com/forever-eu/icons/56/132292.jpg',
+        'render.worldofwarcraft.com/forever-eu/icons/56/135920.jpg',
+    ], 'specs: 3 media requests, 2 downloads (shared file once), no class request');
+    $check(array_keys($known) === ['spec-26', 'spec-253', 'spec-594'] || (count($known) === 3 && isset($known['spec-26'], $known['spec-253'], $known['spec-594'])), 'specs: 3 icons known');
+    $check($specRows() === ['spec-253', 'spec-26', 'spec-594'] && $rows() === [], 'specs: stored without character, no class/race rows');
+    $check(CharacterArmory::getImage('spec-26')['data'] === CharacterArmory::getImage('spec-253')['data'], 'specs: shared file stored for both');
+
+    // 10) alles aktuell: keine Anfrage; Aufruf wie im Bewerbungspaket (ohne Spezialisierungen) fragt keine an
+    $requests = [];
+    $armory->storeGameIcons($client, [], [], $now + 3600, [253, 26, 594]);
+    $check($requests === [], 'specs: second call, no request');
+    $requests = [];
+    $armory->storeGameIcons($client, [1], [], $now + 3600);
+    $check($requests !== [] && array_filter($requests, static fn (string $r) => str_contains($r, 'specialization')) === [], 'call without specializations: no specialization request');
+
+    // 11) nach Ablauf neu laden
+    $requests = [];
+    $armory->storeGameIcons($client, [], [], $now + ProfileRefresh::EXPIRE_AGE - CharacterArmory::IMAGE_TTL + 1, [594]);
+    $check($requests === [
+        'eu.api.blizzard.com/data/wow/media/playable-specialization/594',
+        'render.worldofwarcraft.com/forever-eu/icons/56/135920.jpg',
+    ], 'specs: expired icon fetched again');
+
+    // 12) Adressen: ArmoryView und Character (nur zur Klasse passende Auswahl)
+    ArmoryView::resetSpecializationIconTimes();
+    $url = ArmoryView::specializationIconUrl(26);
+    $check($url !== null && str_contains($url, 'key=spec-26') && str_contains($url, '&t='), 'url: stored icon');
+    $check(ArmoryView::specializationIconUrl(374) === null && ArmoryView::specializationIconUrl(62) === null
+        && ArmoryView::specializationIconUrl(null) === null, 'url: null for not stored, unknown, none');
+    $warrior = new Character(null, ['characterID' => 1, 'classID' => 1, 'specializationID' => 26]);
+    $rogueSpecOnWarrior = new Character(null, ['characterID' => 2, 'classID' => 1, 'specializationID' => 253]);
+    $noSpec = new Character(null, ['characterID' => 3, 'classID' => 1, 'specializationID' => null]);
+    $check($warrior->getSpecializationIconUrl() === $url, 'character: icon of the chosen specialization');
+    $check($rogueSpecOnWarrior->getSpecializationIconUrl() === null && $noSpec->getSpecializationIconUrl() === null, 'character: none for a foreign or no specialization');
+
+    // 13) Template Rolle/Spezialisierung: Symbol vor dem Namen, ohne Adresse kein Symbol und kein Platzhalter
+    $tpl = WCF::getTPL();
+    $html = $tpl->render('wcf', '__lootAndOrderRoleText', ['role' => 'damage', 'roleLabel' => 'Schaden', 'specialization' => 'Waffen', 'specializationIconUrl' => $url]);
+    $check(substr_count($html, 'class="lootAndOrderGameIcon"') === 1 && str_contains($html, htmlspecialchars($url))
+        && str_contains($html, 'title="Waffen"') && strpos($html, 'lootAndOrderRoleIcon') < strpos($html, 'lootAndOrderGameIcon')
+        && strpos($html, 'lootAndOrderGameIcon') < strpos($html, '<span>Waffen</span>'), 'role text: role icon, spec icon, name');
+    $plain = $tpl->render('wcf', '__lootAndOrderRoleText', ['role' => 'damage', 'roleLabel' => 'Schaden', 'specialization' => 'Waffen']);
+    $null = $tpl->render('wcf', '__lootAndOrderRoleText', ['role' => 'damage', 'roleLabel' => 'Schaden', 'specialization' => 'Waffen', 'specializationIconUrl' => null]);
+    $check(!str_contains($plain, 'lootAndOrderGameIcon') && !str_contains($null, 'lootAndOrderGameIcon') && str_contains($plain, '<span>Waffen</span>'), 'role text: no icon without url');
+    $roleOnly = $tpl->render('wcf', '__lootAndOrderRoleText', ['role' => 'tank', 'roleLabel' => 'Tank', 'specialization' => '', 'specializationIconUrl' => $url]);
+    $check(!str_contains($roleOnly, 'lootAndOrderGameIcon'), 'role text: no spec icon without a specialization');
+
+    // 14) Talente der Armory: Symbol je Baum mit bekannter ID, Platzhalter ohne (älterer Stand ohne id)
+    $data = ['talents' => [['name' => 'Waffen', 'points' => 31, 'id' => 26], ['name' => 'Furor', 'points' => 5, 'id' => 256], ['name' => 'Schutz', 'points' => 0]]];
+    $view = ArmoryView::variables($data, []);
+    $check(array_column($view['talentTrees'], 'iconUrl') === [$url, null, null], 'talent trees: icon url per tree');
+    $panels = $tpl->render('wcf', '__lootAndOrderArmoryPanels', ['armory' => $data] + $view);
+    $check(substr_count($panels, '<img src="' . htmlspecialchars($url) . '"') === 1 && substr_count($panels, 'lootAndOrderGameIcon--none') === 2
+        && str_contains($panels, 'lootAndOrderArmory__talents') && preg_match('~<dt><span class="lootAndOrderGameIcon lootAndOrderGameIcon--none"[^>]*></span>Furor</dt>~', $panels) === 1,
+        'talent panel: 1 icon, 2 placeholders, icon directly in dt');
+
+    // 15) Gildenabgleich: Symbole aller 27 Spezialisierungen (25 Dateien), danach keine weitere Anfrage
+    $db->prepare("DELETE FROM wcf1_lootandorder_armory_image WHERE imageKey LIKE 'class-%' OR imageKey LIKE 'race-%' OR imageKey LIKE 'spec-%'")->execute();
+    $requests = [];
+    $status = GuildRosterSync::run($client);
+    $specRequests = array_values(array_filter($requests, static fn (string $r) => str_contains($r, 'playable-specialization')));
+    $downloads = array_values(array_filter($requests, static fn (string $r) => str_starts_with($r, 'render.')));
+    $check($status['result'] === GuildRosterSync::RESULT_OK && count($specRequests) === 27, 'sync: 27 specialization media requests');
+    $check(count($downloads) === 25 + 5 + 3, 'sync: 25 spec files, 5 class and 3 race icons downloaded');
+    $expectedSpecs = array_map(static fn (int $id) => "spec-{$id}", GameData::allSpecializationIDs());
+    sort($expectedSpecs);
+    $check($specRows() === $expectedSpecs, 'sync: 27 specialization icons stored');
+    $requests = [];
+    GuildRosterSync::run($client);
+    $check(array_values(array_filter($requests, static fn (string $r) => str_contains($r, 'media/'))) === [], 'sync again: no media request');
+
+    // 16) Spezialisierungs-Medien scheitern (HTTP 500): Status bleibt „ok“, nichts gespeichert
+    $db->prepare("DELETE FROM wcf1_lootandorder_armory_image WHERE imageKey LIKE 'class-%' OR imageKey LIKE 'race-%' OR imageKey LIKE 'spec-%'")->execute();
+    $mode['specError'] = true;
+    $status = GuildRosterSync::run($client);
+    $mode['specError'] = false;
+    $check($status['result'] === GuildRosterSync::RESULT_OK && $specRows() === [], 'sync: specialization media error does not change the status');
 } finally {
     $db->rollBackTransaction();
     if ($savedToken === null) {
