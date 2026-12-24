@@ -54,6 +54,8 @@ jobs:
         run: bash scripts/build-trophies.sh
       - name: Raid-Paket bauen
         run: bash scripts/build-raids.sh
+      - name: Winter-Paket bauen
+        run: bash scripts/build-winter.sh
       - name: Prüfsummen (SHA256SUMS)
         run: sha256sum -c --quiet SHA256SUMS
       - name: Release-Regeln
@@ -69,5 +71,6 @@ jobs:
             dist/applications/*.tar.gz
             dist/trophies/*.tar.gz
             dist/raids/*.tar.gz
+            dist/winter/*.tar.gz
           if-no-files-found: error
           retention-days: 30

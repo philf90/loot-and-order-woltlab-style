@@ -22,19 +22,21 @@ releases/
   trophies/<version>/SHA256SUMS
   raids/<version>/de.pf90.lootandorder.raids_v<version>.tar.gz                Raid-Paket (ab 0.1.0, docs/raids-package.md)
   raids/<version>/SHA256SUMS
+  winter/<version>/de.pf90.lootandorder.winter_v<version>.tar.gz              Winter-Paket (ab 0.1.0, docs/winter-package.md)
+  winter/<version>/SHA256SUMS
 ```
 
 Eine Version liegt dort, sobald ihr Stand in `main` ist (Workflow „Release“). Zusätzlich setzt der Workflow die Tags
-`style-v<version>`, `avatars-v<version>`, `roster-v<version>`, `applications-v<version>`, `trophies-v<version>` und `raids-v<version>`. Eine veröffentlichte Version wird nie geändert oder gelöscht.
+`style-v<version>`, `avatars-v<version>`, `roster-v<version>`, `applications-v<version>`, `trophies-v<version>`, `raids-v<version>` und `winter-v<version>`. Eine veröffentlichte Version wird nie geändert oder gelöscht.
 
 ## Ablauf für eine neue Version
 
 1. Änderung auf einem Branch; bei Änderungen am Paketinhalt die Version erhöhen (`src/release.conf` `LO_VERSION`,
    `LO_DATE` bzw. `packages/avatars/release.conf` `AV_VERSION`, `AV_DATE` bzw. `packages/roster/release.conf`
-   `RO_VERSION`, `RO_DATE`, `packages/applications/release.conf` `AP_VERSION`, `AP_DATE` bzw. `packages/trophies/release.conf` `TR_VERSION`, `TR_DATE` bzw. `packages/raids/release.conf` `RA_VERSION`, `RA_DATE`) und Versionshinweise schreiben (Stil: Überschrift `## <version>` in
+   `RO_VERSION`, `RO_DATE`, `packages/applications/release.conf` `AP_VERSION`, `AP_DATE` bzw. `packages/trophies/release.conf` `TR_VERSION`, `TR_DATE` bzw. `packages/raids/release.conf` `RA_VERSION`, `RA_DATE` bzw. `packages/winter/release.conf` `WI_VERSION`, `WI_DATE`) und Versionshinweise schreiben (Stil: Überschrift `## <version>` in
    `docs/release-notes.md`; Avatar-Paket: `## Versionshinweise <version>` in `docs/avatar-package.md`; Roster-Paket:
    `## Versionshinweise <version>` in `docs/roster-package.md`; Bewerbungs-Paket: `## Versionshinweise <version>` in
-   `docs/applications-package.md`; Trophäen-Paket: `## Versionshinweise <version>` in `docs/trophies-package.md`; Raid-Paket: `## Versionshinweise <version>` in `docs/raids-package.md`). Bei Paketen mit Update-Weg die `fromversion`-Anweisung in `package.xml.in` prüfen.
+   `docs/applications-package.md`; Trophäen-Paket: `## Versionshinweise <version>` in `docs/trophies-package.md`; Raid-Paket: `## Versionshinweise <version>` in `docs/raids-package.md`; Winter-Paket: `## Versionshinweise <version>` in `docs/winter-package.md`). Bei Paketen mit Update-Weg die `fromversion`-Anweisung in `package.xml.in` prüfen.
 2. Push → Workflow „CI“ prüft (unten); die gebauten Archive stehen 30 Tage als Artefakt `pakete-<commit>` am Lauf
    (für Tests auf der Testinstanz vor dem Merge).
 3. Pull Request nach `main`, Merge nur bei grüner CI.
@@ -47,7 +49,7 @@ Eine Version liegt dort, sobald ihr Stand in `main` ist (Workflow „Release“)
 | Workflow | Auslöser | Job | Prüft |
 |---|---|---|---|
 | CI (`.github/workflows/ci.yml`) | Push auf jeden Branch außer `main`; Pull Requests (aus Forks; für Branches dieses Repositorys zählt der Push-Lauf auf demselben Commit) | `lint` | `scripts/ci/lint.sh`: `bash -n`, `php -l`, `node --check`, Python-Syntax, JSON; keine `.env`-Dateien |
-| | | `build` | alle sechs Builds mit allen eingebauten Prüfungen (XSD 6.2.9, SCSS-Testkompilat mit scssphp 2.1.0 des Core, Archivregeln, Avatar-Logiktest, Bildregeln, Roster-Logiktest gegen die bereinigten API-Fixtures, Bewerbungs-Regeltest und SCSS-Testkompilat des Bewerbungs-Pakets, Sprachvariablen-Abdeckung, Trophäen-Katalog gegen Manifest, Roster-Bedingungen und Bild-Prüfsummen, Raid-Logiktest, SCSS-Testkompilat, JS-Syntax und Template-/Sprach-/Endpunkt-Prüfungen des Raid-Pakets); `SHA256SUMS` im Wurzelverzeichnis; Release-Regeln (`scripts/ci/releases.sh check`) |
+| | | `build` | alle sieben Builds mit allen eingebauten Prüfungen (XSD 6.2.9, SCSS-Testkompilat mit scssphp 2.1.0 des Core, Archivregeln, Avatar-Logiktest, Bildregeln, Roster-Logiktest gegen die bereinigten API-Fixtures, Bewerbungs-Regeltest und SCSS-Testkompilat des Bewerbungs-Pakets, Sprachvariablen-Abdeckung, Trophäen-Katalog gegen Manifest, Roster-Bedingungen und Bild-Prüfsummen, Raid-Logiktest, SCSS-Testkompilat, JS-Syntax und Template-/Sprach-/Endpunkt-Prüfungen des Raid-Pakets, Zeitraum-Logiktest, SCSS-Testkompilat und Grafik-Abgleich des Winter-Pakets); `SHA256SUMS` im Wurzelverzeichnis; Release-Regeln (`scripts/ci/releases.sh check`) |
 | Release (`.github/workflows/release.yml`) | Push auf `main`, manuell | `release` | wie oben, dann `releases.sh publish`, Commit, Tags |
 
 Release-Regeln (`scripts/ci/releases.sh`), geprüft gegen den veröffentlichten Stand auf `origin/main`:
