@@ -6,8 +6,8 @@ Version zu generieren“), Vorschau als Artefakt „Winter für Loot & Order“ 
 mit Vorlage „Winterlich“ umsetzen, Zeitraum passt, Logo bleibt schneefrei“. Quelle `packages/winter/`, Build
 `scripts/build-winter.sh`, Ausgabe `dist/winter/`.
 
-Stand: **0.1.1 gebaut und lokal getestet (2026-12-24).** 0.1.0 am selben Tag auf der Testinstanz installiert und geprüft
-(Abschnitt „0.1.0 auf der Testinstanz“). Nicht auf der Zielseite installiert, Abnahme durch den Inhaber offen.
+Stand: **0.1.1 gebaut und lokal getestet (2026-12-24).** Am selben Tag auf der Testinstanz installiert und
+geprüft (Abschnitte „0.1.0 …“ und „0.1.1 auf der Testinstanz“). Nicht auf der Zielseite installiert, Abnahme durch den Inhaber offen.
 
 ## Was das Paket tut
 
@@ -54,6 +54,16 @@ Freigabe des Inhabers (2026-12-24, wörtlich): „Ja, auf der Testinstanz instal
   Skriptfehler. ACP ohne Winter, Optionen mit den Vorgaben.
 - **Befund bei der Sichtprüfung der Bilder:** Auf Benutzerprofilen lag eine zweite Schneekante frei unter dem Profilkopf,
   behoben mit 0.1.1.
+
+## 0.1.1 auf der Testinstanz (2026-12-24)
+
+- **Update 0.1.0 → 0.1.1 (10:37:12–10:39:24 UTC):** gleiches Vorgehen, `step=success`, Paketliste 0.1.1 (Paket 22), keine
+  Seitenfehler. Archiv byte-gleich mit dem CI-Build.
+- **Prüfung derselben 38 Ansichten:** 36 ohne Befund. Zwei Meldungen (Forenthema, 1440 und 390 px: kein Schnee
+  gezeichnet) kamen von der Prüfung selbst: Der Link `action=firstNew` springt im inzwischen gelesenen Thema zum letzten
+  Beitrag, der Kopf ist weggescrollt und der Schneefall pausiert wie vorgesehen. Nachgeprüft: nach dem Zurückscrollen und
+  beim direkten Aufruf des Themas schneit es, bei beiden Breiten.
+- Profilseite im Bild geprüft: nur noch eine Schneekante, am oberen Rahmen.
 
 ## Versionshinweise 0.1.1 (2026-12-24)
 
