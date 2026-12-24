@@ -1,0 +1,153 @@
+// ---------------------------------------------------------------------------
+// Winter-Effekt (docs/winter-package.md). Alles hängt an html.loWinter; die Klasse setzt __lootAndOrderWinter.tpl nur im
+// eingestellten Zeitraum und nur im Stil „Loot & Order“. Reine Dekoration: Pseudo-Elemente, die der Stil 1.0.6 nicht
+// belegt, ohne Einfluss auf das Layout und ohne Klicks abzufangen. Das Logo bleibt frei (Entscheidung 2026-12-24).
+// Grafiken: scripts/generate-winter-assets.py; border-image mit festen Enden und nahtloser Mitte passt auf jede Breite.
+// Pfad relativ zum kompilierten Stylesheet (style/style-<id>.css).
+// ---------------------------------------------------------------------------
+
+$lo-winter-images: "../images/lootandorder/winter/";
+
+@mixin lo-winter-cap($image, $cap, $height, $top, $side) {
+	border: 0 solid transparent;
+	border-image: url("#{$lo-winter-images}#{$image}") 0 $cap fill / 0 #{$cap}px / 0 round;
+	box-sizing: border-box;
+	content: "";
+	height: $height;
+	left: $side;
+	pointer-events: none;
+	position: absolute;
+	right: $side;
+	top: $top;
+}
+
+@media screen {
+	.loWinter {
+		// Willkommensbanner: Schnee mit Eiszapfen
+		.box.loHero {
+			position: relative;
+
+			&::before {
+				@include lo-winter-cap("cap-ice.svg", 56, 46px, -23px, -4px);
+			}
+		}
+
+		// Seitenleiste: kleine Haube auf der Rahmenleiste, das Titelschild liegt davor
+		:is(.boxesSidebarLeft, .boxesSidebarRight) .box:not(.boxBorderless) {
+			position: relative;
+
+			&::before {
+				@include lo-winter-cap("cap-small.svg", 26, 20px, -13px, -2px);
+			}
+
+			// gespiegelt, damit benachbarte Boxen nicht gleich aussehen
+			&:nth-child(even)::before {
+				transform: scaleX(-1);
+			}
+		}
+
+		.pageHeaderContainer {
+			position: relative;
+		}
+	}
+
+	@include screen-lg {
+		.loWinter {
+			// Rahmen der Inhaltsfläche: Schnee mit Eiszapfen. Benutzerprofile haben zwei Flächen untereinander, die zweite
+			// schließt ohne obere Rahmenleiste an; dort hinge der Schnee in der Luft (gefunden auf der Testinstanz, 0.1.0)
+			.main > .layoutBoundary:not(.layoutBoundary ~ .layoutBoundary) {
+				position: relative;
+
+				&::before {
+					@include lo-winter-cap("cap-ice.svg", 56, 46px, -23px, -4px);
+				}
+			}
+
+			// Metallleiste des Hauptmenüs, zwischen den Kappen
+			.pageHeaderPanel::after {
+				@include lo-winter-cap("cap-small.svg", 26, 20px, -12px, 58px);
+
+				z-index: 1;
+			}
+
+			// Frostschleier über dem Kopfbild, hinter dem Logo
+			.pageHeaderFacade::before {
+				background: linear-gradient(rgba(150, 185, 225, 0.42), rgba(180, 205, 232, 0.2) 55%, rgba(180, 205, 232, 0));
+				content: "";
+				inset: 0;
+				pointer-events: none;
+				position: absolute;
+				z-index: -1;
+			}
+		}
+	}
+
+	// ab hier ist die Leiste schmaler als das Fenster (Stil: $lo-ornament-min-viewport)
+	@media (min-width: 1600px) {
+		.loWinter .pageHeaderPanel::after {
+			left: calc((100% - var(--wcfLayoutMaxWidth)) / 2 + 20px);
+			right: calc((100% - var(--wcfLayoutMaxWidth)) / 2 + 20px);
+		}
+	}
+
+	@include screen-md-down {
+		// Mobil sind Kopfbild und Logo ein einziges Pseudo-Element (Stil, _header.scss): Der Schleier liegt darüber und
+		// spart das Logo in der Mitte aus. Die fixierte 50-px-Leiste bleibt frei.
+		.loWinter .pageHeaderContainer::after {
+			background: linear-gradient(rgba(150, 185, 225, 0.42), rgba(180, 205, 232, 0.2) 55%, rgba(180, 205, 232, 0));
+			bottom: 0;
+			content: "";
+			left: 0;
+			-webkit-mask-image: radial-gradient(circle 95px at 50% 50%, transparent 65%, #000);
+			mask-image: radial-gradient(circle 95px at 50% 50%, transparent 65%, #000);
+			pointer-events: none;
+			position: absolute;
+			right: 0;
+			top: 50px;
+		}
+	}
+}
+
+// Schneefall (js/lootandorder/winter.js): Zeichenfläche im Kopfbereich und Schalter für Besucher (WCAG 2.2.2)
+.loWinterSnow {
+	left: 0;
+	pointer-events: none;
+	position: absolute;
+	top: 0;
+	z-index: 5;
+}
+
+.loWinterToggle {
+	background-color: rgba(16, 14, 13, 0.85);
+	border: 1px solid #b9b2a8;
+	border-radius: 4px;
+	color: #f3e9d8;
+	cursor: pointer;
+	font-size: 13px;
+	line-height: 1;
+	min-height: 32px;
+	padding: 0 12px;
+	position: absolute;
+	z-index: 6;
+
+	&:hover {
+		border-color: #e9a52b;
+	}
+
+	@include screen-lg {
+		right: max(16px, calc((100% - var(--wcfLayoutMaxWidth)) / 2 + 36px));
+		top: 12px;
+	}
+
+	@include screen-md-down {
+		bottom: 8px;
+		right: 8px;
+	}
+}
+
+@media print {
+	.loWinterSnow,
+	.loWinterToggle {
+		display: none;
+	}
+}

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- headIncludeJavaScript wird im Kopf jeder Frontend-Seite eingebunden (headInclude.tpl, 6.2.9), nicht im ACP -->
+<data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/templateListener.xsd">
+	<import>
+		<templatelistener name="lootAndOrderWinter">
+			<environment>user</environment>
+			<templatename>headIncludeJavaScript</templatename>
+			<eventname>javascriptInclude</eventname>
+			<templatecode><![CDATA[{if $__wcf->getLootAndOrderWinterHandler()->isActive()}{include file='__lootAndOrderWinter'}{/if}]]></templatecode>
+		</templatelistener>
+	</import>
+</data>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ACP-Optionen unter „Loot & Order“ (Kategorie aus dem Roster-Paket). Zeitraum ohne Jahr, damit er jährlich gilt; der
+     Optionstyp „date“ des Core verlangt ein Jahr, daher Text mit Prüfmuster TT.MM. -->
+<data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/option.xsd">
+	<import>
+		<categories>
+			<category name="lootandorder.winter">
+				<parent>lootandorder</parent>
+				<showorder>9</showorder>
+			</category>
+		</categories>
+		<options>
+			<option name="lootandorder_winter_enable">
+				<categoryname>lootandorder.winter</categoryname>
+				<optiontype>boolean</optiontype>
+				<defaultvalue>1</defaultvalue>
+				<enableoptions>lootandorder_winter_from,lootandorder_winter_to</enableoptions>
+				<showorder>1</showorder>
+			</option>
+			<option name="lootandorder_winter_from">
+				<categoryname>lootandorder.winter</categoryname>
+				<optiontype>text</optiontype>
+				<defaultvalue>01.12.</defaultvalue>
+				<validationpattern>^(0[1-9]|[12][0-9]|3[01])\.(0[1-9]|1[0-2])\.$</validationpattern>
+				<showorder>2</showorder>
+			</option>
+			<option name="lootandorder_winter_to">
+				<categoryname>lootandorder.winter</categoryname>
+				<optiontype>text</optiontype>
+				<defaultvalue>06.01.</defaultvalue>
+				<validationpattern>^(0[1-9]|[12][0-9]|3[01])\.(0[1-9]|1[0-2])\.$</validationpattern>
+				<showorder>3</showorder>
+			</option>
+		</options>
+	</import>
+</data>

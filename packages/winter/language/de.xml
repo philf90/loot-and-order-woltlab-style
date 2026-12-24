@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<language xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/language.xsd" languagecode="de" languagename="Deutsch">
+	<import>
+		<category name="wcf.acp.option">
+			<item name="wcf.acp.option.category.lootandorder.winter"><![CDATA[Winter]]></item>
+			<item name="wcf.acp.option.category.lootandorder.winter.description"><![CDATA[Schneehauben, Eiszapfen, Frostschleier und Schneefall im Kopfbild. Wirkt nur im Stil „Loot & Order“.]]></item>
+			<item name="wcf.acp.option.lootandorder_winter_enable"><![CDATA[Winter-Effekt aktivieren]]></item>
+			<item name="wcf.acp.option.lootandorder_winter_enable.description"><![CDATA[Der Effekt erscheint jedes Jahr automatisch im angegebenen Zeitraum.]]></item>
+			<item name="wcf.acp.option.lootandorder_winter_from"><![CDATA[Erster Tag]]></item>
+			<item name="wcf.acp.option.lootandorder_winter_from.description"><![CDATA[Tag und Monat im Format TT.MM., zum Beispiel 01.12.]]></item>
+			<item name="wcf.acp.option.lootandorder_winter_to"><![CDATA[Letzter Tag]]></item>
+			<item name="wcf.acp.option.lootandorder_winter_to.description"><![CDATA[Tag und Monat im Format TT.MM., einschließlich. Liegt er vor dem ersten Tag, reicht der Zeitraum über den Jahreswechsel. Es gilt die Zeitzone der Website.]]></item>
+		</category>
+		<category name="wcf.lootandorder">
+			<item name="wcf.lootandorder.winter.snow.stop"><![CDATA[Schneefall aus]]></item>
+			<item name="wcf.lootandorder.winter.snow.start"><![CDATA[Schneefall an]]></item>
+		</category>
+	</import>
+</language>

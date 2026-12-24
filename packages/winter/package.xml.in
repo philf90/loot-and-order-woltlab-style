@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Winter-Effekt über dem Stil „Loot & Order“ (Entscheidungen des Inhabers 2026-12-24, docs/winter-package.md).
+     Ändert weder den Stil noch Dateien des Core; nach der Deinstallation bleibt nichts zurück. -->
+<package name="@@WI_PACKAGE@@" xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/package.xsd">
+	<packageinformation>
+		<packagename><![CDATA[@@WI_NAME@@]]></packagename>
+		<packagedescription><![CDATA[Schneehauben, Eiszapfen, Frostschleier und Schneefall im Kopfbild über dem Stil „Loot & Order“, jedes Jahr automatisch in einem einstellbaren Zeitraum.]]></packagedescription>
+		<packagedescription language="en"><![CDATA[Snow caps, icicles, a frosty veil and snowfall in the header on top of the “Loot & Order” style, every year automatically within a configurable period.]]></packagedescription>
+		<version>@@WI_VERSION@@</version>
+		<date>@@WI_DATE@@</date>
+		<license><![CDATA[MIT (LICENSE)]]></license>
+	</packageinformation>
+	<authorinformation>
+		<author><![CDATA[@@WI_AUTHOR@@]]></author>
+	</authorinformation>
+	<requiredpackages>
+		<requiredpackage minversion="6.2.9">com.woltlab.wcf</requiredpackage>
+		<!-- liefert die Optionskategorie „Loot & Order“ (lootandorder), unter der die Einstellungen stehen -->
+		<requiredpackage minversion="0.20.0">de.pf90.lootandorder.roster</requiredpackage>
+	</requiredpackages>
+	<excludedpackages>
+		<excludedpackage version="7.0.0 Alpha 1">com.woltlab.wcf</excludedpackage>
+	</excludedpackages>
+	<instructions type="install">
+		<instruction type="file">files.tar</instruction>
+		<instruction type="template">templates.tar</instruction>
+		<instruction type="language">language/*.xml</instruction>
+		<instruction type="option">option.xml</instruction>
+		<instruction type="coreObject">coreObject.xml</instruction>
+		<instruction type="templateListener">templateListener.xml</instruction>
+	</instructions>
+	<instructions type="update" fromversion="0.*">
+		<instruction type="file">files.tar</instruction>
+		<instruction type="template">templates.tar</instruction>
+		<instruction type="language">language/*.xml</instruction>
+		<instruction type="option">option.xml</instruction>
+		<instruction type="coreObject">coreObject.xml</instruction>
+		<instruction type="templateListener">templateListener.xml</instruction>
+	</instructions>
+</package>
