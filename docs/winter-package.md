@@ -6,8 +6,8 @@ Version zu generieren“), Vorschau als Artefakt „Winter für Loot & Order“ 
 mit Vorlage „Winterlich“ umsetzen, Zeitraum passt, Logo bleibt schneefrei“. Quelle `packages/winter/`, Build
 `scripts/build-winter.sh`, Ausgabe `dist/winter/`.
 
-Stand: **0.1.1 gebaut und lokal getestet (2026-12-24).** Am selben Tag auf der Testinstanz installiert und
-geprüft (Abschnitte „0.1.0 …“ und „0.1.1 auf der Testinstanz“). Nicht auf der Zielseite installiert, Abnahme durch den Inhaber offen.
+Stand: **0.1.1 veröffentlicht (2026-12-24, PR #58, `releases/winter/0.1.1/`, Tag `winter-v0.1.1`) und auf der Zielseite
+installiert** (Abschnitt „0.1.1 auf der Zielseite“). Sichtprüfung durch den Inhaber offen.
 
 ## Was das Paket tut
 
@@ -54,6 +54,18 @@ Freigabe des Inhabers (2026-12-24, wörtlich): „Ja, auf der Testinstanz instal
   Skriptfehler. ACP ohne Winter, Optionen mit den Vorgaben.
 - **Befund bei der Sichtprüfung der Bilder:** Auf Benutzerprofilen lag eine zweite Schneekante frei unter dem Profilkopf,
   behoben mit 0.1.1.
+
+## 0.1.1 auf der Zielseite (2026-12-24)
+
+Freigabe des Inhabers (2026-12-24, wörtlich): „Ja, auf der Zielseite installieren und prüfen“.
+
+- **Vorher, nur lesend:** Core 6.2.10, Stil 1.0.6, Roster 0.20.0, Wartungsmodus aus.
+- **Installation (10:51:26–10:53:36 UTC):** Archiv aus `releases/winter/0.1.1/` (SHA-256 `bd1298c5…3e00`), Anmeldung
+  `lao_bot`, POST-Abstand 20 s; `step=success`, Paket 18, keine Seitenfehler.
+- **Prüfung, nur lesend (außer der Anmeldung):** 36 von 36 Ansichten ohne Befund bei 1440 und 390 px, je als Gast und als
+  `lao_bot`: Startseite, Artikel, Roster, Berufe, Rezepte, Forum, Kalender, Thema, Profil. Bilder durchgesehen. ACP ohne
+  Winter, Optionen mit den Vorgaben.
+- **Nicht geprüft:** Raid-Terminseite (kein Termin im Kalender verlinkt; auf der Testinstanz geprüft).
 
 ## 0.1.1 auf der Testinstanz (2026-12-24)
 
