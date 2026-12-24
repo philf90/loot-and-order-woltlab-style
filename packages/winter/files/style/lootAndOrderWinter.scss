@@ -53,8 +53,9 @@ $lo-winter-images: "../images/lootandorder/winter/";
 
 	@include screen-lg {
 		.loWinter {
-			// Rahmen der Inhaltsfläche: Schnee mit Eiszapfen
-			.main > .layoutBoundary {
+			// Rahmen der Inhaltsfläche: Schnee mit Eiszapfen. Benutzerprofile haben zwei Flächen untereinander, die zweite
+			// schließt ohne obere Rahmenleiste an; dort hinge der Schnee in der Luft (gefunden auf der Testinstanz, 0.1.0)
+			.main > .layoutBoundary:not(.layoutBoundary ~ .layoutBoundary) {
 				position: relative;
 
 				&::before {

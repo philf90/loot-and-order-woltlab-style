@@ -6,8 +6,8 @@ Version zu generieren“), Vorschau als Artefakt „Winter für Loot & Order“ 
 mit Vorlage „Winterlich“ umsetzen, Zeitraum passt, Logo bleibt schneefrei“. Quelle `packages/winter/`, Build
 `scripts/build-winter.sh`, Ausgabe `dist/winter/`.
 
-Stand: **0.1.0 gebaut und lokal getestet (2026-12-24).** Nicht auf der Testinstanz und nicht auf der Zielseite
-installiert, Abnahme durch den Inhaber offen.
+Stand: **0.1.1 gebaut und lokal getestet (2026-12-24).** 0.1.0 am selben Tag auf der Testinstanz installiert und geprüft
+(Abschnitt „0.1.0 auf der Testinstanz“). Nicht auf der Zielseite installiert, Abnahme durch den Inhaber offen.
 
 ## Was das Paket tut
 
@@ -42,6 +42,29 @@ installiert, Abnahme durch den Inhaber offen.
   `.main > .layoutBoundary` und `.pageHeaderFacade` sowie `::after` an `.pageHeaderPanel` und (mobil)
   `.pageHeaderContainer` nicht selbst verwenden, sonst überschreiben sie sich.
 
+## 0.1.0 auf der Testinstanz (2026-12-24)
+
+Freigabe des Inhabers (2026-12-24, wörtlich): „Ja, auf der Testinstanz installieren und prüfen“.
+
+- **Installation (10:32:15–10:34:27 UTC):** Konto `claude_test`, POST-Abstand 20 s, `step=success`, Paket 22, keine
+  Seitenfehler, keine POST-Antwort 403 oder 5xx. Die Instanz meldet WoltLab Suite 6.2.10, nicht 6.2.9.
+- **Prüfung, nur lesend (außer der Anmeldung):** 38 von 38 Ansichten ohne Befund bei 1440 und 390 px, als Gast und als
+  `claude_test`: Startseite, Artikel, Roster, Berufe, Rezepte, Forum, Kategorie, Thema, Kalender, Raid-Termin, Profil.
+  Geprüft: Layout mit und ohne Effekt gleich, kein seitliches Scrollen, kein Link vom Schalter verdeckt, keine
+  Skriptfehler. ACP ohne Winter, Optionen mit den Vorgaben.
+- **Befund bei der Sichtprüfung der Bilder:** Auf Benutzerprofilen lag eine zweite Schneekante frei unter dem Profilkopf,
+  behoben mit 0.1.1.
+
+## Versionshinweise 0.1.1 (2026-12-24)
+
+- Benutzerprofile: Schnee nur noch auf der ersten Inhaltsfläche. Profile haben zwei Flächen untereinander, die zweite
+  hat keine obere Rahmenleiste.
+
+Paket 9294 Byte, SHA-256 `bd1298c5fe33ee4b7cacaa4baec0e96c29c6bb203c918a3072d05ef3cbae3e00`.
+
+Tests (lokal, 2026-12-24): Update 0.1.0 → 0.1.1 `step=success`; `tests/winter/e2e-local.cjs` 51/51. Die neue Prüfung
+„Profil“ schlägt mit 0.1.0 fehl und besteht mit 0.1.1.
+
 ## Versionshinweise 0.1.0 (2026-12-24)
 
 Erste Version. Paket 9202 Byte, SHA-256 `5d6c16afdd74fcfdf9c8bbc297c131ae327f4b3699c00a892de8f9bad8b78df2`.
@@ -65,5 +88,3 @@ Core 6.2.9 (`scripts/testenv/`), Stil 1.0.6, Roster 0.20.0, Chromium.
 ### Nicht geprüft
 
 - Firefox und Safari/WebKit (in dieser Umgebung nicht installiert), echte Mobilgeräte.
-- Installiertes Paket zusammen mit Forum und Kalender (lokal nicht vorhanden).
-- Update-Weg: Es gibt noch keine Vorversion.

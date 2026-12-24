@@ -143,6 +143,13 @@ async function acp(browser) {
   }
   check('Optionen: Vorgaben wieder aktiv', await isWinter(guest));
 
+  // Benutzerprofil: zwei Inhaltsflächen, nur die erste hat eine obere Rahmenleiste
+  await guest.setViewportSize({ width: 1440, height: 900 });
+  await isWinter(guest, `${BASE}/index.php?user/1/`);
+  const areas = await guest.evaluate(() => [...document.querySelectorAll('.main > .layoutBoundary')]
+    .map((e) => getComputedStyle(e, '::before').borderImageSource.includes('.svg')));
+  check('Profil: Schnee nur auf der ersten Inhaltsfläche', areas.join() === 'true,false', areas.join());
+
   // angemeldet: Benutzermenü liegt über dem Schnee
   check('Angemeldet: aktiv', await isWinter(page));
   await page.locator('#topMenu .userPanelItems > li > a, .userPanel .userPanelItems a').first().click();
