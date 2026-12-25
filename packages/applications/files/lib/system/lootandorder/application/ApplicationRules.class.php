@@ -79,18 +79,21 @@ final class ApplicationRules
         return \bin2hex(\random_bytes(self::TOKEN_BYTES));
     }
 
-    public static function isTokenFormat(string $token): bool
+    public static function isTokenFormat(#[\SensitiveParameter] string $token): bool
     {
         return \strlen($token) === 2 * self::TOKEN_BYTES && \ctype_xdigit($token) && \strtolower($token) === $token;
     }
 
-    public static function hashToken(string $token): string
+    public static function hashToken(#[\SensitiveParameter] string $token): string
     {
         return \hash('sha256', $token);
     }
 
-    public static function hashAccount(string $region, string $accountID, string $secret): string
-    {
+    public static function hashAccount(
+        string $region,
+        #[\SensitiveParameter] string $accountID,
+        #[\SensitiveParameter] string $secret
+    ): string {
         if ($secret === '') {
             throw new \InvalidArgumentException('empty secret');
         }

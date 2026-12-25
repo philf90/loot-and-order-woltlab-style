@@ -47,12 +47,12 @@ final class ApplicationService
      */
     public const SESSION_CLAIM = 'de.pf90.lootandorder.applications.claim';
 
-    public static function hashAccount(string $accountID): string
+    public static function hashAccount(#[\SensitiveParameter] string $accountID): string
     {
         return ApplicationRules::hashAccount(BlizzardApiClient::getRegion(), $accountID, \SIGNATURE_SECRET);
     }
 
-    public static function findByToken(string $token): ?Application
+    public static function findByToken(#[\SensitiveParameter] string $token): ?Application
     {
         if (!ApplicationRules::isTokenFormat($token)) {
             return null;

@@ -366,7 +366,7 @@ final class BlizzardApiClient
      * Kontoübersicht `/profile/user/wow` mit dem Token des Benutzers (Scope `wow.profile`); null bei 404
      * (Konto ohne Charaktere in diesem Namespace).
      */
-    public function getUserAccountProfile(string $userAccessToken): ?array
+    public function getUserAccountProfile(#[\SensitiveParameter] string $userAccessToken): ?array
     {
         return $this->get('/profile/user/wow', self::getProfileNamespace(), $userAccessToken);
     }
@@ -374,7 +374,7 @@ final class BlizzardApiClient
     /**
      * Konto-Information `https://oauth.battle.net/userinfo` (Scope `openid`): `sub`/`id`, `battletag`.
      */
-    public function getUserInfo(string $userAccessToken): array
+    public function getUserInfo(#[\SensitiveParameter] string $userAccessToken): array
     {
         $data = $this->request(new Request('GET', self::OAUTH_HOST . '/userinfo', [
             'Accept' => 'application/json',
@@ -392,7 +392,7 @@ final class BlizzardApiClient
         return $this->get($path, $namespace, $this->getAppToken());
     }
 
-    private function get(string $path, string $namespace, string $accessToken): ?array
+    private function get(string $path, string $namespace, #[\SensitiveParameter] string $accessToken): ?array
     {
         return $this->request($this->buildGet($path, $namespace, $accessToken));
     }
@@ -401,8 +401,12 @@ final class BlizzardApiClient
      * GET-Anfrage mit Namespace. Ohne `locale` liefert die API jeden Text als Objekt mit allen Sprachen
      * (`{"de_DE": …, "en_US": …}`); mit `locale` als einfachen Text (geprüft 2026-12-10, profile-forever-eu).
      */
-    private function buildGet(string $path, string $namespace, string $accessToken, ?string $locale = null): Request
-    {
+    private function buildGet(
+        string $path,
+        string $namespace,
+        #[\SensitiveParameter] string $accessToken,
+        ?string $locale = null
+    ): Request {
         $query = ['namespace' => $namespace];
         if ($locale !== null) {
             if (!\preg_match('~^[a-z]{2}_[A-Z]{2}$~', $locale)) {
@@ -552,12 +556,16 @@ final class BlizzardApiClient
         ), 0, $reason instanceof \Throwable ? $reason : null);
     }
 
+    /**
+     * JSON der Antwort. Bei ungültigem JSON ohne die Exception des Core als Vorgänger: Ihre Meldung und ihre Aufrufkette
+     * enthalten den Anfang der Antwort, bei der Token-Anfrage also das Token (ab 0.20.1).
+     */
     private function decode(ResponseInterface $response, Request $request): ?array
     {
         try {
             $data = JSON::decode((string)$response->getBody(), true);
-        } catch (\Throwable $e) {
-            throw new BlizzardApiException('Invalid JSON from ' . $request->getUri()->withQuery(''), 0, $e);
+        } catch (\Throwable) {
+            throw new BlizzardApiException('Invalid JSON from ' . $request->getUri()->withQuery(''));
         }
 
         return \is_array($data) ? $data : null;

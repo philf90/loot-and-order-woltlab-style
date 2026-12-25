@@ -57,7 +57,7 @@ final class LootAndOrderBattleNetAction extends AbstractOauth2AuthAction
     }
 
     #[\Override]
-    protected function getUser(array $accessToken): OauthUser
+    protected function getUser(#[\SensitiveParameter] array $accessToken): OauthUser
     {
         $userInfo = $this->getApiClient()->getUserInfo($accessToken['access_token']);
         $accountID = self::getAccountID($userInfo);

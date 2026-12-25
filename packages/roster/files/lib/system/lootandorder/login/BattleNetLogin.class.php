@@ -160,7 +160,7 @@ final class BattleNetLogin
      * Inhalt (Payload) eines `id_token` (JWT) ohne Prüfung der Signatur, nur für die Erfassung der Feldnamen (4.8).
      * Gibt null zurück, wenn der Wert kein JWT mit JSON-Objekt als Inhalt ist.
      */
-    public static function decodeIdTokenPayload(mixed $idToken): ?array
+    public static function decodeIdTokenPayload(#[\SensitiveParameter] mixed $idToken): ?array
     {
         if (!\is_string($idToken) || \substr_count($idToken, '.') !== 2) {
             return null;

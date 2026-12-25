@@ -88,7 +88,12 @@ trait TBattleNetOauth
             $this->validateState($auth2Success);
         }
 
-        $parsed = JSON::decode((string)$response->getBody());
+        try {
+            $parsed = JSON::decode((string)$response->getBody());
+        } catch (\Throwable) {
+            // ohne Vorgänger: Meldung und Aufrufkette des Core enthalten den Anfang der Antwort und damit das Token
+            throw new \Exception('Access token response is not valid JSON.');
+        }
         if (!empty($parsed['error'])) {
             throw new \Exception(\sprintf("Access token response indicates an error: '%s'", $parsed['error']));
         }
@@ -129,7 +134,7 @@ trait TBattleNetOauth
      *
      * @return array{characters: list<array>, wowAccountCount: int}
      */
-    protected function readAccountProfile(string $userAccessToken): array
+    protected function readAccountProfile(#[\SensitiveParameter] string $userAccessToken): array
     {
         $accountProfile = $this->getApiClient()->getUserAccountProfile($userAccessToken);
         $characters = $accountProfile === null ? [] : CharacterData::fromAccountProfile($accountProfile);

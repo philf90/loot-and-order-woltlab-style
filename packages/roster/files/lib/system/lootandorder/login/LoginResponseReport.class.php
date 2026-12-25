@@ -28,8 +28,12 @@ final class LoginResponseReport
      * @param array|null $idTokenPayload Inhalt des id_token (BattleNetLogin::decodeIdTokenPayload()), null = keiner
      * @param bool $idTokenPresent ob die Token-Antwort ein Feld `id_token` hatte
      */
-    public static function save(array $userInfo, ?array $idTokenPayload, bool $idTokenPresent, int $time): void
-    {
+    public static function save(
+        array $userInfo,
+        #[\SensitiveParameter] ?array $idTokenPayload,
+        bool $idTokenPresent,
+        int $time
+    ): void {
         RegistryHandler::getInstance()->set(
             self::REGISTRY_PACKAGE,
             self::REGISTRY_KEY,
@@ -42,8 +46,12 @@ final class LoginResponseReport
      *
      * @return array{time: int, userInfo: array, idTokenPresent: bool, idToken: ?array, emailFields: list<string>}
      */
-    public static function build(array $userInfo, ?array $idTokenPayload, bool $idTokenPresent, int $time): array
-    {
+    public static function build(
+        array $userInfo,
+        #[\SensitiveParameter] ?array $idTokenPayload,
+        bool $idTokenPresent,
+        int $time
+    ): array {
         $userInfoShape = ResponseShape::describe($userInfo);
         $idTokenShape = $idTokenPayload === null ? null : ResponseShape::describe($idTokenPayload);
 

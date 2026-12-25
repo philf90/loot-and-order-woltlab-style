@@ -80,7 +80,7 @@ final class LootAndOrderBattleNetAuthAction extends AbstractOauth2AuthAction
     }
 
     #[\Override]
-    protected function getUser(array $accessToken): OauthUser
+    protected function getUser(#[\SensitiveParameter] array $accessToken): OauthUser
     {
         $userInfo = $this->getApiClient()->getUserInfo($accessToken['access_token']);
         // nur Feldnamen und Typen (4.8)

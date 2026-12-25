@@ -93,6 +93,7 @@ for f in "${PIPS[@]}"; do xmllint --noout --schema "$XSD_DIR/${f%.xml}.xsd" "$ST
 for f in "$STAGE"/package/language/*.xml; do xmllint --noout --schema "$XSD_DIR/language.xsd" "$f"; done
 find "$STAGE/files" -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
 php -l tests/applications/application-rules-test.php > /dev/null
+php tests/sensitive-parameters-test.php "$STAGE/files/lib" | tail -1
 php tests/applications/application-rules-test.php "$STAGE/files/lib" | tail -1
 
 python3 -I - "$STAGE" "$ROOT/packages/roster" <<'PY'
