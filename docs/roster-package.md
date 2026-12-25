@@ -7,7 +7,8 @@ Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster
 
 Stand: **0.20.1 (Etappe 1: Token nicht mehr im Fehlerprotokoll, Text zur Deinstallation) gebaut und lokal getestet
 (2026-12-25; Abschnitte „Versionshinweise 0.20.1“ und „Tests 0.20.1“) und auf der Testinstanz
-installiert (Abschnitt „0.20.1 auf der Testinstanz“); Abnahme offen, noch nicht veröffentlicht.** Davor: **0.20.0 (offizielle Symbole der Spezialisierungen überall, wo die Spezialisierung als Text steht; Wunsch des
+installiert (Abschnitt „0.20.1 auf der Testinstanz“); abgenommen am 2026-12-25; veröffentlicht mit dem Merge
+nach `main`.** Davor: **0.20.0 (offizielle Symbole der Spezialisierungen überall, wo die Spezialisierung als Text steht; Wunsch des
 Inhabers 2026-12-18) gebaut und lokal getestet (2026-12-18; Abschnitte „Versionshinweise 0.20.0“ und „Tests 0.20.0“)
 und auf der Testinstanz installiert und lesend geprüft (2026-12-18; Abschnitt „0.20.0 auf der Testinstanz“); **vom
 Inhaber abgenommen am 2026-12-18** („Abgenommen, PR öffnen, beobachten und mergen wenn grün“); Veröffentlichung von
@@ -241,8 +242,10 @@ Commits `acb6c1b` (Prüfsummen in den Versionshinweisen).
 
 - **A3 bestätigt:** Beim Öffnen der einzigen Bewerbung sank die Zahl offener Benachrichtigungen des Testkontos von 5 auf 3.
 - **Fehlerprotokoll:** im ACP nur eine Datei, vom 2026-12-11; seit dem Update kein neuer Eintrag.
-- **Nicht geprüft:** Bewerbungsformular mit dem neuen Datenschutzhinweis und Statusseite (brauchen eine echte Anmeldung
-  mit Battle.net); Lauf des Bewerbungs-Cronjobs mit 0.3.1 (letzter Lauf 17:05:32 UTC, vor dem Update); ein echter Fehler
+- **Abnahme durch den Inhaber (2026-12-25, wörtlich):** „Link funktioniert, Etappe 1 abgenommen, PR mergen, Etappe 2
+  freigegeben“. Datenschutzhinweis per Bildschirmfoto bestätigt (iPhone, Bewerbungsseite vor der Anmeldung mit
+  Battle.net; er steht also nicht erst im Formular), Link zu den Regeln am Häkchen vom Inhaber geprüft.
+- **Nicht geprüft:** Statusseite (braucht eine echte Bewerbung); Lauf des Bewerbungs-Cronjobs mit 0.3.1 (letzter Lauf 17:05:32 UTC, vor dem Update); ein echter Fehler
   von Blizzard.
 
 ## 0.20.0 auf der Testinstanz (2026-12-18)

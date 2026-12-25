@@ -285,4 +285,5 @@ ersetzt E6 (jeder nur die eigene Rolle) für diese Personen. Umsetzung in Etappe
   Spezialisierung. Ob sich eine fehlende Zusage für ein anderes Mitglied eintragen lässt („ergänzen“), ist noch offen.
 
 **Stand:** Etappe 1 freigegeben (2026-12-25), umgesetzt, lokal getestet und auf der
-Testinstanz installiert: Roster 0.20.1, Bewerbungen 0.3.1. Abnahme offen.
+Testinstanz installiert: Roster 0.20.1, Bewerbungen 0.3.1. Abgenommen am 2026-12-25; Etappe 2 am selben Tag
+freigegeben.
