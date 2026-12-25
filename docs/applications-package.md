@@ -6,7 +6,8 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
 Stand: **0.3.1 (Etappe 1: Benachrichtigungen, 30-Tage-Regel für jeden Status, Texte, Datenschutzhinweis) gebaut und lokal
-getestet (2026-12-25; Abschnitte „Versionshinweise 0.3.1“ und „Tests 0.3.1“); noch nicht veröffentlicht.** Davor: **0.3.0 („Konto mit Battle.net anlegen“ auf der Statusseite angenommener Bewerbungen, E7) gebaut und lokal
+getestet (2026-12-25; Abschnitte „Versionshinweise 0.3.1“ und „Tests 0.3.1“) und auf der Testinstanz
+installiert (`docs/roster-package.md` „0.20.1 auf der Testinstanz“); Abnahme offen, noch nicht veröffentlicht.** Davor: **0.3.0 („Konto mit Battle.net anlegen“ auf der Statusseite angenommener Bewerbungen, E7) gebaut und lokal
 getestet (2026-12-13; Abschnitte „Versionshinweise 0.3.0“ und „Tests 0.3.0“), braucht Roster 0.16.0; auf der
 Testinstanz installiert (2026-12-13, Update von Paket 19; Abschnitt „0.3.0 auf der Testinstanz“), vom Inhaber
 abgenommen (2026-12-13, mit Roster 0.16.2: „Abgenommen. PR öffnen, beobachten und mergen wenn grün“), veröffentlicht (PR #30,

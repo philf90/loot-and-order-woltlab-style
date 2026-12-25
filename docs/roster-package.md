@@ -6,8 +6,8 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
 Stand: **0.20.1 (Etappe 1: Token nicht mehr im Fehlerprotokoll, Text zur Deinstallation) gebaut und lokal getestet
-(2026-12-25; Abschnitte „Versionshinweise 0.20.1“ und „Tests 0.20.1“); noch nicht auf der Testinstanz, noch nicht
-veröffentlicht.** Davor: **0.20.0 (offizielle Symbole der Spezialisierungen überall, wo die Spezialisierung als Text steht; Wunsch des
+(2026-12-25; Abschnitte „Versionshinweise 0.20.1“ und „Tests 0.20.1“) und auf der Testinstanz
+installiert (Abschnitt „0.20.1 auf der Testinstanz“); Abnahme offen, noch nicht veröffentlicht.** Davor: **0.20.0 (offizielle Symbole der Spezialisierungen überall, wo die Spezialisierung als Text steht; Wunsch des
 Inhabers 2026-12-18) gebaut und lokal getestet (2026-12-18; Abschnitte „Versionshinweise 0.20.0“ und „Tests 0.20.0“)
 und auf der Testinstanz installiert und lesend geprüft (2026-12-18; Abschnitt „0.20.0 auf der Testinstanz“); **vom
 Inhaber abgenommen am 2026-12-18** („Abgenommen, PR öffnen, beobachten und mergen wenn grün“); Veröffentlichung von
@@ -225,6 +225,25 @@ aufgetreten, sie sind nur lokal belegt.
     auf der Zielseite noch nicht, daher dort nicht geprüft.
 - Keine Option geändert; Wartungsmodus nicht berührt.
 - **Nicht geprüft:** „Meine Charaktere“, Raid-Aufstellung (keine Termine), englische Anzeige.
+
+## 0.20.1 auf der Testinstanz (2026-12-25)
+
+Freigabe des Inhabers (2026-12-25): „Zu 2: ja“ auf die Frage, ob Roster 0.20.1 und Bewerbungen 0.3.1 auf der Testinstanz
+installiert werden dürfen. Konto `claude_test`, `LO_POST_GAP_MS=20000`. Beide Archive byte-gleich mit dem CI-Build des
+Commits `acb6c1b` (Prüfsummen in den Versionshinweisen).
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 17:05 | Paketliste, nur lesend | Roster 0.20.0 (18), Bewerbungen 0.3.0 (19), Trophäen 0.1.0, Raids 0.2.1, Winter 0.1.2; **Core 6.2.10** (lokal getestet mit 6.2.9) |
+| 17:05:38–17:07:48 | Update Paket 18: 0.20.0 → 0.20.1 | `step=success`, Paketliste 0.20.1, 0 Seitenfehler |
+| 17:08–17:10:19 | Update Paket 19: 0.3.0 → 0.3.1 | `step=success`, Paketliste 0.3.1, 0 Seitenfehler |
+| 17:10–17:13 | Nachkontrolle, nach der Anmeldung nur GET | Startseite, Gilden-Roster, Bewerbungsseite, Liste und Detailseite 200; 0 Skript- und HTTP-Fehler; neuer Text zur Deinstallation im ACP; Option „Link zu den Regeln“ vorhanden (leer); kein eigener Datenschutzhinweis im ACP, der Standardtext gilt |
+
+- **A3 bestätigt:** Beim Öffnen der einzigen Bewerbung sank die Zahl offener Benachrichtigungen des Testkontos von 5 auf 3.
+- **Fehlerprotokoll:** im ACP nur eine Datei, vom 2026-12-11; seit dem Update kein neuer Eintrag.
+- **Nicht geprüft:** Bewerbungsformular mit dem neuen Datenschutzhinweis und Statusseite (brauchen eine echte Anmeldung
+  mit Battle.net); Lauf des Bewerbungs-Cronjobs mit 0.3.1 (letzter Lauf 17:05:32 UTC, vor dem Update); ein echter Fehler
+  von Blizzard.
 
 ## 0.20.0 auf der Testinstanz (2026-12-18)
 
@@ -972,7 +991,7 @@ der Pakete mehr.
 | Raid-Paket 0.2.1 mit Roster 0.20.1 (`tests/raids/e2e-local.cjs`) | alle Prüfungen grün |
 | Deinstallation mit einem Konto, das nur Battle.net als Anmeldung hat | „Kennwort vergessen“ führt auf 404; nach dem Trennen unter „Drittanbieter“ im ACP legt „Kennwort vergessen“ den Schlüssel an und meldet den Versand (lokal ohne Mailserver, Zustellung nicht geprüft) |
 
-Nicht geprüft: Testinstanz und Zielseite; echter Fehler von Blizzard. Beim Absenden der ersten Testbewerbungen gingen
+Nicht geprüft: echter Fehler von Blizzard. Beim Absenden der ersten Testbewerbungen gingen
 zwei Abrufe mit erfundenem Token an Blizzard (Antwort 401) und ein Browseraufruf
 mit der Client-ID „dummy“ an die Anmeldeseite (401); danach war der Zugang der lokalen Instanz gesperrt.
 Weiter im Protokoll: die Adresse der Anfrage, die der Core immer schreibt. Beim Statuslink der Bewerbungen enthält sie

@@ -284,4 +284,5 @@ ersetzt E6 (jeder nur die eigene Rolle) für diese Personen. Umsetzung in Etappe
 - Vorher am echten Kalender prüfen: Zu- und Absagen speichert der Kalender, das Raid-Paket nur Charakter, Rolle und
   Spezialisierung. Ob sich eine fehlende Zusage für ein anderes Mitglied eintragen lässt („ergänzen“), ist noch offen.
 
-**Stand:** Etappe 1 freigegeben (2026-12-25), umgesetzt und lokal getestet: Roster 0.20.1, Bewerbungen 0.3.1.
+**Stand:** Etappe 1 freigegeben (2026-12-25), umgesetzt, lokal getestet und auf der
+Testinstanz installiert: Roster 0.20.1, Bewerbungen 0.3.1. Abnahme offen.
