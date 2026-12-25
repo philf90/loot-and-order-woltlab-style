@@ -60,7 +60,20 @@ jobs:
         run: sha256sum -c --quiet SHA256SUMS
       - name: Release-Regeln
         run: bash scripts/ci/releases.sh check
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      # eigener Schritt, weil der Upload darunter den Job nicht mehr rot macht
+      - name: Alle Pakete gebaut
+        run: |
+          fehlt=0
+          for d in dist dist/avatars dist/roster dist/applications dist/trophies dist/raids dist/winter; do
+            compgen -G "$d/*.tar.gz" > /dev/null || { echo "::error::kein Paket in $d"; fehlt=1; }
+          done
+          exit "$fehlt"
+      # Der Upload dient nur dem bequemen Testen vor dem Merge. Ein voller Artefakt-Speicher (2026-12-24) sagt nichts
+      # über die Pakete aus und darf den Job nicht scheitern lassen; der Schritt danach meldet ihn als Warnung.
+      - name: Pakete als Artefakt hochladen
+        id: upload
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pakete-${{ github.sha }}
           path: |
@@ -74,3 +87,6 @@ jobs:
             dist/winter/*.tar.gz
           if-no-files-found: error
           retention-days: 7
+      - name: Hinweis bei fehlendem Artefakt
+        if: steps.upload.outcome == 'failure'
+        run: echo "::warning::Artefakt nicht hochgeladen (Ursache im Schritt „Pakete als Artefakt hochladen“, z. B. voller Speicher). Builds und Prüfungen sind davon nicht betroffen."
