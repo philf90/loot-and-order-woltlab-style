@@ -111,7 +111,7 @@ Paketquelltext oder einem Diagnose-Listener feststellbar); Aktualisierung der Ü
   - Profil-Details mit 404: behalten und erneut versuchen, aber spätestens 30 Tage nach dem letzten erfolgreichen
     Abruf löschen (nicht den Charakter, nur die Details).
   - Charakter fehlt im Roster: nach z. B. zwei aufeinanderfolgenden erfolgreichen Roster-Abrufen löschen (Schutz gegen
-    fehlerhafte Teilantworten).
+    fehlerhafte Teilantworten). Ab Roster 0.21.0: zwei Abrufe mit mindestens sechs Stunden Abstand (F3).
   - Schlüssel ist die Blizzard-Charakter-ID, nicht der Name (Namensänderung, ID-Vergleich laut FAQ).
   - Ob `/status` auf Forever eine ID liefert: Community meldet den Endpunkt als funktionierend; Inhalt **offen**.
 - Die Formulierung „älter als 30 Tage aktualisieren **oder** löschen“ ist mehrdeutig → Entscheidung nötig (Abschnitt 6).

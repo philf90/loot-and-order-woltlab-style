@@ -36,10 +36,10 @@
 				<tbody>
 					{foreach from=$assignments item=row}
 						<tr>
-							<td><a href="{$row[character]->getFrontendLink()}">{$row[character]->getTitle()}</a></td>
+							<td>{if $row[character]->isInGuild()}<a href="{$row[character]->getFrontendLink()}">{$row[character]->getTitle()}</a>{else}{$row[character]->getTitle()}{/if}</td>
 							<td class="columnDigits">{#$row[character]->level}</td>
 							<td>{$row[character]->getClassName()}</td>
-							<td>{$row[character]->getGuildRankLabel()}</td>
+							<td>{if $row[character]->isInGuild()}{$row[character]->getGuildRankLabel()}{else}{lang}wcf.lootandorder.character.notInGuild{/lang} <span class="badge">{lang}wcf.acp.lootandorder.assign.suspended{/lang}</span>{/if}</td>
 							<td>{$row[username]}</td>
 							<td>{if $row[assignedByUsername] !== null}{$row[assignedByUsername]}{else}–{/if}</td>
 							<td>{time time=$row[time]}</td>

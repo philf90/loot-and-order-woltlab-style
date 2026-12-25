@@ -64,20 +64,9 @@ $check = static function (bool $ok, string $label) use (&$checks, &$failed): voi
 
 $statusKey = str_repeat('ab12', 10);
 $logFile = tempnam(sys_get_temp_dir(), 'lo-log-');
-/** Führt den Aufruf aus, protokolliert die erwartete Exception wie der Core und sucht die Werte im Protokoll. */
-$logged = static function (string $label, callable $call, string $frame) use ($check, $logFile, $statusKey): void {
-    file_put_contents($logFile, '');
-    try {
-        $call();
-        $check(false, "{$label}: exception expected");
-
-        return;
-    } catch (\Throwable $e) {
-        \wcf\functions\exception\logThrowable($e, $logFile);
-    }
-    $log = file_get_contents($logFile);
-    // sonst prüfte der Test einen anderen Fehler als gemeint
-    $check(str_contains($log, $frame), "{$label}: frame {$frame} in the log ({$e->getMessage()})");
+/** Sucht die Werte im Protokoll; $frame muss vorkommen, sonst prüfte der Test einen anderen Fehler als gemeint. */
+$scan = static function (string $label, string $log, string $frame) use ($check, $statusKey): void {
+    $check(str_contains($log, $frame), "{$label}: frame {$frame} in the log");
     foreach ([
         'user token' => USER_TOKEN,
         'app token' => APP_TOKEN,
@@ -89,6 +78,19 @@ $logged = static function (string $label, callable $call, string $frame) use ($c
         $count = substr_count($log, $value);
         $check($count === 0, "{$label}: {$what} {$count}x in the log");
     }
+};
+/** Führt den Aufruf aus, protokolliert die erwartete Exception wie der Core und prüft das Protokoll. */
+$logged = static function (string $label, callable $call, string $frame) use ($check, $logFile, $scan): void {
+    file_put_contents($logFile, '');
+    try {
+        $call();
+        $check(false, "{$label}: exception expected");
+
+        return;
+    } catch (\Throwable $e) {
+        \wcf\functions\exception\logThrowable($e, $logFile);
+    }
+    $scan("{$label} ({$e->getMessage()})", file_get_contents($logFile), $frame);
 };
 $httpClient = static fn (Response|\Throwable ...$responses): Client
     => new Client(['handler' => HandlerStack::create(new MockHandler($responses))]);
@@ -138,6 +140,14 @@ foreach ([LootAndOrderBattleNetAction::class, LootAndOrderBattleNetAuthAction::c
     }
     $action = new $class();
     (new ReflectionProperty($class, 'apiClient'))->setValue($action, $apiClient($userInfo, $unavailable));
+    if ($class === LootAndOrderBattleNetAuthAction::class) {
+        // ab 0.21.0 läuft die Anmeldung weiter; die Aktion schreibt den Fehler selbst ins Protokoll des Core
+        $coreLog = WCF_DIR . 'log/' . gmdate('Y-m-d', TIME_NOW) . '.txt';
+        $size = is_file($coreLog) ? filesize($coreLog) : 0;
+        $invoke($action, 'getUser', $token);
+        $scan("{$name} getUser, profile 503", (string)file_get_contents($coreLog, offset: $size), 'readAccountProfile');
+        continue;
+    }
     $logged("{$name} getUser, profile 503", static fn () => $invoke($action, 'getUser', $token), 'readAccountProfile');
 }
 

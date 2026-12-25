@@ -12,8 +12,11 @@ use wcf\util\JSON;
  *
  * Regeln (docs/guild-plugins-evaluation.md §2.6, Entscheidung 2026-12-09 „zu 2: ja“):
  * - Schlüssel ist die Blizzard-Charakter-ID.
- * - Ein Charakter verliert die Gildenzugehörigkeit erst, wenn er in zwei aufeinanderfolgenden erfolgreichen
- *   Roster-Abrufen fehlt. Ohne Zuordnung zu einem Benutzer wird er dann gelöscht (CharacterStore::deleteOrphans()).
+ * - Ein Charakter verliert die Gildenzugehörigkeit erst, wenn er in zwei Abrufen mit mindestens sechs Stunden Abstand
+ *   (CharacterStore::LEAVE_AFTER) fehlt und dazwischen in keinem vorkam. Ohne Zuordnung zu einem Benutzer wird er dann
+ *   gelöscht (CharacterStore::deleteOrphans()).
+ * - Fehlt mehr als die Hälfte der Gilde, wird niemand entfernt (RESULT_SHRUNK, Entscheidung F3 vom 2026-12-25). Hat
+ *   wirklich so viele die Gilde verlassen, bestätigt es ein Administrator in der ACP-Übersicht.
  * - Ein fehlgeschlagener, leerer oder unlesbarer Abruf ändert nichts (zählt nicht als „fehlt“).
  *
  * Der Status des letzten Abrufs liegt in der Registry (keine Charakterdaten, nur Zeit, Ergebnis und Anzahl).
@@ -27,6 +30,9 @@ use wcf\util\JSON;
 final class GuildRosterSync
 {
     public const RESULT_OK = 'ok';
+
+    /** ab 0.21.0: Mehr als die Hälfte fehlt; vorhandene Mitglieder aktualisiert, niemand entfernt. */
+    public const RESULT_SHRUNK = 'shrunk';
 
     public const RESULT_ERROR = 'error';
 
@@ -52,9 +58,11 @@ final class GuildRosterSync
     /**
      * Ruft das Roster ab und wendet es an. Fehler der API werden als Status gespeichert, nicht geworfen.
      *
-     * @return array{time: int, result: string, members: int, removed: int, lastSuccess: int, message: string}
+     * @param bool $confirmShrink Administrator bestätigt, dass mehr als die Hälfte der Gilde ausgetreten ist
+     * @return array{time: int, result: string, members: int, removed: int, missing: int, pending: int, guild: string,
+     *         lastSuccess: int, message: string}
      */
-    public static function run(?BlizzardApiClient $client = null): array
+    public static function run(?BlizzardApiClient $client = null, bool $confirmShrink = false): array
     {
         $slug = BlizzardApiClient::getGuildSlug();
         if ($slug === '') {
@@ -74,7 +82,7 @@ final class GuildRosterSync
             return self::saveStatus(self::RESULT_NOT_FOUND);
         }
 
-        $status = self::applyResponse($roster, BlizzardApiClient::getRegion(), \TIME_NOW);
+        $status = self::applyResponse($roster, BlizzardApiClient::getRegion(), \TIME_NOW, $slug, $confirmShrink);
         if ($status['result'] === self::RESULT_OK) {
             self::storeGameIcons($client, BlizzardApiClient::getRegion(), \TIME_NOW);
         }
@@ -117,9 +125,17 @@ final class GuildRosterSync
 
     /**
      * Wendet eine Roster-Antwort an (getrennt vom Abruf, damit sie mit Fixtures testbar ist).
+     *
+     * @param ?string $guildSlug eingestellte Gilde; weicht sie von der des letzten erfolgreichen Abgleichs ab, hat ein
+     *        Administrator die Gilde gewechselt, und die bisherigen Mitglieder zählen nicht als Schwund
      */
-    public static function applyResponse(array $roster, string $region, int $time): array
-    {
+    public static function applyResponse(
+        array $roster,
+        string $region,
+        int $time,
+        ?string $guildSlug = null,
+        bool $confirmShrink = false
+    ): array {
         $raw = $roster['members'] ?? null;
         $members = \is_array($raw) ? CharacterData::fromRoster($roster) : [];
         // leer oder kein Eintrag lesbar: nichts ändern, sonst würde ein kaputter Abruf Mitglieder als „fehlt“ zählen
@@ -127,13 +143,31 @@ final class GuildRosterSync
             return self::saveStatus(self::RESULT_INVALID, $time);
         }
 
-        $removed = CharacterStore::applyGuildRoster($region, $members, $time);
+        $previousGuild = self::getStatus()['guild'] ?? '';
+        $result = CharacterStore::applyGuildRoster(
+            $region,
+            $members,
+            $time,
+            $confirmShrink,
+            $guildSlug !== null && $previousGuild !== '' && $previousGuild !== $guildSlug
+        );
 
-        return self::saveStatus(self::RESULT_OK, $time, \count($members), $removed);
+        return self::saveStatus(
+            $result['blocked'] ? self::RESULT_SHRUNK : self::RESULT_OK,
+            $time,
+            \count($members),
+            $result['removed'],
+            missing: $result['missing'],
+            pending: $result['pending'],
+            guild: $guildSlug
+        );
     }
 
     /**
-     * @return array{time: int, result: string, members: int, removed: int, lastSuccess: int, message: string}|null
+     * `missing`, `pending` und `guild` gibt es ab 0.21.0; ein älterer gespeicherter Status hat sie nicht.
+     *
+     * @return array{time: int, result: string, members: int, removed: int, missing?: int, pending?: int,
+     *         guild?: string, lastSuccess: int, message: string}|null
      */
     public static function getStatus(): ?array
     {
@@ -164,7 +198,10 @@ final class GuildRosterSync
         ?int $time = null,
         int $members = 0,
         int $removed = 0,
-        string $message = ''
+        string $message = '',
+        int $missing = 0,
+        int $pending = 0,
+        ?string $guild = null
     ): array {
         $time ??= \TIME_NOW;
         $previous = self::getStatus();
@@ -173,6 +210,9 @@ final class GuildRosterSync
             'result' => $result,
             'members' => $result === self::RESULT_OK ? $members : (int)($previous['members'] ?? 0),
             'removed' => $removed,
+            'missing' => $missing,
+            'pending' => $pending,
+            'guild' => $result === self::RESULT_OK && $guild !== null ? $guild : (string)($previous['guild'] ?? ''),
             'lastSuccess' => $result === self::RESULT_OK ? $time : (int)($previous['lastSuccess'] ?? 0),
             // Ausnahmetext enthält nur Methode, URL ohne Query und HTTP-Status (BlizzardApiClient::request())
             'message' => \mb_substr($message, 0, 300),

@@ -91,13 +91,22 @@ final class LootAndOrderBattleNetAuthAction extends AbstractOauth2AuthAction
             \TIME_NOW
         );
         $accountID = self::getAccountID($userInfo);
-        $profile = $this->readAccountProfile($accessToken['access_token']);
+        try {
+            $profile = $this->readAccountProfile($accessToken['access_token']);
+        } catch (\Throwable $e) {
+            // ab 0.21.0: Blizzard hat die Person bestätigt, nur die Charakterliste fehlt. Sie gilt als unbekannt
+            // (nichts wird übernommen oder entfernt) und wird bei der nächsten Anmeldung gelesen
+            \wcf\functions\exception\logThrowable($e);
+            $profile = null;
+        }
 
         return new OauthUser([
             '__id' => $accountID,
             // Pflichtfeld der Core-Klasse; fester Wert (die BattleTag ist kein Benutzername, D5)
             '__username' => 'Battle.net',
-            'characters' => $profile['characters'],
+            'characters' => $profile['characters'] ?? [],
+            'charactersComplete' => $profile['complete'] ?? false,
+            'charactersKnown' => $profile !== null,
             // ab 0.16.2 nur zur Anzeige auf der Registrierungsseite; liegt in der Sitzung, nicht im Benutzerkonto
             'battleTag' => BattleNetLogin::displayBattleTag($userInfo['battletag'] ?? null),
         ]);
@@ -149,14 +158,15 @@ final class LootAndOrderBattleNetAuthAction extends AbstractOauth2AuthAction
 
     private function login(User $user, ?int $rosterUserID, OauthUser $oauthUser): ResponseInterface
     {
-        if (BattleNetLogin::shouldRefreshLink((int)$user->userID, $rosterUserID)) {
+        if ($oauthUser['charactersKnown'] && BattleNetLogin::shouldRefreshLink((int)$user->userID, $rosterUserID)) {
             try {
                 CharacterStore::linkBattleNetAccount(
                     (int)$user->userID,
                     BlizzardApiClient::getRegion(),
                     $oauthUser->getId(),
                     $oauthUser['characters'],
-                    \TIME_NOW
+                    \TIME_NOW,
+                    $oauthUser['charactersComplete']
                 );
                 self::syncGuildAfterLink();
             } catch (\Throwable $e) {

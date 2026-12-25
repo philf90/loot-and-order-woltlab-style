@@ -94,8 +94,8 @@ nur für Mitglieder entsteht, indem „Registrierte Benutzer“ dort „Nein“ 
 
 Mitgliedschaft technisch: mindestens ein Eintrag in `wcf1_lootandorder_character_to_user`, dessen Charakter beim
 letzten Roster-Abruf in der Gilde war (`guildRank IS NOT NULL`; `TrophyConditionSql::GUILD_CHARACTERS`). Zuordnung per
-Battle.net-Verknüpfung oder durch Offiziere im ACP. Fehlt ein Charakter in zwei Abrufen in Folge, wird der Rang
-entfernt, Offiziers-Zuordnungen enden (`CharacterStore::applyGuildRoster`). Roster-Abruf `@hourly` (zufällige Minute).
+Battle.net-Verknüpfung oder durch Offiziere im ACP. Fehlt ein Charakter in zwei Abrufen mit mindestens sechs Stunden Abstand (bis Roster 0.20.1: in zwei Abrufen in Folge), wird der Rang
+entfernt, Offiziers-Zuordnungen ruhen (bis 0.20.1: enden; `CharacterStore::applyGuildRoster`). Roster-Abruf `@hourly` (zufällige Minute).
 
 Core: `UserGroupAssignmentCronjob` (`*/10 * * * *`, höchstens 1000 je Lauf) und `UserGroupAssignmentHandler::checkUsers`
 (bei Registrierung, Profiländerung, Aktivitätspunkten u. a.) fügen nur hinzu (`deleteOldGroups => false`), entfernen

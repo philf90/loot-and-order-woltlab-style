@@ -77,7 +77,7 @@ class LootAndOrderCharacterListPage extends AbstractPage
 
         $result = WCF::getSession()->getVar(LootAndOrderBattleNetAction::SESSION_RESULT);
         if (\is_array($result)) {
-            $this->linkResult = $result;
+            $this->linkResult = $result + ['kept' => 0];
             WCF::getSession()->unregister(LootAndOrderBattleNetAction::SESSION_RESULT);
         }
         if (WCF::getSession()->getVar(LootAndOrderBattleNetDisconnectAction::SESSION_RESULT)) {

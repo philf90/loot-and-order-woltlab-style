@@ -3,7 +3,7 @@
 {include file='header' __disableAds=true __sidebarLeftHasMenu=true}
 
 {if $linkResult !== null}
-	<woltlab-core-notice type="success">{lang characters=$linkResult[characters] wowAccounts=$linkResult[wowAccounts]}wcf.lootandorder.battlenet.linked{/lang}</woltlab-core-notice>
+	<woltlab-core-notice type="{if $linkResult[kept] > 0}warning{else}success{/if}">{lang characters=$linkResult[characters] wowAccounts=$linkResult[wowAccounts] kept=$linkResult[kept]}wcf.lootandorder.battlenet.linked{/lang}</woltlab-core-notice>
 {/if}
 {if $unlinked}
 	<woltlab-core-notice type="success">{lang}wcf.lootandorder.battlenet.unlinked{/lang}</woltlab-core-notice>

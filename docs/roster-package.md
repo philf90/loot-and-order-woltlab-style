@@ -5,10 +5,13 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.20.1 (Etappe 1: Token nicht mehr im Fehlerprotokoll, Text zur Deinstallation) gebaut und lokal getestet
+Stand: **0.21.0 (Etappe 3: Unvollständige Antworten von Blizzard löschen nichts mehr, Anmeldung ohne Charakterliste,
+Austritt nach sechs Stunden, saubere Deinstallation) gebaut und lokal getestet (2026-12-25; Abschnitte „Versionshinweise
+0.21.0“ und „Tests 0.21.0“), auf der Testinstanz installiert (Abschnitt „0.21.0 auf der Testinstanz“), abgenommen am
+2026-12-25, veröffentlicht mit dem Merge nach `main`.** Davor: **0.20.1 (Etappe 1: Token nicht mehr im Fehlerprotokoll, Text zur Deinstallation) gebaut und lokal getestet
 (2026-12-25; Abschnitte „Versionshinweise 0.20.1“ und „Tests 0.20.1“) und auf der Testinstanz
 installiert (Abschnitt „0.20.1 auf der Testinstanz“); abgenommen am 2026-12-25; veröffentlicht mit dem Merge
-nach `main`.** Davor: **0.20.0 (offizielle Symbole der Spezialisierungen überall, wo die Spezialisierung als Text steht; Wunsch des
+nach `main`; am selben Tag auf der Zielseite installiert (Abschnitt „0.20.1 auf der Zielseite“).** Davor: **0.20.0 (offizielle Symbole der Spezialisierungen überall, wo die Spezialisierung als Text steht; Wunsch des
 Inhabers 2026-12-18) gebaut und lokal getestet (2026-12-18; Abschnitte „Versionshinweise 0.20.0“ und „Tests 0.20.0“)
 und auf der Testinstanz installiert und lesend geprüft (2026-12-18; Abschnitt „0.20.0 auf der Testinstanz“); **vom
 Inhaber abgenommen am 2026-12-18** („Abgenommen, PR öffnen, beobachten und mergen wenn grün“); Veröffentlichung von
@@ -226,6 +229,43 @@ aufgetreten, sie sind nur lokal belegt.
     auf der Zielseite noch nicht, daher dort nicht geprüft.
 - Keine Option geändert; Wartungsmodus nicht berührt.
 - **Nicht geprüft:** „Meine Charaktere“, Raid-Aufstellung (keine Termine), englische Anzeige.
+
+## 0.20.1 auf der Zielseite (2026-12-25)
+
+Freigabe des Inhabers (2026-12-25, wörtlich): „Etappe 3 freigegeben, Installation auf der Zielseite auch“. Konto
+`lao_bot`, `LO_POST_GAP_MS=20000`. Archive aus `releases/`, `sha256sum -c` OK.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 19:59:53 | Paketliste und ACP, nach der Anmeldung nur GET | Roster 0.20.0 (13), Bewerbungen 0.3.0 (14), Trophäen 0.1.0 (15), Raids 0.2.1 (17), Winter 0.1.2 (18), Core 6.2.10; kein eigener Datenschutzhinweis im ACP; keine Bewerbung vorhanden |
+| 20:00:24–20:02:35 | Update Paket 13: 0.20.0 → 0.20.1 | `step=success`, alle POST 200, 0 Seitenfehler |
+| 20:02:55–20:05:07 | Update Paket 14: 0.3.0 → 0.3.1 | `step=success`, alle POST 200, 0 Seitenfehler |
+| 20:05:20 | Nachkontrolle, nach der Anmeldung nur GET | beide neuen Versionen; Startseite, Roster, Bewerbung, Artikel, Forum und Kalender 200; neuer Text zur Deinstallation; Option „Link zu den Regeln“ vorhanden (leer); 0 Skript- und HTTP-Fehler |
+| danach | Bewerbungsseite als Gast, iPhone 13 | neuer Datenschutzhinweis sichtbar, keine Überbreite, 0 Skriptfehler |
+
+- Gilden-, Armory-, Rezept- und Bewerbungs-Cronjob liefen um 20:00:07 UTC „Erfolgreich“, also noch vor den Updates.
+- Fehlerprotokoll im ACP: eine Datei vom 2026-12-24 mit einem Eintrag (`Undefined constant "LOOTANDORDER_WINTER_ENABLE"`,
+  Winter-Paket), kein Eintrag zu Blizzard. Alte Einträge mit Token gibt es dort also nicht, zu löschen ist nichts.
+- **Vom Inhaber einzutragen:** Link zu den Regeln (Forum 5 „Gildeninfo & Regeln“). Bis dahin steht am Häkchen kein Link.
+- Wartungsmodus und Optionen nicht berührt. Vorher keine eigene Sicherung angelegt; das Skript kann das nicht.
+
+## 0.21.0 auf der Testinstanz (2026-12-25)
+
+Freigabe des Inhabers (2026-12-25): „Ja“ auf die Frage, ob Roster 0.21.0 auf der Testinstanz installiert werden soll. Konto
+`claude_test`, `LO_POST_GAP_MS=20000`. Archiv byte-gleich mit dem CI-Build des Commits `3b27639` (Prüfsumme in den
+Versionshinweisen).
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 20:57:24 | Vorher, nach der Anmeldung nur GET | Roster 0.20.1, 13 Charaktere, 7 Mitglieder in der Gildenliste |
+| 20:57:45–21:00:15 | Update Paket 18: 0.20.1 → 0.21.0 | `step=success`, 7 POST, alle 200, 0 Seitenfehler |
+| 21:00:34 | Nachkontrolle, nach der Anmeldung nur GET | alle Seiten 200, neuer Text im ACP, kein Knopf „Austritte bestätigen“, keine ruhende Zuordnung, 13 Zeilen, 0 Skript- und HTTP-Fehler; als Gast (iPhone 13) keine Überbreite, „Mit Battle.net anmelden“ leitet zu Battle.net |
+| 21:21:13 | erster Gildenabgleich mit 0.21.0 | „Abgleich erfolgreich“, 7 Mitglieder, 13 Zeilen, Gildengruppe unverändert (hinzugefügt 0, entfernt 0); Armory- und Rezept-Cronjob „Erfolgreich“; kein neuer Eintrag im Fehlerprotokoll |
+
+- **Abnahme durch den Inhaber (2026-12-25, wörtlich):** „Wenn Abgleich erfolgreich, Etappe 3 abgenommen, PR mergen“; die
+  Bedingung ist mit dem Abgleich um 21:21:13 UTC erfüllt.
+- **Nicht geprüft:** ein echter Austritt, eine echte unvollständige Antwort von Blizzard und eine echte Anmeldung mit
+  Battle.net unter 0.21.0 (alles nur lokal mit Attrappen).
 
 ## 0.20.1 auf der Testinstanz (2026-12-25)
 
@@ -956,6 +996,63 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.21.0 (2026-12-25)
+
+Etappe 3 „Datenverlust verhindern“ (Befunde R2 Teil 2, R4, R5, R7 und K4 der Prüfung vom 2026-12-25), Freigabe des
+Inhabers vom selben Tag: „Etappe 3 freigegeben, Installation auf der Zielseite auch“. Austrittsregel: Entscheidung F3.
+
+- **Leere oder unvollständige Kontoantwort löscht nichts mehr (R5).** Bei HTTP 404, leerer Liste oder nicht lesbaren
+  Einträgen bleiben alle bisherigen Zuordnungen. „Meine Charaktere“ zeigt dann einen Hinweis mit der Zahl. Entfernen geht
+  mit „Verknüpfung aufheben“. Nur eine vollständig gelesene Liste entfernt Charaktere, die nicht mehr im Konto sind.
+  Verknüpft jemand ein **anderes** Battle.net-Konto als bisher, enden die Nachweise des alten Kontos wie zuvor.
+- **Anmeldung ohne Charakterliste (R4).** Scheitert nur `/profile/user/wow`, läuft die Anmeldung weiter; der Fehler steht
+  im Fehlerprotokoll, die Liste wird bei der nächsten Anmeldung gelesen. Bei der Registrierung steht dann „Blizzard hat
+  deine World-of-Warcraft-Charaktere gerade nicht geliefert“. Die Verknüpfung auf „Meine Charaktere“ meldet den Fehler
+  weiterhin, weil es ohne Liste nichts zu übernehmen gibt.
+- **Austritt aus der Gilde (R7, F3).** Ein Charakter verliert den Rang erst, wenn er in zwei Abgleichen mit mindestens sechs
+  Stunden Abstand fehlt und dazwischen nicht vorkam. Fehlt mehr als die Hälfte der Gilde, wird niemand entfernt; der Status
+  lautet dann „In der Antwort von Blizzard fehlt mehr als die Hälfte der Gilde …“.
+  - **Abweichung vom Plan:** Der Plan wollte den Abstand über `lastRosterSeen` messen. Das reicht nicht: Nach einer Pause von
+    mehr als sechs Stunden (die Cronjobs laufen nur mit Besuchern) hätten wieder zwei fehlerhafte Abrufe kurz nacheinander
+    genügt. Deshalb gibt es die neue Spalte `rosterMissingSince` (Zeitpunkt des ersten Fehlens).
+  - **Ergänzung:** Knopf „Austritte bestätigen“ in der ACP-Übersicht. Er erscheint nur, wenn mehr als die Hälfte seit
+    mindestens sechs Stunden fehlt. Ohne ihn bliebe ein echter Massenaustritt für immer blockiert.
+  - **Ergänzung:** Stellt ein Administrator eine andere Gilde ein, verlieren die Mitglieder der alten den Rang sofort; die
+    Halbregel hätte den Wechsel sonst verhindert. Erkannt wird das ab dem ersten Abgleich mit 0.21.0.
+- **Zuordnungen durch Offiziere ruhen (R7)**, statt beim Austritt gelöscht zu werden: ohne Wirkung auf „Meine Charaktere“,
+  Main, Armory und Raid-Berechtigung, im ACP mit „ruht“ gekennzeichnet. Kehrt der Charakter zurück, gilt sie wieder (mit
+  Main, Rolle und Spezialisierung). Sonst endet sie 30 Tage nach dem letzten Abgleich mit dem Charakter, und der Datensatz
+  wird gelöscht. Die 30 Tage sind eine Festlegung der Umsetzung, passend zur 30-Tage-Regel des Pakets.
+- **Doppelte Verknüpfung (K4).** Beim Nachstellen zeigte sich mehr als im Bericht: Von zwei gleichzeitigen Versuchen scheiterte
+  der zweite nicht, sondern übernahm still die Charaktere, während das Konto beim ersten blieb. Jetzt gelingt einer, der andere
+  bekommt „Dieses Battle.net-Konto ist bereits mit einem anderen Benutzerkonto verknüpft.“
+- **Deinstallation (R2 Teil 2):** leert `authData` der über Battle.net angemeldeten Konten. „Kennwort vergessen“ schickt danach
+  eine E-Mail statt auf eine Seite zu leiten, die es nicht mehr gibt. Eine Neuinstallation stellt die Anmeldung für diese
+  Konten nicht wieder her. Text der Option angepasst.
+- **Datenbank:** neue Spalte `rosterMissingSince` in `wcf1_lootandorder_character`. Keine neuen Rechte, Optionen oder Cronjobs.
+  Update über `fromversion="0.*"`.
+- **Folge im Alltag:** Austritte werden frühestens nach sechs Stunden sichtbar statt nach etwa zwei; so lange bleiben auch die
+  Gruppe für Gildenmitglieder und die Raid-Berechtigung bestehen.
+- Paket (lokaler Build, zweimal byte-gleich) 187 485 Byte, SHA-256
+  `05e0cd4b2d085763d8cfa976a3a24b2c9652598c69537bda8bcbd3a53c8315db` (= lokal installiert und getestet).
+
+## Tests 0.21.0 (lokal, 2026-12-25)
+
+Lokale Instanz (Core 6.2.9), Update 0.20.1 → 0.21.0, Deinstallation von Roster und den vier abhängigen Paketen, danach
+Neuinstallation: jeweils ohne Seitenfehler.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `tests/roster/incomplete-responses-test.php` (neu, zuerst geschrieben) | mit 0.20.1: 25 von 45 rot (Zuordnungen 3 → 0, Gilde 8 → 1, zweite Verknüpfung übernimmt 2 Charaktere); mit 0.21.0: **52/52** (7 Prüfungen kamen während der Umsetzung dazu) |
+| Gegenproben: 12 einzeln eingebaute Fehler | alle 12 machen den neuen Test rot |
+| Alle 13 Datenbank- und Browsertests (`scripts/ci/integration-test.sh`) | grün; `character-store` 108 (zwei mehr, neue Austrittsregel), `log-secrets` 147 (prüft jetzt auch den Eintrag, den die Anmeldung selbst schreibt) |
+| „Kennwort vergessen“ im Browser, Konto mit `authData`, nach der Deinstallation | 0.20.1: Weiterleitung auf HTTP 404; 0.21.0: E-Mail „Kennwort vergessen“ an die Adresse des Kontos |
+| ACP-Übersicht und „Charaktere zuordnen“, 1440 px und iPhone 13 | Hinweis mit und ohne Knopf, „ruht“ ohne Verweis auf die Armory, keine Überbreite, 0 Skriptfehler; Bestätigung ohne erreichbare API: „nichts geändert“ |
+| Meldungen in Deutsch und Englisch, je 7 Fälle (Einzahl, Mehrzahl, 0) | Text geprüft |
+
+**Nicht geprüft:** echte unvollständige Antworten von Blizzard (nur nachgestellt); „Austritte bestätigen“ mit echter Antwort im
+Browser (die Regel dahinter prüft der Datenbanktest).
 
 ## Versionshinweise 0.20.1 (2026-12-25)
 
@@ -2797,7 +2894,7 @@ bleibt Rückfallweg“).
     („Zugeordnet von“ wird geleert).
   - Entfernen wirkt nur auf Offiziers-Zuordnungen. Battle.net-Zuordnungen und unbekannte IDs liefern 404.
   - Der Benutzer sieht den Charakter in „Meine Charaktere“ mit Nachweis „Offizier“ und kann ihn als Main wählen.
-- **Neue Löschregel** (Entscheidung zur Umsetzung, nicht vorab abgestimmt): Verlässt ein Charakter laut Gildenabgleich
+- **Neue Löschregel** (bis 0.20.1; ab 0.21.0 ruht die Zuordnung, s. „Versionshinweise 0.21.0“) (Entscheidung zur Umsetzung, nicht vorab abgestimmt): Verlässt ein Charakter laut Gildenabgleich
   die Gilde (zweimal in Folge nicht im Roster, §2.6), endet die Offiziers-Zuordnung. Danach löscht die
   Datensparsamkeitsregel den Datensatz. Begründung: Ohne Gildenzugehörigkeit und ohne Battle.net-Nachweis werden die
   Daten nie wieder aktualisiert, die 30-Tage-Vorgabe (§2.6) wäre nicht einzuhalten. Battle.net-Zuordnungen bleiben

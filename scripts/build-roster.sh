@@ -100,6 +100,7 @@ for f in "$STAGE"/package/language/*.xml; do xmllint --noout --schema "$XSD_DIR/
 find "$STAGE/files" -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
 php -l tests/roster/character-store-test.php > /dev/null
 php -l tests/roster/guild-member-group-test.php > /dev/null
+php -l tests/roster/incomplete-responses-test.php > /dev/null
 php -l tests/roster/api-client-test.php > /dev/null
 php -l tests/roster/armory-refresh-test.php > /dev/null
 php -l tests/roster/game-icons-test.php > /dev/null
@@ -194,7 +195,7 @@ for v in re.findall(r"const VERIFICATION_[A-Z]+ = '([a-z]+)'", store):
     needed.add("wcf.lootandorder.character.verification." + v)
 sync = (stage / "files/lib/system/lootandorder/GuildRosterSync.class.php").read_text()
 results = re.findall(r"const RESULT_[A-Z_]+ = '([A-Za-z]+)'", sync)
-assert len(results) == 6, results
+assert len(results) == 7, results
 needed |= {"wcf.acp.lootandorder.guildSync.result." + r for r in results}
 # ab 0.15.0: Gruppe für Gildenmitglieder – Abgleich-Ergebnisse, Gründe „nicht wählbar“ (Optionstyp), Fehler der Option
 memberSync = (stage / "files/lib/system/lootandorder/GuildMemberGroupSync.class.php").read_text()

@@ -288,4 +288,8 @@ ersetzt E6 (jeder nur die eigene Rolle) für diese Personen. Umsetzung in Etappe
 Testinstanz installiert: Roster 0.20.1, Bewerbungen 0.3.1. Abgenommen am 2026-12-25; Etappe 2 am selben Tag
 freigegeben und umgesetzt: neuer CI-Job `integration` (`docs/ci.md` „Datenbank- und Browsertests“).
 Abgenommen am 2026-12-25 („Wenn CI grün, Etappe 2 abgenommen, PR mergen“); grün mit Commit `6847fca`, 12 von 12 Tests.
-Nächste: Etappe 3, braucht eine eigene Freigabe.
+Roster 0.20.1 und Bewerbungen 0.3.1 am 2026-12-25 auf der Zielseite installiert (`docs/roster-package.md` „0.20.1 auf der
+Zielseite“); offen dort: Link zu den Regeln eintragen. Etappe 3 freigegeben am 2026-12-25 („Etappe 3 freigegeben,
+Installation auf der Zielseite auch“), umgesetzt und lokal getestet als Roster 0.21.0, auf der
+Testinstanz installiert und abgenommen am 2026-12-25 („Wenn Abgleich erfolgreich, Etappe 3 abgenommen, PR mergen“).
+Etappe 4 freigegeben am 2026-12-25 („Danach Roster 0.21.0 auf der Zielseite installieren, Etappe 4 freigegeben“).
