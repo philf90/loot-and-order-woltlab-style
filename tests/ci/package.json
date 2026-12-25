@@ -1,0 +1,9 @@
+{
+  "name": "loot-and-order-ci",
+  "private": true,
+  "description": "Playwright für die Browsertests in der CI (docs/ci.md, Job integration); nicht Teil der Pakete.",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "playwright": "1.63.0"
+  }
+}

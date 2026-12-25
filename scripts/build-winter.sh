@@ -65,7 +65,7 @@ declare -A XSD_SHA=(
 mkdir -p "$XSD_DIR"
 for f in "${!XSD_SHA[@]}"; do
 	if [[ ! -f "$XSD_DIR/$f" ]]; then
-		curl -fsS --retry 3 --retry-delay 2 --retry-all-errors -o "$XSD_DIR/$f.tmp" "https://raw.githubusercontent.com/WoltLab/WCF/$WCF_COMMIT/XSD/$f"
+		curl -fsS --retry 6 --retry-all-errors -o "$XSD_DIR/$f.tmp" "https://raw.githubusercontent.com/WoltLab/WCF/$WCF_COMMIT/XSD/$f"
 		mv "$XSD_DIR/$f.tmp" "$XSD_DIR/$f"
 	fi
 	echo "${XSD_SHA[$f]}  $XSD_DIR/$f" | sha256sum -c --quiet - || fail "checksum mismatch for $f"

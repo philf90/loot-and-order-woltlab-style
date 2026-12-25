@@ -29,7 +29,7 @@ export DEBIAN_FRONTEND=noninteractive
 # php8.3-gmp: test.php of 6.2.9 requires gmp or bcmath (not listed in the release readme)
 # A fresh container has empty package lists (seen 2026-12-07: "Unable to locate package apache2")
 apt-get update -q >/dev/null
-apt-get install -y -q mariadb-server apache2 libapache2-mod-php8.3 php8.3-gmp unzip >/dev/null
+apt-get install -y -q mariadb-server apache2 libapache2-mod-php8.3 php8.3-{curl,gd,gmp,intl,mbstring,mysql,xml} rsync unzip >/dev/null
 
 mkdir -p "$STATE_DIR"
 chmod 700 "$STATE_DIR"
@@ -59,7 +59,8 @@ if [ -z "$ARCHIVE" ]; then
 	ARCHIVE="$STATE_DIR/woltlab-suite-${WSC_VERSION}.zip"
 	if [ ! -f "$ARCHIVE" ]; then
 		log "downloading ${WSC_URL}"
-		curl -fsSL -o "$ARCHIVE" "$WSC_URL"
+		curl -fsSL --retry 4 --retry-all-errors -o "$ARCHIVE.part" "$WSC_URL"
+		mv "$ARCHIVE.part" "$ARCHIVE"
 	fi
 fi
 log "verifying SHA-256 of ${ARCHIVE}"
@@ -80,7 +81,7 @@ LISTEN_LINE=""
 [ "$PORT" = "80" ] || LISTEN_LINE="Listen 127.0.0.1:${PORT}"
 cat > /etc/apache2/sites-available/wsc-testenv.conf <<APACHE
 ${LISTEN_LINE}
-<VirtualHost 127.0.0.1:${PORT}>
+<VirtualHost 127.0.0.1:${PORT} [::1]:${PORT}>
 	ServerName localhost
 	DocumentRoot ${DOCROOT}
 	<Directory ${DOCROOT}>
@@ -100,7 +101,17 @@ INI
 a2dissite -q 000-default >/dev/null 2>&1 || true
 a2ensite -q wsc-testenv >/dev/null
 a2enmod -q rewrite >/dev/null
-if service apache2 status >/dev/null 2>&1; then service apache2 reload >/dev/null; else service apache2 start >/dev/null; fi
+# GitHub runners ship Apache with mpm_event; mod_php needs mpm_prefork
+a2dismod -q -f mpm_event mpm_worker >/dev/null 2>&1 || true
+a2enmod -q mpm_prefork php8.3 >/dev/null
+service apache2 restart >/dev/null
 
 URL="http://localhost"; [ "$PORT" = "80" ] || URL="http://localhost:${PORT}"
+if [ -f "$DOCROOT/install.php" ] && ! curl -fsS "$URL/install.php" | grep -q 'name="languageCode"'; then
+	echo "[setup] ${URL}/install.php does not show the installer:" >&2
+	curl -sS -i "$URL/install.php" | head -c 1500 >&2
+	tail -5 /var/log/apache2/*error.log >&2 || true
+	apache2ctl -S -M 2>&1 | head -60 >&2
+	exit 1
+fi
 log "done: ${URL}/install.php"

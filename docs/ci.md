@@ -40,7 +40,8 @@ Eine Version liegt dort, sobald ihr Stand in `main` ist (Workflow „Release“)
 2. Push → Workflow „CI“ prüft (unten); die gebauten Archive stehen 7 Tage als Artefakt `pakete-<commit>` am Lauf
    (für Tests auf der Testinstanz vor dem Merge). Scheitert nur der Upload, z. B. bei vollem Artefakt-Speicher,
    bleibt der Job grün und zeigt eine Warnung; fehlende Pakete, Builds und Prüfungen machen ihn weiterhin rot.
-   Downloads von GitHub (XSD-Dateien, Core-Teile) versuchen die Skripte bis zu 4-mal im Abstand von 2 s.
+   Downloads von GitHub (XSD-Dateien, Core-Teile) wiederholen die Skripte bei Fehlern
+   (XSD bis zu 6-mal mit wachsendem Abstand, Core bis zu 4 Versuche; am 2026-12-25 reichten 4 Versuche in 6 s nicht).
 3. Pull Request nach `main`, Merge nur bei grüner CI.
 4. Nach dem Merge baut der Workflow „Release“ alle Pakete erneut, legt jede noch nicht veröffentlichte Version unter
    `releases/` ab und committet sie als `github-actions[bot]` direkt nach `main` („Release: … (automatisch, Quelle
@@ -52,6 +53,7 @@ Eine Version liegt dort, sobald ihr Stand in `main` ist (Workflow „Release“)
 |---|---|---|---|
 | CI (`.github/workflows/ci.yml`) | Push auf jeden Branch außer `main`; Pull Requests (aus Forks; für Branches dieses Repositorys zählt der Push-Lauf auf demselben Commit) | `lint` | `scripts/ci/lint.sh`: `bash -n`, `php -l`, `node --check`, Python-Syntax, JSON; keine `.env`-Dateien |
 | | | `build` | alle sieben Builds mit allen eingebauten Prüfungen (XSD 6.2.9, SCSS-Testkompilat mit scssphp 2.1.0 des Core, Archivregeln, Avatar-Logiktest, Bildregeln, Roster-Logiktest gegen die bereinigten API-Fixtures, Bewerbungs-Regeltest und SCSS-Testkompilat des Bewerbungs-Pakets, Sprachvariablen-Abdeckung, Trophäen-Katalog gegen Manifest, Roster-Bedingungen und Bild-Prüfsummen, Raid-Logiktest, SCSS-Testkompilat, JS-Syntax und Template-/Sprach-/Endpunkt-Prüfungen des Raid-Pakets, Zeitraum-Logiktest, SCSS-Testkompilat und Grafik-Abgleich des Winter-Pakets); `SHA256SUMS` im Wurzelverzeichnis; Release-Regeln (`scripts/ci/releases.sh check`) |
+| | | `integration` | Datenbank- und Browsertests gegen ein vollständiges WoltLab 6.2.9 mit allen Paketen (Abschnitt unten) |
 | Release (`.github/workflows/release.yml`) | Push auf `main`, manuell | `release` | wie oben, dann `releases.sh publish`, Commit, Tags |
 
 Release-Regeln (`scripts/ci/releases.sh`), geprüft gegen den veröffentlichten Stand auf `origin/main`:
@@ -64,6 +66,59 @@ Release-Regeln (`scripts/ci/releases.sh`), geprüft gegen den veröffentlichten 
 
 Lokal dieselben Prüfungen (nach den Builds): `bash scripts/ci/lint.sh`, `git fetch origin main`,
 `bash scripts/ci/releases.sh check`.
+
+## Datenbank- und Browsertests (Job `integration`, seit 2026-12-25)
+
+Freigabe des Inhabers: F2 (die CI darf ein vollständiges WoltLab von `assets.woltlab.com` laden) und Etappe 2
+(`docs/guild-plugins-open-items.md` O10).
+
+1. `scripts/ci/integration-setup.sh` installiert das offizielle Archiv 6.2.9 (SHA-256 geprüft) und über das ACP nacheinander
+   Stil, Avatare, Roster, Bewerbungen, Trophäen, den Kalender-Ersatz `tests/raids/stub-calendar/`, Raids und Winter, jeweils
+   den frischen Build des Commits. Danach legt es einen Schnappschuss von Datenbank und Dateien an.
+2. `scripts/ci/integration-test.sh [test …]` setzt vor **jedem** Test auf den Schnappschuss zurück und führt alle Tests aus,
+   auch wenn einer fehlschlägt. Bei einem Fehler zeigt es dessen Ausgabe und die letzten Einträge im Fehlerprotokoll.
+
+| Test | Datei | Prüfungen |
+|---|---|---|
+| `api-client`, `armory-refresh`, `character-store`, `game-icons`, `guild-member-group`, `log-secrets`, `recipe-refresh` | `tests/roster/<name>-test.php` | 94 + 5, 46, 106, 54, 38, 147, 83 |
+| `application-store` | `tests/applications/application-store-test.php` | 16 |
+| `trophies` | `tests/trophies/install-check.php` | 513 |
+| `raids` | `tests/raids/seed-local.php`, `e2e-local.cjs`, `cleanup-local.php` | 87 im Browser, 8 |
+| `winter` | `tests/winter/e2e-local.cjs` | 51 im Browser |
+| `winter-install` | `tests/winter/install-window.sh` | Abrufe während Installation und Deinstallation |
+
+**Keine Anfragen an Blizzard:** Die Zugangsdaten sind erfunden, der Proxy der Instanz zeigt auf einen geschlossenen Port.
+Die Tests nutzen Attrappen und die bereinigten Fixtures.
+
+**Kosten:** Der Job dauert auf GitHub 8 bis 12 Minuten (vier Läufe: 8:05, 10:14, 11:08 und 11:47; je nach Runner). Vom 1. bis 25. Dezember 2026 gab es 309 CI-Läufe durch Pushes; bei
+170 von 265 auswertbaren war der Stand ohne Doku auf demselben Branch schon geprüft. Solche Pushes überspringen die Tests
+(Hinweis am Lauf). Verglichen wird alles außer Markdown in `docs/` und im Hauptverzeichnis, `releases/` und
+`tests/screenshots/`. Gemerkt wird nur ein grüner Lauf.
+
+**Datum:** Der Winter-Test galt nur vom 01.12. bis 06.01.; er setzt den Zeitraum jetzt selbst. Nachgewiesen mit einer auf den
+15.07.2027 gestellten Uhr (`faketime`): alle zwölf Tests grün. Für `winter-install` braucht das `NO_FAKE_STAT=1`: Der Core
+markiert verfallene Caches mit dem Dateidatum 1, das `faketime` sonst mit verschiebt (dann scheinbar 500 bei der Deinstallation).
+
+**Langsame Runner:** Der Lauf zu `6ba6b22` war rot, weil der Winter-Test 0,7 s nach dem Laden einmal ablas, ob Schnee gezeichnet
+ist („1920: Schneefall gezeichnet“). Lokal auf einem überlasteten Kern nachgestellt: alte Fassung mit demselben Fehler rot,
+neue Fassung (wartet bis zu 15 s) 51/51. Gegenprobe: Zeichnen abgeschaltet → 5 Fehler, Pause abgeschaltet → 1 Fehler.
+
+**Nachweis, dass Fehler auffallen (2026-12-25):** Commit `5a8a42b` kehrte die 30-Tage-Löschung im Roster um. Der Job
+wurde rot, genau `character-store` schlug fehl, die elf anderen Tests liefen weiter und waren grün. Auch `build` wurde rot
+(Paketinhalt ohne neue Version geändert). Danach zurückgenommen; die Pakete sind byte-gleich mit den veröffentlichten. Lokal zusätzlich: Bestätigung der
+Benachrichtigungen abgeschaltet (`application-store` rot), Methode entfernt (`character-store` rot), Rechteprüfung der
+Raid-Kennzeichen mit falschem Fehlercode (`raids` rot).
+
+**Lokal** (flüchtige Umgebung, als root, nach allen Builds; eine vorhandene Instanz löscht nur `reset.sh`):
+
+```bash
+bash scripts/testenv/reset.sh                 # nur bei vorhandener Instanz: löscht sie
+bash scripts/ci/integration-setup.sh          # rund 2 Minuten
+bash scripts/ci/integration-test.sh           # alle, rund 3,5 Minuten; oder z. B. … character-store raids
+```
+
+**Grenzen:** Der Kalender ist ein Ersatz (der echte ist nur mit Lizenz erhältlich). Nicht abgedeckt sind Updates von der
+veröffentlichten Version, das Bewerbungsformular im Browser, das Forum, echte Antworten von Blizzard und E-Mail-Versand.
 
 ## Reproduzierbarkeit
 
@@ -96,8 +151,9 @@ Version mit Leerzeichen) – Ergebnis jeweils wie erwartet (`docs/development-en
 
 ## Grenzen
 
-- Die Workflows nutzen nur `actions/checkout` und `actions/upload-artifact` (offizielle Actions, auf Commit gepinnt)
-  und Pakete aus den Ubuntu-Quellen des Runners.
+- Die Workflows nutzen nur `actions/checkout`, `actions/upload-artifact` und `actions/cache` (offizielle Actions, auf Commit
+  gepinnt), Pakete aus den Ubuntu-Quellen des Runners und für `integration` Playwright (Version und Prüfsummen in
+  `tests/ci/package-lock.json`) sowie das WoltLab-Archiv (SHA-256 geprüft).
 - `main` bleibt ungeschützt (Entscheidung 2026-12-09: „ungeschützt lassen“): Die CI verhindert einen Merge nicht
   technisch; gemergt wird nur bei grüner CI. Eine Regel „CI muss grün sein“ würde in der klassischen Form auch den
   Release-Commit des Workflows blockieren (er hat beim Push noch keine Prüfungen).
