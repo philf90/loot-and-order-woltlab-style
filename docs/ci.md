@@ -38,7 +38,8 @@ Eine Version liegt dort, sobald ihr Stand in `main` ist (Workflow „Release“)
    `## Versionshinweise <version>` in `docs/roster-package.md`; Bewerbungs-Paket: `## Versionshinweise <version>` in
    `docs/applications-package.md`; Trophäen-Paket: `## Versionshinweise <version>` in `docs/trophies-package.md`; Raid-Paket: `## Versionshinweise <version>` in `docs/raids-package.md`; Winter-Paket: `## Versionshinweise <version>` in `docs/winter-package.md`). Bei Paketen mit Update-Weg die `fromversion`-Anweisung in `package.xml.in` prüfen.
 2. Push → Workflow „CI“ prüft (unten); die gebauten Archive stehen 7 Tage als Artefakt `pakete-<commit>` am Lauf
-   (für Tests auf der Testinstanz vor dem Merge).
+   (für Tests auf der Testinstanz vor dem Merge). Scheitert nur der Upload, z. B. bei vollem Artefakt-Speicher,
+   bleibt der Job grün und zeigt eine Warnung; fehlende Pakete, Builds und Prüfungen machen ihn weiterhin rot.
 3. Pull Request nach `main`, Merge nur bei grüner CI.
 4. Nach dem Merge baut der Workflow „Release“ alle Pakete erneut, legt jede noch nicht veröffentlichte Version unter
    `releases/` ab und committet sie als `github-actions[bot]` direkt nach `main` („Release: … (automatisch, Quelle
