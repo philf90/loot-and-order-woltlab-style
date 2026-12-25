@@ -61,6 +61,8 @@ class LootAndOrderApplicationDetailPage extends AbstractPage
     {
         parent::readData();
 
+        ApplicationService::confirmNotifications($this->application);
+
         $this->commentObjectTypeID = CommentHandler::getInstance()->getObjectTypeID(
             ApplicationService::COMMENT_OBJECT_TYPE
         );
