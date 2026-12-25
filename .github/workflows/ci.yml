@@ -98,7 +98,23 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Kosten: Der Job dauert 8 bis 12 Minuten. Ändert ein Push nur Doku oder releases/, ist derselbe Stand schon geprüft.
+      # Gemerkt wird nur ein grüner Lauf; nach einem roten läuft der Job beim nächsten Push wieder.
+      - name: Stand ohne Doku bestimmen
+        id: state
+        run: echo "hash=$(git ls-tree -r HEAD | grep -vP '\t(docs/.*\.md$|releases/|tests/screenshots/|[^/]+\.md$)' | sha256sum | cut -c1-64)" >> "$GITHUB_OUTPUT"
+      - name: Schon grün geprüft?
+        id: known
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .integration-ok
+          key: integration-ok-${{ steps.state.outputs.hash }}
+          lookup-only: true
+      - name: Hinweis bei übersprungenem Lauf
+        if: steps.known.outputs.cache-hit == 'true'
+        run: echo "::notice::Datenbank- und Browsertests übersprungen, derselbe Code-Stand war auf diesem Branch schon grün."
       - name: Werkzeuge
+        if: steps.known.outputs.cache-hit != 'true'
         run: |
           # Der Runner bringt MySQL mit; dessen Datenverzeichnis verträgt sich nicht mit MariaDB
           sudo systemctl stop mysql 2>/dev/null || true
@@ -107,20 +123,34 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends libxml2-utils python3-pil php-cli php-xml php-mbstring php-gd rsync > /dev/null
       - name: Playwright (gepinnt, tests/ci/package-lock.json)
+        if: steps.known.outputs.cache-hit != 'true'
         run: |
           npm ci --prefix tests/ci --no-audit --no-fund
           echo "NODE_PATH=$PWD/tests/ci/node_modules" >> "$GITHUB_ENV"
           echo "PLAYWRIGHT_BROWSERS_PATH=$HOME/pw-browsers" >> "$GITHUB_ENV"
           PLAYWRIGHT_BROWSERS_PATH="$HOME/pw-browsers" tests/ci/node_modules/.bin/playwright install --with-deps --only-shell chromium
       - name: WoltLab Suite Core 6.2.9 (scssphp, Mixins; gepinnter Commit)
+        if: steps.known.outputs.cache-hit != 'true'
         run: echo "LO_WCF_DIR=$(bash scripts/ci/setup-wcf.sh)" >> "$GITHUB_ENV"
       - name: Pakete bauen
+        if: steps.known.outputs.cache-hit != 'true'
         run: |
           bash scripts/build.sh > /dev/null
           for p in avatars roster applications trophies raids winter; do bash "scripts/build-$p.sh" > /dev/null; done
       - name: WoltLab mit allen Paketen installieren
+        if: steps.known.outputs.cache-hit != 'true'
         run: |
           chmod o+x "$HOME"   # die PHP-Tests laufen als www-data
           sudo -E env "PATH=$PATH" bash scripts/ci/integration-setup.sh
       - name: Datenbank- und Browsertests
+        if: steps.known.outputs.cache-hit != 'true'
         run: sudo -E env "PATH=$PATH" bash scripts/ci/integration-test.sh
+      - name: Grünen Stand merken
+        if: steps.known.outputs.cache-hit != 'true'
+        run: echo "$GITHUB_SHA" > .integration-ok
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.known.outputs.cache-hit != 'true'
+        continue-on-error: true
+        with:
+          path: .integration-ok
+          key: integration-ok-${{ steps.state.outputs.hash }}
