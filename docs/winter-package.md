@@ -8,6 +8,8 @@ mit Vorlage „Winterlich“ umsetzen, Zeitraum passt, Logo bleibt schneefrei“
 
 Stand: **0.1.1 veröffentlicht (2026-12-24, PR #58, `releases/winter/0.1.1/`, Tag `winter-v0.1.1`) und auf der Zielseite
 installiert** (Abschnitt „0.1.1 auf der Zielseite“). Sichtprüfung durch den Inhaber offen.
+**0.1.2 gebaut und lokal getestet (2026-12-25):** keine Fehlerseiten mehr während Installation und Deinstallation; noch
+nicht auf Testinstanz oder Zielseite.
 
 ## Was das Paket tut
 
@@ -31,8 +33,12 @@ installiert** (Abschnitt „0.1.1 auf der Zielseite“). Sichtprüfung durch den
 ## Aufbau
 
 - Template-Listener an `headIncludeJavaScript`, Ereignis `javascriptInclude` (Core 6.2.9), fragt
-  `LootAndOrderWinterHandler::isActive()` und bindet `__lootAndOrderWinter` ein. Das Template setzt die Klasse
-  `loWinter` am Element `html`, bevor die Seite aufgebaut wird.
+  `LootAndOrderWinterHandler::isActive()` und setzt die Klasse `loWinter` am Element `html`, bevor die Seite aufgebaut
+  wird. Den Handler stellt ein Event-Listener (`wcf\system\WCF`, Ereignis `initialized`) als Template-Variable bereit.
+- **Kein Core-Objekt, kein eigenes Template (ab 0.1.2):** Der Core entfernt bei der Deinstallation beides vor dem
+  Template-Listener (gleiche Priorität in `PackageUninstallationNodeBuilder`), Dateien erst zuletzt. Neue Optionen
+  schreibt er erst im letzten Installationsschritt in die `options.inc.php` (`ClearCache`), daher die Prüfung mit
+  `defined()`.
 - `style/lootAndOrderWinter.scss` liegt im kompilierten Stylesheet, wirkt aber nur unter `.loWinter`. Die Grafiken lädt
   der Browser erst, wenn der Effekt aktiv ist.
 - Grafiken: `scripts/generate-winter-assets.py` (eigene Zeichnung per Skript, keine fremden Quellen). Der Build bricht ab,
@@ -76,6 +82,30 @@ Freigabe des Inhabers (2026-12-24, wörtlich): „Ja, auf der Zielseite installi
   Beitrag, der Kopf ist weggescrollt und der Schneefall pausiert wie vorgesehen. Nachgeprüft: nach dem Zurückscrollen und
   beim direkten Aufruf des Themas schneit es, bei beiden Breiten.
 - Profilseite im Bild geprüft: nur noch eine Schneekante, am oberen Rahmen.
+
+## Versionshinweise 0.1.2 (2026-12-25)
+
+- Keine Fehlerseite mehr für Besucher, die während der Erstinstallation eine Seite aufrufen.
+- Keine Fehlerseiten mehr während der Deinstallation (bei der Fehlersuche gefunden).
+
+Paket 9903 Byte, SHA-256 `a501e6351056c78300f8df09d2d81a66dd78852fdc68eaaaabdfea8b24d166a5`.
+
+**Anlass:** Meldung des Inhabers, Zielseite, 2026-12-24 10:53:22 UTC, `Undefined constant "LOOTANDORDER_WINTER_ENABLE"`,
+Aufruf `/calendar/daily/2025/2/2/` durch einen Bot. Der Zeitpunkt liegt zwischen den Installationsschritten 89 %
+(10:53:08) und 100 % (10:53:28); der Abstand von 20 s zwischen den Schritten hat das Zeitfenster verlängert. Im
+Fehlerprotokoll der Zielseite steht genau dieser eine Eintrag, danach keiner mehr.
+
+Tests (lokal, Core 6.2.9, 2026-12-25), Seitenabrufe während des Vorgangs (`tests/winter/install-window.sh`):
+
+| Vorgang | 0.1.1 | 0.1.2 |
+|---|---|---|
+| Installation | 6 Fehler bei 510 Abrufen | 0 bei 576 |
+| Update 0.1.1 → 0.1.2 | – | 0 bei 435 |
+| Deinstallation | 209 Fehler bei 612 Abrufen | 0 bei 564 |
+
+- Der Installationstest hängt vom Timing ab (0.1.1 blieb bei 800 ms Schrittabstand ohne Fehler). Fester Nachweis bei jedem
+  Build: `tests/winter/winter-handler-test.php`, 0.1.1 besteht 1 von 4 Prüfungen, 0.1.2 alle 4.
+- Nach dem Update sind Core-Objekt und Template von 0.1.1 entfernt; `tests/winter/e2e-local.cjs` 51/51.
 
 ## Versionshinweise 0.1.1 (2026-12-24)
 

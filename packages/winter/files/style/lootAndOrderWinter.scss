@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// Winter-Effekt (docs/winter-package.md). Alles hängt an html.loWinter; die Klasse setzt __lootAndOrderWinter.tpl nur im
+// Winter-Effekt (docs/winter-package.md). Alles hängt an html.loWinter; die Klasse setzt templateListener.xml nur im
 // eingestellten Zeitraum und nur im Stil „Loot & Order“. Reine Dekoration: Pseudo-Elemente, die der Stil 1.0.6 nicht
 // belegt, ohne Einfluss auf das Layout und ohne Klicks abzufangen. Das Logo bleibt frei (Entscheidung 2026-12-24).
 // Grafiken: scripts/generate-winter-assets.py; border-image mit festen Enden und nahtloser Mitte passt auf jede Breite.
