@@ -2,12 +2,13 @@
 # Baut das Winter-Paket (packages/winter/, docs/winter-package.md) reproduzierbar nach dist/winter/.
 #
 # Ausgabe:
-#   dist/winter/<paket>_v<version>.tar.gz   package.xml, files.tar (images/, js/, lib/, style/), templates.tar,
-#                                           option.xml, coreObject.xml, templateListener.xml, language/*.xml
+#   dist/winter/<paket>_v<version>.tar.gz   package.xml, files.tar (images/, js/, lib/, style/), option.xml,
+#                                           eventListener.xml, templateListener.xml, coreObject.xml,
+#                                           templateDelete.xml, language/*.xml
 #   dist/winter/SHA256SUMS
 #
 # Zwischenstände in build/winter-stage/ (nicht versioniert). Prüft: XML gegen die WoltLab-XSDs 6.2.9 (Commit und
-# SHA-256 gepinnt wie scripts/build-roster.sh), PHP- und JavaScript-Syntax, Logiktest WinterSeason, Grafiken gleich der
+# SHA-256 gepinnt wie scripts/build-roster.sh), PHP- und JavaScript-Syntax, Logiktests WinterSeason und Handler, Grafiken gleich der
 # Ausgabe von scripts/generate-winter-assets.py und vom Stylesheet verwendet, Sprachvariablen in beiden Sprachen,
 # Stil-Kennung gleich src/release.conf, style/*.scss mit scssphp und den Core-Mixins kompilierbar ($LO_WCF_DIR wie
 # scripts/build.sh; ohne: übersprungen mit Warnung).
@@ -31,11 +32,11 @@ TAR=(tar --sort=name --mtime="@$EPOCH" --owner=0 --group=0 --numeric-owner --for
 STAGE="$ROOT/build/winter-stage"
 OUTDIR="$ROOT/dist/winter"
 rm -rf "${STAGE:?}"
-mkdir -p "$STAGE/package/language" "$STAGE/templates" "$OUTDIR"
+mkdir -p "$STAGE/package/language" "$OUTDIR"
 
 fail() { echo "BUILD FAILED: $*" >&2; exit 1; }
 
-# 1) package.xml aus der Vorlage, PIP-Dateien, Sprachen, Dateien, Templates
+# 1) package.xml aus der Vorlage, PIP-Dateien, Sprachen, Dateien
 python3 -I -c '
 import os, re, sys
 s = open(sys.argv[1], encoding="utf-8").read()
@@ -43,10 +44,9 @@ for k in ("WI_PACKAGE", "WI_VERSION", "WI_DATE", "WI_NAME", "WI_AUTHOR"):
     s = s.replace("@@" + k + "@@", os.environ[k])
 assert not re.search(r"@@[A-Z_]+@@", s), "unreplaced placeholder"
 open(sys.argv[2], "w", encoding="utf-8").write(s)' "$PKG/package.xml.in" "$STAGE/package/package.xml"
-cp "$PKG/option.xml" "$PKG/coreObject.xml" "$PKG/templateListener.xml" "$STAGE/package/"
+cp "$PKG/option.xml" "$PKG/eventListener.xml" "$PKG/coreObject.xml" "$PKG/templateListener.xml" "$PKG/templateDelete.xml" "$STAGE/package/"
 cp "$PKG"/language/*.xml "$STAGE/package/language/"
 cp -r "$PKG/files" "$STAGE/files"
-cp "$PKG"/templates/*.tpl "$STAGE/templates/"
 
 # 2) Prüfungen
 XSD_DIR="$ROOT/build/xsd"
@@ -58,6 +58,8 @@ declare -A XSD_SHA=(
 	[optionTypes.xsd]=bd51d76012ef7915f5b3334c2b7a145a2d25930e6fc2bdf0d7eb8830bec29a67
 	[option.xsd]=0756db4f0d6afe080d461f5bf974ddae808db160d0e84196b7e7f27af8991447
 	[templateListener.xsd]=c19b69e497e90283f69c004d034daee7d8bdfd93810fa98a1a1793989c955966
+	[templateDelete.xsd]=80aaae3c40e3e37da5140ae6034471396ca7545472d47ef930f44255cc62e046
+	[eventListener.xsd]=28dcee0c697167d1dbb94c121b1adff9a708c49367b065af5daf27f621f0ed43
 	[coreObject.xsd]=0d87478aef8cd74756cd4eb7e627ee36d26802690d5caf2fd1e88b79174a6acd
 )
 mkdir -p "$XSD_DIR"
@@ -68,13 +70,14 @@ for f in "${!XSD_SHA[@]}"; do
 	fi
 	echo "${XSD_SHA[$f]}  $XSD_DIR/$f" | sha256sum -c --quiet - || fail "checksum mismatch for $f"
 done
-for f in package option coreObject templateListener; do
+for f in package option eventListener coreObject templateListener templateDelete; do
 	xmllint --noout --schema "$XSD_DIR/$f.xsd" "$STAGE/package/$f.xml"
 done
 for f in "$STAGE"/package/language/*.xml; do xmllint --noout --schema "$XSD_DIR/language.xsd" "$f"; done
 find "$STAGE/files" -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
 find "$STAGE/files" -name '*.js' -print0 | xargs -0 -n1 node --check
 php tests/winter/winter-season-test.php "$STAGE/files/lib"
+php tests/winter/winter-handler-test.php "$STAGE/files/lib/system/lootandorder/winter"
 
 python3 -I scripts/generate-winter-assets.py "$STAGE/assets-check"
 diff -r "$STAGE/assets-check" "$STAGE/files/images/lootandorder/winter" \
@@ -107,8 +110,8 @@ needed = {"wcf.acp.option.category.lootandorder.winter", "wcf.acp.option.categor
 options = [o.get("name") for o in ET.parse(stage / "package/option.xml").getroot().iter(W + "option")]
 for o in options:
     needed |= {f"wcf.acp.option.{o}", f"wcf.acp.option.{o}.description"}
-templates = "".join(p.read_text(encoding="utf-8") for p in (stage / "templates").glob("*.tpl"))
-needed |= set(re.findall(r"\{lang\}([\w.]+)\{/lang\}", templates))
+listener = (stage / "package/templateListener.xml").read_text(encoding="utf-8")
+needed |= set(re.findall(r"\{lang\}([\w.]+)\{/lang\}", listener))
 for name, items in langs.items():
     assert needed == items, (name, sorted(needed ^ items))
 
@@ -121,8 +124,12 @@ assert set(re.findall(r"\\(LOOTANDORDER_\w+)", handler)) == {o.upper() for o in 
 scss = (stage / "files/style/lootAndOrderWinter.scss").read_text(encoding="utf-8")
 images = {p.name for p in (stage / "files/images/lootandorder/winter").iterdir()}
 assert set(re.findall(r'"([\w-]+\.svg)"', scss)) == images, images
-scripts = re.findall(r"getPath\(\)\}([\w/.]+)", templates)
-assert scripts, "no script in template"
+scripts = re.findall(r"getPath\(\)\}([\w/.]+)", listener)
+assert scripts, "no script in template listener"
+assert "{include" not in listener and "$__wcf->getLoot" not in listener, "eigenes Template oder Core-Objekt fehlt während der Deinstallation (0.1.2)"
+# neue Optionen fehlen während der Erstinstallation noch in options.inc.php (0.1.2)
+for o in options:
+    assert f"\\defined('{o.upper()}')" in handler, ("no defined() guard", o)
 for src in scripts:
     assert (stage / "files" / src).is_file(), src
 print(f"winter: {len(options)} options, {len(needed)} phrases per language, {len(images)} images – OK")
@@ -130,10 +137,9 @@ PY
 
 # 3) Paket
 (cd "$STAGE/files" && "${TAR[@]}" -cf "$STAGE/package/files.tar" images js lib style)
-(cd "$STAGE/templates" && "${TAR[@]}" -cf "$STAGE/package/templates.tar" -- *.tpl)
 OUT="${WI_PACKAGE}_v${WI_VERSION}.tar.gz"
 rm -f "${OUTDIR:?}"/*.tar.gz "${OUTDIR:?}/SHA256SUMS"
-(cd "$STAGE/package" && "${TAR[@]}" -cf - package.xml files.tar templates.tar option.xml coreObject.xml templateListener.xml language | gzip -n -9 > "$OUTDIR/$OUT")
+(cd "$STAGE/package" && "${TAR[@]}" -cf - package.xml files.tar option.xml eventListener.xml templateListener.xml coreObject.xml templateDelete.xml language | gzip -n -9 > "$OUTDIR/$OUT")
 (cd "$OUTDIR" && sha256sum "$OUT" > SHA256SUMS)
 stat -c '%s bytes' "$OUTDIR/$OUT"
 cat "$OUTDIR/SHA256SUMS"

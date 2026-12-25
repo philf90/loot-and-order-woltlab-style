@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Zugriff aus Templates: {$__wcf->getLootAndOrderWinterHandler()} -->
+<!-- Nur für Updates: Bis 0.1.1 war der Handler ein Core-Objekt, seit 0.1.2 stellt ihn eventListener.xml bereit. -->
 <data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/coreObject.xsd">
-	<import>
-		<coreobject>
-			<objectname>wcf\system\lootandorder\winter\LootAndOrderWinterHandler</objectname>
-		</coreobject>
-	</import>
+	<delete>
+		<coreobject name="wcf\system\lootandorder\winter\LootAndOrderWinterHandler" />
+	</delete>
 </data>

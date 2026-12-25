@@ -23,18 +23,19 @@
 	</excludedpackages>
 	<instructions type="install">
 		<instruction type="file">files.tar</instruction>
-		<instruction type="template">templates.tar</instruction>
 		<instruction type="language">language/*.xml</instruction>
 		<instruction type="option">option.xml</instruction>
-		<instruction type="coreObject">coreObject.xml</instruction>
+		<instruction type="eventListener">eventListener.xml</instruction>
 		<instruction type="templateListener">templateListener.xml</instruction>
 	</instructions>
 	<instructions type="update" fromversion="0.*">
 		<instruction type="file">files.tar</instruction>
-		<instruction type="template">templates.tar</instruction>
 		<instruction type="language">language/*.xml</instruction>
 		<instruction type="option">option.xml</instruction>
-		<instruction type="coreObject">coreObject.xml</instruction>
+		<instruction type="eventListener">eventListener.xml</instruction>
 		<instruction type="templateListener">templateListener.xml</instruction>
+		<!-- erst nach dem Listener: der von 0.1.1 braucht Core-Objekt und Template noch -->
+		<instruction type="coreObject">coreObject.xml</instruction>
+		<instruction type="templateDelete">templateDelete.xml</instruction>
 	</instructions>
 </package>

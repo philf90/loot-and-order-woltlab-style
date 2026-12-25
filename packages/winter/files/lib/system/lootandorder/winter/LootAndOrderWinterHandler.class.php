@@ -6,7 +6,7 @@ use wcf\system\SingletonFactory;
 use wcf\system\style\StyleHandler;
 
 /**
- * Entscheidet je Seitenaufruf, ob der Winter-Effekt erscheint (Core-Objekt, coreObject.xml).
+ * Entscheidet je Seitenaufruf, ob der Winter-Effekt erscheint (bereitgestellt von LootAndOrderWinterListener).
  *
  * @license MIT
  */
@@ -19,7 +19,14 @@ final class LootAndOrderWinterHandler extends SingletonFactory
 
     public function isActive(): bool
     {
-        if (!\LOOTANDORDER_WINTER_ENABLE) {
+        // Während der Erstinstallation wirkt der Template-Listener schon, bevor der Core die neuen Optionen im letzten
+        // Schritt in die options.inc.php schreibt. Seitenaufrufe in diesem Zeitfenster dürfen nicht scheitern.
+        if (
+            !\defined('LOOTANDORDER_WINTER_ENABLE')
+            || !\defined('LOOTANDORDER_WINTER_FROM')
+            || !\defined('LOOTANDORDER_WINTER_TO')
+            || !\LOOTANDORDER_WINTER_ENABLE
+        ) {
             return false;
         }
 
