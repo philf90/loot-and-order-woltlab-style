@@ -7,7 +7,8 @@ Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster
 
 Stand: **0.21.0 (Etappe 3: Unvollständige Antworten von Blizzard löschen nichts mehr, Anmeldung ohne Charakterliste,
 Austritt nach sechs Stunden, saubere Deinstallation) gebaut und lokal getestet (2026-12-25; Abschnitte „Versionshinweise
-0.21.0“ und „Tests 0.21.0“); nicht installiert, nicht abgenommen.** Davor: **0.20.1 (Etappe 1: Token nicht mehr im Fehlerprotokoll, Text zur Deinstallation) gebaut und lokal getestet
+0.21.0“ und „Tests 0.21.0“), auf der Testinstanz installiert (Abschnitt „0.21.0 auf der Testinstanz“), abgenommen am
+2026-12-25, veröffentlicht mit dem Merge nach `main`.** Davor: **0.20.1 (Etappe 1: Token nicht mehr im Fehlerprotokoll, Text zur Deinstallation) gebaut und lokal getestet
 (2026-12-25; Abschnitte „Versionshinweise 0.20.1“ und „Tests 0.20.1“) und auf der Testinstanz
 installiert (Abschnitt „0.20.1 auf der Testinstanz“); abgenommen am 2026-12-25; veröffentlicht mit dem Merge
 nach `main`; am selben Tag auf der Zielseite installiert (Abschnitt „0.20.1 auf der Zielseite“).** Davor: **0.20.0 (offizielle Symbole der Spezialisierungen überall, wo die Spezialisierung als Text steht; Wunsch des
@@ -247,6 +248,24 @@ Freigabe des Inhabers (2026-12-25, wörtlich): „Etappe 3 freigegeben, Installa
   Winter-Paket), kein Eintrag zu Blizzard. Alte Einträge mit Token gibt es dort also nicht, zu löschen ist nichts.
 - **Vom Inhaber einzutragen:** Link zu den Regeln (Forum 5 „Gildeninfo & Regeln“). Bis dahin steht am Häkchen kein Link.
 - Wartungsmodus und Optionen nicht berührt. Vorher keine eigene Sicherung angelegt; das Skript kann das nicht.
+
+## 0.21.0 auf der Testinstanz (2026-12-25)
+
+Freigabe des Inhabers (2026-12-25): „Ja“ auf die Frage, ob Roster 0.21.0 auf der Testinstanz installiert werden soll. Konto
+`claude_test`, `LO_POST_GAP_MS=20000`. Archiv byte-gleich mit dem CI-Build des Commits `3b27639` (Prüfsumme in den
+Versionshinweisen).
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 20:57:24 | Vorher, nach der Anmeldung nur GET | Roster 0.20.1, 13 Charaktere, 7 Mitglieder in der Gildenliste |
+| 20:57:45–21:00:15 | Update Paket 18: 0.20.1 → 0.21.0 | `step=success`, 7 POST, alle 200, 0 Seitenfehler |
+| 21:00:34 | Nachkontrolle, nach der Anmeldung nur GET | alle Seiten 200, neuer Text im ACP, kein Knopf „Austritte bestätigen“, keine ruhende Zuordnung, 13 Zeilen, 0 Skript- und HTTP-Fehler; als Gast (iPhone 13) keine Überbreite, „Mit Battle.net anmelden“ leitet zu Battle.net |
+| 21:21:13 | erster Gildenabgleich mit 0.21.0 | „Abgleich erfolgreich“, 7 Mitglieder, 13 Zeilen, Gildengruppe unverändert (hinzugefügt 0, entfernt 0); Armory- und Rezept-Cronjob „Erfolgreich“; kein neuer Eintrag im Fehlerprotokoll |
+
+- **Abnahme durch den Inhaber (2026-12-25, wörtlich):** „Wenn Abgleich erfolgreich, Etappe 3 abgenommen, PR mergen“; die
+  Bedingung ist mit dem Abgleich um 21:21:13 UTC erfüllt.
+- **Nicht geprüft:** ein echter Austritt, eine echte unvollständige Antwort von Blizzard und eine echte Anmeldung mit
+  Battle.net unter 0.21.0 (alles nur lokal mit Attrappen).
 
 ## 0.20.1 auf der Testinstanz (2026-12-25)
 
