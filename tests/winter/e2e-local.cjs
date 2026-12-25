@@ -52,10 +52,11 @@ async function viewport(browser, [width, height]) {
   const wide = width >= 1025;
   check(`${width}: aktiv, Hauben an den vorgesehenen Stellen`, active && caps[0] && caps[1] === wide && caps[2] === wide, caps.join());
   check(`${width}: Grafiken und Skript geladen`, !bad.length && loaded.has('winter.js') && loaded.has('cap-ice.svg'), [...loaded, ...bad].join());
-  check(`${width}: Schneefall gezeichnet`, await page.evaluate(() => {
+  // warten statt einmal ablesen: Auf einem ausgelasteten Rechner kommt das erste Bild später (CI, 2026-12-25)
+  check(`${width}: Schneefall gezeichnet`, await page.waitForFunction(() => {
     const c = document.querySelector('.loWinterSnow');
     return c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v) => v > 0);
-  }));
+  }, null, { polling: 100, timeout: 15000 }).then(() => true, () => false));
   const hits = await covered(page);
   check(`${width}: nichts verdeckt`, !hits.length, hits.join());
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `winter-${width}.png`) });
@@ -86,10 +87,12 @@ async function behaviour(browser) {
     let n = 0; const original = c.clearRect; c.clearRect = function (...a) { n++; return original.apply(this, a); };
     await new Promise((r) => { setTimeout(r, 600); }); c.clearRect = original; return n;
   });
-  const shown = await frames();
+  // bis zu 10 Messungen, bis die Bewegung läuft bzw. steht (langsame Rechner)
+  const measure = async (done) => { let n; for (let i = 0; i < 10; i++) { n = await frames(); if (done(n)) break; } return n; };
+  const shown = await measure((n) => n > 5);
   await page.evaluate(() => { document.body.style.minHeight = '4000px'; scrollTo(0, 2500); });
   await page.waitForTimeout(200);
-  const hidden = await frames();
+  const hidden = await measure((n) => n === 0);
   check('Schneefall pausiert, wenn der Kopf weggescrollt ist', shown > 5 && hidden === 0, `${shown}/${hidden}`);
   await context.close();
 

@@ -99,6 +99,10 @@ Die Tests nutzen Attrappen und die bereinigten Fixtures.
 15.07.2027 gestellten Uhr (`faketime`): alle zwölf Tests grün. Für `winter-install` braucht das `NO_FAKE_STAT=1`: Der Core
 markiert verfallene Caches mit dem Dateidatum 1, das `faketime` sonst mit verschiebt (dann scheinbar 500 bei der Deinstallation).
 
+**Langsame Runner:** Der Lauf zu `6ba6b22` war rot, weil der Winter-Test 0,7 s nach dem Laden einmal ablas, ob Schnee gezeichnet
+ist („1920: Schneefall gezeichnet“). Lokal auf einem überlasteten Kern nachgestellt: alte Fassung mit demselben Fehler rot,
+neue Fassung (wartet bis zu 15 s) 51/51. Gegenprobe: Zeichnen abgeschaltet → 5 Fehler, Pause abgeschaltet → 1 Fehler.
+
 **Nachweis, dass Fehler auffallen (2026-12-25):** Commit `5a8a42b` kehrte die 30-Tage-Löschung im Roster um. Der Job
 wurde rot, genau `character-store` schlug fehl, die elf anderen Tests liefen weiter und waren grün. Auch `build` wurde rot
 (Paketinhalt ohne neue Version geändert). Danach zurückgenommen; die Pakete sind byte-gleich mit den veröffentlichten. Lokal zusätzlich: Bestätigung der
