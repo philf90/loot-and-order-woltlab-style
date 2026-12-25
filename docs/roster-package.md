@@ -8,7 +8,7 @@ Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster
 Stand: **0.20.1 (Etappe 1: Token nicht mehr im Fehlerprotokoll, Text zur Deinstallation) gebaut und lokal getestet
 (2026-12-25; Abschnitte „Versionshinweise 0.20.1“ und „Tests 0.20.1“) und auf der Testinstanz
 installiert (Abschnitt „0.20.1 auf der Testinstanz“); abgenommen am 2026-12-25; veröffentlicht mit dem Merge
-nach `main`.** Davor: **0.20.0 (offizielle Symbole der Spezialisierungen überall, wo die Spezialisierung als Text steht; Wunsch des
+nach `main`; am selben Tag auf der Zielseite installiert (Abschnitt „0.20.1 auf der Zielseite“).** Davor: **0.20.0 (offizielle Symbole der Spezialisierungen überall, wo die Spezialisierung als Text steht; Wunsch des
 Inhabers 2026-12-18) gebaut und lokal getestet (2026-12-18; Abschnitte „Versionshinweise 0.20.0“ und „Tests 0.20.0“)
 und auf der Testinstanz installiert und lesend geprüft (2026-12-18; Abschnitt „0.20.0 auf der Testinstanz“); **vom
 Inhaber abgenommen am 2026-12-18** („Abgenommen, PR öffnen, beobachten und mergen wenn grün“); Veröffentlichung von
@@ -226,6 +226,25 @@ aufgetreten, sie sind nur lokal belegt.
     auf der Zielseite noch nicht, daher dort nicht geprüft.
 - Keine Option geändert; Wartungsmodus nicht berührt.
 - **Nicht geprüft:** „Meine Charaktere“, Raid-Aufstellung (keine Termine), englische Anzeige.
+
+## 0.20.1 auf der Zielseite (2026-12-25)
+
+Freigabe des Inhabers (2026-12-25, wörtlich): „Etappe 3 freigegeben, Installation auf der Zielseite auch“. Konto
+`lao_bot`, `LO_POST_GAP_MS=20000`. Archive aus `releases/`, `sha256sum -c` OK.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 19:59:53 | Paketliste und ACP, nach der Anmeldung nur GET | Roster 0.20.0 (13), Bewerbungen 0.3.0 (14), Trophäen 0.1.0 (15), Raids 0.2.1 (17), Winter 0.1.2 (18), Core 6.2.10; kein eigener Datenschutzhinweis im ACP; keine Bewerbung vorhanden |
+| 20:00:24–20:02:35 | Update Paket 13: 0.20.0 → 0.20.1 | `step=success`, alle POST 200, 0 Seitenfehler |
+| 20:02:55–20:05:07 | Update Paket 14: 0.3.0 → 0.3.1 | `step=success`, alle POST 200, 0 Seitenfehler |
+| 20:05:20 | Nachkontrolle, nach der Anmeldung nur GET | beide neuen Versionen; Startseite, Roster, Bewerbung, Artikel, Forum und Kalender 200; neuer Text zur Deinstallation; Option „Link zu den Regeln“ vorhanden (leer); 0 Skript- und HTTP-Fehler |
+| danach | Bewerbungsseite als Gast, iPhone 13 | neuer Datenschutzhinweis sichtbar, keine Überbreite, 0 Skriptfehler |
+
+- Gilden-, Armory-, Rezept- und Bewerbungs-Cronjob liefen um 20:00:07 UTC „Erfolgreich“, also noch vor den Updates.
+- Fehlerprotokoll im ACP: eine Datei vom 2026-12-24, seit dem Update kein neuer Eintrag. **Nicht geprüft**, ob darin ein
+  Token steht.
+- **Vom Inhaber einzutragen:** Link zu den Regeln (Forum 5 „Gildeninfo & Regeln“). Bis dahin steht am Häkchen kein Link.
+- Wartungsmodus und Optionen nicht berührt. Vorher keine eigene Sicherung angelegt; das Skript kann das nicht.
 
 ## 0.20.1 auf der Testinstanz (2026-12-25)
 
