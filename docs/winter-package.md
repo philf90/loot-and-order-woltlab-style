@@ -8,8 +8,8 @@ mit Vorlage „Winterlich“ umsetzen, Zeitraum passt, Logo bleibt schneefrei“
 
 Stand: **0.1.1 veröffentlicht (2026-12-24, PR #58, `releases/winter/0.1.1/`, Tag `winter-v0.1.1`) und auf der Zielseite
 installiert** (Abschnitt „0.1.1 auf der Zielseite“). Sichtprüfung durch den Inhaber offen.
-**0.1.2 gebaut und lokal getestet (2026-12-25):** keine Fehlerseiten mehr während Installation und Deinstallation; noch
-nicht auf Testinstanz oder Zielseite.
+**0.1.2 gebaut und lokal getestet (2026-12-25):** keine Fehlerseiten mehr während Installation und Deinstallation; am
+selben Tag auf der Testinstanz geprüft (Abschnitt „0.1.2 auf der Testinstanz“).
 
 ## Was das Paket tut
 
@@ -60,6 +60,16 @@ Freigabe des Inhabers (2026-12-24, wörtlich): „Ja, auf der Testinstanz instal
   Skriptfehler. ACP ohne Winter, Optionen mit den Vorgaben.
 - **Befund bei der Sichtprüfung der Bilder:** Auf Benutzerprofilen lag eine zweite Schneekante frei unter dem Profilkopf,
   behoben mit 0.1.1.
+
+## 0.1.2 auf der Testinstanz (2026-12-25)
+
+Freigabe des Inhabers (2026-12-25, wörtlich): „Ja“ auf die Frage, 0.1.2 auf der Testinstanz zu prüfen, nach `main` zu
+mergen und auf der Zielseite zu installieren.
+
+- **Update 0.1.1 → 0.1.2 (07:47:00–07:49:14 UTC):** `claude_test`, POST-Abstand 20 s, `step=success`, Paket 22. Während
+  des Updates 72 Gastabrufe (Startseite, Kalender, Forum), alle HTTP 200.
+- **Prüfung, nur lesend (außer der Anmeldung):** 30 von 30 Ansichten ohne Befund (1440 und 390 px, Gast und angemeldet),
+  Forenthema gesondert geprüft, kein neuer Eintrag im Fehlerprotokoll.
 
 ## 0.1.1 auf der Zielseite (2026-12-24)
 
