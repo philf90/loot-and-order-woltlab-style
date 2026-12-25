@@ -244,14 +244,14 @@ der Testinstanz abgenommenes Archiv.
 | 21:27:20 | Nachkontrolle, nach der Anmeldung nur GET | Startseite, Roster, Bewerbung, Artikel, Forum und Kalender 200; 0 Skript- und HTTP-Fehler; als Gast (iPhone 13) Bewerbungsseite ohne Überbreite |
 | 21:28:22 | ACP-Übersicht | 14 Zeilen, keine ruhende Zuordnung, kein Knopf „Austritte bestätigen“; kein neuer Eintrag im Fehlerprotokoll |
 
-- Letzter Gildenabgleich 21:22:32 UTC „Abgleich erfolgreich“, 7 Mitglieder, noch mit 0.20.1. Der erste mit 0.21.0 ist
-  beim nächsten stündlichen Lauf fällig und hier noch nicht geprüft.
+- **Erster Gildenabgleich mit 0.21.0:** 22:24:10 UTC „Abgleich erfolgreich“, 7 Mitglieder, 14 Zeilen, Gildengruppe unverändert,
+  keine ruhende Zuordnung; Charakter-, Armory-, Rezept- und Bewerbungs-Cronjob „Erfolgreich“; kein neuer Protokolleintrag.
 - Vorher keine eigene Sicherung angelegt; das Skript kann das nicht. Keine Option geändert.
 - **Nebenbefund (älter als 0.21.0):** Die Übersicht meldete „5 Armory-Einträge … älter als 30 Tage gelöscht“ (Testinstanz: 3).
   Ein erfolgloser Abruf wird mit `lastFetch` 0 gespeichert, und `CharacterArmory::deleteExpired()` hält das für veraltet
   (lokal nachgestellt: 1 von 1 gelöscht). Vorhandene Armory-Daten gehen dadurch nicht verloren, aber die Meldung stimmt
-  nicht, und die Wartezeit von sechs Stunden nach „nicht gefunden“ entfällt. Dass genau das die 5 Einträge erklärt, ist
-  wahrscheinlich, auf der Seite aber nicht nachgesehen. Nicht behoben; Vorschlag: mit Etappe 5.
+  nicht, und die Wartezeit von sechs Stunden nach „nicht gefunden“ entfällt. Der Lauf um 22:24:10 UTC
+  passt dazu: 5 Charaktere „nicht gefunden“, 5 Einträge gelöscht. Nicht behoben; Vorschlag: mit Etappe 5.
 
 ## 0.20.1 auf der Zielseite (2026-12-25)
 
