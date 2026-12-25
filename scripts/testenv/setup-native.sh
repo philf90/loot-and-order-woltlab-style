@@ -29,7 +29,7 @@ export DEBIAN_FRONTEND=noninteractive
 # php8.3-gmp: test.php of 6.2.9 requires gmp or bcmath (not listed in the release readme)
 # A fresh container has empty package lists (seen 2026-12-07: "Unable to locate package apache2")
 apt-get update -q >/dev/null
-apt-get install -y -q mariadb-server apache2 libapache2-mod-php8.3 php8.3-gmp unzip >/dev/null
+apt-get install -y -q mariadb-server apache2 libapache2-mod-php8.3 php8.3-{curl,gd,gmp,intl,mbstring,mysql,xml} rsync unzip >/dev/null
 
 mkdir -p "$STATE_DIR"
 chmod 700 "$STATE_DIR"
@@ -59,7 +59,8 @@ if [ -z "$ARCHIVE" ]; then
 	ARCHIVE="$STATE_DIR/woltlab-suite-${WSC_VERSION}.zip"
 	if [ ! -f "$ARCHIVE" ]; then
 		log "downloading ${WSC_URL}"
-		curl -fsSL -o "$ARCHIVE" "$WSC_URL"
+		curl -fsSL --retry 4 --retry-all-errors -o "$ARCHIVE.part" "$WSC_URL"
+		mv "$ARCHIVE.part" "$ARCHIVE"
 	fi
 fi
 log "verifying SHA-256 of ${ARCHIVE}"

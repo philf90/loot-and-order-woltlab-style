@@ -2,7 +2,8 @@
 // Oberflächenprüfung des Winter-Pakets auf der lokalen Testinstanz (scripts/testenv/, Stil, Roster und Winter installiert,
 // Willkommensbanner aus create-hero-box.cjs). Ändert die Winter-Optionen im ACP und stellt die Vorgaben wieder her.
 //   node tests/winter/e2e-local.cjs [baseUrl] [screenshotDir]
-// Erwartet, dass das heutige Datum im voreingestellten Zeitraum liegt (01.12.–06.01.); sonst wird er vorher gesetzt.
+// Liegt heute außerhalb des voreingestellten Zeitraums (01.12.–06.01.), setzt der Test ihn vorher auf gestern bis morgen
+// und am Ende zurück. „Heute“ gilt in der Zeitzone des Aufrufs; sie muss zur Instanz passen (TZ=Europe/Berlin).
 const path = require('path');
 const { chromium } = require('playwright');
 const { acpLogin } = require('../../scripts/testenv/acp-login.cjs');
@@ -99,12 +100,15 @@ async function behaviour(browser) {
   await calm.close();
 }
 
-async function acp(browser) {
+const PRESET = { from: '01.12.', to: '06.01.' };
+const today = new Date();
+const inPreset = today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 6);
+const SEASON = inPreset ? PRESET : { from: day(-1), to: day(1) };
+
+async function optionsPage(browser) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
   page.setDefaultTimeout(20000);
-  const guestContext = await browser.newContext();
-  const guest = await guestContext.newPage();
   await acpLogin(page, BASE);
   check('ACP bleibt ohne Winter', !(await page.evaluate(() => document.documentElement.classList.contains('loWinter'))));
   const links = await page.$$eval('a[href*="index.php?option/"]', (as) => [...new Set(as.map((a) => a.href))]);
@@ -114,7 +118,7 @@ async function acp(browser) {
     if (await page.locator('input[name="values[lootandorder_winter_from]"]').count()) { url = l; break; }
   }
   if (!url) throw new Error('winter options not found in ACP');
-  const save = async ({ enable = 1, from = '01.12.', to = '06.01.' }) => {
+  const save = async ({ enable = 1, from = SEASON.from, to = SEASON.to }) => {
     await page.goto(url, { waitUntil: 'networkidle' });
     await page.evaluate(({ enable, from, to }) => {
       document.querySelector(`input[name="values[lootandorder_winter_enable]"][value="${enable}"]`).checked = true;
@@ -127,6 +131,12 @@ async function acp(browser) {
     await page.waitForLoadState('networkidle');
     return page.locator('.innerError').allInnerTexts();
   };
+  return { context, page, url, save };
+}
+
+async function acp(browser, { context, page, url, save }) {
+  const guestContext = await browser.newContext();
+  const guest = await guestContext.newPage();
   await page.goto(url, { waitUntil: 'networkidle' });
   const tab = await page.locator('input[name="values[lootandorder_winter_from]"]').evaluate((e) => e.closest('.tabMenuContent')?.id);
   if (tab) await page.locator(`a[href$="#${tab}"]`).first().click();
@@ -141,7 +151,7 @@ async function acp(browser) {
   } finally {
     await save({});
   }
-  check('Optionen: Vorgaben wieder aktiv', await isWinter(guest));
+  check('Optionen: Zeitraum wieder aktiv', await isWinter(guest));
 
   // Benutzerprofil: zwei Inhaltsflächen, nur die erste hat eine obere Rahmenleiste
   await guest.setViewportSize({ width: 1440, height: 900 });
@@ -157,14 +167,17 @@ async function acp(browser) {
   const blocked = await covered(page);
   check('Angemeldet: Menü nicht verdeckt', !blocked.length, blocked.join());
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'winter-user.png') });
+  if (!inPreset) await save(PRESET);
   await context.close();
   await guestContext.close();
 }
 
 (async () => {
   const browser = await chromium.launch();
+  const options = await optionsPage(browser);
+  if (!inPreset) await options.save({});
   await Promise.all([[1920, 1000], [1440, 900], [1024, 900], [768, 900], [390, 844]].map((v) => viewport(browser, v)).concat(behaviour(browser)));
-  await acp(browser);
+  await acp(browser, options);
   await browser.close();
   console.log(`winter e2e: ${ok}/${ok + failed.length}${failed.length ? ' FAILED' : ' OK'}`);
   process.exit(failed.length ? 1 : 0);

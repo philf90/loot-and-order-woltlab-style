@@ -90,3 +90,37 @@ jobs:
       - name: Hinweis bei fehlendem Artefakt
         if: steps.upload.outcome == 'failure'
         run: echo "::warning::Artefakt nicht hochgeladen (Ursache im Schritt „Pakete als Artefakt hochladen“, z. B. voller Speicher). Builds und Prüfungen sind davon nicht betroffen."
+
+  # Datenbank- und Browsertests gegen eine vollständige WoltLab-Instanz mit allen Paketen (Etappe 2, docs/ci.md)
+  integration:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Werkzeuge
+        run: |
+          # Der Runner bringt MySQL mit; dessen Datenverzeichnis verträgt sich nicht mit MariaDB
+          sudo systemctl stop mysql 2>/dev/null || true
+          sudo apt-get purge -y -qq 'mysql-server*' 'mysql-client*' mysql-common > /dev/null
+          sudo rm -rf /var/lib/mysql /etc/mysql
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libxml2-utils python3-pil php-cli php-xml php-mbstring php-gd rsync > /dev/null
+      - name: Playwright (gepinnt, tests/ci/package-lock.json)
+        run: |
+          npm ci --prefix tests/ci --no-audit --no-fund
+          echo "NODE_PATH=$PWD/tests/ci/node_modules" >> "$GITHUB_ENV"
+          echo "PLAYWRIGHT_BROWSERS_PATH=$HOME/pw-browsers" >> "$GITHUB_ENV"
+          PLAYWRIGHT_BROWSERS_PATH="$HOME/pw-browsers" tests/ci/node_modules/.bin/playwright install --with-deps --only-shell chromium
+      - name: WoltLab Suite Core 6.2.9 (scssphp, Mixins; gepinnter Commit)
+        run: echo "LO_WCF_DIR=$(bash scripts/ci/setup-wcf.sh)" >> "$GITHUB_ENV"
+      - name: Pakete bauen
+        run: |
+          bash scripts/build.sh > /dev/null
+          for p in avatars roster applications trophies raids winter; do bash "scripts/build-$p.sh" > /dev/null; done
+      - name: WoltLab mit allen Paketen installieren
+        run: |
+          chmod o+x "$HOME"   # die PHP-Tests laufen als www-data
+          sudo -E env "PATH=$PATH" bash scripts/ci/integration-setup.sh
+      - name: Datenbank- und Browsertests
+        run: sudo -E env "PATH=$PATH" bash scripts/ci/integration-test.sh
