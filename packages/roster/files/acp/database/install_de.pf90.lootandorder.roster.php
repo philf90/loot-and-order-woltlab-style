@@ -9,7 +9,8 @@
  * - lootandorder_character_to_user: Zuordnung Charakter → Forenbenutzer (höchstens ein Benutzer je Charakter),
  *   Nachweisart „battlenet“ (Besitznachweis) oder „officer“ (manuell, Rückfallweg). Ab 0.9.0 mit der vom Besitzer
  *   gewählten Spezialisierung (Blizzard-ID, GameData::SPECIALIZATIONS) und Rolle (GameData::ROLES); beides gehört zur
- *   Zuordnung und entfällt mit ihr bzw. beim Wechsel des Benutzers.
+ *   Zuordnung und entfällt mit ihr bzw. beim Wechsel des Benutzers. Ab 0.21.0 ruht eine Zuordnung durch Offiziere,
+ *   solange der Charakter nicht in der Gilde ist (CharacterStore::ACTIVE_ASSIGNMENT).
  * - lootandorder_battlenet_account: verknüpftes Battle.net-Konto je Benutzer (nur die Konto-ID, keine BattleTag).
  * - lootandorder_character_armory (ab 0.8.0): zwischengespeicherte Armory-Daten je Charakter (aufbereitetes JSON aus
  *   ArmoryData, kein Rohabruf); Löschung mit dem Charakter und spätestens nach 30 Tagen ohne Abruf.
@@ -92,6 +93,10 @@ return [
             TinyintDatabaseTableColumn::create('rosterMissingCount')
                 ->length(3)
                 ->notNull()
+                ->defaultValue(0),
+            // ab 0.21.0: Abruf, in dem der Charakter zuerst fehlte (0 = fehlt nicht); Austritt frühestens
+            // CharacterStore::LEAVE_AFTER danach
+            NotNullInt10DatabaseTableColumn::create('rosterMissingSince')
                 ->defaultValue(0),
             // letzter erfolgreicher Abruf von Daten dieses Charakters (Roster, Profil oder Battle.net-Kontoübersicht)
             NotNullInt10DatabaseTableColumn::create('lastUpdate')

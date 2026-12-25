@@ -13,7 +13,7 @@ use wcf\util\HeaderUtil;
 
 /**
  * Knopf „Gilde jetzt abgleichen“ in der ACP-Übersicht: ein Roster-Abruf, Ergebnis als Hinweis auf der Übersicht.
- * Nur POST mit CSRF-Token. Seit 0.15.0 danach Abgleich der Gruppe für Gildenmitglieder (GuildMemberGroupSync).
+ * Nur POST mit CSRF-Token. Mit `confirmShrink` bestätigt der Administrator einen Schwund um mehr als die Hälfte. Seit 0.15.0 danach Abgleich der Gruppe für Gildenmitglieder (GuildMemberGroupSync).
  *
  * @license MIT
  */
@@ -38,7 +38,9 @@ final class LootAndOrderGuildSyncAction extends AbstractSecureAction
     {
         parent::execute();
 
-        WCF::getSession()->register(self::SESSION_RESULT, GuildRosterSync::run()['result']);
+        // ab 0.21.0: zweiter Knopf, wenn mehr als die Hälfte der Gilde fehlt (GuildRosterSync::RESULT_SHRUNK)
+        $status = GuildRosterSync::run(confirmShrink: !empty($_POST['confirmShrink']));
+        WCF::getSession()->register(self::SESSION_RESULT, $status['result']);
         GuildMemberGroupSync::runSafely();
         $this->executed();
 

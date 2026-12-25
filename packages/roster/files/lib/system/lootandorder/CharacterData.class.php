@@ -148,6 +148,30 @@ final class CharacterData
     }
 
     /**
+     * Ob fromAccountProfile() jeden Eintrag der Kontoübersicht lesen konnte und mindestens einer enthalten war (ab
+     * 0.21.0). Nur dann darf ein fehlender Charakter als „nicht mehr im Konto“ gelten.
+     *
+     * @param list<array> $characters Ergebnis von fromAccountProfile()
+     */
+    public static function isCompleteAccountProfile(?array $accountProfile, array $characters): bool
+    {
+        $accounts = $accountProfile['wow_accounts'] ?? null;
+        if (!\is_array($accounts) || $characters === []) {
+            return false;
+        }
+        $entries = 0;
+        foreach ($accounts as $account) {
+            $list = \is_array($account) ? ($account['characters'] ?? []) : null;
+            if (!\is_array($list)) {
+                return false;
+            }
+            $entries += \count($list);
+        }
+
+        return $entries === \count($characters);
+    }
+
+    /**
      * Gemeinsame Prüfung und Umwandlung. Pflicht: positive ID, Name, gültiger Slug (Feld oder Link).
      */
     private static function normalize(array $source, mixed $classID, mixed $raceID): ?array

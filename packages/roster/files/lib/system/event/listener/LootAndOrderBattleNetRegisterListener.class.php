@@ -78,6 +78,8 @@ final class LootAndOrderBattleNetRegisterListener implements IParameterizedEvent
         $characters = $oauthUser instanceof OauthUser ? $oauthUser['characters'] : null;
         WCF::getTPL()->assign('lootAndOrderBattleNetRegister', [
             'characters' => \is_array($characters) ? \count($characters) : 0,
+            // ab 0.21.0: false, wenn Blizzard die Charakterliste nicht geliefert hat
+            'charactersKnown' => !$oauthUser instanceof OauthUser || ($oauthUser['charactersKnown'] ?? true),
             'battleTag' => $oauthUser instanceof OauthUser
                 ? BattleNetLogin::displayBattleTag($oauthUser['battleTag'])
                 : '',

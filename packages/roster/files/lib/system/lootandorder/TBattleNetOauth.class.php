@@ -132,7 +132,8 @@ trait TBattleNetOauth
     /**
      * Charaktere des Kontos und Aufbau der Kontoantwort ohne Werte (AccountProfileReport, ACP-Übersicht).
      *
-     * @return array{characters: list<array>, wowAccountCount: int}
+     * @return array{characters: list<array>, complete: bool, wowAccountCount: int} `complete` siehe
+     *         CharacterData::isCompleteAccountProfile()
      */
     protected function readAccountProfile(#[\SensitiveParameter] string $userAccessToken): array
     {
@@ -151,6 +152,7 @@ trait TBattleNetOauth
 
         return [
             'characters' => $characters,
+            'complete' => CharacterData::isCompleteAccountProfile($accountProfile, $characters),
             'wowAccountCount' => \is_array($accountProfile['wow_accounts'] ?? null)
                 ? \count($accountProfile['wow_accounts'])
                 : 0,

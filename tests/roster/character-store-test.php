@@ -278,8 +278,10 @@ try {
     $status = GuildRosterSync::applyResponse(['members' => [['character' => ['name' => 'x']]]], 'eu', 6600);
     $check($status['result'] === 'invalidResponse' && $missing($c1['id']) === 1, 'unreadable members: nothing counted');
 
-    // zweites Fehlen in Folge: Rang weg; c1 ohne Besitzer gelöscht, c2 bleibt (Besitzer A)
+    // ab 0.21.0: zweites Fehlen erst nach sechs Stunden: Rang weg; c1 ohne Besitzer gelöscht, c2 bleibt (Besitzer A)
     $status = GuildRosterSync::applyResponse($reduced, 'eu', 7000);
+    $check($status['removed'] === 0 && $guildRank($c1['id']) === 0, 'sync 3: too soon, nobody removed');
+    $status = GuildRosterSync::applyResponse($reduced, 'eu', 6000 + CharacterStore::LEAVE_AFTER);
     $check($status['removed'] === 2, 'sync 3: 2 characters left the guild');
     $check(!$exists($c1['id']), 'sync 3: c1 without owner deleted');
     $check($exists($c2['id']) && $guildRank($c2['id']) === null && (int)$owner($c2['id']) === $userA, 'sync 3: linked c2 kept, no rank');
@@ -312,7 +314,8 @@ try {
     $check(CharacterStore::removeOfficerAssignment($id4) && $owner($c4['id']) === false && $exists($c4['id']), 'officer: removed, guild character kept');
     $check(!CharacterStore::removeOfficerAssignment($id4), 'officer: removing twice reports false');
 
-    // Gilde verlassen: Offiziers-Zuordnung endet, Charakter wird gelöscht; Battle.net-Zuordnung (c2) bleibt
+    // Gilde verlassen (ab 0.21.0): Offiziers-Zuordnung ruht (Einzelheiten in incomplete-responses-test.php);
+    // Battle.net-Zuordnung (c2) bleibt
     CharacterStore::assignCharacterByOfficer('eu', $characterID($c3['id']), $userB, $userA, 8500);
     $withoutC3 = $rosterResponse;
     $withoutC3['members'] = array_values(array_filter(
@@ -321,8 +324,9 @@ try {
     ));
     GuildRosterSync::applyResponse($withoutC3, 'eu', 8600);
     $check((int)$owner($c3['id']) === $userB, 'leave guild: first miss keeps officer link');
-    GuildRosterSync::applyResponse($withoutC3, 'eu', 8700);
-    $check($owner($c3['id']) === false && !$exists($c3['id']), 'leave guild: officer link ends, character deleted');
+    GuildRosterSync::applyResponse($withoutC3, 'eu', 8600 + CharacterStore::LEAVE_AFTER);
+    $check($guildRank($c3['id']) === null && (int)$owner($c3['id']) === $userB, 'leave guild: officer link suspended, character kept');
+    $check(CharacterStore::removeOfficerAssignment($characterID($c3['id'])) && !$exists($c3['id']), 'leave guild: removing the suspended link deletes the character');
     $check((int)$owner($c2['id']) === $userA && $exists($c2['id']), 'leave guild: Battle.net link kept');
     GuildRosterSync::applyResponse($rosterResponse, 'eu', 8800);
 

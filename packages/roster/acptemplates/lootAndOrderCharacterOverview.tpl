@@ -8,7 +8,7 @@
 </header>
 
 {if $guildSyncResult !== null}
-	<woltlab-core-notice type="{if $guildSyncResult === 'ok'}success{else}error{/if}">{lang}wcf.acp.lootandorder.guildSync.result.{$guildSyncResult}{/lang}</woltlab-core-notice>
+	<woltlab-core-notice type="{if $guildSyncResult === 'ok'}success{elseif $guildSyncResult === 'shrunk'}warning{else}error{/if}">{lang}wcf.acp.lootandorder.guildSync.result.{$guildSyncResult}{/lang}</woltlab-core-notice>
 {/if}
 
 <section class="section">
@@ -61,6 +61,20 @@
 				{csrfToken}
 			</div>
 		</form>
+		{if $guildSync !== null && $guildSync[result] === 'shrunk'}
+			<woltlab-core-notice type="warning">
+				<p><strong>{lang}wcf.acp.lootandorder.guildSync.shrunk{/lang}</strong></p>
+				{if $guildSync[pending] > 0}
+					<p>{lang pending=$guildSync[pending]}wcf.acp.lootandorder.guildSync.shrunk.confirm{/lang}</p>
+					<form method="post" action="{$syncLink}">
+						<button type="submit" name="confirmShrink" value="1" class="button small">{lang}wcf.acp.lootandorder.guildSync.shrunk.button{/lang}</button>
+						{csrfToken}
+					</form>
+				{else}
+					<p>{lang missing=$guildSync[missing]}wcf.acp.lootandorder.guildSync.shrunk.wait{/lang}</p>
+				{/if}
+			</woltlab-core-notice>
+		{/if}
 	{/if}
 </section>
 
@@ -240,13 +254,13 @@
 				<tbody>
 					{foreach from=$characters item=row}
 						<tr>
-							<td><a href="{$row[character]->getFrontendLink()}">{$row[character]->getTitle()}</a>{if $row[isMain]} <span class="badge">{lang}wcf.acp.lootandorder.character.main{/lang}</span>{/if}</td>
+							<td>{if $row[suspended]}{$row[character]->getTitle()}{else}<a href="{$row[character]->getFrontendLink()}">{$row[character]->getTitle()}</a>{/if}{if $row[isMain]} <span class="badge">{lang}wcf.acp.lootandorder.character.main{/lang}</span>{/if}</td>
 							<td class="columnDigits">{#$row[character]->level}</td>
 							<td>{$row[character]->getClassName()}</td>
 							<td>{$row[character]->getRaceName()}</td>
 							<td>{if $row[character]->isInGuild()}{$row[character]->getGuildRankLabel()}{elseif $guildSync === null || $guildSync[lastSuccess] == 0}{lang}wcf.lootandorder.character.guildUnknown{/lang}{else}{lang}wcf.lootandorder.character.notInGuild{/lang}{/if}</td>
 							<td>{if $row[userID] !== null}<a href="{link controller='UserEdit' id=$row[userID]}{/link}">{$row[username]}</a>{else}–{/if}</td>
-							<td>{if $row[verification] !== null}{lang}wcf.lootandorder.character.verification.{$row[verification]}{/lang}{else}–{/if}</td>
+							<td>{if $row[verification] !== null}{lang}wcf.lootandorder.character.verification.{$row[verification]}{/lang}{if $row[suspended]} <span class="badge">{lang}wcf.acp.lootandorder.assign.suspended{/lang}</span>{/if}{else}–{/if}</td>
 							<td>{time time=$row[character]->lastUpdate}</td>
 						</tr>
 					{/foreach}

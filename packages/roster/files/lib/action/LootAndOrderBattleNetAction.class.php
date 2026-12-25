@@ -9,6 +9,7 @@ use wcf\data\user\User;
 use wcf\page\LootAndOrderCharacterListPage;
 use wcf\system\exception\NamedUserException;
 use wcf\system\exception\PermissionDeniedException;
+use wcf\system\lootandorder\AccountInUseException;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterStore;
 use wcf\system\lootandorder\login\BattleNetLogin;
@@ -68,6 +69,7 @@ final class LootAndOrderBattleNetAction extends AbstractOauth2AuthAction
             // Pflichtfeld der Core-Klasse; ab 0.16.0 fester Wert, die BattleTag wird weder gelesen noch gespeichert
             '__username' => 'Battle.net',
             'characters' => $profile['characters'],
+            'charactersComplete' => $profile['complete'],
             'wowAccountCount' => $profile['wowAccountCount'],
         ]);
     }
@@ -88,23 +90,41 @@ final class LootAndOrderBattleNetAction extends AbstractOauth2AuthAction
             ($linkedUserID !== null && $linkedUserID !== $userID)
             || ($authDataUserID !== 0 && $authDataUserID !== $userID)
         ) {
-            throw new NamedUserException(HtmlString::fromSafeHtml(
-                WCF::getLanguage()->getDynamicVariable('wcf.lootandorder.battlenet.error.inUse')
-            ));
+            throw $this->getInUseException();
         }
 
-        $characters = $oauthUser['characters'];
-        $count = CharacterStore::linkBattleNetAccount($userID, $region, $oauthUser->getId(), $characters, \TIME_NOW);
+        try {
+            $count = CharacterStore::linkBattleNetAccount(
+                $userID,
+                $region,
+                $oauthUser->getId(),
+                $oauthUser['characters'],
+                \TIME_NOW,
+                $oauthUser['charactersComplete']
+            );
+        } catch (AccountInUseException) {
+            // ein anderer Benutzer hat dasselbe Konto seit der Prüfung oben verknüpft
+            throw $this->getInUseException();
+        }
 
         self::syncGuildAfterLink();
 
         WCF::getSession()->register(self::SESSION_RESULT, [
             'characters' => $count,
+            // ab 0.21.0: bisherige Charaktere, die in der Antwort fehlten und trotzdem bleiben
+            'kept' => \max(0, CharacterStore::countBattleNetCharacters($userID) - $count),
             'wowAccounts' => $oauthUser['wowAccountCount'],
         ]);
 
         return new RedirectResponse(
             LinkHandler::getInstance()->getControllerLink(LootAndOrderCharacterListPage::class)
         );
+    }
+
+    private function getInUseException(): NamedUserException
+    {
+        return new NamedUserException(HtmlString::fromSafeHtml(
+            WCF::getLanguage()->getDynamicVariable('wcf.lootandorder.battlenet.error.inUse')
+        ));
     }
 }

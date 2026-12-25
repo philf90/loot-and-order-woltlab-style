@@ -197,13 +197,13 @@ try {
     $status = GuildMemberGroupSync::run($groupIDs['ok'], 5600);
     $check($status['removed'] === 1 && GuildMemberGroupSync::getMemberIDs($groupIDs['ok']) === [$userA], 'removed assignment: B removed');
 
-    // 5) Rangverlust: A's Charaktere fehlen in zwei Abrufen nacheinander
+    // 5) Rangverlust: A's Charaktere fehlen in zwei Abrufen mit sechs Stunden Abstand
     $reduced = $rosterResponse;
     $reduced['members'] = array_slice($roster, 3);
     GuildRosterSync::applyResponse($reduced, 'eu', 6000);
     GuildMemberGroupSync::run($groupIDs['ok'], 6050);
     $check(GuildMemberGroupSync::getMemberIDs($groupIDs['ok']) === [$userA], 'one missing fetch: A stays');
-    GuildRosterSync::applyResponse($reduced, 'eu', 6100);
+    GuildRosterSync::applyResponse($reduced, 'eu', 6000 + CharacterStore::LEAVE_AFTER);
     $status = GuildMemberGroupSync::run($groupIDs['ok'], 6150);
     $check($status['removed'] === 1 && GuildMemberGroupSync::getMemberIDs($groupIDs['ok']) === [], 'two missing fetches: A removed');
     $check($trophySet() === [], 'trophy set empty as well');

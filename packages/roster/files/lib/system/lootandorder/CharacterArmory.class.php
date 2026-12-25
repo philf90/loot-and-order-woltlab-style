@@ -728,13 +728,6 @@ final class CharacterArmory
      */
     public static function getOwnerUserID(int $characterID): ?int
     {
-        $sql = "SELECT  userID
-                FROM    wcf1_lootandorder_character_to_user
-                WHERE   characterID = ?";
-        $statement = WCF::getDB()->prepare($sql);
-        $statement->execute([$characterID]);
-        $userID = $statement->fetchSingleColumn();
-
-        return $userID !== false && $userID !== null ? (int)$userID : null;
+        return CharacterStore::getOwnerUserID($characterID);
     }
 }

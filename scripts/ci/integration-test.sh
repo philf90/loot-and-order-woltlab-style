@@ -12,7 +12,7 @@ export TZ=Europe/Berlin   # wie die Instanz, sonst weicht „heute“ um Mittern
 [[ $EUID -eq 0 ]] || { echo "run as root" >&2; exit 1; }
 [[ -s "$STATE/integration.sql" && -d "$STATE/integration-files" ]] || { echo "no snapshot, run scripts/ci/integration-setup.sh first" >&2; exit 1; }
 
-TESTS=(api-client armory-refresh character-store game-icons guild-member-group log-secrets recipe-refresh
+TESTS=(api-client armory-refresh character-store game-icons guild-member-group incomplete-responses log-secrets recipe-refresh
 	application-store trophies raids winter winter-install)
 
 restore() {

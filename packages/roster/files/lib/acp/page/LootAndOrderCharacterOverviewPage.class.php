@@ -10,6 +10,7 @@ use wcf\system\lootandorder\AccountProfileReport;
 use wcf\system\lootandorder\ArmoryRefresh;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterArmory;
+use wcf\system\lootandorder\CharacterStore;
 use wcf\system\lootandorder\RecipeRefresh;
 use wcf\system\lootandorder\GuildMemberGroupSync;
 use wcf\system\lootandorder\GuildRankNames;
@@ -40,7 +41,7 @@ final class LootAndOrderCharacterOverviewPage extends AbstractPage
     public $neededPermissions = [self::PERMISSION];
 
     /**
-     * @var list<array{character: Character, userID: ?int, username: ?string, verification: ?string, isMain: int}>
+     * @var list<array{character: Character, userID: ?int, username: ?string, verification: ?string, suspended: bool, isMain: int}>
      */
     public array $characters = [];
 
@@ -106,6 +107,8 @@ final class LootAndOrderCharacterOverviewPage extends AbstractPage
                 'userID' => $row['userID'] !== null ? (int)$row['userID'] : null,
                 'username' => $row['username'],
                 'verification' => $row['verification'],
+                // ab 0.21.0: Zuordnung durch Offiziere ruht, solange der Charakter nicht in der Gilde ist
+                'suspended' => $row['verification'] === CharacterStore::VERIFICATION_OFFICER && $row['guildRank'] === null,
                 'isMain' => (int)($row['isMain'] ?? 0),
             ];
         }

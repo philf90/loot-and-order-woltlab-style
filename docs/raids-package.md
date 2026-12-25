@@ -934,8 +934,8 @@ Category“).
   die Fehlermeldung durch eine 403-Seite (s. „0.2.0 auf der Testinstanz“).
 - **Aktualität der Stufe:** Charaktere außerhalb der Gilde gleicht das Roster-Paket frühestens nach 7 Tagen ab; für die
   Berechtigung zählen sie ohnehin nicht. Wer die Gilde verlässt, verliert die Berechtigung erst, wenn der Charakter
-  in zwei Gilden-Abgleichen nacheinander fehlt (Roster-Paket, `CharacterStore::applyGuildRoster`,
-  `rosterMissingCount >= 2`), bei stündlichem Abgleich also nach etwa zwei Stunden. Eine schon gespeicherte Zusage
+  in zwei Gilden-Abgleichen mit mindestens sechs Stunden Abstand fehlt (Roster-Paket ab 0.21.0,
+  `CharacterStore::LEAVE_AFTER`; bis 0.20.1 nach etwa zwei Stunden). Eine schon gespeicherte Zusage
   steht dann unter „Nicht berechtigt“.
 - **Entscheidung über andere Wege:** Ändert sich die Entscheidung ohne das Skript, bleibt die gespeicherte Anmeldung
   stehen. Beispiele: der Ersteller entfernt einen Teilnehmer, eine Absage per E-Mail-Link.
