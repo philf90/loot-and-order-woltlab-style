@@ -286,4 +286,6 @@ ersetzt E6 (jeder nur die eigene Rolle) für diese Personen. Umsetzung in Etappe
 
 **Stand:** Etappe 1 freigegeben (2026-12-25), umgesetzt, lokal getestet und auf der
 Testinstanz installiert: Roster 0.20.1, Bewerbungen 0.3.1. Abgenommen am 2026-12-25; Etappe 2 am selben Tag
-freigegeben und umgesetzt: neuer CI-Job `integration` (`docs/ci.md` „Datenbank- und Browsertests“); Abnahme offen.
+freigegeben und umgesetzt: neuer CI-Job `integration` (`docs/ci.md` „Datenbank- und Browsertests“).
+Abgenommen am 2026-12-25 („Wenn CI grün, Etappe 2 abgenommen, PR mergen“); grün mit Commit `6847fca`, 12 von 12 Tests.
+Nächste: Etappe 3, braucht eine eigene Freigabe.

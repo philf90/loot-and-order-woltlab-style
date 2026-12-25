@@ -90,7 +90,7 @@ Freigabe des Inhabers: F2 (die CI darf ein vollständiges WoltLab von `assets.wo
 **Keine Anfragen an Blizzard:** Die Zugangsdaten sind erfunden, der Proxy der Instanz zeigt auf einen geschlossenen Port.
 Die Tests nutzen Attrappen und die bereinigten Fixtures.
 
-**Kosten:** Der Job dauert auf GitHub 8 bis 12 Minuten (zwei Läufe: 8:05 und 11:47; je nach Runner). Vom 1. bis 25. Dezember 2026 gab es 309 CI-Läufe durch Pushes; bei
+**Kosten:** Der Job dauert auf GitHub 8 bis 12 Minuten (vier Läufe: 8:05, 10:14, 11:08 und 11:47; je nach Runner). Vom 1. bis 25. Dezember 2026 gab es 309 CI-Läufe durch Pushes; bei
 170 von 265 auswertbaren war der Stand ohne Doku auf demselben Branch schon geprüft. Solche Pushes überspringen die Tests
 (Hinweis am Lauf). Verglichen wird alles außer Markdown in `docs/` und im Hauptverzeichnis, `releases/` und
 `tests/screenshots/`. Gemerkt wird nur ein grüner Lauf.
