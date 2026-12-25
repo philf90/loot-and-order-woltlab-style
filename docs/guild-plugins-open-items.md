@@ -254,3 +254,28 @@ für Gildenmitglieder bis zu einigen Stunden verzögert; die 30-Tage-Löschung b
 **Möglich, nicht umgesetzt (Entscheidung des Inhabers, Hosting):** ein Cron-Eintrag beim Hoster, der alle 5 bis 15
 Minuten `https://lootandorder.de/cronjob-perform/` aufruft (`CronjobPerformAction` prüft die Methode nicht und führt die
 fälligen Cronjobs aus). Nicht auf der Zielseite getestet, weil ein Aufruf Cronjobs ausführt.
+
+## O10 Prüfung vom 2026-12-25: Etappen und Entscheidungen
+
+Neutrale Prüfung von Stil und Paketen (43 Befunde) und Umsetzungsplan in neun Etappen. Jede Etappe braucht eine eigene
+Freigabe. Reihenfolge: 1 Sofortkorrekturen, 2 Tests in der CI, 3 Datenverlust verhindern, 4 Bewerbungen absichern,
+5 Zugang und Betrieb im Roster, 6 Raid-Anmeldung, 7 Datenschutz-Anbindung, 8 Oberfläche, 9 Pflege.
+
+Entscheidungen des Inhabers vom 2026-12-25 („Zu 1: ja, freigegeben / Zu 2: Anpassung bei F6. Ein Raidleiter sollte immer
+Änderungen machen dürfen, auch nach Anmeldeschluss“):
+
+| Nr. | Entscheidung | Etappe |
+|---|---|---|
+| F1 | Datenschutzhinweis im Bewerbungsformular: Text **offen**, Freigabe durch den Inhaber | 1 |
+| F2 | Die CI darf ein vollständiges WoltLab von `assets.woltlab.com` laden | 2 |
+| F3 | Austritt erst, wenn ein Mitglied in zwei Abgleichen mit mindestens 6 Stunden Abstand fehlt; fehlt mehr als die Hälfte der Gilde, wird nichts entfernt | 3 |
+| F4 | Abgelehnte dürfen zurückziehen; neu bewerben erst 30 Tage nach der Ablehnung (gespeichert bleibt nur der Konto-Hash mit Datum) | 4 |
+| F5 | Verknüpfen mit Battle.net verlangt das Kennwort, dazu eine Benachrichtigung; Konten ohne Kennwort überspringen die Abfrage | 5 |
+| F6 | Nach Anmeldeschluss und nach dem Raid keine Änderungen mehr, **außer durch Raidleiter: immer** | 6 |
+| F7 | Raid-Anmeldungen 90 Tage nach dem Termin löschen | 7 |
+
+Offen zu F6 (vor Etappe 6 klären): ob Raidleiter nur die eigene oder auch fremde Anmeldungen ändern dürfen (bisher E6:
+jeder nur die eigene Rolle), und ob „Raidleiter“ nur den im Termin gesetzten Raidleiter meint oder auch Benutzer mit
+„Kann Raid-Roster verwalten“.
+
+**Stand:** Etappe 1 freigegeben (2026-12-25), umgesetzt und lokal getestet bis auf F1: Roster 0.20.1, Bewerbungen 0.3.1.
