@@ -6,10 +6,8 @@ Version zu generieren“), Vorschau als Artefakt „Winter für Loot & Order“ 
 mit Vorlage „Winterlich“ umsetzen, Zeitraum passt, Logo bleibt schneefrei“. Quelle `packages/winter/`, Build
 `scripts/build-winter.sh`, Ausgabe `dist/winter/`.
 
-Stand: **0.1.1 veröffentlicht (2026-12-24, PR #58, `releases/winter/0.1.1/`, Tag `winter-v0.1.1`) und auf der Zielseite
-installiert** (Abschnitt „0.1.1 auf der Zielseite“). Sichtprüfung durch den Inhaber offen.
-**0.1.2 gebaut und lokal getestet (2026-12-25):** keine Fehlerseiten mehr während Installation und Deinstallation; am
-selben Tag auf der Testinstanz geprüft (Abschnitt „0.1.2 auf der Testinstanz“).
+Stand: **0.1.2 veröffentlicht (2026-12-25, PR #61, `releases/winter/0.1.2/`, Tag `winter-v0.1.2`) und auf der Zielseite
+installiert** (Abschnitt „0.1.2 auf der Zielseite“). Sichtprüfung durch den Inhaber offen.
 
 ## Was das Paket tut
 
@@ -60,6 +58,17 @@ Freigabe des Inhabers (2026-12-24, wörtlich): „Ja, auf der Testinstanz instal
   Skriptfehler. ACP ohne Winter, Optionen mit den Vorgaben.
 - **Befund bei der Sichtprüfung der Bilder:** Auf Benutzerprofilen lag eine zweite Schneekante frei unter dem Profilkopf,
   behoben mit 0.1.1.
+
+## 0.1.2 auf der Zielseite (2026-12-25)
+
+Freigabe wie im folgenden Abschnitt.
+
+- **Update 0.1.1 → 0.1.2 (07:52:03–07:54:16 UTC):** Archiv aus `releases/winter/0.1.2/` (SHA-256 `a501e635…66a5`),
+  Anmeldung `lao_bot`, POST-Abstand 20 s; `step=success`, Paket 18, keine Seitenfehler. Während des Updates 72 Gastabrufe
+  (Startseite, Kalender, Forum), alle HTTP 200.
+- **Prüfung, nur lesend (außer der Anmeldung):** 36 von 36 Ansichten ohne Befund (1440 und 390 px, Gast und angemeldet).
+  Die am 2026-12-24 gemeldete Seite `/calendar/daily/2025/2/2/` antwortet mit 200 und Winter-Effekt. Im Fehlerprotokoll
+  steht weiterhin nur der eine Eintrag vom 2026-12-24.
 
 ## 0.1.2 auf der Testinstanz (2026-12-25)
 
