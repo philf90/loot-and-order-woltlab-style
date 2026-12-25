@@ -243,8 +243,8 @@ Freigabe des Inhabers (2026-12-25, wörtlich): „Etappe 3 freigegeben, Installa
 | danach | Bewerbungsseite als Gast, iPhone 13 | neuer Datenschutzhinweis sichtbar, keine Überbreite, 0 Skriptfehler |
 
 - Gilden-, Armory-, Rezept- und Bewerbungs-Cronjob liefen um 20:00:07 UTC „Erfolgreich“, also noch vor den Updates.
-- Fehlerprotokoll im ACP: eine Datei vom 2026-12-24, seit dem Update kein neuer Eintrag. **Nicht geprüft**, ob darin ein
-  Token steht.
+- Fehlerprotokoll im ACP: eine Datei vom 2026-12-24 mit einem Eintrag (`Undefined constant "LOOTANDORDER_WINTER_ENABLE"`,
+  Winter-Paket), kein Eintrag zu Blizzard. Alte Einträge mit Token gibt es dort also nicht, zu löschen ist nichts.
 - **Vom Inhaber einzutragen:** Link zu den Regeln (Forum 5 „Gildeninfo & Regeln“). Bis dahin steht am Häkchen kein Link.
 - Wartungsmodus und Optionen nicht berührt. Vorher keine eigene Sicherung angelegt; das Skript kann das nicht.
 
