@@ -16,8 +16,8 @@ use wcf\util\JSON;
  * Stündlicher Lauf des Bewerbungsmoduls (Cronjob, docs/application-concept.md §6.6):
  *
  * 1. Löschfristen (E5, ApplicationRules::isDue()). Läuft immer, auch ohne API.
- * 2. 30-Tage-Regel (E10): Charakterdaten offener Bewerbungen, die nach ApplicationRules::isCharacterDataExpired()
- *    abgelaufen sind, entfernen (Stufe, Klasse, Volk, Charakter-ID, Slug); Name und Freitext bleiben,
+ * 2. 30-Tage-Regel (E10): Charakterdaten, die nach ApplicationRules::isCharacterDataExpired() abgelaufen sind (bis
+ *    0.3.0 nur bei offenen Bewerbungen), entfernen (Stufe, Klasse, Volk, Charakter-ID, Slug); Name und Freitext bleiben,
  *    `characterExpired` = 1. Läuft immer, auch ohne API.
  *    Mit den Charakterdaten verschwindet auch die Armory (ab 0.2.0).
  * 3. Armory (E17, ab 0.2.0): Stände, die nach ApplicationRules::isArmoryExpired() abgelaufen sind (30 Tage ohne

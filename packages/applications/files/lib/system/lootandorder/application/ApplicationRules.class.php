@@ -180,12 +180,14 @@ final class ApplicationRules
     }
 
     /**
-     * @param array{status: string, characterExpired: int|bool, characterUpdated: int} $application
+     * 30-Tage-Regel (E10), unabhängig vom Status (ab 0.3.1, A4): Die Löschfristen beginnen erst mit der Entscheidung,
+     * bis dahin können die Daten schon 30 Tage alt sein.
+     *
+     * @param array{characterExpired: int|bool, characterUpdated: int} $application
      */
     public static function isCharacterDataExpired(array $application, int $now): bool
     {
-        return self::isOpen($application['status'])
-            && !$application['characterExpired']
+        return !$application['characterExpired']
             && $application['characterUpdated'] < $now - self::EXPIRE_AGE;
     }
 
