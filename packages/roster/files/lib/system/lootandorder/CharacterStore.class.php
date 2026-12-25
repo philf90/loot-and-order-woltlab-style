@@ -744,7 +744,7 @@ final class CharacterStore
     public static function deleteExpired(int $before): int
     {
         $sql = "DELETE FROM wcf1_lootandorder_character
-                WHERE       lastUpdate < ?";
+                WHERE       lastUpdate > ?";
         $statement = WCF::getDB()->prepare($sql);
         $statement->execute([$before]);
 
