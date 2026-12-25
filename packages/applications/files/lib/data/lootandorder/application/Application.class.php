@@ -100,6 +100,16 @@ class Application extends DatabaseObject implements IRouteController, ILinkableO
         return ApplicationRules::canClaim($this->status, $this->userID ? (int)$this->userID : null, (int)$this->claimTime);
     }
 
+    /**
+     * Ab wann eine neue Bewerbung möglich wäre, wenn diese jetzt gelöscht wird; 0 = sofort (F4, ab 0.4.0).
+     */
+    public function getReapplyTime(): int
+    {
+        return $this->status === ApplicationRules::STATUS_REJECTED
+            ? ApplicationRules::reapplyTime((int)$this->decisionTime, \TIME_NOW)
+            : 0;
+    }
+
     public function getStatusLabel(): string
     {
         return WCF::getLanguage()->get('wcf.lootandorder.application.status.' . $this->status);

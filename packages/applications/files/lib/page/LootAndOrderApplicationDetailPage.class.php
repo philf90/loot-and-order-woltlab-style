@@ -92,6 +92,8 @@ class LootAndOrderApplicationDetailPage extends AbstractPage
             'canMessage' => (bool)WCF::getSession()->getPermission(Application::PERMISSION_MESSAGE),
             'canChangeStatus' => (bool)WCF::getSession()->getPermission(Application::PERMISSION_STATUS),
             'canDelete' => (bool)WCF::getSession()->getPermission(Application::PERMISSION_DELETE),
+            // Hinweis beim Löschen einer abgelehnten Bewerbung (F4, ab 0.4.0)
+            'reapplyTime' => $this->application->getReapplyTime(),
             'statusTargets' => [ApplicationRules::STATUS_ACCEPTED, ApplicationRules::STATUS_REJECTED],
             // Status-Schnellaktion in der Plakette (ab 0.2.2); Regeln wie bei den Aktionen (ApplicationRules::canChangeStatus)
             'quickStatusTargets' => [

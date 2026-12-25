@@ -5,6 +5,7 @@ namespace wcf\system\comment\manager;
 use wcf\data\lootandorder\application\Application;
 use wcf\data\lootandorder\application\ApplicationEditor;
 use wcf\data\user\UserProfile;
+use wcf\system\lootandorder\application\ApplicationService;
 use wcf\system\WCF;
 
 /**
@@ -77,6 +78,10 @@ final class LootAndOrderApplicationCommentManager extends AbstractCommentManager
         $application = new Application($objectID);
         if ($application->applicationID) {
             (new ApplicationEditor($application))->updateCounters(['comments' => $value]);
+            // ab 0.4.0 (K11): neue Kommentare und Antworten; der Core ruft das beim Veröffentlichen mit 1 auf
+            if ($value > 0) {
+                ApplicationService::commentAdded($application);
+            }
         }
     }
 

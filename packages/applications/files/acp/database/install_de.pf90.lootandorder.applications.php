@@ -16,6 +16,9 @@
  * Beide verschwinden mit der Bewerbung (Fremdschlüssel), bei der Übernahme ins Benutzerkonto (E16) und nach 30 Tagen
  * ohne erfolgreichen Abruf (E10).
  *
+ * - lootandorder_application_block (ab 0.4.0, F4): Konto-Hash und Zeitpunkt der Ablehnung, höchstens 30 Tage.
+ * - lootandorder_application_deletion (ab 0.4.0, K11): wer wann eine Bewerbung gelöscht hat, 90 Tage.
+ *
  * Interne Kommentare liegen in den Kommentartabellen des Core (Objekttyp de.pf90.lootandorder.application.comment).
  * Wird bei Installation und Update ausgeführt (idempotent); die Tabellen entfernt der Core bei der Deinstallation.
  *
@@ -265,5 +268,48 @@ return [
                 ->referencedTable('wcf1_lootandorder_application')
                 ->referencedColumns(['applicationID'])
                 ->onDelete('CASCADE'),
+        ]),
+
+    // ab 0.4.0 (F4): Wartezeit nach einer Ablehnung, wenn die Bewerbung selbst schon gelöscht ist
+    DatabaseTable::create('wcf1_lootandorder_application_block')
+        ->columns([
+            VarcharDatabaseTableColumn::create('accountHash')
+                ->length(64)
+                ->notNull(),
+            NotNullInt10DatabaseTableColumn::create('rejectedTime'),
+        ])
+        ->indices([
+            DatabaseTablePrimaryIndex::create()
+                ->columns(['accountHash']),
+        ]),
+
+    // ab 0.4.0 (K11): Löschungen durch die Gilde, ohne Inhalte und ohne Angaben zum Bewerber
+    DatabaseTable::create('wcf1_lootandorder_application_deletion')
+        ->columns([
+            ObjectIdDatabaseTableColumn::create('deletionID'),
+            NotNullInt10DatabaseTableColumn::create('applicationID'),
+            VarcharDatabaseTableColumn::create('status')
+                ->length(20)
+                ->notNull()
+                ->defaultValue(''),
+            IntDatabaseTableColumn::create('userID')
+                ->length(10)
+                ->defaultValue(null),
+            VarcharDatabaseTableColumn::create('username')
+                ->length(255)
+                ->notNull()
+                ->defaultValue(''),
+            NotNullInt10DatabaseTableColumn::create('time'),
+        ])
+        ->indices([
+            DatabaseTablePrimaryIndex::create()
+                ->columns(['deletionID']),
+        ])
+        ->foreignKeys([
+            DatabaseTableForeignKey::create()
+                ->columns(['userID'])
+                ->referencedTable('wcf1_user')
+                ->referencedColumns(['userID'])
+                ->onDelete('SET NULL'),
         ]),
 ];

@@ -1,4 +1,4 @@
-{* Übernahme ins Benutzerkonto (E13, ab 0.2.0) auf der Statusseite: nur mit geheimem Link und solange die Bewerbung
+{* Übernahme ins Benutzerkonto (E13, ab 0.2.0) auf der Statusseite: nur solange die Bewerbung
    angenommen, ohne Konto und nicht übernommen ist (Application::canBeClaimed()). *}
 <section class="section lootAndOrderApplicationClaim">
 	<header class="sectionHeader">
@@ -22,7 +22,7 @@
 					<button type="submit" name="via" value="battleNet" class="button lootAndOrderBattleNetLoginButton">{icon size=16 name='battle-net' type='brand'} <span>{lang}wcf.lootandorder.application.claim.button.battleNet{/lang}</span></button>
 				{/if}
 			</div>
-			<input type="hidden" name="key" value="{$key}">
+			<input type="hidden" name="id" value="{$application->applicationID}">
 			{csrfToken}
 		</form>
 	{/if}

@@ -57,6 +57,22 @@ final class ApplicationRules
 
     public const DELETE_CLAIMED_AFTER = 30 * self::DAY;
 
+    /**
+     * Wartezeit nach einer Ablehnung bis zur nächsten Bewerbung (F4, ab 0.4.0); auch, wenn die abgelehnte Bewerbung
+     * vorher zurückgezogen oder gelöscht wurde.
+     */
+    public const REAPPLY_AFTER = 30 * self::DAY;
+
+    /**
+     * Aufbewahrung der Einträge über Löschungen durch die Gilde (K11, ab 0.4.0).
+     */
+    public const KEEP_DELETIONS = 90 * self::DAY;
+
+    /**
+     * So lange nach dem Absenden meldet die Seite „Armory wird abgerufen“; danach hat der stündliche Cronjob es versucht.
+     */
+    public const ARMORY_PENDING_TIME = 3600;
+
     public const REFRESH_AGE = 7 * self::DAY;
 
     public const RETRY_AFTER = self::DAY;
@@ -155,6 +171,16 @@ final class ApplicationRules
             self::STATUS_ACCEPTED => $application['decisionTime'] < $now - self::DELETE_ACCEPTED_AFTER,
             default => $application['lastActivity'] < $now - self::DELETE_INACTIVE_AFTER,
         };
+    }
+
+    /**
+     * Zeitpunkt, ab dem nach einer Ablehnung eine neue Bewerbung möglich ist; 0, wenn schon möglich (F4).
+     */
+    public static function reapplyTime(int $rejectedTime, int $now): int
+    {
+        $time = $rejectedTime + self::REAPPLY_AFTER;
+
+        return $rejectedTime > 0 && $time > $now ? $time : 0;
     }
 
     /**

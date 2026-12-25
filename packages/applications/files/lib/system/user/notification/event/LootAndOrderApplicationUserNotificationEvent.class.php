@@ -7,7 +7,8 @@ use wcf\system\user\notification\object\LootAndOrderApplicationUserNotificationO
 
 /**
  * Benachrichtigung „Neue Bewerbung“ (Ereignis `application`), „Neue Antwort eines Bewerbers“ (Ereignis `reply`) und
- * „Bewerbung übernommen“ (Ereignis `claimed`, E15, ab 0.2.0; Autor ist das neue Konto, der Link führt zu ihm) an alle
+ * „Bewerbung übernommen“ (Ereignis `claimed`, E15, ab 0.2.0; Autor ist das neue Konto, der Link führt zu ihm) und „Interner
+ * Kommentar zu einer Bewerbung“ (Ereignis `comment`, K11, ab 0.4.0) an alle
  * mit „Kann Bewerbungen sehen“ (docs/application-concept.md §6.3). Text nach Ereignisname aus den
  * Sprachvariablen wcf.user.notification.de.pf90.lootandorder.application.notification.<ereignis>.title/.message;
  * E-Mail mit demselben Klartext wie in der Liste (Standard des Core).
@@ -44,7 +45,9 @@ class LootAndOrderApplicationUserNotificationEvent extends AbstractUserNotificat
             return $this->author->getLink();
         }
 
-        return $this->getUserNotificationObject()->getURL();
+        $url = $this->getUserNotificationObject()->getURL();
+
+        return $this->eventName === 'comment' ? $url . '#comments' : $url;
     }
 
     /**

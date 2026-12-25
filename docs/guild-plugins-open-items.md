@@ -292,4 +292,6 @@ Roster 0.20.1 und Bewerbungen 0.3.1 am 2026-12-25 auf der Zielseite installiert 
 Zielseite“); offen dort: Link zu den Regeln eintragen. Etappe 3 freigegeben am 2026-12-25 („Etappe 3 freigegeben,
 Installation auf der Zielseite auch“), umgesetzt und lokal getestet als Roster 0.21.0, auf der
 Testinstanz installiert und abgenommen am 2026-12-25 („Wenn Abgleich erfolgreich, Etappe 3 abgenommen, PR mergen“).
-Etappe 4 freigegeben am 2026-12-25 („Danach Roster 0.21.0 auf der Zielseite installieren, Etappe 4 freigegeben“).
+Etappe 4 freigegeben am 2026-12-25 („Danach Roster 0.21.0 auf der Zielseite installieren, Etappe 4 freigegeben“). Etappe 4 ist als Bewerbungen 0.4.0
+umgesetzt und lokal getestet; nächster Schritt: Installation auf der Testinstanz und der neue Satz im Datenschutzhinweis,
+beides braucht eine Freigabe.

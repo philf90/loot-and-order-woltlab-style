@@ -18,6 +18,7 @@
 use wcf\event\session\PreserveVariablesCollecting;
 use wcf\event\user\authentication\UserLoggedIn;
 use wcf\system\event\EventHandler;
+use wcf\system\lootandorder\application\ApplicationAccess;
 use wcf\system\lootandorder\application\ApplicationService;
 use wcf\system\WCF;
 
@@ -26,6 +27,8 @@ return static function (): void {
         PreserveVariablesCollecting::class,
         static function (PreserveVariablesCollecting $event): void {
             $event->keys[] = ApplicationService::SESSION_CLAIM;
+            // ab 0.4.0: Der Weg über Battle.net führt nach der Anmeldung zurück zur Statusseite, ohne Link in der Adresse
+            $event->keys[] = ApplicationAccess::SESSION_ACCESS;
         }
     );
     EventHandler::getInstance()->register(

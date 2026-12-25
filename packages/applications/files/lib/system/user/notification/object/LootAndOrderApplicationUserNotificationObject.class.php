@@ -2,12 +2,13 @@
 
 namespace wcf\system\user\notification\object;
 
+use wcf\data\DatabaseObject;
 use wcf\data\DatabaseObjectDecorator;
 use wcf\data\lootandorder\application\Application;
 
 /**
  * Bewerbung als Objekt einer Benachrichtigung. Autor ist der Bewerber, falls angemeldet (E8); bei Gästen keiner
- * (der Core zeigt dann einen Gast).
+ * (der Core zeigt dann einen Gast). Bei internen Kommentaren (ab 0.4.0) ist es die Person, die ihn schreibt.
  *
  * @mixin Application
  * @extends DatabaseObjectDecorator<Application>
@@ -19,6 +20,11 @@ class LootAndOrderApplicationUserNotificationObject extends DatabaseObjectDecora
      * @inheritDoc
      */
     protected static $baseClass = Application::class;
+
+    public function __construct(DatabaseObject $object, private readonly ?int $authorID = null)
+    {
+        parent::__construct($object);
+    }
 
     #[\Override]
     public function getTitle(): string
@@ -35,6 +41,6 @@ class LootAndOrderApplicationUserNotificationObject extends DatabaseObjectDecora
     #[\Override]
     public function getAuthorID()
     {
-        return $this->getDecoratedObject()->userID;
+        return $this->authorID ?? $this->getDecoratedObject()->userID;
     }
 }

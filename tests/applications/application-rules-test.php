@@ -117,6 +117,12 @@ $check(!R::needsArmoryRefresh($a('new'), $state(0, $now - $day + 1), $now) && R:
 $check(!R::isArmoryExpired($state($now - 30 * $day, $now), $now) && R::isArmoryExpired($state($now - 30 * $day - 1, $now), $now), 'armory: expired 30 days after last success');
 $check(!R::isArmoryExpired($state(0, $now - 30 * $day), $now) && R::isArmoryExpired($state(0, $now - 30 * $day - 1), $now), 'armory: without success 30 days after last attempt');
 
+// Wartezeit nach einer Ablehnung (F4, 0.4.0)
+$check(R::REAPPLY_AFTER === 30 * $day && R::REAPPLY_AFTER === R::DELETE_REJECTED_AFTER, 'reapply: 30 days, same as deletion of rejected applications');
+$check(R::reapplyTime($now, $now) === $now + 30 * $day, 'reapply: 30 days after the rejection');
+$check(R::reapplyTime($now - 30 * $day + 1, $now) === $now + 1 && R::reapplyTime($now - 30 * $day, $now) === 0, 'reapply: possible after exactly 30 days');
+$check(R::reapplyTime(0, $now) === 0, 'reapply: never rejected');
+
 // Vor- und Nachname (0.1.1)
 $check(R::fullName('Testtroll', 'Steinfaust') === 'Testtroll Steinfaust', 'name: first and last name');
 $check(R::fullName('Testtroll', '') === 'Testtroll' && R::fullName('Testtroll', '  ') === 'Testtroll', 'name: without surname no trailing space');

@@ -32,6 +32,7 @@ use wcf\util\JSON;
  *    der Bewerber landet auf seiner Statusseite. Eine Bewerbung je Konto (E11). Ist sie schon in ein Benutzerkonto
  *    übernommen (E13, ab 0.2.0), gibt es keinen neuen Link: der Besitzer landet angemeldet auf der Statusseite, alle
  *    anderen erhalten den Hinweis, sich mit dem Konto anzumelden.
+ *    Ohne Bewerbung, aber in der Wartezeit nach einer Ablehnung (F4, ab 0.4.0): Hinweis mit dem Datum.
  * 3. Sonst: `/profile/user/wow` → Charaktere des Kontos, gefiltert auf die Fraktion der Gilde (Gildenobjekt der API,
  *    Feld `faction.type`), in der Sitzung abgelegt; weiter zum Formular. Das Benutzer-Token wird nicht gespeichert.
  *
@@ -153,7 +154,10 @@ final class LootAndOrderApplicationAuthAction extends AbstractOauth2AuthAction
 
         $accountHash = ApplicationService::hashAccount((string)$accountID);
         $characters = [];
-        if (ApplicationService::findByAccountHash($accountHash) === null) {
+        if (
+            ApplicationService::findByAccountHash($accountHash) === null
+            && ApplicationService::getReapplyTime($accountHash) === 0
+        ) {
             $guild = $client->getGuild(BlizzardApiClient::getGuildSlug());
             $faction = \is_string($guild['faction']['type'] ?? null) ? $guild['faction']['type'] : '';
             if ($faction === '') {
@@ -197,12 +201,22 @@ final class LootAndOrderApplicationAuthAction extends AbstractOauth2AuthAction
 
             $token = ApplicationService::renewToken($application);
             WCF::getSession()->unregister(ApplicationService::SESSION_SELECTION);
-            WCF::getSession()->register(ApplicationService::SESSION_ISSUED, $application->applicationID);
+            ApplicationService::issueAccess($application->applicationID, $token);
 
             return new RedirectResponse(LinkHandler::getInstance()->getControllerLink(
                 LootAndOrderApplicationStatusForm::class,
-                ['key' => $token]
+                ['id' => $application->applicationID]
             ));
+        }
+
+        // Wartezeit nach einer Ablehnung (F4, ab 0.4.0)
+        $reapplyTime = ApplicationService::getReapplyTime($accountHash);
+        if ($reapplyTime !== 0) {
+            WCF::getSession()->unregister(ApplicationService::SESSION_SELECTION);
+            throw new NamedUserException(HtmlString::fromSafeHtml(WCF::getLanguage()->getDynamicVariable(
+                'wcf.lootandorder.application.error.reapply',
+                ['reapplyTime' => $reapplyTime]
+            )));
         }
 
         WCF::getSession()->register(ApplicationService::SESSION_SELECTION, [

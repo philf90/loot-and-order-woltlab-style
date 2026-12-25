@@ -5,7 +5,9 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 2026-12-10: „Ja, Stufe 1 nach diesem Konzept umsetzen.“ Quelle `packages/applications/`, Build
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
-Stand: **0.3.1 (Etappe 1: Benachrichtigungen, 30-Tage-Regel für jeden Status, Texte, Datenschutzhinweis) gebaut und lokal
+Stand: **0.4.0 (Etappe 4: Link nicht mehr in der Adresse, 30 Tage Wartezeit nach einer Ablehnung, gleichzeitige
+Entscheidungen, Armory im Hintergrund, Hinweis bei internen Kommentaren) gebaut und lokal getestet (2026-12-25;
+Abschnitte „Versionshinweise 0.4.0“ und „Tests 0.4.0“); nicht installiert, nicht abgenommen.** Davor: **0.3.1 (Etappe 1: Benachrichtigungen, 30-Tage-Regel für jeden Status, Texte, Datenschutzhinweis) gebaut und lokal
 getestet (2026-12-25; Abschnitte „Versionshinweise 0.3.1“ und „Tests 0.3.1“) und auf der Testinstanz
 installiert (`docs/roster-package.md` „0.20.1 auf der Testinstanz“); abgenommen am 2026-12-25; veröffentlicht mit dem Merge
 nach `main`; am selben Tag auf der Zielseite installiert (`docs/roster-package.md` „0.20.1 auf der Zielseite“).** Davor: **0.3.0 („Konto mit Battle.net anlegen“ auf der Statusseite angenommener Bewerbungen, E7) gebaut und lokal
@@ -35,6 +37,8 @@ Tag `applications-v0.2.2`)**; braucht Roster 0.8.4 (mit PR #11 veröffentlicht).
 - 0.3.0: Knopf „Konto mit Battle.net anlegen“ auf der Statusseite angenommener Bewerbungen (braucht Roster 0.16.0).
 - 0.3.1: Benachrichtigungen beim Öffnen bestätigt, 30-Tage-Regel für jeden Status, Link zu den Regeln, eigener Satz für
   Bewerber.
+- 0.4.0: persönlicher Link nur einmal sichtbar, Wartezeit nach einer Ablehnung, Schutz bei gleichzeitigen Entscheidungen,
+  Armory im Hintergrund, interne Kommentare mit Benachrichtigung, Liste der Löschungen.
 
 ## 0.2.3 auf der Zielseite (2026-12-11)
 
@@ -213,6 +217,53 @@ Eintrag 4, 09:23:16 MEZ, zunächst „Wartend“; beim nächsten Abarbeiten der 
 verschickt, von mir nicht ausgelöst). Stand 08:26 UTC: Eintrag 4 „Versand erfolgt“ („2.0.0 Ok: queued as …“); der
 Inhaber hat die Ankunft bestätigt („Jetzt kam die Mail an“). Die Verzögerung kam daher, dass die Warteschlange erst bei
 einem Seitenaufruf läuft (`BootstrapFrontend`: etwa jeder zehnte Aufruf oder erzwungen in der erzeugenden Sitzung).
+
+## Versionshinweise 0.4.0 (2026-12-25)
+
+Etappe 4 nach der Prüfung vom 2026-12-25 (Befunde A1, A2, K9, K10, K11), Freigabe des Inhabers vom selben Tag: „Etappe 4
+freigegeben“. Wartezeit: Entscheidung F4 (`docs/guild-plugins-open-items.md` O10).
+
+- **Der persönliche Link steht nicht mehr in der Adresse (A1).** Die Statusseite prüft ihn einmal, merkt sich den Zugriff in
+  der Sitzung und leitet auf eine Adresse mit der Nummer der Bewerbung weiter; Formulare und Weiterleitungen enthalten
+  ihn auch nicht. Der Core speichert die Adresse jeder Anfrage in der Sitzungstabelle und bei Fehlern im Protokoll; dort
+  taucht der Schlüssel nicht mehr auf. **Folgen für Bewerber:** Der Link erscheint nach dem Absenden genau einmal, mit
+  Knopf „Link kopieren“; ein Lesezeichen der Seite reicht nicht. Nach zwei Stunden ohne Aktivität braucht ein Gast den
+  Link wieder. Bestehende Links gelten weiter. Ein neuer Link oder die Übernahme beendet den alten Zugriff.
+  Bleibt: Beim Öffnen des Links steht er einmal im Zugriffsprotokoll des Webservers; das Paket kann das nicht verhindern.
+- **30 Tage Wartezeit nach einer Ablehnung (A2, F4).** Zurückziehen bleibt möglich. Von einer abgelehnten Bewerbung, die
+  zurückgezogen oder von der Gilde gelöscht wird, bleiben bis 30 Tage nach der Ablehnung der Hash des Battle.net-Kontos und
+  der Zeitpunkt (Tabelle `lootandorder_application_block`). Wer sich vorher neu bewerben will, sieht das Datum. Die
+  Statusseite nennt es schon vor dem Zurückziehen. Soll jemand früher dürfen: Bewerbung vor dem Löschen in Prüfung nehmen.
+- **Gleichzeitige Entscheidungen (K9).** Hat jemand den Status geändert, während die Seite bei einem anderen offen war, wird
+  nichts überschrieben und keine Nachricht gesendet; ein Hinweis nennt Stand, Person und Zeit. Bis 0.3.1 galt der letzte Klick.
+- **Armory im Hintergrund (K10).** Das Absenden wartet nicht mehr auf Blizzard. Die Statusseite sagt, dass der Abruf läuft;
+  klappt er nicht, holt ihn der stündliche Cronjob nach.
+- **Interne Kommentare (K11)** lösen eine Benachrichtigung aus (neues Ereignis „Interner Kommentar zu einer Bewerbung“, für
+  alle mit dem Recht außer der schreibenden Person, abschaltbar) und zählen als Aktivität: Die Löschfrist von 90 Tagen für
+  offene Bewerbungen beginnt neu.
+- **Löschungen durch die Gilde (K11)** stehen 90 Tage auf der Seite „Bewerbungen“: Nummer, letzter Status, Person, Zeit,
+  keine Inhalte und nichts zum Bewerber. Zurückgezogene Bewerbungen erscheinen dort nicht.
+- **Datenschutzhinweis im Formular** (Vorgabetext, de und en) nennt die Wartezeit und was dafür gespeichert bleibt. Der neue
+  Satz braucht die Freigabe des Inhabers; keine rechtliche Prüfung. Ein eigener Text im ACP geht vor.
+- **Datenbank:** zwei neue Tabellen. **Sprache:** 14 neue Phrasen (de, en). Update über `fromversion="0.*"`.
+- Paket (lokaler Build) 54 136 Byte, SHA-256 `b39d7eaa3a110393d6b6f80523f24c30ad34c001eff6e08d686ff8e8c62fa152`
+  (= lokal installiert und getestet).
+
+## Tests 0.4.0 (lokal, 2026-12-25)
+
+| Prüfung | Ergebnis |
+|---|---|
+| Build | `application-rules-test` 65/65 (vorher 61); 167 Phrasen je Sprache |
+| `tests/applications/application-store-test.php` (echte Datenbank, zurückgerollt) | **65/65** (vorher 16) |
+| `tests/applications/e2e-local.cjs` (neu): Gast auf iPhone 13, zweiter Browser, Administrator mit zwei Fenstern | **30/30** (auch der Kopierknopf), keine Skriptfehler, keine Überbreite |
+| Absenden, während die Verbindung zu Blizzard hängt | 0.3.1: nach 10 s noch keine Antwort; 0.4.0: 0,3 s |
+| Gegenproben: 11 gezielte Rückbauten im Datenbanktest, 1 im Browsertest | alle rot |
+| Update 0.3.1 → 0.4.0 | ohne Seitenfehler |
+
+Beim Schreiben gefunden: Auch die Klassen- und Volks-Symbole des Formulars fragten beim Absenden bei Blizzard an; das
+Formular holt sie jetzt nur noch beim Öffnen.
+
+Nicht geprüft: echte Anmeldung mit Battle.net (der Rückweg ist ohne Blizzard geprüft), Captcha (lokal keines), Zustellung der Benachrichtigung per E-Mail.
 
 ## Versionshinweise 0.3.1 (2026-12-25)
 

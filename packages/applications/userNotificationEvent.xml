@@ -23,5 +23,13 @@
 			<permissions>mod.lootandorder.canViewApplications</permissions>
 			<preset>1</preset>
 		</event>
+		<!-- interner Kommentar oder Antwort darauf (K11, ab 0.4.0) -->
+		<event>
+			<name>comment</name>
+			<objecttype>de.pf90.lootandorder.application.notification</objecttype>
+			<classname>wcf\system\user\notification\event\LootAndOrderApplicationUserNotificationEvent</classname>
+			<permissions>mod.lootandorder.canViewApplications</permissions>
+			<preset>1</preset>
+		</event>
 	</import>
 </data>

@@ -6,6 +6,7 @@ use wcf\action\LootAndOrderApplicationAuthAction;
 use wcf\data\lootandorder\application\Application;
 use wcf\system\gridView\user\LootAndOrderApplicationGridView;
 use wcf\system\lootandorder\application\ApplicationMaintenance;
+use wcf\system\lootandorder\application\ApplicationService;
 use wcf\system\request\LinkHandler;
 use wcf\system\WCF;
 
@@ -36,6 +37,8 @@ class LootAndOrderApplicationListPage extends AbstractGridViewPage
 
         WCF::getTPL()->assign([
             'callbackUrl' => LinkHandler::getInstance()->getControllerLink(LootAndOrderApplicationAuthAction::class),
+            // Löschungen durch die Gilde (K11, ab 0.4.0)
+            'deletions' => ApplicationService::getDeletions(),
             'maintenance' => ApplicationMaintenance::getStatus(),
         ]);
     }

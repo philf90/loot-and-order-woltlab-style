@@ -5,6 +5,8 @@ namespace wcf\form;
 use Laminas\Diactoros\Response\RedirectResponse;
 use wcf\data\lootandorder\application\Application;
 use wcf\page\LootAndOrderApplyPage;
+use wcf\system\background\BackgroundQueueHandler;
+use wcf\system\background\job\LootAndOrderApplicationArmoryBackgroundJob;
 use wcf\system\exception\NamedUserException;
 use wcf\system\flood\FloodControl;
 use wcf\system\form\builder\container\FormContainer;
@@ -16,7 +18,6 @@ use wcf\system\form\builder\field\RadioButtonFormField;
 use wcf\system\form\builder\field\TextFormField;
 use wcf\system\form\builder\TemplateFormNode;
 use wcf\data\page\PageCache;
-use wcf\system\lootandorder\application\ApplicationArmory;
 use wcf\system\lootandorder\application\ApplicationRules;
 use wcf\system\lootandorder\application\ApplicationService;
 use wcf\system\lootandorder\ArmoryView;
@@ -232,6 +233,15 @@ class LootAndOrderApplicationForm extends AbstractFormBuilderForm
             ));
         }
 
+        $reapplyTime = ApplicationService::getReapplyTime($this->selection['accountHash']);
+        if ($reapplyTime !== 0) {
+            WCF::getSession()->unregister(ApplicationService::SESSION_SELECTION);
+            throw new NamedUserException(HtmlString::fromSafeHtml(WCF::getLanguage()->getDynamicVariable(
+                'wcf.lootandorder.application.error.reapply',
+                ['reapplyTime' => $reapplyTime]
+            )));
+        }
+
         [$application, $token] = ApplicationService::create($this->selection['accountHash'], $character, [
             'roles' => $data['roles'] ?? [],
             'playDays' => $data['playDays'] ?? [],
@@ -241,22 +251,20 @@ class LootAndOrderApplicationForm extends AbstractFormBuilderForm
         ]);
         FloodControl::getInstance()->registerContent(ApplicationService::FLOOD_CONTROL_APPLICATION);
 
-        // Armory des gewählten Charakters (E17, ab 0.2.0): einmal beim Absenden, danach mit der Auffrischung (E10).
-        // Ein Fehler dabei verhindert die Bewerbung nicht; die Seiten zeigen dann einen Hinweis.
-        try {
-            (new ApplicationArmory())->refresh($application, \TIME_NOW);
-        } catch (\Throwable $e) {
-            \wcf\functions\exception\logThrowable($e);
-        }
-
         WCF::getSession()->unregister(ApplicationService::SESSION_SELECTION);
-        WCF::getSession()->register(ApplicationService::SESSION_ISSUED, $application->applicationID);
+        ApplicationService::issueAccess($application->applicationID, $token);
+
+        // Armory des gewählten Charakters (E17): ab 0.4.0 im Hintergrund, angestoßen von der Statusseite (K10)
+        BackgroundQueueHandler::getInstance()->enqueueIn(
+            new LootAndOrderApplicationArmoryBackgroundJob($application->applicationID)
+        );
+        BackgroundQueueHandler::getInstance()->forceCheck();
 
         $this->saved();
 
         return new RedirectResponse(LinkHandler::getInstance()->getControllerLink(
             LootAndOrderApplicationStatusForm::class,
-            ['key' => $token]
+            ['id' => $application->applicationID]
         ));
     }
 
@@ -278,7 +286,8 @@ class LootAndOrderApplicationForm extends AbstractFormBuilderForm
     {
         $classIDs = \array_map('intval', $classIDs);
         $raceIDs = \array_map('intval', $raceIDs);
-        if (BlizzardApiClient::isConfigured()) {
+        // ab 0.4.0 (K10): beim Absenden keine Anfrage an Blizzard, sonst wartet der Bewerber auf eine langsame API
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' && BlizzardApiClient::isConfigured()) {
             try {
                 $client = new BlizzardApiClient();
 
