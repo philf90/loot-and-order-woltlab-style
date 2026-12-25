@@ -2,6 +2,7 @@
 	{if $applicationNotice|trim}
 		<p>{unsafe:$applicationNotice|newlineToBreak}</p>
 	{else}
-		<p>{lang}wcf.lootandorder.application.notice.default{/lang}</p>
+		{* zwei Absätze stehen in der Phrase *}
+		{lang}wcf.lootandorder.application.notice.default{/lang}
 	{/if}
 </div>

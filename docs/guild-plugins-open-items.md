@@ -266,7 +266,7 @@ Entscheidungen des Inhabers vom 2026-12-25 („Zu 1: ja, freigegeben / Zu 2: Anp
 
 | Nr. | Entscheidung | Etappe |
 |---|---|---|
-| F1 | Datenschutzhinweis im Bewerbungsformular: Text **offen**, Freigabe durch den Inhaber | 1 |
+| F1 | Datenschutzhinweis im Bewerbungsformular: Text freigegeben am 2026-12-25 (`docs/applications-package.md` „Versionshinweise 0.3.1“) | 1 |
 | F2 | Die CI darf ein vollständiges WoltLab von `assets.woltlab.com` laden | 2 |
 | F3 | Austritt erst, wenn ein Mitglied in zwei Abgleichen mit mindestens 6 Stunden Abstand fehlt; fehlt mehr als die Hälfte der Gilde, wird nichts entfernt | 3 |
 | F4 | Abgelehnte dürfen zurückziehen; neu bewerben erst 30 Tage nach der Ablehnung (gespeichert bleibt nur der Konto-Hash mit Datum) | 4 |
@@ -274,8 +274,14 @@ Entscheidungen des Inhabers vom 2026-12-25 („Zu 1: ja, freigegeben / Zu 2: Anp
 | F6 | Nach Anmeldeschluss und nach dem Raid keine Änderungen mehr, **außer durch Raidleiter: immer** | 6 |
 | F7 | Raid-Anmeldungen 90 Tage nach dem Termin löschen | 7 |
 
-Offen zu F6 (vor Etappe 6 klären): ob Raidleiter nur die eigene oder auch fremde Anmeldungen ändern dürfen (bisher E6:
-jeder nur die eigene Rolle), und ob „Raidleiter“ nur den im Termin gesetzten Raidleiter meint oder auch Benutzer mit
-„Kann Raid-Roster verwalten“.
+Zu F6 ergänzt am 2026-12-25: „Raidleiter dürfen auch die Anmeldungen anderer Mitglieder ändern, anpassen oder ergänzen.
+Der Raidleiter darf es. Zusätzlich auch Admins der Seite. Offiziere auch, wenn es sich sinnvoll abbilden lässt“. Das
+ersetzt E6 (jeder nur die eigene Rolle) für diese Personen. Umsetzung in Etappe 6:
 
-**Stand:** Etappe 1 freigegeben (2026-12-25), umgesetzt und lokal getestet bis auf F1: Roster 0.20.1, Bewerbungen 0.3.1.
+- Berechtigt sind der im Termin gesetzte Raidleiter und alle mit dem Recht „Kann Raid-Roster verwalten“
+  (`user.lootandorder.canManageRaidRoster`). Administratoren haben es ab Werk, für die Offiziersgruppe wird es im ACP
+  eingeschaltet. Kein neues Recht nötig.
+- Vorher am echten Kalender prüfen: Zu- und Absagen speichert der Kalender, das Raid-Paket nur Charakter, Rolle und
+  Spezialisierung. Ob sich eine fehlende Zusage für ein anderes Mitglied eintragen lässt („ergänzen“), ist noch offen.
+
+**Stand:** Etappe 1 freigegeben (2026-12-25), umgesetzt und lokal getestet: Roster 0.20.1, Bewerbungen 0.3.1.
