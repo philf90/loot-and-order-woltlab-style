@@ -15,8 +15,12 @@ if [[ "$(git -C "$DIR" rev-parse HEAD 2>/dev/null || true)" != "$COMMIT" ]]; the
 	git init -q "$DIR"
 	git -C "$DIR" remote add origin https://github.com/WoltLab/WCF.git
 	git -C "$DIR" sparse-checkout set --no-cone /wcfsetup/install/files/lib/system/api/ /wcfsetup/install/files/style/bootstrap/
-	git -C "$DIR" fetch -q --depth 1 --filter=blob:none origin "$COMMIT"
-	git -C "$DIR" checkout -q FETCH_HEAD
+	# bis zu 4 Versuche: GitHub antwortet gelegentlich mit 5xx (2026-12-25). Auch checkout lädt nach (blob:none).
+	for try in 1 2 3 4; do
+		if git -C "$DIR" fetch -q --depth 1 --filter=blob:none origin "$COMMIT" && git -C "$DIR" checkout -q FETCH_HEAD; then break; fi
+		[[ "$try" -lt 4 ]] || { echo "WCF download failed after $try attempts" >&2; exit 1; }
+		sleep 2
+	done
 fi
 [[ "$(git -C "$DIR" rev-parse HEAD)" == "$COMMIT" ]] || { echo "unexpected WCF commit" >&2; exit 1; }
 OUT="$DIR/wcfsetup/install/files"
