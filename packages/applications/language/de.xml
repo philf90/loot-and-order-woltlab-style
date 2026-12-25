@@ -6,6 +6,8 @@
 			<item name="wcf.acp.option.category.lootandorder.applications.description"><![CDATA[Zusätzliche Redirect-URL für den Blizzard-API-Client (neben der des Roster-Pakets): <kbd>{link controller='LootAndOrderApplicationAuth' forceFrontend=true}{/link}</kbd>]]></item>
 			<item name="wcf.acp.option.lootandorder_application_notice"><![CDATA[Hinweis im Bewerbungsformular]]></item>
 			<item name="wcf.acp.option.lootandorder_application_notice.description"><![CDATA[Klartext, Zeilenumbrüche bleiben erhalten. Etwa: welche Daten gespeichert werden und wie lange. Leer: Standardtext.]]></item>
+			<item name="wcf.acp.option.lootandorder_application_rules_url"><![CDATA[Link zu den Regeln im Bewerbungsformular]]></item>
+			<item name="wcf.acp.option.lootandorder_application_rules_url.description"><![CDATA[Vollständige Adresse, etwa des Forums oder Themas mit den Regeln. Das Häkchen „Gildeninfo &amp; Regeln“ im Formular verweist dann darauf. Leer: ohne Link.]]></item>
 			<item name="wcf.acp.option.lootandorder_application_accept_text"><![CDATA[Vorbereitete Nachricht beim Annehmen]]></item>
 			<item name="wcf.acp.option.lootandorder_application_accept_text.description"><![CDATA[Vorbelegung des Nachrichtenfelds beim Annehmen; vor dem Absenden änderbar. Klartext, etwa mit dem Link zur Registrierung.]]></item>
 			<item name="wcf.acp.option.lootandorder_application_reject_text"><![CDATA[Vorbereitete Nachricht beim Ablehnen]]></item>
@@ -76,7 +78,7 @@
 			<item name="wcf.lootandorder.application.onlineTime"><![CDATA[Ab wann bist du abends meistens online?]]></item>
 			<item name="wcf.lootandorder.application.experience"><![CDATA[Bisherige Erfahrung und Gilden]]></item>
 			<item name="wcf.lootandorder.application.motivation"><![CDATA[Warum möchtest du zu Loot & Order?]]></item>
-			<item name="wcf.lootandorder.application.rules"><![CDATA[Ich habe „Gildeninfo & Regeln“ gelesen.]]></item>
+			<item name="wcf.lootandorder.application.rules"><![CDATA[Ich habe {if $rulesLink}<a href="{$rulesLink}" target="_blank">„Gildeninfo & Regeln“</a>{else}„Gildeninfo & Regeln“{/if} gelesen.]]></item>
 			<item name="wcf.lootandorder.application.privacy"><![CDATA[Ich stimme zu, dass meine Angaben zur Bearbeitung der Bewerbung gespeichert werden ({if $privacyPolicyLink}<a href="{$privacyPolicyLink}">Datenschutzerklärung</a>{else}Datenschutzerklärung{/if}).]]></item>
 			<item name="wcf.lootandorder.application.apply.title"><![CDATA[Bewerben bei Loot & Order]]></item>
 			<item name="wcf.lootandorder.application.apply.description"><![CDATA[Für die Bewerbung brauchst du kein Benutzerkonto, aber eine Anmeldung mit Battle.net: Damit wählst du deinen Charakter aus deinem eigenen Konto, und Volk, Klasse und Stufe kommen direkt aus der Blizzard-API. Nach dem Absenden bekommst du einen persönlichen Link zu deiner Bewerbung.]]></item>
@@ -93,9 +95,10 @@
 			<item name="wcf.lootandorder.application.error.confirm"><![CDATA[Bitte bestätige den Vorgang.]]></item>
 			<item name="wcf.lootandorder.application.error.emptyMessage"><![CDATA[Bitte gib eine Nachricht ein.]]></item>
 			<item name="wcf.lootandorder.application.error.messageTooLong"><![CDATA[Die Nachricht darf höchstens {#$maxLength} Zeichen lang sein.]]></item>
-			<item name="wcf.lootandorder.application.characterExpired"><![CDATA[Charakterdaten veraltet: Sie konnten 30 Tage lang nicht über die Blizzard-API aufgefrischt werden und wurden deshalb entfernt.]]></item>
+			<item name="wcf.lootandorder.application.characterExpired"><![CDATA[Charakterdaten veraltet: Sie wurden 30 Tage lang nicht über die Blizzard-API aufgefrischt und deshalb entfernt.]]></item>
 			<item name="wcf.lootandorder.application.messages"><![CDATA[Nachrichten]]></item>
 			<item name="wcf.lootandorder.application.messages.description"><![CDATA[Nachrichten zwischen der Gilde und dem Bewerber. Der Bewerber sieht sie auf seiner Statusseite.]]></item>
+			<item name="wcf.lootandorder.application.messages.description.applicant"><![CDATA[Hier schreiben du und die Gilde euch zu deiner Bewerbung. Du bekommst keine E-Mail, schau also regelmäßig auf dieser Seite nach.]]></item>
 			<item name="wcf.lootandorder.application.messages.none"><![CDATA[Noch keine Nachrichten.]]></item>
 			<item name="wcf.lootandorder.application.message"><![CDATA[Nachricht]]></item>
 			<item name="wcf.lootandorder.application.message.fromApplicant"><![CDATA[Bewerber]]></item>

@@ -170,7 +170,9 @@ class LootAndOrderApplicationForm extends AbstractFormBuilderForm
                         ->templateName('__lootAndOrderApplicationNotice')
                         ->variables(['applicationNotice' => \LOOTANDORDER_APPLICATION_NOTICE]),
                     CheckboxFormField::create('rules')
-                        ->label('wcf.lootandorder.application.rules')
+                        ->label('wcf.lootandorder.application.rules', [
+                            'rulesLink' => \LOOTANDORDER_APPLICATION_RULES_URL,
+                        ])
                         ->required(),
                     CheckboxFormField::create('privacy')
                         ->label('wcf.lootandorder.application.privacy', [

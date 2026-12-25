@@ -15,15 +15,21 @@
 				<optiontype>textarea</optiontype>
 				<showorder>1</showorder>
 			</option>
+			<!-- Ziel des Häkchens „Gildeninfo & Regeln“ (ab 0.3.1, K13) -->
+			<option name="lootandorder_application_rules_url">
+				<categoryname>lootandorder.applications</categoryname>
+				<optiontype>URL</optiontype>
+				<showorder>2</showorder>
+			</option>
 			<option name="lootandorder_application_accept_text">
 				<categoryname>lootandorder.applications</categoryname>
 				<optiontype>textarea</optiontype>
-				<showorder>2</showorder>
+				<showorder>3</showorder>
 			</option>
 			<option name="lootandorder_application_reject_text">
 				<categoryname>lootandorder.applications</categoryname>
 				<optiontype>textarea</optiontype>
-				<showorder>3</showorder>
+				<showorder>4</showorder>
 			</option>
 		</options>
 	</import>
