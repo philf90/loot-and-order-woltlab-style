@@ -6,6 +6,8 @@
 			<item name="wcf.acp.option.category.lootandorder.applications.description"><![CDATA[Additional redirect URL for the Blizzard API client (besides the one of the roster package): <kbd>{link controller='LootAndOrderApplicationAuth' forceFrontend=true}{/link}</kbd>]]></item>
 			<item name="wcf.acp.option.lootandorder_application_notice"><![CDATA[Notice in the application form]]></item>
 			<item name="wcf.acp.option.lootandorder_application_notice.description"><![CDATA[Plain text, line breaks are kept. For example: which data is stored and for how long. Empty: default text.]]></item>
+			<item name="wcf.acp.option.lootandorder_application_rules_url"><![CDATA[Link to the rules in the application form]]></item>
+			<item name="wcf.acp.option.lootandorder_application_rules_url.description"><![CDATA[Full address, for example of the forum or thread with the rules. The checkbox “Guild Info &amp; Rules” in the form then links to it. Empty: no link.]]></item>
 			<item name="wcf.acp.option.lootandorder_application_accept_text"><![CDATA[Prepared message when accepting]]></item>
 			<item name="wcf.acp.option.lootandorder_application_accept_text.description"><![CDATA[Prefills the message field when accepting; can be changed before sending. Plain text, for example with the link to the registration.]]></item>
 			<item name="wcf.acp.option.lootandorder_application_reject_text"><![CDATA[Prepared message when rejecting]]></item>
@@ -76,13 +78,13 @@
 			<item name="wcf.lootandorder.application.onlineTime"><![CDATA[From what time are you usually online in the evening?]]></item>
 			<item name="wcf.lootandorder.application.experience"><![CDATA[Previous experience and guilds]]></item>
 			<item name="wcf.lootandorder.application.motivation"><![CDATA[Why do you want to join Loot & Order?]]></item>
-			<item name="wcf.lootandorder.application.rules"><![CDATA[I have read “Guild Info & Rules”.]]></item>
+			<item name="wcf.lootandorder.application.rules"><![CDATA[I have read {if $rulesLink}<a href="{$rulesLink}" target="_blank">“Guild Info & Rules”</a>{else}“Guild Info & Rules”{/if}.]]></item>
 			<item name="wcf.lootandorder.application.privacy"><![CDATA[I agree that my details are stored to process the application ({if $privacyPolicyLink}<a href="{$privacyPolicyLink}">privacy policy</a>{else}privacy policy{/if}).]]></item>
 			<item name="wcf.lootandorder.application.apply.title"><![CDATA[Apply to Loot & Order]]></item>
 			<item name="wcf.lootandorder.application.apply.description"><![CDATA[You do not need a user account to apply, but you do need to sign in with Battle.net: this lets you pick your character from your own account, and race, class and level come straight from the Blizzard API. After submitting you get a personal link to your application.]]></item>
 			<item name="wcf.lootandorder.application.apply.login"><![CDATA[Sign in with Battle.net]]></item>
 			<item name="wcf.lootandorder.application.notConfigured"><![CDATA[Applications are currently not possible: the Blizzard API has not been set up yet.]]></item>
-			<item name="wcf.lootandorder.application.notice.default"><![CDATA[Only your details from the form and the data of the selected character are stored, no e-mail address. Rejected applications are deleted 30 days after the decision, applications without activity after 90 days. You can withdraw your application at any time; it is then deleted immediately.]]></item>
+			<item name="wcf.lootandorder.application.notice.default"><![CDATA[<p>We store your details from the form, the data, equipment and images of the selected character from the Blizzard API, the messages between you and the guild, internal comments of the guild and a history of the processing. If you are logged in, your user account is assigned as well. Your Battle.net account is stored only as a hash, so that there is only one application per account. We do not store an email address with the application. To prevent abuse, a hash of your IP address or your user account is kept for around 31 days.</p><p>Character data is refreshed or deleted after 30 days at the latest. We delete decided applications 30 days after the decision or after the transfer to a user account, and open ones after 90 days without activity. You can withdraw your application at any time; it is then deleted immediately.</p>]]></item>
 			<item name="wcf.lootandorder.application.form.description"><![CDATA[Signed in with Battle.net. The selection is valid for one hour.]]></item>
 			<item name="wcf.lootandorder.application.noCharacters"><![CDATA[No character of the guild’s faction was found in your Battle.net account. The Blizzard API may not return characters below level 10 or without a recent login.]]></item>
 			<item name="wcf.lootandorder.application.ownApplication"><![CDATA[You already have an application.]]></item>
@@ -93,9 +95,10 @@
 			<item name="wcf.lootandorder.application.error.confirm"><![CDATA[Please confirm the action.]]></item>
 			<item name="wcf.lootandorder.application.error.emptyMessage"><![CDATA[Please enter a message.]]></item>
 			<item name="wcf.lootandorder.application.error.messageTooLong"><![CDATA[The message must not be longer than {#$maxLength} characters.]]></item>
-			<item name="wcf.lootandorder.application.characterExpired"><![CDATA[Character data outdated: it could not be refreshed via the Blizzard API for 30 days and was therefore removed.]]></item>
+			<item name="wcf.lootandorder.application.characterExpired"><![CDATA[Character data outdated: it was not refreshed via the Blizzard API for 30 days and was therefore removed.]]></item>
 			<item name="wcf.lootandorder.application.messages"><![CDATA[Messages]]></item>
 			<item name="wcf.lootandorder.application.messages.description"><![CDATA[Messages between the guild and the applicant. The applicant sees them on their status page.]]></item>
+			<item name="wcf.lootandorder.application.messages.description.applicant"><![CDATA[This is where you and the guild write to each other about your application. You will not receive an email, so check this page regularly.]]></item>
 			<item name="wcf.lootandorder.application.messages.none"><![CDATA[No messages yet.]]></item>
 			<item name="wcf.lootandorder.application.message"><![CDATA[Message]]></item>
 			<item name="wcf.lootandorder.application.message.fromApplicant"><![CDATA[Applicant]]></item>

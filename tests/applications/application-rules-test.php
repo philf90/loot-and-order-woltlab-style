@@ -83,7 +83,11 @@ $check(!R::needsRefresh($c('accepted', $now - 8 * $day), $now) && !R::needsRefre
 $check(!R::needsRefresh($c('new', $now - 8 * $day, 0, 1), $now) && !R::needsRefresh($c('new', $now - 8 * $day, 0, 0, ''), $now), 'refresh: not when expired or without slug');
 $check(!R::isCharacterDataExpired($c('new', $now - 30 * $day), $now) && R::isCharacterDataExpired($c('new', $now - 30 * $day - 1), $now), 'expire: after 30 days without refresh');
 $check(!R::isCharacterDataExpired($c('new', $now - 31 * $day, 0, 1), $now), 'expire: only once');
-$check(!R::isCharacterDataExpired($c('rejected', $now - 31 * $day), $now), 'expire: closed applications are deleted by the retention rule instead');
+// ab 0.3.1 (A4): die Frist gilt unabhängig vom Status; die Löschfristen beginnen erst mit der Entscheidung
+foreach (['new', 'review', 'accepted', 'rejected'] as $status) {
+    $check(!R::isCharacterDataExpired($c($status, $now - 30 * $day), $now) && R::isCharacterDataExpired($c($status, $now - 30 * $day - 1), $now), "expire: after 30 days in status {$status}");
+}
+$check(!R::isCharacterDataExpired($c('accepted', $now - 31 * $day, 0, 1), $now), 'expire: only once after the decision too');
 $check(R::EXPIRE_AGE > R::REFRESH_AGE + R::RETRY_AFTER, 'expire: at least one retry before removal');
 
 // Übernahme ins Benutzerkonto (E13, E14, E16; 0.2.0)

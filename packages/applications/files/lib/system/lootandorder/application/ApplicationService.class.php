@@ -26,6 +26,11 @@ final class ApplicationService
 
     public const NOTIFICATION_OBJECT_TYPE = 'de.pf90.lootandorder.application.notification';
 
+    /**
+     * Ereignisse aus userNotificationEvent.xml (Abgleich im Build).
+     */
+    public const NOTIFICATION_EVENTS = ['application', 'reply', 'claimed'];
+
     public const FLOOD_CONTROL_APPLICATION = 'de.pf90.lootandorder.application';
 
     public const FLOOD_CONTROL_REPLY = 'de.pf90.lootandorder.application.reply';
@@ -47,12 +52,12 @@ final class ApplicationService
      */
     public const SESSION_CLAIM = 'de.pf90.lootandorder.applications.claim';
 
-    public static function hashAccount(string $accountID): string
+    public static function hashAccount(#[\SensitiveParameter] string $accountID): string
     {
         return ApplicationRules::hashAccount(BlizzardApiClient::getRegion(), $accountID, \SIGNATURE_SECRET);
     }
 
-    public static function findByToken(string $token): ?Application
+    public static function findByToken(#[\SensitiveParameter] string $token): ?Application
     {
         if (!ApplicationRules::isTokenFormat($token)) {
             return null;
@@ -275,6 +280,28 @@ final class ApplicationService
             $additionalData,
             $application->applicationID
         );
+    }
+
+    /**
+     * Bestätigt die Benachrichtigungen des aktuellen Benutzers zu dieser Bewerbung (ab 0.3.1, A3). Der Core legt zu
+     * einem Ereignis keine neue an, solange die vorige offen ist; weitere Antworten fielen sonst nicht auf.
+     */
+    public static function confirmNotifications(Application $application): void
+    {
+        $userID = WCF::getUser()->userID;
+        // ohne Empfänger bestätigte der Core die Benachrichtigungen aller Benutzer
+        if (!$userID) {
+            return;
+        }
+
+        foreach (self::NOTIFICATION_EVENTS as $eventName) {
+            UserNotificationHandler::getInstance()->markAsConfirmed(
+                $eventName,
+                self::NOTIFICATION_OBJECT_TYPE,
+                [$userID],
+                [$application->applicationID]
+            );
+        }
     }
 
     /**

@@ -197,3 +197,8 @@ label:has(> .lootAndOrderApplicationOption) {
 	align-items: center;
 	row-gap: 4px;
 }
+
+/* Hinweis im Formular (ab 0.3.1): Der Core setzt den Abstand von Absätzen auf 0 */
+.lootAndOrderApplication__notice p + p {
+	margin-top: 10px;
+}

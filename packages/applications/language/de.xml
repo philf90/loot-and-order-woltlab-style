@@ -6,6 +6,8 @@
 			<item name="wcf.acp.option.category.lootandorder.applications.description"><![CDATA[Zusätzliche Redirect-URL für den Blizzard-API-Client (neben der des Roster-Pakets): <kbd>{link controller='LootAndOrderApplicationAuth' forceFrontend=true}{/link}</kbd>]]></item>
 			<item name="wcf.acp.option.lootandorder_application_notice"><![CDATA[Hinweis im Bewerbungsformular]]></item>
 			<item name="wcf.acp.option.lootandorder_application_notice.description"><![CDATA[Klartext, Zeilenumbrüche bleiben erhalten. Etwa: welche Daten gespeichert werden und wie lange. Leer: Standardtext.]]></item>
+			<item name="wcf.acp.option.lootandorder_application_rules_url"><![CDATA[Link zu den Regeln im Bewerbungsformular]]></item>
+			<item name="wcf.acp.option.lootandorder_application_rules_url.description"><![CDATA[Vollständige Adresse, etwa des Forums oder Themas mit den Regeln. Das Häkchen „Gildeninfo &amp; Regeln“ im Formular verweist dann darauf. Leer: ohne Link.]]></item>
 			<item name="wcf.acp.option.lootandorder_application_accept_text"><![CDATA[Vorbereitete Nachricht beim Annehmen]]></item>
 			<item name="wcf.acp.option.lootandorder_application_accept_text.description"><![CDATA[Vorbelegung des Nachrichtenfelds beim Annehmen; vor dem Absenden änderbar. Klartext, etwa mit dem Link zur Registrierung.]]></item>
 			<item name="wcf.acp.option.lootandorder_application_reject_text"><![CDATA[Vorbereitete Nachricht beim Ablehnen]]></item>
@@ -76,13 +78,13 @@
 			<item name="wcf.lootandorder.application.onlineTime"><![CDATA[Ab wann bist du abends meistens online?]]></item>
 			<item name="wcf.lootandorder.application.experience"><![CDATA[Bisherige Erfahrung und Gilden]]></item>
 			<item name="wcf.lootandorder.application.motivation"><![CDATA[Warum möchtest du zu Loot & Order?]]></item>
-			<item name="wcf.lootandorder.application.rules"><![CDATA[Ich habe „Gildeninfo & Regeln“ gelesen.]]></item>
+			<item name="wcf.lootandorder.application.rules"><![CDATA[Ich habe {if $rulesLink}<a href="{$rulesLink}" target="_blank">„Gildeninfo & Regeln“</a>{else}„Gildeninfo & Regeln“{/if} gelesen.]]></item>
 			<item name="wcf.lootandorder.application.privacy"><![CDATA[Ich stimme zu, dass meine Angaben zur Bearbeitung der Bewerbung gespeichert werden ({if $privacyPolicyLink}<a href="{$privacyPolicyLink}">Datenschutzerklärung</a>{else}Datenschutzerklärung{/if}).]]></item>
 			<item name="wcf.lootandorder.application.apply.title"><![CDATA[Bewerben bei Loot & Order]]></item>
 			<item name="wcf.lootandorder.application.apply.description"><![CDATA[Für die Bewerbung brauchst du kein Benutzerkonto, aber eine Anmeldung mit Battle.net: Damit wählst du deinen Charakter aus deinem eigenen Konto, und Volk, Klasse und Stufe kommen direkt aus der Blizzard-API. Nach dem Absenden bekommst du einen persönlichen Link zu deiner Bewerbung.]]></item>
 			<item name="wcf.lootandorder.application.apply.login"><![CDATA[Mit Battle.net anmelden]]></item>
 			<item name="wcf.lootandorder.application.notConfigured"><![CDATA[Bewerbungen sind derzeit nicht möglich: Die Blizzard-API ist noch nicht eingerichtet.]]></item>
-			<item name="wcf.lootandorder.application.notice.default"><![CDATA[Gespeichert werden nur deine Angaben aus dem Formular und die Daten des gewählten Charakters, keine E-Mail-Adresse. Abgelehnte Bewerbungen werden 30 Tage nach der Entscheidung gelöscht, Bewerbungen ohne Aktivität nach 90 Tagen. Du kannst deine Bewerbung jederzeit zurückziehen; sie wird dann sofort gelöscht.]]></item>
+			<item name="wcf.lootandorder.application.notice.default"><![CDATA[<p>Gespeichert werden deine Angaben aus dem Formular, Daten, Ausrüstung und Bilder des gewählten Charakters aus der Blizzard-API, die Nachrichten zwischen dir und der Gilde, interne Kommentare der Gilde und ein Verlauf der Bearbeitung. Bist du angemeldet, wird auch dein Benutzerkonto zugeordnet. Dein Battle.net-Konto speichern wir nur als Hash, damit es je Konto nur eine Bewerbung gibt. Eine E-Mail-Adresse speichern wir mit der Bewerbung nicht. Zum Schutz vor Missbrauch bleibt rund 31 Tage ein Hash deiner IP-Adresse oder deines Benutzerkontos gespeichert.</p><p>Charakterdaten werden spätestens nach 30 Tagen aufgefrischt oder gelöscht. Entschiedene Bewerbungen löschen wir 30 Tage nach der Entscheidung oder nach der Übernahme in ein Benutzerkonto, offene nach 90 Tagen ohne Aktivität. Du kannst deine Bewerbung jederzeit zurückziehen; sie wird dann sofort gelöscht.</p>]]></item>
 			<item name="wcf.lootandorder.application.form.description"><![CDATA[Angemeldet mit Battle.net. Die Auswahl gilt eine Stunde.]]></item>
 			<item name="wcf.lootandorder.application.noCharacters"><![CDATA[In deinem Battle.net-Konto wurde kein Charakter der Fraktion der Gilde gefunden. Charaktere unter Stufe 10 oder ohne Anmeldung seit längerer Zeit liefert die Blizzard-API unter Umständen nicht.]]></item>
 			<item name="wcf.lootandorder.application.ownApplication"><![CDATA[Du hast bereits eine Bewerbung.]]></item>
@@ -93,9 +95,10 @@
 			<item name="wcf.lootandorder.application.error.confirm"><![CDATA[Bitte bestätige den Vorgang.]]></item>
 			<item name="wcf.lootandorder.application.error.emptyMessage"><![CDATA[Bitte gib eine Nachricht ein.]]></item>
 			<item name="wcf.lootandorder.application.error.messageTooLong"><![CDATA[Die Nachricht darf höchstens {#$maxLength} Zeichen lang sein.]]></item>
-			<item name="wcf.lootandorder.application.characterExpired"><![CDATA[Charakterdaten veraltet: Sie konnten 30 Tage lang nicht über die Blizzard-API aufgefrischt werden und wurden deshalb entfernt.]]></item>
+			<item name="wcf.lootandorder.application.characterExpired"><![CDATA[Charakterdaten veraltet: Sie wurden 30 Tage lang nicht über die Blizzard-API aufgefrischt und deshalb entfernt.]]></item>
 			<item name="wcf.lootandorder.application.messages"><![CDATA[Nachrichten]]></item>
 			<item name="wcf.lootandorder.application.messages.description"><![CDATA[Nachrichten zwischen der Gilde und dem Bewerber. Der Bewerber sieht sie auf seiner Statusseite.]]></item>
+			<item name="wcf.lootandorder.application.messages.description.applicant"><![CDATA[Hier schreiben du und die Gilde euch zu deiner Bewerbung. Du bekommst keine E-Mail, schau also regelmäßig auf dieser Seite nach.]]></item>
 			<item name="wcf.lootandorder.application.messages.none"><![CDATA[Noch keine Nachrichten.]]></item>
 			<item name="wcf.lootandorder.application.message"><![CDATA[Nachricht]]></item>
 			<item name="wcf.lootandorder.application.message.fromApplicant"><![CDATA[Bewerber]]></item>

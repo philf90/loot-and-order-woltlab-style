@@ -104,6 +104,7 @@ php -l tests/roster/api-client-test.php > /dev/null
 php -l tests/roster/armory-refresh-test.php > /dev/null
 php -l tests/roster/game-icons-test.php > /dev/null
 php -l tests/roster/recipe-refresh-test.php > /dev/null
+php tests/sensitive-parameters-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/character-data-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/response-shape-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/slug-check-test.php "$STAGE/files/lib" | tail -1

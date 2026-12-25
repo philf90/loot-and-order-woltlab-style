@@ -79,18 +79,21 @@ final class ApplicationRules
         return \bin2hex(\random_bytes(self::TOKEN_BYTES));
     }
 
-    public static function isTokenFormat(string $token): bool
+    public static function isTokenFormat(#[\SensitiveParameter] string $token): bool
     {
         return \strlen($token) === 2 * self::TOKEN_BYTES && \ctype_xdigit($token) && \strtolower($token) === $token;
     }
 
-    public static function hashToken(string $token): string
+    public static function hashToken(#[\SensitiveParameter] string $token): string
     {
         return \hash('sha256', $token);
     }
 
-    public static function hashAccount(string $region, string $accountID, string $secret): string
-    {
+    public static function hashAccount(
+        string $region,
+        #[\SensitiveParameter] string $accountID,
+        #[\SensitiveParameter] string $secret
+    ): string {
         if ($secret === '') {
             throw new \InvalidArgumentException('empty secret');
         }
@@ -177,12 +180,14 @@ final class ApplicationRules
     }
 
     /**
-     * @param array{status: string, characterExpired: int|bool, characterUpdated: int} $application
+     * 30-Tage-Regel (E10), unabhängig vom Status (ab 0.3.1, A4): Die Löschfristen beginnen erst mit der Entscheidung,
+     * bis dahin können die Daten schon 30 Tage alt sein.
+     *
+     * @param array{characterExpired: int|bool, characterUpdated: int} $application
      */
     public static function isCharacterDataExpired(array $application, int $now): bool
     {
-        return self::isOpen($application['status'])
-            && !$application['characterExpired']
+        return !$application['characterExpired']
             && $application['characterUpdated'] < $now - self::EXPIRE_AGE;
     }
 

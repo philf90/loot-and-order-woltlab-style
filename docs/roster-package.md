@@ -5,7 +5,10 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.20.0 (offizielle Symbole der Spezialisierungen überall, wo die Spezialisierung als Text steht; Wunsch des
+Stand: **0.20.1 (Etappe 1: Token nicht mehr im Fehlerprotokoll, Text zur Deinstallation) gebaut und lokal getestet
+(2026-12-25; Abschnitte „Versionshinweise 0.20.1“ und „Tests 0.20.1“) und auf der Testinstanz
+installiert (Abschnitt „0.20.1 auf der Testinstanz“); abgenommen am 2026-12-25; veröffentlicht mit dem Merge
+nach `main`.** Davor: **0.20.0 (offizielle Symbole der Spezialisierungen überall, wo die Spezialisierung als Text steht; Wunsch des
 Inhabers 2026-12-18) gebaut und lokal getestet (2026-12-18; Abschnitte „Versionshinweise 0.20.0“ und „Tests 0.20.0“)
 und auf der Testinstanz installiert und lesend geprüft (2026-12-18; Abschnitt „0.20.0 auf der Testinstanz“); **vom
 Inhaber abgenommen am 2026-12-18** („Abgenommen, PR öffnen, beobachten und mergen wenn grün“); Veröffentlichung von
@@ -223,6 +226,27 @@ aufgetreten, sie sind nur lokal belegt.
     auf der Zielseite noch nicht, daher dort nicht geprüft.
 - Keine Option geändert; Wartungsmodus nicht berührt.
 - **Nicht geprüft:** „Meine Charaktere“, Raid-Aufstellung (keine Termine), englische Anzeige.
+
+## 0.20.1 auf der Testinstanz (2026-12-25)
+
+Freigabe des Inhabers (2026-12-25): „Zu 2: ja“ auf die Frage, ob Roster 0.20.1 und Bewerbungen 0.3.1 auf der Testinstanz
+installiert werden dürfen. Konto `claude_test`, `LO_POST_GAP_MS=20000`. Beide Archive byte-gleich mit dem CI-Build des
+Commits `acb6c1b` (Prüfsummen in den Versionshinweisen).
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 17:05 | Paketliste, nur lesend | Roster 0.20.0 (18), Bewerbungen 0.3.0 (19), Trophäen 0.1.0, Raids 0.2.1, Winter 0.1.2; **Core 6.2.10** (lokal getestet mit 6.2.9) |
+| 17:05:38–17:07:48 | Update Paket 18: 0.20.0 → 0.20.1 | `step=success`, Paketliste 0.20.1, 0 Seitenfehler |
+| 17:08–17:10:19 | Update Paket 19: 0.3.0 → 0.3.1 | `step=success`, Paketliste 0.3.1, 0 Seitenfehler |
+| 17:10–17:13 | Nachkontrolle, nach der Anmeldung nur GET | Startseite, Gilden-Roster, Bewerbungsseite, Liste und Detailseite 200; 0 Skript- und HTTP-Fehler; neuer Text zur Deinstallation im ACP; Option „Link zu den Regeln“ vorhanden (leer); kein eigener Datenschutzhinweis im ACP, der Standardtext gilt |
+
+- **A3 bestätigt:** Beim Öffnen der einzigen Bewerbung sank die Zahl offener Benachrichtigungen des Testkontos von 5 auf 3.
+- **Fehlerprotokoll:** im ACP nur eine Datei, vom 2026-12-11; seit dem Update kein neuer Eintrag.
+- **Abnahme durch den Inhaber (2026-12-25, wörtlich):** „Link funktioniert, Etappe 1 abgenommen, PR mergen, Etappe 2
+  freigegeben“. Datenschutzhinweis per Bildschirmfoto bestätigt (iPhone, Bewerbungsseite vor der Anmeldung mit
+  Battle.net; er steht also nicht erst im Formular), Link zu den Regeln am Häkchen vom Inhaber geprüft.
+- **Nicht geprüft:** Statusseite (braucht eine echte Bewerbung); Lauf des Bewerbungs-Cronjobs mit 0.3.1 (letzter Lauf 17:05:32 UTC, vor dem Update); ein echter Fehler
+  von Blizzard.
 
 ## 0.20.0 auf der Testinstanz (2026-12-18)
 
@@ -932,6 +956,49 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.20.1 (2026-12-25)
+
+Etappe 1 nach der Prüfung vom 2026-12-25 (Befunde R1 und R2), Freigabe des Inhabers vom selben Tag: „Zu 1: ja,
+freigegeben“. Übrige Etappen und Entscheidungen: `docs/guild-plugins-open-items.md` O10.
+
+- **Zugangstoken nicht mehr im Fehlerprotokoll (R1).** Der Core schreibt bei einem Fehler die Aufrufkette mit allen
+  Argumenten ins Protokoll und schwärzt nur Parameter mit dem Attribut `#[\SensitiveParameter]` oder mit den Namen
+  `password`, `passphrase` und `secret` (`core.functions.php`, `sanitizeStacktrace()`). Das Attribut steht jetzt an allen
+  Parametern mit Token (`BlizzardApiClient`, `TBattleNetOauth`, beide Battle.net-Aktionen, `BattleNetLogin`,
+  `LoginResponseReport`).
+- **Abgeschnittene Antworten (beim Schreiben des Tests gefunden):** Bei ungültigem JSON nimmt `JSON::decode()` des Core
+  die ersten 250 Zeichen der Antwort in die Meldung auf, bei der Token-Anfrage also das Token. `BlizzardApiClient` und
+  `TBattleNetOauth` melden den Fehler jetzt ohne die Exception des Core als Vorgänger.
+- **Text der Option „Anmeldung mit Battle.net erlauben“ berichtigt (R2, Teil 1).** Er versprach, Konten ohne Kennwort
+  könnten sich nach einer Deinstallation über „Kennwort vergessen“ helfen. Tatsächlich leitet der Core Konten mit
+  gespeicherter Battle.net-Anmeldung auf eine Seite des Pakets um, die es dann nicht mehr gibt (404). Der Text nennt
+  jetzt den Weg über den Administrator. Die technische Lösung folgt in Etappe 3.
+- Keine Änderung an Datenbank, Rechten und Cronjobs. Update über `fromversion="0.*"`.
+- **Nach dem Update auf der Zielseite:** vorhandene Fehlerprotokolle auf Einträge mit Token prüfen und löschen. Das
+  Update ändert alte Protokolle nicht.
+- Paket (lokaler Build, zweimal byte-gleich) 182 430 Byte, SHA-256
+  `38d6705d8351da38c8d463735076653e12e441e2c8479f5809dc8c4b4f3838dc` (= lokal installiert und getestet).
+
+## Tests 0.20.1 (lokal, 2026-12-25)
+
+Lokale Instanz (Core 6.2.9). Update 0.20.0 → 0.20.1 (Archiv aus `releases/`, Prüfsumme OK), Deinstallation von
+Roster und den vier abhängigen Paketen, Neuinstallation: jeweils ohne Seitenfehler; nach der Deinstallation keine Tabellen und Optionen
+der Pakete mehr.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Build | alle Logiktests grün; neu `tests/sensitive-parameters-test.php` 15/15 (jeder Parameter mit Token oder Geheimnis trägt das Attribut; läuft auch im Build der Bewerbungen, 10/10) |
+| `tests/roster/log-secrets-test.php` (neu, Protokollfunktion des Core, 503, Zeitüberschreitung, kaputtes und abgeschnittenes JSON) | **147/147**; Gegenprobe mit den veröffentlichten Versionen 0.20.0 und 0.3.0: 15 Fehlschläge |
+| `api-client-test`, `character-store-test`, `guild-member-group-test`, `armory-refresh-test`, `game-icons-test`, `recipe-refresh-test` | 94/94 und 5/5, 107/107, 38/38, 46/46, 54/54, 83/83 |
+| Raid-Paket 0.2.1 mit Roster 0.20.1 (`tests/raids/e2e-local.cjs`) | alle Prüfungen grün |
+| Deinstallation mit einem Konto, das nur Battle.net als Anmeldung hat | „Kennwort vergessen“ führt auf 404; nach dem Trennen unter „Drittanbieter“ im ACP legt „Kennwort vergessen“ den Schlüssel an und meldet den Versand (lokal ohne Mailserver, Zustellung nicht geprüft) |
+
+Nicht geprüft: echter Fehler von Blizzard. Beim Absenden der ersten Testbewerbungen gingen
+zwei Abrufe mit erfundenem Token an Blizzard (Antwort 401) und ein Browseraufruf
+mit der Client-ID „dummy“ an die Anmeldeseite (401); danach war der Zugang der lokalen Instanz gesperrt.
+Weiter im Protokoll: die Adresse der Anfrage, die der Core immer schreibt. Beim Statuslink der Bewerbungen enthält sie
+den Schlüssel; das behebt Etappe 4 (A1).
 
 ## Versionshinweise 0.20.0 (2026-12-18)
 

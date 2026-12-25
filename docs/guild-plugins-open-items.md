@@ -254,3 +254,36 @@ für Gildenmitglieder bis zu einigen Stunden verzögert; die 30-Tage-Löschung b
 **Möglich, nicht umgesetzt (Entscheidung des Inhabers, Hosting):** ein Cron-Eintrag beim Hoster, der alle 5 bis 15
 Minuten `https://lootandorder.de/cronjob-perform/` aufruft (`CronjobPerformAction` prüft die Methode nicht und führt die
 fälligen Cronjobs aus). Nicht auf der Zielseite getestet, weil ein Aufruf Cronjobs ausführt.
+
+## O10 Prüfung vom 2026-12-25: Etappen und Entscheidungen
+
+Neutrale Prüfung von Stil und Paketen (43 Befunde) und Umsetzungsplan in neun Etappen. Jede Etappe braucht eine eigene
+Freigabe. Reihenfolge: 1 Sofortkorrekturen, 2 Tests in der CI, 3 Datenverlust verhindern, 4 Bewerbungen absichern,
+5 Zugang und Betrieb im Roster, 6 Raid-Anmeldung, 7 Datenschutz-Anbindung, 8 Oberfläche, 9 Pflege.
+
+Entscheidungen des Inhabers vom 2026-12-25 („Zu 1: ja, freigegeben / Zu 2: Anpassung bei F6. Ein Raidleiter sollte immer
+Änderungen machen dürfen, auch nach Anmeldeschluss“):
+
+| Nr. | Entscheidung | Etappe |
+|---|---|---|
+| F1 | Datenschutzhinweis im Bewerbungsformular: Text freigegeben am 2026-12-25 (`docs/applications-package.md` „Versionshinweise 0.3.1“) | 1 |
+| F2 | Die CI darf ein vollständiges WoltLab von `assets.woltlab.com` laden | 2 |
+| F3 | Austritt erst, wenn ein Mitglied in zwei Abgleichen mit mindestens 6 Stunden Abstand fehlt; fehlt mehr als die Hälfte der Gilde, wird nichts entfernt | 3 |
+| F4 | Abgelehnte dürfen zurückziehen; neu bewerben erst 30 Tage nach der Ablehnung (gespeichert bleibt nur der Konto-Hash mit Datum) | 4 |
+| F5 | Verknüpfen mit Battle.net verlangt das Kennwort, dazu eine Benachrichtigung; Konten ohne Kennwort überspringen die Abfrage | 5 |
+| F6 | Nach Anmeldeschluss und nach dem Raid keine Änderungen mehr, **außer durch Raidleiter: immer** | 6 |
+| F7 | Raid-Anmeldungen 90 Tage nach dem Termin löschen | 7 |
+
+Zu F6 ergänzt am 2026-12-25: „Raidleiter dürfen auch die Anmeldungen anderer Mitglieder ändern, anpassen oder ergänzen.
+Der Raidleiter darf es. Zusätzlich auch Admins der Seite. Offiziere auch, wenn es sich sinnvoll abbilden lässt“. Das
+ersetzt E6 (jeder nur die eigene Rolle) für diese Personen. Umsetzung in Etappe 6:
+
+- Berechtigt sind der im Termin gesetzte Raidleiter und alle mit dem Recht „Kann Raid-Roster verwalten“
+  (`user.lootandorder.canManageRaidRoster`). Administratoren haben es ab Werk, für die Offiziersgruppe wird es im ACP
+  eingeschaltet. Kein neues Recht nötig.
+- Vorher am echten Kalender prüfen: Zu- und Absagen speichert der Kalender, das Raid-Paket nur Charakter, Rolle und
+  Spezialisierung. Ob sich eine fehlende Zusage für ein anderes Mitglied eintragen lässt („ergänzen“), ist noch offen.
+
+**Stand:** Etappe 1 freigegeben (2026-12-25), umgesetzt, lokal getestet und auf der
+Testinstanz installiert: Roster 0.20.1, Bewerbungen 0.3.1. Abgenommen am 2026-12-25; Etappe 2 am selben Tag
+freigegeben.

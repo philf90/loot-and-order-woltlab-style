@@ -93,6 +93,7 @@ for f in "${PIPS[@]}"; do xmllint --noout --schema "$XSD_DIR/${f%.xml}.xsd" "$ST
 for f in "$STAGE"/package/language/*.xml; do xmllint --noout --schema "$XSD_DIR/language.xsd" "$f"; done
 find "$STAGE/files" -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
 php -l tests/applications/application-rules-test.php > /dev/null
+php tests/sensitive-parameters-test.php "$STAGE/files/lib" | tail -1
 php tests/applications/application-rules-test.php "$STAGE/files/lib" | tail -1
 
 python3 -I - "$STAGE" "$ROOT/packages/roster" <<'PY'
@@ -147,8 +148,12 @@ needed |= {P + "log." + a for a in actions}
 manage = re.findall(r"\$result = '([A-Za-z]+)'", php("action/LootAndOrderApplicationManageAction.class.php"))
 assert sorted(manage) == ["deleted", "messageSent", "statusChanged"], manage
 needed |= {P + "manage." + r for r in manage}
+events_const = re.search(r"const NOTIFICATION_EVENTS = (\[[^\]]*\])",
+                         php("system/lootandorder/application/ApplicationService.class.php")).group(1)
 for e in ET.parse(stage / "package/userNotificationEvent.xml").getroot().iter(W + "event"):
     name = e.find(W + "name").text
+    # Öffnen der Detailseite bestätigt jedes Ereignis (ab 0.3.1)
+    assert f"'{name}'" in events_const, name
     needed |= {f"{N}.notification.{name}", f"{N}.notification.{name}.title", f"{N}.notification.{name}.message"}
     assert class_file(e.find(W + "classname").text).is_file()
 # Objekttypen: Benachrichtigungskategorie, Klassen im Paket

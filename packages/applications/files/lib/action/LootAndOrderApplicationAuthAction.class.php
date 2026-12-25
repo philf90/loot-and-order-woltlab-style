@@ -124,7 +124,12 @@ final class LootAndOrderApplicationAuthAction extends AbstractOauth2AuthAction
             $this->validateState($auth2Success);
         }
 
-        $parsed = JSON::decode((string)$response->getBody());
+        try {
+            $parsed = JSON::decode((string)$response->getBody());
+        } catch (\Throwable) {
+            // ohne Vorgänger: Meldung und Aufrufkette des Core enthalten den Anfang der Antwort und damit das Token
+            throw new \Exception('Access token response is not valid JSON.');
+        }
         if (!empty($parsed['error'])) {
             throw new \Exception(\sprintf("Access token response indicates an error: '%s'", $parsed['error']));
         }
@@ -136,7 +141,7 @@ final class LootAndOrderApplicationAuthAction extends AbstractOauth2AuthAction
     }
 
     #[\Override]
-    protected function getUser(array $accessToken): OauthUser
+    protected function getUser(#[\SensitiveParameter] array $accessToken): OauthUser
     {
         $client = new BlizzardApiClient();
         $userInfo = $client->getUserInfo($accessToken['access_token']);

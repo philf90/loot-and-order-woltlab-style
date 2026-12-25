@@ -5,7 +5,10 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 2026-12-10: „Ja, Stufe 1 nach diesem Konzept umsetzen.“ Quelle `packages/applications/`, Build
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
-Stand: **0.3.0 („Konto mit Battle.net anlegen“ auf der Statusseite angenommener Bewerbungen, E7) gebaut und lokal
+Stand: **0.3.1 (Etappe 1: Benachrichtigungen, 30-Tage-Regel für jeden Status, Texte, Datenschutzhinweis) gebaut und lokal
+getestet (2026-12-25; Abschnitte „Versionshinweise 0.3.1“ und „Tests 0.3.1“) und auf der Testinstanz
+installiert (`docs/roster-package.md` „0.20.1 auf der Testinstanz“); abgenommen am 2026-12-25; veröffentlicht mit dem Merge
+nach `main`.** Davor: **0.3.0 („Konto mit Battle.net anlegen“ auf der Statusseite angenommener Bewerbungen, E7) gebaut und lokal
 getestet (2026-12-13; Abschnitte „Versionshinweise 0.3.0“ und „Tests 0.3.0“), braucht Roster 0.16.0; auf der
 Testinstanz installiert (2026-12-13, Update von Paket 19; Abschnitt „0.3.0 auf der Testinstanz“), vom Inhaber
 abgenommen (2026-12-13, mit Roster 0.16.2: „Abgenommen. PR öffnen, beobachten und mergen wenn grün“), veröffentlicht (PR #30,
@@ -30,6 +33,8 @@ Tag `applications-v0.2.2`)**; braucht Roster 0.8.4 (mit PR #11 veröffentlicht).
 - 0.2.3: Rollen-Symbole des Inhabers (aus Roster 0.9.0) im Formular und auf der Detailseite; Hinweis „Armory erst ab
   Stufe 10“.
 - 0.3.0: Knopf „Konto mit Battle.net anlegen“ auf der Statusseite angenommener Bewerbungen (braucht Roster 0.16.0).
+- 0.3.1: Benachrichtigungen beim Öffnen bestätigt, 30-Tage-Regel für jeden Status, Link zu den Regeln, eigener Satz für
+  Bewerber.
 
 ## 0.2.3 auf der Zielseite (2026-12-11)
 
@@ -208,6 +213,51 @@ Eintrag 4, 09:23:16 MEZ, zunächst „Wartend“; beim nächsten Abarbeiten der 
 verschickt, von mir nicht ausgelöst). Stand 08:26 UTC: Eintrag 4 „Versand erfolgt“ („2.0.0 Ok: queued as …“); der
 Inhaber hat die Ankunft bestätigt („Jetzt kam die Mail an“). Die Verzögerung kam daher, dass die Warteschlange erst bei
 einem Seitenaufruf läuft (`BootstrapFrontend`: etwa jeder zehnte Aufruf oder erzwungen in der erzeugenden Sitzung).
+
+## Versionshinweise 0.3.1 (2026-12-25)
+
+Etappe 1 nach der Prüfung vom 2026-12-25 (Befunde R1, A3, A4, K13), Freigabe des Inhabers vom selben Tag: „Zu 1: ja,
+freigegeben“. Übrige Etappen und Entscheidungen: `docs/guild-plugins-open-items.md` O10.
+
+- **Datenschutzhinweis im Formular vollständig (A5).** Der Vorgabetext nannte nicht alle gespeicherten Daten. Der neue
+  Text (zwei Absätze, de und en) nennt auch Armory und Bilder, Nachrichten, interne Kommentare, Verlauf, Benutzerkonto,
+  den Hash des Battle.net-Kontos und den Eintrag der Flood Control des Core (Hash, 31 Tage) sowie alle Fristen. Vom
+  Inhaber freigegeben am 2026-12-25 (F1: „Zu 1: ja“); keine rechtliche Prüfung. **Ein eigener Text im ACP geht vor**:
+  auf Testinstanz und Zielseite prüfen, ob einer gesetzt ist.
+- **Benachrichtigungen werden beim Öffnen der Bewerbung bestätigt (A3).** Bis 0.3.0 blieben sie offen, und der Core legt
+  zu einer offenen Benachrichtigung keine zweite an: Weitere Antworten fielen nicht auf. Bestätigt wird nur für den
+  aktuellen Benutzer und nur diese Bewerbung (`ApplicationService::confirmNotifications()`).
+- **30-Tage-Regel für jeden Status (A4).** Charakterdaten ohne Auffrischung verschwinden nach 30 Tagen auch bei
+  angenommenen und abgelehnten Bewerbungen. Bis 0.3.0 galt das nur für offene; die Daten konnten dadurch bis rund 60 Tage
+  alt werden (30 Tage bis zur Entscheidung, 30 Tage bis zur Löschung). Name, Freitext, Nachrichten und Status bleiben.
+- **Texte im Formular und auf der Statusseite (K13):** neue Option „Link zu den Regeln im Bewerbungsformular“ (ACP →
+  Optionen → Loot & Order → Bewerbungen, Vorgabe leer). Ist sie gesetzt, verweist das Häkchen „Gildeninfo & Regeln“ in
+  einem neuen Tab darauf. Über den Nachrichten steht für Bewerber ein eigener Satz statt des Texts für die Gilde.
+- **Statusschlüssel, Zugangstoken und Konto-ID nicht mehr in der Aufrufkette des Fehlerprotokolls (R1),** wie Roster
+  0.20.1. Das Token im API-Client schützt erst Roster 0.20.1; die Mindestversion 0.16.0 bleibt, weil der Code auch mit
+  älteren läuft. Beide Pakete zusammen aktualisieren.
+- **Sprache:** 3 neue Phrasen (de, en), 3 geändert. Keine Datenbankänderung. Update über `fromversion="0.*"`.
+- Paket (lokaler Build) 48 551 Byte, SHA-256 `35b291550961c880013549c464d8abd6b5dd5f7f355ad94a40de0332ab146c2c`
+  (= lokal installiert und getestet).
+
+## Tests 0.3.1 (lokal, 2026-12-25)
+
+Zusammen mit Roster 0.20.1 (`docs/roster-package.md` „Tests 0.20.1“).
+
+| Prüfung | Ergebnis |
+|---|---|
+| Build | `application-rules-test` 61/61 (vorher 57); 153 Phrasen je Sprache; neue Prüfung: jedes Ereignis aus `userNotificationEvent.xml` wird beim Öffnen bestätigt |
+| `tests/applications/application-store-test.php` (neu, echte Datenbank, alles zurückgerollt) | **16/16**; vor der Änderung 4 Fehlschläge (A3: 2, A4: 2) |
+| Browser (Gast und Administrator): Bewerbung absenden, Antwort, Öffnen, zweite Antwort, Texte, Häkchen mit und ohne Link, ACP-Option | 13/13, keine Skriptfehler; zwei Antworten mit Öffnen dazwischen ergeben zwei Benachrichtigungen |
+| Datenschutzhinweis | beide Absätze mit 10 px Abstand, 1280 und 390 px deutsch, 1280 px englisch, ohne Überbreite |
+| Update 0.3.0 → 0.3.1 (endgültiges Archiv), Deinstallation; Neuinstallation (Stand vor A5) | ohne Seitenfehler |
+
+Einmal aufgefallen, nicht wiederholbar: Direkt nach der Installation landete der Browsertest auf der Startseite der
+Bewerbung statt im Formular. Laut Zugriffsprotokoll lief zur selben Sekunde der Hintergrundaufruf der Cronjobs; vermutlich
+hat er die gerade gesetzte Charakterauswahl in der Sitzung überschrieben. Im Test liegen zwischen beiden Aufrufen
+Millisekunden, bei einer echten Anmeldung mit Battle.net Sekunden. Folge wäre eine zweite Anmeldung, kein Datenverlust.
+
+Nicht geprüft: Captcha (lokal keines eingestellt).
 
 ## Versionshinweise 0.3.0 (2026-12-13)
 
