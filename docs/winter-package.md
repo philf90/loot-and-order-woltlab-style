@@ -7,7 +7,8 @@ mit Vorlage „Winterlich“ umsetzen, Zeitraum passt, Logo bleibt schneefrei“
 `scripts/build-winter.sh`, Ausgabe `dist/winter/`.
 
 Stand: **0.1.2 veröffentlicht (2026-12-25, PR #61, `releases/winter/0.1.2/`, Tag `winter-v0.1.2`) und auf der Zielseite
-installiert** (Abschnitt „0.1.2 auf der Zielseite“). Sichtprüfung durch den Inhaber offen.
+installiert** (Abschnitt „0.1.2 auf der Zielseite“). Vom Inhaber abgenommen
+(2026-12-25, wörtlich: „Sichtprüfung passt“).
 
 ## Was das Paket tut
 
