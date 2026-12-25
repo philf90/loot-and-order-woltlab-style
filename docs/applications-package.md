@@ -7,7 +7,8 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 
 Stand: **0.4.0 (Etappe 4: Link nicht mehr in der Adresse, 30 Tage Wartezeit nach einer Ablehnung, gleichzeitige
 Entscheidungen, Armory im Hintergrund, Hinweis bei internen Kommentaren) gebaut und lokal getestet (2026-12-25;
-Abschnitte „Versionshinweise 0.4.0“ und „Tests 0.4.0“); nicht installiert, nicht abgenommen.** Davor: **0.3.1 (Etappe 1: Benachrichtigungen, 30-Tage-Regel für jeden Status, Texte, Datenschutzhinweis) gebaut und lokal
+Abschnitte „Versionshinweise 0.4.0“ und „Tests 0.4.0“) und auf der Testinstanz installiert (Abschnitt „0.4.0 auf der
+Testinstanz“); noch nicht abgenommen.** Davor: **0.3.1 (Etappe 1: Benachrichtigungen, 30-Tage-Regel für jeden Status, Texte, Datenschutzhinweis) gebaut und lokal
 getestet (2026-12-25; Abschnitte „Versionshinweise 0.3.1“ und „Tests 0.3.1“) und auf der Testinstanz
 installiert (`docs/roster-package.md` „0.20.1 auf der Testinstanz“); abgenommen am 2026-12-25; veröffentlicht mit dem Merge
 nach `main`; am selben Tag auf der Zielseite installiert (`docs/roster-package.md` „0.20.1 auf der Zielseite“).** Davor: **0.3.0 („Konto mit Battle.net anlegen“ auf der Statusseite angenommener Bewerbungen, E7) gebaut und lokal
@@ -39,6 +40,22 @@ Tag `applications-v0.2.2`)**; braucht Roster 0.8.4 (mit PR #11 veröffentlicht).
   Bewerber.
 - 0.4.0: persönlicher Link nur einmal sichtbar, Wartezeit nach einer Ablehnung, Schutz bei gleichzeitigen Entscheidungen,
   Armory im Hintergrund, interne Kommentare mit Benachrichtigung, Liste der Löschungen.
+
+## 0.4.0 auf der Testinstanz (2026-12-25)
+
+Freigabe des Inhabers (2026-12-25, wörtlich): „Ja und ja“ auf die Fragen nach dem neuen Satz im Datenschutzhinweis und nach
+der Installation auf der Testinstanz, sobald die CI grün ist. Konto `claude_test`, `LO_POST_GAP_MS=20000`. CI zu Commit
+`e33bef5`: 14 von 14 Tests grün; Archiv byte-gleich mit dem CI-Build (Prüfsumme in den Versionshinweisen).
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 21:39:11 | Vorher, nach der Anmeldung nur GET | Bewerbungen 0.3.1 (19), Roster 0.21.0 (18), Core 6.2.10; kein eigener Datenschutzhinweis im ACP; 1 Bewerbung |
+| 21:42:26–21:45:06 | Update Paket 19: 0.3.1 → 0.4.0 | `step=success`, alle POST 200, 0 Seitenfehler |
+| danach | Gast, iPhone 13 | Bewerbungsseite 200 mit dem neuen Satz, keine Überbreite; Statusseite ohne Zugriff 403 mit Hinweis; ungültiger Link 404 |
+| danach | Administrator, nur GET | Liste 200 mit „Gelöschte Bewerbungen“ (keine); Detailseite 200; neues Ereignis in den Benachrichtigungseinstellungen; 0 Skriptfehler; kein neuer Eintrag im Fehlerprotokoll |
+
+Nicht geprüft: Bewerbung mit echter Battle.net-Anmeldung, einmalige Anzeige des Links und Abruf der Armory im Hintergrund auf
+dieser Instanz, Bewerbungs-Cronjob mit 0.4.0.
 
 ## 0.2.3 auf der Zielseite (2026-12-11)
 
@@ -243,8 +260,8 @@ freigegeben“. Wartezeit: Entscheidung F4 (`docs/guild-plugins-open-items.md` O
   offene Bewerbungen beginnt neu.
 - **Löschungen durch die Gilde (K11)** stehen 90 Tage auf der Seite „Bewerbungen“: Nummer, letzter Status, Person, Zeit,
   keine Inhalte und nichts zum Bewerber. Zurückgezogene Bewerbungen erscheinen dort nicht.
-- **Datenschutzhinweis im Formular** (Vorgabetext, de und en) nennt die Wartezeit und was dafür gespeichert bleibt. Der neue
-  Satz braucht die Freigabe des Inhabers; keine rechtliche Prüfung. Ein eigener Text im ACP geht vor.
+- **Datenschutzhinweis im Formular** (Vorgabetext, de und en) nennt die Wartezeit und was dafür gespeichert bleibt. Den
+  neuen Satz hat der Inhaber am 2026-12-25 freigegeben; keine rechtliche Prüfung. Ein eigener Text im ACP geht vor.
 - **Datenbank:** zwei neue Tabellen. **Sprache:** 14 neue Phrasen (de, en). Update über `fromversion="0.*"`.
 - Paket (lokaler Build) 54 136 Byte, SHA-256 `b39d7eaa3a110393d6b6f80523f24c30ad34c001eff6e08d686ff8e8c62fa152`
   (= lokal installiert und getestet).

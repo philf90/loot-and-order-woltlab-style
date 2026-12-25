@@ -294,8 +294,8 @@ Installation auf der Zielseite auch“), umgesetzt und lokal getestet als Roster
 Testinstanz installiert und abgenommen am 2026-12-25 („Wenn Abgleich erfolgreich, Etappe 3 abgenommen, PR mergen“),
 veröffentlicht (PR #67) und auf der Zielseite installiert.
 Etappe 4 freigegeben am 2026-12-25 („Danach Roster 0.21.0 auf der Zielseite installieren, Etappe 4 freigegeben“). Etappe 4 ist als Bewerbungen 0.4.0
-umgesetzt und lokal getestet; nächster Schritt: Installation auf der Testinstanz und der neue Satz im Datenschutzhinweis,
-beides braucht eine Freigabe.
+umgesetzt, lokal getestet und auf der Testinstanz installiert; der neue Satz im Datenschutzhinweis ist freigegeben (beides
+2026-12-25: „Ja und ja“). Nächster Schritt: Abnahme durch den Inhaber.
 
 **Vorschlag für Etappe 5 (Nebenbefund, nicht freigegeben):** Erfolglose Armory-Abrufe nicht mehr stündlich als „älter als
 30 Tage“ löschen und melden (`docs/roster-package.md` „0.21.0 auf der Zielseite“).
