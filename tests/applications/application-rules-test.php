@@ -131,7 +131,7 @@ $characters = [
 ];
 [$open, $members] = R::splitGuildMembers($characters, [3, 1, 99]);
 $check(array_column($open, 'blizzardCharacterID') === [2] && array_is_list($open), 'guild members: only the others remain');
-$check($members === ['Knochen Werner', 'Zichheiner'], 'guild members: names in the order of the account');
+$check($members === [$characters[0], $characters[2]], 'guild members: in the order of the account');
 $check(R::splitGuildMembers($characters, []) === [$characters, []], 'guild members: none');
 $check(R::splitGuildMembers($characters, [1, 2, 3])[0] === [], 'guild members: all');
 

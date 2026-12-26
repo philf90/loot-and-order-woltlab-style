@@ -5,6 +5,7 @@
 //   selection <user-agent> <nr> [nr …]   Charakterauswahl in die Sitzung legen, wie nach der Anmeldung mit Battle.net;
 //                                    die erste Nummer bestimmt das Battle.net-Konto
 //   guild <nr>                       Charakter dieser Nummer als Gildenmitglied im Roster anlegen
+//   icons                            Klassen- und Volks-Symbol der Testcharaktere speichern (sonst von Blizzard)
 //   token <text>                     sucht den Text in beiden Sitzungstabellen (0 = nirgends)
 //   status <id> <status> <alter>     Status und Entscheidung (Sekunden zurück) setzen
 //   row <id>                         Bewerbung
@@ -44,7 +45,9 @@ echo json_encode(match ($command) {
             'accountHash' => hash('sha256', "application-e2e-{$args[1]}"),
             'characters' => array_map(static fn (string $nr): array => [
                 'blizzardCharacterID' => 980000 + (int)$nr, 'slug' => "test-{$nr}", 'name' => "Testtroll{$nr}",
-                'surname' => '', 'level' => 20, 'classID' => 1, 'raceID' => 8, 'faction' => 'HORDE',
+                'surname' => '', 'level' => 20, 'classID' => 1,
+                // 54: Himmelsgeborener, Volk ohne bekanntes Symbol
+                'raceID' => (int)$nr === 54 ? 96 : 8, 'faction' => 'HORDE',
             ], array_slice($args, 1)),
             'time' => TIME_NOW,
         ];
@@ -55,6 +58,23 @@ echo json_encode(match ($command) {
         "INSERT INTO wcf1_lootandorder_character (region, blizzardCharacterID, slug, name, guildRank) VALUES (?, ?, ?, ?, 0)",
         [BlizzardApiClient::getRegion(), 980000 + (int)$args[0], "test-{$args[0]}", "Testtroll{$args[0]}"]
     ),
+    'icons' => (static function () use ($exec): int {
+        $file = tempnam(sys_get_temp_dir(), 'icon');
+        $image = imagecreatetruecolor(56, 56);
+        imagefill($image, 0, 0, imagecolorallocate($image, 170, 40, 30));
+        imagejpeg($image, $file);
+        $data = file_get_contents($file);
+        unlink($file);
+        foreach (['class-1', 'race-8'] as $key) {
+            $exec(
+                "INSERT INTO wcf1_lootandorder_armory_image (imageKey, mimeType, data, time) VALUES (?, 'image/jpeg', ?, ?)
+                 ON DUPLICATE KEY UPDATE time = VALUES(time)",
+                [$key, $data, TIME_NOW]
+            );
+        }
+
+        return 1;
+    })(),
     'token' => (int)$query("SELECT COUNT(*) c FROM wcf1_session WHERE requestURI LIKE ?", ["%{$args[0]}%"])[0]['c']
         + (int)$query("SELECT COUNT(*) c FROM wcf1_user_session WHERE sessionVariables LIKE ?", ["%{$args[0]}%"])[0]['c'],
     'status' => $exec(

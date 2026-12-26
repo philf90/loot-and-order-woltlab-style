@@ -101,6 +101,7 @@ const shot = async (page, name) => { if (process.env.E2E_SHOTS) await page.scree
     && helper('scalar', `SELECT status FROM wcf1_lootandorder_application_armory WHERE applicationID = ${id}`) === 'error');
 
   // ---- 0.4.1: Charaktere der Gilde nicht zur Auswahl, Abstand des Knopfs ----
+  helper('icons');
   helper('guild', 51);
   helper('guild', 52);
   const member = await context('member', { ...iphone });
@@ -108,7 +109,18 @@ const shot = async (page, name) => { if (process.env.E2E_SHOTS) await page.scree
   await select(p3, 'member', 51, 53, 54);
   const options = (await p3.locator('input[name=character]').evaluateAll((l) => l.map((e) => `${e.value}${e.checked ? '*' : ''}`))).join(' ');
   check('guild: only characters outside the guild, the first one selected', options === '980053* 980054', options);
-  check('guild: notice names the character', /bereits in der Gilde.*Testtroll51\./.test(await body(p3)) && !(await body(p3)).includes('Testtroll51 –'));
+  // Liste wie in der Auswahl: Name, Stufe, Klasse, Volk und beide Symbole (vom Test gespeichert)
+  const members = async () => p3.locator('.lootAndOrderApplicationGuildMembers li').evaluateAll((l) => l.map((e) => {
+    const images = [...e.querySelectorAll('img')];
+    return `${e.innerText.trim()} | ${images.map((i) => i.title).join('+')} | ${images.every((i) => i.complete && i.naturalWidth > 0)}`;
+  }).join(' ; '));
+  await p3.locator('.lootAndOrderApplicationGuildMembers img').last().evaluate((i) => i.decode()).catch(() => {});
+  const listed = await members();
+  check('guild: notice lists the character with icons and level', (await body(p3)).includes('bereits in der Gilde und deshalb nicht zur Auswahl')
+    && listed === 'Testtroll51 – Stufe 20 Krieger (Troll) | Krieger+Troll | true', listed);
+  const slots = await p3.locator('label:has(input[name=character])').evaluateAll((l) => l.map(
+    (e) => `${e.querySelectorAll('img').length}+${e.querySelectorAll('.lootAndOrderApplicationOption__image--none').length}`).join(' '));
+  check('placeholder for a race without a known icon', slots === '2+0 1+1', slots);
   await shot(p3, 'guild-m');
   await p3.locator('input[name=character]').first().evaluate((e) => { e.value = '980051'; });
   await fill(p3);
@@ -117,7 +129,10 @@ const shot = async (page, name) => { if (process.env.E2E_SHOTS) await page.scree
   check('guild: manipulated choice is refused', helper('scalar', 'SELECT COUNT(*) FROM wcf1_lootandorder_application') === count);
   await select(p3, 'member', 51, 52);
   check('guild: all characters are members', p3.url().includes('application-apply') || p3.url().includes('order-apply'), p3.url());
-  check('guild: notice for this case', /bereits in der Gilde.*Testtroll51, Testtroll52/.test(await body(p3)));
+  await p3.locator('.lootAndOrderApplicationGuildMembers img').last().evaluate((i) => i.decode()).catch(() => {});
+  const all = await members();
+  check('guild: notice for this case', (await body(p3)).includes('Dafür brauchst du keine Bewerbung')
+    && all === [51, 52].map((nr) => `Testtroll${nr} – Stufe 20 Krieger (Troll) | Krieger+Troll | true`).join(' ; '), all);
   await shot(p3, 'guild-all-m');
   await p3.goto(`${BASE}/index.php?loot-and-order-apply/`, { waitUntil: 'load' });
   check('guild: notice only once', !(await body(p3)).includes('Testtroll51'));

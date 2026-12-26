@@ -177,6 +177,10 @@ label:has(> .lootAndOrderApplicationOption) {
 	width: 24px;
 }
 
+.lootAndOrderApplicationOption__image--none {
+	border-style: dashed;
+}
+
 .lootAndOrderApplicationOption__role {
 	display: inline-flex;
 	flex: 0 0 auto;
@@ -200,6 +204,13 @@ label:has(> .lootAndOrderApplicationOption) {
 
 /* Hinweis im Formular (ab 0.3.1): Der Core setzt den Abstand von Absätzen auf 0 */
 .lootAndOrderApplication__notice p + p {
+	margin-top: 10px;
+}
+
+/* Charaktere der Gilde im Hinweis (ab 0.4.2), Zeilen wie in der Auswahl */
+.lootAndOrderApplicationGuildMembers {
+	display: grid;
+	gap: 8px;
 	margin-top: 10px;
 }
 

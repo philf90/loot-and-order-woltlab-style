@@ -18,11 +18,10 @@ use wcf\system\form\builder\field\RadioButtonFormField;
 use wcf\system\form\builder\field\TextFormField;
 use wcf\system\form\builder\TemplateFormNode;
 use wcf\data\page\PageCache;
+use wcf\system\lootandorder\application\ApplicationCharacterOptions;
 use wcf\system\lootandorder\application\ApplicationRules;
 use wcf\system\lootandorder\application\ApplicationService;
-use wcf\system\lootandorder\ArmoryView;
 use wcf\system\lootandorder\BlizzardApiClient;
-use wcf\system\lootandorder\CharacterArmory;
 use wcf\system\lootandorder\CharacterStore;
 use wcf\system\request\LinkHandler;
 use wcf\system\WCF;
@@ -52,9 +51,9 @@ class LootAndOrderApplicationForm extends AbstractFormBuilderForm
     public array $selection;
 
     /**
-     * Namen der Charaktere, die schon in der Gilde sind und deshalb nicht zur Auswahl stehen (ab 0.4.1).
+     * Charaktere, die schon in der Gilde sind und deshalb nicht zur Auswahl stehen (ab 0.4.1).
      *
-     * @var list<string>
+     * @var list<array>
      */
     public array $guildMembers = [];
 
@@ -104,42 +103,7 @@ class LootAndOrderApplicationForm extends AbstractFormBuilderForm
     {
         parent::createForm();
 
-        // Klassen- und Volks-Symbole (ab 0.2.1): Labels mit HTML, die Texte darin sind maskiert
-        $iconTimes = self::loadGameIcons(
-            \array_column($this->selection['characters'], 'classID'),
-            \array_column($this->selection['characters'], 'raceID')
-        );
-        $characterOptions = [];
-        foreach ($this->selection['characters'] as $character) {
-            $className = WCF::getLanguage()->get('wcf.lootandorder.class.' . $character['classID'], true);
-            $raceName = WCF::getLanguage()->get('wcf.lootandorder.race.' . $character['raceID'], true);
-            $icons = [];
-            foreach (["class-{$character['classID']}" => $className, "race-{$character['raceID']}" => $raceName] as $key => $title) {
-                if (isset($iconTimes[$key])) {
-                    $icons[] = ['url' => ArmoryView::imageUrl($key, $iconTimes), 'title' => $title];
-                }
-            }
-            $characterOptions[$character['blizzardCharacterID']] = WCF::getTPL()->render('wcf', '__lootAndOrderApplicationOption', [
-                'optionLabel' => WCF::getLanguage()->getDynamicVariable(
-                    'wcf.lootandorder.application.characterOption',
-                    [
-                        'name' => ApplicationRules::fullName($character['name'], $character['surname'] ?? ''),
-                        'level' => $character['level'],
-                        'className' => $className,
-                        'raceName' => $raceName,
-                    ]
-                ),
-                'optionImages' => $icons,
-                'optionRole' => null,
-                // unter Stufe 10 gibt es laut Inhaber noch kein Armory-Profil (ab 0.2.3, nicht selbst geprüft)
-                'optionHint' => (int)$character['level'] < ApplicationRules::ARMORY_MIN_LEVEL
-                    ? WCF::getLanguage()->getDynamicVariable(
-                        'wcf.lootandorder.application.characterOption.armoryMinLevel',
-                        ['level' => ApplicationRules::ARMORY_MIN_LEVEL]
-                    )
-                    : null,
-            ]);
-        }
+        $characterOptions = ApplicationCharacterOptions::render($this->selection['characters']);
 
         $roleOptions = [];
         foreach (ApplicationRules::ROLES as $role) {
@@ -162,7 +126,10 @@ class LootAndOrderApplicationForm extends AbstractFormBuilderForm
                 ->appendChildren([
                     TemplateFormNode::create('guildMembers')
                         ->templateName('__lootAndOrderApplicationGuildMembers')
-                        ->variables(['guildMembers' => $this->guildMembers])
+                        ->variables([
+                            'guildMemberOptions' => ApplicationCharacterOptions::render($this->guildMembers, false),
+                            'guildMembersOnly' => false,
+                        ])
                         ->available($this->guildMembers !== []),
                     RadioButtonFormField::create('character')
                         ->label('wcf.lootandorder.application.character')
@@ -299,31 +266,5 @@ class LootAndOrderApplicationForm extends AbstractFormBuilderForm
     public function saved()
     {
         AbstractForm::saved();
-    }
-
-    /**
-     * Gespeicherte Klassen- und Volks-Symbole; fehlende holt das Roster-Paket über die API (ab 0.2.1, Roster 0.8.4).
-     * Ein Fehler beim Abruf wird protokolliert, das Formular erscheint dann ohne die fehlenden Symbole.
-     *
-     * @param list<mixed> $classIDs
-     * @param list<mixed> $raceIDs
-     * @return array<string, int>
-     */
-    private static function loadGameIcons(array $classIDs, array $raceIDs): array
-    {
-        $classIDs = \array_map('intval', $classIDs);
-        $raceIDs = \array_map('intval', $raceIDs);
-        // ab 0.4.0 (K10): beim Absenden keine Anfrage an Blizzard, sonst wartet der Bewerber auf eine langsame API
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST' && BlizzardApiClient::isConfigured()) {
-            try {
-                $client = new BlizzardApiClient();
-
-                return (new CharacterArmory($client))->storeGameIcons($client, $classIDs, $raceIDs, \TIME_NOW);
-            } catch (\Throwable $e) {
-                \wcf\functions\exception\logThrowable($e);
-            }
-        }
-
-        return CharacterArmory::getImageTimes(CharacterArmory::gameIconKeys($classIDs, $raceIDs));
     }
 }

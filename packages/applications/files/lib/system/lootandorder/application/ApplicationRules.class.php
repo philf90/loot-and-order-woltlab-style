@@ -178,14 +178,14 @@ final class ApplicationRules
      *
      * @param list<array> $characters
      * @param list<int> $guildCharacterIDs Blizzard-Charakter-IDs
-     * @return array{0: list<array>, 1: list<string>} wählbare Charaktere und die Namen der übrigen
+     * @return array{0: list<array>, 1: list<array>} wählbare Charaktere und die der Gilde (bis 0.4.1 nur deren Namen)
      */
     public static function splitGuildMembers(array $characters, array $guildCharacterIDs): array
     {
         $available = $members = [];
         foreach ($characters as $character) {
             if (\in_array((int)$character['blizzardCharacterID'], $guildCharacterIDs, true)) {
-                $members[] = self::fullName($character['name'], $character['surname'] ?? '');
+                $members[] = $character;
             } else {
                 $available[] = $character;
             }

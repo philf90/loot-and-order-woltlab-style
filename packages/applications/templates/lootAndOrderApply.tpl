@@ -4,8 +4,8 @@
 	<woltlab-core-notice type="warning">{lang}wcf.lootandorder.application.noCharacters{/lang}</woltlab-core-notice>
 {/if}
 
-{if $guildMembers}
-	<woltlab-core-notice type="info">{lang}wcf.lootandorder.application.guildMembers.all{/lang}</woltlab-core-notice>
+{if $guildMemberOptions}
+	{include file='__lootAndOrderApplicationGuildMembers'}
 {/if}
 
 {if $ownApplication}
