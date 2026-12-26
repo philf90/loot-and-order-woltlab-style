@@ -1356,7 +1356,20 @@ Befund Stil: Tabellenkopf in Artikeln Kontrast 1,2 : 1 (README, „Stand auf der
 auf der Testinstanz installiert 2026-12-14 20:33–20:35 UTC (Paket 14: 1.0.4 → 1.0.5, Freigabe „Ja“). Danach
 Tabellenkopf in Artikel 3–5 = 8,70 : 1 und QS als Gast 60/60 ohne Befund (`docs/release-notes.md`, 1.0.5).
 
-### 5d. Synthetische Testdaten (angelegt 2026-12-07, Protokoll zum Entfernen)
+### 5d. Synthetische Testdaten (angelegt 2026-12-07, entfernt 2026-12-26)
+
+**Entfernt am 2026-12-26, 22:04–22:17 UTC** (Auftrag des Inhabers: „Testdaten auf der Testinstanz löschen“), Konto `claude_test`, Abstand der
+Schreibanfragen mindestens 20 s, vor jedem Schritt ID, Name und Besitzer verglichen:
+- Termine 6, 7, 8, 9 und 11 (`docs/raids-package.md`), Themen 9 und 10, Foren 3–12 mit den Themen 1–8;
+- Konten 3–8 (`lo_test_*`) und 11 (`Raidtest_Mitglied`). Artikel 1 gab es schon vorher nicht mehr.
+- Vorher geprüft: in den Foren nur die Themen 1–8, Beiträge nur von Testkonten.
+- Behalten, weil Einrichtung oder nicht von hier angelegt: Foren 1, 2 und ab 13, fünf Artikel, Kalender-Kategorien, Willkommensbanner,
+  Konten `philipp`, `claude_test` und `Battlenettest`.
+- Nicht prüfbar: Konversationen 1 und 2 (HTTP 403 für `claude_test`, kein Teilnehmer).
+- Nachkontrolle: 31 Seitenaufrufe ohne Befund, Fehlerprotokoll leer. Leere Foren liefern HTTP 404, sind aber vorhanden und benutzbar
+  (`docs/guild-forum-structure.md`). Spätere Prüfungen mit Testkonten oder Testthemen brauchen neue Testdaten.
+
+Das Protokoll der Anlage bleibt als Nachweis stehen:
 
 Alle Inhalte sind erfunden; Titel enden auf „(Test)“, Benutzer beginnen mit `lo_test_`. Benutzer-ID 1 und die
 Standardforen 1/2 wurden nicht verändert. Werkzeug: Playwright über die regulären ACP-/Frontend-Formulare
