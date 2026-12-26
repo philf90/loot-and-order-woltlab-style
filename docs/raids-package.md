@@ -56,8 +56,8 @@ Stand (2026-12-14):
   installiert (s. „0.3.0 auf der Testinstanz“). Nicht veröffentlicht.
 - **0.3.1** (2026-12-26): Hinweis statt leerem Dialog, wenn sich niemand eintragen lässt (s. „Versionshinweise 0.3.1“). Lokal
   getestet, auf der Testinstanz installiert und am echten Kalender geprüft (s. „0.3.1 auf der Testinstanz“).
-- **0.3.2** (2026-12-26): Abstand zwischen Info-Box und Hinweis (s. „Versionshinweise 0.3.2“). Lokal gebaut und getestet.
-  Abnahme offen.
+- **0.3.2** (2026-12-26): Abstand zwischen Info-Box und Hinweis (s. „Versionshinweise 0.3.2“). Lokal getestet,
+  auf der Testinstanz installiert und nachgemessen. Abnahme offen.
 
 ## Was das Paket tut
 
@@ -372,6 +372,9 @@ JS-Fehler.
 - Enthält alles aus 0.3.0 und 0.3.1, die nicht einzeln veröffentlicht werden.
 - Paket 50 776 Byte, SHA-256 `feeecad1e927d99e97db59e19e8b0aaf16afbb070586668cabc225ba617461df`.
 - Tests (lokal): `leadership-local.cjs` 42/42 (neu: Abstand), `raids-store` und `raids-install` grün.
+- **Testinstanz** (Freigabe „Ja“, 2026-12-26): CI zu `29d8798` grün (19 von 19), Archiv identisch; Update 0.3.1 → 0.3.2 bis
+  13:08:03 UTC, `step=success`, alle POST 200, 0 Seitenfehler. Testtermin 11 bei 390 und 1280 px: 15 px über und unter dem
+  Hinweis, keine Überbreite, 0 Skriptfehler.
 
 ## Versionshinweise 0.3.1 (2026-12-26)
 
