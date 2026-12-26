@@ -6,8 +6,9 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
 Stand: **0.4.3 (Abstände, Armory-Hinweis unter Stufe 10) gebaut und lokal getestet (2026-12-26; Abschnitte
-„Versionshinweise 0.4.3“ und „Tests 0.4.3“); noch nicht abgenommen. Veröffentlicht wird nur der letzte Stand der Reihe
-0.4.** Davor: **0.4.2 (Charaktere der Gilde im Hinweis als Liste mit Symbolen und Stufe) gebaut und lokal getestet (2026-12-26;
+„Versionshinweise 0.4.3“ und „Tests 0.4.3“) und auf der Testinstanz installiert (Abschnitt „0.4.3 auf der
+Testinstanz“); vom Inhaber abgenommen am 2026-12-26 (Etappe 4); wird mit dem Merge nach `main` veröffentlicht. 0.4.0 bis
+0.4.2 werden nicht einzeln veröffentlicht. Zielseite: noch 0.3.1.** Davor: **0.4.2 (Charaktere der Gilde im Hinweis als Liste mit Symbolen und Stufe) gebaut und lokal getestet (2026-12-26;
 Abschnitte „Versionshinweise 0.4.2“ und „Tests 0.4.2“) und auf der Testinstanz installiert
 (Abschnitt „0.4.2 auf der Testinstanz“); noch nicht abgenommen. 0.4.0 und 0.4.1 werden nicht
 einzeln veröffentlicht, 0.4.2 enthält alles daraus.** Davor: **0.4.1 (Rückmeldung des Inhabers zu 0.4.0: Charaktere der Gilde nicht mehr zur Auswahl, Abstand über dem Knopf)
@@ -51,6 +52,24 @@ Tag `applications-v0.2.2`)**; braucht Roster 0.8.4 (mit PR #11 veröffentlicht).
   anmelden“.
 - 0.4.3: Abstände auf Status- und Detailseite, richtiger Armory-Hinweis unter Stufe 10.
 - 0.4.2: Charaktere der Gilde im Hinweis als Liste mit Symbolen und Stufe; Platzhalter für Völker ohne Symbol.
+
+## 0.4.3 auf der Testinstanz (2026-12-26)
+
+Freigabe wie bei 0.4.2 („Ja, 0.4.2 und weitere Korrekturen installieren“). CI zu Commit `d751a56`: 14 von 14 Tests grün;
+Archiv byte-gleich mit dem CI-Build.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 08:59:15–09:01:14 | Update Paket 19: 0.4.2 → 0.4.3 (`claude_test`, POST-Abstand 20 s) | `step=success`, 0 Seitenfehler |
+| danach | Gast (iPhone 13) und Administrator, nur GET | Seiten 200, keine Überbreite, keine Protokolldatei. Bewerbung Nr. 3 nicht mehr vorhanden, ohne Eintrag im Löschprotokoll; vermutlich vom Bewerber zurückgezogen (vom Inhaber nicht ausdrücklich bestätigt). Lokal bleibt eine Bewerbung beim Update auf 0.4.3 erhalten |
+| 09:07:43 | Inhaber mit echtem Battle.net-Konto: neue Bewerbung (Stufe 26) | „Alles korrekt, auch beim neu laden. Armory erscheint auch“ |
+| 09:08:45 | `claude_test`, nur GET | Bewerbung Nr. 5 mit allen Angaben, Benachrichtigung vorhanden, Armory mit Bild, Ausrüstung, Werten, Talenten und Berufen, kein Schlüssel im HTML der Gilde, keine Protokolldatei |
+
+**Abnahme (2026-12-26):** „Ja“ auf die Frage, ob Etappe 4 abgenommen ist und der PR mit Bewerbungen 0.4.3 und Winter 0.1.3 bei
+grüner CI gemergt werden soll.
+
+Offen (Roster-Paket, Vorschlag für Etappe 5): Unter der Armory einer Bewerbung steht „etwa stündlich aufgefrischt“
+(`wcf.lootandorder.armory.source`); für Bewerbungen gilt der Text darüber, alle 7 Tage.
 
 ## 0.4.2 auf der Testinstanz (2026-12-26)
 

@@ -299,7 +299,8 @@ umgesetzt, lokal getestet und auf der Testinstanz installiert; der neue Satz im 
 0.4.1 (Charaktere der Gilde nicht zur Auswahl, Abstand des Knopfs), seit 2026-12-26 auf der
 Testinstanz. Darauf folgt 0.4.2 (diese Charaktere als Liste mit
 Symbolen und Stufe), seit 2026-12-26 auf der Testinstanz. Testbewerbung des Inhabers
-mit echtem Konto angekommen; daraus 0.4.3 (Abstände, Armory-Hinweis). Nächster Schritt: Abnahme.
+mit echtem Konto angekommen; daraus 0.4.3 (Abstände, Armory-Hinweis). Abgenommen am 2026-12-26, dazu
+Winter-Paket 0.1.3 (Schalter über der Kopfleiste). Nächster Schritt: Zielseite (Freigabe), Etappe 5 (Freigabe).
 
 **Vorschlag für Etappe 5 (Nebenbefund, nicht freigegeben):** Erfolglose Armory-Abrufe nicht mehr stündlich als „älter als
 30 Tage“ löschen und melden (`docs/roster-package.md` „0.21.0 auf der Zielseite“).
