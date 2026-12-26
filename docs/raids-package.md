@@ -57,7 +57,8 @@ Stand (2026-12-14):
 - **0.3.1** (2026-12-26): Hinweis statt leerem Dialog, wenn sich niemand eintragen lässt (s. „Versionshinweise 0.3.1“). Lokal
   getestet, auf der Testinstanz installiert und am echten Kalender geprüft (s. „0.3.1 auf der Testinstanz“).
 - **0.3.2** (2026-12-26): Abstand zwischen Info-Box und Hinweis (s. „Versionshinweise 0.3.2“). Lokal getestet,
-  auf der Testinstanz installiert und nachgemessen. Abnahme offen.
+  auf der Testinstanz installiert und nachgemessen. **Vom Inhaber abgenommen am 2026-12-26** („Etappe 6 abgenommen, PR öffnen und bei
+  grüner CI mergen“).
 
 ## Was das Paket tut
 
