@@ -1129,10 +1129,11 @@ Etappe 9 (`docs/guild-plugins-open-items.md` O10), Befund K8. **Keine sichtbare 
   `GuildMemberGroupSync`, `GuildRosterSync`, `ProfileRefresh`, `RecipeRefresh`).
 - **Reihenfolge der Updates:** zuerst Roster, dann Bewerbungen. Bewerbungen 0.6.0 laufen auch mit Roster 0.26.0:
   `CharacterArmory` behält dafür fünf Weiterleitungen (`@deprecated`).
+  Geprüft mit dem veröffentlichten Paket 0.6.0 und dessen Tests (65 und 41 Prüfungen, 0 Fehler).
 - Ältere Abschnitte dieser Datei nennen die alten Klassennamen.
 - Typangaben nach PHPStan ergänzt (`docs/ci.md` „Statische Analyse“).
 - Paket 203 099 Byte, SHA-256 `1a5fc7ac8131c417a7e8cdb39edf9f9d3e2e60757c08b01af85865b2975ecf7d`.
-- Tests: dieselben wie bei 0.25.0, in den Tests nur Klassennamen angepasst.
+- Tests: dieselben wie bei 0.25.0, in den Tests nur Klassennamen angepasst; alle 23 Gruppen grün.
 
 ## Versionshinweise 0.25.0 (2026-12-26)
 
