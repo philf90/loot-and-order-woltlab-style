@@ -6,7 +6,9 @@
       die Auswahl an api/rpc/lootandorder/raids/dates/<id>/signup senden. Der Server speichert nur, wenn die
       Entscheidung des Kalenders zur gesendeten passt.
    3. Roster und Kurzfassung durch die frisch geladene Seite ersetzen.
-   Kennzeichen (Raidleiter, Main/Off Tank) über api/rpc/lootandorder/raids/dates/<id>/marks. *}
+   Kennzeichen (Raidleiter, Main/Off Tank) über api/rpc/lootandorder/raids/dates/<id>/marks.
+   Ab 0.3.0: Scheitert Schritt 2, erscheint eine Meldung mit „Erneut versuchen“ (K16); Fehler stehen am Feld mit
+   aria-invalid und Fokus (K19); Dialog der Raidleitung über data-lootandorder-raid-edit (F6). *}
 <script data-relocate="true">
 (function () {
 	"use strict";
@@ -169,6 +171,72 @@
 		toggleForOther(box);
 	};
 
+	/* K19: Fehler am Feld, mit dem Feld verknüpft; der Fokus springt auf das Feld */
+	function showError(field, position, message) {
+		const error = document.createElement("small");
+		error.id = "lootAndOrderRaidError";
+		error.className = "innerError";
+		error.textContent = message;
+		position.insertAdjacentElement("afterend", error);
+		const description = field.getAttribute("aria-describedby");
+		field.dataset.lootAndOrderRaidDescription = description || "";
+		field.setAttribute("aria-describedby", error.id + (description ? " " + description : ""));
+		field.setAttribute("aria-invalid", "true");
+		field.focus();
+		field.addEventListener("change", clearErrors, { once: true });
+	}
+
+	function clearErrors() {
+		document.querySelectorAll("#lootAndOrderRaidError").forEach(function (element) {
+			element.remove();
+		});
+		document.querySelectorAll("[data-loot-and-order-raid-description]").forEach(function (field) {
+			field.removeAttribute("aria-invalid");
+			if (field.dataset.lootAndOrderRaidDescription) {
+				field.setAttribute("aria-describedby", field.dataset.lootAndOrderRaidDescription);
+			} else {
+				field.removeAttribute("aria-describedby");
+			}
+			delete field.dataset.lootAndOrderRaidDescription;
+		});
+	}
+
+	/* K16: Der Kalender hat die Teilnahme gespeichert (oder nicht), die Rolle fehlt. Der Teilnahme-Dialog ist dann schon
+	   zu, daher ein eigener Dialog des Core: Er hält den Fokus und ist mit der Tastatur bedienbar. */
+	function showFailure(job, isClosed) {
+		require(["WoltLabSuite/Core/Component/Dialog"], function (Dialog) {
+			const message = document.createElement("p");
+			message.textContent = isClosed ? job.texts.closed : job.texts.failure;
+			const setup = Dialog.dialogFactory().fromElement(message);
+			if (isClosed) {
+				setup.asAlert().show(job.texts.title);
+				return;
+			}
+			const dialog = setup.asPrompt({ primary: job.texts.retry });
+			dialog.addEventListener("primary", function () {
+				pending = job;
+				attempts = 0;
+				schedule(0);
+			});
+			dialog.show(job.texts.title);
+		});
+	}
+
+	function start(box, body) {
+		pending = {
+			eventDateId: parseInt(box.dataset.eventDateId, 10),
+			body: body,
+			texts: {
+				title: box.dataset.failureTitle,
+				failure: box.dataset.failureText,
+				retry: box.dataset.failureRetry,
+				closed: box.dataset.closedText,
+			},
+		};
+		attempts = 0;
+		schedule(1000);
+	}
+
 	function schedule(delay) {
 		window.clearTimeout(timer);
 		timer = window.setTimeout(send, delay);
@@ -198,11 +266,23 @@
 				schedule(1500);
 			} else {
 				pending = null;
+				showFailure(job, false);
 			}
 		}, function (error) {
 			inFlight = false;
+			if (pending !== job) {
+				if (pending !== null) {
+					schedule(0);
+				}
+				return;
+			}
 			pending = null;
-			throw error;
+			const response = error && error.response ? error.response.clone().json() : Promise.resolve(null);
+			response.catch(function () {
+				return null;
+			}).then(function (json) {
+				showFailure(job, json !== null && json.param === "participation");
+			});
 		});
 	}
 
@@ -220,35 +300,26 @@
 		}
 		const decision = ui.decision.val();
 		const accepting = decision === "yes" || decision === "maybe";
-		box.querySelectorAll("small.innerError").forEach(function (element) {
-			element.remove();
-		});
+		clearErrors();
 		if (box.dataset.eligible !== "1") {
 			/* E20: ohne berechtigten Charakter ist nur eine Absage möglich */
 			if (accepting) {
-				const error = document.createElement("small");
-				error.className = "innerError";
-				error.textContent = box.querySelector(".lootAndOrderRaidSignup__errorText").textContent;
-				box.querySelector(".lootAndOrderRaidSignup__notEligible").insertAdjacentElement("afterend", error);
+				showError(
+					ui.decision.get(0),
+					box.querySelector(".lootAndOrderRaidSignup__notEligible"),
+					box.querySelector(".lootAndOrderRaidSignup__errorText").textContent
+				);
 				data.isValid = false;
 				return;
 			}
 			if (decision === "no") {
-				pending = {
-					eventDateId: parseInt(box.dataset.eventDateId, 10),
-					body: { decision: decision, role: "", characterID: 0, specializationID: 0 },
-				};
-				attempts = 0;
-				schedule(1000);
+				start(box, { decision: decision, role: "", characterID: 0, specializationID: 0 });
 			}
 			return;
 		}
 		const role = box.querySelector("#lootAndOrderRaidRole");
 		if (accepting && role.value === "") {
-			const error = document.createElement("small");
-			error.className = "innerError";
-			error.textContent = box.querySelector(".lootAndOrderRaidSignup__errorText").textContent;
-			role.insertAdjacentElement("afterend", error);
+			showError(role, role, box.querySelector(".lootAndOrderRaidSignup__errorText").textContent);
 			data.isValid = false;
 			return;
 		}
@@ -258,17 +329,12 @@
 		const character = box.querySelector("#lootAndOrderRaidCharacter");
 		const specialization = box.querySelector("#lootAndOrderRaidSpecialization");
 		const characterId = accepting && character ? parseInt(character.value, 10) || 0 : 0;
-		pending = {
-			eventDateId: parseInt(box.dataset.eventDateId, 10),
-			body: {
-				decision: decision,
-				role: accepting ? role.value : "",
-				characterID: characterId,
-				specializationID: characterId > 0 && specialization ? parseInt(specialization.value, 10) || 0 : 0,
-			},
-		};
-		attempts = 0;
-		schedule(1000);
+		start(box, {
+			decision: decision,
+			role: accepting ? role.value : "",
+			characterID: characterId,
+			specializationID: characterId > 0 && specialization ? parseInt(specialization.value, 10) || 0 : 0,
+		});
 	});
 
 	/* Erfolg des Kalenders: er ersetzt den Inhalt der Teilnehmerliste (Calendar.min.js, save → _success) */
@@ -286,8 +352,9 @@
 	}
 	observeParticipation();
 
-	/* Roster und Kurzfassung aus der frisch geladenen Terminseite übernehmen */
-	api.refresh = function (eventDateId) {
+	/* Roster und Kurzfassung aus der frisch geladenen Terminseite übernehmen. Mit userId (Aktion im Roster) geht der Fokus
+	   danach zurück auf das Menü des Eintrags, sonst auf die Überschrift: Das Element mit dem Fokus ist ersetzt. */
+	api.refresh = function (eventDateId, userId) {
 		const selector = '[data-lootandorder-raid="' + eventDateId + '"]';
 		if (document.querySelectorAll(selector).length === 0) {
 			return;
@@ -309,11 +376,26 @@
 					element.replaceWith(document.importNode(replacement, true));
 				});
 				DomChangeListener.trigger();
+				if (userId !== undefined) {
+					const target = document.querySelector('.lootAndOrderRaidRoster__slot[data-user-id="' + userId + '"] .dropdownToggle')
+						|| document.querySelector(selector + " .sectionTitle");
+					if (target) {
+						target.focus();
+					}
+				}
 			});
 		}).catch(function () {
 			/* Anzeige bleibt bis zum nächsten Laden der Seite auf dem alten Stand */
 		});
 	};
+
+	/* Rückmeldung nach einer Aktion im Roster */
+	function finish(eventDateId, userId) {
+		require(["WoltLabSuite/Core/Component/Snackbar"], function (Snackbar) {
+			Snackbar.showDefaultSuccessSnackbar();
+		});
+		api.refresh(eventDateId, userId);
+	}
 
 	/* Kennzeichen setzen (E13–E16); der Server prüft Recht, Zusage und Rolle */
 	document.addEventListener("click", function (event) {
@@ -323,11 +405,28 @@
 		}
 		event.preventDefault();
 		const eventDateId = parseInt(button.dataset.eventDateId, 10);
+		const userId = parseInt(button.dataset.userId, 10) || 0;
 		post(endpoint(eventDateId, "marks"), {
 			mark: button.dataset.lootandorderRaidMark,
-			userID: parseInt(button.dataset.userId, 10) || 0,
+			userID: userId,
 		}).then(function () {
-			api.refresh(eventDateId);
+			finish(eventDateId, userId);
+		});
+	});
+
+	/* F6: Dialog der Raidleitung (LootAndOrderRaidSignupEditAction); der Server prüft Recht, Charakter und Rolle */
+	document.addEventListener("click", function (event) {
+		const button = event.target.closest("[data-lootandorder-raid-edit]");
+		if (!button) {
+			return;
+		}
+		event.preventDefault();
+		require(["WoltLabSuite/Core/Component/Dialog"], function (Dialog) {
+			Dialog.dialogFactory().usingFormBuilder().fromEndpoint(button.dataset.lootandorderRaidEdit).then(function (result) {
+				if (result.ok) {
+					finish(parseInt(button.dataset.eventDateId, 10), parseInt(button.dataset.userId, 10) || 0);
+				}
+			});
 		});
 	});
 })();

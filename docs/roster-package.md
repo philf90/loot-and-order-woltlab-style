@@ -10,7 +10,7 @@ Charakter hält die übrigen nicht mehr auf; Drosselung durch Blizzard wird beac
 beim Laden begrenzt) gebaut und lokal getestet (2026-12-26; Abschnitte „Versionshinweise 0.22.0“ und „Tests 0.22.0“)
 und auf der Testinstanz installiert (Abschnitt „0.22.0 auf der Testinstanz“); abgenommen am 2026-12-26
 („Etappe 5 abgenommen, PR öffnen und bei grüner CI mergen“), veröffentlicht (PR #69, `releases/roster/0.22.0/`, Tag
-`roster-v0.22.0`).**
+`roster-v0.22.0`) und am selben Tag auf der Zielseite installiert (Abschnitt „0.22.0 auf der Zielseite“).**
 Davor: **0.21.0 (Etappe 3: Unvollständige Antworten von Blizzard löschen nichts mehr, Anmeldung ohne Charakterliste,
 Austritt nach sechs Stunden, saubere Deinstallation) gebaut und lokal getestet (2026-12-25; Abschnitte „Versionshinweise
 0.21.0“ und „Tests 0.21.0“), auf der Testinstanz installiert (Abschnitt „0.21.0 auf der Testinstanz“), abgenommen am
@@ -277,6 +277,18 @@ Freigabe des Inhabers (2026-12-25, wörtlich): „Etappe 3 freigegeben, Installa
   Winter-Paket), kein Eintrag zu Blizzard. Alte Einträge mit Token gibt es dort also nicht, zu löschen ist nichts.
 - Link zu den Regeln (Forum 5 „Gildeninfo & Regeln“): seit 2026-12-25 eingetragen (nachgesehen 21:22 UTC).
 - Wartungsmodus und Optionen nicht berührt. Vorher keine eigene Sicherung angelegt; das Skript kann das nicht.
+
+## 0.22.0 auf der Zielseite (2026-12-26)
+
+Freigabe des Inhabers (2026-12-26, wörtlich): „Ja, Roster 0.22.0 auf der Zielseite installieren, Etappe 6 freigegeben“. Konto
+`lao_bot`, `LO_POST_GAP_MS=20000`. Archiv aus `releases/roster/0.22.0/`, SHA-256 `d6a48819…` = abgenommenes Archiv.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 11:06:16–11:09:15 | Update Paket 13: 0.21.0 → 0.22.0 | `step=success`, alle POST 200, 0 Seitenfehler |
+| 11:09:50 | Nachkontrolle, nach der Anmeldung nur GET | „Verknüpfen“ führt zur Kennwortabfrage (302), 7 Charaktere, 0 Skriptfehler, kein neuer Protokolleintrag |
+
+- **Offen:** erste Cronjob-Läufe mit 0.22.0 (letzte Läufe vor dem Update um 11:05:59 UTC).
 
 ## 0.22.0 auf der Testinstanz (2026-12-26)
 

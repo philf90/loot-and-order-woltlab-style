@@ -4,6 +4,7 @@
   "description": "Playwright für die Browsertests in der CI (docs/ci.md, Job integration); nicht Teil der Pakete.",
   "license": "UNLICENSED",
   "dependencies": {
+    "axe-core": "4.14.1",
     "playwright": "1.63.0"
   }
 }

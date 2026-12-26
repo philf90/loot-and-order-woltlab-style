@@ -213,7 +213,10 @@ async function submitDialog(page, expectSignup) {
   check('Roster: Gruppe „Nicht berechtigt“ mit RaidRecruit', (await text(ineligible)).includes('Nicht berechtigt') && (await text(ineligible)).includes('RaidRecruit'));
   check('Roster: Warnung „keinen Gildencharakter ab Stufe 60“', (await text(roster(page).locator('.lootAndOrderRaidRoster__warnings'))).includes('keinen Gildencharakter ab Stufe 60'));
   check('Roster: „vielleicht“ ohne Charakter als „nicht berechtigt“ markiert', (await text(slot(page, 'RaidMember'))).includes('nicht berechtigt'));
-  check('Roster: keine Kennzeichen für nicht Berechtigte', (await slot(page, 'RaidRecruit').locator('.dropdownToggle').count()) === 0);
+  // ab 0.3.0 hat jeder Eintrag für die Raidleitung „Anmeldung bearbeiten“ (F6), aber weiter keine Kennzeichen
+  const recruitItems = await (await menuOf(page, 'RaidRecruit')).allInnerTexts();
+  check('Roster: keine Kennzeichen für nicht Berechtigte', recruitItems.length === 1 && recruitItems[0].trim() === 'Anmeldung bearbeiten', recruitItems.join(' | '));
+  await page.keyboard.press('Escape');
   // E21–E25: Chips aus den Zusagen „ja“ mit berechtigtem Charakter (Seed: Druide Wiederherstellung)
   const chip = (p, key) => roster(p).locator(`.lootAndOrderRaidChip[data-effect=${key}]`);
   check('Buffs: 14 Chips (10 Buffs, 4 Werkzeuge)', (await roster(page).locator('.lootAndOrderRaidChip').count()) === 14);

@@ -50,6 +50,9 @@ Stand (2026-12-14):
   und Tag `raids-v0.2.1` durch GitHub Actions nach dem Merge von PR #56 (Release-Commit `6e459ba`, Prüfsumme =
   getestetes Archiv); 0.2.0 wird nicht eigens veröffentlicht, sein Inhalt steckt in 0.2.1. **Auf der Zielseite als
   Update von 0.2.0 installiert** (2026-12-18; s. „0.2.1 auf der Zielseite“).
+- **0.3.0** (2026-12-26, Etappe 6): Anmeldeschluss auf dem Server, Raidleitung ändert jederzeit auch die Anmeldungen
+  anderer, höchstens ein Main Tank, Meldung bei gescheitertem Speichern, gleiche Antwort für verborgene Termine,
+  Deinstallation ohne Fehlerseiten (s. „Versionshinweise 0.3.0“, „Tests 0.3.0“). Lokal gebaut und getestet.
 
 ## Was das Paket tut
 
@@ -88,12 +91,17 @@ Template-Event `eventDateParticipation`; gilt nur für Termine in einer zugeordn
   noch …“ (aus den gespeicherten Zusagen „ja“ der anderen mit berechtigtem Charakter). Nur Hinweis, keine Sperre.
 - **Pflicht:** Die Rolle ist bei „ja“ und „vielleicht“ Pflicht. Geprüft wird am Kalender-Ereignis `validate`, also vor
   dem Speichern (E4).
-- **Für andere Benutzer:** Wer einen anderen Benutzer einträgt, sieht die Felder nicht (E6).
+- **Für andere Benutzer:** Wer einen anderen Benutzer einträgt, sieht die Felder nicht (E6). Rolle und Charakter anderer
+  ändert die Raidleitung im Raid-Roster (s. „Raidleitung“).
+- **Anmeldeschluss (ab 0.3.0, F6):** Der Dialog nennt ihn. Es gilt die Frist des Termins, ohne eigene Angabe der Beginn,
+  spätestens das Ende. Danach lehnt der Endpunkt Rolle und Charakter ab (HTTP 400, `param` „participation“), außer für die
+  Raidleitung. 30 Sekunden Nachlauf, weil die Rolle erst nach der Zusage gespeichert wird.
 - **Begleiter:** Das Feld „Begleiter“ ist ausgeblendet und wird vor dem Senden auf 0 gesetzt (E12, Weg B).
 - **Speichern:** Erst nachdem der Kalender die Teilnahme gespeichert hat, speichert ein eigener RPC-Endpunkt die
   Rolle. Den Zeitpunkt erkennt ein `MutationObserver` an `#calendarParticipationContainer`.
 - **Abgleich mit dem Kalender:** Der Endpunkt speichert nur, wenn die Entscheidung des Kalenders (`getDecision()`) der
-  gesendeten entspricht. Sonst wiederholt das Skript bis zu 8-mal im Abstand von 1,5 s.
+  gesendeten entspricht. Sonst wiederholt das Skript bis zu 8-mal im Abstand von 1,5 s. Bleibt es dabei oder schlägt die Anfrage fehl,
+  erscheint ab 0.3.0 eine Meldung mit „Erneut versuchen“ (vorher nichts).
 - **Absage:** Bei „nein“ wird die Anmeldung gelöscht. Damit entfallen auch die Tank-Kennzeichen (E16).
 
 ### Raid-Termine anlegen (E18)
@@ -118,13 +126,27 @@ Template-Event `afterMessageText`, nur für Benutzer, die die Teilnehmerliste se
   - Je Eintrag: „abgedeckt durch N“ (grün), „unklar“ (gelb: Klasse passt, Spezialisierung fehlt) oder „fehlt“ (rot).
   - Gezählt werden nur Zusagen „ja“ mit berechtigtem Charakter. Die Anzeige sagt „möglich“: Ob ein Effekt im Spiel
     aktiv ist, weiß das Forum nicht.
-  - Einträge, die nur Community-Seiten belegen, sind gestrichelt umrandet; Quelle als Tooltip.
+  - Einträge, die nur Community-Seiten belegen, sind gestrichelt umrandet; Quelle als Tooltip, ab 0.3.0 auch für
+    Screenreader.
   - Feste Tabelle `RaidBuffs::EFFECTS` mit 14 Einträgen (10 Buffs, 4 Werkzeuge) nach Plan §3. Deutsche Namen nur für
     die drei von Blizzard belegten (Göttlicher Wille, Segen der Könige, Verbessertes Mal der Wildnis); die übrigen
     stehen englisch, bis der Inhaber sie im Spiel abliest.
 - **Charaktere:** Ein Charakter wird nur angezeigt, solange er noch dem angemeldeten Benutzer gehört.
 - **Kurzfassung:** Template-Event `eventData`, in der Box „Termin-Informationen“. Sie zeigt Raid und Belegung, Ist/Soll
   je Rolle, Raidleiter, Main Tank und Off Tanks.
+
+### Raidleitung (ab 0.3.0, F6)
+
+Berechtigt sind der im Termin gesetzte Raidleiter und alle mit `user.lootandorder.canManageRaidRoster` (Administratoren ab
+Werk, Offiziere über das Gruppenrecht). Sie dürfen jederzeit, auch nach dem Anmeldeschluss und nach dem Raid:
+
+- **Anmeldung bearbeiten** (Menü am Eintrag): „Dabei“, „Vielleicht“ oder „Nicht dabei“, Charakter, Spezialisierung, Rolle;
+- **Mitglied eintragen** (Knopf über dem Roster): jeden verknüpften Gildencharakter ab der Mindeststufe.
+
+Solche Einträge tragen das Abzeichen „durch Raidleitung“. Sie gelten nur im Raid-Roster und in der Kurzfassung; **die
+Teilnehmerliste des Kalenders bleibt unverändert**, weil der Kalender nach dem Anmeldeschluss niemanden mehr etwas ändern
+lässt, auch keine Administratoren (gemessen, s. „Tests 0.3.0“). Entscheidet sich das Mitglied im Kalender danach selbst neu
+(etwa nach verlängerter Frist), gilt wieder seine Entscheidung.
 
 ### Kennzeichen
 
@@ -154,7 +176,8 @@ Einige Kalender-Stellen sind nur abgeleitet, nicht gesehen (s. „Offen“). Des
 bei jedem Aufruf, ob es Folgendes gibt:
 
 - die Klasse `calendar\data\event\date\EventDate`;
-- die Methoden `getEvent()`, `getDecision()` und `canViewParticipationList()`, auch an Dekoratoren;
+- die Methoden `getEvent()`, `getDecision()`, `canViewParticipationList()` und ab 0.3.0 `getParticipationEndTime()`, auch an
+  Dekoratoren; am Termin `canRead()`;
 - Kategorie-Objekttypen des Pakets `com.woltlab.calendar`.
 
 Fehlt etwas, zeigt das Paket nichts an und die Endpunkte lehnen ab. Der Kalender selbst läuft unverändert weiter.
@@ -335,6 +358,66 @@ JS-Fehler.
   Administratorrechte: Auf der Zielseite gibt es dafür keine Testkonten.
 - Ob ein Gildenmitglied sich an einem Raid-Termin anmelden kann: Das Recht „Termine sehen“ hat die Gruppe; die
   Anmeldung selbst ist nicht ausprobiert.
+
+## Versionshinweise 0.3.0 (2026-12-26)
+
+Etappe 6 des Umsetzungsplans (`docs/guild-plugins-open-items.md` O10), freigegeben am 2026-12-26 („Ja, Roster 0.22.0 auf der
+Zielseite installieren, Etappe 6 freigegeben“).
+
+- **Anmeldeschluss gilt auf dem Server (P1, F6).** Bisher sperrte ihn nur der Kalender für Zu- und Absagen; Rolle und
+  Charakter ließen sich über den eigenen Endpunkt weiter ändern.
+- **Raidleitung ändert und ergänzt Anmeldungen, jederzeit** (F6; s. „Raidleitung“). Neue Aktion
+  `LootAndOrderRaidSignupEditAction`, neue Spalte `isOverride`.
+- **Ein Charakter zählt einmal (K14):** Nach einem Besitzerwechsel zählt er nur für den jetzigen Besitzer, auch bei den Buffs.
+- **Höchstens ein Main Tank (K15):** 0.2.1 las beim Speichern das alte Kennzeichen und schrieb es danach zurück. Wurde
+  dazwischen ein anderer Main Tank gesetzt, gab es zwei. Jetzt entscheidet die Datenbank in einer Anweisung. Beim Setzen
+  sind die Anmeldungen des Termins gesperrt, damit niemand ein Kennzeichen erhält, der gerade die Rolle wechselt.
+- **Meldung mit „Erneut versuchen“ (K16),** wenn die Rolle nicht gespeichert wurde.
+- **Barrierefreiheit (K19):** Fehler stehen am Feld (`aria-invalid`, `aria-describedby`) und erhalten den Fokus; nach einer
+  Aktion im Roster kehrt der Fokus zum Eintrag zurück; Abzeichen RL, MT, OT und die Quelle der Buffs sind ausgeschrieben für
+  Screenreader; „Raidleiter entfernen“ ist ein echter Knopf.
+- **Verborgene Termine (K17)** beantworten Endpunkte und Dialog wie nicht vorhandene.
+- **Deinstallation ohne Fehlerseiten (K18):** Statt über ein Core-Objekt erhalten die Templates den Handler über einen
+  Event-Listener. Fehlt während der Deinstallation ein Teil, bleibt nur die Raid-Anzeige leer; der Fehler steht im Protokoll.
+- Voraussetzung unverändert Roster 0.20.0. Update über `fromversion="0.*"`; vorhandene Anmeldungen bleiben.
+- Paket 50 446 Byte, SHA-256 `149ac1a26b97a0d529e636b99eafafd7be562747120f8a12adff9bbf2bfb927e`.
+
+### Tests 0.3.0 (lokal und am echten Kalender, 2026-12-26)
+
+**Echter Kalender (Testinstanz, eigener Testtermin, Termin-Datum 11, Anmeldeschluss 11:17 UTC):**
+
+| Anfrage an den Kalender | vor dem Anmeldeschluss | danach |
+|---|---|---|
+| Formular öffnen (Administrator) | 200 | 403 |
+| eigene Entscheidung (Administrator) | 200 | 403 |
+| Entscheidung für ein anderes Mitglied (`username`) | 200 | 403 |
+
+Termine ohne eigene Frist zeigen den Beginn als Anmeldeschluss. Der Kalender-Ersatz bildet das jetzt nach.
+
+**Lokal** (Core 6.2.9, Kalender-Ersatz):
+
+| Prüfung | Ergebnis |
+|---|---|
+| Build | `raid-roster-test` 90/90, XSD, SCSS, Phrasen- und Template-Prüfungen grün |
+| `signup-store-test.php` | 22/22; fünf Prozesse schreiben 4 s gleichzeitig, dabei nie zwei Main Tanks |
+| `leadership-local.cjs` | 39/39 im Browser, darunter Bedienung nur mit der Tastatur und axe-core (WCAG 2.2 A/AA) an Feldern, Meldung, Dialog und Roster ohne Verstoß; viermal hintereinander gleich |
+| `e2e-local.cjs`, `cleanup-local.php` | alle bestanden |
+| Sichtprüfung | Roster und Dialog deutsch und englisch, 1280 px und 390 px, keine Überbreite |
+
+Abrufe während des Vorgangs (`tests/install-window.sh`: Startseite, Terminseite mit Raid-Roster, Mitgliederliste):
+
+| Vorgang | 0.2.1 | 0.3.0 |
+|---|---|---|
+| Deinstallation | 32 Fehler (HTTP 500) bei 447 Abrufen | 0 bei 471 |
+| Installation | – | 0 bei 621 |
+| Update 0.2.1 → 0.3.0 | – | 0 bei 459 |
+
+**Gegenproben** (Code gezielt beschädigt, Test muss rot werden): Speichern wie in 0.2.1 → zwei Main Tanks; ohne Sperre →
+Kennzeichen bei einem Heiler; ohne Besitzerprüfung → Charakter zählt doppelt; ohne Zeitvergleich, ohne Fristprüfung, ohne
+Leserecht, ohne Recht des Raidleiters, ohne Rechteprüfung im Dialog → je rot.
+
+**Beim Testen gefunden:** Die erste Fassung des Tests auf zwei Main Tanks blieb auch ohne Sperre grün; ergänzt um den
+Rollenwechsel während des Setzens. Der Core schließt offene Menüs beim Scrollen; der Test wartet das ab.
 
 ## 0.2.1 auf der Zielseite (2026-12-18)
 
@@ -926,6 +1009,8 @@ Category“).
 - **Nicht öffentliche Teilnehmerliste:** Roster und Kennzeichen nur für Ersteller und Berechtigte; ein Raidleiter ohne
   Rechte kann dann nichts setzen (s. „Zweites Testkonto“). Entscheidung E18: Raid-Termine immer mit öffentlicher
   Teilnehmerliste anlegen; das Paket bleibt bei der Regel des Kalenders.
+- **Einträge der Raidleitung stehen nicht im Kalender:** Seine Teilnehmerliste, Zahlen und Benachrichtigungen kennen sie
+  nicht. Das betroffene Mitglied erhält keine Benachrichtigung.
 - **Teils nur im Browser wirksam:** Rollen-Pflicht und Begleiter = 0 hängen am Kalender-Skript; wer den Kalender ohne
   dieses Skript bedient, umgeht sie. Serverseitig gesperrt ist seit 0.2.0 nur „ja“/„vielleicht“ für sich selbst ohne
   jeden berechtigten Charakter (Listener am Ajax-Proxy, s. „Versionshinweise 0.2.0“). Nicht gesperrt: Anmeldungen für

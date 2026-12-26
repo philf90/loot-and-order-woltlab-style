@@ -12,10 +12,14 @@ use wcf\system\category\CategoryHandler;
  * Belegt (Templates und Skript der Testinstanz, 6.2.9, docs/raids-plan.md §2): an Termin-Daten `eventDateID`,
  * `getEvent()`, `getDecision()` (Entscheidung des aktuellen Benutzers: 'yes', 'maybe', 'no', 'invited'),
  * `canViewParticipationList()`; an Terminen `getCategory()` und `canEdit()`; an Teilnehmern `decision`,
- * `participants` und `getUserProfile()`.
+ * `participants` und `getUserProfile()`. Ab 0.3.0 dazu `getParticipationEndTime()` (Anmeldeschluss; ohne eigene Angabe
+ * der Beginn) und `endTime` am Termin-Datum sowie `decisionTime` an Teilnehmern.
+ * Am echten Kalender gemessen (Testinstanz 2026-12-26): Nach dem Anmeldeschluss lehnt er Formular und Speichern für
+ * jeden ab, auch für Administratoren und beim Eintragen anderer (HTTP 403).
  * Abgeleitet, nicht gesehen: der Klassenname des Termin-Datums (`calendar\data\event\date\EventDate`, nach der
  * Aktionsklasse `calendar\data\event\date\EventDateAction` im Kalender-Skript) und der Objekttyp der Kalender-Kategorien
- * (hier über das Paket `com.woltlab.calendar` gesucht statt über einen geratenen Namen).
+ * (hier über das Paket `com.woltlab.calendar` gesucht statt über einen geratenen Namen), ab 0.3.0 auch `canRead()` am
+ * Termin (Leserecht; ohne die Methode gilt der Termin als nicht lesbar).
  *
  * Fehlt etwas davon, liefern alle Methoden „nicht verfügbar“: Das Paket zeigt dann nichts an und speichert nichts
  * (Selbstabschaltung, Freigabe des Inhabers 2026-12-14).
@@ -35,9 +39,9 @@ final class CalendarBridge
      */
     public const EVENT_DATE_ACTION_CLASS = 'calendar\\data\\event\\date\\EventDateAction';
 
-    private const EVENT_DATE_METHODS = ['getEvent', 'getDecision', 'canViewParticipationList'];
+    private const EVENT_DATE_METHODS = ['getEvent', 'getDecision', 'canViewParticipationList', 'getParticipationEndTime'];
 
-    private const EVENT_METHODS = ['getCategory', 'canEdit'];
+    private const EVENT_METHODS = ['getCategory', 'canEdit', 'canRead'];
 
     private static ?bool $available = null;
 
@@ -126,6 +130,29 @@ final class CalendarBridge
         return $event !== null && (bool)$event->canEdit();
     }
 
+    /**
+     * Ob der aktuelle Benutzer den Termin lesen darf (Kategorie-Rechte, Papierkorb, Freischaltung: prüft der Kalender).
+     */
+    public static function canReadEvent(object $eventDate): bool
+    {
+        $event = self::getEvent($eventDate);
+
+        return $event !== null && (bool)$event->canRead();
+    }
+
+    /**
+     * Zeitpunkt, ab dem Mitglieder ihre Anmeldung nicht mehr ändern (F6): der Anmeldeschluss des Kalenders, spätestens
+     * das Ende des Termins.
+     */
+    public static function getClosingTime(object $eventDate): int
+    {
+        if (!self::isEventDate($eventDate)) {
+            return 0;
+        }
+
+        return RaidRoster::closingTime((int)$eventDate->getParticipationEndTime(), (int)($eventDate->endTime ?? 0));
+    }
+
     public static function canViewParticipationList(object $eventDate): bool
     {
         return self::isEventDate($eventDate) && (bool)$eventDate->canViewParticipationList();
@@ -147,7 +174,7 @@ final class CalendarBridge
     /**
      * Teilnehmer aus der Teilnehmerliste der Terminseite (`$participantList`).
      *
-     * @return list<array{userID: int, decision: string, participants: int, profile: object}>
+     * @return list<array{userID: int, decision: string, participants: int, decisionTime: int, profile: object}>
      */
     public static function readParticipants(mixed $participantList): array
     {
@@ -168,6 +195,7 @@ final class CalendarBridge
                 'userID' => $userID,
                 'decision' => (string)($participant->decision ?? ''),
                 'participants' => (int)($participant->participants ?? 1),
+                'decisionTime' => (int)($participant->decisionTime ?? 0),
                 'profile' => $profile,
             ];
         }

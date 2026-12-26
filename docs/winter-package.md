@@ -149,7 +149,7 @@ Aufruf `/calendar/daily/2025/2/2/` durch einen Bot. Der Zeitpunkt liegt zwischen
 (10:53:08) und 100 % (10:53:28); der Abstand von 20 s zwischen den Schritten hat das Zeitfenster verlängert. Im
 Fehlerprotokoll der Zielseite steht genau dieser eine Eintrag, danach keiner mehr.
 
-Tests (lokal, Core 6.2.9, 2026-12-25), Seitenabrufe während des Vorgangs (`tests/winter/install-window.sh`):
+Tests (lokal, Core 6.2.9, 2026-12-25), Seitenabrufe während des Vorgangs (`tests/install-window.sh`, damals `tests/winter/install-window.sh`):
 
 | Vorgang | 0.1.1 | 0.1.2 |
 |---|---|---|

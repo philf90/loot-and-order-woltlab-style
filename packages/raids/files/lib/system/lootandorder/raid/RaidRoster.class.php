@@ -14,6 +14,8 @@ namespace wcf\system\lootandorder\raid;
  * - E12: Begleiter (participants − 1) belegen Plätze des Kalenders, haben aber keine Rolle (Warnung `companions`).
  * - E15: Der Raidleiter bleibt gesetzt, auch wenn er nicht (mehr) „ja“ gesagt hat (Warnung `leaderNotConfirmed`).
  * - E16: Main/Off Tank gelten nur bei Zusage „ja“ mit Rolle Tank; höchstens ein Main Tank (der erste zählt).
+ * - F6 (ab 0.3.0): Nach dem Anmeldeschluss ändert nur noch die Raidleitung. Ihre Einträge gelten statt der Entscheidung
+ *   des Kalenders, bis der Benutzer sich dort neu entscheidet (applyOverrides()).
  *
  * @license MIT
  */
@@ -24,9 +26,71 @@ final class RaidRoster
     public const TANK_MARKS = ['main', 'off'];
 
     /**
+     * Nachlauf in Sekunden: Das Skript speichert die Rolle erst nach dem Kalender (bis zu 8 Versuche im Abstand von
+     * 1,5 s). Wer kurz vor dem Anmeldeschluss zusagt, verliert so seine Rolle nicht.
+     */
+    public const CLOSING_GRACE = 30;
+
+    /**
+     * Anmeldeschluss des Kalenders, höchstens das Ende des Termins (0 = Angabe fehlt).
+     */
+    public static function closingTime(int $participationEndTime, int $endTime): int
+    {
+        if ($participationEndTime <= 0) {
+            return \max(0, $endTime);
+        }
+
+        return $endTime > 0 ? \min($participationEndTime, $endTime) : $participationEndTime;
+    }
+
+    /**
+     * Ob die Anmeldung für Mitglieder geschlossen ist. Ohne Zeitangabe gilt sie als geschlossen.
+     */
+    public static function isClosed(int $closingTime, int $now, int $grace = 0): bool
+    {
+        return $now > $closingTime + $grace;
+    }
+
+    /**
+     * Verbindet die Teilnehmer des Kalenders mit den Einträgen der Raidleitung (F6). Ein Eintrag gilt, solange der
+     * Benutzer sich im Kalender nicht danach neu entschieden hat (`decisionTime` neuer als `time`). Wer im Kalender
+     * fehlt, wird ergänzt.
+     *
+     * @param list<array{userID: int, decision: string, participants: int, decisionTime: int}> $participants
+     * @param array<int, array{decision: string, time: int, isOverride: bool}> $signups userID => gespeicherte Anmeldung
+     * @return list<array{userID: int, decision: string, participants: int, decisionTime: int, isOverride: bool}>
+     */
+    public static function applyOverrides(array $participants, array $signups): array
+    {
+        $overrides = \array_filter($signups, static fn (array $signup): bool => $signup['isOverride']);
+        $result = [];
+        foreach ($participants as $participant) {
+            $override = $overrides[$participant['userID']] ?? null;
+            unset($overrides[$participant['userID']]);
+            $participant['isOverride'] = $override !== null && $override['time'] >= $participant['decisionTime'];
+            if ($participant['isOverride']) {
+                $participant['decision'] = $override['decision'];
+            }
+            $result[] = $participant;
+        }
+        foreach ($overrides as $userID => $override) {
+            $result[] = [
+                'userID' => $userID,
+                'decision' => $override['decision'],
+                'participants' => 1,
+                'decisionTime' => $override['time'],
+                'isOverride' => true,
+            ];
+        }
+
+        return $result;
+    }
+
+    /**
      * @param array{tank: int, healer: int, damage: int} $slots Soll-Plätze je Rolle
      * @param int $size Spielerzahl des Raids (0 = keine Prüfung)
-     * @param list<array{userID: int, decision: string, participants: int}> $participants aus der Teilnehmerliste
+     * @param list<array{userID: int, decision: string, participants: int, isOverride?: bool}> $participants aus
+     *        applyOverrides()
      * @param array<int, array{role: string, tankMark: string, eligible: bool}> $signups userID => gespeicherte Anmeldung;
      *        eligible: Charakter berechtigt (RaidRoster::isEligibleCharacter())
      * @param int|null $leaderUserID gesetzter Raidleiter
@@ -76,6 +140,7 @@ final class RaidRoster
                 'tankMark' => '',
                 'isLeader' => $leaderUserID !== null && $leaderUserID === $userID,
                 'companions' => $extra,
+                'isOverride' => $participant['isOverride'] ?? false,
             ];
 
             if ($decision === 'maybe') {
@@ -158,19 +223,6 @@ final class RaidRoster
     public static function isEligibleCharacter(int $level, ?int $guildRank, int $minLevel): bool
     {
         return $guildRank !== null && $level >= \max(1, $minLevel);
-    }
-
-    /**
-     * Tank-Kennzeichen, das beim Speichern einer eigenen Anmeldung erhalten bleibt (E16: entfällt bei Rollenwechsel
-     * oder wenn die Entscheidung nicht mehr „ja“ ist).
-     */
-    public static function keptTankMark(string $previousMark, string $role, string $decision): string
-    {
-        if ($role !== 'tank' || $decision !== 'yes' || !\in_array($previousMark, self::TANK_MARKS, true)) {
-            return '';
-        }
-
-        return $previousMark;
     }
 
     /**

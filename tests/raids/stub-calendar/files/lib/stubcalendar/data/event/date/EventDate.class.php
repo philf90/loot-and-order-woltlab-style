@@ -37,6 +37,22 @@ class EventDate extends DatabaseObject
         return (string)($statement->fetchSingleColumn() ?: '');
     }
 
+    /**
+     * Ohne eigene Angabe gilt der Beginn (Testinstanz 2026-12-26, Termine 6 und 7).
+     */
+    public function getParticipationEndTime(): int
+    {
+        return (int)$this->participationEndTime ?: (int)$this->startTime;
+    }
+
+    /**
+     * Nach dem Anmeldeschluss für niemanden mehr, auch nicht für Administratoren (Testinstanz 2026-12-26, Termin 11).
+     */
+    public function canParticipate(): bool
+    {
+        return WCF::getUser()->userID && $this->getEvent()->canRead() && $this->getParticipationEndTime() >= \TIME_NOW;
+    }
+
     public function canViewParticipationList(): bool
     {
         return true;

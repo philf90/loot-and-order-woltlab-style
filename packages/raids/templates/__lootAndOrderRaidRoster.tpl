@@ -3,15 +3,23 @@
    (data-lootandorder-raid, data-lootandorder-raid-part). *}
 <section class="section lootAndOrderRaidRoster" data-lootandorder-raid="{$lootAndOrderRaidRoster->eventDateID}" data-lootandorder-raid-part="roster">
 	<header class="sectionHeader">
-		<h2 class="sectionTitle">{lang}wcf.lootandorder.raid.roster.title{/lang} <span class="badge">{#$lootAndOrderRaidRoster->occupied}/{#$lootAndOrderRaidRoster->size}</span></h2>
+		<h2 class="sectionTitle" tabindex="-1">{lang}wcf.lootandorder.raid.roster.title{/lang} <span class="badge">{#$lootAndOrderRaidRoster->occupied}/{#$lootAndOrderRaidRoster->size}</span></h2>
 		<p class="sectionDescription">{lang raid=$lootAndOrderRaidRoster->raid->getTitle() size=$lootAndOrderRaidRoster->size}wcf.lootandorder.raid.roster.description{/lang}{if $lootAndOrderRaidRoster->article !== null} · <a href="{$lootAndOrderRaidRoster->article->getLink()}">{lang}wcf.lootandorder.raid.roster.guide{/lang}</a>{/if}</p>
 	</header>
+
+	{* F6: Nach dem Anmeldeschluss ändert nur noch die Raidleitung *}
+	{if $lootAndOrderRaidRoster->isClosed()}
+		<woltlab-core-notice type="info" class="lootAndOrderRaidRoster__closed">{lang}wcf.lootandorder.raid.roster.closed{/lang}</woltlab-core-notice>
+	{/if}
+	{if $lootAndOrderRaidRoster->canEditSignups}
+		<p class="lootAndOrderRaidRoster__tools"><button type="button" class="button small" data-lootandorder-raid-edit="{$lootAndOrderRaidRoster->getEditLink()}" data-user-id="0" data-event-date-id="{$lootAndOrderRaidRoster->eventDateID}">{icon name='plus'} <span>{lang}wcf.lootandorder.raid.edit.add{/lang}</span></button></p>
+	{/if}
 
 	{if $lootAndOrderRaidRoster->warnings|count}
 		<woltlab-core-notice type="warning">
 			<ul class="lootAndOrderRaidRoster__warnings">
 				{foreach from=$lootAndOrderRaidRoster->warnings item=lootAndOrderRaidWarning}
-					<li>{lang count=$lootAndOrderRaidWarning->count role=$lootAndOrderRaidWarning->role minLevel=$lootAndOrderRaidRoster->raid->getMinLevel()}wcf.lootandorder.raid.roster.warning.{$lootAndOrderRaidWarning->key}{/lang}{if $lootAndOrderRaidWarning->key == 'leaderNotConfirmed' && $lootAndOrderRaidRoster->canManage} <a href="#" role="button" data-lootandorder-raid-mark="leader" data-user-id="0" data-event-date-id="{$lootAndOrderRaidRoster->eventDateID}">{lang}wcf.lootandorder.raid.mark.leader.remove{/lang}</a>{/if}</li>
+					<li>{lang count=$lootAndOrderRaidWarning->count role=$lootAndOrderRaidWarning->role minLevel=$lootAndOrderRaidRoster->raid->getMinLevel()}wcf.lootandorder.raid.roster.warning.{$lootAndOrderRaidWarning->key}{/lang}{if $lootAndOrderRaidWarning->key == 'leaderNotConfirmed' && $lootAndOrderRaidRoster->canManage} <button type="button" class="button small" data-lootandorder-raid-mark="leader" data-user-id="0" data-event-date-id="{$lootAndOrderRaidRoster->eventDateID}">{lang}wcf.lootandorder.raid.mark.leader.remove{/lang}</button>{/if}</li>
 				{/foreach}
 			</ul>
 		</woltlab-core-notice>
@@ -75,7 +83,7 @@
 			<h3 class="lootAndOrderRaidRoster__groupTitle"><span>{lang}wcf.lootandorder.raid.effects.{$lootAndOrderRaidKind}{/lang}</span></h3>
 			<ul class="lootAndOrderRaidRoster__chips">
 				{foreach from=$lootAndOrderRaidRoster->getEffects($lootAndOrderRaidKind) item=lootAndOrderRaidEffect}
-					<li class="lootAndOrderRaidChip lootAndOrderRaidChip--{$lootAndOrderRaidEffect->state}{if $lootAndOrderRaidEffect->source == 'community'} lootAndOrderRaidChip--community{/if}" data-effect="{$lootAndOrderRaidEffect->key}" data-state="{$lootAndOrderRaidEffect->state}" title="{lang}wcf.lootandorder.raid.effects.source.{$lootAndOrderRaidEffect->source}{/lang}">{lang name=$lootAndOrderRaidEffect->key count=$lootAndOrderRaidEffect->count unclear=$lootAndOrderRaidEffect->unclear}wcf.lootandorder.raid.effects.state.{$lootAndOrderRaidEffect->state}{/lang}</li>
+					<li class="lootAndOrderRaidChip lootAndOrderRaidChip--{$lootAndOrderRaidEffect->state}{if $lootAndOrderRaidEffect->source == 'community'} lootAndOrderRaidChip--community{/if}" data-effect="{$lootAndOrderRaidEffect->key}" data-state="{$lootAndOrderRaidEffect->state}" title="{lang}wcf.lootandorder.raid.effects.source.{$lootAndOrderRaidEffect->source}{/lang}">{lang name=$lootAndOrderRaidEffect->key count=$lootAndOrderRaidEffect->count unclear=$lootAndOrderRaidEffect->unclear}wcf.lootandorder.raid.effects.state.{$lootAndOrderRaidEffect->state}{/lang}{if $lootAndOrderRaidEffect->source == 'community'}<span class="visuallyHidden"> ({lang}wcf.lootandorder.raid.effects.source.community{/lang})</span>{/if}</li>
 				{/foreach}
 			</ul>
 		{/foreach}

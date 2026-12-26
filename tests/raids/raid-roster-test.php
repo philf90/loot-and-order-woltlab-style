@@ -1,6 +1,6 @@
 <?php
-// Logiktest für RaidRoster und RaidBuffs (Raid-Paket 0.2.0), ohne Core: Plätze und Gruppen (E7, E8), Begleiter (E12),
-// Raidleiter (E15), Main/Off Tank (E16), Erhalt des Tank-Kennzeichens beim Speichern, Rechteprüfung für Kennzeichen
+// Logiktest für RaidRoster und RaidBuffs (Raid-Paket 0.3.0), ohne Core: Plätze und Gruppen (E7, E8), Begleiter (E12),
+// Raidleiter (E15), Main/Off Tank (E16), Anmeldeschluss und Einträge der Raidleitung (F6), Rechteprüfung für Kennzeichen
 // (E13), Berechtigung nach Gilde und Mindeststufe (E19, E20), Buffs und Werkzeuge (E21–E25).
 // Aufruf: php tests/raids/raid-roster-test.php [<lib-Verzeichnis>]   (Exit-Code 0 = alle Prüfungen bestanden)
 declare(strict_types=1);
@@ -95,11 +95,39 @@ $check($r['roles']['damage']['entries'][0]['tankMark'] === '', 'no mark for role
 $r = RaidRoster::build(['tank' => 1, 'healer' => 1, 'damage' => 1], 3, [$p(1, 'yes'), $p(1, 'yes'), $p(0, 'yes'), $p(2, 'yes')], [1 => $s('tank'), 2 => $s('bard')], null);
 $check($r['confirmed'] === 2 && $ids($r['ineligible']) === [2], 'duplicate and guest skipped, unknown role → not eligible');
 
-// 8) keptTankMark (E16)
-$check(RaidRoster::keptTankMark('main', 'tank', 'yes') === 'main', 'kept: tank, yes');
-$check(RaidRoster::keptTankMark('off', 'tank', 'maybe') === '', 'dropped: maybe');
-$check(RaidRoster::keptTankMark('main', 'healer', 'yes') === '', 'dropped: role change');
-$check(RaidRoster::keptTankMark('x', 'tank', 'yes') === '', 'invalid mark dropped');
+// 8) Anmeldeschluss (F6): Frist des Kalenders, spätestens Ende des Termins; ohne Angabe geschlossen; Nachlauf
+$check(RaidRoster::closingTime(100, 200) === 100, 'closing: deadline before end');
+$check(RaidRoster::closingTime(300, 200) === 200, 'closing: never after the end');
+$check(RaidRoster::closingTime(100, 0) === 100, 'closing: end unknown');
+$check(RaidRoster::closingTime(0, 200) === 200 && RaidRoster::closingTime(0, 0) === 0, 'closing: deadline unknown');
+$check(!RaidRoster::isClosed(100, 100) && RaidRoster::isClosed(100, 101), 'closed one second after the deadline');
+$check(!RaidRoster::isClosed(100, 130, 30) && RaidRoster::isClosed(100, 131, 30), 'grace period');
+$check(RaidRoster::isClosed(0, 1), 'without time: closed');
+
+// 8a) Einträge der Raidleitung (F6): gelten, bis sich der Benutzer im Kalender neu entscheidet; ergänzen Fehlende
+$pt = static fn (int $userID, string $decision, int $decisionTime, int $participants = 1): array
+    => ['userID' => $userID, 'decision' => $decision, 'participants' => $participants, 'decisionTime' => $decisionTime];
+$o = static fn (string $decision, int $time, bool $isOverride = true): array
+    => ['role' => 'damage', 'tankMark' => '', 'eligible' => true, 'decision' => $decision, 'time' => $time, 'isOverride' => $isOverride];
+$merged = RaidRoster::applyOverrides(
+    [$pt(1, 'yes', 50), $pt(2, 'yes', 50), $pt(3, 'no', 50, 2), $pt(4, 'yes', 90), $pt(5, 'maybe', 60)],
+    [2 => $o('no', 60), 3 => $o('yes', 50), 4 => $o('no', 60), 5 => $o('yes', 60, false), 6 => $o('maybe', 10), 7 => $o('yes', 10, false)]
+);
+$decisions = array_column($merged, 'decision', 'userID');
+$flags = array_column($merged, 'isOverride', 'userID');
+$check($decisions[1] === 'yes' && !$flags[1], 'no override: calendar decision');
+$check($decisions[2] === 'no' && $flags[2], 'override replaces decision');
+$check($decisions[3] === 'yes' && $flags[3] && $merged[2]['participants'] === 2, 'override of the same second applies, companions kept');
+$check($decisions[4] === 'yes' && !$flags[4], 'newer calendar decision wins');
+$check($decisions[5] === 'maybe' && !$flags[5], 'own sign-up is no override');
+$check($decisions[6] === 'maybe' && $flags[6], 'missing member added');
+$check(!isset($decisions[7]) && count($merged) === 6, 'own sign-up without calendar entry not added');
+$r = RaidRoster::build(['tank' => 2, 'healer' => 2, 'damage' => 6], 10, $merged, [
+    1 => $s('damage'), 2 => $s('damage'), 3 => $s('damage'), 4 => $s('damage'), 5 => $s('damage'), 6 => $s('damage'),
+], 3);
+$check($ids($r['roles']['damage']['entries']) === [1, 3, 4] && $ids($r['maybe']) === [5, 6], 'roster follows the overrides');
+$check(array_column($r['roles']['damage']['entries'], 'isOverride', 'userID') === [1 => false, 3 => true, 4 => false], 'override flag on entries');
+$check($r['leader']['confirmed'] === true, 'leader confirmed by override');
 
 // 9) checkMark (E13, E15, E16)
 $yesTank = ['role' => 'tank', 'decision' => 'yes'];

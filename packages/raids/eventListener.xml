@@ -8,5 +8,12 @@
 			<eventname>execute</eventname>
 			<listenerclassname>wcf\system\event\listener\LootAndOrderRaidParticipationListener</listenerclassname>
 		</eventlistener>
+		<!-- ab 0.3.0 (K18): Raid-Handler als Template-Variable statt als Core-Objekt -->
+		<eventlistener name="lootAndOrderRaidTemplate">
+			<environment>user</environment>
+			<eventclassname>wcf\system\WCF</eventclassname>
+			<eventname>initialized</eventname>
+			<listenerclassname>wcf\system\event\listener\LootAndOrderRaidTemplateListener</listenerclassname>
+		</eventlistener>
 	</import>
 </data>

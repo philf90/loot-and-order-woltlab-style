@@ -282,7 +282,9 @@ ersetzt E6 (jeder nur die eigene Rolle) für diese Personen. Umsetzung in Etappe
   (`user.lootandorder.canManageRaidRoster`). Administratoren haben es ab Werk, für die Offiziersgruppe wird es im ACP
   eingeschaltet. Kein neues Recht nötig.
 - Vorher am echten Kalender prüfen: Zu- und Absagen speichert der Kalender, das Raid-Paket nur Charakter, Rolle und
-  Spezialisierung. Ob sich eine fehlende Zusage für ein anderes Mitglied eintragen lässt („ergänzen“), ist noch offen.
+  Spezialisierung. Geklärt am
+  2026-12-26 auf der Testinstanz: Vor dem Anmeldeschluss geht das im Kalender, danach für niemanden (HTTP 403). Deshalb trägt
+  die Raidleitung Mitglieder im Raid-Roster ein.
 
 **Stand:** Etappe 1 freigegeben (2026-12-25), umgesetzt, lokal getestet und auf der
 Testinstanz installiert: Roster 0.20.1, Bewerbungen 0.3.1. Abgenommen am 2026-12-25; Etappe 2 am selben Tag
@@ -305,5 +307,7 @@ Etappe 5 freigegeben am 2026-12-26 („Ja, Etappe 5 mit beiden Korrekturen freig
 Roster 0.22.0 (`docs/roster-package.md` „Versionshinweise 0.22.0“). Zusätzlich enthalten: Erfolglose Armory-Abrufe werden
 nicht mehr stündlich als „älter als 30 Tage“ gelöscht und gemeldet, und der Satz „etwa stündlich aufgefrischt“ ist
 berichtigt. PKCE (K7) bietet Blizzard nicht an. Seit 2026-12-26 auf der Testinstanz,
-abgenommen am selben Tag, veröffentlicht (PR #69).
-Nächster Schritt: Installation auf der Zielseite und Etappe 6 (je eigene Freigabe).
+abgenommen am selben Tag, veröffentlicht (PR #69) und auf der Zielseite installiert.
+Etappe 6 freigegeben am 2026-12-26 („Ja, Roster 0.22.0 auf der Zielseite installieren, Etappe 6 freigegeben“), umgesetzt und
+lokal getestet als Raids 0.3.0 (`docs/raids-package.md` „Versionshinweise 0.3.0“).
+Nächster Schritt: Raids 0.3.0 auf der Testinstanz, dann Abnahme.

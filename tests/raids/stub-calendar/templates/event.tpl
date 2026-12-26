@@ -17,7 +17,7 @@
 </div>
 
 <div class="section">
-	<button type="button" id="stubParticipate" class="button">Teilnehmen (Stub)</button>
+	{if $eventDate->canParticipate()}<button type="button" id="stubParticipate" class="button">Teilnehmen (Stub)</button>{/if}
 	<div id="stubDialog" hidden></div>
 	<div id="calendarParticipationContainer" class="jsObjectActionContainer">
 		{include file='eventDateParticipationList'}
@@ -53,12 +53,13 @@
 			parameters: {
 				companions: api._ui.element.companions.val(),
 				decision: api._ui.element.decision.val(),
-				username: "",
+				username: $("input[name=eventDateParticipationUsername]:checked").val() === "1" ? $("#eventDateParticipationUsernameSearchField").val() : "",
 			},
 		});
 		proxy.sendRequest();
 	}
-	document.getElementById("stubParticipate").addEventListener("click", function () {
+	const participate = document.getElementById("stubParticipate");
+	participate && participate.addEventListener("click", function () {
 		backend(function (Backend) {
 			Backend.prepareRequest(base + "/form").get().fetchAsJson().then(function (result) {
 				$(dialog).html(result.template + '<button type="button" id="stubSubmit" class="button buttonPrimary">Speichern (Stub)</button>');

@@ -87,7 +87,10 @@ Freigabe des Inhabers: F2 (die CI darf ein vollständiges WoltLab von `assets.wo
 | `trophies` | `tests/trophies/install-check.php` | 513 |
 | `raids` | `tests/raids/seed-local.php`, `e2e-local.cjs`, `cleanup-local.php` | 87 im Browser, 8 |
 | `winter` | `tests/winter/e2e-local.cjs` | 56 im Browser |
-| `winter-install` | `tests/winter/install-window.sh` | Abrufe während Installation und Deinstallation |
+| `raids-leadership` | `tests/raids/leadership-local.cjs` | 39 im Browser, mit axe-core |
+| `raids-store` | `tests/raids/signup-store-test.php` | 22 |
+| `raids-install` | `tests/install-window.sh` | Abrufe während Deinstallation und Installation |
+| `winter-install` | `tests/install-window.sh` | Abrufe während Installation und Deinstallation |
 
 **Keine Anfragen an Blizzard:** Die Zugangsdaten sind erfunden, der Proxy der Instanz zeigt auf einen geschlossenen Port.
 Die Tests nutzen Attrappen und die bereinigten Fixtures.
@@ -116,7 +119,7 @@ Raid-Kennzeichen mit falschem Fehlercode (`raids` rot).
 ```bash
 bash scripts/testenv/reset.sh                 # nur bei vorhandener Instanz: löscht sie
 bash scripts/ci/integration-setup.sh          # rund 2 Minuten
-bash scripts/ci/integration-test.sh           # alle, rund 3,5 Minuten; oder z. B. … character-store raids
+bash scripts/ci/integration-test.sh           # alle, rund 5 Minuten; oder z. B. … character-store raids
 ```
 
 **Grenzen:** Der Kalender ist ein Ersatz (der echte ist nur mit Lizenz erhältlich). Nicht abgedeckt sind Updates von der

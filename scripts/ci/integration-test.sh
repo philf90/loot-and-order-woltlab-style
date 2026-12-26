@@ -13,7 +13,7 @@ export TZ=Europe/Berlin   # wie die Instanz, sonst weicht „heute“ um Mittern
 [[ -s "$STATE/integration.sql" && -d "$STATE/integration-files" ]] || { echo "no snapshot, run scripts/ci/integration-setup.sh first" >&2; exit 1; }
 
 TESTS=(api-client armory-lock armory-refresh battlenet-link character-store game-icons guild-member-group incomplete-responses log-secrets recipe-refresh
-	application-store applications trophies raids winter winter-install)
+	application-store applications trophies raids raids-leadership raids-store raids-install winter winter-install)
 
 restore() {
 	service apache2 stop >/dev/null 2>&1
@@ -23,6 +23,9 @@ restore() {
 		&& service apache2 start >/dev/null 2>&1 \
 		&& curl -fsS -o /dev/null --retry 5 --retry-connrefused --retry-delay 1 http://localhost/
 }
+# Testdaten des Raid-Pakets; JSON in SEED
+raid_seed() { SEED=$(as_www php tests/raids/seed-local.php "$DOCROOT") || { echo "$SEED"; return 1; }; }
+seed_value() { python3 -I -c 'import json,sys; print(json.loads(sys.argv[1])[sys.argv[2]])' "$SEED" "$1"; }
 as_www() { timeout 300 runuser -u www-data -- "$@"; }
 run() {
 	case "$1" in
@@ -30,13 +33,21 @@ run() {
 		applications) timeout 300 node tests/applications/e2e-local.cjs "$DOCROOT" ;;
 		trophies) as_www php tests/trophies/install-check.php "$DOCROOT" ;;
 		raids)
-			local seed; seed=$(as_www php tests/raids/seed-local.php "$DOCROOT") || { echo "$seed"; return 1; }
-			timeout 300 node tests/raids/e2e-local.cjs "$seed" || return 1
-			as_www php tests/raids/cleanup-local.php "$DOCROOT" "$(python3 -I -c 'import json,sys; print(json.loads(sys.argv[1])["raidDate"])' "$seed")" ;;
+			raid_seed && timeout 300 node tests/raids/e2e-local.cjs "$SEED" \
+				&& as_www php tests/raids/cleanup-local.php "$DOCROOT" "$(seed_value raidDate)" ;;
+		raids-leadership) raid_seed && timeout 300 node tests/raids/leadership-local.cjs "$SEED" ;;
+		raids-store) raid_seed && as_www php tests/raids/signup-store-test.php "$DOCROOT" "$SEED" ;;
+		raids-install)
+			# Terminseite mit Raid-Roster, sonst laufen die Template-Listener nicht
+			raid_seed && mysql wsc -e "INSERT IGNORE INTO wcf1_lootandorder_raid_category (categoryID, raidID) VALUES ($(seed_value raidCategory), 1)" \
+				&& curl -fsS "http://localhost/index.php?stub-calendar-event/&id=$(seed_value raidDate)" | grep 'data-lootandorder-raid-part="roster"' >/dev/null \
+				&& timeout 300 bash tests/install-window.sh "$(sed -n 's/^RA_NAME="\(.*\)"$/\1/p' packages/raids/release.conf)" \
+					"/ /index.php?stub-calendar-event/&id=$(seed_value raidDate) /index.php?members-list/" uninstall dist/raids/*.tar.gz ;;
 		winter) timeout 300 node tests/winter/e2e-local.cjs ;;
 		winter-install)
 			node scripts/testenv/uninstall-package.cjs "$(sed -n 's/^WI_NAME="\(.*\)"$/\1/p' packages/winter/release.conf)" \
-				&& timeout 300 bash tests/winter/install-window.sh dist/winter/*.tar.gz ;;
+				&& timeout 300 bash tests/install-window.sh "$(sed -n 's/^WI_NAME="\(.*\)"$/\1/p' packages/winter/release.conf)" \
+					'/ /index.php?article-list/ /index.php?members-list/' dist/winter/*.tar.gz uninstall ;;
 		battlenet-link)
 			as_www php tests/roster/battlenet-link-test.php "$DOCROOT" && timeout 120 node tests/roster/battlenet-link-local.cjs "$DOCROOT" ;;
 		*) [[ -f "tests/roster/$1-test.php" ]] || { echo "unknown test: $1"; return 2; }

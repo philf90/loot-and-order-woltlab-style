@@ -5,6 +5,7 @@ namespace wcf\page;
 use calendar\data\event\date\EventDate;
 use calendar\data\event\date\participation\EventDateParticipationList;
 use wcf\system\exception\IllegalLinkException;
+use wcf\system\exception\PermissionDeniedException;
 use wcf\system\WCF;
 
 /**
@@ -24,6 +25,9 @@ class StubCalendarEventPage extends AbstractPage
         $this->eventDate = new EventDate((int)($_GET['id'] ?? 0));
         if (!$this->eventDate->eventDateID) {
             throw new IllegalLinkException();
+        }
+        if (!$this->eventDate->getEvent()->canRead()) {
+            throw new PermissionDeniedException();
         }
     }
 

@@ -17,6 +17,7 @@
  * @license MIT
  */
 
+use wcf\system\database\table\column\DefaultFalseBooleanDatabaseTableColumn;
 use wcf\system\database\table\column\IntDatabaseTableColumn;
 use wcf\system\database\table\column\NotNullInt10DatabaseTableColumn;
 use wcf\system\database\table\column\ObjectIdDatabaseTableColumn;
@@ -118,11 +119,14 @@ return [
                 ->length(4)
                 ->notNull()
                 ->defaultValue(''),
-            // Entscheidung des Kalenders beim Speichern: 'yes' | 'maybe'
+            // Entscheidung des Kalenders beim Speichern: 'yes' | 'maybe'; durch die Raidleitung auch 'no'
             VarcharDatabaseTableColumn::create('decision')
                 ->length(10)
                 ->notNull()
                 ->defaultValue(''),
+            // ab 0.3.0 (F6): von der Raidleitung eingetragen oder geändert; gilt statt der Entscheidung des Kalenders,
+            // bis der Benutzer sich dort neu entscheidet
+            DefaultFalseBooleanDatabaseTableColumn::create('isOverride'),
             NotNullInt10DatabaseTableColumn::create('time')
                 ->defaultValue(0),
         ])

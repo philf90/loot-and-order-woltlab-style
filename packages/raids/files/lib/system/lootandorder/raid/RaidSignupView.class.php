@@ -32,6 +32,7 @@ final class RaidSignupView
         public readonly string $selectedRole,
         public readonly int $minLevel,
         public readonly array $effects,
+        public readonly int $closingTime,
     ) {
     }
 

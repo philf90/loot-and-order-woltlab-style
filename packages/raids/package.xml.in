@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Raid-Anmeldung mit Rolle im Kalender (O1, Plan und Entscheidungen E1–E17: docs/raids-plan.md; Paket:
      docs/raids-package.md). Ändert keine Dateien des Kalenders oder des Core; Erweiterung nur über Template-Listener,
-     ein Core-Objekt für Templates und eigene RPC-Endpunkte. -->
+     Event-Listener und eigene RPC-Endpunkte. -->
 <package name="@@RA_PACKAGE@@" xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/package.xsd">
 	<packageinformation>
 		<packagename><![CDATA[@@RA_NAME@@]]></packagename>
@@ -34,7 +34,6 @@
 		<instruction type="template">templates.tar</instruction>
 		<instruction type="acpTemplate">acptemplates.tar</instruction>
 		<instruction type="language">language/*.xml</instruction>
-		<instruction type="coreObject">coreObject.xml</instruction>
 		<instruction type="userGroupOption">userGroupOption.xml</instruction>
 		<instruction type="templateListener">templateListener.xml</instruction>
 		<instruction type="cronjob">cronjob.xml</instruction>
@@ -48,10 +47,11 @@
 		<instruction type="template">templates.tar</instruction>
 		<instruction type="acpTemplate">acptemplates.tar</instruction>
 		<instruction type="language">language/*.xml</instruction>
-		<instruction type="coreObject">coreObject.xml</instruction>
 		<instruction type="userGroupOption">userGroupOption.xml</instruction>
+		<instruction type="eventListener">eventListener.xml</instruction>
 		<instruction type="templateListener">templateListener.xml</instruction>
 		<instruction type="cronjob">cronjob.xml</instruction>
-		<instruction type="eventListener">eventListener.xml</instruction>
+		<!-- erst nach dem Template-Listener: der von 0.2.1 braucht das Core-Objekt noch -->
+		<instruction type="coreObject">coreObject.xml</instruction>
 	</instructions>
 </package>
