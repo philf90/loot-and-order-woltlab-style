@@ -58,7 +58,8 @@ Stand (2026-12-14):
   getestet, auf der Testinstanz installiert und am echten Kalender geprüft (s. „0.3.1 auf der Testinstanz“).
 - **0.3.2** (2026-12-26): Abstand zwischen Info-Box und Hinweis (s. „Versionshinweise 0.3.2“). Lokal getestet,
   auf der Testinstanz installiert und nachgemessen. **Vom Inhaber abgenommen am 2026-12-26** („Etappe 6 abgenommen, PR öffnen und bei
-  grüner CI mergen“).
+  grüner CI mergen“), veröffentlicht (PR #70, Release-Commit `b96faac`, `releases/raids/0.3.2/`, Tag `raids-v0.3.2`,
+  Prüfsumme = abgenommenes Archiv). Nicht auf der Zielseite.
 
 ## Was das Paket tut
 

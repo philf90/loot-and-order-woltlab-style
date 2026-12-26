@@ -313,5 +313,6 @@ lokal getestet als Raids 0.3.0 (`docs/raids-package.md` „Versionshinweise 0.3.
 Seit 2026-12-26 auf der Testinstanz; dort gefunden: leerer Dialog ohne berechtigte Charaktere, behoben in 0.3.1.
 0.3.1 seit 2026-12-26 auf der Testinstanz, dort auch die Ablehnung nach dem Anmeldeschluss und das Eintragen geprüft.
 Rückmeldung des Inhabers (Abstand unter der Info-Box) behoben in 0.3.2, seit
-2026-12-26 auf der Testinstanz. Abgenommen am 2026-12-26 („Etappe 6 abgenommen, PR öffnen und bei grüner CI mergen“).
+2026-12-26 auf der Testinstanz. Abgenommen am 2026-12-26 („Etappe 6 abgenommen, PR öffnen und bei grüner CI mergen“),
+veröffentlicht (PR #70).
 Nächster Schritt: Raids 0.3.2 auf der Zielseite und Etappe 7 (je eigene Freigabe).
