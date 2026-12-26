@@ -29,7 +29,14 @@ const body = async (page) => (await page.locator('body').innerText()).replace(/\
 const showsTime = (page, time) => page.locator('woltlab-core-date-time').evaluateAll(
   (list, want) => list.some((e) => Math.abs(new Date(e.getAttribute('date')).getTime() - want) < 120000), time);
 const STATUS = `${BASE}/index.php?loot-and-order-application-status/`;
-const submit = (page, button) => Promise.all([page.waitForNavigation({ waitUntil: 'load' }), button.click()]);
+const submit = async (page, button) => {
+  await Promise.all([page.waitForNavigation({ waitUntil: 'load' }), button.click()]);
+  // Bestätigungsseite des Core mit verzögerter Weiterleitung: gleich folgen, sonst unterbricht sie einen späteren Aufruf
+  const refresh = page.locator('meta[http-equiv=refresh]');
+  if (await refresh.count()) {
+    await page.goto((await refresh.getAttribute('content')).replace(/^\d+;\s*URL=/i, ''), { waitUntil: 'load' });
+  }
+};
 const shot = async (page, name) => { if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/${name}.png`, fullPage: true }); };
 
 (async () => {
