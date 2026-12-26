@@ -485,6 +485,11 @@ $lootAndOrderArmoryQualities: (
 
 /* Druck (ab 0.24.0): Namen und Plätze ausschreiben statt kürzen, auf Papier gibt es keinen Tooltip */
 @media print {
+	/* Figur schmaler, damit die Namen nicht mitten im Wort umbrechen (A4: rund 718 px) */
+	.lootAndOrderArmory__doll {
+		grid-template-columns: minmax(0, 1fr) 130px minmax(0, 1fr);
+	}
+
 	.lootAndOrderArmory__itemName,
 	.lootAndOrderArmory__slotName {
 		overflow: visible;

@@ -1118,8 +1118,8 @@ Etappe 8 (`docs/guild-plugins-open-items.md` O10), Entwurf der Karten vom Inhabe
   Kartenansicht des Stils ab 1.1.0 (`TLootAndOrderCardColumns`, `LootAndOrderCardColumnRenderer`). Ohne diesen Stil ändert sich nichts.
   Auf der Rezeptkarte entfällt „Anzahl“; danach sortieren geht weiter.
 - **Namen unter „Bekannt bei“ (K26):** 24 statt 19 px hoch, auch am PC.
-- **Druck der Charakterseite:** Gegenstandsnamen werden ausgeschrieben statt gekürzt.
-- Paket 199 324 Byte, SHA-256 `8a641b45445a48f8763f44c68727c9decd3234db0c416dc68d10b0923e8a56cc`.
+- **Druck der Charakterseite:** Gegenstandsnamen werden ausgeschrieben statt gekürzt, dafür ist die Figur auf Papier schmaler (130 px).
+- Paket 199 362 Byte, SHA-256 `df71e948c2426d4e92cf7f059c1cc30b3211cfb3b715aab470fec81aafdab5f4`.
 - Tests: `docs/release-notes.md` „1.1.0“.
 
 ## Versionshinweise 0.23.0 (2026-12-26)
