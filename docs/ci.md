@@ -67,6 +67,17 @@ Release-Regeln (`scripts/ci/releases.sh`), geprüft gegen den veröffentlichten 
 Lokal dieselben Prüfungen (nach den Builds): `bash scripts/ci/lint.sh`, `git fetch origin main`,
 `bash scripts/ci/releases.sh check`.
 
+## Statische Analyse (PHPStan, seit 2026-12-26)
+
+`scripts/ci/phpstan.sh` läuft im Job `build` vor den Builds und prüft alle Pakete auf Stufe 5 gegen die Klassen des Core 6.2.9
+(derselbe gepinnte Commit wie die Builds). Dauer rund 7 Sekunden. Die Version steht in `tests/ci/phpstan/composer.lock` (2.4.1).
+
+- Einstellungen und begründete Ausnahmen: `tests/ci/phpstan/phpstan.neon`. Es gibt keine Sammelliste alter Fehler (Baseline); eine nicht
+  mehr nötige Ausnahme lässt den Lauf scheitern.
+- Beim Einrichten fand sie im Umbau zu Roster 0.26.0 einen Aufruf mit sechs statt vier Parametern: Symbole für Spezialisierungen und
+  Berufe wären nicht mehr geladen worden. Gegenprobe: mit diesem Fehler endet der Lauf rot.
+- Der Kalender von WoltLab ist nicht frei verfügbar; geprüft wird gegen den Ersatz `tests/raids/stub-calendar/`.
+
 ## Datenbank- und Browsertests (Job `integration`, seit 2026-12-25)
 
 Freigabe des Inhabers: F2 (die CI darf ein vollständiges WoltLab von `assets.woltlab.com` laden) und Etappe 2
@@ -82,12 +93,12 @@ Freigabe des Inhabers: F2 (die CI darf ein vollständiges WoltLab von `assets.wo
 |---|---|---|
 | `api-client`, `armory-lock`, `armory-refresh`, `character-store`, `game-icons`, `guild-member-group`, `incomplete-responses`, `log-secrets`, `recipe-refresh` | `tests/roster/<name>-test.php` | 126 + 5, 6, 62, 113, 54, 38, 52, 147, 96 |
 | `battlenet-link` | `tests/roster/battlenet-link-test.php`, `battlenet-link-local.cjs` | 15, 12 im Browser |
-| `application-store` | `tests/applications/application-store-test.php` | 65 |
+| `application-store` | `tests/applications/application-store-test.php`, `application-login-test.php` | 65, 39 |
 | `applications` | `tests/applications/e2e-local.cjs` (mit `e2e-helper.php`) | 41 im Browser |
 | `avatars` | `tests/avatars/query-count-test.php` | 17 |
 | `trophies` | `tests/trophies/install-check.php`, `resume-test.php` | 513, 18 |
 | `raids` | `tests/raids/seed-local.php`, `e2e-local.cjs`, `cleanup-local.php` | 87 im Browser, 12 |
-| `winter` | `tests/winter/e2e-local.cjs` | 56 im Browser |
+| `winter` | `tests/winter/e2e-local.cjs`, `tainted-style-test.php` | 66 im Browser, 4 |
 | `raids-leadership` | `tests/raids/leadership-local.cjs` | 47 im Browser, mit axe-core |
 | `raids-store` | `tests/raids/signup-store-test.php` | 22 |
 | `privacy` | `tests/privacy/merge-store-test.php`, `privacy-local.cjs` | 12, 31 im Browser (Export und Zusammenführen im ACP) |

@@ -1,0 +1,13 @@
+{
+    "description": "Statische Analyse der Plugin-Pakete (scripts/ci/phpstan.sh), nicht Teil der Pakete",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.3",
+        "phpstan/phpstan": "2.4.1"
+    },
+    "config": {
+        "platform": {
+            "php": "8.3.0"
+        }
+    }
+}

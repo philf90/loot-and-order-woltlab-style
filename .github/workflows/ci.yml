@@ -40,6 +40,8 @@ jobs:
           php -v | head -1; xmllint --version 2>&1 | head -1; tar --version | head -1; gzip --version | head -1
       - name: WoltLab Suite Core 6.2.9 (scssphp, Mixins; gepinnter Commit)
         run: echo "LO_WCF_DIR=$(bash scripts/ci/setup-wcf.sh)" >> "$GITHUB_ENV"
+      - name: Statische Analyse (PHPStan, tests/ci/phpstan/composer.lock)
+        run: bash scripts/ci/phpstan.sh
       - name: Stil bauen (mit SCSS-Testkompilat)
         run: |
           test -n "$LO_WCF_DIR" || { echo "::error::LO_WCF_DIR not set, SCSS test compile would be skipped"; exit 1; }

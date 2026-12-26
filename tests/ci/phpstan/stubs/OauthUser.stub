@@ -1,0 +1,18 @@
+<?php
+
+namespace wcf\system\user\authentication\oauth;
+
+/**
+ * Der Core nennt nur Texte als Werte; die Klasse speichert aber jede Art von Wert unverändert (6.2.9).
+ *
+ * @implements \ArrayAccess<string, mixed>
+ */
+final class User implements \ArrayAccess
+{
+    /**
+     * @param array<string, mixed> $data
+     */
+    public function __construct(array $data)
+    {
+    }
+}

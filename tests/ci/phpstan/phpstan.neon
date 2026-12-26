@@ -1,0 +1,58 @@
+# PHPStan für alle Pakete (scripts/ci/phpstan.sh). Kein Sammel-Ausschluss (Baseline): Jede Ausnahme steht hier mit Grund, und
+# eine nicht mehr nötige Ausnahme meldet PHPStan als Fehler.
+parameters:
+    level: 5
+    paths:
+        - ../../../packages
+    scanDirectories:
+        - ../../../build/wcf/wcfsetup/install/files/lib
+        - ../../raids/stub-calendar/files
+    scanFiles:
+        - ../../../build/wcf/wcfsetup/install/files/lib/core.functions.php
+    bootstrapFiles:
+        - bootstrap.php
+    stubFiles:
+        - stubs/OauthUser.stub
+    tmpDir: ../../../build/phpstan
+    treatPhpDocTypesAsCertain: false
+    # Einstellungen: der Wert steht erst auf der jeweiligen Website fest
+    dynamicConstantNames:
+        - CAPTCHA_TYPE
+        - REGISTER_DISABLED
+        - LOOTANDORDER_BATTLENET_LOGIN
+        - LOOTANDORDER_MAX_LEVEL
+        - LOOTANDORDER_WINTER_ENABLE
+    ignoreErrors:
+        # Form Builder: getNodeById() und i18n() nennen nur die allgemeine Schnittstelle, nicht das konkrete Feld
+        -
+            message: '#^Call to an undefined method wcf\\system\\form\\builder\\(IFormNode|field\\II18nFormField)::#'
+            identifier: method.notFound
+        # null ist hier vorgesehen: „keine Bedingung“ (ICondition schreibt „?mixed[]“, PHPStan liest das als Array ohne null) und
+        # „kein Autor“. Optionswerte speichert der Core als Text, auch wenn die Klasse eine Zahl liefert
+        -
+            identifier: return.type
+            paths:
+                - ../../../packages/roster/files/lib/system/condition/AbstractLootAndOrderTrophyCondition.class.php
+                - ../../../packages/roster/files/lib/system/option/LootAndOrderGuildMemberGroupOptionType.class.php
+                - ../../../packages/roster/files/lib/system/user/notification/object/LootAndOrderBattleNetAccountUserNotificationObject.class.php
+        # Rückgabetyp aus dem Kommentar der Core-Klasse (AbstractForm::save())
+        -
+            identifier: return.unusedType
+            path: ../../../packages/roster/files/lib/acp/form/LootAndOrderCharacterAssignForm.class.php
+        # Installationsskript: der Core bindet es in einer Methode ein, $this ist dort vorhanden
+        -
+            identifier: variable.undefined
+            path: ../../../packages/raids/files/acp/install_de.pf90.lootandorder.raids.php
+        # zusätzliche Spalten aus RaidCandidateList
+        -
+            message: '#Character::\$owner(ID|Name)\.$#'
+            identifier: property.notFound
+            path: ../../../packages/raids/files/lib/action/LootAndOrderRaidSignupEditAction.class.php
+        # „?->“ ist vor „??“ überflüssig, aber richtig; das Paket bekommt dafür keine eigene Version
+        -
+            identifier: nullsafe.neverNull
+            path: ../../../packages/raids/files/lib/acp/form/LootAndOrderRaidAddForm.class.php
+        # nur ein Kommentar: RaidEditor nennt nicht @extends DatabaseObjectEditor<Raid>
+        -
+            identifier: generics.notSubtype
+            path: ../../../packages/raids/files/lib/data/lootandorder/raid/RaidAction.class.php
