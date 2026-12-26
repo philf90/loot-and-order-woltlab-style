@@ -110,6 +110,11 @@ return [
                 ->length(20)
                 ->notNull()
                 ->defaultValue(''),
+            // ab 0.22.0: Fehler der API in Folge (RefreshBackoff)
+            TinyintDatabaseTableColumn::create('profileFailures')
+                ->length(3)
+                ->notNull()
+                ->defaultValue(0),
             // ab 0.14.0: `last_login_timestamp` des Charakterprofils in Sekunden (laut Blizzard-Forum der Zeitpunkt des
             // Ausloggens, nicht belegt); NULL = noch nie aus einem Profil gelesen. Anzeige nur mit dem Gruppenrecht
             // user.lootandorder.canViewLastLogin
@@ -223,6 +228,11 @@ return [
                 ->length(20)
                 ->notNull()
                 ->defaultValue(''),
+            // ab 0.22.0: Fehler der API in Folge (RefreshBackoff)
+            TinyintDatabaseTableColumn::create('failures')
+                ->length(3)
+                ->notNull()
+                ->defaultValue(0),
         ])
         ->indices([
             DatabaseTablePrimaryIndex::create()
@@ -411,6 +421,11 @@ return [
             NotNullInt10DatabaseTableColumn::create('lastFetch')
                 ->defaultValue(0),
             NotNullInt10DatabaseTableColumn::create('lastAttempt')
+                ->defaultValue(0),
+            // ab 0.22.0: Fehler der API in Folge (RefreshBackoff)
+            TinyintDatabaseTableColumn::create('failures')
+                ->length(3)
+                ->notNull()
                 ->defaultValue(0),
             // letzter Versuch, das Symbol des Gegenstands zu holen (RecipeRefresh; verhindert, dass ein Gegenstand ohne
             // Symbol bei Blizzard jeden Lauf erneut abgefragt wird)

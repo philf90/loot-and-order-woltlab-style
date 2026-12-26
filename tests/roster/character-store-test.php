@@ -425,7 +425,35 @@ try {
     };
     $attempt5 = (int)$col($m5['id'], 'lastProfileAttempt');
     $status = ProfileRefresh::run($failing, $t1 + 2 * ProfileRefresh::RETRY_AFTER + 2);
-    $check($status['result'] === 'error' && $status['checked'] === 0 && str_contains($status['message'], 'HTTP 503') && (int)$col($m5['id'], 'lastProfileAttempt') === $attempt5, 'refresh error: run aborted, character unchanged, message stored');
+    $check($status['result'] === 'error' && $status['checked'] === 3 && str_contains($status['message'], 'HTTP 503') && (int)$col($m5['id'], 'lastProfileAttempt') === $attempt5 + ProfileRefresh::RETRY_AFTER + 1 && $col($m5['id'], 'profileStatus') === 'error' && (int)$col($m5['id'], 'lastUpdate') === 8800, 'refresh error: 3 due characters tried, attempt recorded, data unchanged, message stored');
+    // ab 0.22.0 (R6, K2): Reihenfolge nach dem letzten Versuch, wachsende Wartezeit, Drosselung zählt nicht als Versuch
+    $tError = $t1 + 2 * ProfileRefresh::RETRY_AFTER + 2;
+    $due = static fn (int $time): array => array_map(static fn (array $c): int => $c['blizzardCharacterID'], CharacterStore::getRefreshCandidates('eu', $time, 100));
+    $check(!in_array($m5['id'], $due($tError + 1800), true) && in_array($m5['id'], $due($tError + 1801), true), 'refresh error: next attempt after 30 minutes');
+    $calls = [];
+    $oneFailing = static function (string $slug) use ($m5, &$calls): ?array {
+        $calls[] = $slug;
+        if ($slug === $m5['slug']) {
+            throw new BlizzardApiException('HTTP 500 for GET x');
+        }
+
+        return null;
+    };
+    $status = ProfileRefresh::run($oneFailing, $tError + 1801);
+    $check(count($calls) === 3 && $status['checked'] === 3 && $status['notFound'] === 2, 'refresh error: a failing character does not stop the others');
+    $check((int)$col($m5['id'], 'profileFailures') === 2 && !in_array($m5['id'], $due($tError + 1801 + 3600), true) && in_array($m5['id'], $due($tError + 1801 + 3601), true), 'refresh error: waiting time doubles (1 hour)');
+    $exec("UPDATE wcf1_lootandorder_character SET lastProfileAttempt = 0 WHERE blizzardCharacterID = ?", [$m7['id']]);
+    $exec("UPDATE wcf1_lootandorder_character SET lastProfileAttempt = 0 WHERE blizzardCharacterID = ?", [$m6['id']]);
+    $exec("UPDATE wcf1_lootandorder_character SET lastProfileAttempt = 1 WHERE blizzardCharacterID = ?", [$m6['id']]);
+    $order = array_values(array_intersect($due($tError + 90000), [$m5['id'], $m6['id'], $m7['id']]));
+    $check($order === [$m7['id'], $m6['id'], $m5['id']], 'refresh: oldest attempt first');
+    $attempt7 = (int)$col($m7['id'], 'lastProfileAttempt');
+    $calls = [];
+    $status = ProfileRefresh::run(static function (string $slug) use (&$calls): ?array {
+        $calls[] = $slug;
+        throw new BlizzardApiException('HTTP 429 for GET x', 0, null, time() + 60);
+    }, $tError + 90000);
+    $check($status['result'] === 'throttled' && count($calls) === 1 && $status['checked'] === 0 && (int)$col($m7['id'], 'lastProfileAttempt') === $attempt7, 'refresh throttled: run ends, no attempt recorded');
     if (!BlizzardApiClient::isConfigured()) {
         $status = ProfileRefresh::run(null, $t1 + 2 * ProfileRefresh::RETRY_AFTER + 3);
         $check($status['result'] === 'notConfigured' && $status['checked'] === 0, 'refresh without credentials: notConfigured');

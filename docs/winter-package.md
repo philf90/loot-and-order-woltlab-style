@@ -7,8 +7,9 @@ mit Vorlage „Winterlich“ umsetzen, Zeitraum passt, Logo bleibt schneefrei“
 `scripts/build-winter.sh`, Ausgabe `dist/winter/`.
 
 Stand: **0.1.3 (Schneefall-Schalter nicht mehr über der Kopfleiste) gebaut und lokal getestet (2026-12-26, Abschnitt
-„Versionshinweise 0.1.3“) und auf der Testinstanz installiert; wird mit dem Merge nach `main` veröffentlicht. Zielseite: noch
-0.1.2.** Davor: **0.1.2 veröffentlicht (2026-12-25, PR #61, `releases/winter/0.1.2/`, Tag `winter-v0.1.2`) und auf der Zielseite
+„Versionshinweise 0.1.3“) und auf der Testinstanz installiert; veröffentlicht am 2026-12-26 (PR #68,
+`releases/winter/0.1.3/`, Tag `winter-v0.1.3`, SHA-256 wie getestet). Auf der Zielseite
+installiert am 2026-12-26 (Abschnitt „0.1.3 auf der Zielseite“).** Davor: **0.1.2 veröffentlicht (2026-12-25, PR #61, `releases/winter/0.1.2/`, Tag `winter-v0.1.2`) und auf der Zielseite
 installiert** (Abschnitt „0.1.2 auf der Zielseite“). Sichtprüfung durch den Inhaber offen.
 
 ## Was das Paket tut
@@ -60,6 +61,15 @@ Freigabe des Inhabers (2026-12-24, wörtlich): „Ja, auf der Testinstanz instal
   Skriptfehler. ACP ohne Winter, Optionen mit den Vorgaben.
 - **Befund bei der Sichtprüfung der Bilder:** Auf Benutzerprofilen lag eine zweite Schneekante frei unter dem Profilkopf,
   behoben mit 0.1.1.
+
+## 0.1.3 auf der Zielseite (2026-12-26)
+
+Freigabe wie bei Bewerbungen 0.4.3 (`docs/applications-package.md`, „0.4.3 auf der Zielseite“).
+
+- **Update 0.1.2 → 0.1.3 (09:23:06–09:25:06 UTC):** Archiv aus `releases/winter/0.1.3/`, `lao_bot`, POST-Abstand 20 s,
+  `step=success`, Paket 18, keine Seitenfehler.
+- **Prüfung, nur lesend:** Startseite und Bewerbungsseite als Gast (iPhone 13, 1024 und 1440 px), je 41 Scrollstellungen:
+  Kopfleiste nie verdeckt, 0 Skriptfehler, keine neue Protokolldatei.
 
 ## 0.1.3 auf der Testinstanz (2026-12-26)
 

@@ -39,8 +39,8 @@
 		<div class="formSubmit lootAndOrderBattleNet__actions">
 			<a href="{$connectLink}" class="button buttonPrimary">{if $hasAccount}{lang}wcf.lootandorder.battlenet.refresh{/lang}{else}{lang}wcf.lootandorder.battlenet.connect{/lang}{/if}</a>
 			{if $hasAccount}
-				<form method="post" action="{$disconnectLink}" class="lootAndOrderBattleNet__disconnect">
-					<button type="submit" class="button">{lang}wcf.lootandorder.battlenet.disconnect{/lang}</button>
+				<form method="post" action="{$disconnectLink}" class="lootAndOrderBattleNet__disconnect" id="lootAndOrderBattleNetDisconnect">
+					<button type="button" class="button">{lang}wcf.lootandorder.battlenet.disconnect{/lang}</button>
 					{csrfToken}
 				</form>
 			{/if}
@@ -104,5 +104,21 @@
 		<woltlab-core-notice type="info">{lang}wcf.lootandorder.characters.empty{/lang}</woltlab-core-notice>
 	{/if}
 </section>
+
+{if $isConfigured && $hasAccount}
+	<script data-relocate="true">
+		require(["WoltLabSuite/Core/Component/Confirmation"], ({ confirmationFactory }) => {
+			const form = document.getElementById("lootAndOrderBattleNetDisconnect");
+			form.querySelector("button").addEventListener("click", async () => {
+				const confirmed = await confirmationFactory()
+					.custom("{jslang}wcf.lootandorder.battlenet.disconnect.question{/jslang}")
+					.message("{jslang}wcf.lootandorder.battlenet.disconnect.message{/jslang}");
+				if (confirmed) {
+					form.submit();
+				}
+			});
+		});
+	</script>
+{/if}
 
 {include file='footer'}

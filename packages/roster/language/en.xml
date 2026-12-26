@@ -137,22 +137,24 @@
 			<item name="wcf.acp.lootandorder.assign.removed"><![CDATA[The assignment has been removed.]]></item>
 			<item name="wcf.acp.lootandorder.assign.suspended"><![CDATA[suspended]]></item>
 			<item name="wcf.acp.lootandorder.profileRefresh"><![CDATA[Refresh of character data (30-day rule)]]></item>
-			<item name="wcf.acp.lootandorder.profileRefresh.description"><![CDATA[Every hour, up to {#$batch} characters whose data is older than {#$refreshDays} days are refreshed from their Blizzard profile; guild members are already refreshed by the guild sync. A profile only counts if the Blizzard ID matches. After an unsuccessful attempt, the next one follows after {#$retryHours} hours at the earliest. Data that could not be refreshed for {#$expireDays} days is deleted together with its assignment.]]></item>
+			<item name="wcf.acp.lootandorder.profileRefresh.description"><![CDATA[Every hour, up to {#$batch} characters whose data is older than {#$refreshDays} days are refreshed from their Blizzard profile; guild members are already refreshed by the guild sync. A profile only counts if the Blizzard ID matches. If Blizzard does not find a character, the next attempt follows after {#$retryHours} hours at the earliest; after an error sooner, with growing intervals if errors persist. Data that could not be refreshed for {#$expireDays} days is deleted together with its assignment.]]></item>
 			<item name="wcf.acp.lootandorder.profileRefresh.result.ok"><![CDATA[successful]]></item>
-			<item name="wcf.acp.lootandorder.profileRefresh.result.error"><![CDATA[Blizzard API error, run aborted (the deletion deadline was checked anyway)]]></item>
+			<item name="wcf.acp.lootandorder.profileRefresh.result.error"><![CDATA[with Blizzard API errors (the deletion deadline was checked anyway)]]></item>
+			<item name="wcf.acp.lootandorder.profileRefresh.result.throttled"><![CDATA[throttled by Blizzard, run ended (the deletion deadline was checked anyway)]]></item>
 			<item name="wcf.acp.lootandorder.profileRefresh.result.notConfigured"><![CDATA[API credentials missing (only the deletion deadline was checked)]]></item>
 			<item name="wcf.acp.lootandorder.profileRefresh.counts"><![CDATA[{#$checked} queried: {#$updated} refreshed, {#$notFound} not found, {#$idMismatch} with a different ID, {#$invalid} unreadable; {#$expired} deleted]]></item>
 			<item name="wcf.acp.lootandorder.profileRefresh.backlog"><![CDATA[Pending]]></item>
 			<item name="wcf.acp.lootandorder.profileRefresh.backlogValue"><![CDATA[{#$due} characters with data older than {#$refreshDays} days, {#$expiringSoon} of them due for deletion within {#$warningDays} days]]></item>
 			<item name="wcf.acp.lootandorder.profileRefresh.armoryExpired"><![CDATA[{#$armoryExpired} armory entries (data, images and professions) older than {#$expireDays} days deleted]]></item>
 			<item name="wcf.acp.lootandorder.armoryRefresh"><![CDATA[Armory in the background]]></item>
-			<item name="wcf.acp.lootandorder.armoryRefresh.description"><![CDATA[Every 15 minutes, up to {#$batch} characters whose armory data is missing or older than {#$refreshMinutes} minutes are fetched from Blizzard (at most {#$timeBudget} seconds per run); the armory page shows the stored data without waiting. If Blizzard does not find a character, the next attempt follows after {#$retryHours} hours. If the data is older than {#$maxAgeHours} hours, the page fetches it itself.]]></item>
+			<item name="wcf.acp.lootandorder.armoryRefresh.description"><![CDATA[Every 15 minutes, up to {#$batch} characters whose armory data is missing or older than {#$refreshMinutes} minutes are fetched from Blizzard (at most {#$timeBudget} seconds per run); the armory page shows the stored data without waiting. If Blizzard does not find a character, the next attempt follows after {#$retryHours} hours; after an error sooner, with growing intervals if errors persist. If the data is older than {#$maxAgeHours} hours, the page fetches it itself.]]></item>
 			<item name="wcf.acp.lootandorder.armoryRefresh.result.ok"><![CDATA[successful]]></item>
-			<item name="wcf.acp.lootandorder.armoryRefresh.result.error"><![CDATA[Blizzard API error, run aborted]]></item>
+			<item name="wcf.acp.lootandorder.armoryRefresh.result.error"><![CDATA[with Blizzard API errors]]></item>
+			<item name="wcf.acp.lootandorder.armoryRefresh.result.throttled"><![CDATA[throttled by Blizzard, run ended]]></item>
 			<item name="wcf.acp.lootandorder.armoryRefresh.result.notConfigured"><![CDATA[API credentials missing]]></item>
 			<item name="wcf.acp.lootandorder.armoryRefresh.counts"><![CDATA[{#$checked} queried: {#$updated} refreshed, {#$notFound} not found or with a different ID]]></item>
 			<item name="wcf.acp.lootandorder.recipeRefresh"><![CDATA[Recipes in the background]]></item>
-			<item name="wcf.acp.lootandorder.recipeRefresh.description"><![CDATA[Every 15 minutes, for recipes known by a guild member, up to {#$batch} names with crafted item and reagents are fetched from Blizzard in the forum language, then up to {#$iconBatch} missing or expiring icons of crafted items and up to {#$tooltipBatch} item tooltips that are missing or older than {#$tooltipMaxAgeDays} days. If Blizzard does not find a recipe, the next attempt follows after {#$notFoundRetryDays} days.]]></item>
+			<item name="wcf.acp.lootandorder.recipeRefresh.description"><![CDATA[Every 15 minutes, for recipes known by a guild member, up to {#$batch} names with crafted item and reagents are fetched from Blizzard in the forum language, then up to {#$iconBatch} missing or expiring icons of crafted items and up to {#$tooltipBatch} item tooltips that are missing or older than {#$tooltipMaxAgeDays} days. If Blizzard does not find a recipe, the next attempt follows after {#$notFoundRetryDays} days; after an error sooner, with growing intervals if errors persist.]]></item>
 			<item name="wcf.acp.lootandorder.recipeRefresh.counts"><![CDATA[{#$checked} recipes queried: {#$updated} stored, {#$notFound} not found; {#$icons} {if $icons == 1}icon{else}icons{/if} stored; {#$tooltips} {if $tooltips == 1}tooltip{else}tooltips{/if} stored]]></item>
 			<item name="wcf.acp.lootandorder.recipeRefresh.backlogValue"><![CDATA[{#$loaded} of {#$total} recipes with names in the forum language, {#$pending} still open; {#$iconsMissing} {if $iconsMissing == 1}item{else}items{/if} without a current icon, {#$tooltipsMissing} without a tooltip]]></item>
 			<item name="wcf.acp.lootandorder.armoryRefresh.backlogValue"><![CDATA[{#$due} {if $due == 1}character{else}characters{/if} without armory data or with data older than {#$refreshMinutes} minutes]]></item>
@@ -167,6 +169,8 @@
 			<item name="wcf.lootandorder.battlenet.connect"><![CDATA[Link with Battle.net]]></item>
 			<item name="wcf.lootandorder.battlenet.refresh"><![CDATA[Reload characters]]></item>
 			<item name="wcf.lootandorder.battlenet.disconnect"><![CDATA[Unlink]]></item>
+			<item name="wcf.lootandorder.battlenet.disconnect.question"><![CDATA[Really unlink?]]></item>
+			<item name="wcf.lootandorder.battlenet.disconnect.message"><![CDATA[All characters verified via Battle.net will be detached from your user account; their specialization, role and “main” flag will be lost. Characters outside the guild will be deleted. You can link your Battle.net account again at any time.]]></item>
 			<item name="wcf.lootandorder.battlenet.linked"><![CDATA[{if $characters > 0 || $kept == 0}Battle.net account linked: {#$characters} character{if $characters != 1}s{/if} from {#$wowAccounts} game account{if $wowAccounts != 1}s{/if} imported.{/if}{if $kept > 0} {if $kept == 1}1 previously assigned character was{else}{#$kept} previously assigned characters were{/if} missing from Blizzard’s response and {if $kept == 1}stays{else}stay{/if} assigned to you. Reload your characters later or remove the assignment with “Unlink”.{/if}]]></item>
 			<item name="wcf.lootandorder.battlenet.unlinked"><![CDATA[The link has been removed. Characters outside the guild have been deleted.]]></item>
 			<item name="wcf.lootandorder.battlenet.loginHint"><![CDATA[You log in with Battle.net. “Unlink” only releases the characters, the login with Battle.net stays. You can disconnect it in the account management.]]></item>
@@ -325,7 +329,7 @@
 			<item name="wcf.lootandorder.armory.professionSkill"><![CDATA[{#$skill} / {#$max}]]></item>
 			<item name="wcf.lootandorder.armory.professionRecipes"><![CDATA[{if $count == 1}1 recipe{else}{#$count} recipes{/if}]]></item>
 			<item name="wcf.lootandorder.armory.allRecipes"><![CDATA[{if $count == 1}Show recipe{else}Show all {#$count} recipes{/if}]]></item>
-			<item name="wcf.lootandorder.armory.source"><![CDATA[Data: Blizzard API (World of Warcraft: Forever), refreshed in the background about every hour; the date is shown above. Images are served by this forum, not directly by Blizzard.]]></item>
+			<item name="wcf.lootandorder.armory.source"><![CDATA[Data: Blizzard API (World of Warcraft: Forever), refreshed regularly in the background; the date is shown above. Images are served by this forum, not directly by Blizzard.]]></item>
 			<item name="wcf.lootandorder.armory.emptySlot"><![CDATA[empty]]></item>
 			<item name="wcf.lootandorder.armory.emptySocket"><![CDATA[empty socket]]></item>
 			<item name="wcf.lootandorder.armory.gold"><![CDATA[g]]></item>
@@ -333,6 +337,7 @@
 			<item name="wcf.lootandorder.armory.copper"><![CDATA[c]]></item>
 			<item name="wcf.lootandorder.armory.status.notConfigured"><![CDATA[The armory is not available yet because the Blizzard API credentials are missing.]]></item>
 			<item name="wcf.lootandorder.armory.status.error"><![CDATA[The armory data could not be retrieved from Blizzard right now. Please try again later.]]></item>
+			<item name="wcf.lootandorder.armory.status.busy"><![CDATA[The armory data is being fetched from Blizzard right now. Please reload the page in a few seconds.]]></item>
 			<item name="wcf.lootandorder.armory.status.notFound"><![CDATA[Blizzard currently returns no profile for this character.]]></item>
 			<item name="wcf.lootandorder.armory.status.stale"><![CDATA[The data could not be refreshed; showing the data as of {@$time|time}.]]></item>
 			<item name="wcf.lootandorder.armory.statGroup.general"><![CDATA[General]]></item>
@@ -428,6 +433,12 @@
 			<item name="wcf.user.3rdparty.lootAndOrderBattleNet.connect.error.inuse"><![CDATA[This Battle.net account is already linked to another user account.]]></item>
 			<item name="wcf.user.3rdparty.lootAndOrderBattleNet.login.error.excluded"><![CDATA[Login with Battle.net is not possible for this user account (access to the administration panel or second factor enabled). Please log in with your username and password.]]></item>
 			<item name="wcf.user.3rdparty.lootAndOrderBattleNet.login.error.disabled"><![CDATA[Login with Battle.net is currently switched off.]]></item>
+		</category>
+		<category name="wcf.user.notification">
+			<item name="wcf.user.notification.de.pf90.lootandorder.roster"><![CDATA[Characters]]></item>
+			<item name="wcf.user.notification.de.pf90.lootandorder.roster.battleNetAccount.linked"><![CDATA[Battle.net account linked with my user account]]></item>
+			<item name="wcf.user.notification.de.pf90.lootandorder.roster.battleNetAccount.linked.title"><![CDATA[Battle.net account linked]]></item>
+			<item name="wcf.user.notification.de.pf90.lootandorder.roster.battleNetAccount.linked.message"><![CDATA[A Battle.net account was linked with your user account. If this was not you, unlink it under “My Characters” and change your password.]]></item>
 		</category>
 	</import>
 </language>

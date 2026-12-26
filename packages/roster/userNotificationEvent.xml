@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- neue Verknüpfung mit einem Battle.net-Konto (ab 0.22.0), an das Mitglied selbst. Eine E-Mail ist
+     keine Vorgabe (WoltLab rät davon ab); Mitglieder können sie in ihren Einstellungen einschalten. -->
+<data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/userNotificationEvent.xsd">
+	<import>
+		<event>
+			<name>linked</name>
+			<objecttype>de.pf90.lootandorder.roster.battleNetAccount</objecttype>
+			<classname>wcf\system\user\notification\event\LootAndOrderBattleNetLinkedUserNotificationEvent</classname>
+			<preset>1</preset>
+		</event>
+	</import>
+</data>

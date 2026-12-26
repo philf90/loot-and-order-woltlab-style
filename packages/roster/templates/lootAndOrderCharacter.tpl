@@ -28,7 +28,9 @@
 {if $armory === null}
 	{if $armoryStatus === 'notConfigured'}
 		<woltlab-core-notice type="info">{lang}wcf.lootandorder.armory.status.notConfigured{/lang}</woltlab-core-notice>
-	{elseif $armoryStatus === 'error'}
+	{elseif $armoryStatus === 'busy'}
+		<woltlab-core-notice type="info">{lang}wcf.lootandorder.armory.status.busy{/lang}</woltlab-core-notice>
+	{elseif $armoryStatus === 'error' || $armoryStatus === 'throttled'}
 		<woltlab-core-notice type="error">{lang}wcf.lootandorder.armory.status.error{/lang}</woltlab-core-notice>
 	{else}
 		<woltlab-core-notice type="info">{lang}wcf.lootandorder.armory.status.notFound{/lang}</woltlab-core-notice>

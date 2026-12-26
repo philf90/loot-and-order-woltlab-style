@@ -14,7 +14,9 @@ use wcf\util\JSON;
  * Abruf im Hintergrund (ab 0.8.1, ArmoryRefresh, Cronjob alle 15 Minuten): Stände älter als
  * ArmoryRefresh::REFRESH_AGE werden gestaffelt erneuert, die Seite zeigt den gespeicherten Stand ohne Wartezeit. Die
  * Seite ruft selbst nur noch ab, wenn kein brauchbarer Stand vorliegt (keiner, andere Sprache, älter als MAX_AGE, z. B.
- * nach einem Ausfall des Cronjobs) und der letzte erfolglose Versuch älter als RETRY_AFTER ist. Ablauf eines Abrufs:
+ * nach einem Ausfall des Cronjobs) und die Wartezeit nach dem letzten erfolglosen Versuch vorbei ist. Ab 0.22.0 ruft je
+ * Charakter immer nur eine Anfrage ab (Sperre der Datenbank, refresh()); weitere zeigen den gespeicherten Stand, und die
+ * Wartezeit nach Fehlern verdoppelt sich von RETRY_AFTER bis ERROR_RETRY_MAX (RefreshBackoff). Ablauf eines Abrufs:
  * 1. Profil `/profile/wow/character/{slug}`; nur bei derselben Blizzard-ID werden die Daten genommen
  *    (ProfileRefresh::applyProfile(): aktualisiert dabei auch Stufe, Klasse usw. in der Roster-Tabelle und damit
  *    die 30-Tage-Frist des Charakters).
@@ -43,7 +45,12 @@ final class CharacterArmory
      */
     public const MAX_AGE = 3 * 3600;
 
+    /**
+     * Wartezeit nach dem ersten Fehler der API; verdoppelt sich je weiterem Fehler in Folge bis ERROR_RETRY_MAX.
+     */
     public const RETRY_AFTER = 600;
+
+    public const ERROR_RETRY_MAX = 3 * 3600;
 
     public const IMAGE_TTL = 86400;
 
@@ -74,6 +81,14 @@ final class CharacterArmory
     public const STATUS_NOT_CONFIGURED = 'notConfigured';
 
     /**
+     * Nur Rückgabewerte (ab 0.22.0), nie gespeichert: Blizzard drosselt, kein Versuch gezählt; eine andere Anfrage ruft
+     * diesen Charakter gerade ab.
+     */
+    public const STATUS_THROTTLED = 'throttled';
+
+    public const STATUS_BUSY = 'busy';
+
+    /**
      * Sprache der Texte (Itemnamen, Tooltips, Plätze) je Sprachcode des Forums; das Paket bringt Deutsch und Englisch
      * mit, alles andere bekommt Englisch. Die API liefert ohne `locale` jeden Text in allen Sprachen.
      */
@@ -85,6 +100,11 @@ final class CharacterArmory
      * Text der letzten BlizzardApiException in refresh() (nur Methode, URL ohne Query, HTTP-Status), sonst null.
      */
     public ?string $lastError = null;
+
+    /**
+     * SQL-Ausdruck mit zwei Platzhaltern (WCF_N, Charakter-ID), höchstens 64 Zeichen lang.
+     */
+    private const LOCK_NAME = "CONCAT('lao_armory_', MD5(CONCAT(DATABASE(), '|', ?)), '_', ?)";
 
     public function __construct(private readonly ?BlizzardApiClient $client = null)
     {
@@ -143,13 +163,23 @@ final class CharacterArmory
             && ($row['data']['locale'] ?? null) === self::getLocale();
         $retryBlocked = $row !== null
             && $row['status'] !== self::STATUS_OK
-            && $row['lastAttempt'] > $time - self::RETRY_AFTER;
+            && $row['lastAttempt'] > $time - RefreshBackoff::delay($row['failures'], self::RETRY_AFTER, self::ERROR_RETRY_MAX);
         if ($fresh || $retryBlocked) {
             return $row + ['refreshed' => false];
         }
 
-        $status = $this->refresh($character, $time);
-        $row = self::read($character->characterID) ?? ['data' => null, 'lastFetch' => 0, 'status' => $status];
+        $lastAttempt = $row['lastAttempt'] ?? 0;
+        $status = $this->refresh($character, $time, $lastAttempt);
+        $row = self::read($character->characterID)
+            ?? ['data' => null, 'lastFetch' => 0, 'lastAttempt' => 0, 'status' => $status, 'failures' => 0];
+        if ($status === self::STATUS_BUSY) {
+            // eine andere Anfrage ruft gerade ab oder war eben fertig: gespeicherten Stand zeigen
+            if ($row['data'] === null && $row['lastAttempt'] === $lastAttempt) {
+                $row['status'] = self::STATUS_BUSY;
+            }
+
+            return $row + ['refreshed' => false];
+        }
 
         return [
             'data' => $row['data'],
@@ -160,11 +190,64 @@ final class CharacterArmory
     }
 
     /**
-     * Ruft die Daten ab und speichert sie; liefert einen der STATUS_*-Werte.
+     * Ruft die Daten ab und speichert sie; liefert einen der STATUS_*-Werte. Ab 0.22.0 ruft je Charakter nur eine Anfrage
+     * gleichzeitig ab: STATUS_BUSY, wenn eine andere die Sperre hält oder seit `$lastAttempt` fertig wurde.
+     *
+     * @param ?int $lastAttempt dem Aufrufer bekannter letzter Versuch; null = nicht prüfen
      */
-    public function refresh(Character $character, int $time): string
+    public function refresh(Character $character, int $time, ?int $lastAttempt = null): string
     {
         $this->lastError = null;
+        if (!self::lock($character->characterID)) {
+            return self::STATUS_BUSY;
+        }
+
+        try {
+            if ($lastAttempt !== null && (self::read($character->characterID)['lastAttempt'] ?? 0) !== $lastAttempt) {
+                return self::STATUS_BUSY;
+            }
+
+            return $this->fetch($character, $time);
+        } catch (BlizzardApiException $e) {
+            $this->lastError = $e->getMessage();
+            if ($e->isThrottled()) {
+                return self::STATUS_THROTTLED;
+            }
+        } catch (\Throwable $e) {
+            // unerwarteter Aufbau einer Antwort: ohne gespeicherten Versuch bräche jeder Lauf an diesem Charakter ab
+            \wcf\functions\exception\logThrowable($e);
+            $this->lastError = $e::class;
+        } finally {
+            self::unlock($character->characterID);
+        }
+        self::saveAttempt($character->characterID, self::STATUS_ERROR, $time);
+
+        return self::STATUS_ERROR;
+    }
+
+    /**
+     * Sperre je Charakter ohne Warten (GET_LOCK der Datenbank); sie endet spätestens mit der Verbindung, ein abgebrochener
+     * Aufruf hinterlässt also keine. Der Name enthält Datenbank und Tabellenpräfix, weil er für den ganzen Server gilt.
+     */
+    private static function lock(int $characterID): bool
+    {
+        $statement = WCF::getDB()->prepare('SELECT GET_LOCK(' . self::LOCK_NAME . ', 0)');
+        $statement->execute([\WCF_N, $characterID]);
+
+        // NULL = Fehler der Datenbank: dann lieber ohne Sperre abrufen als nie
+        return (string)($statement->fetchSingleColumn() ?? 1) !== '0';
+    }
+
+    private static function unlock(int $characterID): void
+    {
+        WCF::getDB()->prepare('DO RELEASE_LOCK(' . self::LOCK_NAME . ')')->execute([\WCF_N, $characterID]);
+    }
+
+    /**
+     * @throws BlizzardApiException
+     */
+    private function fetch(Character $character, int $time): string
+    {
         $client = $this->client;
         if ($client === null) {
             if (!BlizzardApiClient::isConfigured()) {
@@ -176,31 +259,24 @@ final class CharacterArmory
         }
 
         $locale = self::getLocale();
-        try {
-            $profile = $client->getCharacterProfile($character->slug, $locale);
-            $profileStatus = ProfileRefresh::applyProfile($character->region, [
-                'characterID' => $character->characterID,
-                'blizzardCharacterID' => $character->blizzardCharacterID,
-                'slug' => $character->slug,
-            ], $profile, $time);
-            if ($profileStatus !== ProfileRefresh::STATUS_OK) {
-                $status = $profileStatus === ProfileRefresh::STATUS_ID_MISMATCH ? self::STATUS_ID_MISMATCH : self::STATUS_NOT_FOUND;
-                self::saveAttempt($character->characterID, $status, $time);
+        $profile = $client->getCharacterProfile($character->slug, $locale);
+        $profileStatus = ProfileRefresh::applyProfile($character->region, [
+            'characterID' => $character->characterID,
+            'blizzardCharacterID' => $character->blizzardCharacterID,
+            'slug' => $character->slug,
+        ], $profile, $time);
+        if ($profileStatus !== ProfileRefresh::STATUS_OK) {
+            $status = $profileStatus === ProfileRefresh::STATUS_ID_MISMATCH ? self::STATUS_ID_MISMATCH : self::STATUS_NOT_FOUND;
+            self::saveAttempt($character->characterID, $status, $time);
 
-                return $status;
-            }
-
-            $responses = $client->getCharacterResources(
-                $character->slug,
-                \array_keys(BlizzardApiClient::CHARACTER_RESOURCES),
-                $locale
-            );
-        } catch (BlizzardApiException $e) {
-            $this->lastError = $e->getMessage();
-            self::saveAttempt($character->characterID, self::STATUS_ERROR, $time);
-
-            return self::STATUS_ERROR;
+            return $status;
         }
+
+        $responses = $client->getCharacterResources(
+            $character->slug,
+            \array_keys(BlizzardApiClient::CHARACTER_RESOURCES),
+            $locale
+        );
 
         $data = ArmoryData::fromResponses(['profile' => $profile] + $responses);
         $data['locale'] = $locale;
@@ -224,7 +300,8 @@ final class CharacterArmory
                             data = VALUES(data),
                             lastFetch = VALUES(lastFetch),
                             lastAttempt = VALUES(lastAttempt),
-                            status = VALUES(status)";
+                            status = VALUES(status),
+                            failures = 0";
         WCF::getDB()->prepare($sql)->execute([
             $character->characterID,
             JSON::encode($data),
@@ -328,6 +405,10 @@ final class CharacterArmory
     /**
      * Löscht Armory-Daten, Bilder, (ab 0.10.0) Berufszeilen und (ab 0.11.0) Rezeptzeilen, die seit `$before` nicht neu
      * abgerufen wurden; liefert die Anzahl gelöschter Datensätze. Der Rezept-Katalog bleibt (Spieldaten).
+     *
+     * Ab 0.22.0 bleiben Zeilen ohne jeden erfolgreichen Abruf (`lastFetch` 0): Sie enthalten keine Armory-Daten, sondern
+     * nur Zeitpunkt und Ergebnis des letzten Versuchs. Bis 0.21.0 löschte sie jeder Lauf, das ACP meldete sie als
+     * „älter als 30 Tage“, und die Wartezeit nach dem Fehlversuch ging verloren.
      */
     public static function deleteExpired(int $before): int
     {
@@ -340,7 +421,7 @@ final class CharacterArmory
             // ab 0.11.0: Rezept-Verzeichnis, ebenso
             'wcf1_lootandorder_character_recipe' => 'time',
         ] as $table => $column) {
-            $statement = WCF::getDB()->prepare("DELETE FROM {$table} WHERE {$column} < ?");
+            $statement = WCF::getDB()->prepare("DELETE FROM {$table} WHERE {$column} < ? AND {$column} > 0");
             $statement->execute([$before]);
             $count += $statement->getAffectedRows();
         }
@@ -434,11 +515,11 @@ final class CharacterArmory
     }
 
     /**
-     * @return array{data: ?array, lastFetch: int, lastAttempt: int, status: string}|null
+     * @return array{data: ?array, lastFetch: int, lastAttempt: int, status: string, failures: int}|null
      */
     private static function read(int $characterID): ?array
     {
-        $sql = "SELECT  data, lastFetch, lastAttempt, status
+        $sql = "SELECT  data, lastFetch, lastAttempt, status, failures
                 FROM    wcf1_lootandorder_character_armory
                 WHERE   characterID = ?";
         $statement = WCF::getDB()->prepare($sql);
@@ -466,24 +547,31 @@ final class CharacterArmory
             'lastFetch' => (int)$row['lastFetch'],
             'lastAttempt' => (int)$row['lastAttempt'],
             'status' => (string)$row['status'],
+            'failures' => (int)$row['failures'],
         ];
     }
 
+    /**
+     * Hält einen erfolglosen Versuch fest; `failures` zählt nur Fehler der API in Folge (RefreshBackoff).
+     */
     private static function saveAttempt(int $characterID, string $status, int $time): void
     {
+        $failed = $status === self::STATUS_ERROR ? 1 : 0;
         $sql = "INSERT INTO wcf1_lootandorder_character_armory
-                            (characterID, data, lastFetch, lastAttempt, status)
-                VALUES      (?, '', 0, ?, ?)
+                            (characterID, data, lastFetch, lastAttempt, status, failures)
+                VALUES      (?, '', 0, ?, ?, ?)
                 ON DUPLICATE KEY UPDATE
                             lastAttempt = VALUES(lastAttempt),
-                            status = VALUES(status)";
-        WCF::getDB()->prepare($sql)->execute([$characterID, $time, $status]);
+                            status = VALUES(status),
+                            failures = IF(VALUES(failures) = 1, LEAST(failures + 1, " . RefreshBackoff::MAX_FAILURES . "), 0)";
+        WCF::getDB()->prepare($sql)->execute([$characterID, $time, $status, $failed]);
     }
 
     /**
      * Item-Symbole, die noch nicht (oder vor über 30 Tagen) gespeichert wurden, abrufen und speichern; setzt
      * `hasIcon` je Item. Öffentlich seit 0.8.3 (Armory der Bewerbungen; Symbole sind nicht personenbezogen und liegen
-     * für alle in der Roster-Tabelle).
+     * für alle in der Roster-Tabelle). Ab 0.22.0 hält ein fehlerhaftes Symbol die übrigen nicht auf: Alle gelieferten
+     * werden gespeichert, erst danach wirft die Methode den Fehler.
      *
      * @param array<string, array> $items
      * @return array<string, array>
@@ -501,19 +589,23 @@ final class CharacterArmory
         ));
 
         if ($missing !== []) {
-            $urls = [];
-            foreach ($client->getItemMedia($missing) as $mediaID => $media) {
+            $urls = $errors = $imageErrors = [];
+            foreach ($client->getItemMedia($missing, $errors) as $mediaID => $media) {
                 $icon = ArmoryData::itemIcon($media);
                 if ($icon !== null) {
                     $urls[$mediaID] = $icon['url'];
                 }
             }
-            $images = $urls !== [] ? $client->downloadImages(\array_values($urls)) : [];
+            // nach einer Drosselung beim Abruf der Medien wirft downloadImages() sofort, ohne Anfrage
+            $images = $urls !== [] ? $client->downloadImages(\array_values($urls), $imageErrors) : [];
             foreach ($urls as $mediaID => $url) {
                 if (($image = $images[$url] ?? null) !== null) {
                     self::saveImage("item-{$mediaID}", null, $image, $time);
                     $known["item-{$mediaID}"] = $time;
                 }
+            }
+            if ($errors !== [] || $imageErrors !== []) {
+                throw BlizzardApiClient::getMainError(\array_merge(\array_values($errors), \array_values($imageErrors)));
             }
         }
 
