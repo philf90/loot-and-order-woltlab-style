@@ -293,8 +293,23 @@ installiert, zwei Wegwerf-Konten angelegt und zur Prüfung am echten Kalender zu
 | 13:55:11–13:57:22 | Update Paket 21: Raids 0.3.2 → 0.4.0 | wie oben |
 | 13:57:49 | Export von `Raidtest_Mitglied` (Konto 11) | HTTP 200, alle drei Bereiche: keine Charaktere und Bewerbungen, 3 Raid-Anmeldungen (Termine 6, 7, 11), Raidleiter bei 6 und 7 |
 
-- **Offen: Zusammenführen am echten Kalender.** Bei allen vorhandenen Testterminen (6, 7, 8, 9, 11) ist die Anmeldefrist abgelaufen.
-  Neue Konten können dort nicht zusagen; ein neuer Testtermin braucht eine Freigabe. Bis dahin sind auch die Konten nicht angelegt.
+
+**Kontentest am echten Kalender** (WoltLab Suite Calendar 6.2.10). Freigabe des Inhabers (2026-12-26, wörtlich): „Ja, Testtermin
+anlegen und Kontentest durchführen“, einschließlich Löschen des Termins und des verbleibenden Kontos.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 14:04:09 | Termin 12 „Tiefengrabhügel“, Anmeldefrist zwei Stunden | angelegt |
+| 14:04:53, 14:05:13 | Konten 57 `Etappe7_Alt` und 58 `Etappe7_Neu` | angelegt, nur Standardgruppen |
+| 14:09 | Zusage „Ja“ als Konto 57 | wie vorgesehen abgelehnt: ohne Gildencharakter ab Stufe 60 nur „Nein“ (Raids 0.2.0) |
+| 14:11:08 | „Nein“ mit Bemerkung als Konto 57, über den Teilnahme-Dialog | im Kalender eingetragen |
+| 14:13:22 | Zusammenführen 57 → 58 im ACP | „erfolgreich ausgeführt“, 0 Skriptfehler |
+| 14:13:54 | Nachkontrolle | Kalendereintrag mit Bemerkung bei Konto 58; Export 57: HTTP 404, Export 58: HTTP 200; Fehlerprotokoll leer |
+| 14:15:11–14:15:54 | Termin 12 und Konto 58 gelöscht | Termin 404, Konto weg, Testtermin 11 unverändert, Fehlerprotokoll leer |
+
+- **Belegt:** Der Kalender überträgt Zu- und Absagen beim Zusammenführen selbst.
+- **Nicht geprüft:** welchen Eintrag der Kalender behält, wenn beide Konten zum selben Termin geantwortet haben (Raids behält den des
+  Zielkontos); Raid-Anmeldungen mit Charakter am echten Kalender (die Testkonten haben keinen Gildencharakter, lokal geprüft).
 
 ## 0.22.0 auf der Zielseite (2026-12-26)
 
@@ -1106,7 +1121,7 @@ Roster 0.23.0, Bewerbungen 0.5.0 und Raids 0.4.0, als Update von 0.22.0, 0.4.3 u
 | Gegenprobe mit fünf eingebauten Fehlern (Nachweis nicht umgewandelt, falsche Reihenfolge, Frist 80 Tage, Name des Bewerbers gesetzt, fremde Bewerbungen im Export) | alle fünf erkannt |
 | Alle 20 Gruppen von `scripts/ci/integration-test.sh` | 20 von 20 grün |
 
-Nicht geprüft: Zusammenführen am echten Kalender, Zielseite.
+Nicht geprüft: Zielseite. Echter Kalender: Abschnitt „Etappe 7 auf der Testinstanz“.
 
 ## Versionshinweise 0.22.0 (2026-12-26)
 

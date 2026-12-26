@@ -390,7 +390,8 @@ Etappe 7 (`docs/guild-plugins-open-items.md` O10), freigegeben am 2026-12-26 (�
 - **Satz für die Datenschutzerklärung**, vom Inhaber freigegeben am 2026-12-26 („Zu 2: ja“), einzutragen mit der Installation auf
   der Zielseite: „Raid-Anmeldungen (Charakter, Rolle, Spezialisierung und Zusage) löschen wir 90 Tage nach dem Raid. Der Termin
   und deine Zu- oder Absage bleiben im Kalender gespeichert.“
-- **Nicht geprüft:** Was der echte Kalender beim Zusammenführen mit Zu- und Absagen macht (lokal nur ein Ersatz).
+- **Echter Kalender** (Testinstanz, 2026-12-26): Er überträgt Zu- und Absagen beim Zusammenführen selbst. Nicht geprüft: welchen
+  Eintrag er behält, wenn beide Konten geantwortet haben (`docs/roster-package.md` „Etappe 7 auf der Testinstanz“).
 
 ## 0.3.2 auf der Zielseite (2026-12-26)
 
