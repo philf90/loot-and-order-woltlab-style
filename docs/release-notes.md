@@ -4,8 +4,8 @@
 
 Stand: lokal gebaut und geprüft. Anlass: Nachkontrolle von 1.1.1 auf der Testinstanz, danach systematische Suche über 24 Seitentypen
 (Startseite, Mitglieder, Team, Profil, Artikel, Forum, Themen, Kalender, Termin, Konversationen und die Seiten der Pakete). Auf der
-Testinstanz installiert (2026-12-26 17:58:04–18:00:16 UTC, Freigabe „Ja“, `step=success`, 6 POST, alle 200). Nicht veröffentlicht;
-ersetzt 1.1.1.
+Testinstanz installiert (2026-12-26 17:58:04–18:00:16 UTC, Freigabe „Ja“, `step=success`, 6 POST, alle 200). Abgenommen am 2026-12-26 („Ja“) und
+veröffentlicht am selben Tag (PR #72, Release-Commit `5f78ead`, Tag `style-v1.1.2`); ersetzt 1.1.1.
 
 - **Benutzerkarten** (Mitglieder, Team): „Letzte Aktivität“ und „Aufenthaltsort“ brechen im Druck um statt nach einer Zeile zu enden.
 - **Forenliste:** Name des letzten Autors und Datum stehen im Druck vollständig da; vorher fehlte der Name, das Datum ragte über den Rand.

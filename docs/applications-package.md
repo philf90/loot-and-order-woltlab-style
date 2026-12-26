@@ -6,7 +6,7 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
 Stand: **0.6.0 (Etappe 8: Bewerbungsliste als Karten auf dem Handy) lokal getestet und auf der Testinstanz installiert
-(2026-12-26; Abschnitt „Versionshinweise 0.6.0“), braucht Roster 0.24.0; nicht veröffentlicht.** Davor: **0.5.0 (Etappe 7: Export persönlicher Daten, Zusammenführen von Konten) gebaut und lokal getestet (2026-12-26;
+(2026-12-26; Abschnitt „Versionshinweise 0.6.0“), braucht Roster 0.24.0; abgenommen („Ja“) und veröffentlicht am selben Tag (PR #72, Tag `applications-v0.6.0`).** Davor: **0.5.0 (Etappe 7: Export persönlicher Daten, Zusammenführen von Konten) gebaut und lokal getestet (2026-12-26;
 Abschnitt „Versionshinweise 0.5.0“) und auf der Testinstanz installiert (`docs/roster-package.md` „Etappe 7 auf der
 Testinstanz“); abgenommen, veröffentlicht (PR #71, Tag `applications-v0.5.0`) und auf der Zielseite installiert am 2026-12-26.** Davor: **0.4.3 (Abstände, Armory-Hinweis unter Stufe 10) gebaut und lokal getestet (2026-12-26; Abschnitte
 „Versionshinweise 0.4.3“ und „Tests 0.4.3“) und auf der Testinstanz installiert (Abschnitt „0.4.3 auf der

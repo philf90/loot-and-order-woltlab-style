@@ -6,7 +6,8 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
 Stand: **0.25.0 (Berufs-Symbole, Höchststufe hervorgehoben) lokal getestet und auf der Testinstanz installiert (2026-12-26; Abschnitt
-„Versionshinweise 0.25.0“), mit Etappe 8 abgenommen am 2026-12-26 („Ja“).** Davor: **0.24.0 (Etappe 8: Karten auf dem Handy, größere Namenslinks, Druck) lokal getestet und auf der Testinstanz installiert (2026-12-26;
+„Versionshinweise 0.25.0“), mit Etappe 8 abgenommen am 2026-12-26 („Ja“) und
+veröffentlicht am selben Tag (PR #72, Release-Commit `5f78ead`, Tag `roster-v0.25.0`).** Davor: **0.24.0 (Etappe 8: Karten auf dem Handy, größere Namenslinks, Druck) lokal getestet und auf der Testinstanz installiert (2026-12-26;
 Abschnitt „Versionshinweise 0.24.0“); nicht veröffentlicht.** Davor: **0.23.0 (Etappe 7: Export persönlicher Daten, Zusammenführen von Konten) gebaut und lokal getestet (2026-12-26; Abschnitte
 „Versionshinweise 0.23.0“ und „Tests Etappe 7“) und auf der Testinstanz installiert (Abschnitt „Etappe 7 auf der
 Testinstanz“); abgenommen am 2026-12-26 („Etappe 7 abgenommen, PR öffnen, mergen und auf Zielseite installieren“), veröffentlicht (PR #71,
