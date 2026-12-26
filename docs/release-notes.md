@@ -1,10 +1,31 @@
 # Versionshinweise – Loot & Order – Horde Edition
 
+## 1.1.1 (2026-12-26) – Artikelkarten und rechte Rahmenlinie im Druck
+
+Stand: lokal gebaut und geprüft. Anlass: Nachkontrolle von 1.1.0 auf der Testinstanz. Nicht auf der Testinstanz, nicht veröffentlicht;
+ersetzt 1.1.0 (gleicher Inhalt plus zwei Korrekturen).
+
+- **Artikelkarten im Druck** (Startseite, Artikelliste): Der Core schreibt im Druck das volle Datum aus, die Fußzeile der Karte ist
+  aber einzeilig. Das Datum lief unter das Kommentarsymbol und war 37 px abgeschnitten. Jetzt bricht es um; die Bedienknöpfe der
+  Karten entfallen auf Papier. Geändert nur im `@media print`-Block von `src/scss/_media.scss`.
+- **Rechte Rahmenlinie im Druck:** Boxen schlossen bündig mit der Blattkante ab und verloren dort ihre 1 px breite Linie, weil die
+  Blattbreite kein ganzer Pixelwert ist. Jetzt 2 px Abstand an beiden Seiten. Geprüft an echten PDFs: sechs Seiten, je A4 mit 10 und
+  12,7 mm Rand und Letter; die rechte Linie ist überall so lang wie die linke (Abweichung höchstens 4 von 158–1415 Pixeln).
+- **Warum lokal nicht aufgefallen:** Die lokale Instanz hatte keine Artikel, und gezählt wurden nur Elemente jenseits der Kante. Neu:
+  `scripts/testenv/seed-articles.php` und elf Prüfungen mehr in `tests/style/media-local.cjs` (37/37). Mit 1.1.0 schlägt die Prüfung
+  der Rahmenlinie auf allen sechs Seiten fehl, die der Artikelkarten ebenfalls.
+- **Update-Weg:** aus `1.*` und `0.*` (unverändert).
+
+| Datei | Größe | SHA-256 |
+|---|---|---|
+| `de.pf90.lootandorder.style_v1.1.1.tar.gz` (Paket, empfohlen) | 2 158 837 Byte | `6a0b20535938d4298a77312e7fec8333f57a2b0b10ec5111fb4d91879295ae82` |
+| `de.pf90.lootandorder.style_v1.1.1_import.tgz` (nur Stil, ohne Cinzel) | 2 106 784 Byte | `fae36c4855138dba4ce488a4b284cb3ef1bb793f6a9a8b3f04c21e0864eba0c9` |
+
 ## 1.1.0 (2026-12-26) – Karten auf dem Handy, Druck, Kontrastmodus, reduzierte Bewegung
 
 Stand: lokal gebaut und geprüft (Etappe 8, Befunde S1, K24, K25, K26; Freigabe des Inhabers 2026-12-26: „Wenn Installation
-erfolgreich, Etappe 8 freigegeben“; Entwurf der Karten freigegeben am selben Tag mit „Ja“). Nicht auf der Testinstanz, nicht
-veröffentlicht.
+erfolgreich, Etappe 8 freigegeben“; Entwurf der Karten freigegeben am selben Tag mit „Ja“). Auf der Testinstanz
+installiert (2026-12-26, Freigabe „Ja“; Abschnitt „Etappe 8 auf der Testinstanz“). Nicht veröffentlicht, ersetzt durch 1.1.1.
 
 - **Neu:** `src/scss/_cards.scss` und `src/scss/_media.scss`, die letzten beiden Partials. Alle neuen Regeln stehen in Media-Blöcken.
 - **Tabellen als Karten bis 768 px:** gilt nur für Tabellen, deren Spalten ein Paket dafür kennzeichnet (Roster ab 0.24.0,
@@ -45,6 +66,22 @@ Getestet (2026-12-26, lokal, Update 1.0.6 → 1.1.0):
 - **Offen:**
   - Der Schneefall des Winter-Pakets bleibt im Kontrastmodus sichtbar (nur im Kopfbereich, abschaltbar).
   - Echter Windows-Kontrastmodus und echter Drucker nicht geprüft (Chromium-Nachbildung, PDF).
+
+### Etappe 8 auf der Testinstanz (2026-12-26, UTC)
+
+| Zeit | Schritt | Ergebnis |
+|---|---|---|
+| 16:49:27–16:51:37 | Stil 1.0.6 → 1.1.0 | `step=success`, keine Seitenfehler |
+| 16:51:57–16:54:08 | Roster 0.23.0 → 0.24.0 | `step=success`, keine Seitenfehler |
+| 16:54:28–16:56:38 | Bewerbungen 0.5.0 → 0.6.0 | `step=success`, keine Seitenfehler |
+| 16:57 | Nachkontrolle, nach der Anmeldung nur GET | siehe unten |
+
+- 18 POST, alle 200; Abstand 20 s. Kein Eintrag im Fehlerprotokoll, 0 Skriptfehler.
+- Handy, 390 px: Rezepte, Roster, Berufe und Bewerbungen als Karten, Elemente rechts außerhalb 719, 77, 235 und 19 → 0.
+- PC, 1440 px: Startseite und die vier Tabellen ohne Überbreite.
+- Kontrastmodus, Startseite: Rahmenbilder 32 → 0.
+- Druck: Roster, Rezepte, Mitglieder und Charakter 84, 466, 138 und 131 → 0; gekürzte Gegenstandsnamen 6 → 0. **Startseite 183 → 4:**
+  Datum der Artikelkarten abgeschnitten. Außerdem fehlte im PDF die rechte Rahmenlinie der Boxen. Beides behoben in 1.1.1.
 
 ## 1.0.6 (2026-12-15) – Plaketten auf Kartenbildern
 

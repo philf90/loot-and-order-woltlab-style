@@ -5,8 +5,8 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.24.0 (Etappe 8: Karten auf dem Handy, größere Namenslinks, Druck) gebaut und lokal getestet (2026-12-26; Abschnitt
-„Versionshinweise 0.24.0“); nicht auf der Testinstanz, nicht veröffentlicht.** Davor: **0.23.0 (Etappe 7: Export persönlicher Daten, Zusammenführen von Konten) gebaut und lokal getestet (2026-12-26; Abschnitte
+Stand: **0.24.0 (Etappe 8: Karten auf dem Handy, größere Namenslinks, Druck) lokal getestet und auf der Testinstanz installiert (2026-12-26;
+Abschnitt „Versionshinweise 0.24.0“); nicht veröffentlicht.** Davor: **0.23.0 (Etappe 7: Export persönlicher Daten, Zusammenführen von Konten) gebaut und lokal getestet (2026-12-26; Abschnitte
 „Versionshinweise 0.23.0“ und „Tests Etappe 7“) und auf der Testinstanz installiert (Abschnitt „Etappe 7 auf der
 Testinstanz“); abgenommen am 2026-12-26 („Etappe 7 abgenommen, PR öffnen, mergen und auf Zielseite installieren“), veröffentlicht (PR #71,
 Release-Commit `3ed1f61`, Tag `roster-v0.23.0`) und am selben Tag auf der Zielseite installiert (Abschnitt „Etappe 7 auf der Zielseite“).** Davor: **0.22.0 (Etappe 5: Kennwort vor dem Verknüpfen, Benachrichtigung, Rückfrage beim Trennen; ein fehlerhafter
@@ -1120,7 +1120,7 @@ Etappe 8 (`docs/guild-plugins-open-items.md` O10), Entwurf der Karten vom Inhabe
 - **Namen unter „Bekannt bei“ (K26):** 24 statt 19 px hoch, auch am PC.
 - **Druck der Charakterseite:** Gegenstandsnamen werden ausgeschrieben statt gekürzt, dafür ist die Figur auf Papier schmaler (130 px).
 - Paket 199 362 Byte, SHA-256 `df71e948c2426d4e92cf7f059c1cc30b3211cfb3b715aab470fec81aafdab5f4`.
-- Tests: `docs/release-notes.md` „1.1.0“.
+- Tests und Testinstanz: `docs/release-notes.md` „1.1.0“.
 
 ## Versionshinweise 0.23.0 (2026-12-26)
 

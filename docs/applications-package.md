@@ -5,8 +5,8 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 2026-12-10: „Ja, Stufe 1 nach diesem Konzept umsetzen.“ Quelle `packages/applications/`, Build
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
-Stand: **0.6.0 (Etappe 8: Bewerbungsliste als Karten auf dem Handy) gebaut und lokal getestet (2026-12-26; Abschnitt
-„Versionshinweise 0.6.0“), braucht Roster 0.24.0; nicht auf der Testinstanz, nicht veröffentlicht.** Davor: **0.5.0 (Etappe 7: Export persönlicher Daten, Zusammenführen von Konten) gebaut und lokal getestet (2026-12-26;
+Stand: **0.6.0 (Etappe 8: Bewerbungsliste als Karten auf dem Handy) lokal getestet und auf der Testinstanz installiert
+(2026-12-26; Abschnitt „Versionshinweise 0.6.0“), braucht Roster 0.24.0; nicht veröffentlicht.** Davor: **0.5.0 (Etappe 7: Export persönlicher Daten, Zusammenführen von Konten) gebaut und lokal getestet (2026-12-26;
 Abschnitt „Versionshinweise 0.5.0“) und auf der Testinstanz installiert (`docs/roster-package.md` „Etappe 7 auf der
 Testinstanz“); abgenommen, veröffentlicht (PR #71, Tag `applications-v0.5.0`) und auf der Zielseite installiert am 2026-12-26.** Davor: **0.4.3 (Abstände, Armory-Hinweis unter Stufe 10) gebaut und lokal getestet (2026-12-26; Abschnitte
 „Versionshinweise 0.4.3“ und „Tests 0.4.3“) und auf der Testinstanz installiert (Abschnitt „0.4.3 auf der
@@ -338,7 +338,7 @@ Etappe 8 (`docs/guild-plugins-open-items.md` O10), Entwurf der Karten vom Inhabe
 - **Bewerbungsliste als Karten auf dem Handy (S1)** mit dem Stil ab 1.1.0; der Status steht oben rechts.
 - **Voraussetzung:** Roster ab 0.24.0 (bisher 0.16.0), daher Roster zuerst aktualisieren.
 - Paket 57 729 Byte, SHA-256 `3cc9a1280cc0daf50c83697d08a1a13c7467d0fd43addc5bed8993cae7db00b9`.
-- Tests: `docs/release-notes.md` „1.1.0“.
+- Tests und Testinstanz: `docs/release-notes.md` „1.1.0“.
 
 ## Versionshinweise 0.5.0 (2026-12-26)
 

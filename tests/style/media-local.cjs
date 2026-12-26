@@ -17,6 +17,7 @@ const PAGES = {
   Roster: '/index.php?loot-and-order-roster/',
   Rezepte: '/index.php?loot-and-order-recipe-list/',
   Charakter: '/index.php?loot-and-order-character/1/',
+  Artikel: '/index.php?article-list/',
 };
 let failed = 0;
 let passed = 0;
@@ -28,11 +29,14 @@ function check(name, ok, detail = '') {
 // Zählt je Seite Elemente rechts außerhalb des Blatts, Schmuckbilder, Rahmenbilder und bewegte Elemente
 const measure = () => {
   const width = document.documentElement.clientWidth;
-  const out = { over: [], images: [], frames: [], moving: [] };
+  const out = { over: [], edge: [], images: [], frames: [], moving: [] };
   for (const el of document.querySelectorAll('html, body, body *')) {
     const rect = el.getBoundingClientRect();
     const name = `${el.tagName}.${el.className.baseVal ?? el.className}`;
     if (rect.width > 1 && rect.height > 1 && rect.right > width + 1 && rect.left < 5000) out.over.push(name);
+    // Rahmenlinien bündig mit der Blattkante gehen im Druck verloren (gebrochene Blattbreite)
+    if (rect.width > 1 && rect.height > 1 && rect.right > width - 1 && rect.left < 5000
+      && parseFloat(getComputedStyle(el).borderRightWidth) > 0) out.edge.push(name);
     for (const pseudo of [null, '::before', '::after']) {
       const style = getComputedStyle(el, pseudo);
       if (pseudo && style.content === 'none') continue;
@@ -79,6 +83,7 @@ const measure = () => {
     // A4 mit 10 mm Rand: 190 mm = 718 px
     const print = await run(path, { viewport: { width: 718, height: 1000 } }, 'print');
     check(`Druck ${name}: nichts über dem rechten Rand`, print.status === 200 && print.over.length === 0, print.over.slice(0, 4));
+    check(`Druck ${name}: keine Rahmenlinie an der Blattkante`, print.edge.length === 0, print.edge.slice(0, 4));
     check(`Druck ${name}: kein Rahmenbild`, print.frames.length === 0, print.frames.slice(0, 4));
     const forced = await run(path, { forcedColors: 'active' });
     check(`Kontrastmodus ${name}: keine Schmuck- und Rahmenbilder, 0 Skriptfehler`,
@@ -87,6 +92,20 @@ const measure = () => {
     const reduced = await run(path, { reducedMotion: 'reduce' });
     check(`Reduzierte Bewegung ${name}: keine Übergänge`, reduced.moving.length === 0, reduced.moving.slice(0, 4));
   }));
+
+  // Artikelkarten (Startseite, Artikelliste): Der Core schreibt im Druck das volle Datum aus, die Fußzeile der Karte war einzeilig
+  const cards = await open(PAGES.Artikel, { viewport: { width: 718, height: 1000 } }, 'print');
+  const meta = await cards.page.evaluate(() => [...document.querySelectorAll('.entryCardList__item')].map((card) => {
+    const box = (selector) => card.querySelector(selector).getBoundingClientRect();
+    const edge = box('.entryCardList__item__meta').right;
+    const date = box('.entryCardList__item__meta__time woltlab-core-date-time');
+    const icons = box('.entryCardList__item__meta__icons');
+    const overlap = icons.width > 0 && date.right > icons.left + 1 && date.bottom > icons.top && date.top < icons.bottom;
+    return { cut: Math.round(Math.max(date.right, icons.right) - edge), overlap, buttons: box('.entryCardList__item__buttons').width };
+  }));
+  check('Druck Artikelkarten: Datum vollständig, nicht über den Symbolen, keine Bedienknöpfe',
+    meta.length === 3 && meta.every((m) => m.cut <= 0 && !m.overlap && m.buttons === 0), meta);
+  await cards.close();
 
   const more = await run('/', { contrast: 'more' });
   check('Erhöhter Kontrast: Hintergrundbilder weg, Rahmen (Fläche der Schaltflächen) bleiben',

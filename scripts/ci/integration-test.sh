@@ -47,7 +47,8 @@ run() {
 			raid_seed && as_www php tests/privacy/merge-store-test.php "$DOCROOT" "$SEED" \
 				&& timeout 300 node tests/privacy/privacy-local.cjs "$DOCROOT" "$SEED" ;;
 		style-media)
-			as_www php scripts/testenv/seed-character-recipes.php "$DOCROOT" >/dev/null && timeout 300 node tests/style/media-local.cjs ;;
+			as_www php scripts/testenv/seed-character-recipes.php "$DOCROOT" >/dev/null \
+				&& as_www php scripts/testenv/seed-articles.php "$DOCROOT" && timeout 300 node tests/style/media-local.cjs ;;
 		style-cards)
 			as_www php scripts/testenv/seed-character-recipes.php "$DOCROOT" >/dev/null && raid_seed && timeout 300 node tests/style/cards-local.cjs ;;
 		winter) timeout 300 node tests/winter/e2e-local.cjs ;;

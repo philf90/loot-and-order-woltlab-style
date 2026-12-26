@@ -23,6 +23,11 @@
 		padding: 0;
 	}
 
+	// Blattbreite ist kein ganzer Pixelwert: Bündig abschließende Boxen verloren sonst ihre 1 px breite rechte Linie (ab 1.1.1)
+	.pageContainer {
+		padding-inline: 2px;
+	}
+
 	// Metallrahmen der Boxen (_mixins.scss, 12 bzw. 6 px) sonst als breiter Vollton
 	.box {
 		border-width: 1px !important;
@@ -51,8 +56,24 @@
 	}
 
 	.gridView__filterBar,
-	.gridView__footer {
+	.gridView__footer,
+	.entryCardList__item__buttons {
 		display: none;
+	}
+
+	// Artikelkarten (Core style/ui/entryCardList.scss, ab 1.1.1): Die Fußzeile ist einzeilig; das im Druck ausgeschriebene
+	// Datum lief sonst unter die Symbole und über den Kartenrand
+	.entryCardList__item__meta {
+		white-space: normal;
+	}
+
+	.entryCardList__item__meta__content {
+		min-width: 0;
+	}
+
+	.entryCardList__item__meta__icons {
+		flex-shrink: 0;
+		white-space: nowrap;
 	}
 }
 
