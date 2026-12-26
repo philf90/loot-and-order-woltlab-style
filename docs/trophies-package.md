@@ -7,7 +7,8 @@ Entziehen“. Plan und Befunde: `docs/roster-0.13.0-plan.md`. Quelle `packages/t
 `scripts/build-trophies.sh`, Ausgabe `dist/trophies/`. Bilder: Grafikpaket des Inhabers (`assets/trophies/`,
 `docs/trophy-asset-manifest.md`).
 
-Stand: **0.1.0 gebaut und lokal getestet (2026-12-12; Abschnitte „Versionshinweise 0.1.0“ und „Tests 0.1.0“), auf
+Stand: **0.1.1 (unfertige Trophäen nach einem Abbruch fertigstellen) gebaut und lokal getestet (2026-12-26, Abschnitt
+„Versionshinweise 0.1.1“).** Davor: **0.1.0 gebaut und lokal getestet (2026-12-12; Abschnitte „Versionshinweise 0.1.0“ und „Tests 0.1.0“), auf
 der Testinstanz installiert (2026-12-12; Abschnitt „0.1.0 auf der Testinstanz“), vom Inhaber abgenommen
 (2026-12-12, „Eigenes Paket und 128 px bestätigt, beide abgenommen, PR öffnen“), veröffentlicht (PR #23,
 `releases/trophies/0.1.0/`, Tag `trophies-v0.1.0`) und auf der Zielseite installiert (2026-12-12, Paket 15; Abschnitt
@@ -92,6 +93,20 @@ noch Vielseitig; ein Gildencharakter ergibt keinen Klassensammler. Nicht unabhä
 Datenbank der Testinstanz): Fertigkeit des Hauptberufs (≥ 150, < 225), Aufstieg in den letzten 7 Tagen, das eigene
 Rezept, die Aktivitätspunkte der 5 Benutzer mit „Erster Funke“. Entzug auf der Testinstanz bis 20:39 noch nicht
 beobachtet (kein Zustandswechsel im Prüfzeitraum).
+
+## Versionshinweise 0.1.1 (2026-12-26)
+
+Etappe 9 (`docs/guild-plugins-open-items.md` O10), Befund K20.
+
+- **Nach einem Abbruch geht es weiter:** Brach die Installation mitten in einer Trophäe ab, blieb sie deaktiviert, ohne Titel, Bild und
+  Bedingungen, und galt für immer als erledigt. Der nächste Lauf (Update oder erneute Installation) erkennt das und stellt sie fertig.
+- **Erkennung:** im Paket vermerkt, deaktiviert, Titel und Bild leer. Beides setzt erst der letzte Schritt. Im ACP ist der Titel
+  Pflicht, deshalb bleiben von Hand deaktivierte, umbenannte oder gelöschte Trophäen unberührt.
+- Kategorie bzw. Trophäe und ihr Vermerk entstehen jetzt gemeinsam in einer Transaktion; ein Abbruch genau dazwischen hinterlässt
+  keine namenlose Kategorie oder doppelte Trophäe mehr.
+- Auf Instanzen mit vollständigen Trophäen ändert das Update nichts. Paket 1 804 474 Byte, SHA-256
+  `4c1dfd9a5d7f8128e23a1835c6fcb8d1b75b542e65794b5996da768b806562fc`.
+- Tests: `install-check.php` (513), neu `resume-test.php` (18; mit 0.1.0 rot): erzwingt den Abbruch über ein nicht schreibbares Bild.
 
 ## Versionshinweise 0.1.0 (2026-12-12)
 

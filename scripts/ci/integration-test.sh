@@ -13,7 +13,7 @@ export TZ=Europe/Berlin   # wie die Instanz, sonst weicht „heute“ um Mittern
 [[ -s "$STATE/integration.sql" && -d "$STATE/integration-files" ]] || { echo "no snapshot, run scripts/ci/integration-setup.sh first" >&2; exit 1; }
 
 TESTS=(api-client armory-lock armory-refresh battlenet-link character-store game-icons guild-member-group incomplete-responses log-secrets recipe-refresh
-	application-store applications trophies raids raids-leadership raids-store raids-install privacy style-media style-cards winter winter-install)
+	avatars application-store applications trophies raids raids-leadership raids-store raids-install privacy style-media style-cards winter winter-install)
 
 restore() {
 	service apache2 stop >/dev/null 2>&1
@@ -29,9 +29,12 @@ seed_value() { python3 -I -c 'import json,sys; print(json.loads(sys.argv[1])[sys
 as_www() { timeout 300 runuser -u www-data -- "$@"; }
 run() {
 	case "$1" in
-		application-store) as_www php tests/applications/application-store-test.php "$DOCROOT" ;;
+		application-store)
+			as_www php tests/applications/application-store-test.php "$DOCROOT" && as_www php tests/applications/application-login-test.php "$DOCROOT" ;;
 		applications) timeout 300 node tests/applications/e2e-local.cjs "$DOCROOT" ;;
-		trophies) as_www php tests/trophies/install-check.php "$DOCROOT" ;;
+		trophies)
+			as_www php tests/trophies/install-check.php "$DOCROOT" && as_www php tests/trophies/resume-test.php "$DOCROOT" ;;
+		avatars) as_www php tests/avatars/query-count-test.php "$DOCROOT" ;;
 		raids)
 			raid_seed && timeout 300 node tests/raids/e2e-local.cjs "$SEED" \
 				&& as_www php tests/raids/cleanup-local.php "$DOCROOT" "$(seed_value raidDate)" ;;
@@ -51,7 +54,8 @@ run() {
 				&& as_www php scripts/testenv/seed-articles.php "$DOCROOT" && timeout 300 node tests/style/media-local.cjs ;;
 		style-cards)
 			as_www php scripts/testenv/seed-character-recipes.php "$DOCROOT" >/dev/null && raid_seed && timeout 300 node tests/style/cards-local.cjs ;;
-		winter) timeout 300 node tests/winter/e2e-local.cjs ;;
+		winter)
+			timeout 300 node tests/winter/e2e-local.cjs && as_www php tests/winter/tainted-style-test.php "$DOCROOT" ;;
 		winter-install)
 			node scripts/testenv/uninstall-package.cjs "$(sed -n 's/^WI_NAME="\(.*\)"$/\1/p' packages/winter/release.conf)" \
 				&& timeout 300 bash tests/install-window.sh "$(sed -n 's/^WI_NAME="\(.*\)"$/\1/p' packages/winter/release.conf)" \

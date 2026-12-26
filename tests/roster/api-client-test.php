@@ -16,6 +16,7 @@ use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
+use wcf\system\lootandorder\ApiThrottle;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\BlizzardApiException;
 use wcf\system\registry\RegistryHandler;
@@ -118,9 +119,7 @@ $catch = static function (callable $call): ?BlizzardApiException {
 };
 /** Drosselung aufheben (Anfrage-Kopie und Registry). */
 $endThrottle = static function () use ($registry): void {
-    if (property_exists(BlizzardApiClient::class, 'throttledUntil')) {
-        (new ReflectionProperty(BlizzardApiClient::class, 'throttledUntil'))->setValue(null, null);
-    }
+    (new ReflectionProperty(ApiThrottle::class, 'end'))->setValue(null, null);
     $registry->delete(REGISTRY_PACKAGE, 'throttledUntil');
     $registry->shutdown(); // sofort schreiben: delete() gewinnt sonst gegen ein späteres set() derselben Anfrage
 };
@@ -373,14 +372,14 @@ try {
             $check($catch($call)?->isThrottled() === true && $history === [], "429: {$label} blocked, nothing sent");
         }
         $newRequest();
-        (new ReflectionProperty(BlizzardApiClient::class, 'throttledUntil'))->setValue(null, null);
+        (new ReflectionProperty(ApiThrottle::class, 'end'))->setValue(null, null);
         $check($catch(static fn () => $client->getCharacterProfile('m01'))?->isThrottled() === true && $history === [],
             '429: next PHP request blocked too (registry)');
         $login = $makeClient([$json(200, ['sub' => '1', 'id' => 1])], $history);
         $check($login->getUserInfo('user-tok') === ['sub' => '1', 'id' => 1] && count($history) === 1, '429: userinfo (login) not blocked');
         $registry->set(REGISTRY_PACKAGE, 'throttledUntil', (string)(time() - 1));
         $newRequest();
-        $check(BlizzardApiClient::getThrottledUntil() === null && $makeClient([$json(200, ['id' => 1])], $history)->getCharacterProfile('m01') === ['id' => 1]
+        $check(ApiThrottle::getEnd() === null && $makeClient([$json(200, ['id' => 1])], $history)->getCharacterProfile('m01') === ['id' => 1]
             && count($history) === 1, '429: requests resume afterwards');
         $check($near($throttle(429, ['Retry-After' => gmdate('D, d M Y H:i:s', time() + 300) . ' GMT'])?->throttledUntil, 300), '429: Retry-After as HTTP date');
         $check($near($throttle(429, [])?->throttledUntil, 60), '429 without Retry-After: 60 s');
@@ -388,7 +387,7 @@ try {
         $check($near($throttle(429, ['Retry-After' => '0'])?->throttledUntil, 1), '429 with Retry-After 0: 1 s');
         $check($near($throttle(429, ['Retry-After' => '999999999'])?->throttledUntil, 86400), '429: at most 1 day');
         $check($near($throttle(503, ['Retry-After' => '30'])?->throttledUntil, 30), '503 with Retry-After: throttled');
-        $check($throttle(500, ['Retry-After' => '30'])?->isThrottled() === false && BlizzardApiClient::getThrottledUntil() === null, '500: not throttled');
+        $check($throttle(500, ['Retry-After' => '30'])?->isThrottled() === false && ApiThrottle::getEnd() === null, '500: not throttled');
         $endThrottle();
 
         // mehrere Anfragen: Fehler je Schlüssel statt des ersten; Drosselung hat Vorrang vor anderen Fehlern

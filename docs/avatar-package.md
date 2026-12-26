@@ -4,11 +4,23 @@ Eigenes WoltLab-Paket neben dem Stil (Rückmeldung des Projektverantwortlichen 2
 vermutlich am sinnvollsten“, Konzept „zu 3: ja, freigegeben“). Quelle `packages/avatars/`, Build
 `scripts/build-avatars.sh`, Ausgabe `dist/avatars/`.
 
-Stand: **1.1.0 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-09, Freigabe „Zu 1: ja“) und
+Stand: **1.1.1 (weniger Abfragen auf Profilseiten) gebaut und lokal getestet (2026-12-26, Abschnitt „Versionshinweise 1.1.1“).** Davor: **1.1.0 gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-09, Freigabe „Zu 1: ja“) und
 abgenommen (2026-12-09, „Ja, abgenommen“)**. 1.1.0 filtert die Klassen nach dem Volk direkt im Formular (Abschnitte „Versionshinweise 1.1.0“, „1.1.0 (lokal)“
 und „1.1.0 auf der Testinstanz“). Vorher: 1.0.0 abgenommen (2026-12-09, „Zu 2: ja“), Testinstanz Paket 13 auf 1.0.0 (Freigabe „Zu 1: ja“). Für die
 Darstellung der runden Medaillons gehört Stil **1.0.1** dazu. Die Abschnitte ab „Tests“ beschreiben frühere Versionen
 und bleiben als Nachweis stehen.
+
+## Versionshinweise 1.1.1 (2026-12-26)
+
+Etappe 9 (`docs/guild-plugins-open-items.md` O10), Befund K21.
+
+- Profilseiten zeigen „Besucher“, „Folgt“ und „Follower“ aus Listen ohne Optionswerte. Bis 1.1.0 las das Paket die Klasse dort je
+  Benutzer einzeln nach, bis zu 14 Abfragen je Seite. Jetzt liest es beim ersten Bedarf die Klassen aller Benutzer mit einer Angabe:
+  **1 statt 14 Abfragen** (gemessen mit 14 Besuchern, `tests/avatars/query-count-test.php`).
+- Grenze: Die eine Abfrage geht über alle Benutzer mit einer Klassen-Angabe, nicht nur über die der Seite. Das ist für ein Gildenforum
+  ausgelegt; bei Zehntausenden Benutzern wäre eine Eingrenzung nötig.
+- Bilder und Zuordnung unverändert. Paket 1 351 000 Byte, SHA-256 `7b16a94f16b08c6f1a4e751bae0ff96e61dd78eef0e9cd9184de240fee0b24a4`.
+- Tests: `listener-test.php` (28), `query-count-test.php` (17; mit 1.1.0 rot), neue Gruppe `avatars` in der CI.
 
 ## Versionshinweise 1.1.0 (2026-12-09)
 

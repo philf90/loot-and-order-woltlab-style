@@ -2,9 +2,7 @@
 
 namespace wcf\system\lootandorder;
 
-use wcf\system\registry\RegistryHandler;
 use wcf\system\WCF;
-use wcf\util\JSON;
 
 /**
  * 30-Tage-Regel für Charakterdaten (docs/guild-plugins-evaluation.md §2.6, Entscheidung 2026-12-09 „zu 2: ja“;
@@ -29,14 +27,18 @@ use wcf\util\JSON;
  * 2. Löschen: Charaktere, deren letzte erfolgreiche Aktualisierung älter als EXPIRE_AGE ist, samt Zuordnung. Läuft
  *    auch ohne API-Zugangsdaten und nach API-Fehlern, damit die Frist in jedem Fall gilt. Ab 0.8.0 ebenso
  *    Armory-Daten und lokal gespeicherte Armory-Bilder ohne neuen Abruf seit EXPIRE_AGE (CharacterArmory), ab 0.10.0
- *    Berufszeilen wie die Armory und Aufstiege älter als CharacterStore::LEVEL_UP_AGE.
+ *    Berufszeilen wie die Armory und Aufstiege älter als CharacterLevelUps::MAX_AGE.
  *
  * Der Status des letzten Laufs liegt in der Registry (nur Zeit, Ergebnis und Anzahlen, keine Charakterdaten).
+ *
+ * @method static array{time: int, result: string, checked: int, updated: int, notFound: int, idMismatch: int, invalid: int, expired: int, armoryExpired: int, message: string}|null getStatus()
  *
  * @license MIT
  */
 final class ProfileRefresh
 {
+    use TStoredStatus;
+
     public const REFRESH_AGE = 7 * 86400;
 
     public const RETRY_AFTER = 86400;
@@ -76,14 +78,7 @@ final class ProfileRefresh
     /** ab 0.22.0: Fehler der API beim letzten Versuch */
     public const STATUS_ERROR = 'error';
 
-    private const REGISTRY_PACKAGE = 'de.pf90.lootandorder.roster';
-
     private const REGISTRY_STATUS = 'profileRefresh';
-
-    /**
-     * Zuletzt gelesener bzw. geschriebener Status dieser Anfrage (siehe GuildRosterSync::$status).
-     */
-    private static ?array $status = null;
 
     /**
      * @param ?\Closure(string): ?array $fetchProfile Abruf eines Profils per Slug (null bei 404, BlizzardApiException
@@ -149,10 +144,10 @@ final class ProfileRefresh
             GuildMemberGroupSync::runSafely();
         }
         $armoryExpired = CharacterArmory::deleteExpired($time - self::EXPIRE_AGE);
-        // Aufstiege (ab 0.10.0) nach CharacterStore::LEVEL_UP_AGE; nicht im Status, keine Personendaten außer der ID
-        CharacterStore::deleteLevelUps($time - CharacterStore::LEVEL_UP_AGE);
+        // Aufstiege (ab 0.10.0) nach CharacterLevelUps::MAX_AGE; nicht im Status, keine Personendaten außer der ID
+        CharacterLevelUps::deleteExpired($time - CharacterLevelUps::MAX_AGE);
 
-        return self::saveStatus([
+        return self::storeStatus([
             'time' => $time,
             'result' => $result,
             'checked' => $counts['checked'],
@@ -210,33 +205,5 @@ final class ProfileRefresh
         $row = $statement->fetchArray();
 
         return ['due' => (int)$row['due'], 'expiringSoon' => (int)$row['expiringSoon']];
-    }
-
-    /**
-     * @return array{time: int, result: string, checked: int, updated: int, notFound: int, idMismatch: int,
-     *         invalid: int, expired: int, armoryExpired: int, message: string}|null
-     */
-    public static function getStatus(): ?array
-    {
-        if (self::$status !== null) {
-            return self::$status;
-        }
-
-        $value = RegistryHandler::getInstance()->get(self::REGISTRY_PACKAGE, self::REGISTRY_STATUS);
-        if ($value === null) {
-            return null;
-        }
-        $data = JSON::decode($value, true);
-        self::$status = \is_array($data) ? $data : null;
-
-        return self::$status;
-    }
-
-    private static function saveStatus(array $status): array
-    {
-        RegistryHandler::getInstance()->set(self::REGISTRY_PACKAGE, self::REGISTRY_STATUS, JSON::encode($status));
-        self::$status = $status;
-
-        return $status;
     }
 }

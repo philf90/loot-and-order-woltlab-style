@@ -8,6 +8,7 @@
 const { execFileSync } = require('child_process');
 const path = require('path');
 const { chromium } = require('playwright');
+const { battleNetLogo, logoOk } = require('../../scripts/testenv/battle-net-logo.cjs');
 
 const BASE = 'http://localhost';
 const WSC = process.argv[2];
@@ -47,7 +48,13 @@ const LIST = `${BASE}/index.php?loot-and-order-character-list/`;
 
   // Kennwort vor der Verknüpfung
   const connect = () => page.locator('.lootAndOrderBattleNet__actions a.buttonPrimary');
+  // Battle.net-Logo auf dem Knopf (Roster 0.26.1)
+  const logo = () => battleNetLogo(connect());
   await page.goto(LIST);
+  await page.waitForTimeout(300);
+  let state = await logo();
+  check('Knopf „Mit Battle.net verknüpfen“ mit Logo', logoOk(state, 'Mit Battle.net verknüpfen'), JSON.stringify(state));
+  await shot('verknuepfen');
   await connect().click();
   await page.waitForSelector('input[name=password]');
   check('Verknüpfen: Kennwortabfrage statt Weiterleitung', page.url().includes('reauthentication') && !oauth.length, page.url());
@@ -71,6 +78,15 @@ const LIST = `${BASE}/index.php?loot-and-order-character-list/`;
   helper('link', userID);
   helper('notify', userID);
   await page.goto(LIST);
+  await page.waitForTimeout(300);
+  state = await logo();
+  check('Knopf „Charaktere neu einlesen“ mit Logo', logoOk(state, 'Charaktere neu einlesen'), JSON.stringify(state));
+  await page.setViewportSize({ width: 320, height: 700 });
+  state = await logo();
+  check('Logo auch bei 320 px im Knopf', logoOk(state, 'Charaktere neu einlesen'), JSON.stringify(state));
+  await shot('neu-einlesen-320');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await shot('neu-einlesen');
   const disconnect = page.locator('#lootAndOrderBattleNetDisconnect button');
   await disconnect.click();
   const dialog = page.locator('dialog[open]');

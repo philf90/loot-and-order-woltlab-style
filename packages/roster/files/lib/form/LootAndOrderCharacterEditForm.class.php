@@ -12,9 +12,10 @@ use wcf\system\form\builder\field\SelectFormField;
 use wcf\system\form\builder\field\validation\FormFieldValidationError;
 use wcf\system\form\builder\field\validation\FormFieldValidator;
 use wcf\system\language\LanguageFactory;
+use wcf\system\lootandorder\CharacterSelection;
+use wcf\system\lootandorder\ArmoryImages;
 use wcf\system\lootandorder\ArmoryView;
 use wcf\system\lootandorder\CharacterArmory;
-use wcf\system\lootandorder\CharacterStore;
 use wcf\system\lootandorder\GameData;
 use wcf\system\menu\user\UserMenu;
 use wcf\system\request\LinkHandler;
@@ -171,7 +172,7 @@ class LootAndOrderCharacterEditForm extends AbstractFormBuilderForm
         $data = $this->form->getData()['data'] ?? [];
         $spec = $data['specializationID'] ?? null;
         $role = $data['role'] ?? null;
-        $saved = CharacterStore::setCharacterRole(
+        $saved = CharacterSelection::setCharacterRole(
             (int)WCF::getUser()->userID,
             $this->character->characterID,
             $spec !== null && $spec !== '' ? (int)$spec : null,
@@ -207,8 +208,8 @@ class LootAndOrderCharacterEditForm extends AbstractFormBuilderForm
             $roleMap[$specID] = GameData::roles($classID, $specID);
         }
 
-        $iconTimes = CharacterArmory::getImageTimes(
-            CharacterArmory::gameIconKeys([$classID], [$this->character->raceID])
+        $iconTimes = ArmoryImages::getTimes(
+            ArmoryImages::gameIconKeys([$classID], [$this->character->raceID])
         );
 
         WCF::getTPL()->assign([

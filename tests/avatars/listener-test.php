@@ -18,7 +18,14 @@ namespace wcf\system\option {
 namespace wcf\acp\form { class UserOptionAddForm { public static $availableOptionTypes = ['select', 'text']; public static $optionTypesUsingSelectOptions = ['select']; } class UserAddForm { public array $errorType = []; public \wcf\system\option\OptionHandler $optionHandler; public function __construct() { $this->optionHandler = new \wcf\system\option\OptionHandler; } } }
 namespace wcf\form { class RegisterForm extends \wcf\acp\form\UserAddForm {} }
 namespace wcf\system\exception { class NamedUserException extends \Exception {} }
-namespace wcf\system { class WCF { public static function getLanguage() { return new class { public function get($k) { return $k; } }; } } }
+namespace wcf\data\user { class User { public static ?int $optionID = 42; public static function getUserOptionID($n) { return $n === 'lootAndOrderClass' ? self::$optionID : null; } } }
+namespace wcf\system {
+    class WCF {
+        public static array $rows = []; public static array $queries = [];
+        public static function getLanguage() { return new class { public function get($k) { return $k; } }; }
+        public static function getDB() { return new class { public function prepare($sql) { WCF::$queries[] = $sql; return new class { private int $i = 0; public function execute(array $p = []) {} public function fetchArray() { return WCF::$rows[$this->i++] ?? false; } }; } }; }
+    }
+}
 namespace {
 $lib = rtrim($argv[1], '/');
 require $lib . '/system/lootandorder/CharacterRules.class.php';
@@ -40,9 +47,15 @@ $l = new L; $p = new wcf\data\user\UserProfile; $par = ['avatar' => null]; $l->e
 $check($par['avatar']->p === 'images/lootandorder/avatars/default.png', 'guest');
 $p->userID = 5; $p->opt = ['lootAndOrderRace' => 'troll', 'lootAndOrderClass' => 'priest']; $par = ['avatar' => null]; $l->execute($p, '', '', $par);
 $check($par['avatar']->p === 'images/lootandorder/avatars/priest.png', 'loaded options (race ignored)');
-$q = new wcf\data\user\UserProfile; $q->userID = 5; $full = new wcf\data\user\UserProfile; $full->opt = ['lootAndOrderClass' => 'warlock'];
-wcf\system\cache\runtime\UserProfileRuntimeCache::$o = $full; $par = ['avatar' => null]; $l->execute($q, '', '', $par);
-$check($par['avatar']->p === 'images/lootandorder/avatars/warlock.png', 'runtime cache fallback');
+$check(wcf\system\WCF::$queries === [], 'loaded options: no query');
+// Benutzer ohne Optionswerte (Besucherliste usw.): eine Abfrage für alle
+wcf\system\WCF::$rows = [['userID' => '5', 'class' => 'warlock'], ['userID' => '6', 'class' => 'mage']];
+$images = [];
+foreach ([5, 6, 7] as $id) {
+    $q = new wcf\data\user\UserProfile; $q->userID = $id; $par = ['avatar' => null]; $l->execute($q, '', '', $par); $images[] = basename($par['avatar']->p);
+}
+$check($images === ['warlock.png', 'mage.png', 'default.png'], 'partial profiles: ' . implode(' ', $images));
+$check(count(wcf\system\WCF::$queries) === 1 && str_contains(wcf\system\WCF::$queries[0], 'userOption42'), 'partial profiles: one query');
 $par = ['avatar' => 'other']; $l->execute($p, '', '', $par); $check($par['avatar'] === 'other', 'preset avatar kept');
 
 // Regeln: 28 erlaubte Kombinationen, 5 × 9 − 28 = 17 abgelehnte; ohne Angabe immer erlaubt

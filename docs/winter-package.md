@@ -6,7 +6,8 @@ Version zu generieren“), Vorschau als Artefakt „Winter für Loot & Order“ 
 mit Vorlage „Winterlich“ umsetzen, Zeitraum passt, Logo bleibt schneefrei“. Quelle `packages/winter/`, Build
 `scripts/build-winter.sh`, Ausgabe `dist/winter/`.
 
-Stand: **0.1.3 (Schneefall-Schalter nicht mehr über der Kopfleiste) gebaut und lokal getestet (2026-12-26, Abschnitt
+Stand: **0.1.4 (Winter auch bei bearbeitetem Stil, eindeutiger Schalter) gebaut und lokal getestet (2026-12-26, Abschnitt
+„Versionshinweise 0.1.4“).** Davor: **0.1.3 (Schneefall-Schalter nicht mehr über der Kopfleiste) gebaut und lokal getestet (2026-12-26, Abschnitt
 „Versionshinweise 0.1.3“) und auf der Testinstanz installiert; veröffentlicht am 2026-12-26 (PR #68,
 `releases/winter/0.1.3/`, Tag `winter-v0.1.3`, SHA-256 wie getestet). Auf der Zielseite
 installiert am 2026-12-26 (Abschnitt „0.1.3 auf der Zielseite“).** Davor: **0.1.2 veröffentlicht (2026-12-25, PR #61, `releases/winter/0.1.2/`, Tag `winter-v0.1.2`) und auf der Zielseite
@@ -25,7 +26,7 @@ installiert** (Abschnitt „0.1.2 auf der Zielseite“). Sichtprüfung durch den
 - **Einstellungen:** ACP → Konfiguration → Loot & Order → Winter: an/aus, erster und letzter Tag (TT.MM.).
 - **Nur im Stil „Loot & Order“** (Kennung `de.pf90.lootandorder.style`), nie im ACP und nie in anderen Stilen.
 - **Logo:** ohne Schneehaube und ohne Schleier. Einzelne Flocken fallen davor.
-- **Schalter „Schneefall aus“** im Kopfbild für Besucher, die Wahl speichert der Browser (localStorage
+- **Schalter „Schnee ausschalten“** (bis 0.1.3 „Schneefall aus“) im Kopfbild für Besucher, die Wahl speichert der Browser (localStorage
   `loWinterSnow`). Grund: WCAG 2.2.2 verlangt für Bewegung, die von selbst startet und länger als 5 Sekunden läuft,
   eine Möglichkeit zum Anhalten.
 - **„Weniger Bewegung“** (prefers-reduced-motion): kein Schneefall, die Hauben bleiben.
@@ -122,6 +123,21 @@ Freigabe des Inhabers (2026-12-24, wörtlich): „Ja, auf der Zielseite installi
   Beitrag, der Kopf ist weggescrollt und der Schneefall pausiert wie vorgesehen. Nachgeprüft: nach dem Zurückscrollen und
   beim direkten Aufruf des Themas schneit es, bei beiden Breiten.
 - Profilseite im Bild geprüft: nur noch eine Schneekante, am oberen Rahmen.
+
+## Versionshinweise 0.1.4 (2026-12-26)
+
+Etappe 9 (`docs/guild-plugins-open-items.md` O10), Befunde K22 und K23.
+
+- **Winter bleibt bei bearbeitetem Stil:** Gibt ein Administrator den Stil im ACP zum Bearbeiten frei, leert der Core die Paketkennung
+  (`StyleAction::markAsTainted()`), und nach dem nächsten Speichern verschwand der Schnee. Jetzt gilt zusätzlich das Kennzeichen
+  `$lo-version:` im SCSS des Stils (seit Stil 1.0.1). Es bleibt auch in einer Kopie erhalten. Andere Stile zeigen weiter keinen Schnee.
+- **Schalter eindeutig:** „Schnee ausschalten“ und „Schnee einschalten“ statt „Schneefall aus“ und „Schneefall an“. Englisch
+  unverändert („Stop snowfall“, „Start snowfall“).
+- **Handy:** Der Schnee beginnt unter der festen Kopfleiste. Der Schalter ist schmaler und bis 409 px zweizeilig, damit er neben dem
+  Logo liegt.
+- Der Stil darf die Variable `$lo-version` nicht umbenennen; `winter-handler-test.php` prüft das beim Build gegen `src/scss/`.
+- Paket 10 393 Byte, SHA-256 `6cba9d8ccd50bc34259148d79f3cc60a85ee91a8de95f898b99cea005959d657`.
+- Tests: `winter-handler-test.php` (7), `e2e-local.cjs` (66), neu `tainted-style-test.php` (4; mit 0.1.3 rot), `winter-install`.
 
 ## Versionshinweise 0.1.3 (2026-12-26)
 

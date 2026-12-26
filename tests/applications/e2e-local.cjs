@@ -9,6 +9,7 @@ const net = require('net');
 const { execFileSync } = require('child_process');
 const { chromium, devices } = require('playwright');
 const { acpLogin } = require('../../scripts/testenv/acp-login.cjs');
+const { battleNetLogo, logoOk } = require('../../scripts/testenv/battle-net-logo.cjs');
 
 const WSC = process.argv[2] || '/var/www/wsc';
 const BASE = (process.argv[3] || 'http://localhost').replace(/\/$/, '');
@@ -30,6 +31,8 @@ const showsTime = (page, time) => page.locator('woltlab-core-date-time').evaluat
   (list, want) => list.some((e) => Math.abs(new Date(e.getAttribute('date')).getTime() - want) < 120000), time);
 const STATUS = `${BASE}/index.php?loot-and-order-application-status/`;
 const submit = async (page, button) => {
+  // wie in acp-login.cjs: erst absenden, wenn der Core das XSRF-Token eingetragen hat
+  await page.waitForFunction(() => [...document.querySelectorAll('form input[name=t]')].every((e) => e.value !== ''));
   await Promise.all([page.waitForNavigation({ waitUntil: 'load' }), button.click()]);
   // Bestätigungsseite des Core mit verzögerter Weiterleitung: gleich folgen, sonst unterbricht sie einen späteren Aufruf
   const refresh = page.locator('meta[http-equiv=refresh]');
@@ -151,6 +154,9 @@ const shot = async (page, name) => { if (process.env.E2E_SHOTS) await page.scree
     return Math.round(button.getBoundingClientRect().top - text.getBoundingClientRect().bottom);
   });
   check('distance between text and button', gap >= 15 && gap <= 24, `${gap} px`);
+  // ab 0.7.1: Battle.net-Logo auf dem Anmeldeknopf
+  const logo = await battleNetLogo(p3.locator('.formSubmit a.buttonPrimary'));
+  check('login button with Battle.net logo', logoOk(logo, 'Mit Battle.net anmelden'), JSON.stringify(logo));
 
   // ---- geheimer Link in einem anderen Browser ----
   const other = await context('other');

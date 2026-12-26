@@ -17,6 +17,8 @@ use wcf\system\background\job\LootAndOrderApplicationArmoryBackgroundJob;
 use wcf\system\comment\manager\LootAndOrderApplicationCommentManager;
 use wcf\system\event\EventHandler;
 use wcf\system\exception\NamedUserException;
+use wcf\system\lootandorder\application\ApplicationNotifications;
+use wcf\system\lootandorder\application\ApplicationDeletion;
 use wcf\system\lootandorder\application\ApplicationAccess;
 use wcf\system\lootandorder\application\ApplicationArmory;
 use wcf\system\lootandorder\application\ApplicationMaintenance;
@@ -102,7 +104,7 @@ try {
            JOIN wcf1_object_type t ON t.objectTypeID = e.objectTypeID
           WHERE t.objectType = ? AND e.eventName = ? AND n.userID = ? AND n.objectID = ?"
             . ($openOnly ? ' AND n.confirmTime = 0' : ''),
-        [ApplicationService::NOTIFICATION_OBJECT_TYPE, $event, $userID, $applicationID]
+        [ApplicationNotifications::OBJECT_TYPE, $event, $userID, $applicationID]
     );
     $open = static function (int $userID, Application $application) use ($as): void {
         $as($userID);
@@ -212,15 +214,15 @@ try {
     };
     foreach (['new' => 0, 'review' => 0, 'accepted' => TIME_NOW - $day] as $status => $decisionTime) {
         $a = $setStatus($create(110), $status, $decisionTime);
-        $check($a->getReapplyTime() === 0 && ApplicationService::delete([$a->applicationID]) === 1, "A2: {$status} deleted");
-        $check(ApplicationService::getReapplyTime($a->accountHash) === 0, "A2: no waiting period after {$status}");
+        $check($a->getReapplyTime() === 0 && ApplicationDeletion::delete([$a->applicationID]) === 1, "A2: {$status} deleted");
+        $check(ApplicationDeletion::getReapplyTime($a->accountHash) === 0, "A2: no waiting period after {$status}");
     }
     $a = $setStatus($create(110), 'rejected', TIME_NOW - 10 * $day);
     $hash = $a->accountHash;
     $check($a->getReapplyTime() === TIME_NOW + 20 * $day, 'A2: date shown before withdrawing');
     // veraltetes Objekt: Beim Laden war die Bewerbung noch offen
-    ApplicationService::delete([$a->applicationID]);
-    $check(ApplicationService::findByAccountHash($hash) === null && ApplicationService::getReapplyTime($hash) === TIME_NOW + 20 * $day, 'A2: rejected and withdrawn: 30 days after the rejection');
+    ApplicationDeletion::delete([$a->applicationID]);
+    $check(ApplicationService::findByAccountHash($hash) === null && ApplicationDeletion::getReapplyTime($hash) === TIME_NOW + 20 * $day, 'A2: rejected and withdrawn: 30 days after the rejection');
     $columns = $db->prepare("SELECT * FROM wcf1_lootandorder_application_block WHERE accountHash = ?");
     $columns->execute([$hash]);
     $check($columns->fetchSingleRow() == ['accountHash' => $hash, 'rejectedTime' => TIME_NOW - 10 * $day], 'A2: only the hash and the date remain');
@@ -230,7 +232,7 @@ try {
     $check((int)$scalar("SELECT COUNT(*) FROM wcf1_lootandorder_application_block WHERE accountHash = ?", [$hash]) === 0, 'A2: removed after the waiting period');
     $a = $setStatus($create(111), 'rejected', TIME_NOW - 31 * $day);
     ApplicationMaintenance::run($fetch);
-    $check(!(new Application($a->applicationID))->applicationID && ApplicationService::getReapplyTime($a->accountHash) === 0, 'A2: no waiting period after the regular deletion');
+    $check(!(new Application($a->applicationID))->applicationID && ApplicationDeletion::getReapplyTime($a->accountHash) === 0, 'A2: no waiting period after the regular deletion');
 
     // ---- A1/A2: Rückkehr von Battle.net (processUser() ohne Anfrage an Blizzard) ----
     $as(0);
@@ -252,7 +254,7 @@ try {
     $check($issued['applicationID'] === $a->applicationID && ApplicationService::findByToken($issued['token'])?->applicationID === $a->applicationID, 'A1: lost link: new link is shown');
     $check(ApplicationService::findByToken($oldToken) === null && ApplicationAccess::isGranted(new Application($a->applicationID)), 'A1: lost link: old link invalid, access granted');
     $a = $setStatus($a, 'rejected', TIME_NOW - 5 * $day);
-    ApplicationService::delete([$a->applicationID]);
+    ApplicationDeletion::delete([$a->applicationID]);
     WCF::getSession()->unregister(ApplicationService::SESSION_SELECTION);
     $message = $return($a->accountHash);
     $check(str_contains($message, 'woltlab-core-date-time') && WCF::getSession()->getVar(ApplicationService::SESSION_SELECTION) === null, 'A2: no character selection during the waiting period');
@@ -301,17 +303,17 @@ try {
     $manager->updateCounter($a->applicationID, -1);
     $check((int)(new Application($a->applicationID))->lastActivity === 5 && $count($otherID, $a->applicationID, 'comment', false) === 1, 'K11: deleting a comment is no activity');
 
-    ApplicationService::logDeletion($a);
-    $entry = ApplicationService::getDeletions()[0];
+    ApplicationDeletion::log($a);
+    $entry = ApplicationDeletion::getLog()[0];
     $check(
         (int)$entry['applicationID'] === $a->applicationID && $entry['status'] === 'new' && (int)$entry['userID'] === 1
             && $entry['username'] === 'TestAdmin' && (int)$entry['time'] === TIME_NOW,
         'K11: deletion with person and time'
     );
-    ApplicationService::deleteExpiredRecords(TIME_NOW + 90 * $day);
-    $check(count(ApplicationService::getDeletions()) === 1, 'K11: deletion visible for 90 days');
-    ApplicationService::deleteExpiredRecords(TIME_NOW + 90 * $day + 1);
-    $check(ApplicationService::getDeletions() === [], 'K11: entry deleted after 90 days');
+    ApplicationDeletion::deleteExpiredRecords(TIME_NOW + 90 * $day);
+    $check(count(ApplicationDeletion::getLog()) === 1, 'K11: deletion visible for 90 days');
+    ApplicationDeletion::deleteExpiredRecords(TIME_NOW + 90 * $day + 1);
+    $check(ApplicationDeletion::getLog() === [], 'K11: entry deleted after 90 days');
 } finally {
     $db->rollBackTransaction();
     // vorgemerkte Zwischenspeicher der zurückgerollten Testbenutzer verwerfen; der Core schriebe sie sonst am Ende

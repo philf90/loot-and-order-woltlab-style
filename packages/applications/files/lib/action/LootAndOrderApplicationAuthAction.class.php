@@ -2,7 +2,6 @@
 
 namespace wcf\action;
 
-use GuzzleHttp\Psr7\Request;
 use Laminas\Diactoros\Response\RedirectResponse;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -11,22 +10,22 @@ use wcf\form\LootAndOrderApplicationForm;
 use wcf\form\LootAndOrderApplicationStatusForm;
 use wcf\system\exception\NamedUserException;
 use wcf\system\exception\PermissionDeniedException;
+use wcf\system\lootandorder\application\ApplicationDeletion;
 use wcf\system\lootandorder\application\ApplicationRules;
 use wcf\system\lootandorder\application\ApplicationService;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterData;
+use wcf\system\lootandorder\TBattleNetOauth;
 use wcf\system\request\LinkHandler;
-use wcf\system\user\authentication\oauth\Success as OAuth2Success;
 use wcf\system\user\authentication\oauth\User as OauthUser;
 use wcf\system\WCF;
 use wcf\util\HtmlString;
-use wcf\util\JSON;
 
 /**
  * Battle.net-Anmeldung für die Bewerbung, ohne Benutzerkonto (docs/application-concept.md §6.1, E2, E11).
  *
- * Ablauf wie die Verknüpfung im Roster-Paket (LootAndOrderBattleNetAction, Scope `openid wow.profile`, `state`-Prüfung
- * der Core-Basisklasse), aber auch für Gäste und ohne Speichern einer Verknüpfung:
+ * Ablauf wie die Verknüpfung im Roster-Paket (gemeinsamer Anmeldebaustein TBattleNetOauth, ab 0.7.0), aber auch für Gäste
+ * und ohne Speichern einer Verknüpfung:
  * 1. `/oauth/userinfo` → Konto-ID; gespeichert wird später nur ihr HMAC (ApplicationService::hashAccount()).
  * 2. Gibt es zu diesem Konto schon eine Bewerbung, wird ein neuer Link ausgestellt (der alte ist damit ungültig) und
  *    der Bewerber landet auf seiner Statusseite. Eine Bewerbung je Konto (E11). Ist sie schon in ein Benutzerkonto
@@ -43,6 +42,8 @@ use wcf\util\JSON;
  */
 final class LootAndOrderApplicationAuthAction extends AbstractOauth2AuthAction
 {
+    use TBattleNetOauth;
+
     #[\Override]
     public function handle(ServerRequestInterface $request): ResponseInterface
     {
@@ -54,45 +55,9 @@ final class LootAndOrderApplicationAuthAction extends AbstractOauth2AuthAction
     }
 
     #[\Override]
-    protected function getTokenEndpoint(): string
-    {
-        return BlizzardApiClient::getOauthTokenUrl();
-    }
-
-    #[\Override]
-    protected function getAuthorizeUrl(): string
-    {
-        return BlizzardApiClient::getOauthAuthorizeUrl();
-    }
-
-    #[\Override]
-    protected function getClientId(): string
-    {
-        return BlizzardApiClient::getClientId();
-    }
-
-    #[\Override]
-    protected function getClientSecret(): string
-    {
-        return BlizzardApiClient::getClientSecret();
-    }
-
-    #[\Override]
-    protected function getScope(): string
-    {
-        return 'openid wow.profile';
-    }
-
-    #[\Override]
     protected function getCallbackUrl(): string
     {
         return LinkHandler::getInstance()->getControllerLink(self::class);
-    }
-
-    #[\Override]
-    protected function supportsState(): bool
-    {
-        return true;
     }
 
     #[\Override]
@@ -101,62 +66,17 @@ final class LootAndOrderApplicationAuthAction extends AbstractOauth2AuthAction
         return 'lootAndOrderApplication';
     }
 
-    /**
-     * Wie LootAndOrderBattleNetAction: Client-Authentifizierung per HTTP-Basic (Blizzard-Dokumentation).
-     */
-    #[\Override]
-    protected function getAccessToken(OAuth2Success $auth2Success): array
-    {
-        $payload = [
-            'grant_type' => 'authorization_code',
-            'redirect_uri' => $this->getCallbackUrl(),
-            'code' => $auth2Success->code,
-        ];
-
-        $request = new Request('POST', $this->getTokenEndpoint(), [
-            'Accept' => 'application/json',
-            'Authorization' => 'Basic ' . \base64_encode($this->getClientId() . ':' . $this->getClientSecret()),
-            'Content-Type' => 'application/x-www-form-urlencoded',
-        ], \http_build_query($payload, '', '&', \PHP_QUERY_RFC1738));
-
-        try {
-            $response = $this->getHttpClient()->send($request);
-        } finally {
-            $this->validateState($auth2Success);
-        }
-
-        try {
-            $parsed = JSON::decode((string)$response->getBody());
-        } catch (\Throwable) {
-            // ohne Vorgänger: Meldung und Aufrufkette des Core enthalten den Anfang der Antwort und damit das Token
-            throw new \Exception('Access token response is not valid JSON.');
-        }
-        if (!empty($parsed['error'])) {
-            throw new \Exception(\sprintf("Access token response indicates an error: '%s'", $parsed['error']));
-        }
-        if (empty($parsed['access_token'])) {
-            throw new \Exception("Access token response does not have the 'access_token' key.");
-        }
-
-        return $parsed;
-    }
-
     #[\Override]
     protected function getUser(#[\SensitiveParameter] array $accessToken): OauthUser
     {
-        $client = new BlizzardApiClient();
-        $userInfo = $client->getUserInfo($accessToken['access_token']);
-
-        $accountID = $userInfo['sub'] ?? ($userInfo['id'] ?? null);
-        if (!\is_scalar($accountID) || (string)$accountID === '') {
-            throw new \Exception('Battle.net userinfo without account id');
-        }
-
-        $accountHash = ApplicationService::hashAccount((string)$accountID);
+        $client = $this->getApiClient();
+        $accountHash = ApplicationService::hashAccount(
+            self::getAccountID($client->getUserInfo($accessToken['access_token']))
+        );
         $characters = [];
         if (
             ApplicationService::findByAccountHash($accountHash) === null
-            && ApplicationService::getReapplyTime($accountHash) === 0
+            && ApplicationDeletion::getReapplyTime($accountHash) === 0
         ) {
             $guild = $client->getGuild(BlizzardApiClient::getGuildSlug());
             $faction = \is_string($guild['faction']['type'] ?? null) ? $guild['faction']['type'] : '';
@@ -166,6 +86,7 @@ final class LootAndOrderApplicationAuthAction extends AbstractOauth2AuthAction
                 ));
             }
 
+            // nicht readAccountProfile(): Der Aufbau der Antwort gehört nur bei Mitgliedern in die ACP-Übersicht
             $accountProfile = $client->getUserAccountProfile($accessToken['access_token']);
             $all = $accountProfile === null ? [] : CharacterData::fromAccountProfile($accountProfile);
             $characters = ApplicationRules::filterByFaction($all, $faction);
@@ -210,7 +131,7 @@ final class LootAndOrderApplicationAuthAction extends AbstractOauth2AuthAction
         }
 
         // Wartezeit nach einer Ablehnung (F4, ab 0.4.0)
-        $reapplyTime = ApplicationService::getReapplyTime($accountHash);
+        $reapplyTime = ApplicationDeletion::getReapplyTime($accountHash);
         if ($reapplyTime !== 0) {
             WCF::getSession()->unregister(ApplicationService::SESSION_SELECTION);
             throw new NamedUserException(HtmlString::fromSafeHtml(WCF::getLanguage()->getDynamicVariable(

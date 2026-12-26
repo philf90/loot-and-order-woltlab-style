@@ -36,7 +36,7 @@ final class ArmoryView
      * Template-Variablen für __lootAndOrderArmoryDoll und __lootAndOrderArmoryPanels (ohne Avatar und Ganzkörperbild,
      * deren Adressen je nach Speicherort der Aufrufer setzt).
      *
-     * @param array<string, int> $imageTimes Zeitpunkte der gespeicherten Bilder (CharacterArmory::getImageTimes())
+     * @param array<string, int> $imageTimes Zeitpunkte der gespeicherten Bilder (ArmoryImages::getTimes())
      * Ab 0.20.0 `talentTrees`: die Talentbäume aus `$data['talents']` mit `iconUrl` (Symbol der Spezialisierung oder
      * null, auch für gespeicherte Stände ohne `id`).
      *
@@ -76,8 +76,8 @@ final class ArmoryView
         if ($specializationID === null || !GameData::isSpecialization($specializationID)) {
             return null;
         }
-        self::$specializationIconTimes ??= CharacterArmory::getImageTimes(
-            CharacterArmory::gameIconKeys([], [], GameData::allSpecializationIDs())
+        self::$specializationIconTimes ??= ArmoryImages::getTimes(
+            ArmoryImages::gameIconKeys([], [], GameData::allSpecializationIDs())
         );
 
         return self::imageUrl('spec-' . $specializationID, self::$specializationIconTimes);
@@ -88,8 +88,8 @@ final class ArmoryView
      */
     public static function professionIconUrl(int $professionID): ?string
     {
-        self::$professionIconTimes ??= CharacterArmory::getImageTimes(
-            CharacterArmory::gameIconKeys([], [], [], GameData::PROFESSIONS)
+        self::$professionIconTimes ??= ArmoryImages::getTimes(
+            ArmoryImages::gameIconKeys([], [], [], GameData::PROFESSIONS)
         );
 
         return self::imageUrl('prof-' . $professionID, self::$professionIconTimes);

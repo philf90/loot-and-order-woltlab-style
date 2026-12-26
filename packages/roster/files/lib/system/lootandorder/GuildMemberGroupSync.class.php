@@ -4,9 +4,7 @@ namespace wcf\system\lootandorder;
 
 use wcf\data\user\group\UserGroup;
 use wcf\data\user\UserAction;
-use wcf\system\registry\RegistryHandler;
 use wcf\system\WCF;
-use wcf\util\JSON;
 
 /**
  * Weist die Gruppe für Gildenmitglieder (Option `lootandorder_guild_member_group`, ab 0.15.0) zu und entzieht sie
@@ -24,10 +22,14 @@ use wcf\util\JSON;
  * Charakter zuordnen und Zuordnung entfernen (ACP), ProfileRefresh nach gelöschten Charakteren. Der Status des letzten
  * Abgleichs liegt in der Registry (nur Zeit, Ergebnis, Gruppe und Anzahlen, keine Benutzer).
  *
+ * @method static array{time: int, result: string, groupID: int, members: int, added: int, removed: int}|null getStatus()
+ *
  * @license MIT
  */
 final class GuildMemberGroupSync
 {
+    use TStoredStatus;
+
     public const RESULT_OK = 'ok';
 
     public const RESULT_DISABLED = 'disabled';
@@ -44,14 +46,7 @@ final class GuildMemberGroupSync
 
     public const NOT_ELIGIBLE_RIGHTS = 'rights';
 
-    private const REGISTRY_PACKAGE = 'de.pf90.lootandorder.roster';
-
     private const REGISTRY_STATUS = 'guildMemberGroup';
-
-    /**
-     * Zuletzt gelesener bzw. geschriebener Status dieser Anfrage (wie GuildRosterSync::$status).
-     */
-    private static ?array $status = null;
 
     private function __construct()
     {
@@ -207,25 +202,6 @@ final class GuildMemberGroupSync
         }
     }
 
-    /**
-     * @return array{time: int, result: string, groupID: int, members: int, added: int, removed: int}|null
-     */
-    public static function getStatus(): ?array
-    {
-        if (self::$status !== null) {
-            return self::$status;
-        }
-
-        $value = RegistryHandler::getInstance()->get(self::REGISTRY_PACKAGE, self::REGISTRY_STATUS);
-        if ($value === null) {
-            return null;
-        }
-        $data = JSON::decode($value, true);
-        self::$status = \is_array($data) ? $data : null;
-
-        return self::$status;
-    }
-
     private static function saveStatus(
         string $result,
         int $groupID,
@@ -242,9 +218,7 @@ final class GuildMemberGroupSync
             'added' => $added,
             'removed' => $removed,
         ];
-        RegistryHandler::getInstance()->set(self::REGISTRY_PACKAGE, self::REGISTRY_STATUS, JSON::encode($status));
-        self::$status = $status;
 
-        return $status;
+        return self::storeStatus($status);
     }
 }

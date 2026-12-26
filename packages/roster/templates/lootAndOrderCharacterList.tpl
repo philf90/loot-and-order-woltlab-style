@@ -37,7 +37,7 @@
 		<woltlab-core-notice type="info">{lang}wcf.lootandorder.battlenet.notConfigured{/lang}</woltlab-core-notice>
 	{else}
 		<div class="formSubmit lootAndOrderBattleNet__actions">
-			<a href="{$connectLink}" class="button buttonPrimary">{if $hasAccount}{lang}wcf.lootandorder.battlenet.refresh{/lang}{else}{lang}wcf.lootandorder.battlenet.connect{/lang}{/if}</a>
+			<a href="{$connectLink}" class="button buttonPrimary">{icon size=24 name='battle-net' type='brand'} <span>{if $hasAccount}{lang}wcf.lootandorder.battlenet.refresh{/lang}{else}{lang}wcf.lootandorder.battlenet.connect{/lang}{/if}</span></a>
 			{if $hasAccount}
 				<form method="post" action="{$disconnectLink}" class="lootAndOrderBattleNet__disconnect" id="lootAndOrderBattleNetDisconnect">
 					<button type="button" class="button">{lang}wcf.lootandorder.battlenet.disconnect{/lang}</button>

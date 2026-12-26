@@ -7,6 +7,7 @@ use wcf\page\LootAndOrderApplicationListPage;
 use wcf\system\exception\IllegalLinkException;
 use wcf\system\exception\NamedUserException;
 use wcf\system\exception\PermissionDeniedException;
+use wcf\system\lootandorder\application\ApplicationDeletion;
 use wcf\system\lootandorder\application\ApplicationRules;
 use wcf\system\lootandorder\application\ApplicationService;
 use wcf\system\request\LinkHandler;
@@ -86,8 +87,8 @@ final class LootAndOrderApplicationManageAction extends AbstractSecureAction
                 if (empty($_POST['confirm'])) {
                     $this->fail('wcf.lootandorder.application.error.confirm');
                 }
-                if (ApplicationService::delete([$application->applicationID]) !== 0) {
-                    ApplicationService::logDeletion($application);
+                if (ApplicationDeletion::delete([$application->applicationID]) !== 0) {
+                    ApplicationDeletion::log($application);
                 }
                 $redirect = LinkHandler::getInstance()->getControllerLink(LootAndOrderApplicationListPage::class);
                 $result = 'deleted';

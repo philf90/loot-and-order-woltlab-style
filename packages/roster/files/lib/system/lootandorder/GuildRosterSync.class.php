@@ -2,9 +2,7 @@
 
 namespace wcf\system\lootandorder;
 
-use wcf\system\registry\RegistryHandler;
 use wcf\system\WCF;
-use wcf\util\JSON;
 
 /**
  * Gleicht die Gildenzugehörigkeit mit dem Gilden-Roster der Blizzard-API ab (Cronjob, nach jeder
@@ -22,13 +20,19 @@ use wcf\util\JSON;
  * Der Status des letzten Abrufs liegt in der Registry (keine Charakterdaten, nur Zeit, Ergebnis und Anzahl).
  *
  * Seit 0.9.0 holt ein erfolgreicher Abruf fehlende oder veraltete Klassen- und Volks-Symbole der Gildenmitglieder
- * (CharacterArmory::storeGameIcons(), für das Gilden-Roster), ab 0.20.0 auch die Spezialisierungs-Symbole, ab 0.25.0
+ * (ArmoryImages::storeGameIcons(), für das Gilden-Roster), ab 0.20.0 auch die Spezialisierungs-Symbole, ab 0.25.0
  * die Berufs-Symbole; ein Fehler dabei wird protokolliert und ändert den Status nicht.
+ *
+ * `missing`, `pending` und `guild` im Status gibt es ab 0.21.0; ein älterer gespeicherter Status hat sie nicht.
+ *
+ * @method static array{time: int, result: string, members: int, removed: int, missing?: int, pending?: int, guild?: string, lastSuccess: int, message: string}|null getStatus()
  *
  * @license MIT
  */
 final class GuildRosterSync
 {
+    use TStoredStatus;
+
     public const RESULT_OK = 'ok';
 
     /** ab 0.21.0: Mehr als die Hälfte fehlt; vorhandene Mitglieder aktualisiert, niemand entfernt. */
@@ -44,16 +48,7 @@ final class GuildRosterSync
 
     public const RESULT_NOT_CONFIGURED = 'notConfigured';
 
-    private const REGISTRY_PACKAGE = 'de.pf90.lootandorder.roster';
-
     private const REGISTRY_STATUS = 'guildSync';
-
-    /**
-     * Zuletzt gelesener bzw. geschriebener Status dieser Anfrage. Nötig, weil RegistryHandler::set() den eigenen
-     * Cache nicht aktualisiert, solange für das Paket noch kein Registry-Eintrag geladen war (Core 6.2.9), und erst
-     * beim Beenden der Anfrage schreibt.
-     */
-    private static ?array $status = null;
 
     /**
      * Ruft das Roster ab und wendet es an. Fehler der API werden als Status gespeichert, nicht geworfen.
@@ -110,7 +105,7 @@ final class GuildRosterSync
                 $raceIDs[] = (int)$row['raceID'];
             }
             if ($classIDs !== []) {
-                (new CharacterArmory($client))->storeGameIcons(
+                ArmoryImages::storeGameIcons(
                     $client,
                     $classIDs,
                     $raceIDs,
@@ -165,28 +160,6 @@ final class GuildRosterSync
     }
 
     /**
-     * `missing`, `pending` und `guild` gibt es ab 0.21.0; ein älterer gespeicherter Status hat sie nicht.
-     *
-     * @return array{time: int, result: string, members: int, removed: int, missing?: int, pending?: int,
-     *         guild?: string, lastSuccess: int, message: string}|null
-     */
-    public static function getStatus(): ?array
-    {
-        if (self::$status !== null) {
-            return self::$status;
-        }
-
-        $value = RegistryHandler::getInstance()->get(self::REGISTRY_PACKAGE, self::REGISTRY_STATUS);
-        if ($value === null) {
-            return null;
-        }
-        $data = JSON::decode($value, true);
-        self::$status = \is_array($data) ? $data : null;
-
-        return self::$status;
-    }
-
-    /**
      * Ob die Gildenzugehörigkeit schon einmal erfolgreich abgeglichen wurde (sonst ist „nicht in der Gilde“ unbekannt).
      */
     public static function hasSucceeded(): bool
@@ -218,9 +191,7 @@ final class GuildRosterSync
             // Ausnahmetext enthält nur Methode, URL ohne Query und HTTP-Status (BlizzardApiClient::request())
             'message' => \mb_substr($message, 0, 300),
         ];
-        RegistryHandler::getInstance()->set(self::REGISTRY_PACKAGE, self::REGISTRY_STATUS, JSON::encode($status));
-        self::$status = $status;
 
-        return $status;
+        return self::storeStatus($status);
     }
 }

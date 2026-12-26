@@ -5,8 +5,11 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.25.0 (Berufs-Symbole, Höchststufe hervorgehoben) lokal getestet und auf der Testinstanz installiert (2026-12-26; Abschnitt
-„Versionshinweise 0.25.0“), mit Etappe 8 abgenommen am 2026-12-26 („Ja“).** Davor: **0.24.0 (Etappe 8: Karten auf dem Handy, größere Namenslinks, Druck) lokal getestet und auf der Testinstanz installiert (2026-12-26;
+Stand: **0.26.1 (Battle.net-Logo auf dem Knopf unter „Meine Charaktere“) gebaut und lokal getestet (2026-12-26).** Davor:
+**0.26.0 (Code aufgeteilt, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt „Versionshinweise
+0.26.0“).** Davor: **0.25.0 (Berufs-Symbole, Höchststufe hervorgehoben) lokal getestet und auf der Testinstanz installiert (2026-12-26; Abschnitt
+„Versionshinweise 0.25.0“), mit Etappe 8 abgenommen am 2026-12-26 („Ja“) und
+veröffentlicht am selben Tag (PR #72, Release-Commit `5f78ead`, Tag `roster-v0.25.0`).** Davor: **0.24.0 (Etappe 8: Karten auf dem Handy, größere Namenslinks, Druck) lokal getestet und auf der Testinstanz installiert (2026-12-26;
 Abschnitt „Versionshinweise 0.24.0“); nicht veröffentlicht.** Davor: **0.23.0 (Etappe 7: Export persönlicher Daten, Zusammenführen von Konten) gebaut und lokal getestet (2026-12-26; Abschnitte
 „Versionshinweise 0.23.0“ und „Tests Etappe 7“) und auf der Testinstanz installiert (Abschnitt „Etappe 7 auf der
 Testinstanz“); abgenommen am 2026-12-26 („Etappe 7 abgenommen, PR öffnen, mergen und auf Zielseite installieren“), veröffentlicht (PR #71,
@@ -147,6 +150,30 @@ Entscheidungen des Projektverantwortlichen vom 2026-12-09 zu den offenen Punkten
   unverändert (Gäste nein); die Freigabe erfolgt im ACP über das Gruppenrecht.
 - Offiziersrechte: „Offiziere werden später im Zielsystem korrekt eingerichtet“. Auf der Testinstanz werden sie
   nicht vergeben.
+
+## Etappe 9 auf der Testinstanz (2026-12-26)
+
+Freigabe „Ja“ für Avatare 1.1.1, Trophäen 0.1.1, Winter 0.1.4, Roster 0.26.0 und Bewerbungen 0.7.0 in dieser Reihenfolge. Prüfsummen
+gleich mit dem Prüflauf 51998408682. Zeiten in UTC.
+
+| Zeit | Schritt | Ergebnis |
+|---|---|---|
+| 20:02–20:10 | Avatare, Trophäen, Winter | je `step=success`, keine Seitenfehler |
+| 20:10–20:11:56 | Roster 0.26.0, erster Versuch | nach 90 % **HTTP 503**, abgebrochen; Bewerbungen nicht begonnen |
+| 20:12–20:14 | nur lesend geprüft | Seiten 200, Fehlerprotokoll leer, Paketliste Roster 0.25.0 |
+| 20:14:56–20:17:06 | Roster 0.26.0, zweiter Versuch | `step=success`, Paketliste 0.26.0 |
+| 20:17:26–20:19:38 | Bewerbungen 0.7.0 | `step=success`, Paketliste 0.7.0 |
+| 20:20 | Nachkontrolle, nur lesend | 31 Seitenaufrufe (Administrator 390 und 1440 px, Gast 360 px): 200, keine Überbreite, keine defekten Bilder, keine Skriptfehler; Fehlerprotokoll leer; Bewerbung leitet mit unveränderter Rücksprungadresse und `openid wow.profile` zu Battle.net weiter (Weiterleitung nicht aufgerufen) |
+
+- **Roster 0.26.1 und Bewerbungen 0.7.1** (Battle.net-Logo; Freigabe „Ja und ja“, Installation bei grünem Prüflauf 52005701315, 23/23,
+  Prüfsummen gleich): 20:57:57–21:00:09 und 21:00:29–21:02:41 UTC, je `step=success`, kein Abbruch. Danach nur lesend: Logo auf beiden
+  Knöpfen bei 390 und 1280 px, 31 Seitenaufrufe ohne Befund, Fehlerprotokoll leer.
+- **Inhaber:** Bewerbung mit Battle.net-Anmeldung im privaten Fenster, neue Verknüpfung unter „Meine Charaktere“ und Schnee-Knopf auf dem
+  iPhone geprüft („Die Prüfungen zu 1, 2 und 3 sind alle erfolgreich“, 2026-12-26).
+- **Zum Abbruch:** Bei 90 % sind alle Anweisungen des Pakets ausgeführt; offen waren Versionsnummer und Aufräumen. Lokal nachgestellt (503 an
+  derselben Stelle): Das erneute Update führt zu 0.26.0, danach Bewerbungen zu 0.7.0, die Plugin-Tabellen bleiben gleich.
+- Die Ursache des 503 ist ohne Serverprotokolle nicht feststellbar (wie am 2026-12-09, `docs/development-environment.md` 5c-31).
+- Rest: ein unerledigter Eintrag in der Installations-Warteschlange des Core samt Archiv in `tmp/` (lokal beobachtet, ohne Folgen).
 
 ## 0.5.0 auf der Testinstanz (2026-12-09)
 
@@ -1110,6 +1137,39 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.26.1 (2026-12-26)
+
+Wunsch des Inhabers bei der Prüfung von Etappe 9: „Bei der Verknüpfung mit Battle.net unter Meine Charaktere sollte auch das Battle.net
+Logo auf dem Button sein.“
+
+- „Mit Battle.net verknüpfen“ und „Charaktere neu einlesen“ (derselbe Knopf nach der Verknüpfung) zeigen links das Symbol `battle-net`
+  des Core (Font Awesome), wie der Knopf „Mit Battle.net anmelden“. Kein neues Bild im Paket.
+- Paket 203 106 Byte, SHA-256 `e171a21cb5d8b009b51a146c6ae1735e37be9485e4ee2fa2977cd3ef9f8896f0`.
+- Tests: `battlenet-link-local.cjs` 15 (vorher 12): Symbol gezeichnet, vor dem Text, mittig und im Knopf, auch bei 320 px. Gegenprobe mit
+  0.26.0: 3 Fehler.
+
+## Versionshinweise 0.26.0 (2026-12-26)
+
+Etappe 9 (`docs/guild-plugins-open-items.md` O10), Befund K8. **Keine sichtbare Änderung**, keine neue Tabelle, Spalte oder Option.
+
+- Große Klassen geteilt; die Methoden sind wortgleich verschoben, nur Namen wurden angepasst:
+
+| Vorher | Zeilen vorher → nachher | Herausgelöst |
+|---|---|---|
+| `CharacterStore` | 1037 → 702 | `CharacterLevelUps` (Aufstiege), `OfficerAssignment` (Zuordnung durch Offiziere), `CharacterSelection` (Main und Rolle) |
+| `CharacterArmory` | 861 → 541 | `ArmoryImages` (gespeicherte Bilder und Symbole) |
+| `BlizzardApiClient` | 771 → 604 | `ApiThrottle` (Drosselung), `ImageDownload` (Bilder laden und prüfen) |
+
+- Das Speichern des letzten Ergebnisses stand fünfmal gleich im Code und liegt jetzt in `TStoredStatus` (`ArmoryRefresh`,
+  `GuildMemberGroupSync`, `GuildRosterSync`, `ProfileRefresh`, `RecipeRefresh`).
+- **Reihenfolge der Updates:** zuerst Roster, dann Bewerbungen. Bewerbungen 0.6.0 laufen auch mit Roster 0.26.0:
+  `CharacterArmory` behält dafür fünf Weiterleitungen (`@deprecated`).
+  Geprüft mit dem veröffentlichten Paket 0.6.0 und dessen Tests (65 und 41 Prüfungen, 0 Fehler).
+- Ältere Abschnitte dieser Datei nennen die alten Klassennamen.
+- Typangaben nach PHPStan ergänzt (`docs/ci.md` „Statische Analyse“).
+- Paket 203 099 Byte, SHA-256 `1a5fc7ac8131c417a7e8cdb39edf9f9d3e2e60757c08b01af85865b2975ecf7d`.
+- Tests: dieselben wie bei 0.25.0, in den Tests nur Klassennamen angepasst; alle 23 Gruppen grün.
 
 ## Versionshinweise 0.25.0 (2026-12-26)
 

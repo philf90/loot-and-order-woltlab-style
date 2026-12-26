@@ -45,7 +45,7 @@ final class ApplicationExport
         return [
             'applications' => \array_map(self::exportApplication(...), $statement->fetchObjects(Application::class)),
             // Wartezeit nach einer Ablehnung, wenn die Bewerbung selbst schon gelöscht ist (F4)
-            'reapplyTime' => $accountHash !== null ? ApplicationService::getReapplyTime($accountHash) : 0,
+            'reapplyTime' => $accountHash !== null ? ApplicationDeletion::getReapplyTime($accountHash) : 0,
         ];
     }
 

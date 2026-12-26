@@ -5,10 +5,7 @@ namespace wcf\system\lootandorder;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\BadResponseException;
 use GuzzleHttp\Promise\Utils;
-use GuzzleHttp\Psr7\DroppingStream;
 use GuzzleHttp\Psr7\Request;
-use GuzzleHttp\Psr7\Utils as Psr7Utils;
-use GuzzleHttp\RequestOptions;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Client\ClientExceptionInterface;
 use wcf\system\io\HttpFactory;
@@ -28,7 +25,7 @@ use wcf\util\StringUtil;
  * - Drosselung (ab 0.22.0): Antwortet Blizzard mit HTTP 429 (oder 503 mit `Retry-After`), geht bis zum genannten
  *   Zeitpunkt keine weitere Anfrage hinaus; auch andere Aufrufe des Forums warten (Registry). Laut Blizzard gelten
  *   36 000 Anfragen je Stunde und 100 je Sekunde, 429 „for the remainder of the second“; `Retry-After` ist dort nicht
- *   beschrieben, ohne die Angabe gilt deshalb THROTTLE_DEFAULT (docs/roster-package.md, Version 0.22.0). Ausgenommen ist
+ *   beschrieben, ohne die Angabe gilt deshalb ApiThrottle::DEFAULT_SECONDS (docs/roster-package.md, Version 0.22.0). Ausgenommen ist
  *   nur `/userinfo` (anderer Server, Anmeldung mit Battle.net).
  *
  * Region, Namespaces und Gildenslug kommen aus den ACP-Optionen (option.xml).
@@ -40,8 +37,6 @@ final class BlizzardApiClient
     private const REGISTRY_PACKAGE = 'de.pf90.lootandorder.roster';
 
     private const REGISTRY_TOKEN = 'appToken';
-
-    private const REGISTRY_THROTTLE = 'throttledUntil';
 
     private const OAUTH_HOST = 'https://oauth.battle.net';
 
@@ -60,24 +55,6 @@ final class BlizzardApiClient
         'mounts' => 'collections/mounts',
     ];
 
-    /**
-     * Höchstgröße eines heruntergeladenen Bildes (Ganzkörperbild 1600 × 1200 PNG: 333 954 B gemessen).
-     */
-    public const MAX_IMAGE_SIZE = 4 * 1024 * 1024;
-
-    /**
-     * Höchstzahl an Bildpunkten (ab 0.22.0): GD braucht je Punkt mindestens 4 Byte, eine kleine Datei kann also sehr viel
-     * Speicher belegen. Das Ganzkörperbild hat 1600 × 1200 = 1,92 Millionen.
-     */
-    public const MAX_IMAGE_PIXELS = 8_000_000;
-
-    /**
-     * Wartezeit nach HTTP 429 ohne (lesbares) `Retry-After` und Obergrenze für die Angabe des Servers, in Sekunden.
-     */
-    public const THROTTLE_DEFAULT = 60;
-
-    public const THROTTLE_MAX = 86400;
-
     private ClientInterface $httpClient;
 
     /**
@@ -85,11 +62,6 @@ final class BlizzardApiClient
      * Registry-Eintrag geladen war; ohne diese Kopie holte ein zweiter Abruf in derselben Anfrage ein neues Token).
      */
     private static ?array $appToken = null;
-
-    /**
-     * Ende der Drosselung, in dieser Anfrage gesetzt (aus demselben Grund wie bei $appToken); null = Registry fragen.
-     */
-    private static ?int $throttledUntil = null;
 
     public static function isConfigured(): bool
     {
@@ -220,6 +192,7 @@ final class BlizzardApiClient
      *
      * @param list<int> $mediaIDs
      * @param ?array<int, BlizzardApiException> $errors siehe requestMany(), ab 0.22.0
+     * @param-out array<array-key, BlizzardApiException> $errors
      * @return array<int, ?array>
      */
     public function getItemMedia(array $mediaIDs, ?array &$errors = null): array
@@ -245,6 +218,7 @@ final class BlizzardApiClient
      *
      * @param list<int> $recipeIDs
      * @param ?array<int, BlizzardApiException> $errors siehe requestMany(), ab 0.22.0
+     * @param-out array<array-key, BlizzardApiException> $errors
      * @return array<int, ?array>
      */
     public function getRecipes(array $recipeIDs, string $locale, ?array &$errors = null): array
@@ -276,6 +250,7 @@ final class BlizzardApiClient
      *
      * @param list<int> $itemIDs
      * @param ?array<int, BlizzardApiException> $errors siehe requestMany(), ab 0.22.0
+     * @param-out array<array-key, BlizzardApiException> $errors
      * @return array<int, ?array>
      */
     public function getItems(array $itemIDs, string $locale, ?array &$errors = null): array
@@ -368,150 +343,24 @@ final class BlizzardApiClient
     }
 
     /**
-     * Zeitpunkt, bis zu dem Blizzard diesen API-Client drosselt, sonst null (ab 0.22.0).
-     */
-    public static function getThrottledUntil(?int $time = null): ?int
-    {
-        $until = self::$throttledUntil
-            ?? (int)RegistryHandler::getInstance()->get(self::REGISTRY_PACKAGE, self::REGISTRY_THROTTLE);
-
-        return $until > ($time ?? \time()) ? $until : null;
-    }
-
-    /**
-     * Wirft, solange Blizzard drosselt; steht vor jeder Anfrage außer `/userinfo`.
-     */
-    private static function assertNotThrottled(): void
-    {
-        $until = self::getThrottledUntil();
-        if ($until !== null) {
-            throw new BlizzardApiException('Throttled by Blizzard until ' . \gmdate('Y-m-d H:i:s', $until) . ' UTC', 0, null, $until);
-        }
-    }
-
-    /**
-     * Ende der Drosselung laut Antwort oder null, wenn sie keine meldet.
-     */
-    private static function readThrottle(ResponseInterface $response, int $time): ?int
-    {
-        $status = $response->getStatusCode();
-        $header = \trim($response->getHeaderLine('Retry-After'));
-        if ($status !== 429 && ($status !== 503 || $header === '')) {
-            return null;
-        }
-
-        // Sekunden oder HTTP-Datum (RFC 9110 §10.2.3)
-        if (\preg_match('~^\d{1,9}$~', $header)) {
-            $seconds = (int)$header;
-        } else {
-            $date = $header !== '' ? \strtotime($header) : false;
-            $seconds = $date !== false ? $date - $time : self::THROTTLE_DEFAULT;
-        }
-
-        return $time + \max(1, \min($seconds, self::THROTTLE_MAX));
-    }
-
-    /**
-     * Merkt eine Drosselung für diese und alle folgenden Anfragen des Forums (eine längere bleibt bestehen).
-     */
-    private static function saveThrottle(int $until): void
-    {
-        $until = \max($until, self::getThrottledUntil() ?? 0);
-        self::$throttledUntil = $until;
-        RegistryHandler::getInstance()->set(self::REGISTRY_PACKAGE, self::REGISTRY_THROTTLE, (string)$until);
-    }
-
-    /**
      * Lädt Bilder von Blizzards Bildserver (nur Adressen, die ArmoryData::isRenderUrl() erlaubt), gleichzeitig.
      * Ergebnis je Adresse: Bytes und MIME-Typ (nur PNG, JPEG, WebP; geprüft mit getimagesizefromstring) oder null
      * bei 404, zu großer oder ungültiger Antwort. Andere HTTP-Fehler werfen eine BlizzardApiException.
      *
-     * Ab 0.22.0: Der Abruf endet, sobald MAX_IMAGE_SIZE überschritten ist (nach dem Kopf `Content-Length`, sonst beim
+     * Ab 0.22.0: Der Abruf endet, sobald MAX_SIZE überschritten ist (nach dem Kopf `Content-Length`, sonst beim
      * Empfang), statt das Bild erst ganz zu laden; Weiterleitungen werden nicht verfolgt.
      *
      * @param list<string> $urls
      * @param ?array<string, BlizzardApiException> $errors wenn übergeben, stehen die Fehler hier je Adresse, statt den
      *        ersten zu werfen (die übrigen Bilder bleiben nutzbar)
+     * @param-out ?array<array-key, BlizzardApiException> $errors
      * @return array<string, ?array{data: string, mimeType: string, width: int, height: int}>
      */
     public function downloadImages(array $urls, ?array &$errors = null): array
     {
-        $collect = \func_num_args() > 1;
-        $errors = [];
-        self::assertNotThrottled();
+        $download = new ImageDownload($this->getHttpClient());
 
-        $promises = $sinks = $tooLarge = [];
-        foreach (\array_unique($urls) as $url) {
-            if (!ArmoryData::isRenderUrl($url)) {
-                throw new \InvalidArgumentException('Refusing to download an image from an unexpected host');
-            }
-            // nimmt ein Byte mehr als erlaubt an; danach meldet der Puffer weniger geschriebene Bytes, und cURL bricht ab
-            $sinks[$url] = new DroppingStream(Psr7Utils::streamFor(''), self::MAX_IMAGE_SIZE + 1);
-            $promises[$url] = $this->getHttpClient()->sendAsync(new Request('GET', $url, ['Accept' => 'image/*']), [
-                RequestOptions::ALLOW_REDIRECTS => false,
-                RequestOptions::SINK => $sinks[$url],
-                RequestOptions::ON_HEADERS => static function (ResponseInterface $response) use ($url, &$tooLarge): void {
-                    if ((int)$response->getHeaderLine('Content-Length') > self::MAX_IMAGE_SIZE) {
-                        $tooLarge[$url] = true;
-
-                        throw new \RuntimeException('Image too large');
-                    }
-                },
-            ]);
-        }
-
-        $result = [];
-        foreach (Utils::settle($promises)->wait() as $url => $outcome) {
-            if (isset($tooLarge[$url]) || $sinks[$url]->getSize() > self::MAX_IMAGE_SIZE) {
-                $result[$url] = null;
-                continue;
-            }
-            if ($outcome['state'] !== 'fulfilled') {
-                $reason = $outcome['reason'];
-                if ($reason instanceof BadResponseException && $reason->getResponse()->getStatusCode() === 404) {
-                    $result[$url] = null;
-                    continue;
-                }
-                $errors[$url] = $this->wrapException($reason, new Request('GET', $url));
-                continue;
-            }
-            $result[$url] = self::readImage($outcome['value']);
-        }
-        if ($errors !== [] && !$collect) {
-            throw self::getMainError($errors);
-        }
-
-        return $result;
-    }
-
-    /**
-     * @return array{data: string, mimeType: string, width: int, height: int}|null
-     */
-    private static function readImage(ResponseInterface $response): ?array
-    {
-        // Weiterleitungen (3xx) sind keine Bilder
-        if ($response->getStatusCode() !== 200) {
-            return null;
-        }
-        $data = (string)$response->getBody();
-        if ($data === '' || \strlen($data) > self::MAX_IMAGE_SIZE) {
-            return null;
-        }
-        $info = @\getimagesizefromstring($data);
-        if ($info === false || $info[0] * $info[1] > self::MAX_IMAGE_PIXELS) {
-            return null;
-        }
-        $mimeType = match ($info[2]) {
-            \IMAGETYPE_PNG => 'image/png',
-            \IMAGETYPE_JPEG => 'image/jpeg',
-            \IMAGETYPE_WEBP => 'image/webp',
-            default => null,
-        };
-        if ($mimeType === null) {
-            return null;
-        }
-
-        return ['data' => $data, 'mimeType' => $mimeType, 'width' => (int)$info[0], 'height' => (int)$info[1]];
+        return \func_num_args() > 1 ? $download->download($urls, $errors) : $download->download($urls);
     }
 
     /**
@@ -582,13 +431,14 @@ final class BlizzardApiClient
      * @param ?array<array-key, BlizzardApiException> $errors ab 0.22.0: Wenn übergeben, stehen die Fehler hier je
      *        Schlüssel, statt den ersten zu werfen; im Ergebnis fehlen diese Schlüssel, die übrigen Antworten bleiben
      *        nutzbar. Eine schon bekannte Drosselung wirft weiterhin (keine Anfrage).
+     * @param-out array<array-key, BlizzardApiException> $errors
      * @return array<array-key, ?array>
      */
     private function requestMany(array $requests, ?array &$errors = null): array
     {
         $collect = \func_num_args() > 1;
         $errors = [];
-        self::assertNotThrottled();
+        ApiThrottle::assertInactive();
 
         $promises = [];
         foreach ($requests as $key => $request) {
@@ -695,7 +545,7 @@ final class BlizzardApiClient
     private function request(Request $request, bool $throttled = true): ?array
     {
         if ($throttled) {
-            self::assertNotThrottled();
+            ApiThrottle::assertInactive();
         }
         try {
             $response = $this->getHttpClient()->send($request);
@@ -718,46 +568,32 @@ final class BlizzardApiClient
      */
     private function wrapException(mixed $reason, Request $request): BlizzardApiException
     {
+        $throttledUntil = null;
         if ($reason instanceof BadResponseException) {
-            $throttledUntil = null;
             // Drosselung nur durch die API und die Token-Ausgabe, nicht durch Bildserver oder `/userinfo`
             $host = $request->getUri()->getHost();
             if (\str_ends_with($host, '.api.blizzard.com') || (string)$request->getUri() === self::getOauthTokenUrl()) {
-                $throttledUntil = self::readThrottle($reason->getResponse(), \time());
+                $throttledUntil = ApiThrottle::read($reason->getResponse(), \time());
                 if ($throttledUntil !== null) {
-                    self::saveThrottle($throttledUntil);
+                    ApiThrottle::save($throttledUntil);
                 }
             }
-
-            return new BlizzardApiException(\sprintf(
-                'HTTP %d for %s %s',
-                $reason->getResponse()->getStatusCode(),
-                $request->getMethod(),
-                $request->getUri()->withQuery('')
-            ), 0, $reason, $throttledUntil);
         }
 
-        return new BlizzardApiException(\sprintf(
-            'Request failed for %s %s: %s',
-            $request->getMethod(),
-            $request->getUri()->withQuery(''),
-            $reason instanceof \Throwable ? $reason->getMessage() : 'unknown error'
-        ), 0, $reason instanceof \Throwable ? $reason : null);
+        return BlizzardApiException::fromFailure($reason, $request, $throttledUntil);
     }
 
     /**
      * JSON der Antwort. Bei ungültigem JSON ohne die Exception des Core als Vorgänger: Ihre Meldung und ihre Aufrufkette
      * enthalten den Anfang der Antwort, bei der Token-Anfrage also das Token (ab 0.20.1).
      */
-    private function decode(ResponseInterface $response, Request $request): ?array
+    private function decode(ResponseInterface $response, Request $request): array
     {
         try {
-            $data = JSON::decode((string)$response->getBody(), true);
+            return JSON::decode((string)$response->getBody(), true);
         } catch (\Throwable) {
             throw new BlizzardApiException('Invalid JSON from ' . $request->getUri()->withQuery(''));
         }
-
-        return \is_array($data) ? $data : null;
     }
 
     private function getHttpClient(): ClientInterface

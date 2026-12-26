@@ -4,8 +4,8 @@
 
 Stand: lokal gebaut und geprüft. Anlass: Nachkontrolle von 1.1.1 auf der Testinstanz, danach systematische Suche über 24 Seitentypen
 (Startseite, Mitglieder, Team, Profil, Artikel, Forum, Themen, Kalender, Termin, Konversationen und die Seiten der Pakete). Auf der
-Testinstanz installiert (2026-12-26 17:58:04–18:00:16 UTC, Freigabe „Ja“, `step=success`, 6 POST, alle 200). Nicht veröffentlicht;
-ersetzt 1.1.1.
+Testinstanz installiert (2026-12-26 17:58:04–18:00:16 UTC, Freigabe „Ja“, `step=success`, 6 POST, alle 200). Abgenommen am 2026-12-26 („Ja“) und
+veröffentlicht am selben Tag (PR #72, Release-Commit `5f78ead`, Tag `style-v1.1.2`); ersetzt 1.1.1.
 
 - **Benutzerkarten** (Mitglieder, Team): „Letzte Aktivität“ und „Aufenthaltsort“ brechen im Druck um statt nach einer Zeile zu enden.
 - **Forenliste:** Name des letzten Autors und Datum stehen im Druck vollständig da; vorher fehlte der Name, das Datum ragte über den Rand.
@@ -89,6 +89,22 @@ Getestet (2026-12-26, lokal, Update 1.0.6 → 1.1.0):
 - **Offen:**
   - Der Schneefall des Winter-Pakets bleibt im Kontrastmodus sichtbar (nur im Kopfbereich, abschaltbar).
   - Echter Windows-Kontrastmodus und echter Drucker nicht geprüft (Chromium-Nachbildung, PDF).
+
+### Etappe 8 auf der Zielseite (2026-12-26, UTC)
+
+Freigabe des Inhabers: „Ja“ auf die Frage nach Stil 1.1.2, Roster 0.25.0 und Bewerbungen 0.6.0 auf der Zielseite. Konto `lao_bot`,
+`LO_POST_GAP_MS=20000`, Archive aus `releases/` (Release-Commit `5f78ead`), SHA-256 = abgenommene Archive.
+
+| Zeit | Schritt | Ergebnis |
+|---|---|---|
+| 19:02:57–19:05:07 | Update Paket 9: Stil 1.0.6 → 1.1.2 | `step=success`, alle POST 200, keine Seitenfehler |
+| 19:05:27–19:07:39 | Update Paket 13: Roster 0.23.0 → 0.25.0 | wie oben |
+| 19:07:59–19:10:10 | Update Paket 14: Bewerbungen 0.5.0 → 0.6.0 | wie oben |
+| 19:10:40 | Nachkontrolle, nach der Anmeldung nur GET | 8 Ansichten bei 390 und 1440 px HTTP 200, keine Überbreite, Karten bei 390 px, 0 Skriptfehler; 4 Seiten im Druck ohne Überstand; 0 Rahmenbilder im Kontrastmodus |
+| 19:11:37 | Berufs-Symbole | Berufe 29, erste Rezeptseite 50, 0 Platzhalter (während der ersten Kontrolle noch Platzhalter) |
+
+Protokoll: nur der bekannte Eintrag vom 24.12. (`LOOTANDORDER_WINTER_ENABLE`), kein neuer. Nicht zu prüfen: Karten der Bewerbungen
+(keine Bewerbung vorhanden) und die Hervorhebung der Höchststufe (höchster Charakter Stufe 53).
 
 ### Etappe 8 auf der Testinstanz (2026-12-26, UTC)
 

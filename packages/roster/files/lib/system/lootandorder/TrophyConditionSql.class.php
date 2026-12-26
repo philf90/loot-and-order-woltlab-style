@@ -81,7 +81,7 @@ final class TrophyConditionSql
 
     /**
      * Benutzer, von denen ein Gildencharakter in den letzten $days Tagen aufgestiegen ist (gespeichert werden Aufstiege
-     * höchstens 30 Tage, CharacterStore::LEVEL_UP_AGE).
+     * höchstens 30 Tage, CharacterLevelUps::MAX_AGE).
      *
      * @return list<array{0: string, 1: list<int|string>}>
      */

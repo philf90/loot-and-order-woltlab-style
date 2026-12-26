@@ -27,6 +27,8 @@ async function acpLogin(page, base) {
     // ein im Frontend angemeldeter Benutzer bestätigt im ACP nur sein Passwort (kein Feld für den Benutzernamen)
     if (await page.locator('input[name=username]').count()) await page.fill('input[name=username]', user);
     await page.fill('input[name=password]', password);
+    // Das XSRF-Token trägt erst das Skript des Core ein; vorher abgeschickt, zeigt WoltLab das Formular erneut
+    await page.waitForFunction(() => [...document.querySelectorAll('form input[name=t]')].every((e) => e.value !== ''));
     await Promise.all([page.waitForLoadState('load'), page.click('form [type=submit]')]);
     await page.waitForLoadState('networkidle');
     if (await page.locator('input[name=password]').count()) {

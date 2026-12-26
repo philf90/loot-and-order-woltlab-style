@@ -12,8 +12,8 @@
 			<item name="wcf.acp.option.lootandorder_winter_to.description"><![CDATA[Tag und Monat im Format TT.MM., einschließlich. Liegt er vor dem ersten Tag, reicht der Zeitraum über den Jahreswechsel. Es gilt die Zeitzone der Website.]]></item>
 		</category>
 		<category name="wcf.lootandorder">
-			<item name="wcf.lootandorder.winter.snow.stop"><![CDATA[Schneefall aus]]></item>
-			<item name="wcf.lootandorder.winter.snow.start"><![CDATA[Schneefall an]]></item>
+			<item name="wcf.lootandorder.winter.snow.stop"><![CDATA[Schnee ausschalten]]></item>
+			<item name="wcf.lootandorder.winter.snow.start"><![CDATA[Schnee einschalten]]></item>
 		</category>
 	</import>
 </language>

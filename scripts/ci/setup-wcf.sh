@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Holt die für den Build nötigen Teile von WoltLab Suite Core 6.2.9 (LGPL, github.com/WoltLab/WCF) nach build/wcf/:
-# scssphp 2.1.0 samt Autoloader (lib/system/api/) und die Core-Mixins (style/bootstrap/) für das SCSS-Testkompilat
-# von scripts/build.sh. Nur lesend, nicht versioniert (build/ ist ausgeschlossen). Commit wie scripts/validate.sh.
+# lib/ (scssphp 2.1.0 samt Autoloader; Klassen für PHPStan, scripts/ci/phpstan.sh) und die Core-Mixins (style/bootstrap/) für
+# das SCSS-Testkompilat von scripts/build.sh. Nur lesend, nicht versioniert (build/ ist ausgeschlossen). Commit wie scripts/validate.sh.
 # Ausgabe: Pfad für LO_WCF_DIR (build/wcf/wcfsetup/install/files).
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
@@ -10,11 +10,12 @@ COMMIT=$(sed -n 's/^WCF_COMMIT=\([0-9a-f]\{40\}\).*/\1/p' "$ROOT/scripts/validat
 AV=$(sed -n 's/^WCF_COMMIT=\([0-9a-f]\{40\}\).*/\1/p' "$ROOT/scripts/build-avatars.sh")
 [[ "$AV" == "$COMMIT" ]] || { echo "WCF_COMMIT differs between validate.sh and build-avatars.sh" >&2; exit 1; }
 DIR="$ROOT/build/wcf"
-if [[ "$(git -C "$DIR" rev-parse HEAD 2>/dev/null || true)" != "$COMMIT" ]]; then
+# lib/data/: fehlt in Kopien aus der Zeit vor PHPStan
+if [[ "$(git -C "$DIR" rev-parse HEAD 2>/dev/null || true)" != "$COMMIT" || ! -d "$DIR/wcfsetup/install/files/lib/data" ]]; then
 	rm -rf "$DIR"
 	git init -q "$DIR"
 	git -C "$DIR" remote add origin https://github.com/WoltLab/WCF.git
-	git -C "$DIR" sparse-checkout set --no-cone /wcfsetup/install/files/lib/system/api/ /wcfsetup/install/files/style/bootstrap/
+	git -C "$DIR" sparse-checkout set --no-cone /wcfsetup/install/files/lib/ /wcfsetup/install/files/style/bootstrap/
 	# bis zu 4 Versuche: GitHub antwortet gelegentlich mit 5xx (2026-12-25). Auch checkout lädt nach (blob:none).
 	for try in 1 2 3 4; do
 		if git -C "$DIR" fetch -q --depth 1 --filter=blob:none origin "$COMMIT" && git -C "$DIR" checkout -q FETCH_HEAD; then break; fi

@@ -41,7 +41,8 @@ abstract class AbstractLootAndOrderTrophyCondition extends AbstractMultipleField
     /**
      * Felder: Name => [type, label, description?, min?, max?, default?, options?].
      *
-     * @return array<string, array<string, mixed>>
+     * @return array<string, array{type: 'int'|'bool'|'select'|'multi', label: string, description?: string, min?: int,
+     *         max?: int, default?: int, options?: array<int|string, string>}>
      */
     abstract protected function fields(): array;
 
@@ -72,6 +73,9 @@ abstract class AbstractLootAndOrderTrophyCondition extends AbstractMultipleField
         return 'lootAndOrderTrophy_' . $this->key . '_' . $field;
     }
 
+    /**
+     * @param array{type: 'int'|'bool'|'select'|'multi', ...} $field
+     */
     protected function emptyValue(array $field): mixed
     {
         return match ($field['type']) {

@@ -2,7 +2,6 @@
 
 namespace wcf\system\lootandorder;
 
-use wcf\system\registry\RegistryHandler;
 use wcf\system\WCF;
 use wcf\util\JSON;
 
@@ -23,7 +22,7 @@ use wcf\util\JSON;
  *
  * Symbole: danach im selben Lauf (sofern das Zeitbudget reicht) höchstens ICON_BATCH_SIZE hergestellte Gegenstände
  * von Rezepten, die ein Gildenmitglied kennt, deren Symbol fehlt oder älter als 29 Tage ist (gleiche Regel und
- * gleicher Speicher wie die Armory, CharacterArmory::storeItemIcons()). Je Gegenstand höchstens ein Versuch je
+ * gleicher Speicher wie die Armory, ArmoryImages::storeItemIcons()). Je Gegenstand höchstens ein Versuch je
  * ICON_RETRY, damit ein Gegenstand ohne Symbol bei Blizzard nicht jeden Lauf erneut abgefragt wird und andere nicht
  * verdrängt. Ein Fehler bei den Symbolen ändert die Namen nicht.
  *
@@ -36,10 +35,14 @@ use wcf\util\JSON;
  *
  * Der Status des letzten Laufs liegt in der Registry (nur Zeit, Ergebnis, Anzahlen und Fehlertext).
  *
+ * @method static array{time: int, result: string, checked: int, updated: int, notFound: int, icons: int, tooltips: int, message: string}|null getStatus()
+ *
  * @license MIT
  */
 final class RecipeRefresh
 {
+    use TStoredStatus;
+
     public const STATUS_PENDING = 'pending';
 
     public const STATUS_OK = 'ok';
@@ -74,11 +77,7 @@ final class RecipeRefresh
     /** ab 0.22.0: Blizzard drosselt den API-Client, Lauf beendet */
     public const RESULT_THROTTLED = 'throttled';
 
-    private const REGISTRY_PACKAGE = 'de.pf90.lootandorder.roster';
-
     private const REGISTRY_STATUS = 'recipeRefresh';
-
-    private static ?array $status = null;
 
     /**
      * @param ?BlizzardApiClient $client für Tests mit vorgegebenem HTTP-Client; ohne Angabe der echte
@@ -104,7 +103,7 @@ final class RecipeRefresh
             if (!BlizzardApiClient::isConfigured()) {
                 $status['result'] = self::RESULT_NOT_CONFIGURED;
 
-                return self::saveStatus($status);
+                return self::storeStatus($status);
             }
             $client = new BlizzardApiClient();
         }
@@ -118,7 +117,7 @@ final class RecipeRefresh
                 $responses = $client->getRecipes($recipeIDs, $locale, $errors);
             } catch (BlizzardApiException $e) {
                 // kein Token oder schon gedrosselt: kein Rezept abgefragt
-                return self::saveStatus(self::withError($status, $e));
+                return self::storeStatus(self::withError($status, $e));
             }
             foreach ($recipeIDs as $recipeID) {
                 $error = $errors[$recipeID] ?? null;
@@ -138,7 +137,7 @@ final class RecipeRefresh
                 }
             }
             if ($status['result'] === self::RESULT_THROTTLED || \count($errors) === \count($recipeIDs)) {
-                return self::saveStatus($status);
+                return self::storeStatus($status);
             }
         }
 
@@ -151,13 +150,13 @@ final class RecipeRefresh
                     $items["item-{$itemID}"] = ['mediaID' => $itemID];
                 }
                 try {
-                    (new CharacterArmory($client))->storeItemIcons($client, $items, $time);
+                    ArmoryImages::storeItemIcons($client, $items, $time);
                 } catch (BlizzardApiException $e) {
                     if ($e->isThrottled()) {
                         self::markIconAttempt($itemIDs, 0);
                         $status['icons'] = self::countIcons($items, $time);
 
-                        return self::saveStatus(self::withError($status, $e));
+                        return self::storeStatus(self::withError($status, $e));
                     }
                     // Symbole sind Beiwerk: die Namen bleiben gespeichert, nächster Versuch nach ICON_RETRY
                     $status['message'] = \mb_substr($e->getMessage(), 0, 300);
@@ -196,7 +195,7 @@ final class RecipeRefresh
             }
         }
 
-        return self::saveStatus($status);
+        return self::storeStatus($status);
     }
 
     /**
@@ -218,7 +217,7 @@ final class RecipeRefresh
     private static function countIcons(array $items, int $time): int
     {
         return \count(\array_filter(
-            CharacterArmory::getImageTimes(\array_keys($items)),
+            ArmoryImages::getTimes(\array_keys($items)),
             static fn (int $stored) => $stored === $time
         ));
     }
@@ -365,7 +364,7 @@ final class RecipeRefresh
         $statement = WCF::getDB()->prepare($sql, $limit);
         $statement->execute([
             self::STATUS_OK,
-            $time - ProfileRefresh::EXPIRE_AGE + CharacterArmory::IMAGE_TTL,
+            $time - ProfileRefresh::EXPIRE_AGE + ArmoryImages::CHARACTER_IMAGE_TTL,
             $time - self::ICON_RETRY,
         ]);
 
@@ -435,7 +434,7 @@ final class RecipeRefresh
                         AND " . self::knownByGuildCondition(BlizzardApiClient::getRegion()) . "
                         AND (i.imageKey IS NULL OR i.time < ?)";
         $statement = WCF::getDB()->prepare($sql);
-        $statement->execute([self::STATUS_OK, $time - ProfileRefresh::EXPIRE_AGE + CharacterArmory::IMAGE_TTL]);
+        $statement->execute([self::STATUS_OK, $time - ProfileRefresh::EXPIRE_AGE + ArmoryImages::CHARACTER_IMAGE_TTL]);
         $iconsMissing = (int)$statement->fetchSingleColumn();
 
         $sql = "SELECT      COUNT(DISTINCT r.craftedItemID)
@@ -455,26 +454,6 @@ final class RecipeRefresh
             'iconsMissing' => $iconsMissing,
             'tooltipsMissing' => (int)$statement->fetchSingleColumn(),
         ];
-    }
-
-    /**
-     * @return array{time: int, result: string, checked: int, updated: int, notFound: int, icons: int, tooltips: int, message: string}|null
-     */
-    public static function getStatus(): ?array
-    {
-        if (self::$status !== null) {
-            return self::$status;
-        }
-
-        $value = RegistryHandler::getInstance()->get(self::REGISTRY_PACKAGE, self::REGISTRY_STATUS);
-        if ($value === null) {
-            return null;
-        }
-        $data = JSON::decode($value, true);
-        // Einträge von vor 0.18.0 haben keine Tooltip-Zahl
-        self::$status = \is_array($data) ? $data + ['tooltips' => 0] : null;
-
-        return self::$status;
     }
 
     /**
@@ -520,11 +499,9 @@ final class RecipeRefresh
         WCF::getDB()->prepare($sql)->execute([$time, ...$itemIDs]);
     }
 
-    private static function saveStatus(array $status): array
+    private static function getStatusDefaults(): array
     {
-        RegistryHandler::getInstance()->set(self::REGISTRY_PACKAGE, self::REGISTRY_STATUS, JSON::encode($status));
-        self::$status = $status;
-
-        return $status;
+        // Einträge von vor 0.18.0 haben keine Tooltip-Zahl
+        return ['tooltips' => 0];
     }
 }
