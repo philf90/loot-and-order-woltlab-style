@@ -1187,6 +1187,8 @@ Paket `de.pf90.lootandorder.roster` 0.1.0, 15 826 Byte, SHA-256 `392f7b7a…` (l
 - Einzelheiten und Prüfungen: `docs/roster-package.md`, Abschnitt „0.1.0 auf der Testinstanz“.
 - Bei einem erneuten Abbruch einer Installation: erst lesend prüfen (Paketliste, Installationsdatum, betroffene
   Seiten), dann das eigene Teilpaket deinstallieren und neu installieren. Nicht mehrfach blind wiederholen.
+  **Gilt nur für Erstinstallationen.** Bricht ein **Update** ab, nie deinstallieren (löscht alle Daten des Pakets), sondern dasselbe
+  Update erneut hochladen, nachdem der Abbruch lokal nachgestellt ist (`docs/roster-package.md` „Etappe 9 auf der Testinstanz“).
 
 ### 5c-32. Schritt 1 „Basis“: Gruppe „Offizier“, Gildenforen, Bewerbungsformular, Guide-Kategorien (2026-12-09)
 

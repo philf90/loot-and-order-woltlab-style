@@ -332,4 +332,5 @@ veröffentlicht am selben Tag (PR #72, Release-Commit `5f78ead`), auf der Zielse
 (`docs/release-notes.md` „Etappe 8 auf der Zielseite“). Etappe 9 (Pflege: K8, K12, K20–K23) freigegeben am 2026-12-26 („Wenn Installation
 erfolgreich, Etappe 9 freigegeben“). Lokal umgesetzt und getestet am selben Tag: Avatare 1.1.1 (K21), Trophäen 0.1.1 (K20),
 Winter 0.1.4 (K22, K23), Roster 0.26.0 (K8), Bewerbungen 0.7.0 (K12, K8), dazu PHPStan in der CI (`docs/ci.md`). `LootAndOrderRaidHandler`
-(512 Zeilen) blieb ungeteilt, weil der Plan für das Raid-Paket keine neue Version vorsieht. Nicht auf der Testinstanz installiert.
+(512 Zeilen) blieb ungeteilt, weil der Plan für das Raid-Paket keine neue Version vorsieht. Am selben Tag auf der Testinstanz
+installiert (`docs/roster-package.md` „Etappe 9 auf der Testinstanz“); Abnahme offen.

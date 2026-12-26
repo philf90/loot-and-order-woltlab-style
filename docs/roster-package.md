@@ -150,6 +150,25 @@ Entscheidungen des Projektverantwortlichen vom 2026-12-09 zu den offenen Punkten
 - Offiziersrechte: „Offiziere werden später im Zielsystem korrekt eingerichtet“. Auf der Testinstanz werden sie
   nicht vergeben.
 
+## Etappe 9 auf der Testinstanz (2026-12-26)
+
+Freigabe „Ja“ für Avatare 1.1.1, Trophäen 0.1.1, Winter 0.1.4, Roster 0.26.0 und Bewerbungen 0.7.0 in dieser Reihenfolge. Prüfsummen
+gleich mit dem Prüflauf 51998408682. Zeiten in UTC.
+
+| Zeit | Schritt | Ergebnis |
+|---|---|---|
+| 20:02–20:10 | Avatare, Trophäen, Winter | je `step=success`, keine Seitenfehler |
+| 20:10–20:11:56 | Roster 0.26.0, erster Versuch | nach 90 % **HTTP 503**, abgebrochen; Bewerbungen nicht begonnen |
+| 20:12–20:14 | nur lesend geprüft | Seiten 200, Fehlerprotokoll leer, Paketliste Roster 0.25.0 |
+| 20:14:56–20:17:06 | Roster 0.26.0, zweiter Versuch | `step=success`, Paketliste 0.26.0 |
+| 20:17:26–20:19:38 | Bewerbungen 0.7.0 | `step=success`, Paketliste 0.7.0 |
+| 20:20 | Nachkontrolle, nur lesend | 31 Seitenaufrufe (Administrator 390 und 1440 px, Gast 360 px): 200, keine Überbreite, keine defekten Bilder, keine Skriptfehler; Fehlerprotokoll leer; Bewerbung leitet mit unveränderter Rücksprungadresse und `openid wow.profile` zu Battle.net weiter (Weiterleitung nicht aufgerufen) |
+
+- **Zum Abbruch:** Bei 90 % sind alle Anweisungen des Pakets ausgeführt; offen waren Versionsnummer und Aufräumen. Lokal nachgestellt (503 an
+  derselben Stelle): Das erneute Update führt zu 0.26.0, danach Bewerbungen zu 0.7.0, die Plugin-Tabellen bleiben gleich.
+- Die Ursache des 503 ist ohne Serverprotokolle nicht feststellbar (wie am 2026-12-09, `docs/development-environment.md` 5c-31).
+- Rest: ein unerledigter Eintrag in der Installations-Warteschlange des Core samt Archiv in `tmp/` (lokal beobachtet, ohne Folgen).
+
 ## 0.5.0 auf der Testinstanz (2026-12-09)
 
 Update von 0.4.0 (Paket 18) als `claude_test`, POST-Abstand 20 s, 15:16–15:20 UTC: alle Schritte bis `step=success`,
