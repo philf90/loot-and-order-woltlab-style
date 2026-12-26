@@ -2,9 +2,9 @@
 
 namespace wcf\system\lootandorder\application;
 
+use wcf\system\lootandorder\ArmoryImages;
 use wcf\system\lootandorder\ArmoryView;
 use wcf\system\lootandorder\BlizzardApiClient;
-use wcf\system\lootandorder\CharacterArmory;
 use wcf\system\WCF;
 
 /**
@@ -39,7 +39,7 @@ final class ApplicationCharacterOptions
                     'title' => $title,
                 ];
             }
-            // Für manche Völker ist kein Symbol bekannt (CharacterArmory::RACE_ICONS): Platzhalter wie im Roster (ab
+            // Für manche Völker ist kein Symbol bekannt (ArmoryImages::RACE_ICONS): Platzhalter wie im Roster (ab
             // 0.4.2); ohne jedes Symbol, z. B. wenn die API nicht antwortet, bleibt es beim Text
             if (\array_filter(\array_column($icons, 'url')) === []) {
                 $icons = [];
@@ -86,12 +86,12 @@ final class ApplicationCharacterOptions
             try {
                 $client = new BlizzardApiClient();
 
-                return (new CharacterArmory($client))->storeGameIcons($client, $classIDs, $raceIDs, \TIME_NOW);
+                return ArmoryImages::storeGameIcons($client, $classIDs, $raceIDs, \TIME_NOW);
             } catch (\Throwable $e) {
                 \wcf\functions\exception\logThrowable($e);
             }
         }
 
-        return CharacterArmory::getImageTimes(CharacterArmory::gameIconKeys($classIDs, $raceIDs));
+        return ArmoryImages::getTimes(ArmoryImages::gameIconKeys($classIDs, $raceIDs));
     }
 }

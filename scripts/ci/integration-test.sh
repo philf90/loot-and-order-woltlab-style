@@ -29,7 +29,8 @@ seed_value() { python3 -I -c 'import json,sys; print(json.loads(sys.argv[1])[sys
 as_www() { timeout 300 runuser -u www-data -- "$@"; }
 run() {
 	case "$1" in
-		application-store) as_www php tests/applications/application-store-test.php "$DOCROOT" ;;
+		application-store)
+			as_www php tests/applications/application-store-test.php "$DOCROOT" && as_www php tests/applications/application-login-test.php "$DOCROOT" ;;
 		applications) timeout 300 node tests/applications/e2e-local.cjs "$DOCROOT" ;;
 		trophies)
 			as_www php tests/trophies/install-check.php "$DOCROOT" && as_www php tests/trophies/resume-test.php "$DOCROOT" ;;

@@ -5,32 +5,20 @@ namespace wcf\system\lootandorder\application;
 use wcf\data\lootandorder\application\Application;
 use wcf\data\lootandorder\application\ApplicationEditor;
 use wcf\data\lootandorder\application\log\ApplicationLogEntry;
-use wcf\data\user\UserProfile;
-use wcf\system\cache\runtime\UserProfileRuntimeCache;
-use wcf\system\comment\CommentHandler;
 use wcf\system\database\util\PreparedStatementConditionBuilder;
 use wcf\system\lootandorder\BlizzardApiClient;
-use wcf\system\user\notification\object\LootAndOrderApplicationUserNotificationObject;
-use wcf\system\user\notification\UserNotificationHandler;
 use wcf\system\WCF;
-use wcf\util\CryptoUtil;
 
 /**
  * Schreibende Vorgänge des Bewerbungsmoduls an einer Stelle: anlegen, Link neu ausstellen, Nachrichten, Statuswechsel,
- * löschen, Benachrichtigungen (docs/application-concept.md §6.1–6.3).
+ * Konten zusammenführen (docs/application-concept.md §6.1–6.3). Ab 0.7.0 in eigenen Klassen: Benachrichtigungen
+ * (ApplicationNotifications) und Löschen samt Wartezeit (ApplicationDeletion).
  *
  * @license MIT
  */
 final class ApplicationService
 {
     public const COMMENT_OBJECT_TYPE = 'de.pf90.lootandorder.application.comment';
-
-    public const NOTIFICATION_OBJECT_TYPE = 'de.pf90.lootandorder.application.notification';
-
-    /**
-     * Ereignisse aus userNotificationEvent.xml (Abgleich im Build).
-     */
-    public const NOTIFICATION_EVENTS = ['application', 'reply', 'claimed', 'comment'];
 
     public const FLOOD_CONTROL_APPLICATION = 'de.pf90.lootandorder.application';
 
@@ -119,7 +107,7 @@ final class ApplicationService
             'lastActivity' => \TIME_NOW,
         ]);
         self::log($application, ApplicationLogEntry::ACTION_CREATED, true);
-        self::notify('application', $application);
+        ApplicationNotifications::notify('application', $application);
 
         return [$application, $token];
     }
@@ -184,7 +172,7 @@ final class ApplicationService
         ApplicationArmory::delete([$application->applicationID]);
         $application = new Application($application->applicationID);
         self::log($application, ApplicationLogEntry::ACTION_CLAIMED, false);
-        self::notify('claimed', $application, ['registered' => $registered]);
+        ApplicationNotifications::notify('claimed', $application, ['registered' => $registered]);
 
         return true;
     }
@@ -210,7 +198,7 @@ final class ApplicationService
             $fromApplicant
         );
         if ($fromApplicant) {
-            self::notify('reply', $application);
+            ApplicationNotifications::notify('reply', $application);
         }
     }
 
@@ -231,7 +219,7 @@ final class ApplicationService
     public static function commentAdded(Application $application): void
     {
         (new ApplicationEditor($application))->update(['lastActivity' => \TIME_NOW]);
-        self::notify('comment', $application, authorID: WCF::getUser()->userID ?: null);
+        ApplicationNotifications::notify('comment', $application, authorID: WCF::getUser()->userID ?: null);
     }
 
     /**
@@ -289,99 +277,6 @@ final class ApplicationService
     }
 
     /**
-     * Zeitpunkt, ab dem sich dieses Battle.net-Konto wieder bewerben kann; 0 ohne Wartezeit (F4, ab 0.4.0).
-     */
-    public static function getReapplyTime(string $accountHash): int
-    {
-        $sql = "SELECT  rejectedTime
-                FROM    wcf1_lootandorder_application_block
-                WHERE   accountHash = ?";
-        $statement = WCF::getDB()->prepare($sql);
-        $statement->execute([$accountHash]);
-
-        return ApplicationRules::reapplyTime((int)$statement->fetchSingleColumn(), \TIME_NOW);
-    }
-
-    /**
-     * Hält fest, wer eine Bewerbung gelöscht hat (K11, ab 0.4.0): Nummer, letzter Status, Person und Zeit, keine Inhalte.
-     */
-    public static function logDeletion(Application $application): void
-    {
-        $sql = "INSERT INTO wcf1_lootandorder_application_deletion
-                            (applicationID, status, userID, username, time)
-                VALUES      (?, ?, ?, ?, ?)";
-        $statement = WCF::getDB()->prepare($sql);
-        $statement->execute([
-            $application->applicationID,
-            $application->status,
-            WCF::getUser()->userID ?: null,
-            WCF::getUser()->username,
-            \TIME_NOW,
-        ]);
-    }
-
-    /**
-     * Löschungen durch die Gilde, neueste zuerst.
-     *
-     * @return list<array{applicationID: int, status: string, userID: ?int, username: string, time: int}>
-     */
-    public static function getDeletions(): array
-    {
-        $sql = "SELECT      applicationID, status, userID, username, time
-                FROM        wcf1_lootandorder_application_deletion
-                ORDER BY    deletionID DESC";
-        $statement = WCF::getDB()->prepare($sql);
-        $statement->execute();
-
-        return $statement->fetchAll(\PDO::FETCH_ASSOC);
-    }
-
-    public static function deleteExpiredRecords(int $time): void
-    {
-        $sql = "DELETE FROM wcf1_lootandorder_application_block
-                WHERE       rejectedTime <= ?";
-        $statement = WCF::getDB()->prepare($sql);
-        $statement->execute([$time - ApplicationRules::REAPPLY_AFTER]);
-
-        $sql = "DELETE FROM wcf1_lootandorder_application_deletion
-                WHERE       time < ?";
-        $statement = WCF::getDB()->prepare($sql);
-        $statement->execute([$time - ApplicationRules::KEEP_DELETIONS]);
-    }
-
-    /**
-     * Löscht Bewerbungen samt Nachrichten und Verlauf (Fremdschlüssel), internen Kommentaren und Benachrichtigungen. Von
-     * abgelehnten bleiben bis zum Ende der Wartezeit Konto-Hash und Zeitpunkt der Ablehnung (F4, ab 0.4.0).
-     *
-     * @param list<int> $applicationIDs
-     */
-    public static function delete(array $applicationIDs, int $time = \TIME_NOW): int
-    {
-        if ($applicationIDs === []) {
-            return 0;
-        }
-
-        // vor dem Löschen und in einem Schritt aus der Datenbank: Der Status kann sich seit dem Laden geändert haben
-        $conditions = new PreparedStatementConditionBuilder();
-        $conditions->add('applicationID IN (?)', [$applicationIDs]);
-        $conditions->add('status = ?', [ApplicationRules::STATUS_REJECTED]);
-        $conditions->add('decisionTime > ?', [$time - ApplicationRules::REAPPLY_AFTER]);
-        $sql = "INSERT INTO wcf1_lootandorder_application_block
-                            (accountHash, rejectedTime)
-                SELECT      accountHash, decisionTime
-                FROM        wcf1_lootandorder_application
-                {$conditions}
-                ON DUPLICATE KEY UPDATE rejectedTime = VALUES(rejectedTime)";
-        $statement = WCF::getDB()->prepare($sql);
-        $statement->execute($conditions->getParameters());
-
-        CommentHandler::getInstance()->deleteObjects(self::COMMENT_OBJECT_TYPE, $applicationIDs);
-        UserNotificationHandler::getInstance()->removeNotifications(self::NOTIFICATION_OBJECT_TYPE, $applicationIDs);
-
-        return ApplicationEditor::deleteAll($applicationIDs);
-    }
-
-    /**
      * Statusverlauf; Vorgänge des Bewerbers ohne Benutzername (auch wenn er angemeldet ist, steht dort „Bewerber“).
      */
     public static function log(Application $application, string $action, bool $byApplicant, int $time = 0): void
@@ -397,91 +292,6 @@ final class ApplicationService
             $byApplicant ? '' : WCF::getUser()->username,
             $time ?: \TIME_NOW,
         ]);
-    }
-
-    /**
-     * Benachrichtigung an alle mit dem Recht „Kann Bewerbungen sehen“ außer dem Auslöser; Abschaltung je Ereignis in
-     * den Benachrichtigungseinstellungen des Core.
-     */
-    public static function notify(
-        string $eventName,
-        Application $application,
-        array $additionalData = [],
-        ?int $authorID = null
-    ): void {
-        $recipientIDs = self::getRecipientIDs();
-        if ($recipientIDs === []) {
-            return;
-        }
-
-        UserNotificationHandler::getInstance()->fireEvent(
-            $eventName,
-            self::NOTIFICATION_OBJECT_TYPE,
-            new LootAndOrderApplicationUserNotificationObject($application, $authorID),
-            $recipientIDs,
-            $additionalData,
-            $application->applicationID
-        );
-    }
-
-    /**
-     * Bestätigt die Benachrichtigungen des aktuellen Benutzers zu dieser Bewerbung (ab 0.3.1, A3). Der Core legt zu
-     * einem Ereignis keine neue an, solange die vorige offen ist; weitere Antworten fielen sonst nicht auf.
-     */
-    public static function confirmNotifications(Application $application): void
-    {
-        $userID = WCF::getUser()->userID;
-        // ohne Empfänger bestätigte der Core die Benachrichtigungen aller Benutzer
-        if (!$userID) {
-            return;
-        }
-
-        foreach (self::NOTIFICATION_EVENTS as $eventName) {
-            UserNotificationHandler::getInstance()->markAsConfirmed(
-                $eventName,
-                self::NOTIFICATION_OBJECT_TYPE,
-                [$userID],
-                [$application->applicationID]
-            );
-        }
-    }
-
-    /**
-     * Benutzer in Gruppen mit gesetztem Recht „Kann Bewerbungen sehen“ (wie CreateRegistrationNotification des Core),
-     * danach je Benutzer mit allen Gruppen geprüft (Wert „Nie“ einer anderen Gruppe).
-     *
-     * @return list<int>
-     */
-    public static function getRecipientIDs(): array
-    {
-        $sql = "SELECT  DISTINCT userID
-                FROM    wcf1_user_to_group
-                WHERE   groupID IN (
-                            SELECT  groupID
-                            FROM    wcf1_user_group_option_value
-                            WHERE   optionID IN (
-                                        SELECT  optionID
-                                        FROM    wcf1_user_group_option
-                                        WHERE   optionName = ?
-                                    )
-                                AND optionValue = ?
-                        )";
-        $statement = WCF::getDB()->prepare($sql);
-        $statement->execute([Application::PERMISSION_VIEW, 1]);
-        $userIDs = \array_map('intval', $statement->fetchAll(\PDO::FETCH_COLUMN));
-        $userIDs = \array_values(\array_diff($userIDs, [(int)WCF::getUser()->userID]));
-        if ($userIDs === []) {
-            return [];
-        }
-
-        return \array_values(\array_map(
-            static fn (UserProfile $user): int => $user->userID,
-            \array_filter(
-                UserProfileRuntimeCache::getInstance()->getObjects($userIDs),
-                static fn (?UserProfile $user): bool => $user !== null
-                    && $user->getPermission(Application::PERMISSION_VIEW)
-            )
-        ));
     }
 
     /**

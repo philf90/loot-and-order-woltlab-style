@@ -10,6 +10,7 @@ use wcf\system\comment\CommentHandler;
 use wcf\system\exception\IllegalLinkException;
 use wcf\system\cache\runtime\UserProfileRuntimeCache;
 use wcf\system\lootandorder\application\ApplicationArmory;
+use wcf\system\lootandorder\application\ApplicationNotifications;
 use wcf\system\lootandorder\application\ApplicationRules;
 use wcf\system\lootandorder\application\ApplicationService;
 use wcf\system\request\LinkHandler;
@@ -61,7 +62,7 @@ class LootAndOrderApplicationDetailPage extends AbstractPage
     {
         parent::readData();
 
-        ApplicationService::confirmNotifications($this->application);
+        ApplicationNotifications::confirm($this->application);
 
         $this->commentObjectTypeID = CommentHandler::getInstance()->getObjectTypeID(
             ApplicationService::COMMENT_OBJECT_TYPE

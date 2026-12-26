@@ -148,8 +148,8 @@ needed |= {P + "log." + a for a in actions}
 manage = re.findall(r"\$result = '([A-Za-z]+)'", php("action/LootAndOrderApplicationManageAction.class.php"))
 assert sorted(manage) == ["deleted", "messageSent", "statusChanged"], manage
 needed |= {P + "manage." + r for r in manage}
-events_const = re.search(r"const NOTIFICATION_EVENTS = (\[[^\]]*\])",
-                         php("system/lootandorder/application/ApplicationService.class.php")).group(1)
+events_const = re.search(r"const EVENTS = (\[[^\]]*\])",
+                         php("system/lootandorder/application/ApplicationNotifications.class.php")).group(1)
 for e in ET.parse(stage / "package/userNotificationEvent.xml").getroot().iter(W + "event"):
     name = e.find(W + "name").text
     # Öffnen der Detailseite bestätigt jedes Ereignis (ab 0.3.1)
@@ -195,12 +195,14 @@ assert const_list("ROLES") == roster_roles, (const_list("ROLES"), roster_roles)
 for r in roster_roles:
     for size in (32, 64):
         assert (roster / "files/images/lootandorder/roles" / f"{r}-{size}.png").is_file(), (r, size)
-# Voraussetzung: Roster ab 0.24.0 (ab Bewerbungen 0.6.0: Kartenansicht, TLootAndOrderCardColumns; zuvor 0.16.0: Anmeldung mit Battle.net, LootAndOrderBattleNetAuthAction;
+# Voraussetzung: Roster ab 0.26.0 (ab Bewerbungen 0.7.0: Anmeldebaustein TBattleNetOauth und ArmoryImages; zuvor 0.24.0: Kartenansicht,
+# TLootAndOrderCardColumns, davor 0.16.0: Anmeldung mit Battle.net, LootAndOrderBattleNetAuthAction;
 # davor 0.9.0 für Rollen-Symbole und Template __lootAndOrderRoleIcon)
-assert (roster / "files/lib/action/LootAndOrderBattleNetAuthAction.class.php").is_file()
+for cls in ("action/LootAndOrderBattleNetAuthAction", "system/lootandorder/TBattleNetOauth", "system/lootandorder/ArmoryImages"):
+    assert (roster / "files/lib" / (cls + ".class.php")).is_file(), cls
 pkg = (stage / "package/package.xml").read_text(encoding="utf-8")
 m = re.search(r'<requiredpackage minversion="([0-9.]+)">de\.pf90\.lootandorder\.roster<', pkg)
-assert m and m.group(1) == "0.24.0", m and m.group(1)
+assert m and m.group(1) == "0.26.0", m and m.group(1)
 for t in (stage / "templates").glob("*.tpl"):
     for inc in re.findall(r"\{include file='([A-Za-z0-9_]+)'", t.read_text(encoding="utf-8")):
         assert inc in core_templates or inc in roster_templates or (stage / "templates" / (inc + ".tpl")).is_file(), (t.name, inc)

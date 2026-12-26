@@ -19,6 +19,7 @@ use wcf\system\form\builder\field\TextFormField;
 use wcf\system\form\builder\TemplateFormNode;
 use wcf\data\page\PageCache;
 use wcf\system\lootandorder\application\ApplicationCharacterOptions;
+use wcf\system\lootandorder\application\ApplicationDeletion;
 use wcf\system\lootandorder\application\ApplicationRules;
 use wcf\system\lootandorder\application\ApplicationService;
 use wcf\system\lootandorder\BlizzardApiClient;
@@ -227,7 +228,7 @@ class LootAndOrderApplicationForm extends AbstractFormBuilderForm
             ));
         }
 
-        $reapplyTime = ApplicationService::getReapplyTime($this->selection['accountHash']);
+        $reapplyTime = ApplicationDeletion::getReapplyTime($this->selection['accountHash']);
         if ($reapplyTime !== 0) {
             WCF::getSession()->unregister(ApplicationService::SESSION_SELECTION);
             throw new NamedUserException(HtmlString::fromSafeHtml(WCF::getLanguage()->getDynamicVariable(

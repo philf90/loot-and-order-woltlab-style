@@ -16,7 +16,7 @@ use wcf\util\JSON;
  * Stündlicher Lauf des Bewerbungsmoduls (Cronjob, docs/application-concept.md §6.6):
  *
  * 1. Löschfristen (E5, ApplicationRules::isDue()), ab 0.4.0 auch für Wartezeiten nach einer Ablehnung und Einträge über
- *    Löschungen (ApplicationService::deleteExpiredRecords()). Läuft immer, auch ohne API.
+ *    Löschungen (ApplicationDeletion::deleteExpiredRecords()). Läuft immer, auch ohne API.
  * 2. 30-Tage-Regel (E10): Charakterdaten, die nach ApplicationRules::isCharacterDataExpired() abgelaufen sind (bis
  *    0.3.0 nur bei offenen Bewerbungen), entfernen (Stufe, Klasse, Volk, Charakter-ID, Slug); Name und Freitext bleiben,
  *    `characterExpired` = 1. Läuft immer, auch ohne API.
@@ -94,8 +94,8 @@ final class ApplicationMaintenance
                 $due[] = $application->applicationID;
             }
         }
-        $result['deleted'] = ApplicationService::delete($due, $time);
-        ApplicationService::deleteExpiredRecords($time);
+        $result['deleted'] = ApplicationDeletion::delete($due, $time);
+        ApplicationDeletion::deleteExpiredRecords($time);
 
         foreach ($applications as $application) {
             if (\in_array($application->applicationID, $due, true)) {

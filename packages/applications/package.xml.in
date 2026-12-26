@@ -23,8 +23,9 @@
 		     Klassen- und Volks-Symbole (CharacterArmory::storeGameIcons()) aus Roster 0.8.4; ab 0.2.3 die Rollen-Symbole
 		     (images/lootandorder/roles/, Template __lootAndOrderRoleIcon, Stile lootAndOrderCharacter.scss) aus
 		     Roster 0.9.0; ab 0.3.0 die Anmeldung mit Battle.net (LootAndOrderBattleNetAuthAction) aus Roster 0.16.0;
-		     ab 0.6.0 die Kartenansicht (TLootAndOrderCardColumns) aus Roster 0.24.0 -->
-		<requiredpackage minversion="0.24.0">de.pf90.lootandorder.roster</requiredpackage>
+		     ab 0.6.0 die Kartenansicht (TLootAndOrderCardColumns) aus Roster 0.24.0;
+		     ab 0.7.0 der Anmeldebaustein (TBattleNetOauth) und ArmoryImages aus Roster 0.26.0 -->
+		<requiredpackage minversion="0.26.0">de.pf90.lootandorder.roster</requiredpackage>
 	</requiredpackages>
 	<excludedpackages>
 		<excludedpackage version="7.0.0 Alpha 1">com.woltlab.wcf</excludedpackage>

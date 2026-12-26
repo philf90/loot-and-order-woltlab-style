@@ -4,6 +4,7 @@ namespace wcf\system\lootandorder\application;
 
 use wcf\action\LootAndOrderApplicationArmoryImageAction;
 use wcf\data\lootandorder\application\Application;
+use wcf\system\lootandorder\ArmoryImages;
 use wcf\system\lootandorder\ArmoryData;
 use wcf\system\lootandorder\ArmoryImageProcessor;
 use wcf\system\lootandorder\ArmoryView;
@@ -25,7 +26,7 @@ use wcf\util\JSON;
  * Fehlschlag frühestens nach einem Tag, ApplicationRules::needsArmoryRefresh()). Ablauf:
  * 1. Profil `/profile/wow/character/{slug}`; nur bei derselben Blizzard-Charakter-ID wie in der Bewerbung.
  * 2. Unterseiten (BlizzardApiClient::CHARACTER_RESOURCES) und ArmoryData::fromResponses().
- * 3. Item-Symbole über CharacterArmory::storeItemIcons() (Roster-Tabelle, ohne Personenbezug); Avatar und
+ * 3. Item-Symbole über ArmoryImages::storeItemIcons() (Roster-Tabelle, ohne Personenbezug); Avatar und
  *    Ganzkörperbild (zugeschnitten) in der eigenen Tabelle. Der Browser lädt keine Bilder von Blizzard-Servern.
  * Schlägt ein Abruf fehl, bleibt der letzte Stand (mit Hinweis). Gelöscht wird der Stand mit der Bewerbung
  * (Fremdschlüssel), bei der Übernahme ins Benutzerkonto (E16), mit den Charakterdaten (E10) und nach 30 Tagen ohne
@@ -114,9 +115,9 @@ final class ApplicationArmory
         $data['locale'] = $locale;
         // Bilder sind Beiwerk: ein Fehler dabei verhindert nicht das Speichern der Daten
         try {
-            $data['items'] = (new CharacterArmory($client))->storeItemIcons($client, $data['items'], $time);
+            $data['items'] = ArmoryImages::storeItemIcons($client, $data['items'], $time);
         } catch (BlizzardApiException) {
-            $data['items'] = CharacterArmory::markIcons($data['items']);
+            $data['items'] = ArmoryImages::markIcons($data['items']);
         }
         try {
             self::storeCharacterImages($client, $applicationID, $data['media'], $time);
@@ -289,7 +290,7 @@ final class ApplicationArmory
             'armoryName' => $application->getTitle(),
             'armoryLevel' => $application->level,
             'armoryMinLevel' => ApplicationRules::ARMORY_MIN_LEVEL,
-        ] + ArmoryView::variables($data, CharacterArmory::getImageTimes(ArmoryView::itemImageKeys($data['items'] ?? [])));
+        ] + ArmoryView::variables($data, ArmoryImages::getTimes(ArmoryView::itemImageKeys($data['items'] ?? [])));
     }
 
     /**
