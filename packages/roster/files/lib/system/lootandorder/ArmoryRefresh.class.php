@@ -13,11 +13,13 @@ use wcf\util\JSON;
  *
  * Je Lauf höchstens BATCH_SIZE Charaktere der eingestellten Region und höchstens TIME_BUDGET Sekunden (geprüft vor
  * jedem Charakter; ein Abruf selbst dauert gemessen 2–3 s, im schlechtesten Fall 4 × BlizzardApiClient::TIMEOUT).
- * Fällig ist ein Charakter ohne Armory-Stand oder mit einem Stand älter als REFRESH_AGE; der älteste zuerst, Charaktere
- * ohne Stand vor allen anderen. Nach einem erfolglosen Versuch: bei Fehlern der API bzw. fehlenden Zugangsdaten
- * frühestens nach CharacterArmory::RETRY_AFTER, wenn Blizzard den Charakter nicht (mehr) unter dieser ID findet
- * (`notFound`, `idMismatch`) erst nach RETRY_AFTER. Ein Fehler der API beendet den Lauf (Ausfall oder Drosselung:
- * weitere Anfragen helfen dann nicht).
+ * Fällig ist ein Charakter ohne Armory-Stand oder mit einem Stand älter als REFRESH_AGE. Ab 0.22.0 kommt zuerst, wer
+ * noch nie versucht wurde, dann der älteste Versuch (bis 0.21.0 der älteste Stand: Ein Charakter mit dauerhaftem Fehler
+ * stand dadurch immer vorn). Nach einem erfolglosen Versuch: bei Fehlern der API nach CharacterArmory::RETRY_AFTER,
+ * verdoppelt je weiterem Fehler in Folge bis CharacterArmory::ERROR_RETRY_MAX (RefreshBackoff); wenn Blizzard den
+ * Charakter nicht (mehr) unter dieser ID findet (`notFound`, `idMismatch`), nach RETRY_AFTER. Ein Fehler beendet den Lauf
+ * nicht mehr, erst RefreshBackoff::MAX_ERRORS_PER_RUN; eine Drosselung durch Blizzard beendet ihn sofort und zählt nicht
+ * als Fehlversuch.
  *
  * Kandidaten sind alle gespeicherten Charaktere der Region: Gildenmitglieder und verknüpfte Charaktere, also genau die,
  * deren Armory jemand sehen darf (CharacterArmory::canView()); andere hält das Roster nach §2.6 nicht vor. Last bei
@@ -51,6 +53,9 @@ final class ArmoryRefresh
 
     public const RESULT_NOT_CONFIGURED = 'notConfigured';
 
+    /** ab 0.22.0: Blizzard drosselt den API-Client, Lauf beendet */
+    public const RESULT_THROTTLED = 'throttled';
+
     private const REGISTRY_PACKAGE = 'de.pf90.lootandorder.roster';
 
     private const REGISTRY_STATUS = 'armoryRefresh';
@@ -69,6 +74,7 @@ final class ArmoryRefresh
         $counts = ['checked' => 0, 'updated' => 0, 'notFound' => 0];
         $result = self::RESULT_OK;
         $message = '';
+        $errors = 0;
 
         if ($armory === null && !BlizzardApiClient::isConfigured()) {
             $result = self::RESULT_NOT_CONFIGURED;
@@ -85,15 +91,28 @@ final class ArmoryRefresh
                 }
 
                 $status = $armory->refresh($character, $time);
+                if ($status === CharacterArmory::STATUS_BUSY) {
+                    continue;
+                }
+                if ($status === CharacterArmory::STATUS_THROTTLED) {
+                    $result = self::RESULT_THROTTLED;
+                    $message = (string)$armory->lastError;
+                    break;
+                }
                 $counts['checked']++;
                 if ($status === CharacterArmory::STATUS_OK) {
                     $counts['updated']++;
                 } elseif ($status === CharacterArmory::STATUS_NOT_FOUND || $status === CharacterArmory::STATUS_ID_MISMATCH) {
                     $counts['notFound']++;
-                } else {
-                    $result = $status === CharacterArmory::STATUS_NOT_CONFIGURED ? self::RESULT_NOT_CONFIGURED : self::RESULT_ERROR;
-                    $message = (string)$armory->lastError;
+                } elseif ($status === CharacterArmory::STATUS_NOT_CONFIGURED) {
+                    $result = self::RESULT_NOT_CONFIGURED;
                     break;
+                } else {
+                    $result = self::RESULT_ERROR;
+                    $message = (string)$armory->lastError;
+                    if (++$errors >= RefreshBackoff::MAX_ERRORS_PER_RUN) {
+                        break;
+                    }
                 }
             }
         }
@@ -115,6 +134,7 @@ final class ArmoryRefresh
      */
     public static function getCandidates(string $region, int $time, int $limit): array
     {
+        $errorDelay = RefreshBackoff::delaySql('a.failures', CharacterArmory::RETRY_AFTER, CharacterArmory::ERROR_RETRY_MAX);
         $sql = "SELECT      c.characterID
                 FROM        wcf1_lootandorder_character c
                 LEFT JOIN   wcf1_lootandorder_character_armory a
@@ -124,10 +144,10 @@ final class ArmoryRefresh
                         AND (
                                 a.characterID IS NULL
                                 OR a.status = ?
-                                OR (a.status IN (?, ?) AND a.lastAttempt < ?)
+                                OR (a.status IN (?, ?) AND a.lastAttempt < ? - {$errorDelay})
                                 OR (a.status NOT IN (?, ?, ?) AND a.lastAttempt < ?)
                             )
-                ORDER BY    COALESCE(a.lastFetch, 0), c.characterID";
+                ORDER BY    COALESCE(a.lastAttempt, 0), c.characterID";
         $statement = WCF::getDB()->prepare($sql, $limit);
         $statement->execute([
             $region,
@@ -135,7 +155,7 @@ final class ArmoryRefresh
             CharacterArmory::STATUS_OK,
             CharacterArmory::STATUS_ERROR,
             CharacterArmory::STATUS_NOT_CONFIGURED,
-            $time - CharacterArmory::RETRY_AFTER,
+            $time,
             CharacterArmory::STATUS_OK,
             CharacterArmory::STATUS_ERROR,
             CharacterArmory::STATUS_NOT_CONFIGURED,

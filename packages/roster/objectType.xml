@@ -3,6 +3,13 @@
      Trophäen-Formular, docs/roster-0.13.0-plan.md §3.1) -->
 <data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/objectType.xsd">
 	<import>
+		<!-- Benachrichtigung über eine neue Battle.net-Verknüpfung (ab 0.22.0, userNotificationEvent.xml) -->
+		<type>
+			<name>de.pf90.lootandorder.roster.battleNetAccount</name>
+			<definitionname>com.woltlab.wcf.notification.objectType</definitionname>
+			<classname>wcf\system\user\notification\object\type\LootAndOrderBattleNetAccountUserNotificationObjectType</classname>
+			<category>de.pf90.lootandorder.roster</category>
+		</type>
 		<type>
 			<name>de.pf90.lootandorder.roster.levelUps</name>
 			<definitionname>com.woltlab.wcf.boxController</definitionname>

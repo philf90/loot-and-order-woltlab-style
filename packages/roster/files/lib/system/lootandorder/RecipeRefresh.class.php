@@ -14,8 +14,12 @@ use wcf\util\JSON;
  * Namen: je Lauf höchstens BATCH_SIZE Katalogeinträge, gleichzeitig abgerufen. Fällig ist ein Rezept, das ein
  * Gildenmitglied kennt und das noch nicht abgerufen wurde (`pending`), dessen Name in einer anderen Sprache vorliegt
  * (Standardsprache des Forums geändert) oder das Blizzard nicht fand (`notFound`) und dessen letzter Versuch länger
- * als NOT_FOUND_RETRY zurückliegt. Ein Fehler der API beendet den Lauf ohne Änderung; der nächste Lauf versucht es
- * erneut.
+ * als NOT_FOUND_RETRY zurückliegt. Ab 0.22.0 gilt ein Fehler der API nur für das betroffene Rezept: Die übrigen des
+ * Laufs werden gespeichert, das fehlerhafte kommt nach ERROR_RETRY_AFTER wieder an die Reihe, verdoppelt je weiterem
+ * Fehler in Folge bis ERROR_RETRY_MAX (RefreshBackoff), und immer nach den Rezepten ohne Fehler. Bis 0.21.0 verwarf ein
+ * Fehler die Antworten aller 25 Rezepte des Laufs, und der nächste Lauf fragte dieselben 25 ab. Eine Drosselung durch
+ * Blizzard beendet den Lauf, auch zwischen den Schritten, und zählt nicht als Fehlversuch. Sind alle Rezepte eines Laufs
+ * fehlgeschlagen (Ausfall), entfallen Symbole und Tooltips.
  *
  * Symbole: danach im selben Lauf (sofern das Zeitbudget reicht) höchstens ICON_BATCH_SIZE hergestellte Gegenstände
  * von Rezepten, die ein Gildenmitglied kennt, deren Symbol fehlt oder älter als 29 Tage ist (gleiche Regel und
@@ -55,6 +59,10 @@ final class RecipeRefresh
 
     public const ICON_RETRY = 86400;
 
+    public const ERROR_RETRY_AFTER = 600;
+
+    public const ERROR_RETRY_MAX = 86400;
+
     public const TIME_BUDGET = 20;
 
     public const RESULT_OK = 'ok';
@@ -62,6 +70,9 @@ final class RecipeRefresh
     public const RESULT_ERROR = 'error';
 
     public const RESULT_NOT_CONFIGURED = 'notConfigured';
+
+    /** ab 0.22.0: Blizzard drosselt den API-Client, Lauf beendet */
+    public const RESULT_THROTTLED = 'throttled';
 
     private const REGISTRY_PACKAGE = 'de.pf90.lootandorder.roster';
 
@@ -102,21 +113,32 @@ final class RecipeRefresh
         $locale = CharacterArmory::getLocale();
         $recipeIDs = self::getCandidates($locale, $time, self::BATCH_SIZE);
         if ($recipeIDs !== []) {
+            $errors = [];
             try {
-                $responses = $client->getRecipes($recipeIDs, $locale);
+                $responses = $client->getRecipes($recipeIDs, $locale, $errors);
             } catch (BlizzardApiException $e) {
-                $status['result'] = self::RESULT_ERROR;
-                $status['message'] = \mb_substr($e->getMessage(), 0, 300);
-
-                return self::saveStatus($status);
+                // kein Token oder schon gedrosselt: kein Rezept abgefragt
+                return self::saveStatus(self::withError($status, $e));
             }
             foreach ($recipeIDs as $recipeID) {
+                $error = $errors[$recipeID] ?? null;
+                if ($error !== null) {
+                    $status = self::withError($status, $error);
+                    if (!$error->isThrottled()) {
+                        $status['checked']++;
+                        self::saveFailure($recipeID, $time);
+                    }
+                    continue;
+                }
                 $status['checked']++;
                 if (self::store($recipeID, RecipeData::parse($responses[$recipeID] ?? null, $recipeID), $locale, $time)) {
                     $status['updated']++;
                 } else {
                     $status['notFound']++;
                 }
+            }
+            if ($status['result'] === self::RESULT_THROTTLED || \count($errors) === \count($recipeIDs)) {
+                return self::saveStatus($status);
             }
         }
 
@@ -130,15 +152,17 @@ final class RecipeRefresh
                 }
                 try {
                     (new CharacterArmory($client))->storeItemIcons($client, $items, $time);
-                    // in diesem Lauf gespeicherte Symbole (ein älteres, das nicht erneuert werden konnte, zählt nicht)
-                    $status['icons'] = \count(\array_filter(
-                        CharacterArmory::getImageTimes(\array_keys($items)),
-                        static fn (int $stored) => $stored === $time
-                    ));
                 } catch (BlizzardApiException $e) {
+                    if ($e->isThrottled()) {
+                        self::markIconAttempt($itemIDs, 0);
+                        $status['icons'] = self::countIcons($items, $time);
+
+                        return self::saveStatus(self::withError($status, $e));
+                    }
                     // Symbole sind Beiwerk: die Namen bleiben gespeichert, nächster Versuch nach ICON_RETRY
                     $status['message'] = \mb_substr($e->getMessage(), 0, 300);
                 }
+                $status['icons'] = self::countIcons($items, $time);
             }
         }
 
@@ -147,13 +171,25 @@ final class RecipeRefresh
             if ($itemIDs !== []) {
                 self::markItemAttempt($itemIDs, $time);
                 try {
-                    $responses = $client->getItems($itemIDs, $locale);
+                    $errors = [];
+                    $responses = $client->getItems($itemIDs, $locale, $errors);
                     foreach ($itemIDs as $itemID) {
-                        if (self::storeTooltip($itemID, RecipeData::parseItem($responses[$itemID] ?? null, $itemID), $locale, $time)) {
+                        if (isset($errors[$itemID])) {
+                            // nächster Versuch nach ICON_RETRY, bei einer Drosselung im nächsten Lauf
+                            $status['message'] = \mb_substr($errors[$itemID]->getMessage(), 0, 300);
+                            if ($errors[$itemID]->isThrottled()) {
+                                self::markItemAttempt([$itemID], 0);
+                                $status = self::withError($status, $errors[$itemID]);
+                            }
+                        } elseif (self::storeTooltip($itemID, RecipeData::parseItem($responses[$itemID] ?? null, $itemID), $locale, $time)) {
                             $status['tooltips']++;
                         }
                     }
                 } catch (BlizzardApiException $e) {
+                    if ($e->isThrottled()) {
+                        self::markItemAttempt($itemIDs, 0);
+                        $status = self::withError($status, $e);
+                    }
                     // Tooltips sind Beiwerk wie die Symbole: nächster Versuch nach ICON_RETRY
                     $status['message'] = \mb_substr($e->getMessage(), 0, 300);
                 }
@@ -161,6 +197,42 @@ final class RecipeRefresh
         }
 
         return self::saveStatus($status);
+    }
+
+    /**
+     * Status mit Ergebnis und Text eines Fehlers; eine Drosselung überwiegt andere Fehler desselben Laufs.
+     */
+    private static function withError(array $status, BlizzardApiException $e): array
+    {
+        if ($status['result'] !== self::RESULT_THROTTLED) {
+            $status['result'] = $e->isThrottled() ? self::RESULT_THROTTLED : self::RESULT_ERROR;
+            $status['message'] = \mb_substr($e->getMessage(), 0, 300);
+        }
+
+        return $status;
+    }
+
+    /**
+     * Zahl der in diesem Lauf gespeicherten Symbole (ein älteres, das nicht erneuert werden konnte, zählt nicht).
+     */
+    private static function countIcons(array $items, int $time): int
+    {
+        return \count(\array_filter(
+            CharacterArmory::getImageTimes(\array_keys($items)),
+            static fn (int $stored) => $stored === $time
+        ));
+    }
+
+    /**
+     * Zählt einen Fehler der API; Status und bisherige Daten des Rezepts bleiben.
+     */
+    private static function saveFailure(int $recipeID, int $time): void
+    {
+        $sql = "UPDATE  wcf1_lootandorder_recipe
+                SET     lastAttempt = ?,
+                        failures = LEAST(failures + 1, " . RefreshBackoff::MAX_FAILURES . ")
+                WHERE   recipeID = ?";
+        WCF::getDB()->prepare($sql)->execute([$time, $recipeID]);
     }
 
     /**
@@ -195,7 +267,8 @@ final class RecipeRefresh
         if ($recipe === null) {
             $sql = "UPDATE  wcf1_lootandorder_recipe
                     SET     status = ?,
-                            lastAttempt = ?
+                            lastAttempt = ?,
+                            failures = 0
                     WHERE   recipeID = ?";
             WCF::getDB()->prepare($sql)->execute([self::STATUS_NOT_FOUND, $time, $recipeID]);
 
@@ -214,6 +287,7 @@ final class RecipeRefresh
                         status = ?,
                         lastFetch = ?,
                         lastAttempt = ?,
+                        failures = 0,
                         craftedItemTooltip = NULL,
                         lastItemFetch = 0,
                         lastItemAttempt = 0
@@ -237,12 +311,14 @@ final class RecipeRefresh
     }
 
     /**
-     * IDs der fälligen Rezepte in Abrufreihenfolge (`pending` zuerst, dann der älteste Versuch).
+     * IDs der fälligen Rezepte in Abrufreihenfolge (Rezepte ohne Fehler zuerst, darin `pending` vor den übrigen, dann der
+     * älteste Versuch).
      *
      * @return list<int>
      */
     public static function getCandidates(string $locale, int $time, int $limit): array
     {
+        $errorDelay = RefreshBackoff::delaySql('r.failures', self::ERROR_RETRY_AFTER, self::ERROR_RETRY_MAX);
         $sql = "SELECT      r.recipeID
                 FROM        wcf1_lootandorder_recipe r
                 WHERE       " . self::knownByGuildCondition(BlizzardApiClient::getRegion()) . "
@@ -251,7 +327,8 @@ final class RecipeRefresh
                                 OR (r.status = ? AND r.locale <> ?)
                                 OR (r.status = ? AND r.lastAttempt < ?)
                             )
-                ORDER BY    r.status = ? DESC, r.lastAttempt, r.recipeID";
+                        AND (r.failures = 0 OR r.lastAttempt < ? - {$errorDelay})
+                ORDER BY    r.failures > 0, r.status = ? DESC, r.lastAttempt, r.recipeID";
         $statement = WCF::getDB()->prepare($sql, $limit);
         $statement->execute([
             self::STATUS_PENDING,
@@ -259,6 +336,7 @@ final class RecipeRefresh
             $locale,
             self::STATUS_NOT_FOUND,
             $time - self::NOT_FOUND_RETRY,
+            $time,
             self::STATUS_PENDING,
         ]);
 

@@ -16,6 +16,9 @@ use wcf\system\lootandorder\login\BattleNetLogin;
 use wcf\system\lootandorder\TBattleNetOauth;
 use wcf\system\request\LinkHandler;
 use wcf\system\user\authentication\oauth\User as OauthUser;
+use wcf\system\user\authentication\TReauthenticationCheck;
+use wcf\system\user\notification\object\LootAndOrderBattleNetAccountUserNotificationObject;
+use wcf\system\user\notification\UserNotificationHandler;
 use wcf\system\WCF;
 use wcf\util\HtmlString;
 
@@ -31,6 +34,12 @@ use wcf\util\HtmlString;
  * 5. Aufbau der Kontoantwort ohne Werte festhalten (AccountProfileReport, ACP-Übersicht) und die Gildenzugehörigkeit
  *    abgleichen (GuildRosterSync), damit die Seite „Meine Charaktere“ sofort den Gildenrang zeigt.
  *
+ * Kennwort (ab 0.22.0, Entscheidung des Inhabers 2026-12-25): Eine neue Verknüpfung setzt die Kennwortabfrage des Core
+ * voraus (TReauthenticationCheck, wie bei der Verwaltung des zweiten Faktors: gilt danach 2 Stunden in dieser Sitzung);
+ * Konten ohne Kennwort (`authData`) überspringt der Core. Geprüft wird vor der Weiterleitung zu Blizzard und noch einmal
+ * vor dem Speichern, falls bei Blizzard ein anderes Konto gewählt wurde als das bisher verknüpfte. „Charaktere neu
+ * einlesen“ mit demselben Konto fragt nicht nach dem Kennwort. Über jede neue Verknüpfung wird das Mitglied benachrichtigt.
+ *
  * Redirect-URL für den Blizzard-API-Client: Link auf diesen Controller (Seite „Meine Charaktere“ zeigt ihn an).
  *
  * @license MIT
@@ -38,6 +47,7 @@ use wcf\util\HtmlString;
 final class LootAndOrderBattleNetAction extends AbstractOauth2AuthAction
 {
     use TBattleNetOauth;
+    use TReauthenticationCheck;
 
     public const SESSION_RESULT = 'de.pf90.lootandorder.roster.linkResult';
 
@@ -46,6 +56,9 @@ final class LootAndOrderBattleNetAction extends AbstractOauth2AuthAction
     {
         if (!WCF::getUser()->userID) {
             throw new PermissionDeniedException();
+        }
+        if ($this->isEnabled() && !CharacterStore::hasAccount(WCF::getUser()->userID)) {
+            $this->requestReauthentication($this->getCallbackUrl());
         }
 
         return parent::handle($request);
@@ -92,6 +105,11 @@ final class LootAndOrderBattleNetAction extends AbstractOauth2AuthAction
         ) {
             throw $this->getInUseException();
         }
+        $isNewLink = $linkedUserID === null;
+        if ($isNewLink) {
+            // bei Blizzard wurde ein anderes Konto gewählt als das bisher verknüpfte: Ablauf nach dem Kennwort neu beginnen
+            $this->requestReauthentication($this->getCallbackUrl());
+        }
 
         try {
             $count = CharacterStore::linkBattleNetAccount(
@@ -107,6 +125,9 @@ final class LootAndOrderBattleNetAction extends AbstractOauth2AuthAction
             throw $this->getInUseException();
         }
 
+        if ($isNewLink) {
+            self::notify(WCF::getUser());
+        }
         self::syncGuildAfterLink();
 
         WCF::getSession()->register(self::SESSION_RESULT, [
@@ -119,6 +140,24 @@ final class LootAndOrderBattleNetAction extends AbstractOauth2AuthAction
         return new RedirectResponse(
             LinkHandler::getInstance()->getControllerLink(LootAndOrderCharacterListPage::class)
         );
+    }
+
+    /**
+     * Benachrichtigt das Mitglied über die neue Verknüpfung; ein Fehler dabei macht sie nicht rückgängig.
+     */
+    public static function notify(User $user): void
+    {
+        try {
+            UserNotificationHandler::getInstance()->fireEvent(
+                'linked',
+                'de.pf90.lootandorder.roster.battleNetAccount',
+                new LootAndOrderBattleNetAccountUserNotificationObject($user),
+                [$user->userID],
+                ['time' => \TIME_NOW]
+            );
+        } catch (\Throwable $e) {
+            \wcf\functions\exception\logThrowable($e);
+        }
     }
 
     private function getInUseException(): NamedUserException

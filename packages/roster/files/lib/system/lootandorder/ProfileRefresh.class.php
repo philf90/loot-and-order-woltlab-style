@@ -18,7 +18,12 @@ use wcf\util\JSON;
  *    - 200 mit anderer ID (Name inzwischen vergeben): nichts übernehmen, Status `idMismatch`;
  *    - 404 (im Normalbetrieb häufig, §2.1): behalten und später erneut versuchen, Status `notFound`;
  *    - unlesbare Antwort: Status `invalid`;
- *    - Fehler der API: Lauf abbrechen, der betroffene Charakter bleibt unverändert.
+ *    - Fehler der API (ab 0.22.0): Status `error`, Daten unverändert; nächster Versuch nach ERROR_RETRY_AFTER, verdoppelt
+ *      je weiterem Fehler in Folge bis RETRY_AFTER (RefreshBackoff). Erst RefreshBackoff::MAX_ERRORS_PER_RUN Fehler
+ *      beenden den Lauf;
+ *    - Drosselung durch Blizzard (ab 0.22.0): Lauf beenden, kein Versuch gezählt.
+ *    Reihenfolge ab 0.22.0: der älteste Versuch zuerst (bis 0.21.0 der älteste Stand; ein Charakter mit dauerhaftem
+ *    Fehler stand dadurch immer vorn und beendete jeden Lauf).
  *    Gildenmitglieder aktualisiert normalerweise schon der stündliche Gildenabgleich; sie werden hier nur fällig, wenn
  *    dieser länger ausfällt.
  * 2. Löschen: Charaktere, deren letzte erfolgreiche Aktualisierung älter als EXPIRE_AGE ist, samt Zuordnung. Läuft
@@ -36,6 +41,12 @@ final class ProfileRefresh
 
     public const RETRY_AFTER = 86400;
 
+    /**
+     * Wartezeit nach dem ersten Fehler der API: kürzer als der Abstand der Läufe, der zweite Versuch folgt also im
+     * nächsten Lauf.
+     */
+    public const ERROR_RETRY_AFTER = 1800;
+
     public const EXPIRE_AGE = 30 * 86400;
 
     /**
@@ -51,6 +62,9 @@ final class ProfileRefresh
 
     public const RESULT_NOT_CONFIGURED = 'notConfigured';
 
+    /** ab 0.22.0: Blizzard drosselt den API-Client, Lauf beendet */
+    public const RESULT_THROTTLED = 'throttled';
+
     public const STATUS_OK = 'ok';
 
     public const STATUS_NOT_FOUND = 'notFound';
@@ -58,6 +72,9 @@ final class ProfileRefresh
     public const STATUS_ID_MISMATCH = 'idMismatch';
 
     public const STATUS_INVALID = 'invalid';
+
+    /** ab 0.22.0: Fehler der API beim letzten Versuch */
+    public const STATUS_ERROR = 'error';
 
     private const REGISTRY_PACKAGE = 'de.pf90.lootandorder.roster';
 
@@ -87,6 +104,7 @@ final class ProfileRefresh
         ];
         $result = self::RESULT_OK;
         $message = '';
+        $errors = 0;
 
         if ($fetchProfile === null && !BlizzardApiClient::isConfigured()) {
             $result = self::RESULT_NOT_CONFIGURED;
@@ -98,14 +116,28 @@ final class ProfileRefresh
 
             foreach (CharacterStore::getRefreshCandidates($region, $time, self::BATCH_SIZE) as $candidate) {
                 try {
-                    $profile = $fetchProfile($candidate['slug']);
-                } catch (BlizzardApiException $e) {
+                    $status = self::applyProfile($region, $candidate, $fetchProfile($candidate['slug']), $time);
+                } catch (\Throwable $e) {
+                    if ($e instanceof BlizzardApiException) {
+                        $message = $e->getMessage();
+                        if ($e->isThrottled()) {
+                            $result = self::RESULT_THROTTLED;
+                            break;
+                        }
+                    } else {
+                        // unerwarteter Aufbau einer Antwort: darf weder die übrigen Charaktere noch die Löschfrist aufhalten
+                        \wcf\functions\exception\logThrowable($e);
+                        $message = $e::class;
+                    }
                     $result = self::RESULT_ERROR;
-                    $message = $e->getMessage();
-                    break;
+                    CharacterStore::setProfileAttempt($candidate['characterID'], self::STATUS_ERROR, $time);
+                    $counts['checked']++;
+                    if (++$errors >= RefreshBackoff::MAX_ERRORS_PER_RUN) {
+                        break;
+                    }
+                    continue;
                 }
 
-                $status = self::applyProfile($region, $candidate, $profile, $time);
                 $counts['checked']++;
                 $counts[$status]++;
             }

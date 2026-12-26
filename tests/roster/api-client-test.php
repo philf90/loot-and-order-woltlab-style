@@ -116,6 +116,14 @@ $catch = static function (callable $call): ?BlizzardApiException {
 
     return null;
 };
+/** Drosselung aufheben (Anfrage-Kopie und Registry). */
+$endThrottle = static function () use ($registry): void {
+    if (property_exists(BlizzardApiClient::class, 'throttledUntil')) {
+        (new ReflectionProperty(BlizzardApiClient::class, 'throttledUntil'))->setValue(null, null);
+    }
+    $registry->delete(REGISTRY_PACKAGE, 'throttledUntil');
+    $registry->shutdown(); // sofort schreiben: delete() gewinnt sonst gegen ein späteres set() derselben Anfrage
+};
 /** Kein Zugangsdaten- oder Token-Text in Meldung und Vorgängern. */
 $clean = static function (?\Throwable $e, string ...$secrets): bool {
     for (; $e !== null; $e = $e->getPrevious()) {
@@ -315,6 +323,8 @@ try {
             $check($e !== null && $e->getMessage() === "HTTP {$status} for GET {$profileUrl}", "HTTP {$status}: message");
             $check($e !== null && $e->getPrevious() !== null, "HTTP {$status}: previous kept");
             $check($clean($e, 'tok-valid'), "HTTP {$status}: no token in message chain");
+            $check($e !== null && $e->isThrottled() === ($status === 429), "HTTP {$status}: throttled only with 429");
+            $endThrottle();
         }
 
         // Verbindungsfehler (Zeitüberschreitung, DNS)
@@ -340,6 +350,124 @@ try {
         $check($e !== null && $e->getMessage() === 'userinfo returned 404', 'userinfo 404: exception');
         $check(count($history) === 2, 'userinfo: no token request');
 
+        // ab 0.22.0: Drosselung (K2). Vor Ablauf von Retry-After geht keine Anfrage hinaus, auch nicht in der nächsten
+        // PHP-Anfrage; Zeiten mit 2 s Spielraum für die Laufzeit des Tests
+        $near = static fn (?int $until, int $seconds): bool => $until !== null && abs($until - time() - $seconds) <= 2;
+        $throttle = static function (int $status, array $headers) use ($makeClient, $catch, $endThrottle, &$history): ?BlizzardApiException {
+            $endThrottle();
+            $client = $makeClient([new Response($status, $headers, '')], $history);
+
+            return $catch(static fn () => $client->getCharacterProfile('m01'));
+        };
+        $check($near($throttle(429, ['Retry-After' => '120'])?->throttledUntil, 120), '429: Retry-After in seconds');
+        $client = $makeClient([$json(200, ['id' => 1])], $history);
+        $e = $catch(static fn () => $client->getCharacterProfile('m01'));
+        $check($e?->isThrottled() === true && $history === [] && str_starts_with($e->getMessage(), 'Throttled by Blizzard until '),
+            '429: next request blocked, nothing sent');
+        foreach ([
+            'resources' => static fn () => $client->getCharacterResources('m01', ['equipment', 'media']),
+            'recipes' => static fn () => $client->getRecipes([1, 2], 'de_DE'),
+            'account profile' => static fn () => $client->getUserAccountProfile('user-tok'),
+            'images' => static fn () => $client->downloadImages(['https://render.worldofwarcraft.com/forever-eu/icons/56/1.jpg']),
+        ] as $label => $call) {
+            $check($catch($call)?->isThrottled() === true && $history === [], "429: {$label} blocked, nothing sent");
+        }
+        $newRequest();
+        (new ReflectionProperty(BlizzardApiClient::class, 'throttledUntil'))->setValue(null, null);
+        $check($catch(static fn () => $client->getCharacterProfile('m01'))?->isThrottled() === true && $history === [],
+            '429: next PHP request blocked too (registry)');
+        $login = $makeClient([$json(200, ['sub' => '1', 'id' => 1])], $history);
+        $check($login->getUserInfo('user-tok') === ['sub' => '1', 'id' => 1] && count($history) === 1, '429: userinfo (login) not blocked');
+        $registry->set(REGISTRY_PACKAGE, 'throttledUntil', (string)(time() - 1));
+        $newRequest();
+        $check(BlizzardApiClient::getThrottledUntil() === null && $makeClient([$json(200, ['id' => 1])], $history)->getCharacterProfile('m01') === ['id' => 1]
+            && count($history) === 1, '429: requests resume afterwards');
+        $check($near($throttle(429, ['Retry-After' => gmdate('D, d M Y H:i:s', time() + 300) . ' GMT'])?->throttledUntil, 300), '429: Retry-After as HTTP date');
+        $check($near($throttle(429, [])?->throttledUntil, 60), '429 without Retry-After: 60 s');
+        $check($near($throttle(429, ['Retry-After' => 'bald'])?->throttledUntil, 60), '429 with unreadable Retry-After: 60 s');
+        $check($near($throttle(429, ['Retry-After' => '0'])?->throttledUntil, 1), '429 with Retry-After 0: 1 s');
+        $check($near($throttle(429, ['Retry-After' => '999999999'])?->throttledUntil, 86400), '429: at most 1 day');
+        $check($near($throttle(503, ['Retry-After' => '30'])?->throttledUntil, 30), '503 with Retry-After: throttled');
+        $check($throttle(500, ['Retry-After' => '30'])?->isThrottled() === false && BlizzardApiClient::getThrottledUntil() === null, '500: not throttled');
+        $endThrottle();
+
+        // mehrere Anfragen: Fehler je Schlüssel statt des ersten; Drosselung hat Vorrang vor anderen Fehlern
+        $client = $makeClient([$json(200, ['id' => 1]), new Response(500), $json(404, []), $json(200, ['id' => 4])], $history);
+        $errors = null;
+        $result = $client->getRecipes([1, 2, 3, 4], 'de_DE', $errors);
+        $check($result === [1 => ['id' => 1], 3 => null, 4 => ['id' => 4]] && array_keys($errors) === [2]
+            && str_contains($errors[2]->getMessage(), 'HTTP 500'), 'recipes: one error, the others usable');
+        $client = $makeClient([new Response(500), new Response(429, ['Retry-After' => '5'])], $history);
+        $check($catch(static fn () => $client->getRecipes([1, 2], 'de_DE'))?->isThrottled() === true, 'recipes: throttling wins over other errors');
+        $endThrottle();
+
+        // ab 0.22.0: Bilder schon beim Laden begrenzen (K3)
+        $render = static fn (string $name): string => "https://render.worldofwarcraft.com/forever-eu/icons/56/{$name}.png";
+        $png = static function (int $width, int $height): string {
+            $chunk = static fn (string $type, string $data): string => pack('N', strlen($data)) . $type . $data . pack('N', crc32($type . $data));
+
+            return "\x89PNG\r\n\x1a\n" . $chunk('IHDR', pack('NNCCCCC', $width, $height, 8, 6, 0, 0, 0)) . $chunk('IEND', '');
+        };
+        $client = $makeClient([
+            new Response(200, [], $png(1600, 1200)), new Response(200, [], $png(20000, 20000)),
+            new Response(302, ['Location' => $render('other')]), new Response(500),
+        ], $history);
+        $errors = null;
+        $images = $client->downloadImages([$render('ok'), $render('pixels'), $render('redirect'), $render('error')], $errors);
+        $check(($images[$render('ok')]['width'] ?? null) === 1600, 'image 1600 x 1200 accepted (size of the figure)');
+        $check(array_key_exists($render('pixels'), $images) && $images[$render('pixels')] === null, 'image 20000 x 20000 discarded before decoding');
+        $check($images[$render('redirect')] === null && count($history) === 4, 'image: redirect not followed');
+        $check(array_keys($errors) === [$render('error')], 'image: one error, the others usable');
+
+        // zu große Bilder mit echtem cURL gegen einen lokalen Server: Der Abruf endet, bevor alles geladen ist
+        $serverDir = sys_get_temp_dir() . '/lao-image-' . getmypid();
+        mkdir($serverDir);
+        file_put_contents($serverDir . '/router.php', '<?php
+            ignore_user_abort(true);
+            $path = parse_url($_SERVER["REQUEST_URI"], PHP_URL_PATH);
+            $total = str_contains($path, "small") ? 1 : 40;
+            if (str_contains($path, "length")) { header("Content-Length: " . $total * 1048576); }
+            header("Content-Type: image/png");
+            while (ob_get_level()) { ob_end_flush(); }
+            for ($sent = 0; $sent < $total && !connection_aborted(); $sent++) { echo str_repeat("x", 1048576); flush(); }
+            file_put_contents(__DIR__ . "/" . basename($path) . ".sent", (string)$sent);');
+        $port = random_int(20000, 40000);
+        $server = proc_open([PHP_BINARY, '-S', "127.0.0.1:{$port}", $serverDir . '/router.php'], [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes);
+        try {
+            for ($i = 0; $i < 50 && @fsockopen('127.0.0.1', $port) === false; $i++) {
+                usleep(100000);
+            }
+            $curl = new GuzzleHttp\Handler\CurlHandler();
+            $received = [];
+            $handler = static function ($request, array $options) use ($curl, $port, &$received) {
+                $name = basename($request->getUri()->getPath());
+                $options['proxy'] = '';
+                $options['on_stats'] = static function (GuzzleHttp\TransferStats $stats) use ($name, &$received): void {
+                    $received[$name] = $stats->getHandlerStat('size_download');
+                };
+
+                return $curl($request->withUri(new GuzzleHttp\Psr7\Uri("http://127.0.0.1:{$port}/{$name}")), $options);
+            };
+            $client = new BlizzardApiClient();
+            (new ReflectionProperty(BlizzardApiClient::class, 'httpClient'))->setValue($client, new Client(['handler' => HandlerStack::create($handler), 'timeout' => 20]));
+            foreach (['length' => 0, 'chunked' => 6 * 1048576] as $name => $limit) {
+                $url = $render($name);
+                $errors = null;
+                $images = $client->downloadImages([$url], $errors);
+                $check($images === [$url => null] && $errors === [], "image 40 MB ({$name}): discarded, no error");
+                $bytes = (int)($received["{$name}.png"] ?? PHP_INT_MAX);
+                $check($bytes <= $limit, "image 40 MB ({$name}): aborted early ({$bytes} bytes received)");
+            }
+            $url = $render('small');
+            $client->downloadImages([$url]);
+            $check((int)$received['small.png'] === 1048576, 'image 1 MB: loaded completely');
+        } finally {
+            proc_terminate($server);
+            proc_close($server);
+            array_map('unlink', glob($serverDir . '/*'));
+            rmdir($serverDir);
+        }
+
         // Teil 2 als eigener Prozess (andere Konstanten)
         $child = proc_open(
             [PHP_BINARY, __FILE__, $wscDir, 'unconfigured'],
@@ -354,6 +482,7 @@ try {
     }
 } finally {
     // vorherigen Registry-Stand wiederherstellen
+    $endThrottle();
     if ($original === null) {
         $registry->delete(REGISTRY_PACKAGE, REGISTRY_FIELD);
     } else {

@@ -50,7 +50,8 @@ for k in ("RO_PACKAGE", "RO_VERSION", "RO_DATE", "RO_NAME", "RO_AUTHOR"):
 assert not re.search(r"@@[A-Z_]+@@", s), "unreplaced placeholder"
 open(sys.argv[2], "w", encoding="utf-8").write(s)' "$PKG/package.xml.in" "$STAGE/package/package.xml"
 cp "$PKG/option.xml" "$PKG/page.xml" "$PKG/userMenu.xml" "$PKG/cronjob.xml" "$PKG/menuItem.xml" "$PKG/userGroupOption.xml" \
-	"$PKG/eventListener.xml" "$PKG/templateListener.xml" "$PKG/objectType.xml" "$PKG/box.xml" "$STAGE/package/"
+	"$PKG/eventListener.xml" "$PKG/templateListener.xml" "$PKG/objectType.xml" "$PKG/box.xml" \
+	"$PKG/userNotificationEvent.xml" "$STAGE/package/"
 cp "$PKG"/language/*.xml "$STAGE/package/language/"
 
 # 2) files.tar (PHP-Klassen, Bootstrap, Datenbankskript, style/*.scss), templates.tar, acptemplates.tar
@@ -75,6 +76,7 @@ declare -A XSD_SHA=(
 	[eventListener.xsd]=28dcee0c697167d1dbb94c121b1adff9a708c49367b065af5daf27f621f0ed43
 	[templateListener.xsd]=c19b69e497e90283f69c004d034daee7d8bdfd93810fa98a1a1793989c955966
 	[objectType.xsd]=738133290322d54865724ab9d8533059ff515585c8f96ad4e9f8ab67d5edf748
+	[userNotificationEvent.xsd]=3ae549ffd017da8d2f4ea1edc9b9f890435f182c014da6315d84adb6a119a0d4
 	[box.xsd]=09ae6e4952800854a97a3e16965d82bc19dce86128a5498c1135e8e28e326bf3
 )
 mkdir -p "$XSD_DIR"
@@ -96,6 +98,7 @@ xmllint --noout --schema "$XSD_DIR/eventListener.xsd" "$STAGE/package/eventListe
 xmllint --noout --schema "$XSD_DIR/templateListener.xsd" "$STAGE/package/templateListener.xml"
 xmllint --noout --schema "$XSD_DIR/objectType.xsd" "$STAGE/package/objectType.xml"
 xmllint --noout --schema "$XSD_DIR/box.xsd" "$STAGE/package/box.xml"
+xmllint --noout --schema "$XSD_DIR/userNotificationEvent.xsd" "$STAGE/package/userNotificationEvent.xml"
 for f in "$STAGE"/package/language/*.xml; do xmllint --noout --schema "$XSD_DIR/language.xsd" "$f"; done
 find "$STAGE/files" -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
 php -l tests/roster/character-store-test.php > /dev/null
@@ -105,6 +108,8 @@ php -l tests/roster/api-client-test.php > /dev/null
 php -l tests/roster/armory-refresh-test.php > /dev/null
 php -l tests/roster/game-icons-test.php > /dev/null
 php -l tests/roster/recipe-refresh-test.php > /dev/null
+php -l tests/roster/battlenet-link-test.php > /dev/null
+php -l tests/roster/armory-lock-test.php > /dev/null
 php tests/sensitive-parameters-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/character-data-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/response-shape-test.php "$STAGE/files/lib" | tail -1
@@ -117,6 +122,7 @@ php tests/roster/game-data-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/trophy-condition-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/battlenet-login-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/avatar-suggestion-test.php "$STAGE/files/lib" | tail -1
+php tests/roster/refresh-backoff-test.php "$STAGE/files/lib" | tail -1
 # Stil-Dateien: der StyleCompiler nimmt nur style/<name>.scss aus dem Datei-Log (StyleCompiler::getFiles, 6.2.9)
 for f in "$STAGE"/files/style/*; do
 	[[ "$(basename "$f")" =~ ^[a-zA-Z0-9.-]+\.scss$ ]] || fail "style file not compiled by WoltLab: $f"
@@ -223,7 +229,7 @@ needed |= {"wcf.acp.lootandorder.assign." + r for r in unassignResults}
 # Ergebnis der 30-Tage-Aktualisierung ("wcf.acp.lootandorder.profileRefresh.result.{$…[result]}")
 refresh = (stage / "files/lib/system/lootandorder/ProfileRefresh.class.php").read_text()
 refreshResults = re.findall(r"const RESULT_[A-Z_]+ = '([A-Za-z]+)'", refresh)
-assert sorted(refreshResults) == ["error", "notConfigured", "ok"], refreshResults
+assert sorted(refreshResults) == ["error", "notConfigured", "ok", "throttled"], refreshResults
 needed.discard("wcf.acp.lootandorder.profileRefresh.result")
 needed |= {"wcf.acp.lootandorder.profileRefresh.result." + r for r in refreshResults}
 # Armory: Plätze ("wcf.lootandorder.armory.slot." . strtolower(ohne "_")), Werte, Wertegruppen, Status
@@ -261,12 +267,23 @@ for t in condTypes:
     assert "extends AbstractLootAndOrderTrophyCondition" in src, cls
 armoryClass = (stage / "files/lib/system/lootandorder/CharacterArmory.class.php").read_text()
 statuses = re.findall(r"const STATUS_[A-Z_]+ = '([A-Za-z]+)'", armoryClass)
-assert sorted(statuses) == ["error", "idMismatch", "notConfigured", "notFound", "ok"], statuses
+assert sorted(statuses) == ["busy", "error", "idMismatch", "notConfigured", "notFound", "ok", "throttled"], statuses
 tpl = (stage / "templates/lootAndOrderCharacter.tpl").read_text()
 # jeder Status ohne Daten hat einen Hinweis (idMismatch und notFound teilen „notFound“), mit Daten zeigt „stale“ den Stand
-for st in ("notConfigured", "error"):
+for st in ("notConfigured", "error", "busy", "throttled"):
     assert f"$armoryStatus === '{st}'" in tpl, st
-needed |= {"wcf.lootandorder.armory.status." + s for s in ("notConfigured", "error", "notFound", "stale")}
+needed |= {"wcf.lootandorder.armory.status." + s for s in ("notConfigured", "error", "notFound", "stale", "busy")}
+# Rezepte nutzen die Ergebnis-Texte der Armory ("…armoryRefresh.result.{$recipeRefresh[result]}")
+recipeResults = re.findall(r"const RESULT_[A-Z_]+ = '([A-Za-z]+)'", (stage / "files/lib/system/lootandorder/RecipeRefresh.class.php").read_text())
+assert sorted(recipeResults) == ["error", "notConfigured", "ok", "throttled"], recipeResults
+# Benachrichtigungen (ab 0.22.0): Object Type und Klasse im Paket, Texte je Ereignis
+types = {t.find(W + "name").text: t for t in ET.parse(stage / "package/objectType.xml").getroot().iter(W + "type")}
+for ev in ET.parse(stage / "package/userNotificationEvent.xml").getroot().iter(W + "event"):
+    ot, cls = ev.find(W + "objecttype").text, ev.find(W + "classname").text
+    assert ot in types and (stage / "files/lib" / (cls[4:].replace("\\", "/") + ".class.php")).is_file(), (ot, cls)
+    key = f"wcf.user.notification.{ot}.{ev.find(W + 'name').text}"
+    needed |= {"wcf.user.notification." + types[ot].find(W + "category").text, key, key + ".title", key + ".message"}
+needed.discard("wcf.user.notification.de.pf90.lootandorder.roster.battleNetAccount.linked.")
 # Qualitätsränder: SCSS-Klassen …__icon--<qualität klein> (ArmoryView::slot(), bis 0.8.2 LootAndOrderCharacterPage) für genau QUALITIES
 scss = (stage / "files/style/lootAndOrderArmory.scss").read_text(encoding="utf-8")
 qmap = re.search(r"\$lootAndOrderArmoryQualities:\s*\((.*?)\);", scss, re.S)
@@ -292,7 +309,7 @@ for p in list((stage / "acptemplates").glob("*.tpl")):
 # Ergebnis des Armory-Hintergrundabrufs ("wcf.acp.lootandorder.armoryRefresh.result.{$…[result]}", ab 0.8.1)
 armoryRefresh = (stage / "files/lib/system/lootandorder/ArmoryRefresh.class.php").read_text()
 armoryResults = re.findall(r"const RESULT_[A-Z_]+ = '([A-Za-z]+)'", armoryRefresh)
-assert sorted(armoryResults) == ["error", "notConfigured", "ok"], armoryResults
+assert sorted(armoryResults) == ["error", "notConfigured", "ok", "throttled"], armoryResults
 needed.discard("wcf.acp.lootandorder.armoryRefresh.result")
 needed |= {"wcf.acp.lootandorder.armoryRefresh.result." + r for r in armoryResults}
 # Box-Controller (ab 0.10.0): Klasse im Paket, Object Type der Box vorhanden, Box-Template im Paket; Seiten der
@@ -436,7 +453,18 @@ PY
 (cd "$STAGE/acptemplates" && "${TAR[@]}" -cf "$STAGE/package/acptemplates.tar" -- *.tpl)
 OUT="${RO_PACKAGE}_v${RO_VERSION}.tar.gz"
 rm -f "$OUTDIR"/*.tar.gz "$OUTDIR/SHA256SUMS"
-(cd "$STAGE/package" && "${TAR[@]}" -cf - package.xml files.tar templates.tar acptemplates.tar option.xml page.xml userMenu.xml cronjob.xml menuItem.xml userGroupOption.xml eventListener.xml templateListener.xml objectType.xml box.xml language | gzip -n -9 > "$OUTDIR/$OUT")
+(cd "$STAGE/package" && "${TAR[@]}" -cf - package.xml files.tar templates.tar acptemplates.tar option.xml page.xml userMenu.xml cronjob.xml menuItem.xml userGroupOption.xml eventListener.xml templateListener.xml objectType.xml box.xml userNotificationEvent.xml language | gzip -n -9 > "$OUTDIR/$OUT")
+# jede Anweisung aus package.xml liegt im Archiv; sonst lehnt WoltLab das Paket erst bei der Installation ab
+python3 -I - "$OUTDIR/$OUT" <<'PY' || fail "archive incomplete"
+import fnmatch, sys, tarfile, xml.etree.ElementTree as ET
+W = "{http://www.woltlab.com}"
+with tarfile.open(sys.argv[1]) as tar:
+    names = tar.getnames()
+    for ins in ET.fromstring(tar.extractfile("package.xml").read()).iter(W + "instruction"):
+        # database und script liegen in files.tar (oben geprüft)
+        if ins.get("type") not in ("database", "script"):
+            assert fnmatch.filter(names, ins.text), ins.text
+PY
 (cd "$OUTDIR" && sha256sum "$OUT" > SHA256SUMS)
 stat -c '%s bytes' "$OUTDIR/$OUT"
 cat "$OUTDIR/SHA256SUMS"

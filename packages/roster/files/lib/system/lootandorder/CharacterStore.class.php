@@ -755,14 +755,25 @@ final class CharacterStore
      */
     public static function getRefreshCandidates(string $region, int $time, int $limit): array
     {
+        $errorDelay = RefreshBackoff::delaySql(
+            'profileFailures',
+            ProfileRefresh::ERROR_RETRY_AFTER,
+            ProfileRefresh::RETRY_AFTER
+        );
         $sql = "SELECT      characterID, blizzardCharacterID, slug
                 FROM        wcf1_lootandorder_character
                 WHERE       region = ?
                         AND lastUpdate < ?
-                        AND lastProfileAttempt < ?
-                ORDER BY    lastUpdate, characterID";
+                        AND lastProfileAttempt < ? - IF(profileStatus = ?, {$errorDelay}, ?)
+                ORDER BY    lastProfileAttempt, lastUpdate, characterID";
         $statement = WCF::getDB()->prepare($sql, $limit);
-        $statement->execute([$region, $time - ProfileRefresh::REFRESH_AGE, $time - ProfileRefresh::RETRY_AFTER]);
+        $statement->execute([
+            $region,
+            $time - ProfileRefresh::REFRESH_AGE,
+            $time,
+            ProfileRefresh::STATUS_ERROR,
+            ProfileRefresh::RETRY_AFTER,
+        ]);
 
         $candidates = [];
         while ($row = $statement->fetchArray()) {
@@ -777,16 +788,18 @@ final class CharacterStore
     }
 
     /**
-     * Ergebnis und Zeitpunkt des letzten Profilabrufs (ProfileRefresh::STATUS_*).
+     * Ergebnis und Zeitpunkt des letzten Profilabrufs (ProfileRefresh::STATUS_*); `profileFailures` (ab 0.22.0) zählt
+     * Fehler der API in Folge.
      */
     public static function setProfileAttempt(int $characterID, string $status, int $time): void
     {
         $sql = "UPDATE  wcf1_lootandorder_character
                 SET     lastProfileAttempt = ?,
-                        profileStatus = ?
+                        profileStatus = ?,
+                        profileFailures = IF(? = 1, LEAST(profileFailures + 1, " . RefreshBackoff::MAX_FAILURES . "), 0)
                 WHERE   characterID = ?";
         $statement = WCF::getDB()->prepare($sql);
-        $statement->execute([$time, $status, $characterID]);
+        $statement->execute([$time, $status, $status === ProfileRefresh::STATUS_ERROR ? 1 : 0, $characterID]);
     }
 
     /**

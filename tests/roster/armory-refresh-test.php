@@ -20,6 +20,7 @@ use wcf\system\lootandorder\ArmoryRefresh;
 use wcf\system\lootandorder\ArmoryView;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterArmory;
+use wcf\system\lootandorder\RefreshBackoff;
 use wcf\system\registry\RegistryHandler;
 use wcf\system\WCF;
 
@@ -87,7 +88,7 @@ $jpeg = (static function (): string {
 // Antworten nach URL; $mode['profileStatus'] erzwingt einen HTTP-Status für alle Profilabrufe,
 // $mode['professionsStatus'] für alle Berufsabrufe (Roster 0.10.0)
 $requests = [];
-$mode = ['profileStatus' => null, 'professionsStatus' => null];
+$mode = ['profileStatus' => null, 'professionsStatus' => null, 'failing' => [], 'retryAfter' => null];
 $resources = [
     'equipment' => 'equipment', 'character-media' => 'character-media', 'statistics' => 'statistics',
     'pvp-summary' => 'pvp-summary', 'specializations' => 'specializations', 'professions' => 'professions',
@@ -116,7 +117,11 @@ $handler = static function (RequestInterface $request) use (&$requests, &$mode, 
     if (preg_match('~^/profile/wow/character/(m\d\d)-surname(?:/(.+))?$~', $path, $m)) {
         $file = isset($m[2]) ? ($resources[$m[2]] ?? null) : 'profile';
         if ($file === 'profile' && $mode['profileStatus'] !== null) {
-            return Create::promiseFor($json($mode['profileStatus'], ['code' => $mode['profileStatus']]));
+            return Create::promiseFor(new Response($mode['profileStatus'], $mode['retryAfter'] !== null ? ['Retry-After' => $mode['retryAfter']] : []));
+        }
+        // ab 0.22.0: Charaktere mit dauerhaftem Fehler
+        if ($file === 'profile' && in_array($m[1], $mode['failing'], true)) {
+            return Create::promiseFor($json(500, ['code' => 500]));
         }
         if ($file === 'professions' && $mode['professionsStatus'] !== null) {
             return Create::promiseFor($json($mode['professionsStatus'], ['code' => $mode['professionsStatus']]));
@@ -140,7 +145,7 @@ $armory = new CharacterArmory($client);
 
 $registry = RegistryHandler::getInstance();
 $savedRegistry = [];
-foreach (['appToken', 'armoryRefresh'] as $field) {
+foreach (['appToken', 'armoryRefresh', 'throttledUntil'] as $field) {
     $savedRegistry[$field] = $registry->get('de.pf90.lootandorder.roster', $field);
 }
 $statusCache = new ReflectionProperty(ArmoryRefresh::class, 'status');
@@ -269,16 +274,16 @@ try {
     $check($professionRows($ids['m01']) === $expectedProfessions('m01', $t), 'time budget: m01 profession rows replaced (new time, no duplicates)');
     $check($recipeRows($ids['m01']) === [87, $t, $t], 'time budget: m01 recipe rows replaced (new time, no duplicates)');
 
-    // 7) Fehler der API: Lauf bricht beim ersten ab, alter Stand bleibt, kurze Wartezeit
+    // 7) Fehler der API: alter Stand bleibt, kurze Wartezeit; ab 0.22.0 endet der Lauf nicht mehr beim ersten Fehler
     $mode['profileStatus'] = 503;
     $requests = [];
     $status = ArmoryRefresh::run($armory, $t, static fn (): float => 0.0);
-    $check($status['result'] === 'error' && $status['checked'] === 1 && str_contains($status['message'], 'HTTP 503')
-        && !str_contains($status['message'], 'namespace'), 'API error: aborted after 1, message HTTP 503 without query (' . json_encode($status) . ')');
+    $check($status['result'] === 'error' && $status['checked'] === 2 && str_contains($status['message'], 'HTTP 503')
+        && !str_contains($status['message'], 'namespace'), 'API error: both due characters tried, message HTTP 503 without query (' . json_encode($status) . ')');
     $row = $rowOf($ids['m03']);
     $check($row && $row['status'] === 'error' && (int)$row['lastFetch'] === $now && json_decode((string)$row['data'], true) !== null,
         'API error: m03 keeps old data, status error');
-    $check(ArmoryRefresh::getCandidates('eu', $t + 60, 10) === [$ids['m07']], 'API error: m03 waits');
+    $check(ArmoryRefresh::getCandidates('eu', $t + 60, 10) === [], 'API error: m03 and m07 wait');
     $check($professionRows($ids['m03']) === $expectedProfessions('m03', $now), 'API error: m03 keeps old profession rows');
     $check($recipeRows($ids['m03']) === [121, $now, $now], 'API error: m03 keeps old recipe rows');
     $check(in_array($ids['m03'], ArmoryRefresh::getCandidates('eu', $t + CharacterArmory::RETRY_AFTER + 1, 10), true),
@@ -314,6 +319,90 @@ try {
         && count($professionRows($ids['m07'])) === 2, 'deleteExpired: rows older than the limit removed, newer kept');
     $check($recipeRows($ids['m03']) === [0, 0, 0] && $recipeRows($ids['m01']) === [87, $t, $t] && $recipeRows($ids['m07']) === [25, $t + 180, $t + 180],
         'deleteExpired: recipe rows older than the limit removed, newer kept');
+
+    // 11) ab 0.22.0 (K2): Drosselung beendet den Lauf, zählt nicht als Versuch und gilt auch für Seite und nächsten Lauf
+    $throttled = new ReflectionProperty(BlizzardApiClient::class, 'throttledUntil');
+    $before = $rowOf($ids['m01']);
+    $mode['profileStatus'] = 429;
+    $mode['retryAfter'] = '900';
+    $requests = [];
+    $t2 = $t + 86400;
+    $status = ArmoryRefresh::run($armory, $t2, static fn (): float => 0.0);
+    $check($status['result'] === 'throttled' && $status['checked'] === 0 && count($requests) === 1 && str_contains($status['message'], 'HTTP 429'),
+        '429: run ends after 1 request (' . json_encode($status) . ', ' . count($requests) . ' requests)');
+    $check($rowOf($ids['m01']) === $before, '429: no attempt recorded');
+    $mode['profileStatus'] = $mode['retryAfter'] = null;
+    $requests = [];
+    $status = ArmoryRefresh::run($armory, $t2 + 60, static fn (): float => 0.0);
+    $result = $armory->get(new Character($ids['m01']), $t2 + 60);
+    $check($status['result'] === 'throttled' && $requests === [] && $result['data'] !== null && $result['status'] === 'throttled',
+        '429: next run and page send nothing before Retry-After, page shows stored data');
+    $throttled->setValue(null, time() - 1);
+    $status = ArmoryRefresh::run($armory, $t2 + 120, static fn (): float => 0.0);
+    $check($status['updated'] === 3 && $requests !== [], '429: continues afterwards (' . json_encode($status) . ')');
+
+    // 12) ab 0.22.0 (R6): ein Charakter mit dauerhaftem Fehler hält die übrigen nicht auf. m01 hat keinen Stand (bis
+    // 0.21.0 immer zuerst an der Reihe), dazu alle 15 Minuten ein Lauf über 8 Stunden
+    $exec("DELETE FROM wcf1_lootandorder_character_armory");
+    $mode['failing'] = ['m01'];
+    $start = $t2 + 200000;
+    $attempts = 0;
+    $worst = 0;
+    for ($i = 0; $i < 32; $i++) {
+        $requests = [];
+        ArmoryRefresh::run($armory, $start + $i * 900, static fn (): float => 0.0);
+        $attempts += count(array_filter($requests, static fn (string $r): bool => str_ends_with($r, '/m01-surname')));
+        foreach (['m03', 'm07'] as $n) {
+            $worst = max($worst, $start + $i * 900 - (int)($rowOf($ids[$n])['lastFetch'] ?? 0));
+        }
+    }
+    $check($worst <= ArmoryRefresh::REFRESH_AGE + 900, "permanent error: the others stay fresh (oldest {$worst} s)");
+    // von Hand: Wartezeiten 600, 1200, 2400, 4800, 9600, 10800 s, Läufe alle 900 s → Versuche nach 0, 900, 2700, 5400,
+    // 10800 und 20700 s; der nächste erst nach 31500 s
+    $check($attempts === 6, "permanent error: 6 attempts in 8 hours instead of 32 ({$attempts})");
+    $check((int)$scalar("SELECT failures FROM wcf1_lootandorder_character_armory WHERE characterID = ?", [$ids['m01']]) === 6, 'permanent error: failures counted');
+    $mode['failing'] = ['m01', 'm03', 'm07'];
+    $status = ArmoryRefresh::run($armory, $start + 100000, static fn (): float => 0.0);
+    $check($status['result'] === 'error' && $status['checked'] - $status['notFound'] === 3, 'outage: run ends after 3 errors (' . json_encode($status) . ')');
+    $mode['failing'] = [];
+    $check($armory->refresh(new Character($ids['m01']), $start + 200000) === CharacterArmory::STATUS_OK
+        && (int)$scalar("SELECT failures FROM wcf1_lootandorder_character_armory WHERE characterID = ?", [$ids['m01']]) === 0, 'success resets the counter');
+    // SQL-Ausdruck und PHP rechnen gleich
+    $same = true;
+    foreach ([0, 1, 2, 5, 6, 40, 100] as $n) {
+        $delay = RefreshBackoff::delay($n, CharacterArmory::RETRY_AFTER, CharacterArmory::ERROR_RETRY_MAX);
+        $exec("UPDATE wcf1_lootandorder_character_armory SET status = 'error', lastFetch = 0, lastAttempt = ?, failures = ? WHERE characterID = ?", [$start, $n, $ids['m01']]);
+        $same = $same && !in_array($ids['m01'], ArmoryRefresh::getCandidates('eu', $start + $delay, 10), true)
+            && in_array($ids['m01'], ArmoryRefresh::getCandidates('eu', $start + $delay + 1, 10), true);
+    }
+    $check($same, 'waiting time: SQL and PHP agree');
+
+    // 13) ab 0.22.0: Zeilen ohne jeden Erfolg gelten nicht als „älter als 30 Tage“ und behalten ihre Wartezeit
+    $exec("UPDATE wcf1_lootandorder_character_armory SET data = '', status = 'notFound', lastFetch = 0, lastAttempt = ? WHERE characterID = ?", [$start, $ids['m99']]);
+    $before = $rowOf($ids['m99']);
+    $removed = CharacterArmory::deleteExpired($now - 1);
+    $check($removed === 0 && $before !== false && $rowOf($ids['m99']) === $before, "deleteExpired: never fetched rows kept and not reported ({$removed})");
+
+    // 14) ab 0.22.0 (K1): Eine andere Verbindung ruft den Charakter gerade ab (zehn echte Aufrufe: armory-lock-test.php)
+    require $wscDir . '/config.inc.php';
+    $other = new PDO("mysql:host={$dbHost};dbname={$dbName}" . ($dbPort ? ";port={$dbPort}" : ''), $dbUser, $dbPassword, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    $name = (new ReflectionClassConstant(CharacterArmory::class, 'LOCK_NAME'))->getValue();
+    $lock = static function (string $function, int $id) use ($other, $name): mixed {
+        $statement = $other->prepare("SELECT {$function}({$name}" . ($function === 'GET_LOCK' ? ', 0' : '') . ')');
+        $statement->execute([WCF_N, $id]);
+
+        return $statement->fetchColumn();
+    };
+    $exec("DELETE FROM wcf1_lootandorder_character_armory WHERE characterID = ?", [$ids['m01']]);
+    $check((string)$lock('GET_LOCK', $ids['m01']) === '1', 'lock: held by another connection');
+    $requests = [];
+    $result = $armory->get(new Character($ids['m01']), $start + 300000);
+    $check($requests === [] && $result['data'] === null && $result['status'] === 'busy' && $result['refreshed'] === false, 'lock: page does not fetch, status busy');
+    $check($armory->refresh(new Character($ids['m03']), $start + 300000) === CharacterArmory::STATUS_OK, 'lock: other characters not affected');
+    $lock('RELEASE_LOCK', $ids['m01']);
+    $result = $armory->get(new Character($ids['m01']), $start + 300000);
+    $check($result['refreshed'] === true && $result['status'] === 'ok', 'lock: fetched after release');
+    $check((string)$lock('IS_FREE_LOCK', $ids['m01']) === '1', 'lock: released after the fetch');
 } finally {
     $db->rollBackTransaction();
     foreach ($savedRegistry as $field => $value) {

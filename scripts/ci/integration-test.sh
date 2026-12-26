@@ -12,7 +12,7 @@ export TZ=Europe/Berlin   # wie die Instanz, sonst weicht „heute“ um Mittern
 [[ $EUID -eq 0 ]] || { echo "run as root" >&2; exit 1; }
 [[ -s "$STATE/integration.sql" && -d "$STATE/integration-files" ]] || { echo "no snapshot, run scripts/ci/integration-setup.sh first" >&2; exit 1; }
 
-TESTS=(api-client armory-refresh character-store game-icons guild-member-group incomplete-responses log-secrets recipe-refresh
+TESTS=(api-client armory-lock armory-refresh battlenet-link character-store game-icons guild-member-group incomplete-responses log-secrets recipe-refresh
 	application-store applications trophies raids winter winter-install)
 
 restore() {
@@ -37,6 +37,8 @@ run() {
 		winter-install)
 			node scripts/testenv/uninstall-package.cjs "$(sed -n 's/^WI_NAME="\(.*\)"$/\1/p' packages/winter/release.conf)" \
 				&& timeout 300 bash tests/winter/install-window.sh dist/winter/*.tar.gz ;;
+		battlenet-link)
+			as_www php tests/roster/battlenet-link-test.php "$DOCROOT" && timeout 120 node tests/roster/battlenet-link-local.cjs "$DOCROOT" ;;
 		*) [[ -f "tests/roster/$1-test.php" ]] || { echo "unknown test: $1"; return 2; }
 			as_www php "tests/roster/$1-test.php" "$DOCROOT" ;;
 	esac

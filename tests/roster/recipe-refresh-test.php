@@ -92,13 +92,19 @@ $jpeg = (static function (): string {
 $requests = [];
 $locales = [];
 $itemLocales = [];
-$mode = ['recipeStatus' => null, 'mediaStatus' => null, 'notFound' => [], 'noIcon' => [], 'itemStatus' => null, 'itemNotFound' => []];
+$mode = ['recipeStatus' => null, 'mediaStatus' => null, 'notFound' => [], 'noIcon' => [], 'itemStatus' => null, 'itemNotFound' => [], 'failing' => [], 'throttle' => ''];
 $json = static fn (int $status, mixed $body): Response
     => new Response($status, ['Content-Type' => 'application/json'], is_string($body) ? $body : json_encode($body));
 $handler = static function (RequestInterface $request) use (&$requests, &$locales, &$itemLocales, &$mode, $recipes, $load, $json, $jpeg) {
     $uri = $request->getUri();
     $path = $uri->getPath();
     $requests[] = $path;
+    if ($mode['throttle'] !== '' && str_starts_with($path, $mode['throttle'])) {
+        return Create::promiseFor(new Response(429, ['Retry-After' => '900']));
+    }
+    if (in_array((int)basename($path), $mode['failing'], true)) {
+        return Create::promiseFor($json(500, []));
+    }
     if (str_contains($uri->getHost(), 'battle.net') && str_contains($path, 'token')) {
         return Create::promiseFor($json(200, ['access_token' => 'test-token', 'token_type' => 'bearer', 'expires_in' => 86399]));
     }
@@ -159,7 +165,7 @@ $count = static fn (array $paths, string $prefix): int => count(array_filter($pa
 
 $registry = RegistryHandler::getInstance();
 $savedRegistry = [];
-foreach (['appToken', 'recipeRefresh'] as $field) {
+foreach (['appToken', 'recipeRefresh', 'throttledUntil'] as $field) {
     $savedRegistry[$field] = $registry->get('de.pf90.lootandorder.roster', $field);
 }
 $statusCache = new ReflectionProperty(RecipeRefresh::class, 'status');
@@ -346,7 +352,7 @@ try {
     // Gast ohne Besitz: m07 steht außerhalb der Gilde, also nur für Besitzer und „alle sehen“
     $check(!(new LootAndOrderRecipeGridView($ids['m07']))->isAccessible(), 'grid view: m07 (outside guild) not accessible for this session');
 
-    // 6) Fehler der API: Lauf bricht ab, nichts geändert, keine Symbole
+    // 6) Fehler der API (Ausfall): Daten unverändert, Versuch gezählt (ab 0.22.0), keine Symbole
     $exec("UPDATE wcf1_lootandorder_recipe SET status = 'pending' WHERE recipeID IN (1846, 1847)");
     // Symbol von 3577 abgelaufen (älter als 29 Tage, letzter Versuch ebenso lange her)
     $exec("UPDATE wcf1_lootandorder_armory_image SET time = ? WHERE imageKey = 'item-3577'", [$now - ProfileRefresh::EXPIRE_AGE]);
@@ -354,11 +360,14 @@ try {
     $mode['recipeStatus'] = 503;
     $requests = [];
     $status = RecipeRefresh::run($client, $now + 120, $noClock);
-    $check($status['result'] === 'error' && str_contains($status['message'], 'HTTP 503') && $status['checked'] === 0
+    $check($status['result'] === 'error' && str_contains($status['message'], 'HTTP 503') && $status['checked'] === 2 && $status['updated'] === 0
         && $count($requests, '/data/wow/media/') === 0 && $count($requests, '/data/wow/item/') === 0,
         'API error: aborted, message HTTP 503, no icon or item requests (' . json_encode($status) . ')');
-    $check($row(1846)['status'] === 'pending' && $row(1846)['name'] === 'Gold verhütten' && (int)$row(1846)['lastAttempt'] === $now,
-        'API error: entry unchanged');
+    $check($row(1846)['status'] === 'pending' && $row(1846)['name'] === 'Gold verhütten' && (int)$row(1846)['lastAttempt'] === $now + 120
+        && (int)$row(1846)['failures'] === 1, 'API error: data unchanged, attempt counted');
+    $check(RecipeRefresh::getCandidates($locale, $now + 120 + RecipeRefresh::ERROR_RETRY_AFTER, 500) === []
+        && RecipeRefresh::getCandidates($locale, $now + 121 + RecipeRefresh::ERROR_RETRY_AFTER, 500) === [1846, 1847], 'API error: due again after 10 minutes');
+    $exec("UPDATE wcf1_lootandorder_recipe SET failures = 0 WHERE recipeID IN (1846, 1847)");
     $mode['recipeStatus'] = null;
 
     // 7) nicht gefunden: notFound, Name bleibt; nach 7 Tagen erneut
@@ -461,6 +470,54 @@ try {
     $exec("DELETE FROM wcf1_lootandorder_character WHERE characterID = ?", [$ids['m03']]);
     $check((int)$scalar("SELECT COUNT(*) FROM wcf1_lootandorder_character_recipe WHERE characterID = ?", [$ids['m03']]) === 0,
         'character deleted: recipe rows removed (foreign key)');
+
+    // 13) ab 0.22.0 (R6): ein Rezept, ein Symbol und ein Tooltip mit dauerhaftem Fehler halten die übrigen nicht auf
+    CharacterArmory::storeRecipes($ids['m01'], $known['m01'], $now);
+    $some = array_slice(array_keys($known['m01']), 0, 30);
+    $some = array_values(array_filter($some, static fn (int $id): bool => isset($recipes[$id]['crafted_item'])));
+    $exec("UPDATE wcf1_lootandorder_recipe SET status = 'ok', failures = 0, locale = ?", [$locale]);
+    $exec("UPDATE wcf1_lootandorder_recipe SET status = 'pending', lastAttempt = 0, lastIconAttempt = 0, craftedItemTooltip = NULL WHERE recipeID IN (?, ?, ?)", array_slice($some, 0, 3));
+    $exec("DELETE FROM wcf1_lootandorder_armory_image WHERE imageKey LIKE 'item-%'");
+    [$bad, $good1, $good2] = $some;
+    $itemOf = static fn (int $id): int => (int)$recipes[$id]['crafted_item']['id'];
+    $exec("UPDATE wcf1_lootandorder_recipe SET lastIconAttempt = ?, lastItemAttempt = ? WHERE recipeID NOT IN (?, ?, ?)", [$t + 900000, $t + 900000, $bad, $good1, $good2]);
+    $t3 = $t + 900000;
+    $mode['failing'] = [$bad, $itemOf($good1)];
+    $status = RecipeRefresh::run($client, $t3, $noClock);
+    $check($status['result'] === 'error' && $status['checked'] === 3 && $status['updated'] === 2 && $row($good1)['status'] === 'ok' && $row($good2)['status'] === 'ok'
+        && $row($bad)['status'] === 'pending' && (int)$row($bad)['failures'] === 1, 'one failing recipe: the others stored (' . json_encode($status) . ')');
+    $check(isset(CharacterArmory::getImageTimes(['item-' . $itemOf($good2)])['item-' . $itemOf($good2)]) && $row($good2)['craftedItemTooltip'] !== null
+        && $row($good1)['craftedItemTooltip'] === null, 'one failing item: icon and tooltip of the other stored');
+    $exec("UPDATE wcf1_lootandorder_recipe SET status = 'pending' WHERE recipeID = ?", [$good2]);
+    $check(RecipeRefresh::getCandidates($locale, $t3 + 700, 1) === [$good2], 'one failing recipe: queued behind the others');
+
+    // 14) ab 0.22.0 (K2): Drosselung zählt nicht als Versuch und beendet den Lauf auch zwischen den Schritten
+    $mode['failing'] = [];
+    $exec("UPDATE wcf1_lootandorder_recipe SET failures = 0, lastAttempt = 5 WHERE recipeID = ?", [$bad]);
+    $throttled = new ReflectionProperty(BlizzardApiClient::class, 'throttledUntil');
+    foreach (['/data/wow/recipe/', '/data/wow/media/item/', '/data/wow/item/'] as $step) {
+        $throttled->setValue(null, 0);
+        $exec("UPDATE wcf1_lootandorder_recipe SET status = 'pending', lastAttempt = 5 WHERE recipeID = ?", [$bad]);
+        $exec("UPDATE wcf1_lootandorder_recipe SET lastIconAttempt = 0, lastItemAttempt = 0, craftedItemTooltip = NULL WHERE recipeID IN (?, ?)", [$bad, $good1]);
+        $exec("DELETE FROM wcf1_lootandorder_armory_image WHERE imageKey LIKE 'item-%'");
+        $mode['throttle'] = $step;
+        $requests = [];
+        $status = RecipeRefresh::run($client, $t3 + 1000, $noClock);
+        $last = array_key_last($requests);
+        $check($status['result'] === 'throttled' && str_starts_with($requests[$last], $step), "429 at {$step}: run ends there (" . json_encode($status) . ')');
+        $r = $row($bad);
+        $check((int)$r['failures'] === 0 && match ($step) {
+            '/data/wow/recipe/' => (int)$r['lastAttempt'] === 5,
+            '/data/wow/media/item/' => $r['status'] === 'ok' && (int)$r['lastIconAttempt'] === 0,
+            default => $r['status'] === 'ok' && (int)$r['lastItemAttempt'] === 0,
+        }, "429 at {$step}: no attempt recorded");
+        $mode['throttle'] = '';
+        $requests = [];
+        $status = RecipeRefresh::run($client, $t3 + 1100, $noClock);
+        $check($status['result'] === ($step === '/data/wow/recipe/' || RecipeRefresh::getIconCandidates($t3 + 1100, 1) !== [] || RecipeRefresh::getTooltipCandidates($locale, $t3 + 1100, 1) !== [] ? 'throttled' : 'ok') && $requests === [],
+            "429 at {$step}: nothing sent before Retry-After");
+    }
+    $throttled->setValue(null, 0);
 } finally {
     $db->rollBackTransaction();
     foreach ($savedRegistry as $field => $value) {
