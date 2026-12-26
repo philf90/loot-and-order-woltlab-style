@@ -10,6 +10,7 @@ use wcf\data\trophy\Trophy;
 use wcf\data\trophy\TrophyAction;
 use wcf\data\trophy\TrophyEditor;
 use wcf\system\category\CategoryHandler;
+use wcf\system\database\util\PreparedStatementConditionBuilder;
 use wcf\system\exception\SystemException;
 use wcf\system\language\I18nHandler;
 use wcf\system\language\LanguageFactory;
@@ -28,6 +29,8 @@ use wcf\system\WCF;
  *   eine erneute Installation darf sie nicht ein zweites Mal anlegen (Registry-Zeilen eines Pakets löscht der Core mit
  *   dem Paket). Sie wird sofort per SQL geschrieben, nicht über RegistryHandler::set() (schreibt erst am Ende der
  *   Anfrage): Ein Abbruch mitten im Lauf darf beim nächsten Lauf keine doppelten Trophäen erzeugen.
+ * - Bricht ein Lauf mitten in einer Trophäe ab, bleibt sie deaktiviert und ohne Titel und Bild. Der nächste Lauf erkennt
+ *   das und stellt sie fertig (ab 0.1.1, incompleteTrophies()); bis 0.1.0 galt sie als erledigt.
  * - Sicherheit: Eine automatische Trophäe ohne Bedingungen bekäme jeder Benutzer (TrophyConditionHandler::getUserIDs).
  *   Deshalb prüft der Installer vorab alle Objekttypen und Bilder und legt jede Trophäe zuerst deaktiviert an; erst
  *   wenn Bild und Bedingungen stehen, wird sie aktiviert.
@@ -56,7 +59,8 @@ final class TrophyInstaller
     private array $created = ['categories' => [], 'trophies' => []];
 
     /**
-     * @return array{categories: int, trophies: int} Anzahl neu angelegter Kategorien und Trophäen
+     * @return array{categories: int, trophies: int, completed: int} Anzahl neu angelegter Kategorien und Trophäen sowie
+     *         nach einem Abbruch fertiggestellter Trophäen (ab 0.1.1)
      */
     public function install(): array
     {
@@ -64,16 +68,22 @@ final class TrophyInstaller
         $catalog = TrophyCatalog::trophies();
 
         $pending = \array_diff_key($catalog, $this->created['trophies']);
-        if ($pending === []) {
-            return ['categories' => 0, 'trophies' => 0];
+        $incomplete = $this->incompleteTrophies($catalog);
+        if ($pending === [] && $incomplete === []) {
+            return ['categories' => 0, 'trophies' => 0, 'completed' => 0];
         }
 
-        $conditionTypeIDs = $this->resolveConditionTypes($pending);
-        $this->checkImages($pending);
+        $required = $pending + \array_intersect_key($catalog, $incomplete);
+        $conditionTypeIDs = $this->resolveConditionTypes($required);
+        $this->checkImages($required);
 
         $languages = $this->languageMap();
         $newCategories = 0;
         $newTrophies = 0;
+
+        foreach ($incomplete as $key => $trophyID) {
+            $this->completeTrophy($trophyID, $key, $catalog[$key], $languages, $conditionTypeIDs);
+        }
 
         foreach ($pending as $key => $trophy) {
             $categoryID = $this->categoryID($trophy['category'], $languages, $newCategories);
@@ -90,7 +100,29 @@ final class TrophyInstaller
         CategoryHandler::getInstance()->reloadCache();
         TrophyEditor::resetCache();
 
-        return ['categories' => $newCategories, 'trophies' => $newTrophies];
+        return ['categories' => $newCategories, 'trophies' => $newTrophies, 'completed' => \count($incomplete)];
+    }
+
+    /**
+     * Trophäen, bei denen ein früherer Lauf nach dem Anlegen abgebrochen ist: noch deaktiviert, ohne Titel und ohne Bild.
+     * Beides setzt erst der letzte Schritt von completeTrophy(). Eine vom Administrator deaktivierte oder bearbeitete
+     * Trophäe hat immer einen Titel (Pflichtfeld im ACP) und bleibt unberührt.
+     *
+     * @param array<string, array<string, mixed>> $catalog
+     * @return array<string, int> Katalogschlüssel => trophyID
+     */
+    private function incompleteTrophies(array $catalog): array
+    {
+        $sql = "SELECT  trophyID
+                FROM    wcf1_trophy
+                WHERE   isDisabled = ?
+                    AND title = ?
+                    AND (iconFile IS NULL OR iconFile = ?)";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute([1, '', '']);
+        $trophyIDs = \array_map('intval', $statement->fetchAll(\PDO::FETCH_COLUMN));
+
+        return \array_intersect_key(\array_intersect($this->created['trophies'], $trophyIDs), $catalog);
     }
 
     private function loadRegistry(): void
@@ -235,6 +267,8 @@ final class TrophyInstaller
             throw new SystemException("Category type '" . self::CATEGORY_OBJECT_TYPE . "' is missing.");
         }
 
+        // ab 0.1.1 in einer Transaktion: Ein Abbruch hinterlässt keine Kategorie ohne Namen
+        WCF::getDB()->beginTransaction();
         $action = new CategoryAction([], 'create', [
             'data' => [
                 'additionalData' => \serialize([]),
@@ -261,6 +295,7 @@ final class TrophyInstaller
         (new CategoryEditor($category))->update(['title' => $title]);
 
         $this->remember('categories', $key, $categoryID);
+        WCF::getDB()->commitTransaction();
         $newCategories++;
 
         return $categoryID;
@@ -273,6 +308,8 @@ final class TrophyInstaller
      */
     private function createTrophy(string $key, array $trophy, int $categoryID, array $languages, array $conditionTypeIDs): void
     {
+        // Anlegen und Merken in einer Transaktion (ab 0.1.1): ein Abbruch darf beim nächsten Lauf keine zweite Trophäe erzeugen
+        WCF::getDB()->beginTransaction();
         $action = new TrophyAction([], 'create', [
             'data' => [
                 'title' => '',
@@ -289,10 +326,22 @@ final class TrophyInstaller
         ]);
         $created = $action->executeAction()['returnValues'];
         $trophyID = (int)$created->trophyID;
-
-        // sofort merken: ein Abbruch weiter unten darf beim nächsten Lauf keine zweite Trophäe erzeugen
         $this->remember('trophies', $key, $trophyID);
+        WCF::getDB()->commitTransaction();
 
+        $this->completeTrophy($trophyID, $key, $trophy, $languages, $conditionTypeIDs);
+    }
+
+    /**
+     * Texte, Bild und Bedingungen einer angelegten, noch deaktivierten Trophäe; aktiviert sie zuletzt. Mehrfach ausführbar:
+     * Texte und Bild werden überschrieben, Bedingungen eines abgebrochenen Laufs ersetzt.
+     *
+     * @param array<string, mixed> $trophy
+     * @param array<int, int> $languages
+     * @param array<string, int> $conditionTypeIDs
+     */
+    private function completeTrophy(int $trophyID, string $key, array $trophy, array $languages, array $conditionTypeIDs): void
+    {
         // wie TrophyAddForm (I18nValue wcf.user.trophy.title/description, Kategorie wcf.user.trophy, Paket des Core)
         $packageID = $this->corePackageID();
         $title = 'wcf.user.trophy.title' . $trophyID;
@@ -305,6 +354,7 @@ final class TrophyInstaller
             throw new SystemException("Could not copy the image of trophy '{$key}'.");
         }
 
+        $this->deleteConditions($trophyID);
         foreach ($trophy['conditions'] as $name => $data) {
             (new ConditionAction([], 'create', [
                 'data' => [
@@ -316,12 +366,32 @@ final class TrophyInstaller
         }
 
         // erst jetzt aktivieren: Bild und Bedingungen stehen
-        (new TrophyEditor($created))->update([
+        (new TrophyEditor(new Trophy($trophyID)))->update([
             'title' => $title,
             'description' => $description,
             'iconFile' => $iconFile,
             'isDisabled' => 0,
         ]);
+    }
+
+    /**
+     * Löscht die Bedingungen einer unfertigen Trophäe (nur Objekttypen der Trophäen-Bedingungen).
+     */
+    private function deleteConditions(int $trophyID): void
+    {
+        $typeIDs = \array_map(
+            static fn ($objectType) => (int)$objectType->objectTypeID,
+            ObjectTypeCache::getInstance()->getObjectTypes(self::CONDITION_DEFINITION)
+        );
+        if ($typeIDs === []) {
+            return;
+        }
+        $conditions = new PreparedStatementConditionBuilder();
+        $conditions->add('objectID = ?', [$trophyID]);
+        $conditions->add('objectTypeID IN (?)', [\array_values($typeIDs)]);
+        $sql = "DELETE FROM wcf1_condition
+                {$conditions}";
+        WCF::getDB()->prepare($sql)->execute($conditions->getParameters());
     }
 
     private function corePackageID(): int

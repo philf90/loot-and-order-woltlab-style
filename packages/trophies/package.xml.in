@@ -27,7 +27,8 @@
 		<instruction type="file">files.tar</instruction>
 		<instruction type="script">acp/install_de.pf90.lootandorder.trophies.php</instruction>
 	</instructions>
-	<!-- Update: legt nur neue Katalogeinträge an; vorhandene, geänderte oder gelöschte Trophäen bleiben unberührt -->
+	<!-- Update: legt nur neue Katalogeinträge an und stellt nach einem Abbruch unfertige Trophäen fertig (ab 0.1.1);
+	     vorhandene, geänderte oder gelöschte Trophäen bleiben unberührt -->
 	<instructions type="update" fromversion="0.*">
 		<instruction type="file">files.tar</instruction>
 		<instruction type="script">acp/install_de.pf90.lootandorder.trophies.php</instruction>
