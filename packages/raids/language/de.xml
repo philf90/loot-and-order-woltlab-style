@@ -72,6 +72,7 @@
 			<item name="wcf.lootandorder.raid.roster.companions"><![CDATA[+{#$count} Begleiter]]></item>
 			<item name="wcf.lootandorder.raid.roster.override"><![CDATA[durch Raidleitung]]></item>
 			<item name="wcf.lootandorder.raid.roster.closed"><![CDATA[Die Anmeldung ist geschlossen. Änderungen kann nur noch die Raidleitung vornehmen.]]></item>
+			<item name="wcf.lootandorder.raid.roster.expired"><![CDATA[Die Raid-Anmeldungen zu diesem Termin sind nicht mehr verfügbar. Sie werden {#$days} Tage nach dem Raid gelöscht.]]></item>
 			<item name="wcf.lootandorder.raid.roster.warning.roleOver"><![CDATA[{lang}wcf.lootandorder.role.{$role}{/lang}: {#$count} über Soll.]]></item>
 			<item name="wcf.lootandorder.raid.roster.warning.overSize"><![CDATA[{#$count} {if $count == 1}Person{else}Personen{/if} mehr als Plätze im Raid.]]></item>
 			<item name="wcf.lootandorder.raid.roster.warning.companions"><![CDATA[Es {if $count == 1}ist {#$count} Begleiter{else}sind {#$count} Begleiter{/if} eingetragen. Begleiter belegen Plätze, haben aber keine Rolle.]]></item>

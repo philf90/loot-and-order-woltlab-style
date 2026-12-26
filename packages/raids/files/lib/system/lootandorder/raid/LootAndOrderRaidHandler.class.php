@@ -52,6 +52,13 @@ final class LootAndOrderRaidHandler extends SingletonFactory
      */
     public function renderRoster(mixed $eventDate, mixed $participantList): string
     {
+        if ($this->isExpiredRaid($eventDate)) {
+            return $this->render('__lootAndOrderRaidRosterExpired', 'lootAndOrderRaid', fn (): object => (object)[
+                'title' => $this->getRaid($eventDate)->getTitle(),
+                'days' => RaidRoster::KEEP_DAYS,
+            ]);
+        }
+
         return $this->render(
             '__lootAndOrderRaidRoster',
             'lootAndOrderRaidRoster',
@@ -92,13 +99,15 @@ final class LootAndOrderRaidHandler extends SingletonFactory
 
     /**
      * Termin-Datum eines Raids, das der aktuelle Benutzer lesen darf. Null ohne Unterschied, ob es das Termin-Datum
-     * nicht gibt, ob es kein Raid ist oder ob das Leserecht fehlt (K17): Endpunkte antworten dann gleich.
+     * nicht gibt, ob es kein Raid ist oder ob das Leserecht fehlt (K17): Endpunkte antworten dann gleich. Ebenso nach
+     * Ablauf der Aufbewahrung (F7), sonst entstünden Einträge, die der nächste Cronjob wieder löscht.
      */
     public function getReadableRaidDate(int $eventDateID): ?object
     {
         $eventDate = CalendarBridge::getEventDate($eventDateID);
 
         return $eventDate !== null && CalendarBridge::canReadEvent($eventDate) && $this->getRaid($eventDate) !== null
+            && !CalendarBridge::isExpired($eventDate)
             ? $eventDate
             : null;
     }
@@ -115,6 +124,17 @@ final class LootAndOrderRaidHandler extends SingletonFactory
             (bool)WCF::getSession()->getPermission(self::PERMISSION_MANAGE)
             || RaidStore::getLeaderUserID(CalendarBridge::getEventDateID($eventDate)) === $userID
         );
+    }
+
+    /**
+     * Raid-Termin, dessen Anmeldungen nach RaidRoster::KEEP_DAYS Tagen gelöscht werden (F7, ab 0.4.0): Die Terminseite
+     * zeigt statt des Rosters einen Hinweis, sonst stünden dort alle Zusagen als „nicht berechtigt“.
+     */
+    private function isExpiredRaid(mixed $eventDate): bool
+    {
+        return CalendarBridge::isEventDate($eventDate)
+            && CalendarBridge::isExpired($eventDate)
+            && $this->getRaid($eventDate) !== null;
     }
 
     /**
@@ -137,7 +157,7 @@ final class LootAndOrderRaidHandler extends SingletonFactory
     public function getRoster(mixed $eventDate, mixed $participantList): ?RaidRosterView
     {
         $raid = $this->getRaid($eventDate);
-        if ($raid === null || !CalendarBridge::canViewParticipationList($eventDate)) {
+        if ($raid === null || CalendarBridge::isExpired($eventDate) || !CalendarBridge::canViewParticipationList($eventDate)) {
             return null;
         }
         $eventDateID = CalendarBridge::getEventDateID($eventDate);
@@ -265,7 +285,7 @@ final class LootAndOrderRaidHandler extends SingletonFactory
     {
         $userID = (int)WCF::getUser()->userID;
         $raid = $this->getRaid($eventDate);
-        if ($raid === null || $userID <= 0) {
+        if ($raid === null || $userID <= 0 || CalendarBridge::isExpired($eventDate)) {
             return null;
         }
         $eventDateID = CalendarBridge::getEventDateID($eventDate);

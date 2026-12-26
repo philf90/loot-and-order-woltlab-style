@@ -8,5 +8,18 @@
 			<listenerclassname>wcf\system\event\listener\LootAndOrderApplicationRegisterListener</listenerclassname>
 			<environment>user</environment>
 		</eventlistener>
+		<!-- ab 0.5.0 (Q1): Konten zusammenführen und Export persönlicher Daten im ACP -->
+		<eventlistener name="lootAndOrderApplicationUserMerge">
+			<environment>admin</environment>
+			<eventclassname>wcf\acp\form\UserMergeForm</eventclassname>
+			<eventname>save</eventname>
+			<listenerclassname>wcf\system\event\listener\LootAndOrderApplicationUserMergeListener</listenerclassname>
+		</eventlistener>
+		<eventlistener name="lootAndOrderApplicationUserExport">
+			<environment>admin</environment>
+			<eventclassname>wcf\acp\action\UserExportGdprAction</eventclassname>
+			<eventname>export</eventname>
+			<listenerclassname>wcf\system\event\listener\LootAndOrderApplicationUserExportListener</listenerclassname>
+		</eventlistener>
 	</import>
 </data>

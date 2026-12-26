@@ -259,6 +259,81 @@ final class RaidStore
     }
 
     /**
+     * Konten zusammenführen (Q1, ab 0.4.0): Anmeldungen und Raidleitung gehen auf das Zielkonto über. Gibt es zum selben
+     * Termin-Datum mehrere Anmeldungen, bleibt die des Zielkontos, sonst die zuletzt gespeicherte; die übrigen löscht
+     * der Fremdschlüssel mit den alten Konten.
+     *
+     * @param list<int> $userIDs alte Konten, ohne das Zielkonto
+     */
+    public static function mergeUsers(array $userIDs, int $destinationUserID): void
+    {
+        if ($userIDs === []) {
+            return;
+        }
+        WCF::getDB()->beginTransaction();
+        try {
+            $conditions = new PreparedStatementConditionBuilder();
+            $conditions->add('userID IN (?)', [$userIDs]);
+            // IGNORE überspringt Zeilen, deren Schlüssel (Termin-Datum, Zielkonto) schon vergeben ist
+            $sql = "UPDATE IGNORE   wcf1_lootandorder_raid_signup
+                    SET             userID = ?
+                    {$conditions}
+                    ORDER BY        time DESC, userID";
+            WCF::getDB()->prepare($sql)->execute([$destinationUserID, ...$conditions->getParameters()]);
+
+            foreach (['leaderUserID', 'setByUserID'] as $column) {
+                $conditions = new PreparedStatementConditionBuilder();
+                $conditions->add("{$column} IN (?)", [$userIDs]);
+                $sql = "UPDATE  wcf1_lootandorder_raid_date
+                        SET     {$column} = ?
+                        {$conditions}";
+                WCF::getDB()->prepare($sql)->execute([$destinationUserID, ...$conditions->getParameters()]);
+            }
+            WCF::getDB()->commitTransaction();
+        } catch (\Throwable $e) {
+            WCF::getDB()->rollBackTransaction();
+
+            throw $e;
+        }
+    }
+
+    /**
+     * Anmeldungen eines Benutzers mit dem Namen des Charakters (Export persönlicher Daten).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function getUserSignups(int $userID): array
+    {
+        $sql = "SELECT      signup.*, c.name AS characterName, c.surname AS characterSurname
+                FROM        wcf1_lootandorder_raid_signup signup
+                LEFT JOIN   wcf1_lootandorder_character c
+                ON          c.characterID = signup.characterID
+                WHERE       signup.userID = ?
+                ORDER BY    signup.eventDateID";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute([$userID]);
+
+        return $statement->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Termin-Daten, deren Raidleiter der Benutzer ist (Export persönlicher Daten).
+     *
+     * @return list<int>
+     */
+    public static function getLeaderEventDateIDs(int $userID): array
+    {
+        $sql = "SELECT      eventDateID
+                FROM        wcf1_lootandorder_raid_date
+                WHERE       leaderUserID = ?
+                ORDER BY    eventDateID";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute([$userID]);
+
+        return \array_map('intval', $statement->fetchAll(\PDO::FETCH_COLUMN));
+    }
+
+    /**
      * @param array<string, mixed> $row
      * @return array{characterID: int|null, specializationID: int|null, role: string, tankMark: string, decision: string, time: int, isOverride: bool}
      */

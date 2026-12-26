@@ -100,6 +100,9 @@ $check(RaidRoster::closingTime(100, 200) === 100, 'closing: deadline before end'
 $check(RaidRoster::closingTime(300, 200) === 200, 'closing: never after the end');
 $check(RaidRoster::closingTime(100, 0) === 100, 'closing: end unknown');
 $check(RaidRoster::closingTime(0, 200) === 200 && RaidRoster::closingTime(0, 0) === 0, 'closing: deadline unknown');
+$keep = 90 * 86400;
+$check(!RaidRoster::isExpired(100, 100 + $keep) && RaidRoster::isExpired(100, 101 + $keep), 'expired one second after 90 days');
+$check(!RaidRoster::isExpired(0, PHP_INT_MAX), 'never expired without a time');
 $check(!RaidRoster::isClosed(100, 100) && RaidRoster::isClosed(100, 101), 'closed one second after the deadline');
 $check(!RaidRoster::isClosed(100, 130, 30) && RaidRoster::isClosed(100, 131, 30), 'grace period');
 $check(RaidRoster::isClosed(0, 1), 'without time: closed');

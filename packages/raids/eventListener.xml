@@ -15,5 +15,18 @@
 			<eventname>initialized</eventname>
 			<listenerclassname>wcf\system\event\listener\LootAndOrderRaidTemplateListener</listenerclassname>
 		</eventlistener>
+		<!-- ab 0.4.0 (Q1): Konten zusammenführen und Export persönlicher Daten im ACP -->
+		<eventlistener name="lootAndOrderRaidUserMerge">
+			<environment>admin</environment>
+			<eventclassname>wcf\acp\form\UserMergeForm</eventclassname>
+			<eventname>save</eventname>
+			<listenerclassname>wcf\system\event\listener\LootAndOrderRaidUserMergeListener</listenerclassname>
+		</eventlistener>
+		<eventlistener name="lootAndOrderRaidUserExport">
+			<environment>admin</environment>
+			<eventclassname>wcf\acp\action\UserExportGdprAction</eventclassname>
+			<eventname>export</eventname>
+			<listenerclassname>wcf\system\event\listener\LootAndOrderRaidUserExportListener</listenerclassname>
+		</eventlistener>
 	</import>
 </data>

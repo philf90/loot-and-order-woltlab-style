@@ -63,5 +63,19 @@ $check($count('wcf1_lootandorder_raid_signup', $raidDate) === $before && $before
 $check(RegistryHandler::getInstance()->get('de.pf90.lootandorder.raids', 'orphanCursor') === '0', 'cursor reset after last batch');
 $check(RaidCleanup::run() === 0, 'second run deletes nothing');
 
+// F7: 90 Tage nach dem Ende. Der Termin selbst bleibt im Kalender.
+$end = static function (int $endTime) use ($db, $raidDate): void {
+    $db->prepare("UPDATE wcf1_stubcal_event_date SET startTime = ?, endTime = ? WHERE eventDateID = ?")
+        ->execute([$endTime - 3600, $endTime, $raidDate]);
+};
+$db->prepare("REPLACE INTO wcf1_lootandorder_raid_date (eventDateID, leaderUserID, setByUserID, time) VALUES (?, ?, ?, ?)")
+    ->execute([$raidDate, $admin, $admin, TIME_NOW]);
+$end(TIME_NOW - 90 * 86400 + 600);
+$check(RaidCleanup::run() === 0 && $count('wcf1_lootandorder_raid_signup', $raidDate) === $before, 'raid ended just under 90 days ago: sign-ups kept');
+$end(TIME_NOW - 90 * 86400 - 600);
+$check(RaidCleanup::run() === 1, 'raid ended just over 90 days ago: deleted');
+$check($count('wcf1_lootandorder_raid_signup', $raidDate) === 0 && $count('wcf1_lootandorder_raid_date', $raidDate) === 0, 'sign-ups and raid leader gone');
+$check(CalendarBridge::getEventDate($raidDate) !== null, 'event date itself kept');
+
 echo "cleanup-local: {$checks} checks, {$failed} failed\n";
 exit($failed === 0 ? 0 : 1);

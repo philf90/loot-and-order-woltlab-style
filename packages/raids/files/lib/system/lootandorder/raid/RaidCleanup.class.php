@@ -5,7 +5,8 @@ namespace wcf\system\lootandorder\raid;
 use wcf\system\registry\RegistryHandler;
 
 /**
- * Löscht Anmeldungen und Raidleiter zu Termin-Daten, die der Kalender nicht mehr liefert (E26, ab 0.2.0).
+ * Löscht Anmeldungen und Raidleiter zu Termin-Daten, die der Kalender nicht mehr liefert (E26, ab 0.2.0) oder die seit
+ * mehr als RaidRoster::KEEP_DAYS Tagen beendet sind (F7, ab 0.4.0).
  *
  * - Nur wenn die Selbstprüfung des Kalenders gelingt (CalendarBridge::isAvailable()); sonst wäre jedes Termin-Datum
  *   „unbekannt“ und alles würde gelöscht.
@@ -40,17 +41,18 @@ final class RaidCleanup
         $cursor = \max(0, (int)$registry->get(self::REGISTRY_PACKAGE, self::REGISTRY_CURSOR));
         $eventDateIDs = RaidStore::getEventDateIDsAfter($cursor, self::BATCH_SIZE);
 
-        $orphans = [];
+        $delete = [];
         foreach ($eventDateIDs as $eventDateID) {
-            if (CalendarBridge::getEventDate($eventDateID) === null) {
-                $orphans[] = $eventDateID;
+            $eventDate = CalendarBridge::getEventDate($eventDateID);
+            if ($eventDate === null || CalendarBridge::isExpired($eventDate)) {
+                $delete[] = $eventDateID;
             }
         }
-        RaidStore::deleteEventDates($orphans);
+        RaidStore::deleteEventDates($delete);
 
         $next = \count($eventDateIDs) < self::BATCH_SIZE ? 0 : (int)\end($eventDateIDs);
         $registry->set(self::REGISTRY_PACKAGE, self::REGISTRY_CURSOR, (string)$next);
 
-        return \count($orphans);
+        return \count($delete);
     }
 }

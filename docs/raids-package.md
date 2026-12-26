@@ -58,7 +58,13 @@ Stand (2026-12-14):
   getestet, auf der Testinstanz installiert und am echten Kalender geprüft (s. „0.3.1 auf der Testinstanz“).
 - **0.3.2** (2026-12-26): Abstand zwischen Info-Box und Hinweis (s. „Versionshinweise 0.3.2“). Lokal getestet,
   auf der Testinstanz installiert und nachgemessen. **Vom Inhaber abgenommen am 2026-12-26** („Etappe 6 abgenommen, PR öffnen und bei
-  grüner CI mergen“).
+  grüner CI mergen“), veröffentlicht (PR #70, Release-Commit `b96faac`, `releases/raids/0.3.2/`, Tag `raids-v0.3.2`,
+  Prüfsumme = abgenommenes Archiv). **Auf der Zielseite als Update von 0.2.1 installiert** (2026-12-26; s. „0.3.2 auf der
+  Zielseite“).
+- **0.4.0** (2026-12-26, Etappe 7): Export persönlicher Daten, Zusammenführen von Konten, Löschen der Anmeldungen 90 Tage nach
+  dem Termin (s. „Versionshinweise 0.4.0“). Lokal getestet, auf der Testinstanz installiert (`docs/roster-package.md` „Etappe 7
+  auf der Testinstanz“). **Vom Inhaber abgenommen am 2026-12-26** („Etappe 7 abgenommen, PR öffnen, mergen
+  und auf Zielseite installieren“).
 
 ## Was das Paket tut
 
@@ -168,11 +174,13 @@ Gesetzt über das Menü am Roster-Eintrag (E13–E17, je Termin-Datum).
   - Bei Rollenwechsel oder Absage entfällt das Kennzeichen.
 - Nach jeder Änderung lädt das Skript Roster und Kurzfassung neu, ohne die ganze Seite neu zu laden.
 
-### Aufräumen verwaister Einträge (ab 0.2.0, E26)
+### Aufräumen verwaister und abgelaufener Einträge (ab 0.2.0, E26; ab 0.4.0, F7)
 
 - Cronjob `de.pf90.lootandorder.raids.cleanup`, täglich zu einer bei der Installation gewürfelten Uhrzeit.
 - Löscht Anmeldungen und Raidleiter zu Termin-Daten, die der Kalender nicht mehr findet
   (`CalendarBridge::getEventDate()` gibt `null`).
+- Ab 0.4.0 auch zu Terminen, die seit mehr als 90 Tagen beendet sind (`RaidRoster::KEEP_DAYS`, F7). Der Termin und die Zu- und
+  Absagen bleiben im Kalender. Statt des Raid-Rosters steht dort ein Hinweis; neue Einträge sind nicht mehr möglich.
 - Höchstens 100 Termin-Daten je Lauf; ein Cursor in der Registry merkt sich die zuletzt geprüfte ID.
 - Läuft nur, wenn die Selbstprüfung gelingt. Sonst wäre jedes Termin-Datum „unbekannt“, und alles würde gelöscht.
 
@@ -364,6 +372,41 @@ JS-Fehler.
   Administratorrechte: Auf der Zielseite gibt es dafür keine Testkonten.
 - Ob ein Gildenmitglied sich an einem Raid-Termin anmelden kann: Das Recht „Termine sehen“ hat die Gruppe; die
   Anmeldung selbst ist nicht ausprobiert.
+
+## Versionshinweise 0.4.0 (2026-12-26)
+
+Etappe 7 (`docs/guild-plugins-open-items.md` O10), freigegeben am 2026-12-26 („Ja“ auf die Frage „Soll ich Raids 0.3.2 auf der Zielseite lootandorder.de installieren, und gibst du Etappe 7 frei?“).
+
+- **Anmeldungen 90 Tage nach dem Raid löschen (F7).** Der tägliche Cronjob löscht Anmeldungen, Kennzeichen und Raidleitung zu
+  Terminen, deren Ende mehr als 90 Tage zurückliegt. Der Termin selbst und die Zu- und Absagen gehören dem Kalender und bleiben.
+  Auf der Terminseite steht dann „Die Raid-Anmeldungen zu diesem Termin sind nicht mehr verfügbar. Sie werden 90 Tage nach dem
+  Raid gelöscht.“ Neue Einträge lehnt der Server ab, auch für Raidleitung und Administratoren.
+- **Export persönlicher Daten (Q1).** Der Export des Core (ACP → Benutzer → Benutzer bearbeiten) enthält unter
+  `de.pf90.lootandorder.raids` alle Anmeldungen (Raid, Ende, Charakter, Rolle, Spezialisierung, Kennzeichen, Zusage, ob durch die
+  Raidleitung) und die Termine, deren Raidleiter das Konto ist.
+- **Konten zusammenführen (Q1).** Anmeldungen und Raidleitung gehen auf das Zielkonto über. Sind mehrere der Konten zum selben Raid
+  angemeldet, bleibt die Anmeldung des Zielkontos, sonst die zuletzt gespeicherte.
+- Paket 52 952 Byte, SHA-256 `13f0bec668350c9f9e046ee85035a05e534c4031b0ddd8987575fdd11486d614`.
+- Tests: `docs/roster-package.md` „Tests Etappe 7“.
+- **Satz für die Datenschutzerklärung**, vom Inhaber freigegeben am 2026-12-26 („Zu 2: ja“), einzutragen mit der Installation auf
+  der Zielseite: „Raid-Anmeldungen (Charakter, Rolle, Spezialisierung und Zusage) löschen wir 90 Tage nach dem Raid. Der Termin
+  und deine Zu- oder Absage bleiben im Kalender gespeichert.“
+- **Echter Kalender** (Testinstanz, 2026-12-26): Er überträgt Zu- und Absagen beim Zusammenführen selbst. Nicht geprüft: welchen
+  Eintrag er behält, wenn beide Konten geantwortet haben (`docs/roster-package.md` „Etappe 7 auf der Testinstanz“).
+
+## 0.3.2 auf der Zielseite (2026-12-26)
+
+Freigabe des Inhabers (2026-12-26): „Ja“ auf die Frage „Soll ich Raids 0.3.2 auf der Zielseite lootandorder.de installieren, und gibst du Etappe 7 frei?“. Konto `lao_bot`, `LO_POST_GAP_MS=20000`. Archiv aus `releases/raids/0.3.2/`,
+SHA-256 `feeecad1…` = abgenommenes Archiv.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| vorher | Paketliste und Kalender, nach der Anmeldung nur GET | Raids 0.2.1 (Paket 17), 0 Termine |
+| 13:19:49–13:22:08 | Update Paket 17: 0.2.1 → 0.3.2 | `step=success`, alle POST 200, 0 Seitenfehler |
+| 13:22:26 | Nachkontrolle, nach der Anmeldung nur GET | 0.3.2, kein neuer Protokolleintrag, keine HTTP- oder Skriptfehler |
+| 13:23:54 | Raid-Vorlagen und Kalender | drei Vorlagen unverändert (10, 20 und 40 Plätze, Mindeststufe 60), Kalender erreichbar |
+
+- **Nicht geprüft:** das Raid-Roster selbst; auf der Zielseite gibt es noch keinen Raid-Termin.
 
 ## Versionshinweise 0.3.2 (2026-12-26)
 

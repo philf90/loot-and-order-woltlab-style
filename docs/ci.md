@@ -85,10 +85,11 @@ Freigabe des Inhabers: F2 (die CI darf ein vollständiges WoltLab von `assets.wo
 | `application-store` | `tests/applications/application-store-test.php` | 65 |
 | `applications` | `tests/applications/e2e-local.cjs` (mit `e2e-helper.php`) | 41 im Browser |
 | `trophies` | `tests/trophies/install-check.php` | 513 |
-| `raids` | `tests/raids/seed-local.php`, `e2e-local.cjs`, `cleanup-local.php` | 87 im Browser, 8 |
+| `raids` | `tests/raids/seed-local.php`, `e2e-local.cjs`, `cleanup-local.php` | 87 im Browser, 12 |
 | `winter` | `tests/winter/e2e-local.cjs` | 56 im Browser |
-| `raids-leadership` | `tests/raids/leadership-local.cjs` | 42 im Browser, mit axe-core |
+| `raids-leadership` | `tests/raids/leadership-local.cjs` | 47 im Browser, mit axe-core |
 | `raids-store` | `tests/raids/signup-store-test.php` | 22 |
+| `privacy` | `tests/privacy/merge-store-test.php`, `privacy-local.cjs` | 12, 31 im Browser (Export und Zusammenführen im ACP) |
 | `raids-install` | `tests/install-window.sh` | Abrufe während Deinstallation und Installation |
 | `winter-install` | `tests/install-window.sh` | Abrufe während Installation und Deinstallation |
 

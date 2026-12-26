@@ -3,8 +3,8 @@
 	<import>
 		<cronjob name="de.pf90.lootandorder.raids.cleanup">
 			<classname>wcf\system\cronjob\LootAndOrderRaidCleanupCronjob</classname>
-			<description>Deletes raid sign-ups and raid leaders of event dates the calendar no longer has (at most 100 event dates per run)</description>
-			<description language="de">Löscht Raid-Anmeldungen und Raidleiter zu Termin-Daten, die es im Kalender nicht mehr gibt (höchstens 100 Termin-Daten je Lauf)</description>
+			<description>Deletes raid sign-ups and raid leaders of event dates the calendar no longer has or that ended more than 90 days ago (at most 100 event dates per run)</description>
+			<description language="de">Löscht Raid-Anmeldungen und Raidleiter zu Termin-Daten, die es im Kalender nicht mehr gibt oder die vor mehr als 90 Tagen endeten (höchstens 100 Termin-Daten je Lauf)</description>
 			<expression type="random">@daily</expression>
 		</cronjob>
 	</import>

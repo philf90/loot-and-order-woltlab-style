@@ -266,6 +266,22 @@ const save = (page) => refreshed(page, () => dialogOf(page).locator('.dialog__co
   }
   check('Verborgener Termin für Berechtigte erreichbar', (await rpc(admin, SEED.hiddenDate, 'marks', { mark: 'leader', userID: 0 })).status === 200);
 
+  // --- F7: 90 Tage nach dem Ende --------------------------------------------------------------------------------------------
+  sql(`UPDATE wcf1_stubcal_event_date SET startTime = UNIX_TIMESTAMP() - 91 * 86400, endTime = UNIX_TIMESTAMP() - 90 * 86400 - 60, participationEndTime = 0 WHERE eventDateID = ${DATE}`);
+  await admin.goto(eventUrl(DATE));
+  const old = admin.locator('.lootAndOrderRaidRoster');
+  check('Nach 90 Tagen: Hinweis statt Roster', await old.count() === 1 && (await text(old)).includes('90 Tage nach dem Raid gelöscht') && await admin.locator('[data-lootandorder-raid-part], .lootAndOrderRaidRoster__slot, [data-lootandorder-raid-edit]').count() === 0, await text(old));
+  await axe(admin, 'Hinweis nach 90 Tagen', '.lootAndOrderRaidRoster');
+  await shot(admin, 'roster-abgelaufen');
+  for (const [name, call] of [
+    ['Anmeldung', (id) => rpc(admin, id, 'signup', change)],
+    ['Kennzeichen', (id) => rpc(admin, id, 'marks', { mark: 'leader', userID: 0 })],
+    ['Dialog der Raidleitung', (id) => request(admin, editUrl(id, 0))],
+  ]) {
+    const [expired, missing] = [await call(DATE), await call(999999)];
+    check(`Nach 90 Tagen kein neuer Eintrag: ${name}`, expired.status === missing.status && expired.status >= 400, `${expired.status}/${missing.status}`);
+  }
+
   check('keine JS-Fehler', errors.length === 0, errors.join(' | '));
   await browser.close();
   console.log(`leadership-local: ${ok} ok, ${failed.length} failed${failed.length ? `: ${failed.join('; ')}` : ''}`);

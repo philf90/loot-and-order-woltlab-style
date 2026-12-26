@@ -5,7 +5,9 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.22.0 (Etappe 5: Kennwort vor dem Verknüpfen, Benachrichtigung, Rückfrage beim Trennen; ein fehlerhafter
+Stand: **0.23.0 (Etappe 7: Export persönlicher Daten, Zusammenführen von Konten) gebaut und lokal getestet (2026-12-26; Abschnitte
+„Versionshinweise 0.23.0“ und „Tests Etappe 7“) und auf der Testinstanz installiert (Abschnitt „Etappe 7 auf der
+Testinstanz“); abgenommen am 2026-12-26 („Etappe 7 abgenommen, PR öffnen, mergen und auf Zielseite installieren“).** Davor: **0.22.0 (Etappe 5: Kennwort vor dem Verknüpfen, Benachrichtigung, Rückfrage beim Trennen; ein fehlerhafter
 Charakter hält die übrigen nicht mehr auf; Drosselung durch Blizzard wird beachtet; ein Abruf je Charakter; Bilder schon
 beim Laden begrenzt) gebaut und lokal getestet (2026-12-26; Abschnitte „Versionshinweise 0.22.0“ und „Tests 0.22.0“)
 und auf der Testinstanz installiert (Abschnitt „0.22.0 auf der Testinstanz“); abgenommen am 2026-12-26
@@ -277,6 +279,37 @@ Freigabe des Inhabers (2026-12-25, wörtlich): „Etappe 3 freigegeben, Installa
   Winter-Paket), kein Eintrag zu Blizzard. Alte Einträge mit Token gibt es dort also nicht, zu löschen ist nichts.
 - Link zu den Regeln (Forum 5 „Gildeninfo & Regeln“): seit 2026-12-25 eingetragen (nachgesehen 21:22 UTC).
 - Wartungsmodus und Optionen nicht berührt. Vorher keine eigene Sicherung angelegt; das Skript kann das nicht.
+
+## Etappe 7 auf der Testinstanz (2026-12-26)
+
+Freigabe des Inhabers (2026-12-26): „Zu 3: ja“ auf die Frage, ob bei grüner CI Roster 0.23.0, Bewerbungen 0.5.0 und Raids 0.4.0
+installiert, zwei Wegwerf-Konten angelegt und zur Prüfung am echten Kalender zusammengeführt werden sollen. Konto `claude_test`,
+`LO_POST_GAP_MS=20000`. CI zu `8461ae1` grün (20 von 20), Archive der CI = lokale Archive.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 13:50:07–13:52:19 | Update Paket 18: Roster 0.22.0 → 0.23.0 | `step=success`, alle POST 200, 0 Seitenfehler |
+| 13:52:39–13:54:51 | Update Paket 19: Bewerbungen 0.4.3 → 0.5.0 | wie oben |
+| 13:55:11–13:57:22 | Update Paket 21: Raids 0.3.2 → 0.4.0 | wie oben |
+| 13:57:49 | Export von `Raidtest_Mitglied` (Konto 11) | HTTP 200, alle drei Bereiche: keine Charaktere und Bewerbungen, 3 Raid-Anmeldungen (Termine 6, 7, 11), Raidleiter bei 6 und 7 |
+
+
+**Kontentest am echten Kalender** (WoltLab Suite Calendar 6.2.10). Freigabe des Inhabers (2026-12-26, wörtlich): „Ja, Testtermin
+anlegen und Kontentest durchführen“, einschließlich Löschen des Termins und des verbleibenden Kontos.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 14:04:09 | Termin 12 „Tiefengrabhügel“, Anmeldefrist zwei Stunden | angelegt |
+| 14:04:53, 14:05:13 | Konten 57 `Etappe7_Alt` und 58 `Etappe7_Neu` | angelegt, nur Standardgruppen |
+| 14:09 | Zusage „Ja“ als Konto 57 | wie vorgesehen abgelehnt: ohne Gildencharakter ab Stufe 60 nur „Nein“ (Raids 0.2.0) |
+| 14:11:08 | „Nein“ mit Bemerkung als Konto 57, über den Teilnahme-Dialog | im Kalender eingetragen |
+| 14:13:22 | Zusammenführen 57 → 58 im ACP | „erfolgreich ausgeführt“, 0 Skriptfehler |
+| 14:13:54 | Nachkontrolle | Kalendereintrag mit Bemerkung bei Konto 58; Export 57: HTTP 404, Export 58: HTTP 200; Fehlerprotokoll leer |
+| 14:15:11–14:15:54 | Termin 12 und Konto 58 gelöscht | Termin 404, Konto weg, Testtermin 11 unverändert, Fehlerprotokoll leer |
+
+- **Belegt:** Der Kalender überträgt Zu- und Absagen beim Zusammenführen selbst.
+- **Nicht geprüft:** welchen Eintrag der Kalender behält, wenn beide Konten zum selben Termin geantwortet haben (Raids behält den des
+  Zielkontos); Raid-Anmeldungen mit Charakter am echten Kalender (die Testkonten haben keinen Gildencharakter, lokal geprüft).
 
 ## 0.22.0 auf der Zielseite (2026-12-26)
 
@@ -1056,6 +1089,39 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.23.0 (2026-12-26)
+
+Etappe 7 (`docs/guild-plugins-open-items.md` O10), freigegeben am 2026-12-26.
+
+- **Export persönlicher Daten (Q1).** Der Export des Core (ACP → Benutzer → Benutzer bearbeiten) enthält unter
+  `de.pf90.lootandorder.roster` das verknüpfte Battle.net-Konto und alle zugeordneten Charaktere mit Zuordnung, Berufen, Rezepten,
+  Aufstiegen und Armory. Nicht enthalten: Bilder, wer einen Charakter zugeordnet hat, interne Zähler.
+- **Konten zusammenführen (Q1).** Bisher löschte der Core mit dem alten Konto auch dessen Zuordnungen. Jetzt gehen sie vorher auf
+  das Zielkonto über. Regeln:
+  - Ein Konto hat höchstens ein Battle.net-Konto: Es bleibt das des Zielkontos, sonst das zuletzt aktualisierte.
+  - Main bleibt der des Zielkontos, sonst der zuletzt zugeordnete.
+  - Gildencharaktere eines wegfallenden Battle.net-Kontos gelten danach als durch den zusammenführenden Administrator zugeordnet;
+    sonst würde sie das nächste Verknüpfen entfernen.
+  - Die Gildengruppe wird danach abgeglichen.
+  - Schlägt etwas fehl, bricht das Zusammenführen ab, bevor der Core ein Konto löscht; es lässt sich wiederholen.
+- **Grenzen:** Charaktere eines wegfallenden Battle.net-Kontos **außerhalb** der Gilde bleiben nur bis zum nächsten Verknüpfen.
+- Paket 198 316 Byte, SHA-256 `04e71d83d96b88d82d45187e96870299e6451a6c3348a12b95d6b7d1885706e7`.
+
+## Tests Etappe 7 (lokal, 2026-12-26)
+
+Roster 0.23.0, Bewerbungen 0.5.0 und Raids 0.4.0, als Update von 0.22.0, 0.4.3 und 0.3.2 installiert (`step=success`, 0 Seitenfehler).
+
+| Prüfung | Ergebnis |
+|---|---|
+| `tests/privacy/privacy-local.cjs`: Export und Zusammenführen über die echten ACP-Seiten, zweimal nacheinander, davor ein absichtlicher Fehler | 31/31, sechsmal hintereinander |
+| `tests/privacy/merge-store-test.php`: zwei alte Konten auf einmal, Konflikte bei Battle.net-Konto, Main und Raid-Anmeldung, erneutes Verknüpfen | 12/12 |
+| `tests/raids/cleanup-local.php`: Raid-Ende 10 Minuten vor und nach der 90-Tage-Grenze | 12/12 |
+| `tests/raids/leadership-local.cjs`: Hinweis statt Roster nach 90 Tagen, keine neuen Einträge, axe-core | 47/47 |
+| Gegenprobe mit fünf eingebauten Fehlern (Nachweis nicht umgewandelt, falsche Reihenfolge, Frist 80 Tage, Name des Bewerbers gesetzt, fremde Bewerbungen im Export) | alle fünf erkannt |
+| Alle 20 Gruppen von `scripts/ci/integration-test.sh` | 20 von 20 grün |
+
+Nicht geprüft: Zielseite. Echter Kalender: Abschnitt „Etappe 7 auf der Testinstanz“.
 
 ## Versionshinweise 0.22.0 (2026-12-26)
 
