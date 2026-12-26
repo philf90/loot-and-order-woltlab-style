@@ -8,6 +8,7 @@
 //   icons                            Klassen- und Volks-Symbol der Testcharaktere speichern (sonst von Blizzard)
 //   token <text>                     sucht den Text in beiden Sitzungstabellen (0 = nirgends)
 //   status <id> <status> <alter>     Status und Entscheidung (Sekunden zurück) setzen
+//   armoryNotFound <id> <stufe>      Armory-Abruf ohne Profil, Stufe des Charakters setzen
 //   row <id>                         Bewerbung
 //   jobs                             offene Hintergrundaufgaben des Pakets
 //   scalar <sql>
@@ -58,6 +59,12 @@ echo json_encode(match ($command) {
         "INSERT INTO wcf1_lootandorder_character (region, blizzardCharacterID, slug, name, guildRank) VALUES (?, ?, ?, ?, 0)",
         [BlizzardApiClient::getRegion(), 980000 + (int)$args[0], "test-{$args[0]}", "Testtroll{$args[0]}"]
     ),
+    'armoryNotFound' => $exec("UPDATE wcf1_lootandorder_application SET level = ? WHERE applicationID = ?", [(int)$args[1], (int)$args[0]])
+        + $exec(
+            "INSERT INTO wcf1_lootandorder_application_armory (applicationID, data, lastFetch, lastAttempt, status) VALUES (?, '', 0, ?, 'notFound')
+             ON DUPLICATE KEY UPDATE data = '', lastFetch = 0, status = 'notFound'",
+            [(int)$args[0], TIME_NOW]
+        ),
     'icons' => (static function () use ($exec): int {
         $file = tempnam(sys_get_temp_dir(), 'icon');
         $image = imagecreatetruecolor(56, 56);

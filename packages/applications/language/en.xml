@@ -160,6 +160,7 @@
 			<item name="wcf.lootandorder.application.armory.description"><![CDATA[Equipment, statistics, talents and professions of the selected character from the Blizzard API; refreshed every 7 days while the application is open.]]></item>
 			<item name="wcf.lootandorder.application.armory.none"><![CDATA[No armory has been retrieved for this application yet.]]></item>
 			<item name="wcf.lootandorder.application.armory.pending"><![CDATA[The armory is being retrieved in the background. Reload the page in a minute.]]></item>
+			<item name="wcf.lootandorder.application.armory.minLevel"><![CDATA[There is no armory profile for this character yet: it was level {#$armoryLevel} at the time of the application, a profile exists only from level {#$armoryMinLevel}.]]></item>
 			<item name="wcf.lootandorder.application.armory.notFound"><![CDATA[The Blizzard API currently returns no armory profile for this character. This happens for characters that have not been played for a while; it may reappear after the next login in the game.]]></item>
 			<item name="wcf.lootandorder.application.claim"><![CDATA[User Account]]></item>
 			<item name="wcf.lootandorder.application.claim.description.guest"><![CDATA[Your application has been accepted. Create a user account in the forum; the application will be assigned to your account. Afterwards you will see it after logging in, and this link will no longer be valid.]]></item>

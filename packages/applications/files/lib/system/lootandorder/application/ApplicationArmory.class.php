@@ -288,6 +288,7 @@ final class ApplicationArmory
             'figureUrl' => $imageUrl('main'),
             'armoryName' => $application->getTitle(),
             'armoryLevel' => $application->level,
+            'armoryMinLevel' => ApplicationRules::ARMORY_MIN_LEVEL,
         ] + ArmoryView::variables($data, CharacterArmory::getImageTimes(ArmoryView::itemImageKeys($data['items'] ?? [])));
     }
 

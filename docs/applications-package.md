@@ -5,7 +5,9 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 2026-12-10: „Ja, Stufe 1 nach diesem Konzept umsetzen.“ Quelle `packages/applications/`, Build
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
-Stand: **0.4.2 (Charaktere der Gilde im Hinweis als Liste mit Symbolen und Stufe) gebaut und lokal getestet (2026-12-26;
+Stand: **0.4.3 (Abstände, Armory-Hinweis unter Stufe 10) gebaut und lokal getestet (2026-12-26; Abschnitte
+„Versionshinweise 0.4.3“ und „Tests 0.4.3“); noch nicht abgenommen. Veröffentlicht wird nur der letzte Stand der Reihe
+0.4.** Davor: **0.4.2 (Charaktere der Gilde im Hinweis als Liste mit Symbolen und Stufe) gebaut und lokal getestet (2026-12-26;
 Abschnitte „Versionshinweise 0.4.2“ und „Tests 0.4.2“) und auf der Testinstanz installiert
 (Abschnitt „0.4.2 auf der Testinstanz“); noch nicht abgenommen. 0.4.0 und 0.4.1 werden nicht
 einzeln veröffentlicht, 0.4.2 enthält alles daraus.** Davor: **0.4.1 (Rückmeldung des Inhabers zu 0.4.0: Charaktere der Gilde nicht mehr zur Auswahl, Abstand über dem Knopf)
@@ -47,6 +49,7 @@ Tag `applications-v0.2.2`)**; braucht Roster 0.8.4 (mit PR #11 veröffentlicht).
   Armory im Hintergrund, interne Kommentare mit Benachrichtigung, Liste der Löschungen.
 - 0.4.1: Charaktere, die schon in der Gilde sind, stehen nicht mehr zur Auswahl; kleinerer Abstand über „Mit Battle.net
   anmelden“.
+- 0.4.3: Abstände auf Status- und Detailseite, richtiger Armory-Hinweis unter Stufe 10.
 - 0.4.2: Charaktere der Gilde im Hinweis als Liste mit Symbolen und Stufe; Platzhalter für Völker ohne Symbol.
 
 ## 0.4.2 auf der Testinstanz (2026-12-26)
@@ -60,8 +63,16 @@ Etappe 4 auf der Testinstanz, jeweils bei grüner CI; PR, Merge und Zielseite br
 | 08:28:49–08:30:47 | Update Paket 19: 0.4.1 → 0.4.2 | `step=success`, alle POST 200, 0 Seitenfehler |
 | danach | Gast (iPhone 13) und Administrator, nur GET | Bewerbungsseite und Liste 200, keine Überbreite, keine Bewerbung vorhanden, keine Protokolldatei, 0 Skriptfehler |
 
-Nicht geprüft (braucht eine echte Battle.net-Anmeldung): Liste der Gildencharaktere mit echten Symbolen, Absenden, einmalige
-Anzeige des Links, Armory im Hintergrund.
+**Rückmeldung des Inhabers (2026-12-26, iPhone, echtes Battle.net-Konto):** Liste der Gildencharaktere mit Symbolen richtig
+(„Charakter Anzeige jetzt korrekt“), Bewerbung abgeschickt, Statusseite mit persönlichem Link erschienen. Beanstandet: zu
+wenig Abstand über „Link kopieren“ → 0.4.3.
+
+Nachgesehen (`claude_test`, nur GET, 08:43 UTC): Bewerbung Nr. 3 (Stufe 3, „Eingegangen“, 08:42:24 UTC) in der Liste und auf
+der Detailseite, Benachrichtigung „Neue Bewerbung“ vorhanden, kein Schlüssel im HTML der Gilde, keine Protokolldatei.
+Armory-Abruf im Hintergrund gelaufen, Ergebnis „kein Profil“ (Charakter unter Stufe 10).
+
+Nicht geprüft: Link nach dem Neuladen weg und über den kopierten Link wieder erreichbar (echtes Konto), Armory mit Inhalt
+(braucht einen Charakter ab Stufe 10).
 
 ## 0.4.1 auf der Testinstanz (2026-12-26)
 
@@ -280,6 +291,26 @@ Eintrag 4, 09:23:16 MEZ, zunächst „Wartend“; beim nächsten Abarbeiten der 
 verschickt, von mir nicht ausgelöst). Stand 08:26 UTC: Eintrag 4 „Versand erfolgt“ („2.0.0 Ok: queued as …“); der
 Inhaber hat die Ankunft bestätigt („Jetzt kam die Mail an“). Die Verzögerung kam daher, dass die Warteschlange erst bei
 einem Seitenaufruf läuft (`BootstrapFrontend`: etwa jeder zehnte Aufruf oder erzwungen in der erzeugenden Sitzung).
+
+## Versionshinweise 0.4.3 (2026-12-26)
+
+Rückmeldung des Inhabers zu 0.4.2 und Befunde der Prüfung danach.
+
+- **Persönlicher Link:** Zwischen Text, Link und „Link kopieren“ je 12 px (vorher 0; der Core setzt Absätze auf 0).
+- **Detailseite, Aktionen:** „Annehmen“ und „Ablehnen“ mit 30 px Abstand zum Knopf davor (eigener Befund).
+- **Armory-Hinweis unter Stufe 10:** nennt die Stufe als Grund statt „länger nicht gespielt“ (eigener Befund). Dass es erst ab
+  Stufe 10 ein Profil gibt, ist Angabe des Inhabers (0.2.3).
+- **Sprache:** 1 neue Phrase (de, en). Keine Datenbankänderung. Update über `fromversion="0.*"`.
+- Paket (lokaler Build) 55 683 Byte, SHA-256 `a32b6618a96b41e71941b12265b70f6447481389569bde4458f4e66a84babcb3`
+  (= lokal installiert und getestet).
+
+## Tests 0.4.3 (lokal, 2026-12-26)
+
+| Prüfung | Ergebnis |
+|---|---|
+| Build | alle Prüfungen ohne Fehler |
+| `tests/applications/e2e-local.cjs` | **41/41** (vorher 38); neu: Abstände am Link und bei den Aktionen, Armory-Hinweis bei Stufe 3 und 10 |
+| Gegenprobe Abstand am Link mit 0.4.2 | Prüfung rot (0 und 0 px) |
 
 ## Versionshinweise 0.4.2 (2026-12-26)
 

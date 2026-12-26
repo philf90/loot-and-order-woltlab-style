@@ -160,6 +160,7 @@
 			<item name="wcf.lootandorder.application.armory.description"><![CDATA[Ausrüstung, Werte, Talente und Berufe des gewählten Charakters aus der Blizzard-API; aufgefrischt alle 7 Tage, solange die Bewerbung offen ist.]]></item>
 			<item name="wcf.lootandorder.application.armory.none"><![CDATA[Für diese Bewerbung wurde noch keine Armory abgerufen.]]></item>
 			<item name="wcf.lootandorder.application.armory.pending"><![CDATA[Die Armory wird gerade im Hintergrund abgerufen. Lade die Seite in einer Minute neu.]]></item>
+			<item name="wcf.lootandorder.application.armory.minLevel"><![CDATA[Für diesen Charakter gibt es noch kein Armory-Profil: Er war bei der Bewerbung Stufe {#$armoryLevel}, ein Profil gibt es erst ab Stufe {#$armoryMinLevel}.]]></item>
 			<item name="wcf.lootandorder.application.armory.notFound"><![CDATA[Die Blizzard-API liefert für diesen Charakter derzeit kein Armory-Profil. Das kommt bei Charakteren vor, die länger nicht gespielt wurden; nach dem nächsten Einloggen im Spiel kann es wieder erscheinen.]]></item>
 			<item name="wcf.lootandorder.application.claim"><![CDATA[Benutzerkonto]]></item>
 			<item name="wcf.lootandorder.application.claim.description.guest"><![CDATA[Deine Bewerbung wurde angenommen. Lege ein Benutzerkonto im Forum an; die Bewerbung wird dabei deinem Konto zugeordnet. Danach siehst du sie nach der Anmeldung, dieser Link ist dann nicht mehr gültig.]]></item>

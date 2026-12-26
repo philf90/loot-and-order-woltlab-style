@@ -42,7 +42,7 @@
 {/if}
 
 {if $canChangeStatus}
-	<section class="section">
+	<section class="section lootAndOrderApplicationActions">
 		<header class="sectionHeader">
 			<h2 class="sectionTitle">{lang}wcf.lootandorder.application.actions{/lang}</h2>
 		</header>

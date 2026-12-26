@@ -87,6 +87,15 @@ const shot = async (page, name) => { if (process.env.E2E_SHOTS) await page.scree
   check('A1: link shown after submitting', token.length === 40);
   check('K10: retrieval announced', (await body(page)).includes('Die Armory wird gerade im Hintergrund abgerufen'));
   check('page fits the phone', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  // Safari zeigt den Knopf wie Chromium, sobald es die Zwischenablage gibt; hier zählt nur der Abstand
+  await page.locator('#lootAndOrderApplicationLinkCopy').waitFor();
+  const gaps = await page.evaluate(() => {
+    const box = (e) => e.getBoundingClientRect();
+    const link = document.querySelector('#lootAndOrderApplicationLink').closest('p');
+    return [box(link).top - box(link.previousElementSibling).bottom,
+      box(document.querySelector('#lootAndOrderApplicationLinkCopy')).top - box(link).bottom].map(Math.round);
+  });
+  check('distance between text, link and button', gaps.every((g) => g >= 8 && g <= 16), `${gaps.join(' and ')} px`);
   await shot(page, 'issued-m');
   await page.locator('#lootAndOrderApplicationLinkCopy').click();
   await page.locator('#systemNotification.active, .systemNotification.active, #systemNotification').first().waitFor().catch(() => {});
@@ -171,6 +180,18 @@ const shot = async (page, name) => { if (process.env.E2E_SHOTS) await page.scree
   const tabB = await admin.newPage();
   await tabA.goto(detail, { waitUntil: 'load' });
   await tabB.goto(detail, { waitUntil: 'load' });
+  const formGaps = await tabA.evaluate(() => [...document.querySelectorAll('.lootAndOrderApplicationActions form + form')].map((form) =>
+    Math.round(form.querySelector('h3').getBoundingClientRect().top - form.previousElementSibling.querySelector('.formSubmit').getBoundingClientRect().bottom)));
+  check('distance between the actions', formGaps.length === 2 && formGaps.every((g) => g >= 24 && g <= 40), `${formGaps.join(' and ')} px`);
+  // Kein Armory-Profil: unter Stufe 10 mit dem richtigen Grund
+  const reasons = [];
+  for (const level of [3, 10]) {
+    helper('armoryNotFound', id, level);
+    await tabB.goto(detail, { waitUntil: 'load' });
+    reasons.push(/Er war bei der Bewerbung Stufe 3, ein Profil gibt es erst ab Stufe 10\./.test(await body(tabB)) ? 'level'
+      : (await body(tabB)).includes('derzeit kein Armory-Profil') ? 'not found' : 'none');
+  }
+  check('no armory profile: reason by level', reasons.join(' ') === 'level not found', reasons.join(', '));
   const decide = async (tab, status) => {
     await tab.fill(`#statusMessage_${status}`, `Nachricht ${status}`);
     await submit(tab, tab.locator(`form:has(input[name=status][value=${status}]) [type=submit]`).first());

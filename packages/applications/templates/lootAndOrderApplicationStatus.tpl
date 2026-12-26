@@ -9,7 +9,7 @@
 
 {if $issuedLink}
 	{* ab 0.4.0 (A1): nur dieses eine Mal; die Adresse der Seite enthält den Schlüssel nicht mehr *}
-	<woltlab-core-notice type="success">
+	<woltlab-core-notice type="success" class="lootAndOrderApplicationIssued">
 		<p>{lang}wcf.lootandorder.application.issued{/lang}</p>
 		<p><a href="{$issuedLink}" id="lootAndOrderApplicationLink" class="lootAndOrderApplication__link">{$issuedLink}</a></p>
 		<p><button type="button" id="lootAndOrderApplicationLinkCopy" class="button small" hidden>{icon size=16 name='copy'} <span>{lang}wcf.lootandorder.application.issued.copy{/lang}</span></button></p>
