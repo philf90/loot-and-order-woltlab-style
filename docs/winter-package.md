@@ -6,7 +6,8 @@ Version zu generieren“), Vorschau als Artefakt „Winter für Loot & Order“ 
 mit Vorlage „Winterlich“ umsetzen, Zeitraum passt, Logo bleibt schneefrei“. Quelle `packages/winter/`, Build
 `scripts/build-winter.sh`, Ausgabe `dist/winter/`.
 
-Stand: **0.1.2 veröffentlicht (2026-12-25, PR #61, `releases/winter/0.1.2/`, Tag `winter-v0.1.2`) und auf der Zielseite
+Stand: **0.1.3 (Schneefall-Schalter nicht mehr über der Kopfleiste) gebaut und lokal getestet (2026-12-26, Abschnitt
+„Versionshinweise 0.1.3“), nicht veröffentlicht.** Davor: **0.1.2 veröffentlicht (2026-12-25, PR #61, `releases/winter/0.1.2/`, Tag `winter-v0.1.2`) und auf der Zielseite
 installiert** (Abschnitt „0.1.2 auf der Zielseite“). Sichtprüfung durch den Inhaber offen.
 
 ## Was das Paket tut
@@ -101,6 +102,20 @@ Freigabe des Inhabers (2026-12-24, wörtlich): „Ja, auf der Zielseite installi
   Beitrag, der Kopf ist weggescrollt und der Schneefall pausiert wie vorgesehen. Nachgeprüft: nach dem Zurückscrollen und
   beim direkten Aufruf des Themas schneit es, bei beiden Breiten.
 - Profilseite im Bild geprüft: nur noch eine Schneekante, am oberen Rahmen.
+
+## Versionshinweise 0.1.3 (2026-12-26)
+
+- Unter 1025 px Breite liegen „Schneefall aus“ und die Flocken beim Scrollen nicht mehr über der Kopfleiste (Suche, Anmeldung,
+  Menü), sondern dahinter; ebenso hinter der geöffneten Suche.
+
+Paket 9991 Byte, SHA-256 `bdfe68ad16bde23388d09df59c5558af5d5d538c60b8c2b69c38efdc18fd2b65`.
+
+**Anlass:** Bildschirmfoto des Inhabers (iPhone, Testinstanz, 2026-12-26). Ursache: Der Core fixiert `.pageHeader` mobil ohne
+`z-index`, Schalter und Flocken haben 6 und 5. Behebung: `z-index: 7` für die Leiste, nur unter `.loWinter` und nur mobil.
+
+Tests (lokal, Core 6.2.9, 2026-12-26): Update 0.1.2 → 0.1.3 `step=success`; `tests/winter/e2e-local.cjs` 56/56 (vorher 51; neu
+je Breite „beim Scrollen nichts verdeckt“, 41 Scrollstellungen). Die neue Prüfung schlägt mit 0.1.2 bei 390, 768 und 1024 px
+fehl. Suche und Menü am Handy (390 px) mit und ohne Behebung verglichen: beide öffnen sich, nichts zusätzlich verdeckt.
 
 ## Versionshinweise 0.1.2 (2026-12-25)
 

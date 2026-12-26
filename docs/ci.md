@@ -85,7 +85,7 @@ Freigabe des Inhabers: F2 (die CI darf ein vollständiges WoltLab von `assets.wo
 | `applications` | `tests/applications/e2e-local.cjs` (mit `e2e-helper.php`) | 41 im Browser |
 | `trophies` | `tests/trophies/install-check.php` | 513 |
 | `raids` | `tests/raids/seed-local.php`, `e2e-local.cjs`, `cleanup-local.php` | 87 im Browser, 8 |
-| `winter` | `tests/winter/e2e-local.cjs` | 51 im Browser |
+| `winter` | `tests/winter/e2e-local.cjs` | 56 im Browser |
 | `winter-install` | `tests/winter/install-window.sh` | Abrufe während Installation und Deinstallation |
 
 **Keine Anfragen an Blizzard:** Die Zugangsdaten sind erfunden, der Proxy der Instanz zeigt auf einen geschlossenen Port.
