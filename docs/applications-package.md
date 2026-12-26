@@ -6,7 +6,8 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
 Stand: **0.4.2 (Charaktere der Gilde im Hinweis als Liste mit Symbolen und Stufe) gebaut und lokal getestet (2026-12-26;
-Abschnitte „Versionshinweise 0.4.2“ und „Tests 0.4.2“); nicht installiert, nicht abgenommen. 0.4.0 und 0.4.1 werden nicht
+Abschnitte „Versionshinweise 0.4.2“ und „Tests 0.4.2“) und auf der Testinstanz installiert
+(Abschnitt „0.4.2 auf der Testinstanz“); noch nicht abgenommen. 0.4.0 und 0.4.1 werden nicht
 einzeln veröffentlicht, 0.4.2 enthält alles daraus.** Davor: **0.4.1 (Rückmeldung des Inhabers zu 0.4.0: Charaktere der Gilde nicht mehr zur Auswahl, Abstand über dem Knopf)
 gebaut und lokal getestet (2026-12-26; Abschnitte „Versionshinweise 0.4.1“ und „Tests 0.4.1“) und auf der Testinstanz
 installiert (Abschnitt „0.4.1 auf der Testinstanz“); noch nicht abgenommen.** Davor: **0.4.0 (Etappe 4: Link nicht mehr in der Adresse, 30 Tage Wartezeit nach einer Ablehnung, gleichzeitige
@@ -47,6 +48,20 @@ Tag `applications-v0.2.2`)**; braucht Roster 0.8.4 (mit PR #11 veröffentlicht).
 - 0.4.1: Charaktere, die schon in der Gilde sind, stehen nicht mehr zur Auswahl; kleinerer Abstand über „Mit Battle.net
   anmelden“.
 - 0.4.2: Charaktere der Gilde im Hinweis als Liste mit Symbolen und Stufe; Platzhalter für Völker ohne Symbol.
+
+## 0.4.2 auf der Testinstanz (2026-12-26)
+
+Freigabe des Inhabers (2026-12-26, wörtlich): „Ja, 0.4.2 und weitere Korrekturen installieren“. Sie gilt für Korrekturen zu
+Etappe 4 auf der Testinstanz, jeweils bei grüner CI; PR, Merge und Zielseite brauchen weiter eine eigene. Konto `claude_test`,
+`LO_POST_GAP_MS=20000`. CI zu Commit `21437d5`: 14 von 14 Tests grün; Archiv byte-gleich mit dem CI-Build.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 08:28:49–08:30:47 | Update Paket 19: 0.4.1 → 0.4.2 | `step=success`, alle POST 200, 0 Seitenfehler |
+| danach | Gast (iPhone 13) und Administrator, nur GET | Bewerbungsseite und Liste 200, keine Überbreite, keine Bewerbung vorhanden, keine Protokolldatei, 0 Skriptfehler |
+
+Nicht geprüft (braucht eine echte Battle.net-Anmeldung): Liste der Gildencharaktere mit echten Symbolen, Absenden, einmalige
+Anzeige des Links, Armory im Hintergrund.
 
 ## 0.4.1 auf der Testinstanz (2026-12-26)
 
