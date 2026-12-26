@@ -345,6 +345,29 @@ final class BlizzardApiClient
     }
 
     /**
+     * Medien mehrerer Berufe gleichzeitig (`/data/wow/media/profession/{id}`, statischer Namespace; Symbol unter
+     * `assets[key=icon]`, geprüft 2026-12-26 für alle 12 Berufe von WoW Forever: je HTTP 200); null je Beruf bei 404.
+     * Seit 0.25.0.
+     *
+     * @param list<int> $professionIDs
+     * @return array<int, ?array>
+     */
+    public function getProfessionMedia(array $professionIDs): array
+    {
+        $token = $this->getAppToken();
+        $requests = [];
+        foreach ($professionIDs as $professionID) {
+            $requests[(int)$professionID] = $this->buildGet(
+                '/data/wow/media/profession/' . (int)$professionID,
+                self::getStaticNamespace(),
+                $token
+            );
+        }
+
+        return $this->requestMany($requests);
+    }
+
+    /**
      * Zeitpunkt, bis zu dem Blizzard diesen API-Client drosselt, sonst null (ab 0.22.0).
      */
     public static function getThrottledUntil(?int $time = null): ?int

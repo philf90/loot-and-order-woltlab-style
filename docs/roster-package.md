@@ -5,9 +5,12 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.23.0 (Etappe 7: Export persönlicher Daten, Zusammenführen von Konten) gebaut und lokal getestet (2026-12-26; Abschnitte
+Stand: **0.25.0 (Berufs-Symbole, Höchststufe hervorgehoben) lokal getestet und auf der Testinstanz installiert (2026-12-26; Abschnitt
+„Versionshinweise 0.25.0“), mit Etappe 8 abgenommen am 2026-12-26 („Ja“).** Davor: **0.24.0 (Etappe 8: Karten auf dem Handy, größere Namenslinks, Druck) lokal getestet und auf der Testinstanz installiert (2026-12-26;
+Abschnitt „Versionshinweise 0.24.0“); nicht veröffentlicht.** Davor: **0.23.0 (Etappe 7: Export persönlicher Daten, Zusammenführen von Konten) gebaut und lokal getestet (2026-12-26; Abschnitte
 „Versionshinweise 0.23.0“ und „Tests Etappe 7“) und auf der Testinstanz installiert (Abschnitt „Etappe 7 auf der
-Testinstanz“); abgenommen am 2026-12-26 („Etappe 7 abgenommen, PR öffnen, mergen und auf Zielseite installieren“).** Davor: **0.22.0 (Etappe 5: Kennwort vor dem Verknüpfen, Benachrichtigung, Rückfrage beim Trennen; ein fehlerhafter
+Testinstanz“); abgenommen am 2026-12-26 („Etappe 7 abgenommen, PR öffnen, mergen und auf Zielseite installieren“), veröffentlicht (PR #71,
+Release-Commit `3ed1f61`, Tag `roster-v0.23.0`) und am selben Tag auf der Zielseite installiert (Abschnitt „Etappe 7 auf der Zielseite“).** Davor: **0.22.0 (Etappe 5: Kennwort vor dem Verknüpfen, Benachrichtigung, Rückfrage beim Trennen; ein fehlerhafter
 Charakter hält die übrigen nicht mehr auf; Drosselung durch Blizzard wird beachtet; ein Abruf je Charakter; Bilder schon
 beim Laden begrenzt) gebaut und lokal getestet (2026-12-26; Abschnitte „Versionshinweise 0.22.0“ und „Tests 0.22.0“)
 und auf der Testinstanz installiert (Abschnitt „0.22.0 auf der Testinstanz“); abgenommen am 2026-12-26
@@ -279,6 +282,24 @@ Freigabe des Inhabers (2026-12-25, wörtlich): „Etappe 3 freigegeben, Installa
   Winter-Paket), kein Eintrag zu Blizzard. Alte Einträge mit Token gibt es dort also nicht, zu löschen ist nichts.
 - Link zu den Regeln (Forum 5 „Gildeninfo & Regeln“): seit 2026-12-25 eingetragen (nachgesehen 21:22 UTC).
 - Wartungsmodus und Optionen nicht berührt. Vorher keine eigene Sicherung angelegt; das Skript kann das nicht.
+
+## Etappe 7 auf der Zielseite (2026-12-26)
+
+Freigabe des Inhabers (2026-12-26, wörtlich): „Etappe 7 abgenommen, PR öffnen, mergen und auf Zielseite installieren“, der Satz für die
+Datenschutzerklärung mit „Zu 2: ja“. Konto `lao_bot`, `LO_POST_GAP_MS=20000`. Archive aus `releases/` (Release-Commit `3ed1f61`),
+SHA-256 = abgenommene Archive.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 14:28:00–14:30:11 | Update Paket 13: Roster 0.22.0 → 0.23.0 | `step=success`, alle POST 200, 0 Seitenfehler |
+| 14:30:31–14:32:41 | Update Paket 14: Bewerbungen 0.4.3 → 0.5.0 | wie oben |
+| 14:33:01–14:35:12 | Update Paket 17: Raids 0.3.2 → 0.4.0 | wie oben |
+| 14:35:47 | Nachkontrolle, nach der Anmeldung nur GET | 12 Seiten HTTP 200, 0 Skriptfehler, kein neuer Protokolleintrag; Export des eigenen Kontos `lao_bot` mit allen drei Bereichen |
+| 14:37:28 | Datenschutzerklärung (Seite 51), Abschnitt „Raid-Anmeldungen“ nach dem Battle.net-Abschnitt | gespeichert; als Gast deutsch und englisch genau einmal sichtbar; übriger Text und alle anderen Felder unverändert |
+
+Der Abschnitt spricht wie die ganze Seite mit „Sie“: „Ihre Zu- oder Absage“ statt „deine“. Englisch ergänzt: „We delete raid sign-ups
+(character, role, specialization and attendance) 90 days after the raid. The event and your acceptance or refusal remain stored in
+the calendar.“ Der vorherige Inhalt beider Sprachen ist gesichert (nur im Arbeitsverzeichnis) und als Version im Core erhalten.
 
 ## Etappe 7 auf der Testinstanz (2026-12-26)
 
@@ -1090,6 +1111,38 @@ Danach nur lesend geprüft:
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
 
+## Versionshinweise 0.25.0 (2026-12-26)
+
+Wunsch des Inhabers beim Ansehen von Etappe 8 (2026-12-26): Symbole der Berufe und „ein leichtes Highlight eines Max Level chars“.
+
+- **Berufs-Symbole:** `/data/wow/media/profession/{id}` liefert für alle 12 Berufe ein Symbol (`docs/blizzard-api-forever.md`
+  Abschnitt 9). Gezeigt vor dem Namen im Berufe- und im Rezept-Verzeichnis und auf der Charakterseite. Der Gildenabgleich holt sie wie
+  die Symbole der Klassen (Schlüssel `prof-<ID>`), einmalig 12 API- und 12 Bildabrufe, danach erst wieder kurz vor Ablauf der 30 Tage.
+  Bis zum ersten Abgleich nach dem Update steht ein Platzhalter; ausgeliefert werden die Bilder vom eigenen Server.
+- **Höchststufe:** Ab der Stufe aus der ACP-Option „Höchststufe“ (Vorgabe 60) steht die Zahl fett in der Verweisfarbe, im Gilden-Roster
+  auch der Balken. Bisher war dort nur der rote Balken voll. Ebenso auf der Charakterseite, in „Meine Charaktere“ und im Kasten
+  „Main-Charakter“. Volle Fertigkeit bei Berufen wird nicht hervorgehoben.
+- Keine neuen personenbezogenen Daten, keine neue Tabelle oder Spalte.
+- Paket 200 690 Byte, SHA-256 `ccf3e5628f821823aa738d91e3bca9c596c2af3ad16ed27f8fce24b5578be354`.
+- Tests: `game-data-test.php` (201), `game-icons-test.php` (Fälle 17 und 18), `tests/style/cards-local.cjs` (44).
+- **Testinstanz:** Freigabe „Ja“ am 2026-12-26 (Installation bei grünem Prüflauf; Lauf 51990262696 mit 22/22, Prüfsumme gleich).
+  Installiert 18:43:45–18:45:57 UTC, `step=success`, keine Seitenfehler. Nachkontrolle nur lesend ab 18:46:12 UTC: sechs Ansichten
+  bei 390 und 1440 px mit HTTP 200, keine Überbreite, keine Skriptfehler, Ausnahmeprotokoll leer. Berufs-Symbole nach dem ersten
+  Abgleich vorhanden (Berufe 29, erste Rezeptseite 50, Charakterseite 5; 0 Platzhalter, 0 defekte Bilder). Die Hervorhebung ist dort
+  nicht zu sehen, weil kein Charakter Stufe 60 hat (höchste: 53); geprüft ist sie nur lokal.
+
+## Versionshinweise 0.24.0 (2026-12-26)
+
+Etappe 8 (`docs/guild-plugins-open-items.md` O10), Entwurf der Karten vom Inhaber freigegeben am 2026-12-26 („Ja“).
+
+- **Karten auf dem Handy (S1):** Gilden-Roster, Berufe, Rezepte und „Rezepte von <Charakter>“ kennzeichnen ihre Spalten für die
+  Kartenansicht des Stils ab 1.1.0 (`TLootAndOrderCardColumns`, `LootAndOrderCardColumnRenderer`). Ohne diesen Stil ändert sich nichts.
+  Auf der Rezeptkarte entfällt „Anzahl“; danach sortieren geht weiter.
+- **Namen unter „Bekannt bei“ (K26):** 24 statt 19 px hoch, auch am PC.
+- **Druck der Charakterseite:** Gegenstandsnamen werden ausgeschrieben statt gekürzt, dafür ist die Figur auf Papier schmaler (130 px).
+- Paket 199 362 Byte, SHA-256 `df71e948c2426d4e92cf7f059c1cc30b3211cfb3b715aab470fec81aafdab5f4`.
+- Tests und Testinstanz: `docs/release-notes.md` „1.1.0“.
+
 ## Versionshinweise 0.23.0 (2026-12-26)
 
 Etappe 7 (`docs/guild-plugins-open-items.md` O10), freigegeben am 2026-12-26.
@@ -1121,7 +1174,7 @@ Roster 0.23.0, Bewerbungen 0.5.0 und Raids 0.4.0, als Update von 0.22.0, 0.4.3 u
 | Gegenprobe mit fünf eingebauten Fehlern (Nachweis nicht umgewandelt, falsche Reihenfolge, Frist 80 Tage, Name des Bewerbers gesetzt, fremde Bewerbungen im Export) | alle fünf erkannt |
 | Alle 20 Gruppen von `scripts/ci/integration-test.sh` | 20 von 20 grün |
 
-Nicht geprüft: Zielseite. Echter Kalender: Abschnitt „Etappe 7 auf der Testinstanz“.
+Echter Kalender: Abschnitt „Etappe 7 auf der Testinstanz“.
 
 ## Versionshinweise 0.22.0 (2026-12-26)
 

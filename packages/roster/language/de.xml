@@ -179,6 +179,7 @@
 			<item name="wcf.lootandorder.characters.empty"><![CDATA[Dir sind noch keine Charaktere zugeordnet.]]></item>
 			<item name="wcf.lootandorder.character.name"><![CDATA[Name]]></item>
 			<item name="wcf.lootandorder.character.level"><![CDATA[Stufe]]></item>
+			<item name="wcf.lootandorder.character.maxLevel"><![CDATA[Höchststufe erreicht]]></item>
 			<item name="wcf.lootandorder.character.class"><![CDATA[Klasse]]></item>
 			<item name="wcf.lootandorder.character.race"><![CDATA[Volk]]></item>
 			<item name="wcf.lootandorder.character.guild"><![CDATA[Gilde]]></item>

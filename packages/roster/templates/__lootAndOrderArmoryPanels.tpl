@@ -46,9 +46,9 @@
 					{foreach from=$professions item=profession}
 						<li class="lootAndOrderArmory__profession{if !$profession[primary]} lootAndOrderArmory__profession--secondary{/if}">
 							{if $profession[recipeUrl]|isset}
-								<a href="{$profession[recipeUrl]}" class="lootAndOrderArmory__professionName lootAndOrderArmory__professionLink">{$profession[label]} <small>{lang count=$profession[recipeCount]}wcf.lootandorder.armory.professionRecipes{/lang}</small></a>
+								<a href="{$profession[recipeUrl]}" class="lootAndOrderArmory__professionName lootAndOrderArmory__professionLink">{include file='__lootAndOrderGameIcons' gameIconUrl=$profession[iconUrl] gameIconTitle=$profession[label]}{$profession[label]} <small>{lang count=$profession[recipeCount]}wcf.lootandorder.armory.professionRecipes{/lang}</small></a>
 							{else}
-								<span class="lootAndOrderArmory__professionName">{$profession[label]}</span>
+								<span class="lootAndOrderArmory__professionName">{include file='__lootAndOrderGameIcons' gameIconUrl=$profession[iconUrl] gameIconTitle=$profession[label]}{$profession[label]}</span>
 							{/if}
 							<span class="lootAndOrderArmory__professionSkill">{lang skill=$profession[skill] max=$profession[max]}wcf.lootandorder.armory.professionSkill{/lang}</span>
 							<span class="lootAndOrderArmory__bar" aria-hidden="true"><span style="width: {$profession[percent]}%"></span></span>

@@ -8,8 +8,10 @@ use wcf\data\lootandorder\character\Character;
 use wcf\data\lootandorder\character\RosterCharacterList;
 use wcf\system\gridView\AbstractGridView;
 use wcf\system\gridView\GridViewColumn;
+use wcf\system\gridView\TLootAndOrderCardColumns;
 use wcf\system\gridView\renderer\DefaultColumnRenderer;
 use wcf\system\gridView\renderer\ILinkColumnRenderer;
+use wcf\system\gridView\renderer\LootAndOrderCardColumnRenderer;
 use wcf\system\gridView\renderer\TimeColumnRenderer;
 use wcf\system\gridView\renderer\UserLinkColumnRenderer;
 use wcf\system\lootandorder\ArmoryView;
@@ -40,6 +42,8 @@ use wcf\util\StringUtil;
  */
 final class LootAndOrderRosterGridView extends AbstractGridView
 {
+    use TLootAndOrderCardColumns;
+
     public const PERMISSION = 'user.lootandorder.canViewRoster';
 
     public const LAST_LOGIN_PERMISSION = 'user.lootandorder.canViewLastLogin';
@@ -95,9 +99,13 @@ final class LootAndOrderRosterGridView extends AbstractGridView
                     public function render(mixed $value, DatabaseObject $row): string
                     {
                         \assert($row instanceof Character);
-                        $maxLevel = \defined('LOOTANDORDER_MAX_LEVEL') ? (int)\LOOTANDORDER_MAX_LEVEL : GameData::DEFAULT_MAX_LEVEL;
 
-                        return ArmoryView::meter((string)$row->level, GameData::levelPercent($row->level, $maxLevel));
+                        return ArmoryView::meter(
+                            (string)$row->level,
+                            GameData::levelPercent($row->level, GameData::maxLevel()),
+                            // ab 0.25.0: Höchststufe hervorgehoben
+                            $row->isMaxLevel()
+                        );
                     }
                 }),
             GridViewColumn::for('classID')
@@ -233,6 +241,16 @@ final class LootAndOrderRosterGridView extends AbstractGridView
             );
         }
 
+        // ab 0.24.0: Kartenansicht auf schmalen Bildschirmen (Stil ab 1.1.0)
+        $this->setCardColumns([
+            'level' => LootAndOrderCardColumnRenderer::ASIDE,
+            'classID' => LootAndOrderCardColumnRenderer::INLINE,
+            'raceID' => LootAndOrderCardColumnRenderer::INLINE,
+            'role' => LootAndOrderCardColumnRenderer::INLINE,
+            'guildRank' => LootAndOrderCardColumnRenderer::FIELD,
+            'userID' => LootAndOrderCardColumnRenderer::FIELD,
+            'lastLogin' => LootAndOrderCardColumnRenderer::FIELD,
+        ]);
         $this->setRowsPerPage(self::ROWS_PER_PAGE);
         $this->setDefaultSortField('guildRank');
         $this->setDefaultSortOrder('ASC');

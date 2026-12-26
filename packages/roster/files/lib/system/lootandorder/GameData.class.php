@@ -130,6 +130,16 @@ final class GameData
     public const DEFAULT_MAX_LEVEL = 60;
 
     /**
+     * Eingestellte Höchststufe (ACP-Option `lootandorder_max_level`); bei ungültigem Wert die Vorgabe (ab 0.25.0).
+     */
+    public static function maxLevel(): int
+    {
+        $level = \defined('LOOTANDORDER_MAX_LEVEL') ? (int)\LOOTANDORDER_MAX_LEVEL : self::DEFAULT_MAX_LEVEL;
+
+        return $level > 0 ? $level : self::DEFAULT_MAX_LEVEL;
+    }
+
+    /**
      * Anteil einer Stufe an der Höchststufe in Prozent (0–100) für den Balken im Roster; ungültige Höchststufe wie die
      * Vorgabe.
      */

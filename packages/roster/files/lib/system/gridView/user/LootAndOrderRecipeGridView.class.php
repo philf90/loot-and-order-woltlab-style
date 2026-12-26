@@ -10,7 +10,9 @@ use wcf\data\lootandorder\recipe\GuildRecipeList;
 use wcf\data\lootandorder\recipe\Recipe;
 use wcf\system\gridView\AbstractGridView;
 use wcf\system\gridView\GridViewColumn;
+use wcf\system\gridView\TLootAndOrderCardColumns;
 use wcf\system\gridView\renderer\DefaultColumnRenderer;
+use wcf\system\gridView\renderer\LootAndOrderCardColumnRenderer;
 use wcf\system\gridView\renderer\NumberColumnRenderer;
 use wcf\system\lootandorder\ArmoryView;
 use wcf\system\lootandorder\BlizzardApiClient;
@@ -40,6 +42,8 @@ use wcf\util\StringUtil;
  */
 final class LootAndOrderRecipeGridView extends AbstractGridView
 {
+    use TLootAndOrderCardColumns;
+
     public const PERMISSION = LootAndOrderRosterGridView::PERMISSION;
 
     private const ROWS_PER_PAGE = 50;
@@ -102,7 +106,8 @@ final class LootAndOrderRecipeGridView extends AbstractGridView
                     {
                         \assert($row instanceof Recipe);
 
-                        return StringUtil::encodeHTML($row->getProfessionName());
+                        // ab 0.25.0 mit Symbol
+                        return ArmoryView::professionHtml($row->professionID, $row->getProfessionName());
                     }
                 }),
         ]);
@@ -110,6 +115,13 @@ final class LootAndOrderRecipeGridView extends AbstractGridView
             $this->addColumns($this->getGuildColumns());
         }
 
+        // ab 0.24.0: Kartenansicht auf schmalen Bildschirmen (Stil ab 1.1.0)
+        $this->setCardColumns([
+            'professionID' => LootAndOrderCardColumnRenderer::ASIDE,
+            'craftedItemName' => LootAndOrderCardColumnRenderer::BLOCK,
+            'knownBy' => LootAndOrderCardColumnRenderer::FIELD,
+            'knownCount' => LootAndOrderCardColumnRenderer::HIDDEN,
+        ]);
         $this->setRowsPerPage(self::ROWS_PER_PAGE);
         $this->setDefaultSortField('name');
         $this->setDefaultSortOrder('ASC');

@@ -64,6 +64,7 @@ ist nicht aufgenommen.
 |---|---|
 | `profession-index-de.json` | `/data/wow/profession/index`, `locale=de_DE` |
 | `profession-index-en.json` | dasselbe mit `locale=en_US` |
+| `profession-media.json` | `/data/wow/media/profession/{id}` für alle 12 Berufe (Abruf 2026-12-26, Roster 0.25.0, alle HTTP 200), gesammelt als `{"<id>": <Antwort>}` in der Reihenfolge des Index, ohne `_links`, sonst unverändert. Je Antwort genau ein Symbol unter `…/forever-eu/icons/56/`, 12 verschiedene Dateien |
 
 Rezepte (Roster 0.11.0): echte Antworten vom 2026-12-11 (`static-forever-eu`, `locale=de_DE`, inhaltlich unverändert –
 Spieldaten, nichts Personenbezogenes). 197 Einzelabrufe, alle HTTP 200: genau die Rezepte, die `known_recipes` in

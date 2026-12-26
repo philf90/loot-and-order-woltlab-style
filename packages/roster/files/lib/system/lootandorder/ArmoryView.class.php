@@ -5,6 +5,7 @@ namespace wcf\system\lootandorder;
 use wcf\action\LootAndOrderArmoryImageAction;
 use wcf\system\request\LinkHandler;
 use wcf\system\WCF;
+use wcf\util\StringUtil;
 
 /**
  * Aufbereitung gespeicherter Armory-Daten (ArmoryData) für die Anzeige (ab Roster 0.8.3): Ausrüstungsplätze mit
@@ -23,6 +24,13 @@ final class ArmoryView
      * @var array<string, int>|null
      */
     private static ?array $specializationIconTimes = null;
+
+    /**
+     * Wie $specializationIconTimes für die Berufs-Symbole (`prof-<id>`, professionIconUrl()); ab 0.25.0.
+     *
+     * @var ?array<string, int>
+     */
+    private static ?array $professionIconTimes = null;
 
     /**
      * Template-Variablen für __lootAndOrderArmoryDoll und __lootAndOrderArmoryPanels (ohne Avatar und Ganzkörperbild,
@@ -76,12 +84,39 @@ final class ArmoryView
     }
 
     /**
-     * Verwirft die in specializationIconUrl() gelesenen Zeitpunkte (für Tests, die Symbole in derselben Anfrage
+     * Adresse des gespeicherten Symbols eines Berufs oder null (unbekannter Beruf, Symbol noch nicht abgerufen); ab 0.25.0.
+     */
+    public static function professionIconUrl(int $professionID): ?string
+    {
+        self::$professionIconTimes ??= CharacterArmory::getImageTimes(
+            CharacterArmory::gameIconKeys([], [], [], GameData::PROFESSIONS)
+        );
+
+        return self::imageUrl('prof-' . $professionID, self::$professionIconTimes);
+    }
+
+    /**
+     * Symbol und Name eines Berufs als HTML (Berufe- und Rezept-Verzeichnis); `$name` ist unkodiert. Ohne gespeichertes
+     * Symbol ein Platzhalter wie bei Klassen und Völkern. Ab 0.25.0.
+     */
+    public static function professionHtml(int $professionID, string $name): string
+    {
+        return '<span class="lootAndOrderGameIconText">'
+            . WCF::getTPL()->render('wcf', '__lootAndOrderGameIcons', [
+                'gameIconUrl' => self::professionIconUrl($professionID),
+                'gameIconTitle' => $name,
+            ])
+            . StringUtil::encodeHTML($name) . '</span>';
+    }
+
+    /**
+     * Verwirft die in specializationIconUrl() und professionIconUrl() gelesenen Zeitpunkte (für Tests, die Symbole in derselben Anfrage
      * speichern und danach anzeigen).
      */
     public static function resetSpecializationIconTimes(): void
     {
         self::$specializationIconTimes = null;
+        self::$professionIconTimes = null;
     }
 
     /**
@@ -152,7 +187,7 @@ final class ArmoryView
     /**
      * Berufe mit Anteil der Fertigkeit am Höchstwert in Prozent (für den Balken) und, ab 0.10.0, dem Namen in der
      * Sprache des Betrachters (`label`): bei bekannter Berufs-ID aus der Sprachvariable, sonst der Name aus der API
-     * (englisch; auch für gespeicherte Daten vor 0.10.0 ohne `id`).
+     * (englisch; auch für gespeicherte Daten vor 0.10.0 ohne `id`). Ab 0.25.0 `iconUrl` (Symbol oder null).
      *
      * @param list<array> $professions
      * @return list<array>
@@ -163,6 +198,7 @@ final class ArmoryView
             static fn (array $p) => $p + [
                 'percent' => $p['max'] > 0 ? \min(100, (int)\round(100 * $p['skill'] / $p['max'])) : 0,
                 'label' => self::professionName(\is_int($p['id'] ?? null) ? $p['id'] : 0, (string)$p['name']),
+                'iconUrl' => self::professionIconUrl(\is_int($p['id'] ?? null) ? $p['id'] : 0),
             ],
             $professions
         );
@@ -171,12 +207,14 @@ final class ArmoryView
     /**
      * Wert mit Balken (Template __lootAndOrderMeter, ab 0.10.0): Fertigkeit im Berufe-Verzeichnis, Stufe im Roster.
      * `$text` ist unkodiert; das Template kodiert es. Der Balken ist nur Beiwerk (aria-hidden), der Text bleibt der Inhalt.
+     * `$isMaxLevel` (ab 0.25.0): Höchststufe erreicht, Zahl und Balken hervorgehoben.
      */
-    public static function meter(string $text, int $percent): string
+    public static function meter(string $text, int $percent, bool $isMaxLevel = false): string
     {
         return WCF::getTPL()->render('wcf', '__lootAndOrderMeter', [
             'meterText' => $text,
             'meterPercent' => \max(0, \min(100, $percent)),
+            'meterIsMaxLevel' => $isMaxLevel,
         ]);
     }
 

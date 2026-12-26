@@ -442,12 +442,13 @@ final class CharacterArmory
 
     /**
      * Schlüssel lokal gespeicherter Bilder: „character-<id>-avatar“, „character-<id>-main“, „item-<mediaID>“, ab 0.8.4
-     * „class-<Klassen-ID>“ und „race-<Volk-ID>“, ab 0.20.0 „spec-<Spezialisierungs-ID>“ (storeGameIcons()).
+     * „class-<Klassen-ID>“ und „race-<Volk-ID>“, ab 0.20.0 „spec-<Spezialisierungs-ID>“, ab 0.25.0
+     * „prof-<Berufs-ID>“ (storeGameIcons()).
      */
     public static function isValidImageKey(string $key): bool
     {
         return (bool)\preg_match(
-            '~^(?:character-[1-9]\d{0,9}-(?:avatar|main)|item-[1-9]\d{0,9}|(?:class|race|spec)-[1-9]\d{0,2})$~',
+            '~^(?:character-[1-9]\d{0,9}-(?:avatar|main)|item-[1-9]\d{0,9}|(?:class|race|spec|prof)-[1-9]\d{0,2})$~',
             $key
         );
     }
@@ -614,15 +615,21 @@ final class CharacterArmory
 
     /**
      * Bildschlüssel der Klassen- und Volks-Symbole (Völker nur mit bekanntem Symbol, RACE_ICONS). Seit 0.8.4; ab 0.20.0
-     * auch der Spezialisierungs-Symbole (nur bekannte Spezialisierungen, GameData::isSpecialization()).
+     * auch der Spezialisierungs-Symbole (nur bekannte Spezialisierungen, GameData::isSpecialization()), ab 0.25.0 der
+     * Berufs-Symbole (nur bekannte Berufe, GameData::isKnownProfession()).
      *
      * @param list<int> $classIDs
      * @param list<int> $raceIDs
      * @param list<int> $specializationIDs
+     * @param list<int> $professionIDs
      * @return list<string>
      */
-    public static function gameIconKeys(array $classIDs, array $raceIDs, array $specializationIDs = []): array
-    {
+    public static function gameIconKeys(
+        array $classIDs,
+        array $raceIDs,
+        array $specializationIDs = [],
+        array $professionIDs = []
+    ): array {
         $keys = [];
         foreach (self::positiveIDs($classIDs) as $classID) {
             $keys[] = "class-{$classID}";
@@ -635,6 +642,9 @@ final class CharacterArmory
         foreach (self::specializationIconIDs($specializationIDs) as $specializationID) {
             $keys[] = "spec-{$specializationID}";
         }
+        foreach (self::professionIconIDs($professionIDs) as $professionID) {
+            $keys[] = "prof-{$professionID}";
+        }
 
         return $keys;
     }
@@ -645,11 +655,12 @@ final class CharacterArmory
      * (getPlayableClassMedia()), Völker mit dem Dateinamen aus RACE_ICONS im Verzeichnis eines Klassensymbols
      * (ArmoryData::siblingIconUrl()). Seit 0.8.4. Ab 0.20.0 auch Spezialisierungs-Symbole über die API
      * (getPlayableSpecializationMedia()); der Parameter steht hinten, damit bestehende Aufrufe (Bewerbungspaket)
-     * unverändert gelten.
+     * unverändert gelten. Ab 0.25.0 ebenso Berufs-Symbole (getProfessionMedia()).
      *
      * @param list<int> $classIDs
      * @param list<int> $raceIDs
      * @param list<int> $specializationIDs
+     * @param list<int> $professionIDs
      * @return array<string, int> Zeitpunkte je Bildschlüssel (gespeicherte Symbole)
      */
     public function storeGameIcons(
@@ -657,10 +668,11 @@ final class CharacterArmory
         array $classIDs,
         array $raceIDs,
         int $time,
-        array $specializationIDs = []
+        array $specializationIDs = [],
+        array $professionIDs = []
     ): array {
         $classIDs = self::positiveIDs($classIDs);
-        $known = self::getImageTimes(self::gameIconKeys($classIDs, $raceIDs, $specializationIDs));
+        $known = self::getImageTimes(self::gameIconKeys($classIDs, $raceIDs, $specializationIDs, $professionIDs));
         $stale = static fn (string $key): bool
             => ($known[$key] ?? 0) < $time - ProfileRefresh::EXPIRE_AGE + self::IMAGE_TTL;
         $classes = \array_values(\array_filter($classIDs, static fn (int $id) => $stale("class-{$id}")));
@@ -672,7 +684,11 @@ final class CharacterArmory
             self::specializationIconIDs($specializationIDs),
             static fn (int $id) => $stale("spec-{$id}")
         ));
-        if ($classes === [] && $races === [] && $specializations === []) {
+        $professions = \array_values(\array_filter(
+            self::professionIconIDs($professionIDs),
+            static fn (int $id) => $stale("prof-{$id}")
+        ));
+        if ($classes === [] && $races === [] && $specializations === [] && $professions === []) {
             return $known;
         }
 
@@ -709,6 +725,15 @@ final class CharacterArmory
                 }
             }
         }
+        // Berufe (ab 0.25.0)
+        if ($professions !== []) {
+            foreach ($client->getProfessionMedia($professions) as $professionID => $media) {
+                $icon = ArmoryData::itemIcon($media);
+                if ($icon !== null) {
+                    $urls["prof-{$professionID}"] = $icon['url'];
+                }
+            }
+        }
         if ($urls === []) {
             return $known;
         }
@@ -733,6 +758,17 @@ final class CharacterArmory
     private static function specializationIconIDs(array $ids): array
     {
         return \array_values(\array_filter(self::positiveIDs($ids), GameData::isSpecialization(...)));
+    }
+
+    /**
+     * Bekannte Berufs-IDs ohne Doppelte (ab 0.25.0).
+     *
+     * @param list<mixed> $ids
+     * @return list<int>
+     */
+    private static function professionIconIDs(array $ids): array
+    {
+        return \array_values(\array_filter(self::positiveIDs($ids), GameData::isKnownProfession(...)));
     }
 
     /**

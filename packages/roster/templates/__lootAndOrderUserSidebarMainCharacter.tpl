@@ -7,7 +7,7 @@
 			<dd>{if $lootAndOrderMainCharacterCanView}<a href="{$lootAndOrderMainCharacter->getLink()}">{$lootAndOrderMainCharacter->getTitle()}</a>{else}{$lootAndOrderMainCharacter->getTitle()}{/if}{unsafe:$lootAndOrderMainCharacter->getRankBadgeHtml()}</dd>
 
 			<dt>{lang}wcf.lootandorder.character.level{/lang}</dt>
-			<dd>{#$lootAndOrderMainCharacter->level}</dd>
+			<dd><span{if $lootAndOrderMainCharacter->isMaxLevel()} class="lootAndOrderMaxLevel" title="{lang}wcf.lootandorder.character.maxLevel{/lang}"{/if}>{#$lootAndOrderMainCharacter->level}</span></dd>
 
 			<dt>{lang}wcf.lootandorder.character.class{/lang}</dt>
 			<dd>{$lootAndOrderMainCharacter->getClassName()}</dd>
