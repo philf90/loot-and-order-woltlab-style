@@ -64,7 +64,8 @@ Stand (2026-12-14):
 - **0.4.0** (2026-12-26, Etappe 7): Export persönlicher Daten, Zusammenführen von Konten, Löschen der Anmeldungen 90 Tage nach
   dem Termin (s. „Versionshinweise 0.4.0“). Lokal getestet, auf der Testinstanz installiert (`docs/roster-package.md` „Etappe 7
   auf der Testinstanz“). **Vom Inhaber abgenommen am 2026-12-26** („Etappe 7 abgenommen, PR öffnen, mergen
-  und auf Zielseite installieren“).
+  und auf Zielseite installieren“), veröffentlicht (PR #71, Tag `raids-v0.4.0`) und **auf der Zielseite installiert**
+  (`docs/roster-package.md` „Etappe 7 auf der Zielseite“).
 
 ## Was das Paket tut
 
@@ -388,8 +389,8 @@ Etappe 7 (`docs/guild-plugins-open-items.md` O10), freigegeben am 2026-12-26 (�
   angemeldet, bleibt die Anmeldung des Zielkontos, sonst die zuletzt gespeicherte.
 - Paket 52 952 Byte, SHA-256 `13f0bec668350c9f9e046ee85035a05e534c4031b0ddd8987575fdd11486d614`.
 - Tests: `docs/roster-package.md` „Tests Etappe 7“.
-- **Satz für die Datenschutzerklärung**, vom Inhaber freigegeben am 2026-12-26 („Zu 2: ja“), einzutragen mit der Installation auf
-  der Zielseite: „Raid-Anmeldungen (Charakter, Rolle, Spezialisierung und Zusage) löschen wir 90 Tage nach dem Raid. Der Termin
+- **Satz für die Datenschutzerklärung**, vom Inhaber freigegeben am 2026-12-26 („Zu 2: ja“), auf der Zielseite eingetragen am
+  selben Tag (dort „Ihre“ statt „deine“): „Raid-Anmeldungen (Charakter, Rolle, Spezialisierung und Zusage) löschen wir 90 Tage nach dem Raid. Der Termin
   und deine Zu- oder Absage bleiben im Kalender gespeichert.“
 - **Echter Kalender** (Testinstanz, 2026-12-26): Er überträgt Zu- und Absagen beim Zusammenführen selbst. Nicht geprüft: welchen
   Eintrag er behält, wenn beide Konten geantwortet haben (`docs/roster-package.md` „Etappe 7 auf der Testinstanz“).

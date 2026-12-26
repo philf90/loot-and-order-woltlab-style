@@ -7,7 +7,8 @@ Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster
 
 Stand: **0.23.0 (Etappe 7: Export persönlicher Daten, Zusammenführen von Konten) gebaut und lokal getestet (2026-12-26; Abschnitte
 „Versionshinweise 0.23.0“ und „Tests Etappe 7“) und auf der Testinstanz installiert (Abschnitt „Etappe 7 auf der
-Testinstanz“); abgenommen am 2026-12-26 („Etappe 7 abgenommen, PR öffnen, mergen und auf Zielseite installieren“).** Davor: **0.22.0 (Etappe 5: Kennwort vor dem Verknüpfen, Benachrichtigung, Rückfrage beim Trennen; ein fehlerhafter
+Testinstanz“); abgenommen am 2026-12-26 („Etappe 7 abgenommen, PR öffnen, mergen und auf Zielseite installieren“), veröffentlicht (PR #71,
+Release-Commit `3ed1f61`, Tag `roster-v0.23.0`) und am selben Tag auf der Zielseite installiert (Abschnitt „Etappe 7 auf der Zielseite“).** Davor: **0.22.0 (Etappe 5: Kennwort vor dem Verknüpfen, Benachrichtigung, Rückfrage beim Trennen; ein fehlerhafter
 Charakter hält die übrigen nicht mehr auf; Drosselung durch Blizzard wird beachtet; ein Abruf je Charakter; Bilder schon
 beim Laden begrenzt) gebaut und lokal getestet (2026-12-26; Abschnitte „Versionshinweise 0.22.0“ und „Tests 0.22.0“)
 und auf der Testinstanz installiert (Abschnitt „0.22.0 auf der Testinstanz“); abgenommen am 2026-12-26
@@ -279,6 +280,24 @@ Freigabe des Inhabers (2026-12-25, wörtlich): „Etappe 3 freigegeben, Installa
   Winter-Paket), kein Eintrag zu Blizzard. Alte Einträge mit Token gibt es dort also nicht, zu löschen ist nichts.
 - Link zu den Regeln (Forum 5 „Gildeninfo & Regeln“): seit 2026-12-25 eingetragen (nachgesehen 21:22 UTC).
 - Wartungsmodus und Optionen nicht berührt. Vorher keine eigene Sicherung angelegt; das Skript kann das nicht.
+
+## Etappe 7 auf der Zielseite (2026-12-26)
+
+Freigabe des Inhabers (2026-12-26, wörtlich): „Etappe 7 abgenommen, PR öffnen, mergen und auf Zielseite installieren“, der Satz für die
+Datenschutzerklärung mit „Zu 2: ja“. Konto `lao_bot`, `LO_POST_GAP_MS=20000`. Archive aus `releases/` (Release-Commit `3ed1f61`),
+SHA-256 = abgenommene Archive.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 14:28:00–14:30:11 | Update Paket 13: Roster 0.22.0 → 0.23.0 | `step=success`, alle POST 200, 0 Seitenfehler |
+| 14:30:31–14:32:41 | Update Paket 14: Bewerbungen 0.4.3 → 0.5.0 | wie oben |
+| 14:33:01–14:35:12 | Update Paket 17: Raids 0.3.2 → 0.4.0 | wie oben |
+| 14:35:47 | Nachkontrolle, nach der Anmeldung nur GET | 12 Seiten HTTP 200, 0 Skriptfehler, kein neuer Protokolleintrag; Export des eigenen Kontos `lao_bot` mit allen drei Bereichen |
+| 14:37:28 | Datenschutzerklärung (Seite 51), Abschnitt „Raid-Anmeldungen“ nach dem Battle.net-Abschnitt | gespeichert; als Gast deutsch und englisch genau einmal sichtbar; übriger Text und alle anderen Felder unverändert |
+
+Der Abschnitt spricht wie die ganze Seite mit „Sie“: „Ihre Zu- oder Absage“ statt „deine“. Englisch ergänzt: „We delete raid sign-ups
+(character, role, specialization and attendance) 90 days after the raid. The event and your acceptance or refusal remain stored in
+the calendar.“ Der vorherige Inhalt beider Sprachen ist gesichert (nur im Arbeitsverzeichnis) und als Version im Core erhalten.
 
 ## Etappe 7 auf der Testinstanz (2026-12-26)
 
@@ -1121,7 +1140,7 @@ Roster 0.23.0, Bewerbungen 0.5.0 und Raids 0.4.0, als Update von 0.22.0, 0.4.3 u
 | Gegenprobe mit fünf eingebauten Fehlern (Nachweis nicht umgewandelt, falsche Reihenfolge, Frist 80 Tage, Name des Bewerbers gesetzt, fremde Bewerbungen im Export) | alle fünf erkannt |
 | Alle 20 Gruppen von `scripts/ci/integration-test.sh` | 20 von 20 grün |
 
-Nicht geprüft: Zielseite. Echter Kalender: Abschnitt „Etappe 7 auf der Testinstanz“.
+Echter Kalender: Abschnitt „Etappe 7 auf der Testinstanz“.
 
 ## Versionshinweise 0.22.0 (2026-12-26)
 
