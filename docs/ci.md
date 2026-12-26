@@ -81,10 +81,11 @@ Freigabe des Inhabers: F2 (die CI darf ein vollständiges WoltLab von `assets.wo
 | Test | Datei | Prüfungen |
 |---|---|---|
 | `api-client`, `armory-refresh`, `character-store`, `game-icons`, `guild-member-group`, `incomplete-responses`, `log-secrets`, `recipe-refresh` | `tests/roster/<name>-test.php` | 94 + 5, 46, 108, 54, 38, 52, 147, 83 |
-| `application-store` | `tests/applications/application-store-test.php` | 16 |
+| `application-store` | `tests/applications/application-store-test.php` | 65 |
+| `applications` | `tests/applications/e2e-local.cjs` (mit `e2e-helper.php`) | 41 im Browser |
 | `trophies` | `tests/trophies/install-check.php` | 513 |
 | `raids` | `tests/raids/seed-local.php`, `e2e-local.cjs`, `cleanup-local.php` | 87 im Browser, 8 |
-| `winter` | `tests/winter/e2e-local.cjs` | 51 im Browser |
+| `winter` | `tests/winter/e2e-local.cjs` | 56 im Browser |
 | `winter-install` | `tests/winter/install-window.sh` | Abrufe während Installation und Deinstallation |
 
 **Keine Anfragen an Blizzard:** Die Zugangsdaten sind erfunden, der Proxy der Instanz zeigt auf einen geschlossenen Port.

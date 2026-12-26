@@ -289,7 +289,18 @@ Testinstanz installiert: Roster 0.20.1, Bewerbungen 0.3.1. Abgenommen am 2026-12
 freigegeben und umgesetzt: neuer CI-Job `integration` (`docs/ci.md` „Datenbank- und Browsertests“).
 Abgenommen am 2026-12-25 („Wenn CI grün, Etappe 2 abgenommen, PR mergen“); grün mit Commit `6847fca`, 12 von 12 Tests.
 Roster 0.20.1 und Bewerbungen 0.3.1 am 2026-12-25 auf der Zielseite installiert (`docs/roster-package.md` „0.20.1 auf der
-Zielseite“); offen dort: Link zu den Regeln eintragen. Etappe 3 freigegeben am 2026-12-25 („Etappe 3 freigegeben,
+Zielseite“); der Link zu den Regeln ist dort eingetragen. Etappe 3 freigegeben am 2026-12-25 („Etappe 3 freigegeben,
 Installation auf der Zielseite auch“), umgesetzt und lokal getestet als Roster 0.21.0, auf der
-Testinstanz installiert und abgenommen am 2026-12-25 („Wenn Abgleich erfolgreich, Etappe 3 abgenommen, PR mergen“).
-Etappe 4 freigegeben am 2026-12-25 („Danach Roster 0.21.0 auf der Zielseite installieren, Etappe 4 freigegeben“).
+Testinstanz installiert und abgenommen am 2026-12-25 („Wenn Abgleich erfolgreich, Etappe 3 abgenommen, PR mergen“),
+veröffentlicht (PR #67) und auf der Zielseite installiert.
+Etappe 4 freigegeben am 2026-12-25 („Danach Roster 0.21.0 auf der Zielseite installieren, Etappe 4 freigegeben“). Etappe 4 ist als Bewerbungen 0.4.0
+umgesetzt, lokal getestet und auf der Testinstanz installiert; der neue Satz im Datenschutzhinweis ist freigegeben (beides
+2026-12-25: „Ja und ja“). Nach Rückmeldung des Inhabers (2026-12-26) folgt
+0.4.1 (Charaktere der Gilde nicht zur Auswahl, Abstand des Knopfs), seit 2026-12-26 auf der
+Testinstanz. Darauf folgt 0.4.2 (diese Charaktere als Liste mit
+Symbolen und Stufe), seit 2026-12-26 auf der Testinstanz. Testbewerbung des Inhabers
+mit echtem Konto angekommen; daraus 0.4.3 (Abstände, Armory-Hinweis). Abgenommen am 2026-12-26, dazu
+Winter-Paket 0.1.3 (Schalter über der Kopfleiste). Nächster Schritt: Zielseite (Freigabe), Etappe 5 (Freigabe).
+
+**Vorschlag für Etappe 5 (Nebenbefund, nicht freigegeben):** Erfolglose Armory-Abrufe nicht mehr stündlich als „älter als
+30 Tage“ löschen und melden (`docs/roster-package.md` „0.21.0 auf der Zielseite“).

@@ -21,7 +21,7 @@ use wcf\util\JSON;
  * (Tabelle wcf1_lootandorder_application_armory) und eigene Charakterbilder (wcf1_lootandorder_application_image).
  * Bewerber erscheinen damit nicht in der Charaktertabelle des Rosters.
  *
- * Abruf beim Absenden der Bewerbung, danach mit der Auffrischung offener Bewerbungen (E10: alle 7 Tage, nach einem
+ * Abruf im Hintergrund direkt nach dem Absenden (bis 0.3.1 beim Absenden), danach mit der Auffrischung offener Bewerbungen (E10: alle 7 Tage, nach einem
  * Fehlschlag frühestens nach einem Tag, ApplicationRules::needsArmoryRefresh()). Ablauf:
  * 1. Profil `/profile/wow/character/{slug}`; nur bei derselben Blizzard-Charakter-ID wie in der Bewerbung.
  * 2. Unterseiten (BlizzardApiClient::CHARACTER_RESOURCES) und ArmoryData::fromResponses().
@@ -50,11 +50,6 @@ final class ApplicationArmory
     public const STATUS_NOT_CONFIGURED = CharacterArmory::STATUS_NOT_CONFIGURED;
 
     public const IMAGE_TYPES = ['avatar', 'main'];
-
-    /**
-     * Bewerbungen, deren Statusseite in dieser Sitzung über den geheimen Link geöffnet wurde (für die Bilder).
-     */
-    public const SESSION_ACCESS = 'de.pf90.lootandorder.applications.armoryAccess';
 
     /**
      * Text der letzten BlizzardApiException in refresh() (ohne Token), sonst null.
@@ -248,33 +243,11 @@ final class ApplicationArmory
     /**
      * Darf der Besucher dieser Anfrage die Charakterbilder der Bewerbung sehen? Gilde mit „Kann Bewerbungen sehen“,
      * der Besitzer (Benutzerkonto der Bewerbung) und wer in dieser Sitzung die Statusseite mit gültigem Link geöffnet
-     * hat (grantAccess()). Nach der Übernahme gibt es keine Bilder mehr (E16).
+     * hat (ApplicationAccess). Nach der Übernahme gibt es keine Bilder mehr (E16).
      */
     public static function canViewImages(Application $application): bool
     {
-        if (Application::canView()) {
-            return true;
-        }
-        if ($application->userID && (int)$application->userID === (int)WCF::getUser()->userID) {
-            return true;
-        }
-        $granted = WCF::getSession()->getVar(self::SESSION_ACCESS);
-
-        return \is_array($granted) && \in_array($application->applicationID, $granted, true);
-    }
-
-    /**
-     * Merkt sich für die Bilder, dass die Statusseite dieser Bewerbung mit gültigem Link geöffnet wurde; so muss der
-     * geheime Link nicht in den Bildadressen stehen.
-     */
-    public static function grantAccess(Application $application): void
-    {
-        $granted = WCF::getSession()->getVar(self::SESSION_ACCESS);
-        $granted = \is_array($granted) ? $granted : [];
-        if (!\in_array($application->applicationID, $granted, true)) {
-            $granted[] = $application->applicationID;
-            WCF::getSession()->register(self::SESSION_ACCESS, \array_slice($granted, -10));
-        }
+        return Application::canView() || ApplicationAccess::isGranted($application);
     }
 
     /**
@@ -307,11 +280,15 @@ final class ApplicationArmory
             'armoryState' => $state,
             'armory' => $data,
             'armoryStatus' => $state['status'] ?? '',
+            // ab 0.4.0: Der erste Abruf läuft im Hintergrund (LootAndOrderApplicationArmoryBackgroundJob)
+            'armoryPending' => $state === null && $application->isOpen()
+                && $application->time > \TIME_NOW - ApplicationRules::ARMORY_PENDING_TIME,
             'armoryLastFetch' => $state['lastFetch'] ?? 0,
             'armoryAvatarUrl' => $imageUrl('avatar'),
             'figureUrl' => $imageUrl('main'),
             'armoryName' => $application->getTitle(),
             'armoryLevel' => $application->level,
+            'armoryMinLevel' => ApplicationRules::ARMORY_MIN_LEVEL,
         ] + ArmoryView::variables($data, CharacterArmory::getImageTimes(ArmoryView::itemImageKeys($data['items'] ?? [])));
     }
 

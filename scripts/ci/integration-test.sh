@@ -13,7 +13,7 @@ export TZ=Europe/Berlin   # wie die Instanz, sonst weicht „heute“ um Mittern
 [[ -s "$STATE/integration.sql" && -d "$STATE/integration-files" ]] || { echo "no snapshot, run scripts/ci/integration-setup.sh first" >&2; exit 1; }
 
 TESTS=(api-client armory-refresh character-store game-icons guild-member-group incomplete-responses log-secrets recipe-refresh
-	application-store trophies raids winter winter-install)
+	application-store applications trophies raids winter winter-install)
 
 restore() {
 	service apache2 stop >/dev/null 2>&1
@@ -27,6 +27,7 @@ as_www() { timeout 300 runuser -u www-data -- "$@"; }
 run() {
 	case "$1" in
 		application-store) as_www php tests/applications/application-store-test.php "$DOCROOT" ;;
+		applications) timeout 300 node tests/applications/e2e-local.cjs "$DOCROOT" ;;
 		trophies) as_www php tests/trophies/install-check.php "$DOCROOT" ;;
 		raids)
 			local seed; seed=$(as_www php tests/raids/seed-local.php "$DOCROOT") || { echo "$seed"; return 1; }

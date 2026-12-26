@@ -49,9 +49,8 @@ final class LootAndOrderApplicationRegisterListener implements IParameterizedEve
         }
 
         if (ApplicationService::claim($application, $userID, true)) {
-            // ab 0.3.0: Der Weg über Battle.net setzt als Ziel die Statusseite mit Link; nach der Übernahme ist der Link
-            // ungültig, die Bewerbung steht dann über das Konto auf der Statusseite ohne Link (RegisterForm leitet nach
-            // diesem Ereignis über LoginRedirect weiter).
+            // ab 0.3.0: Ziel ist die Bewerbung des Kontos (RegisterForm leitet nach diesem Ereignis über LoginRedirect
+            // weiter).
             LoginRedirect::setUrl(
                 LinkHandler::getInstance()->getControllerLink(LootAndOrderApplicationStatusForm::class)
             );

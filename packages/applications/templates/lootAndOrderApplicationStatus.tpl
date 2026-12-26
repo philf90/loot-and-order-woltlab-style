@@ -7,11 +7,28 @@
 
 {include file='header'}
 
-{if $issued}
-	<woltlab-core-notice type="success">
+{if $issuedLink}
+	{* ab 0.4.0 (A1): nur dieses eine Mal; die Adresse der Seite enthält den Schlüssel nicht mehr *}
+	<woltlab-core-notice type="success" class="lootAndOrderApplicationIssued">
 		<p>{lang}wcf.lootandorder.application.issued{/lang}</p>
-		<p><code class="lootAndOrderApplication__link">{$statusLink}</code></p>
+		<p><a href="{$issuedLink}" id="lootAndOrderApplicationLink" class="lootAndOrderApplication__link">{$issuedLink}</a></p>
+		<p><button type="button" id="lootAndOrderApplicationLinkCopy" class="button small" hidden>{icon size=16 name='copy'} <span>{lang}wcf.lootandorder.application.issued.copy{/lang}</span></button></p>
 	</woltlab-core-notice>
+	<script data-relocate="true">
+		require(["WoltLabSuite/Core/Clipboard", "WoltLabSuite/Core/Ui/Notification"], ({ copyTextToClipboard }, UiNotification) => {
+			const link = document.getElementById("lootAndOrderApplicationLink");
+			const button = document.getElementById("lootAndOrderApplicationLinkCopy");
+			// ohne HTTPS gibt es die Zwischenablage nicht; der Link bleibt markierbar
+			if (!navigator.clipboard) {
+				return;
+			}
+			button.hidden = false;
+			button.addEventListener("click", async () => {
+				await copyTextToClipboard(link.href);
+				UiNotification.show("{jslang}wcf.lootandorder.application.issued.copied{/jslang}");
+			});
+		});
+	</script>
 {/if}
 
 {if $canClaim}
@@ -48,7 +65,7 @@
 		<div class="formSubmit">
 			<button type="submit" class="button">{lang}wcf.lootandorder.application.withdraw{/lang}</button>
 		</div>
-		{if $key}<input type="hidden" name="key" value="{$key}">{/if}
+		<input type="hidden" name="id" value="{$application->applicationID}">
 		{csrfToken}
 	</form>
 </section>

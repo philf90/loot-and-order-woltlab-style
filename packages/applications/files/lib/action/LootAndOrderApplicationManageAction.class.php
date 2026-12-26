@@ -20,7 +20,8 @@ use wcf\util\StringUtil;
  *
  * - `do=message`: Nachricht an den Bewerber (Recht „Kann dem Bewerber schreiben“);
  * - `do=status`, `status=review|accepted|rejected`: Statuswechsel (Recht „Kann Status ändern“); bei angehakter
- *   Nachricht zusätzlich eine Nachricht (vorbereiteter Text aus den ACP-Optionen, im Formular änderbar);
+ *   Nachricht zusätzlich eine Nachricht (vorbereiteter Text aus den ACP-Optionen, im Formular änderbar). `fromStatus` ist
+ *   der angezeigte Status; hat ihn inzwischen jemand geändert, passiert nichts (K9, ab 0.4.0);
  * - `do=delete` mit Bestätigung: Bewerbung löschen (Recht „Kann Bewerbungen löschen“).
  *
  * @license MIT
@@ -59,6 +60,10 @@ final class LootAndOrderApplicationManageAction extends AbstractSecureAction
             case 'status':
                 $this->requirePermission(Application::PERMISSION_STATUS);
                 $status = isset($_POST['status']) && \is_string($_POST['status']) ? $_POST['status'] : '';
+                // ab 0.4.0 (K9): Status, den die Person beim Klick vor sich hatte
+                if (($_POST['fromStatus'] ?? '') !== $application->status) {
+                    $this->failStatusConflict($application);
+                }
                 if (!ApplicationRules::canChangeStatus($application->status, $status)) {
                     throw new IllegalLinkException();
                 }
@@ -67,7 +72,9 @@ final class LootAndOrderApplicationManageAction extends AbstractSecureAction
                     $this->requirePermission(Application::PERMISSION_MESSAGE);
                     $this->validateMessage($message);
                 }
-                ApplicationService::changeStatus($application, $status);
+                if (!ApplicationService::changeStatus($application, $status)) {
+                    $this->failStatusConflict(new Application($application->applicationID));
+                }
                 if ($sendMessage) {
                     ApplicationService::addMessage(new Application($application->applicationID), $message, false);
                 }
@@ -79,7 +86,9 @@ final class LootAndOrderApplicationManageAction extends AbstractSecureAction
                 if (empty($_POST['confirm'])) {
                     $this->fail('wcf.lootandorder.application.error.confirm');
                 }
-                ApplicationService::delete([$application->applicationID]);
+                if (ApplicationService::delete([$application->applicationID]) !== 0) {
+                    ApplicationService::logDeletion($application);
+                }
                 $redirect = LinkHandler::getInstance()->getControllerLink(LootAndOrderApplicationListPage::class);
                 $result = 'deleted';
                 break;
@@ -113,6 +122,24 @@ final class LootAndOrderApplicationManageAction extends AbstractSecureAction
         if (\mb_strlen($message) > ApplicationRules::MAX_TEXT_LENGTH) {
             $this->fail('wcf.lootandorder.application.error.messageTooLong');
         }
+    }
+
+    /**
+     * Jemand anderes hat den Status inzwischen geändert; es wird nichts überschrieben und keine Nachricht gesendet.
+     */
+    private function failStatusConflict(Application $application): never
+    {
+        if (!$application->applicationID) {
+            throw new IllegalLinkException();
+        }
+
+        throw new NamedUserException(HtmlString::fromSafeHtml(WCF::getLanguage()->getDynamicVariable(
+            'wcf.lootandorder.application.error.statusConflict',
+            [
+                'application' => $application,
+                'change' => ApplicationService::getLastStatusChange($application->applicationID),
+            ]
+        )));
     }
 
     private function fail(string $languageItem): never

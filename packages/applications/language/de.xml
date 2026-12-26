@@ -18,7 +18,7 @@
 			<item name="wcf.acp.group.option.user.lootandorder.canApply"><![CDATA[Kann sich bewerben]]></item>
 			<item name="wcf.acp.group.option.user.lootandorder.canApply.description"><![CDATA[Seite „Bewerbung“ und Anmeldung mit Battle.net für die Bewerbung, auch ohne Benutzerkonto.]]></item>
 			<item name="wcf.acp.group.option.mod.lootandorder.canViewApplications"><![CDATA[Kann Bewerbungen sehen]]></item>
-			<item name="wcf.acp.group.option.mod.lootandorder.canViewApplications.description"><![CDATA[Liste und Detailseite der Bewerbungen; erhält die Benachrichtigungen über neue Bewerbungen und Antworten.]]></item>
+			<item name="wcf.acp.group.option.mod.lootandorder.canViewApplications.description"><![CDATA[Liste und Detailseite der Bewerbungen; erhält die Benachrichtigungen über neue Bewerbungen, Antworten und interne Kommentare.]]></item>
 			<item name="wcf.acp.group.option.mod.lootandorder.canCommentApplications"><![CDATA[Kann Bewerbungen intern kommentieren]]></item>
 			<item name="wcf.acp.group.option.mod.lootandorder.canCommentApplications.description"><![CDATA[Interne Kommentare sieht der Bewerber nie. Setzt „Kann Bewerbungen sehen“ voraus.]]></item>
 			<item name="wcf.acp.group.option.mod.lootandorder.canMessageApplicants"><![CDATA[Kann dem Bewerber schreiben]]></item>
@@ -26,7 +26,7 @@
 			<item name="wcf.acp.group.option.mod.lootandorder.canChangeApplicationStatus"><![CDATA[Kann den Status ändern (in Prüfung, annehmen, ablehnen)]]></item>
 			<item name="wcf.acp.group.option.mod.lootandorder.canChangeApplicationStatus.description"><![CDATA[Setzt „Kann Bewerbungen sehen“ voraus.]]></item>
 			<item name="wcf.acp.group.option.mod.lootandorder.canDeleteApplications"><![CDATA[Kann Bewerbungen löschen]]></item>
-			<item name="wcf.acp.group.option.mod.lootandorder.canDeleteApplications.description"><![CDATA[Löscht die Bewerbung mit Nachrichten, Verlauf und internen Kommentaren. Setzt „Kann Bewerbungen sehen“ voraus.]]></item>
+			<item name="wcf.acp.group.option.mod.lootandorder.canDeleteApplications.description"><![CDATA[Löscht die Bewerbung mit Nachrichten, Verlauf und internen Kommentaren; wer wann gelöscht hat, bleibt 90 Tage sichtbar. Setzt „Kann Bewerbungen sehen“ voraus.]]></item>
 		</category>
 		<category name="wcf.user.notification">
 			<item name="wcf.user.notification.de.pf90.lootandorder.application"><![CDATA[Bewerbungen]]></item>
@@ -39,6 +39,9 @@
 			<item name="wcf.user.notification.de.pf90.lootandorder.application.notification.claimed"><![CDATA[Bewerbung in ein Benutzerkonto übernommen]]></item>
 			<item name="wcf.user.notification.de.pf90.lootandorder.application.notification.claimed.title"><![CDATA[Bewerbung übernommen]]></item>
 			<item name="wcf.user.notification.de.pf90.lootandorder.application.notification.claimed.message"><![CDATA[„{if $author->userID}{$author->username}{else}?{/if}“ {if $registered}hat sich registriert und die Bewerbung von {$application->getTitle()} übernommen{else}hat die Bewerbung von {$application->getTitle()} dem eigenen Benutzerkonto zugeordnet{/if}.]]></item>
+			<item name="wcf.user.notification.de.pf90.lootandorder.application.notification.comment"><![CDATA[Interner Kommentar zu einer Bewerbung]]></item>
+			<item name="wcf.user.notification.de.pf90.lootandorder.application.notification.comment.title"><![CDATA[Interner Kommentar zu einer Bewerbung]]></item>
+			<item name="wcf.user.notification.de.pf90.lootandorder.application.notification.comment.message"><![CDATA[{if $author->userID}{$author->username}{else}?{/if} hat die Bewerbung von {$application->getTitle()} intern kommentiert.]]></item>
 		</category>
 		<category name="wcf.lootandorder">
 			<item name="wcf.lootandorder.application.status"><![CDATA[Status]]></item>
@@ -84,9 +87,11 @@
 			<item name="wcf.lootandorder.application.apply.description"><![CDATA[Für die Bewerbung brauchst du kein Benutzerkonto, aber eine Anmeldung mit Battle.net: Damit wählst du deinen Charakter aus deinem eigenen Konto, und Volk, Klasse und Stufe kommen direkt aus der Blizzard-API. Nach dem Absenden bekommst du einen persönlichen Link zu deiner Bewerbung.]]></item>
 			<item name="wcf.lootandorder.application.apply.login"><![CDATA[Mit Battle.net anmelden]]></item>
 			<item name="wcf.lootandorder.application.notConfigured"><![CDATA[Bewerbungen sind derzeit nicht möglich: Die Blizzard-API ist noch nicht eingerichtet.]]></item>
-			<item name="wcf.lootandorder.application.notice.default"><![CDATA[<p>Gespeichert werden deine Angaben aus dem Formular, Daten, Ausrüstung und Bilder des gewählten Charakters aus der Blizzard-API, die Nachrichten zwischen dir und der Gilde, interne Kommentare der Gilde und ein Verlauf der Bearbeitung. Bist du angemeldet, wird auch dein Benutzerkonto zugeordnet. Dein Battle.net-Konto speichern wir nur als Hash, damit es je Konto nur eine Bewerbung gibt. Eine E-Mail-Adresse speichern wir mit der Bewerbung nicht. Zum Schutz vor Missbrauch bleibt rund 31 Tage ein Hash deiner IP-Adresse oder deines Benutzerkontos gespeichert.</p><p>Charakterdaten werden spätestens nach 30 Tagen aufgefrischt oder gelöscht. Entschiedene Bewerbungen löschen wir 30 Tage nach der Entscheidung oder nach der Übernahme in ein Benutzerkonto, offene nach 90 Tagen ohne Aktivität. Du kannst deine Bewerbung jederzeit zurückziehen; sie wird dann sofort gelöscht.</p>]]></item>
+			<item name="wcf.lootandorder.application.notice.default"><![CDATA[<p>Gespeichert werden deine Angaben aus dem Formular, Daten, Ausrüstung und Bilder des gewählten Charakters aus der Blizzard-API, die Nachrichten zwischen dir und der Gilde, interne Kommentare der Gilde und ein Verlauf der Bearbeitung. Bist du angemeldet, wird auch dein Benutzerkonto zugeordnet. Dein Battle.net-Konto speichern wir nur als Hash, damit es je Konto nur eine Bewerbung gibt. Eine E-Mail-Adresse speichern wir mit der Bewerbung nicht. Zum Schutz vor Missbrauch bleibt rund 31 Tage ein Hash deiner IP-Adresse oder deines Benutzerkontos gespeichert.</p><p>Charakterdaten werden spätestens nach 30 Tagen aufgefrischt oder gelöscht. Entschiedene Bewerbungen löschen wir 30 Tage nach der Entscheidung oder nach der Übernahme in ein Benutzerkonto, offene nach 90 Tagen ohne Aktivität. Du kannst deine Bewerbung jederzeit zurückziehen; sie wird dann sofort gelöscht. Nach einer Ablehnung kannst du dich frühestens nach 30 Tagen erneut bewerben; wird die Bewerbung vorher gelöscht, bleiben bis dahin nur der Hash deines Battle.net-Kontos und der Zeitpunkt der Ablehnung gespeichert.</p>]]></item>
 			<item name="wcf.lootandorder.application.form.description"><![CDATA[Angemeldet mit Battle.net. Die Auswahl gilt eine Stunde.]]></item>
 			<item name="wcf.lootandorder.application.noCharacters"><![CDATA[In deinem Battle.net-Konto wurde kein Charakter der Fraktion der Gilde gefunden. Charaktere unter Stufe 10 oder ohne Anmeldung seit längerer Zeit liefert die Blizzard-API unter Umständen nicht.]]></item>
+			<item name="wcf.lootandorder.application.guildMembers"><![CDATA[Laut letztem Gildenabgleich bereits in der Gilde und deshalb nicht zur Auswahl:]]></item>
+			<item name="wcf.lootandorder.application.guildMembers.all"><![CDATA[Alle passenden Charaktere deines Battle.net-Kontos sind laut letztem Gildenabgleich bereits in der Gilde. Dafür brauchst du keine Bewerbung:]]></item>
 			<item name="wcf.lootandorder.application.ownApplication"><![CDATA[Du hast bereits eine Bewerbung.]]></item>
 			<item name="wcf.lootandorder.application.ownApplication.link"><![CDATA[Zur Bewerbung]]></item>
 			<item name="wcf.lootandorder.application.error.guildUnavailable"><![CDATA[Die Daten der Gilde konnten nicht von der Blizzard-API abgerufen werden. Bitte versuche es später erneut.]]></item>
@@ -95,6 +100,9 @@
 			<item name="wcf.lootandorder.application.error.confirm"><![CDATA[Bitte bestätige den Vorgang.]]></item>
 			<item name="wcf.lootandorder.application.error.emptyMessage"><![CDATA[Bitte gib eine Nachricht ein.]]></item>
 			<item name="wcf.lootandorder.application.error.messageTooLong"><![CDATA[Die Nachricht darf höchstens {#$maxLength} Zeichen lang sein.]]></item>
+			<item name="wcf.lootandorder.application.error.noAccess"><![CDATA[Hier ist keine Bewerbung für dich geöffnet. Öffne deinen persönlichen Link erneut oder melde dich auf der Seite <a href="{$applyLink}">„Bewerbung“</a> noch einmal mit Battle.net an.]]></item>
+			<item name="wcf.lootandorder.application.error.reapply"><![CDATA[Deine letzte Bewerbung wurde abgelehnt. Du kannst dich ab dem {time time=$reapplyTime} wieder bewerben.]]></item>
+			<item name="wcf.lootandorder.application.error.statusConflict"><![CDATA[Der Status wurde nicht geändert, denn die Bewerbung hat inzwischen einen anderen Stand: {$application->getStatusLabel()}{if $change !== null} ({if $change->username}{$change->username}, {/if}{time time=$change->time}){/if}. Eine Nachricht wurde nicht gesendet. <a href="{$application->getLink()}">Zur Bewerbung</a>]]></item>
 			<item name="wcf.lootandorder.application.characterExpired"><![CDATA[Charakterdaten veraltet: Sie wurden 30 Tage lang nicht über die Blizzard-API aufgefrischt und deshalb entfernt.]]></item>
 			<item name="wcf.lootandorder.application.messages"><![CDATA[Nachrichten]]></item>
 			<item name="wcf.lootandorder.application.messages.description"><![CDATA[Nachrichten zwischen der Gilde und dem Bewerber. Der Bewerber sieht sie auf seiner Statusseite.]]></item>
@@ -106,10 +114,12 @@
 			<item name="wcf.lootandorder.application.message.new"><![CDATA[Nachricht an den Bewerber]]></item>
 			<item name="wcf.lootandorder.application.message.new.description"><![CDATA[Klartext. Der Bewerber sieht die Nachricht auf seiner Statusseite; eine E-Mail erhält er nicht.]]></item>
 			<item name="wcf.lootandorder.application.message.send"><![CDATA[Nachricht senden]]></item>
-			<item name="wcf.lootandorder.application.issued"><![CDATA[Das ist dein persönlicher Link zu deiner Bewerbung. Speichere ihn als Lesezeichen; eine Kopie per E-Mail gibt es nicht. Hast du ihn verloren, melde dich auf der Seite „Bewerbung“ erneut mit Battle.net an: Du erhältst einen neuen Link, der alte wird ungültig.]]></item>
+			<item name="wcf.lootandorder.application.issued"><![CDATA[Das ist dein persönlicher Link zu deiner Bewerbung. Er wird nur dieses eine Mal angezeigt und nicht per E-Mail geschickt: Kopiere ihn und bewahre ihn auf. Ein Lesezeichen dieser Seite reicht nicht. Hast du den Link verloren, melde dich auf der Seite „Bewerbung“ erneut mit Battle.net an: Du erhältst einen neuen Link, der alte wird ungültig.]]></item>
+			<item name="wcf.lootandorder.application.issued.copy"><![CDATA[Link kopieren]]></item>
+			<item name="wcf.lootandorder.application.issued.copied"><![CDATA[Der Link wurde kopiert.]]></item>
 			<item name="wcf.lootandorder.application.reply"><![CDATA[Antworten]]></item>
 			<item name="wcf.lootandorder.application.withdraw"><![CDATA[Bewerbung zurückziehen]]></item>
-			<item name="wcf.lootandorder.application.withdraw.description"><![CDATA[Die Bewerbung wird sofort und endgültig gelöscht, mit allen Nachrichten.]]></item>
+			<item name="wcf.lootandorder.application.withdraw.description"><![CDATA[Die Bewerbung wird sofort und endgültig gelöscht, mit allen Nachrichten.{if $reapplyTime} Neu bewerben kannst du dich ab dem {time time=$reapplyTime}. Bis dahin bleiben nur ein Hash deines Battle.net-Kontos und der Zeitpunkt der Ablehnung gespeichert.{/if}]]></item>
 			<item name="wcf.lootandorder.application.withdraw.confirm"><![CDATA[Ja, Bewerbung endgültig löschen.]]></item>
 			<item name="wcf.lootandorder.application.withdrawn"><![CDATA[Deine Bewerbung wurde zurückgezogen und gelöscht.]]></item>
 			<item name="wcf.lootandorder.application.setup"><![CDATA[Einrichtung]]></item>
@@ -138,12 +148,19 @@
 			<item name="wcf.lootandorder.application.comments.description"><![CDATA[Nur für die Gilde sichtbar, nie für den Bewerber.]]></item>
 			<item name="wcf.lootandorder.application.delete"><![CDATA[Bewerbung löschen]]></item>
 			<item name="wcf.lootandorder.application.delete.confirm"><![CDATA[Ja, Bewerbung mit Nachrichten, Verlauf und internen Kommentaren endgültig löschen.]]></item>
+			<item name="wcf.lootandorder.application.delete.description"><![CDATA[Auf der Seite „Bewerbungen“ bleibt 90 Tage sichtbar, wer wann gelöscht hat.{if $reapplyTime} Nach der Ablehnung ist eine neue Bewerbung trotzdem erst ab dem {time time=$reapplyTime} möglich. Soll sie sofort möglich sein, nimm die Bewerbung vor dem Löschen in Prüfung.{/if}]]></item>
+			<item name="wcf.lootandorder.application.deletions"><![CDATA[Gelöschte Bewerbungen]]></item>
+			<item name="wcf.lootandorder.application.deletions.description"><![CDATA[Löschungen durch die Gilde in den letzten 90 Tagen, ohne Inhalte und ohne Angaben zum Bewerber.]]></item>
+			<item name="wcf.lootandorder.application.deletions.none"><![CDATA[Keine Löschungen.]]></item>
+			<item name="wcf.lootandorder.application.deletions.entry"><![CDATA[Bewerbung Nr. {$deletion[applicationID]}, Status „{lang}wcf.lootandorder.application.status.{$deletion[status]}{/lang}“]]></item>
 			<item name="wcf.lootandorder.application.manage.messageSent"><![CDATA[Die Nachricht wurde gesendet.]]></item>
 			<item name="wcf.lootandorder.application.manage.statusChanged"><![CDATA[Der Status wurde geändert.]]></item>
 			<item name="wcf.lootandorder.application.manage.deleted"><![CDATA[Die Bewerbung wurde gelöscht.]]></item>
 			<item name="wcf.lootandorder.application.section.armory"><![CDATA[Armory]]></item>
 			<item name="wcf.lootandorder.application.armory.description"><![CDATA[Ausrüstung, Werte, Talente und Berufe des gewählten Charakters aus der Blizzard-API; aufgefrischt alle 7 Tage, solange die Bewerbung offen ist.]]></item>
 			<item name="wcf.lootandorder.application.armory.none"><![CDATA[Für diese Bewerbung wurde noch keine Armory abgerufen.]]></item>
+			<item name="wcf.lootandorder.application.armory.pending"><![CDATA[Die Armory wird gerade im Hintergrund abgerufen. Lade die Seite in einer Minute neu.]]></item>
+			<item name="wcf.lootandorder.application.armory.minLevel"><![CDATA[Für diesen Charakter gibt es noch kein Armory-Profil: Er war bei der Bewerbung Stufe {#$armoryLevel}, ein Profil gibt es erst ab Stufe {#$armoryMinLevel}.]]></item>
 			<item name="wcf.lootandorder.application.armory.notFound"><![CDATA[Die Blizzard-API liefert für diesen Charakter derzeit kein Armory-Profil. Das kommt bei Charakteren vor, die länger nicht gespielt wurden; nach dem nächsten Einloggen im Spiel kann es wieder erscheinen.]]></item>
 			<item name="wcf.lootandorder.application.claim"><![CDATA[Benutzerkonto]]></item>
 			<item name="wcf.lootandorder.application.claim.description.guest"><![CDATA[Deine Bewerbung wurde angenommen. Lege ein Benutzerkonto im Forum an; die Bewerbung wird dabei deinem Konto zugeordnet. Danach siehst du sie nach der Anmeldung, dieser Link ist dann nicht mehr gültig.]]></item>

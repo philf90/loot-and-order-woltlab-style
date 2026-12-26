@@ -93,6 +93,12 @@ $lo-winter-images: "../images/lootandorder/winter/";
 	@include screen-md-down {
 		// Mobil sind Kopfbild und Logo ein einziges Pseudo-Element (Stil, _header.scss): Der Schleier liegt darüber und
 		// spart das Logo in der Mitte aus. Die fixierte 50-px-Leiste bleibt frei.
+		.loWinter .pageHeader {
+			// Der Core gibt der fixierten Leiste keinen z-index: Schalter (6) und Flocken (5) lagen beim Scrollen über
+			// Suche, Anmeldung und Menü (Befund des Inhabers, 0.1.2)
+			z-index: 7;
+		}
+
 		.loWinter .pageHeaderContainer::after {
 			background: linear-gradient(rgba(150, 185, 225, 0.42), rgba(180, 205, 232, 0.2) 55%, rgba(180, 205, 232, 0));
 			bottom: 0;

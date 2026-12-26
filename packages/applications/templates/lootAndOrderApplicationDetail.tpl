@@ -42,7 +42,7 @@
 {/if}
 
 {if $canChangeStatus}
-	<section class="section">
+	<section class="section lootAndOrderApplicationActions">
 		<header class="sectionHeader">
 			<h2 class="sectionTitle">{lang}wcf.lootandorder.application.actions{/lang}</h2>
 		</header>
@@ -54,6 +54,7 @@
 				</div>
 				<input type="hidden" name="id" value="{$application->applicationID}">
 				<input type="hidden" name="do" value="status">
+				<input type="hidden" name="fromStatus" value="{$application->status}">
 				<input type="hidden" name="status" value="review">
 				{csrfToken}
 			</form>
@@ -76,6 +77,7 @@
 					</div>
 					<input type="hidden" name="id" value="{$application->applicationID}">
 					<input type="hidden" name="do" value="status">
+					<input type="hidden" name="fromStatus" value="{$application->status}">
 					<input type="hidden" name="status" value="{$targetStatus}">
 					{csrfToken}
 				</form>
@@ -88,6 +90,7 @@
 	<form method="post" action="{$manageAction}" id="lootAndOrderApplicationStatusQuickForm" hidden>
 		<input type="hidden" name="id" value="{$application->applicationID}">
 		<input type="hidden" name="do" value="status">
+		<input type="hidden" name="fromStatus" value="{$application->status}">
 		<input type="hidden" name="status" value="">
 		<input type="hidden" name="sendMessage" value="">
 		<input type="hidden" name="message" value="">
@@ -190,7 +193,10 @@
 		<form method="post" action="{$manageAction}">
 			<dl>
 				<dt></dt>
-				<dd><label><input type="checkbox" name="confirm" value="1" required> {lang}wcf.lootandorder.application.delete.confirm{/lang}</label></dd>
+				<dd>
+					<label><input type="checkbox" name="confirm" value="1" required> {lang}wcf.lootandorder.application.delete.confirm{/lang}</label>
+					<small>{lang}wcf.lootandorder.application.delete.description{/lang}</small>
+				</dd>
 			</dl>
 			<div class="formSubmit">
 				<button type="submit" class="button">{lang}wcf.lootandorder.application.delete{/lang}</button>

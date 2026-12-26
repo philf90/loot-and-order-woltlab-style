@@ -115,7 +115,8 @@ Stufe 2 (Übergang zum Mitglied) und das Armory auf der Bewerbung: Abschnitt 9.
    Onlinezeit, Erfahrung, Motivation, Gildenregeln gelesen.
 5. Zustimmung zur Datenschutzerklärung, Captcha.
 6. Nach dem Absenden: Bestätigungsseite mit dem **persönlichen Link** und dem deutlichen Hinweis, ihn aufzubewahren
-   (Lesezeichen). Eine Kopie per E-Mail gibt es nicht (E3).
+   (kopieren; ab 0.4.0 steht er nur dieses eine Mal auf der Seite und nicht mehr in der Adresse, ein Lesezeichen der
+   Seite reicht deshalb nicht). Eine Kopie per E-Mail gibt es nicht (E3).
 
 Für angemeldete Benutzer (E8) entfällt nichts davon; die Bewerbung wird zusätzlich ihrem Konto zugeordnet, und die
 Statusseite ist auch ohne Link über das Konto erreichbar.
@@ -127,6 +128,8 @@ Statusseite ist auch ohne Link über das Konto erreichbar.
   Bewerbung zurückziehen; sie wird dann sofort gelöscht.
 - Link mit mindestens 128 Bit Zufall; in der Datenbank nur als Hash gespeichert, damit ein Datenbankauszug keine
   gültigen Links enthält.
+- Ab 0.4.0 (A1) prüft die Seite den Link einmal, merkt sich den Zugriff in der Sitzung und leitet auf eine Adresse
+  weiter, die nur die Nummer der Bewerbung enthält. Ohne Zugriff erscheint für jede Nummer derselbe Hinweis.
 - Interne Kommentare der Gilde erscheinen dort nie.
 - **Verlorener Link (E11):** Der Bewerber meldet sich auf der Seite „Bewerbung“ erneut mit Battle.net an. Gibt es eine
   offene Bewerbung dieses Kontos, stellt das Modul einen neuen Link aus; der alte wird sofort ungültig. Dafür wird die
@@ -185,7 +188,8 @@ Präzisiert durch E13–E16 (Abschnitt 9).
   E-Mail-Adresse (E3), keine IP-Adresse in der Bewerbung; Flood Control des Core speichert sie getrennt und löscht
   nach 31 Tagen (F8).
 - Löschfristen (E5) per Cronjob: abgelehnt 30 Tage nach der Entscheidung, ohne Entscheidung 90 Tage nach der letzten
-  Aktivität, angenommen bis zur Registrierung und höchstens 30 Tage. Zurückgezogene Bewerbungen sofort.
+  Aktivität, angenommen bis zur Registrierung und höchstens 30 Tage. Zurückgezogene Bewerbungen sofort. Ab 0.4.0 (F4)
+  bleiben von gelöschten abgelehnten Bewerbungen bis 30 Tage nach der Ablehnung Konto-Hash und Zeitpunkt.
 - **30-Tage-Regel (E10):** Blizzard verlangt, Spielerdaten spätestens alle 30 Tage aufzufrischen oder zu löschen
   ([Data Protection Notice and FAQ](https://us.forums.blizzard.com/en/blizzard/t/data-protection-notice-and-faq/609),
   2019; den aktuellen Wortlaut der API-Nutzungsbedingungen habe ich nicht gelesen). Das Modul frischt die

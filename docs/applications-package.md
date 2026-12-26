@@ -5,7 +5,18 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 2026-12-10: „Ja, Stufe 1 nach diesem Konzept umsetzen.“ Quelle `packages/applications/`, Build
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
-Stand: **0.3.1 (Etappe 1: Benachrichtigungen, 30-Tage-Regel für jeden Status, Texte, Datenschutzhinweis) gebaut und lokal
+Stand: **0.4.3 (Abstände, Armory-Hinweis unter Stufe 10) gebaut und lokal getestet (2026-12-26; Abschnitte
+„Versionshinweise 0.4.3“ und „Tests 0.4.3“) und auf der Testinstanz installiert (Abschnitt „0.4.3 auf der
+Testinstanz“); vom Inhaber abgenommen am 2026-12-26 (Etappe 4); wird mit dem Merge nach `main` veröffentlicht. 0.4.0 bis
+0.4.2 werden nicht einzeln veröffentlicht. Zielseite: noch 0.3.1.** Davor: **0.4.2 (Charaktere der Gilde im Hinweis als Liste mit Symbolen und Stufe) gebaut und lokal getestet (2026-12-26;
+Abschnitte „Versionshinweise 0.4.2“ und „Tests 0.4.2“) und auf der Testinstanz installiert
+(Abschnitt „0.4.2 auf der Testinstanz“); noch nicht abgenommen. 0.4.0 und 0.4.1 werden nicht
+einzeln veröffentlicht, 0.4.2 enthält alles daraus.** Davor: **0.4.1 (Rückmeldung des Inhabers zu 0.4.0: Charaktere der Gilde nicht mehr zur Auswahl, Abstand über dem Knopf)
+gebaut und lokal getestet (2026-12-26; Abschnitte „Versionshinweise 0.4.1“ und „Tests 0.4.1“) und auf der Testinstanz
+installiert (Abschnitt „0.4.1 auf der Testinstanz“); noch nicht abgenommen.** Davor: **0.4.0 (Etappe 4: Link nicht mehr in der Adresse, 30 Tage Wartezeit nach einer Ablehnung, gleichzeitige
+Entscheidungen, Armory im Hintergrund, Hinweis bei internen Kommentaren) gebaut und lokal getestet (2026-12-25;
+Abschnitte „Versionshinweise 0.4.0“ und „Tests 0.4.0“) und auf der Testinstanz installiert (Abschnitt „0.4.0 auf der
+Testinstanz“); noch nicht abgenommen.** Davor: **0.3.1 (Etappe 1: Benachrichtigungen, 30-Tage-Regel für jeden Status, Texte, Datenschutzhinweis) gebaut und lokal
 getestet (2026-12-25; Abschnitte „Versionshinweise 0.3.1“ und „Tests 0.3.1“) und auf der Testinstanz
 installiert (`docs/roster-package.md` „0.20.1 auf der Testinstanz“); abgenommen am 2026-12-25; veröffentlicht mit dem Merge
 nach `main`; am selben Tag auf der Zielseite installiert (`docs/roster-package.md` „0.20.1 auf der Zielseite“).** Davor: **0.3.0 („Konto mit Battle.net anlegen“ auf der Statusseite angenommener Bewerbungen, E7) gebaut und lokal
@@ -35,6 +46,92 @@ Tag `applications-v0.2.2`)**; braucht Roster 0.8.4 (mit PR #11 veröffentlicht).
 - 0.3.0: Knopf „Konto mit Battle.net anlegen“ auf der Statusseite angenommener Bewerbungen (braucht Roster 0.16.0).
 - 0.3.1: Benachrichtigungen beim Öffnen bestätigt, 30-Tage-Regel für jeden Status, Link zu den Regeln, eigener Satz für
   Bewerber.
+- 0.4.0: persönlicher Link nur einmal sichtbar, Wartezeit nach einer Ablehnung, Schutz bei gleichzeitigen Entscheidungen,
+  Armory im Hintergrund, interne Kommentare mit Benachrichtigung, Liste der Löschungen.
+- 0.4.1: Charaktere, die schon in der Gilde sind, stehen nicht mehr zur Auswahl; kleinerer Abstand über „Mit Battle.net
+  anmelden“.
+- 0.4.3: Abstände auf Status- und Detailseite, richtiger Armory-Hinweis unter Stufe 10.
+- 0.4.2: Charaktere der Gilde im Hinweis als Liste mit Symbolen und Stufe; Platzhalter für Völker ohne Symbol.
+
+## 0.4.3 auf der Testinstanz (2026-12-26)
+
+Freigabe wie bei 0.4.2 („Ja, 0.4.2 und weitere Korrekturen installieren“). CI zu Commit `d751a56`: 14 von 14 Tests grün;
+Archiv byte-gleich mit dem CI-Build.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 08:59:15–09:01:14 | Update Paket 19: 0.4.2 → 0.4.3 (`claude_test`, POST-Abstand 20 s) | `step=success`, 0 Seitenfehler |
+| danach | Gast (iPhone 13) und Administrator, nur GET | Seiten 200, keine Überbreite, keine Protokolldatei. Bewerbung Nr. 3 nicht mehr vorhanden, ohne Eintrag im Löschprotokoll; vermutlich vom Bewerber zurückgezogen (vom Inhaber nicht ausdrücklich bestätigt). Lokal bleibt eine Bewerbung beim Update auf 0.4.3 erhalten |
+| 09:07:43 | Inhaber mit echtem Battle.net-Konto: neue Bewerbung (Stufe 26) | „Alles korrekt, auch beim neu laden. Armory erscheint auch“ |
+| 09:08:45 | `claude_test`, nur GET | Bewerbung Nr. 5 mit allen Angaben, Benachrichtigung vorhanden, Armory mit Bild, Ausrüstung, Werten, Talenten und Berufen, kein Schlüssel im HTML der Gilde, keine Protokolldatei |
+
+**Abnahme (2026-12-26):** „Ja“ auf die Frage, ob Etappe 4 abgenommen ist und der PR mit Bewerbungen 0.4.3 und Winter 0.1.3 bei
+grüner CI gemergt werden soll.
+
+Offen (Roster-Paket, Vorschlag für Etappe 5): Unter der Armory einer Bewerbung steht „etwa stündlich aufgefrischt“
+(`wcf.lootandorder.armory.source`); für Bewerbungen gilt der Text darüber, alle 7 Tage.
+
+## 0.4.2 auf der Testinstanz (2026-12-26)
+
+Freigabe des Inhabers (2026-12-26, wörtlich): „Ja, 0.4.2 und weitere Korrekturen installieren“. Sie gilt für Korrekturen zu
+Etappe 4 auf der Testinstanz, jeweils bei grüner CI; PR, Merge und Zielseite brauchen weiter eine eigene. Konto `claude_test`,
+`LO_POST_GAP_MS=20000`. CI zu Commit `21437d5`: 14 von 14 Tests grün; Archiv byte-gleich mit dem CI-Build.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 08:28:49–08:30:47 | Update Paket 19: 0.4.1 → 0.4.2 | `step=success`, alle POST 200, 0 Seitenfehler |
+| danach | Gast (iPhone 13) und Administrator, nur GET | Bewerbungsseite und Liste 200, keine Überbreite, keine Bewerbung vorhanden, keine Protokolldatei, 0 Skriptfehler |
+
+**Rückmeldung des Inhabers (2026-12-26, iPhone, echtes Battle.net-Konto):** Liste der Gildencharaktere mit Symbolen richtig
+(„Charakter Anzeige jetzt korrekt“), Bewerbung abgeschickt, Statusseite mit persönlichem Link erschienen. Beanstandet: zu
+wenig Abstand über „Link kopieren“ → 0.4.3.
+
+Nachgesehen (`claude_test`, nur GET, 08:43 UTC): Bewerbung Nr. 3 (Stufe 3, „Eingegangen“, 08:42:24 UTC) in der Liste und auf
+der Detailseite, Benachrichtigung „Neue Bewerbung“ vorhanden, kein Schlüssel im HTML der Gilde, keine Protokolldatei.
+Armory-Abruf im Hintergrund gelaufen, Ergebnis „kein Profil“ (Charakter unter Stufe 10).
+
+Nicht geprüft: Link nach dem Neuladen weg und über den kopierten Link wieder erreichbar (echtes Konto), Armory mit Inhalt
+(braucht einen Charakter ab Stufe 10).
+
+## 0.4.1 auf der Testinstanz (2026-12-26)
+
+Freigabe des Inhabers (2026-12-26): „Ja“ auf die Frage nach der Installation von 0.4.1, sobald die CI grün ist. Konto
+`claude_test`, `LO_POST_GAP_MS=20000`. CI zu Commit `b528be1`: 14 von 14 Tests grün; Archiv byte-gleich mit dem CI-Build.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 08:02:15–08:04:14 | Update Paket 19: 0.4.0 → 0.4.1 | `step=success`, alle POST 200, 0 Seitenfehler |
+| danach | Gast, iPhone 13 | Bewerbungsseite 200, Abstand über dem Knopf 20 px, keine Überbreite, 0 Skriptfehler |
+| danach | Administrator, nur GET | Liste 200, keine Bewerbung vorhanden; keine Protokolldatei; 0 Skriptfehler |
+
+**Rückmeldung des Inhabers (2026-12-26, iPhone, echtes Battle.net-Konto):** Die Charaktere der Gilde (zwei) stehen richtig im
+Hinweis und fehlen in der Auswahl. Wunsch: dort auch als Liste mit den Symbolen von Volk und Klasse und der aktuellen Stufe →
+0.4.2. Nachgesehen 08:13 UTC: noch keine Bewerbung vorhanden.
+
+Nicht geprüft (braucht eine echte Battle.net-Anmeldung): Absenden, einmalige Anzeige des
+Links, Armory im Hintergrund.
+
+## 0.4.0 auf der Testinstanz (2026-12-25)
+
+Freigabe des Inhabers (2026-12-25, wörtlich): „Ja und ja“ auf die Fragen nach dem neuen Satz im Datenschutzhinweis und nach
+der Installation auf der Testinstanz, sobald die CI grün ist. Konto `claude_test`, `LO_POST_GAP_MS=20000`. CI zu Commit
+`e33bef5`: 14 von 14 Tests grün; Archiv byte-gleich mit dem CI-Build (Prüfsumme in den Versionshinweisen).
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 21:39:11 | Vorher, nach der Anmeldung nur GET | Bewerbungen 0.3.1 (19), Roster 0.21.0 (18), Core 6.2.10; kein eigener Datenschutzhinweis im ACP; 1 Bewerbung |
+| 21:42:26–21:45:06 | Update Paket 19: 0.3.1 → 0.4.0 | `step=success`, alle POST 200, 0 Seitenfehler |
+| danach | Gast, iPhone 13 | Bewerbungsseite 200 mit dem neuen Satz, keine Überbreite; Statusseite ohne Zugriff 403 mit Hinweis; ungültiger Link 404 |
+| danach | Administrator, nur GET | Liste 200 mit „Gelöschte Bewerbungen“ (keine); Detailseite 200; neues Ereignis in den Benachrichtigungseinstellungen; 0 Skriptfehler; kein neuer Eintrag im Fehlerprotokoll |
+
+**Rückmeldung des Inhabers (2026-12-26, iPhone, privates Fenster, echtes Battle.net-Konto):** Anmeldung, Auswahl mit acht
+Charakteren und Datenschutzhinweis in Ordnung. Zwei Punkte, umgesetzt in 0.4.1: Der Knopf „Mit Battle.net anmelden“ steht zu
+weit vom Text entfernt; Charaktere, die schon in der Gilde sind, sollen nicht zur Auswahl stehen, mit Hinweis. Die alte
+Testbewerbung hat der Inhaber gelöscht; „Gelöschte Bewerbungen“ zeigt sie mit Status und Person. Nachgesehen 07:43 UTC:
+Es liegt keine neue Bewerbung vor, das Absenden mit echtem Konto ist also noch nicht geprüft.
+
+Nicht geprüft: einmalige Anzeige des Links und Abruf der Armory im Hintergrund auf
+dieser Instanz. Der Bewerbungs-Cronjob läuft mit 0.4.0 (2026-12-26, 07:00:19 und 07:39:19 UTC), kein Protokolleintrag.
 
 ## 0.2.3 auf der Zielseite (2026-12-11)
 
@@ -213,6 +310,121 @@ Eintrag 4, 09:23:16 MEZ, zunächst „Wartend“; beim nächsten Abarbeiten der 
 verschickt, von mir nicht ausgelöst). Stand 08:26 UTC: Eintrag 4 „Versand erfolgt“ („2.0.0 Ok: queued as …“); der
 Inhaber hat die Ankunft bestätigt („Jetzt kam die Mail an“). Die Verzögerung kam daher, dass die Warteschlange erst bei
 einem Seitenaufruf läuft (`BootstrapFrontend`: etwa jeder zehnte Aufruf oder erzwungen in der erzeugenden Sitzung).
+
+## Versionshinweise 0.4.3 (2026-12-26)
+
+Rückmeldung des Inhabers zu 0.4.2 und Befunde der Prüfung danach.
+
+- **Persönlicher Link:** Zwischen Text, Link und „Link kopieren“ je 12 px (vorher 0; der Core setzt Absätze auf 0).
+- **Detailseite, Aktionen:** „Annehmen“ und „Ablehnen“ mit 30 px Abstand zum Knopf davor (eigener Befund).
+- **Armory-Hinweis unter Stufe 10:** nennt die Stufe als Grund statt „länger nicht gespielt“ (eigener Befund). Dass es erst ab
+  Stufe 10 ein Profil gibt, ist Angabe des Inhabers (0.2.3).
+- **Sprache:** 1 neue Phrase (de, en). Keine Datenbankänderung. Update über `fromversion="0.*"`.
+- Paket (lokaler Build) 55 683 Byte, SHA-256 `a32b6618a96b41e71941b12265b70f6447481389569bde4458f4e66a84babcb3`
+  (= lokal installiert und getestet).
+
+## Tests 0.4.3 (lokal, 2026-12-26)
+
+| Prüfung | Ergebnis |
+|---|---|
+| Build | alle Prüfungen ohne Fehler |
+| `tests/applications/e2e-local.cjs` | **41/41** (vorher 38); neu: Abstände am Link und bei den Aktionen, Armory-Hinweis bei Stufe 3 und 10 |
+| Gegenprobe Abstand am Link mit 0.4.2 | Prüfung rot (0 und 0 px) |
+
+## Versionshinweise 0.4.2 (2026-12-26)
+
+Wunsch des Inhabers zu 0.4.1 auf der Testinstanz (2026-12-26).
+
+- **Charaktere der Gilde als Liste:** Der Hinweis zeigt sie wie die Auswahl darunter, mit Klassen- und Volks-Symbol, Name, Stufe,
+  Klasse und Volk; ebenso auf der Seite „Bewerbung“, wenn alle in der Gilde sind. Die Stufe stammt aus der Antwort von Blizzard
+  bei der Anmeldung, nicht aus dem Roster. Gemeinsamer Code: `ApplicationCharacterOptions`.
+- **Platzhalter für Völker ohne Symbol** (Himmelsgeborene, Nachtelf), gestrichelt wie im Gilden-Roster. Für diese Völker ist auf
+  Blizzards Bildserver kein Symbol bekannt (`CharacterArmory::RACE_ICONS`, geprüft 2026-12-11).
+- **Sprache:** 2 Phrasen geändert (de, en). Keine Datenbankänderung. Update über `fromversion="0.*"`.
+- Paket (lokaler Build) 55 494 Byte, SHA-256 `a0a1193c87d8f83eaaae49e38a631928328aa0d69ae5b05e6275f826f4ceefe6`
+  (= lokal installiert und getestet).
+
+## Tests 0.4.2 (lokal, 2026-12-26)
+
+| Prüfung | Ergebnis |
+|---|---|
+| Build | `application-rules-test` 69/69; 169 Phrasen je Sprache |
+| `tests/applications/e2e-local.cjs` | **38/38** (vorher 37); prüft Text, Titel und Laden beider Symbole je Zeile sowie den Platzhalter |
+| Bildschirmfotos iPhone 13 | Liste im Hinweis und auf der Seite „Bewerbung“ bündig, keine Überbreite |
+
+## Versionshinweise 0.4.1 (2026-12-26)
+
+Rückmeldung des Inhabers zu 0.4.0 auf der Testinstanz (2026-12-26).
+
+- **Charaktere, die schon in der Gilde sind, stehen nicht mehr zur Auswahl.** Ein Hinweis über der Auswahl nennt ihre Namen.
+  Sind alle passenden Charaktere in der Gilde, erscheint statt des Formulars ein Hinweis auf der Seite „Bewerbung“. Geprüft
+  wird beim Öffnen und beim Absenden. Grundlage ist der letzte Gildenabgleich (`CharacterStore::getGuildCharacterIDs()`,
+  Roster ab 0.16.0): Wer gerade erst beigetreten ist, fehlt dort bis zum nächsten Lauf; wer ausgetreten ist, zählt mit Roster
+  0.21.0 noch mindestens sechs Stunden als Mitglied. Mit anderen Charakteren kann sich ein Mitglied weiterhin bewerben.
+- **Abstand über „Mit Battle.net anmelden“** 20 statt 44 px (14 px unter dem letzten Absatz + 30 px des Core).
+- **Sprache:** 2 neue Phrasen (de, en). Keine Datenbankänderung. Update über `fromversion="0.*"`.
+- Paket (lokaler Build) 54 944 Byte, SHA-256 `7c7d071eb54049864dfd516730f16dd79ee9811cfa45c9eaf705997ba8b50189`
+  (= lokal installiert und getestet).
+
+## Tests 0.4.1 (lokal, 2026-12-26)
+
+| Prüfung | Ergebnis |
+|---|---|
+| Build | `application-rules-test` 69/69 (vorher 65); 169 Phrasen je Sprache |
+| `tests/applications/e2e-local.cjs` | **37/37** (vorher 30); mit 0.3.1 → 0.4.1 aktualisiert. Mit 0.4.0 sind 6 der 7 neuen Prüfungen rot (die siebte, „Hinweis nur einmal“, kann dort nicht scheitern) |
+| Manipulierte Auswahl eines Gildenmitglieds beim Absenden | abgelehnt, keine Bewerbung angelegt |
+| Abstand, gemessen bei 390 und 1280 px | 20 px (0.4.0: 44 und 45 px) |
+
+Im ersten Gesamtlauf brach der Browsertest einmal ab: Die verzögerte Weiterleitung nach einem Statuswechsel (Core, Meldeseite)
+unterbrach einen späteren Aufruf des Tests. Der Test folgt ihr jetzt sofort; danach dreimal lokal und in der CI grün. Das Paket
+war nicht betroffen.
+
+## Versionshinweise 0.4.0 (2026-12-25)
+
+Etappe 4 nach der Prüfung vom 2026-12-25 (Befunde A1, A2, K9, K10, K11), Freigabe des Inhabers vom selben Tag: „Etappe 4
+freigegeben“. Wartezeit: Entscheidung F4 (`docs/guild-plugins-open-items.md` O10).
+
+- **Der persönliche Link steht nicht mehr in der Adresse (A1).** Die Statusseite prüft ihn einmal, merkt sich den Zugriff in
+  der Sitzung und leitet auf eine Adresse mit der Nummer der Bewerbung weiter; Formulare und Weiterleitungen enthalten
+  ihn auch nicht. Der Core speichert die Adresse jeder Anfrage in der Sitzungstabelle und bei Fehlern im Protokoll; dort
+  taucht der Schlüssel nicht mehr auf. **Folgen für Bewerber:** Der Link erscheint nach dem Absenden genau einmal, mit
+  Knopf „Link kopieren“; ein Lesezeichen der Seite reicht nicht. Nach zwei Stunden ohne Aktivität braucht ein Gast den
+  Link wieder. Bestehende Links gelten weiter. Ein neuer Link oder die Übernahme beendet den alten Zugriff.
+  Bleibt: Beim Öffnen des Links steht er einmal im Zugriffsprotokoll des Webservers; das Paket kann das nicht verhindern.
+- **30 Tage Wartezeit nach einer Ablehnung (A2, F4).** Zurückziehen bleibt möglich. Von einer abgelehnten Bewerbung, die
+  zurückgezogen oder von der Gilde gelöscht wird, bleiben bis 30 Tage nach der Ablehnung der Hash des Battle.net-Kontos und
+  der Zeitpunkt (Tabelle `lootandorder_application_block`). Wer sich vorher neu bewerben will, sieht das Datum. Die
+  Statusseite nennt es schon vor dem Zurückziehen. Soll jemand früher dürfen: Bewerbung vor dem Löschen in Prüfung nehmen.
+- **Gleichzeitige Entscheidungen (K9).** Hat jemand den Status geändert, während die Seite bei einem anderen offen war, wird
+  nichts überschrieben und keine Nachricht gesendet; ein Hinweis nennt Stand, Person und Zeit. Bis 0.3.1 galt der letzte Klick.
+- **Armory im Hintergrund (K10).** Das Absenden wartet nicht mehr auf Blizzard. Die Statusseite sagt, dass der Abruf läuft;
+  klappt er nicht, holt ihn der stündliche Cronjob nach.
+- **Interne Kommentare (K11)** lösen eine Benachrichtigung aus (neues Ereignis „Interner Kommentar zu einer Bewerbung“, für
+  alle mit dem Recht außer der schreibenden Person, abschaltbar) und zählen als Aktivität: Die Löschfrist von 90 Tagen für
+  offene Bewerbungen beginnt neu.
+- **Löschungen durch die Gilde (K11)** stehen 90 Tage auf der Seite „Bewerbungen“: Nummer, letzter Status, Person, Zeit,
+  keine Inhalte und nichts zum Bewerber. Zurückgezogene Bewerbungen erscheinen dort nicht.
+- **Datenschutzhinweis im Formular** (Vorgabetext, de und en) nennt die Wartezeit und was dafür gespeichert bleibt. Den
+  neuen Satz hat der Inhaber am 2026-12-25 freigegeben; keine rechtliche Prüfung. Ein eigener Text im ACP geht vor.
+- **Datenbank:** zwei neue Tabellen. **Sprache:** 14 neue Phrasen (de, en). Update über `fromversion="0.*"`.
+- Paket (lokaler Build) 54 136 Byte, SHA-256 `b39d7eaa3a110393d6b6f80523f24c30ad34c001eff6e08d686ff8e8c62fa152`
+  (= lokal installiert und getestet).
+
+## Tests 0.4.0 (lokal, 2026-12-25)
+
+| Prüfung | Ergebnis |
+|---|---|
+| Build | `application-rules-test` 65/65 (vorher 61); 167 Phrasen je Sprache |
+| `tests/applications/application-store-test.php` (echte Datenbank, zurückgerollt) | **65/65** (vorher 16) |
+| `tests/applications/e2e-local.cjs` (neu): Gast auf iPhone 13, zweiter Browser, Administrator mit zwei Fenstern | **30/30** (auch der Kopierknopf), keine Skriptfehler, keine Überbreite |
+| Absenden, während die Verbindung zu Blizzard hängt | 0.3.1: nach 10 s noch keine Antwort; 0.4.0: 0,3 s |
+| Gegenproben: 11 gezielte Rückbauten im Datenbanktest, 1 im Browsertest | alle rot |
+| Update 0.3.1 → 0.4.0 | ohne Seitenfehler |
+
+Beim Schreiben gefunden: Auch die Klassen- und Volks-Symbole des Formulars fragten beim Absenden bei Blizzard an; das
+Formular holt sie jetzt nur noch beim Öffnen.
+
+Nicht geprüft: echte Anmeldung mit Battle.net (der Rückweg ist ohne Blizzard geprüft), Captcha (lokal keines), Zustellung der Benachrichtigung per E-Mail.
 
 ## Versionshinweise 0.3.1 (2026-12-25)
 

@@ -60,6 +60,19 @@ async function viewport(browser, [width, height]) {
   const hits = await covered(page);
   check(`${width}: nichts verdeckt`, !hits.length, hits.join());
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `winter-${width}.png`) });
+  // Kopfleiste bleibt beim Scrollen stehen, Schalter und Schnee wandern mit dem Kopfbild darunter durch (ab 0.1.3)
+  await page.evaluate(() => { document.body.style.minHeight = '4000px'; });
+  const over = new Set();
+  let passed = 0;
+  for (let y = 0; y <= 480; y += 12) {
+    await page.evaluate((top) => scrollTo(0, top), y);
+    for (const name of await covered(page)) over.add(`${name} bei ${y}`);
+    const top = await page.evaluate(() => document.querySelector('.loWinterToggle').getBoundingClientRect().bottom);
+    if (top < 0) passed++;
+    if (SHOTS && width === 390 && y === 156) await page.screenshot({ path: path.join(SHOTS, `winter-${width}-scroll.png`) });
+  }
+  check(`${width}: beim Scrollen nichts verdeckt`, !over.size && passed > 0, [...over].slice(0, 4).join());
+  await page.evaluate(() => { scrollTo(0, 0); document.body.style.minHeight = ''; });
   const winter = await geometry(page);
   await page.evaluate(() => document.documentElement.classList.remove('loWinter'));
   check(`${width}: Layout unverändert`, winter === await geometry(page));

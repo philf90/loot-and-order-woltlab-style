@@ -29,4 +29,21 @@
 	</dl>
 </section>
 
+<section class="section">
+	<header class="sectionHeader">
+		<h2 class="sectionTitle">{lang}wcf.lootandorder.application.deletions{/lang}</h2>
+		<p class="sectionDescription">{lang}wcf.lootandorder.application.deletions.description{/lang}</p>
+	</header>
+
+	{if $deletions}
+		<ul class="lootAndOrderApplication__log">
+			{foreach from=$deletions item=deletion}
+				<li>{time time=$deletion[time]} – {lang}wcf.lootandorder.application.deletions.entry{/lang}{if $deletion[username]} ({$deletion[username]}){/if}</li>
+			{/foreach}
+		</ul>
+	{else}
+		<p>{lang}wcf.lootandorder.application.deletions.none{/lang}</p>
+	{/if}
+</section>
+
 {include file='footer'}

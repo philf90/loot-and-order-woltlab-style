@@ -18,7 +18,7 @@
 			<item name="wcf.acp.group.option.user.lootandorder.canApply"><![CDATA[Can apply]]></item>
 			<item name="wcf.acp.group.option.user.lootandorder.canApply.description"><![CDATA[Page “Application” and sign-in with Battle.net for the application, also without a user account.]]></item>
 			<item name="wcf.acp.group.option.mod.lootandorder.canViewApplications"><![CDATA[Can view applications]]></item>
-			<item name="wcf.acp.group.option.mod.lootandorder.canViewApplications.description"><![CDATA[List and detail page of applications; receives the notifications about new applications and replies.]]></item>
+			<item name="wcf.acp.group.option.mod.lootandorder.canViewApplications.description"><![CDATA[List and detail page of applications; receives the notifications about new applications, replies and internal comments.]]></item>
 			<item name="wcf.acp.group.option.mod.lootandorder.canCommentApplications"><![CDATA[Can comment on applications internally]]></item>
 			<item name="wcf.acp.group.option.mod.lootandorder.canCommentApplications.description"><![CDATA[The applicant never sees internal comments. Requires “Can view applications”.]]></item>
 			<item name="wcf.acp.group.option.mod.lootandorder.canMessageApplicants"><![CDATA[Can write to applicants]]></item>
@@ -26,7 +26,7 @@
 			<item name="wcf.acp.group.option.mod.lootandorder.canChangeApplicationStatus"><![CDATA[Can change the status (in review, accept, reject)]]></item>
 			<item name="wcf.acp.group.option.mod.lootandorder.canChangeApplicationStatus.description"><![CDATA[Requires “Can view applications”.]]></item>
 			<item name="wcf.acp.group.option.mod.lootandorder.canDeleteApplications"><![CDATA[Can delete applications]]></item>
-			<item name="wcf.acp.group.option.mod.lootandorder.canDeleteApplications.description"><![CDATA[Deletes the application with messages, history and internal comments. Requires “Can view applications”.]]></item>
+			<item name="wcf.acp.group.option.mod.lootandorder.canDeleteApplications.description"><![CDATA[Deletes the application with messages, history and internal comments; who deleted it and when stays visible for 90 days. Requires “Can view applications”.]]></item>
 		</category>
 		<category name="wcf.user.notification">
 			<item name="wcf.user.notification.de.pf90.lootandorder.application"><![CDATA[Applications]]></item>
@@ -39,6 +39,9 @@
 			<item name="wcf.user.notification.de.pf90.lootandorder.application.notification.claimed"><![CDATA[Application taken over into a user account]]></item>
 			<item name="wcf.user.notification.de.pf90.lootandorder.application.notification.claimed.title"><![CDATA[Application taken over]]></item>
 			<item name="wcf.user.notification.de.pf90.lootandorder.application.notification.claimed.message"><![CDATA[“{if $author->userID}{$author->username}{else}?{/if}” {if $registered}has registered and taken over the application of {$application->getTitle()}{else}has assigned the application of {$application->getTitle()} to their user account{/if}.]]></item>
+			<item name="wcf.user.notification.de.pf90.lootandorder.application.notification.comment"><![CDATA[Internal comment on an application]]></item>
+			<item name="wcf.user.notification.de.pf90.lootandorder.application.notification.comment.title"><![CDATA[Internal comment on an application]]></item>
+			<item name="wcf.user.notification.de.pf90.lootandorder.application.notification.comment.message"><![CDATA[{if $author->userID}{$author->username}{else}?{/if} commented internally on the application of {$application->getTitle()}.]]></item>
 		</category>
 		<category name="wcf.lootandorder">
 			<item name="wcf.lootandorder.application.status"><![CDATA[Status]]></item>
@@ -84,9 +87,11 @@
 			<item name="wcf.lootandorder.application.apply.description"><![CDATA[You do not need a user account to apply, but you do need to sign in with Battle.net: this lets you pick your character from your own account, and race, class and level come straight from the Blizzard API. After submitting you get a personal link to your application.]]></item>
 			<item name="wcf.lootandorder.application.apply.login"><![CDATA[Sign in with Battle.net]]></item>
 			<item name="wcf.lootandorder.application.notConfigured"><![CDATA[Applications are currently not possible: the Blizzard API has not been set up yet.]]></item>
-			<item name="wcf.lootandorder.application.notice.default"><![CDATA[<p>We store your details from the form, the data, equipment and images of the selected character from the Blizzard API, the messages between you and the guild, internal comments of the guild and a history of the processing. If you are logged in, your user account is assigned as well. Your Battle.net account is stored only as a hash, so that there is only one application per account. We do not store an email address with the application. To prevent abuse, a hash of your IP address or your user account is kept for around 31 days.</p><p>Character data is refreshed or deleted after 30 days at the latest. We delete decided applications 30 days after the decision or after the transfer to a user account, and open ones after 90 days without activity. You can withdraw your application at any time; it is then deleted immediately.</p>]]></item>
+			<item name="wcf.lootandorder.application.notice.default"><![CDATA[<p>We store your details from the form, the data, equipment and images of the selected character from the Blizzard API, the messages between you and the guild, internal comments of the guild and a history of the processing. If you are logged in, your user account is assigned as well. Your Battle.net account is stored only as a hash, so that there is only one application per account. We do not store an email address with the application. To prevent abuse, a hash of your IP address or your user account is kept for around 31 days.</p><p>Character data is refreshed or deleted after 30 days at the latest. We delete decided applications 30 days after the decision or after the transfer to a user account, and open ones after 90 days without activity. You can withdraw your application at any time; it is then deleted immediately. After a rejection you can apply again after 30 days at the earliest; if the application is deleted before that, only the hash of your Battle.net account and the time of the rejection are kept until then.</p>]]></item>
 			<item name="wcf.lootandorder.application.form.description"><![CDATA[Signed in with Battle.net. The selection is valid for one hour.]]></item>
 			<item name="wcf.lootandorder.application.noCharacters"><![CDATA[No character of the guild’s faction was found in your Battle.net account. The Blizzard API may not return characters below level 10 or without a recent login.]]></item>
+			<item name="wcf.lootandorder.application.guildMembers"><![CDATA[Already in the guild according to the last guild sync and therefore not selectable:]]></item>
+			<item name="wcf.lootandorder.application.guildMembers.all"><![CDATA[According to the last guild sync, all suitable characters of your Battle.net account are already in the guild. You do not need an application for them:]]></item>
 			<item name="wcf.lootandorder.application.ownApplication"><![CDATA[You already have an application.]]></item>
 			<item name="wcf.lootandorder.application.ownApplication.link"><![CDATA[Go to the application]]></item>
 			<item name="wcf.lootandorder.application.error.guildUnavailable"><![CDATA[The guild data could not be retrieved from the Blizzard API. Please try again later.]]></item>
@@ -95,6 +100,9 @@
 			<item name="wcf.lootandorder.application.error.confirm"><![CDATA[Please confirm the action.]]></item>
 			<item name="wcf.lootandorder.application.error.emptyMessage"><![CDATA[Please enter a message.]]></item>
 			<item name="wcf.lootandorder.application.error.messageTooLong"><![CDATA[The message must not be longer than {#$maxLength} characters.]]></item>
+			<item name="wcf.lootandorder.application.error.noAccess"><![CDATA[No application is open for you here. Open your personal link again or sign in with Battle.net once more on the page <a href="{$applyLink}">“Application”</a>.]]></item>
+			<item name="wcf.lootandorder.application.error.reapply"><![CDATA[Your last application was rejected. You can apply again from {time time=$reapplyTime}.]]></item>
+			<item name="wcf.lootandorder.application.error.statusConflict"><![CDATA[The status was not changed because the application has a different status by now: {$application->getStatusLabel()}{if $change !== null} ({if $change->username}{$change->username}, {/if}{time time=$change->time}){/if}. No message was sent. <a href="{$application->getLink()}">Go to the application</a>]]></item>
 			<item name="wcf.lootandorder.application.characterExpired"><![CDATA[Character data outdated: it was not refreshed via the Blizzard API for 30 days and was therefore removed.]]></item>
 			<item name="wcf.lootandorder.application.messages"><![CDATA[Messages]]></item>
 			<item name="wcf.lootandorder.application.messages.description"><![CDATA[Messages between the guild and the applicant. The applicant sees them on their status page.]]></item>
@@ -106,10 +114,12 @@
 			<item name="wcf.lootandorder.application.message.new"><![CDATA[Message to the applicant]]></item>
 			<item name="wcf.lootandorder.application.message.new.description"><![CDATA[Plain text. The applicant sees the message on their status page; they do not receive an e-mail.]]></item>
 			<item name="wcf.lootandorder.application.message.send"><![CDATA[Send message]]></item>
-			<item name="wcf.lootandorder.application.issued"><![CDATA[This is your personal link to your application. Save it as a bookmark; there is no copy by e-mail. If you lose it, sign in with Battle.net again on the page “Application”: you will receive a new link and the old one becomes invalid.]]></item>
+			<item name="wcf.lootandorder.application.issued"><![CDATA[This is your personal link to your application. It is shown only this once and is not sent by e-mail: copy it and keep it safe. A bookmark of this page is not enough. If you lose the link, sign in with Battle.net again on the page “Application”: you will receive a new link and the old one becomes invalid.]]></item>
+			<item name="wcf.lootandorder.application.issued.copy"><![CDATA[Copy link]]></item>
+			<item name="wcf.lootandorder.application.issued.copied"><![CDATA[The link has been copied.]]></item>
 			<item name="wcf.lootandorder.application.reply"><![CDATA[Reply]]></item>
 			<item name="wcf.lootandorder.application.withdraw"><![CDATA[Withdraw application]]></item>
-			<item name="wcf.lootandorder.application.withdraw.description"><![CDATA[The application is deleted immediately and permanently, with all messages.]]></item>
+			<item name="wcf.lootandorder.application.withdraw.description"><![CDATA[The application is deleted immediately and permanently, with all messages.{if $reapplyTime} You can apply again from {time time=$reapplyTime}. Until then, only a hash of your Battle.net account and the time of the rejection are kept.{/if}]]></item>
 			<item name="wcf.lootandorder.application.withdraw.confirm"><![CDATA[Yes, delete the application permanently.]]></item>
 			<item name="wcf.lootandorder.application.withdrawn"><![CDATA[Your application has been withdrawn and deleted.]]></item>
 			<item name="wcf.lootandorder.application.setup"><![CDATA[Setup]]></item>
@@ -138,12 +148,19 @@
 			<item name="wcf.lootandorder.application.comments.description"><![CDATA[Visible to the guild only, never to the applicant.]]></item>
 			<item name="wcf.lootandorder.application.delete"><![CDATA[Delete application]]></item>
 			<item name="wcf.lootandorder.application.delete.confirm"><![CDATA[Yes, permanently delete the application with messages, history and internal comments.]]></item>
+			<item name="wcf.lootandorder.application.delete.description"><![CDATA[The page “Applications” shows for 90 days who deleted it and when.{if $reapplyTime} After the rejection, a new application is still only possible from {time time=$reapplyTime}. To allow it right away, take the application into review before deleting it.{/if}]]></item>
+			<item name="wcf.lootandorder.application.deletions"><![CDATA[Deleted applications]]></item>
+			<item name="wcf.lootandorder.application.deletions.description"><![CDATA[Deletions by the guild in the last 90 days, without contents and without details of the applicant.]]></item>
+			<item name="wcf.lootandorder.application.deletions.none"><![CDATA[No deletions.]]></item>
+			<item name="wcf.lootandorder.application.deletions.entry"><![CDATA[Application no. {$deletion[applicationID]}, status “{lang}wcf.lootandorder.application.status.{$deletion[status]}{/lang}”]]></item>
 			<item name="wcf.lootandorder.application.manage.messageSent"><![CDATA[The message has been sent.]]></item>
 			<item name="wcf.lootandorder.application.manage.statusChanged"><![CDATA[The status has been changed.]]></item>
 			<item name="wcf.lootandorder.application.manage.deleted"><![CDATA[The application has been deleted.]]></item>
 			<item name="wcf.lootandorder.application.section.armory"><![CDATA[Armory]]></item>
 			<item name="wcf.lootandorder.application.armory.description"><![CDATA[Equipment, statistics, talents and professions of the selected character from the Blizzard API; refreshed every 7 days while the application is open.]]></item>
 			<item name="wcf.lootandorder.application.armory.none"><![CDATA[No armory has been retrieved for this application yet.]]></item>
+			<item name="wcf.lootandorder.application.armory.pending"><![CDATA[The armory is being retrieved in the background. Reload the page in a minute.]]></item>
+			<item name="wcf.lootandorder.application.armory.minLevel"><![CDATA[There is no armory profile for this character yet: it was level {#$armoryLevel} at the time of the application, a profile exists only from level {#$armoryMinLevel}.]]></item>
 			<item name="wcf.lootandorder.application.armory.notFound"><![CDATA[The Blizzard API currently returns no armory profile for this character. This happens for characters that have not been played for a while; it may reappear after the next login in the game.]]></item>
 			<item name="wcf.lootandorder.application.claim"><![CDATA[User Account]]></item>
 			<item name="wcf.lootandorder.application.claim.description.guest"><![CDATA[Your application has been accepted. Create a user account in the forum; the application will be assigned to your account. Afterwards you will see it after logging in, and this link will no longer be valid.]]></item>

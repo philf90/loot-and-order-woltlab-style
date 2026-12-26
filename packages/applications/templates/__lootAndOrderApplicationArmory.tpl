@@ -12,12 +12,16 @@
 		</header>
 
 		{if $armory === null}
-			{if $armoryStatus === 'notConfigured'}
+			{if $armoryPending}
+				<woltlab-core-notice type="info">{lang}wcf.lootandorder.application.armory.pending{/lang}</woltlab-core-notice>
+			{elseif $armoryStatus === 'notConfigured'}
 				<woltlab-core-notice type="info">{lang}wcf.lootandorder.armory.status.notConfigured{/lang}</woltlab-core-notice>
 			{elseif $armoryStatus === 'error'}
 				<woltlab-core-notice type="error">{lang}wcf.lootandorder.armory.status.error{/lang}</woltlab-core-notice>
 			{elseif $armoryStatus === ''}
 				<woltlab-core-notice type="info">{lang}wcf.lootandorder.application.armory.none{/lang}</woltlab-core-notice>
+			{elseif $armoryLevel < $armoryMinLevel}
+				<woltlab-core-notice type="info">{lang}wcf.lootandorder.application.armory.minLevel{/lang}</woltlab-core-notice>
 			{else}
 				<woltlab-core-notice type="info">{lang}wcf.lootandorder.application.armory.notFound{/lang}</woltlab-core-notice>
 			{/if}

@@ -13,6 +13,7 @@ use wcf\system\exception\NamedUserException;
 use wcf\system\flood\FloodControl;
 use wcf\system\form\builder\field\CaptchaFormField;
 use wcf\system\form\builder\field\MultilineTextFormField;
+use wcf\system\lootandorder\application\ApplicationAccess;
 use wcf\system\lootandorder\application\ApplicationArmory;
 use wcf\system\lootandorder\application\ApplicationRules;
 use wcf\system\lootandorder\application\ApplicationService;
@@ -24,8 +25,11 @@ use wcf\util\StringUtil;
 /**
  * Statusseite des Bewerbers (docs/application-concept.md §6.2): eigene Angaben, Status, Armory des Charakters (E17, ab
  * 0.2.0), Nachrichten der Gilde; Antwort (Klartext, Captcha für Gäste, Flood Control) und Zurückziehen. Nach der
- * Annahme die Übernahme ins Benutzerkonto (E13, LootAndOrderApplicationClaimAction). Zugang über den geheimen Link (`key`) oder, für
- * angemeldete Bewerber (E8), über das eigene Konto. Interne Kommentare der Gilde werden hier nie geladen.
+ * Annahme die Übernahme ins Benutzerkonto (E13, LootAndOrderApplicationClaimAction). Interne Kommentare der Gilde werden
+ * hier nie geladen.
+ *
+ * Zugang (ab 0.4.0, A1): Der geheime Link (`key`) wird geprüft, der Zugriff in der Sitzung gemerkt und auf die Adresse
+ * mit der Nummer der Bewerbung weitergeleitet; sonst über das eigene Konto (E8). Siehe ApplicationAccess.
  *
  * Unbekannte oder ungültige Links ergeben „Seite nicht gefunden“, damit sich nicht erkennen lässt, ob es einen Link gab.
  *
@@ -40,30 +44,27 @@ class LootAndOrderApplicationStatusForm extends AbstractFormBuilderForm
 
     public Application $application;
 
-    public string $key = '';
-
     #[\Override]
     public function readParameters()
     {
         parent::readParameters();
 
-        if (isset($_GET['key']) && \is_string($_GET['key'])) {
-            $this->key = StringUtil::trim($_GET['key']);
+        if (isset($_GET['key'])) {
+            $key = \is_string($_GET['key']) ? StringUtil::trim($_GET['key']) : '';
+            ApplicationAccess::removeKeyFromRequest();
+            $application = ApplicationService::findByToken($key);
+            if ($application === null) {
+                throw new IllegalLinkException();
+            }
+            ApplicationAccess::grant($application);
+
+            return new RedirectResponse(
+                $this->getStatusLink($application),
+                headers: ['referrer-policy' => 'no-referrer']
+            );
         }
 
-        $application = $this->key !== '' ? ApplicationService::findByToken($this->key) : null;
-        if ($application === null && $this->key === '' && WCF::getUser()->userID) {
-            $application = ApplicationService::findByUser(WCF::getUser()->userID);
-        }
-        if ($application === null) {
-            throw new IllegalLinkException();
-        }
-
-        $this->application = $application;
-        if ($this->key !== '') {
-            // Bilder der Armory ohne den Link in ihrer Adresse (ApplicationArmory::canViewImages())
-            ApplicationArmory::grantAccess($application);
-        }
+        $this->application = ApplicationAccess::getApplication((int)($_REQUEST['id'] ?? 0));
     }
 
     #[\Override]
@@ -110,13 +111,13 @@ class LootAndOrderApplicationStatusForm extends AbstractFormBuilderForm
 
         AbstractForm::saved();
 
-        return new RedirectResponse($this->getOwnLink() . '#messages');
+        return new RedirectResponse($this->getStatusLink($this->application) . '#messages');
     }
 
     #[\Override]
     protected function setFormAction()
     {
-        $this->form->action($this->getOwnLink());
+        $this->form->action($this->getStatusLink($this->application));
     }
 
     #[\Override]
@@ -124,9 +125,12 @@ class LootAndOrderApplicationStatusForm extends AbstractFormBuilderForm
     {
         parent::assignVariables();
 
-        $issued = WCF::getSession()->getVar(ApplicationService::SESSION_ISSUED) === $this->application->applicationID;
-        if ($issued) {
+        // gerade ausgestellter Link: nur dieses eine Mal
+        $issued = WCF::getSession()->getVar(ApplicationService::SESSION_ISSUED);
+        $issuedLink = '';
+        if (\is_array($issued) && $issued['applicationID'] === $this->application->applicationID) {
             WCF::getSession()->unregister(ApplicationService::SESSION_ISSUED);
+            $issuedLink = LinkHandler::getInstance()->getControllerLink(self::class, ['key' => $issued['token']]);
         }
 
         $messageList = new ApplicationMessageList($this->application->applicationID);
@@ -135,12 +139,12 @@ class LootAndOrderApplicationStatusForm extends AbstractFormBuilderForm
         WCF::getTPL()->assign([
             'application' => $this->application,
             'messages' => $messageList->getObjects(),
-            'issued' => $issued && $this->key !== '',
-            'statusLink' => $this->getOwnLink(),
-            'key' => $this->key,
+            'issuedLink' => $issuedLink,
+            // Wartezeit nach dem Zurückziehen einer abgelehnten Bewerbung (F4, ab 0.4.0)
+            'reapplyTime' => $this->application->getReapplyTime(),
             'withdrawAction' => LinkHandler::getInstance()->getControllerLink(LootAndOrderApplicationWithdrawAction::class),
-            // Übernahme ins Benutzerkonto (E13): nur über den geheimen Link
-            'canClaim' => $this->key !== '' && $this->application->canBeClaimed(),
+            // Übernahme ins Benutzerkonto (E13): nur ohne Konto, also nur über den geheimen Link erreichbar
+            'canClaim' => $this->application->canBeClaimed(),
             'claimAction' => LinkHandler::getInstance()->getControllerLink(LootAndOrderApplicationClaimAction::class),
             'registerDisabled' => (bool)\REGISTER_DISABLED,
             // ab 0.3.0: „Konto mit Battle.net anlegen“ (Roster 0.16.0, Option „Anmeldung mit Battle.net erlauben“)
@@ -148,11 +152,8 @@ class LootAndOrderApplicationStatusForm extends AbstractFormBuilderForm
         ] + ApplicationArmory::getTemplateVariables($this->application));
     }
 
-    private function getOwnLink(): string
+    private function getStatusLink(Application $application): string
     {
-        return LinkHandler::getInstance()->getControllerLink(
-            self::class,
-            $this->key !== '' ? ['key' => $this->key] : []
-        );
+        return LinkHandler::getInstance()->getControllerLink(self::class, ['id' => $application->applicationID]);
     }
 }

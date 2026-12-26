@@ -8,6 +8,7 @@ use wcf\data\lootandorder\application\log\ApplicationLogEntry;
 use wcf\data\user\UserProfile;
 use wcf\system\cache\runtime\UserProfileRuntimeCache;
 use wcf\system\comment\CommentHandler;
+use wcf\system\database\util\PreparedStatementConditionBuilder;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\user\notification\object\LootAndOrderApplicationUserNotificationObject;
 use wcf\system\user\notification\UserNotificationHandler;
@@ -29,7 +30,7 @@ final class ApplicationService
     /**
      * Ereignisse aus userNotificationEvent.xml (Abgleich im Build).
      */
-    public const NOTIFICATION_EVENTS = ['application', 'reply', 'claimed'];
+    public const NOTIFICATION_EVENTS = ['application', 'reply', 'claimed', 'comment'];
 
     public const FLOOD_CONTROL_APPLICATION = 'de.pf90.lootandorder.application';
 
@@ -41,7 +42,8 @@ final class ApplicationService
     public const SESSION_SELECTION = 'de.pf90.lootandorder.applications.selection';
 
     /**
-     * Bewerbung, deren Link gerade (neu) ausgestellt wurde; die Statusseite zeigt dann den Hinweis zum Aufbewahren.
+     * Gerade (neu) ausgestellter Link: applicationID und token. Die Statusseite zeigt ihn einmal an und entfernt ihn
+     * dabei aus der Sitzung (ab 0.4.0; bis 0.3.1 stand der Schlüssel in der Adresse).
      */
     public const SESSION_ISSUED = 'de.pf90.lootandorder.applications.issued';
 
@@ -212,30 +214,166 @@ final class ApplicationService
         }
     }
 
-    public static function changeStatus(Application $application, string $status): void
+    /**
+     * Stellt nach Absenden oder erneuter Battle.net-Anmeldung den Zugriff her, ohne den Link in eine Adresse zu schreiben.
+     */
+    public static function issueAccess(int $applicationID, #[\SensitiveParameter] string $token): void
+    {
+        // neu laden: gemerkt wird der Hash des neuen Links
+        ApplicationAccess::grant(new Application($applicationID));
+        WCF::getSession()->register(self::SESSION_ISSUED, ['applicationID' => $applicationID, 'token' => $token]);
+    }
+
+    /**
+     * Interner Kommentar oder Antwort darauf (K11, ab 0.4.0): zählt als Aktivität (Löschfrist offener Bewerbungen) und
+     * benachrichtigt die Gilde außer der Person, die ihn schreibt.
+     */
+    public static function commentAdded(Application $application): void
+    {
+        (new ApplicationEditor($application))->update(['lastActivity' => \TIME_NOW]);
+        self::notify('comment', $application, authorID: WCF::getUser()->userID ?: null);
+    }
+
+    /**
+     * Wechselt den Status nur, wenn er noch dem in `$application` entspricht (K9, ab 0.4.0). false, wenn ihn inzwischen
+     * jemand geändert hat; dann ändert sich nichts.
+     */
+    public static function changeStatus(Application $application, string $status): bool
     {
         if (!ApplicationRules::canChangeStatus($application->status, $status)) {
             throw new \InvalidArgumentException("invalid status change to '{$status}'");
         }
 
-        (new ApplicationEditor($application))->update([
-            'status' => $status,
-            'decisionTime' => $status === ApplicationRules::STATUS_REVIEW ? 0 : \TIME_NOW,
-            'lastActivity' => \TIME_NOW,
+        $sql = "UPDATE  wcf1_lootandorder_application
+                SET     status = ?,
+                        decisionTime = ?,
+                        lastActivity = ?
+                WHERE   applicationID = ?
+                    AND status = ?";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute([
+            $status,
+            $status === ApplicationRules::STATUS_REVIEW ? 0 : \TIME_NOW,
+            \TIME_NOW,
+            $application->applicationID,
+            $application->status,
         ]);
+        if ($statement->getAffectedRows() !== 1) {
+            return false;
+        }
         self::log($application, $status, false);
+
+        return true;
     }
 
     /**
-     * Löscht Bewerbungen samt Nachrichten und Verlauf (Fremdschlüssel), internen Kommentaren und Benachrichtigungen.
+     * Letzter Statuswechsel im Verlauf (für den Hinweis bei gleichzeitigen Entscheidungen).
+     */
+    public static function getLastStatusChange(int $applicationID): ?ApplicationLogEntry
+    {
+        $conditions = new PreparedStatementConditionBuilder();
+        $conditions->add('applicationID = ?', [$applicationID]);
+        $conditions->add('action IN (?)', [[
+            ApplicationLogEntry::ACTION_REVIEW,
+            ApplicationLogEntry::ACTION_ACCEPTED,
+            ApplicationLogEntry::ACTION_REJECTED,
+        ]]);
+        $sql = "SELECT      *
+                FROM        wcf1_lootandorder_application_log
+                {$conditions}
+                ORDER BY    logID DESC";
+        $statement = WCF::getDB()->prepare($sql, 1);
+        $statement->execute($conditions->getParameters());
+
+        return $statement->fetchObject(ApplicationLogEntry::class) ?: null;
+    }
+
+    /**
+     * Zeitpunkt, ab dem sich dieses Battle.net-Konto wieder bewerben kann; 0 ohne Wartezeit (F4, ab 0.4.0).
+     */
+    public static function getReapplyTime(string $accountHash): int
+    {
+        $sql = "SELECT  rejectedTime
+                FROM    wcf1_lootandorder_application_block
+                WHERE   accountHash = ?";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute([$accountHash]);
+
+        return ApplicationRules::reapplyTime((int)$statement->fetchSingleColumn(), \TIME_NOW);
+    }
+
+    /**
+     * Hält fest, wer eine Bewerbung gelöscht hat (K11, ab 0.4.0): Nummer, letzter Status, Person und Zeit, keine Inhalte.
+     */
+    public static function logDeletion(Application $application): void
+    {
+        $sql = "INSERT INTO wcf1_lootandorder_application_deletion
+                            (applicationID, status, userID, username, time)
+                VALUES      (?, ?, ?, ?, ?)";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute([
+            $application->applicationID,
+            $application->status,
+            WCF::getUser()->userID ?: null,
+            WCF::getUser()->username,
+            \TIME_NOW,
+        ]);
+    }
+
+    /**
+     * Löschungen durch die Gilde, neueste zuerst.
+     *
+     * @return list<array{applicationID: int, status: string, userID: ?int, username: string, time: int}>
+     */
+    public static function getDeletions(): array
+    {
+        $sql = "SELECT      applicationID, status, userID, username, time
+                FROM        wcf1_lootandorder_application_deletion
+                ORDER BY    deletionID DESC";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute();
+
+        return $statement->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
+    public static function deleteExpiredRecords(int $time): void
+    {
+        $sql = "DELETE FROM wcf1_lootandorder_application_block
+                WHERE       rejectedTime <= ?";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute([$time - ApplicationRules::REAPPLY_AFTER]);
+
+        $sql = "DELETE FROM wcf1_lootandorder_application_deletion
+                WHERE       time < ?";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute([$time - ApplicationRules::KEEP_DELETIONS]);
+    }
+
+    /**
+     * Löscht Bewerbungen samt Nachrichten und Verlauf (Fremdschlüssel), internen Kommentaren und Benachrichtigungen. Von
+     * abgelehnten bleiben bis zum Ende der Wartezeit Konto-Hash und Zeitpunkt der Ablehnung (F4, ab 0.4.0).
      *
      * @param list<int> $applicationIDs
      */
-    public static function delete(array $applicationIDs): int
+    public static function delete(array $applicationIDs, int $time = \TIME_NOW): int
     {
         if ($applicationIDs === []) {
             return 0;
         }
+
+        // vor dem Löschen und in einem Schritt aus der Datenbank: Der Status kann sich seit dem Laden geändert haben
+        $conditions = new PreparedStatementConditionBuilder();
+        $conditions->add('applicationID IN (?)', [$applicationIDs]);
+        $conditions->add('status = ?', [ApplicationRules::STATUS_REJECTED]);
+        $conditions->add('decisionTime > ?', [$time - ApplicationRules::REAPPLY_AFTER]);
+        $sql = "INSERT INTO wcf1_lootandorder_application_block
+                            (accountHash, rejectedTime)
+                SELECT      accountHash, decisionTime
+                FROM        wcf1_lootandorder_application
+                {$conditions}
+                ON DUPLICATE KEY UPDATE rejectedTime = VALUES(rejectedTime)";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute($conditions->getParameters());
 
         CommentHandler::getInstance()->deleteObjects(self::COMMENT_OBJECT_TYPE, $applicationIDs);
         UserNotificationHandler::getInstance()->removeNotifications(self::NOTIFICATION_OBJECT_TYPE, $applicationIDs);
@@ -265,8 +403,12 @@ final class ApplicationService
      * Benachrichtigung an alle mit dem Recht „Kann Bewerbungen sehen“ außer dem Auslöser; Abschaltung je Ereignis in
      * den Benachrichtigungseinstellungen des Core.
      */
-    public static function notify(string $eventName, Application $application, array $additionalData = []): void
-    {
+    public static function notify(
+        string $eventName,
+        Application $application,
+        array $additionalData = [],
+        ?int $authorID = null
+    ): void {
         $recipientIDs = self::getRecipientIDs();
         if ($recipientIDs === []) {
             return;
@@ -275,7 +417,7 @@ final class ApplicationService
         UserNotificationHandler::getInstance()->fireEvent(
             $eventName,
             self::NOTIFICATION_OBJECT_TYPE,
-            new LootAndOrderApplicationUserNotificationObject($application),
+            new LootAndOrderApplicationUserNotificationObject($application, $authorID),
             $recipientIDs,
             $additionalData,
             $application->applicationID

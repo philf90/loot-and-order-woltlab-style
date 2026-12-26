@@ -4,11 +4,15 @@
 	<woltlab-core-notice type="warning">{lang}wcf.lootandorder.application.noCharacters{/lang}</woltlab-core-notice>
 {/if}
 
+{if $guildMemberOptions}
+	{include file='__lootAndOrderApplicationGuildMembers'}
+{/if}
+
 {if $ownApplication}
 	<woltlab-core-notice type="info">{lang}wcf.lootandorder.application.ownApplication{/lang} <a href="{link controller='LootAndOrderApplicationStatus'}{/link}">{lang}wcf.lootandorder.application.ownApplication.link{/lang}</a></woltlab-core-notice>
 {/if}
 
-<section class="section">
+<section class="section lootAndOrderApplicationApply">
 	<header class="sectionHeader">
 		<h2 class="sectionTitle">{lang}wcf.lootandorder.application.apply.title{/lang}</h2>
 	</header>

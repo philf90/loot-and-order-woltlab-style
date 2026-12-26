@@ -8,7 +8,8 @@ Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster
 Stand: **0.21.0 (Etappe 3: Unvollständige Antworten von Blizzard löschen nichts mehr, Anmeldung ohne Charakterliste,
 Austritt nach sechs Stunden, saubere Deinstallation) gebaut und lokal getestet (2026-12-25; Abschnitte „Versionshinweise
 0.21.0“ und „Tests 0.21.0“), auf der Testinstanz installiert (Abschnitt „0.21.0 auf der Testinstanz“), abgenommen am
-2026-12-25, veröffentlicht mit dem Merge nach `main`.** Davor: **0.20.1 (Etappe 1: Token nicht mehr im Fehlerprotokoll, Text zur Deinstallation) gebaut und lokal getestet
+2026-12-25, veröffentlicht (PR #67, `releases/roster/0.21.0/`, Tag `roster-v0.21.0`) und am selben Tag auf der Zielseite
+installiert (Abschnitt „0.21.0 auf der Zielseite“).** Davor: **0.20.1 (Etappe 1: Token nicht mehr im Fehlerprotokoll, Text zur Deinstallation) gebaut und lokal getestet
 (2026-12-25; Abschnitte „Versionshinweise 0.20.1“ und „Tests 0.20.1“) und auf der Testinstanz
 installiert (Abschnitt „0.20.1 auf der Testinstanz“); abgenommen am 2026-12-25; veröffentlicht mit dem Merge
 nach `main`; am selben Tag auf der Zielseite installiert (Abschnitt „0.20.1 auf der Zielseite“).** Davor: **0.20.0 (offizielle Symbole der Spezialisierungen überall, wo die Spezialisierung als Text steht; Wunsch des
@@ -230,6 +231,28 @@ aufgetreten, sie sind nur lokal belegt.
 - Keine Option geändert; Wartungsmodus nicht berührt.
 - **Nicht geprüft:** „Meine Charaktere“, Raid-Aufstellung (keine Termine), englische Anzeige.
 
+## 0.21.0 auf der Zielseite (2026-12-25)
+
+Freigabe des Inhabers (2026-12-25, wörtlich): „Danach Roster 0.21.0 auf der Zielseite installieren, Etappe 4 freigegeben“.
+Konto `lao_bot`, `LO_POST_GAP_MS=20000`. Archiv aus `releases/roster/0.21.0/`, `sha256sum -c` OK, SHA-256 `05e0cd4b…` = auf
+der Testinstanz abgenommenes Archiv.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 21:22:18 | Vorher, nach der Anmeldung nur GET | Roster 0.20.1 (13), Core 6.2.10; „Link zu den Regeln“ ist eingetragen |
+| 21:24:41–21:27:00 | Update Paket 13: 0.20.1 → 0.21.0 | `step=success`, alle POST 200, 0 Seitenfehler |
+| 21:27:20 | Nachkontrolle, nach der Anmeldung nur GET | Startseite, Roster, Bewerbung, Artikel, Forum und Kalender 200; 0 Skript- und HTTP-Fehler; als Gast (iPhone 13) Bewerbungsseite ohne Überbreite |
+| 21:28:22 | ACP-Übersicht | 14 Zeilen, keine ruhende Zuordnung, kein Knopf „Austritte bestätigen“; kein neuer Eintrag im Fehlerprotokoll |
+
+- **Erster Gildenabgleich mit 0.21.0:** 22:24:10 UTC „Abgleich erfolgreich“, 7 Mitglieder, 14 Zeilen, Gildengruppe unverändert,
+  keine ruhende Zuordnung; Charakter-, Armory-, Rezept- und Bewerbungs-Cronjob „Erfolgreich“; kein neuer Protokolleintrag.
+- Vorher keine eigene Sicherung angelegt; das Skript kann das nicht. Keine Option geändert.
+- **Nebenbefund (älter als 0.21.0):** Die Übersicht meldete „5 Armory-Einträge … älter als 30 Tage gelöscht“ (Testinstanz: 3).
+  Ein erfolgloser Abruf wird mit `lastFetch` 0 gespeichert, und `CharacterArmory::deleteExpired()` hält das für veraltet
+  (lokal nachgestellt: 1 von 1 gelöscht). Vorhandene Armory-Daten gehen dadurch nicht verloren, aber die Meldung stimmt
+  nicht, und die Wartezeit von sechs Stunden nach „nicht gefunden“ entfällt. Der Lauf um 22:24:10 UTC
+  passt dazu: 5 Charaktere „nicht gefunden“, 5 Einträge gelöscht. Nicht behoben; Vorschlag: mit Etappe 5.
+
 ## 0.20.1 auf der Zielseite (2026-12-25)
 
 Freigabe des Inhabers (2026-12-25, wörtlich): „Etappe 3 freigegeben, Installation auf der Zielseite auch“. Konto
@@ -246,7 +269,7 @@ Freigabe des Inhabers (2026-12-25, wörtlich): „Etappe 3 freigegeben, Installa
 - Gilden-, Armory-, Rezept- und Bewerbungs-Cronjob liefen um 20:00:07 UTC „Erfolgreich“, also noch vor den Updates.
 - Fehlerprotokoll im ACP: eine Datei vom 2026-12-24 mit einem Eintrag (`Undefined constant "LOOTANDORDER_WINTER_ENABLE"`,
   Winter-Paket), kein Eintrag zu Blizzard. Alte Einträge mit Token gibt es dort also nicht, zu löschen ist nichts.
-- **Vom Inhaber einzutragen:** Link zu den Regeln (Forum 5 „Gildeninfo & Regeln“). Bis dahin steht am Häkchen kein Link.
+- Link zu den Regeln (Forum 5 „Gildeninfo & Regeln“): seit 2026-12-25 eingetragen (nachgesehen 21:22 UTC).
 - Wartungsmodus und Optionen nicht berührt. Vorher keine eigene Sicherung angelegt; das Skript kann das nicht.
 
 ## 0.21.0 auf der Testinstanz (2026-12-25)

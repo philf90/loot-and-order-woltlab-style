@@ -57,6 +57,22 @@ final class ApplicationRules
 
     public const DELETE_CLAIMED_AFTER = 30 * self::DAY;
 
+    /**
+     * Wartezeit nach einer Ablehnung bis zur nächsten Bewerbung (F4, ab 0.4.0); auch, wenn die abgelehnte Bewerbung
+     * vorher zurückgezogen oder gelöscht wurde.
+     */
+    public const REAPPLY_AFTER = 30 * self::DAY;
+
+    /**
+     * Aufbewahrung der Einträge über Löschungen durch die Gilde (K11, ab 0.4.0).
+     */
+    public const KEEP_DELETIONS = 90 * self::DAY;
+
+    /**
+     * So lange nach dem Absenden meldet die Seite „Armory wird abgerufen“; danach hat der stündliche Cronjob es versucht.
+     */
+    public const ARMORY_PENDING_TIME = 3600;
+
     public const REFRESH_AGE = 7 * self::DAY;
 
     public const RETRY_AFTER = self::DAY;
@@ -155,6 +171,37 @@ final class ApplicationRules
             self::STATUS_ACCEPTED => $application['decisionTime'] < $now - self::DELETE_ACCEPTED_AFTER,
             default => $application['lastActivity'] < $now - self::DELETE_INACTIVE_AFTER,
         };
+    }
+
+    /**
+     * Trennt Charaktere, die laut Roster schon in der Gilde sind, von der Auswahl (ab 0.4.1).
+     *
+     * @param list<array> $characters
+     * @param list<int> $guildCharacterIDs Blizzard-Charakter-IDs
+     * @return array{0: list<array>, 1: list<array>} wählbare Charaktere und die der Gilde (bis 0.4.1 nur deren Namen)
+     */
+    public static function splitGuildMembers(array $characters, array $guildCharacterIDs): array
+    {
+        $available = $members = [];
+        foreach ($characters as $character) {
+            if (\in_array((int)$character['blizzardCharacterID'], $guildCharacterIDs, true)) {
+                $members[] = $character;
+            } else {
+                $available[] = $character;
+            }
+        }
+
+        return [$available, $members];
+    }
+
+    /**
+     * Zeitpunkt, ab dem nach einer Ablehnung eine neue Bewerbung möglich ist; 0, wenn schon möglich (F4).
+     */
+    public static function reapplyTime(int $rejectedTime, int $now): int
+    {
+        $time = $rejectedTime + self::REAPPLY_AFTER;
+
+        return $rejectedTime > 0 && $time > $now ? $time : 0;
     }
 
     /**
