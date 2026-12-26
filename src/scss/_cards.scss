@@ -1,0 +1,166 @@
+// ---------------------------------------------------------------------------
+// Tabellen als Karten bis 768 px (Stil 1.1.0, Etappe 8: S1, K26; Entwurf vom Inhaber freigegeben 2026-12-26).
+// Gilt nur für Tabellen, deren Spalten die Pakete dafür kennzeichnen (Roster ab 0.24.0, Bewerbungen ab 0.6.0:
+// LootAndOrderCardColumnRenderer): Klasse lootAndOrderCard__column--<lage> an Kopf- und Datenzelle, vor dem Wert eine
+// leere Markierung .lootAndOrderCard__label mit der Beschriftung in data-label; leere Felder ohne Markierung.
+// Core: style/ui/gridView.scss (Zeilen auch beim Nachladen gleich, shared_gridViewRows.tpl). Browser ohne :has()
+// behalten die Tabelle mit seitlichem Scrollen.
+// Reihenfolge auf der Karte: Titel, daneben „aside“, Umbruch, „inline“/„block“, dann die Felder in Spaltenreihenfolge.
+// ---------------------------------------------------------------------------
+
+$lo-card-label-width: 122px;
+
+@include screen-sm-down {
+	.gridView__tableContainer:has(.lootAndOrderCard__column) {
+		overflow: visible;
+
+		.gridView__table:not([hidden]),
+		thead,
+		tbody {
+			border: 0;
+			display: block;
+		}
+
+		// Spaltenköpfe werden zur Sortierleiste; der Core hängt die Sortierung an diese Elemente
+		.gridView__headerRow {
+			align-items: center;
+			display: flex;
+			flex-wrap: wrap;
+			gap: 8px;
+			padding: 12px 0 14px;
+
+			&::before {
+				color: var(--wcfContentDimmedText);
+				content: "Sort by:";
+
+				@include wcfFontSmall;
+			}
+
+			&:lang(de)::before {
+				content: "Sortieren:";
+			}
+		}
+
+		.gridView__headerColumn {
+			background: none;
+			border: 1px solid var(--wcfContentBorder);
+			border-radius: 4px;
+			box-shadow: none;
+			font-weight: 400;
+			line-height: 30px;
+			min-height: 32px;
+			overflow: visible;
+			padding: 0 10px;
+			width: auto;
+
+			@include wcfFontSmall;
+
+			&:not([data-sortable="1"]) {
+				display: none;
+			}
+
+			&.active {
+				border-color: $lo-gold;
+				font-weight: 600;
+			}
+		}
+
+		.gridView__row {
+			align-items: center;
+			background-color: var(--wcfContentContainerBackground);
+			border: 1px solid var(--wcfContentBorder);
+			border-radius: 4px;
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px 14px;
+			margin-bottom: 10px;
+			padding: 14px;
+			position: relative;
+
+			// Umbruch nach Titel und „aside“; gleicht den eigenen Zeilenabstand aus
+			&::before {
+				content: "";
+				flex: 0 0 100%;
+				margin-top: -6px;
+				order: 3;
+			}
+		}
+
+		// nur Datenzellen (td): Der Core gibt die Klassen einer Spalte auch dem Spaltenkopf
+		td.gridView__column {
+			background: none;
+			box-shadow: none;
+			display: block;
+			flex: 0 0 100%;
+			max-width: 100%;
+			min-width: 0;
+			order: 5;
+			overflow: visible;
+			padding: 0;
+			text-align: left;
+			white-space: normal;
+			width: auto;
+		}
+
+		td.gridView__column--title {
+			flex: 1 1 0;
+			font-size: 17px;
+			order: 1;
+			overflow-wrap: anywhere;
+		}
+
+		td.lootAndOrderCard__column--aside {
+			align-self: flex-start;
+			flex: 0 0 auto;
+			order: 2;
+			padding-top: 2px;
+			text-align: right;
+		}
+
+		td.lootAndOrderCard__column--inline {
+			flex: 0 0 auto;
+			order: 4;
+		}
+
+		td.lootAndOrderCard__column--block {
+			order: 4;
+		}
+
+		td.lootAndOrderCard__column--hidden,
+		td.lootAndOrderCard__column:not(:has(.lootAndOrderCard__label)) {
+			display: none;
+		}
+
+		// Beschriftung links, Wert eingerückt; absolut statt als Flex-Element, weil der Wert aus Text und mehreren
+		// Elementen besteht oder ganz in einem Zeilenverweis steckt
+		td.lootAndOrderCard__column--field {
+			min-height: 24px;
+			padding-left: $lo-card-label-width;
+			position: relative;
+
+			.lootAndOrderCard__label::before {
+				color: var(--wcfContentDimmedText);
+				content: attr(data-label);
+				left: 0;
+				line-height: 24px;
+				position: absolute;
+				top: 0;
+				white-space: nowrap;
+
+				@include wcfFontSmall;
+			}
+		}
+
+		// Links mindestens 24 px hoch (WCAG 2.5.8)
+		td a:not(.gridView__rowLink):not(.badge) {
+			display: inline-block;
+			line-height: 24px;
+			min-height: 24px;
+		}
+	}
+
+	// Seitenauswahl unter der Liste statt schwebend über den Karten
+	.gridView__tableContainer:has(.lootAndOrderCard__column) ~ .gridView__footer {
+		position: static;
+	}
+}

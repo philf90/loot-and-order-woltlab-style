@@ -1,13 +1,15 @@
 # Versionshinweise – Loot & Order – Horde Edition
 
-## 1.1.0 (2026-12-26) – Druck, Kontrastmodus, reduzierte Bewegung
+## 1.1.0 (2026-12-26) – Karten auf dem Handy, Druck, Kontrastmodus, reduzierte Bewegung
 
-Stand: lokal gebaut und geprüft (Etappe 8, Befunde K24 und K25; Freigabe des Inhabers 2026-12-26: „Wenn Installation
-erfolgreich, Etappe 8 freigegeben“). Nicht auf der Testinstanz, nicht veröffentlicht. Die Kartenansicht der Tabellen auf dem Handy
-(S1, K26) gehört ebenfalls zu 1.1.0, ist aber noch nicht enthalten: Der Entwurf wartet auf die Freigabe des Inhabers.
-Größen und Prüfsummen folgen mit dem endgültigen Build.
+Stand: lokal gebaut und geprüft (Etappe 8, Befunde S1, K24, K25, K26; Freigabe des Inhabers 2026-12-26: „Wenn Installation
+erfolgreich, Etappe 8 freigegeben“; Entwurf der Karten freigegeben am selben Tag mit „Ja“). Nicht auf der Testinstanz, nicht
+veröffentlicht.
 
-- **Neu:** `src/scss/_media.scss`, letztes Partial. Fünf Media-Blöcke, keine Regel außerhalb.
+- **Neu:** `src/scss/_cards.scss` und `src/scss/_media.scss`, die letzten beiden Partials. Alle neuen Regeln stehen in Media-Blöcken.
+- **Tabellen als Karten bis 768 px:** gilt nur für Tabellen, deren Spalten ein Paket dafür kennzeichnet (Roster ab 0.24.0,
+  Bewerbungen ab 0.6.0). Die Spaltenköpfe werden zur Sortierleiste, leere Felder entfallen, die Seitenauswahl steht unter der Liste.
+  Ohne die neuen Pakete bleibt die bisherige Tabelle; Browser ohne `:has()` behalten sie ebenfalls.
 - **Druck:** Mindestbreite 1000 px des Core aufgehoben (A4 mit 10 mm Rand: 718 px), Rahmenbilder entfernt, Boxrahmen 1 px, Tabellen
   brechen zwischen Wörtern um, Filterleiste und Seitenauswahl entfallen.
 - **Kontrastmodus** (`forced-colors`): keine Hintergrund- und Rahmenbilder, Rahmen 1 px, Schaltflächen mit Kontur, aktiver Reiter
@@ -17,22 +19,30 @@ Größen und Prüfsummen folgen mit dem endgültigen Build.
 - **Reduzierte Bewegung** (`prefers-reduced-motion`): Übergänge und Animationen enden nach 0,01 ms.
 - **Update-Weg:** aus `1.*` und `0.*` (unverändert).
 
+| Datei | Größe | SHA-256 |
+|---|---|---|
+| `de.pf90.lootandorder.style_v1.1.0.tar.gz` (Paket, empfohlen) | 2 158 683 Byte | `ae07b1ced3844481bdd4f21ccbf93d3afbb4d28db9dd6b0511b1d5cdaee34f46` |
+| `de.pf90.lootandorder.style_v1.1.0_import.tgz` (nur Stil, ohne Cinzel) | 2 106 631 Byte | `8d9d1080183133c3be5fd85570b5af6cc68a7991a121ee3e13dd395963de6b34` |
+
 Getestet (2026-12-26, lokal, Update 1.0.6 → 1.1.0):
 
 - **Normale Ansicht unverändert:** Das Kompilat 1.1.0 beginnt zeichengleich mit dem Kompilat aus `main` (103 522 Zeichen, bis auf die
-  Versionsangabe), danach folgen nur die fünf Media-Blöcke. Kontrastpaare 211/0.
+  Versionsangabe), danach folgen nur die neuen Media-Blöcke. Kontrastpaare 211/0.
 - **Messung vorher → nachher:**
 
   | Prüfung | 1.0.6 | 1.1.0 |
   |---|---|---|
   | Druck, 5 Seiten: Elemente rechts außerhalb | 50–393 je Seite | 0 |
   | Kontrastmodus, 14 Seiten: Schmuck- und Rahmenbilder | 9–39 je Seite | 0 |
+  | Handy, 390 px: Spalten rechts außerhalb (Rezepte, Roster, Berufe, Bewerbungen) | 4, 5, 2, 4 | 0 |
   | Reduzierte Bewegung, 14 Seiten: bewegte Elemente | 3–15 je Seite | 0 |
 
 - **Dauerhafter Test:** `tests/style/media-local.cjs` (26/26), Gruppe `style-media` in `scripts/ci/integration-test.sh`. Gegenprobe
   mit Stil 1.0.6: 23 von 26 Prüfungen schlagen fehl.
+- **Karten:** `tests/style/cards-local.cjs` (42/42), Gruppe `style-cards`: vier Tabellen bei 320, 390, 768 und 769 px, Sortieren mit
+  Finger und Tastatur, Filter ohne Treffer, Blättern, Englisch; die Tabelle am PC ist mit und ohne die neuen Markierungen
+  deckungsgleich.
 - **Offen:**
-  - Auf der Charakterseite kürzt das Roster-Paket Gegenstandsnamen im Druck („Südmeerto…“); vorgesehen für Roster 0.24.0.
   - Der Schneefall des Winter-Pakets bleibt im Kontrastmodus sichtbar (nur im Kopfbereich, abschaltbar).
   - Echter Windows-Kontrastmodus und echter Drucker nicht geprüft (Chromium-Nachbildung, PDF).
 

@@ -195,6 +195,17 @@
 	padding: 0;
 }
 
+/* ab 0.24.0: mindestens 24 px hoch, damit die Namen gut zu treffen sind (WCAG 2.5.8; vorher 19 px) */
+.lootAndOrderRecipe__knownBy a,
+.lootAndOrderRecipe__knownByMore > summary {
+	line-height: 24px;
+	min-height: 24px;
+}
+
+.lootAndOrderRecipe__knownBy a {
+	display: inline-block;
+}
+
 /* ab 0.11.2: „und N weitere“ unter den ersten drei Namen, klappt die übrigen auf */
 .lootAndOrderRecipe__knownByMore > summary {
 	color: var(--wcfContentDimmedText);

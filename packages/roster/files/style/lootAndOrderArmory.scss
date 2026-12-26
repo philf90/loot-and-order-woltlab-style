@@ -482,3 +482,12 @@ $lootAndOrderArmoryQualities: (
 		min-width: 0;
 	}
 }
+
+/* Druck (ab 0.24.0): Namen und Plätze ausschreiben statt kürzen, auf Papier gibt es keinen Tooltip */
+@media print {
+	.lootAndOrderArmory__itemName,
+	.lootAndOrderArmory__slotName {
+		overflow: visible;
+		white-space: normal;
+	}
+}

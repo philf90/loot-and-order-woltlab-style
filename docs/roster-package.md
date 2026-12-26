@@ -5,7 +5,8 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.23.0 (Etappe 7: Export persönlicher Daten, Zusammenführen von Konten) gebaut und lokal getestet (2026-12-26; Abschnitte
+Stand: **0.24.0 (Etappe 8: Karten auf dem Handy, größere Namenslinks, Druck) gebaut und lokal getestet (2026-12-26; Abschnitt
+„Versionshinweise 0.24.0“); nicht auf der Testinstanz, nicht veröffentlicht.** Davor: **0.23.0 (Etappe 7: Export persönlicher Daten, Zusammenführen von Konten) gebaut und lokal getestet (2026-12-26; Abschnitte
 „Versionshinweise 0.23.0“ und „Tests Etappe 7“) und auf der Testinstanz installiert (Abschnitt „Etappe 7 auf der
 Testinstanz“); abgenommen am 2026-12-26 („Etappe 7 abgenommen, PR öffnen, mergen und auf Zielseite installieren“), veröffentlicht (PR #71,
 Release-Commit `3ed1f61`, Tag `roster-v0.23.0`) und am selben Tag auf der Zielseite installiert (Abschnitt „Etappe 7 auf der Zielseite“).** Davor: **0.22.0 (Etappe 5: Kennwort vor dem Verknüpfen, Benachrichtigung, Rückfrage beim Trennen; ein fehlerhafter
@@ -1108,6 +1109,18 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.24.0 (2026-12-26)
+
+Etappe 8 (`docs/guild-plugins-open-items.md` O10), Entwurf der Karten vom Inhaber freigegeben am 2026-12-26 („Ja“).
+
+- **Karten auf dem Handy (S1):** Gilden-Roster, Berufe, Rezepte und „Rezepte von <Charakter>“ kennzeichnen ihre Spalten für die
+  Kartenansicht des Stils ab 1.1.0 (`TLootAndOrderCardColumns`, `LootAndOrderCardColumnRenderer`). Ohne diesen Stil ändert sich nichts.
+  Auf der Rezeptkarte entfällt „Anzahl“; danach sortieren geht weiter.
+- **Namen unter „Bekannt bei“ (K26):** 24 statt 19 px hoch, auch am PC.
+- **Druck der Charakterseite:** Gegenstandsnamen werden ausgeschrieben statt gekürzt.
+- Paket 199 324 Byte, SHA-256 `8a641b45445a48f8763f44c68727c9decd3234db0c416dc68d10b0923e8a56cc`.
+- Tests: `docs/release-notes.md` „1.1.0“.
 
 ## Versionshinweise 0.23.0 (2026-12-26)
 

@@ -8,8 +8,10 @@ use wcf\data\lootandorder\application\ApplicationList;
 use wcf\page\LootAndOrderApplicationDetailPage;
 use wcf\system\gridView\AbstractGridView;
 use wcf\system\gridView\GridViewColumn;
+use wcf\system\gridView\TLootAndOrderCardColumns;
 use wcf\system\gridView\GridViewRowLink;
 use wcf\system\gridView\renderer\DefaultColumnRenderer;
+use wcf\system\gridView\renderer\LootAndOrderCardColumnRenderer;
 use wcf\system\gridView\renderer\NumberColumnRenderer;
 use wcf\system\gridView\renderer\TimeColumnRenderer;
 use wcf\system\lootandorder\application\ApplicationRules;
@@ -27,6 +29,8 @@ use wcf\util\StringUtil;
  */
 final class LootAndOrderApplicationGridView extends AbstractGridView
 {
+    use TLootAndOrderCardColumns;
+
     private const ROWS_PER_PAGE = 50;
 
     public function __construct()
@@ -107,6 +111,15 @@ final class LootAndOrderApplicationGridView extends AbstractGridView
         ]);
 
         $this->addRowLink(new GridViewRowLink(LootAndOrderApplicationDetailPage::class));
+        // ab 0.6.0: Kartenansicht auf schmalen Bildschirmen (Stil ab 1.1.0)
+        $this->setCardColumns([
+            'status' => LootAndOrderCardColumnRenderer::ASIDE,
+            'time' => LootAndOrderCardColumnRenderer::FIELD,
+            'classID' => LootAndOrderCardColumnRenderer::FIELD,
+            'level' => LootAndOrderCardColumnRenderer::FIELD,
+            'roles' => LootAndOrderCardColumnRenderer::FIELD,
+            'lastActivity' => LootAndOrderCardColumnRenderer::FIELD,
+        ]);
         $this->setRowsPerPage(self::ROWS_PER_PAGE);
         $this->setDefaultSortField('lastActivity');
         $this->setDefaultSortOrder('DESC');
