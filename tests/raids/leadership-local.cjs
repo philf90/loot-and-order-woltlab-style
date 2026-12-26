@@ -217,6 +217,9 @@ const save = (page) => refreshed(page, () => dialogOf(page).locator('.dialog__co
   await leader.goto(eventUrl(DATE), { waitUntil: 'networkidle' });
   check('Niemand berechtigt: Hinweis statt „Mitglied eintragen“', (await leader.locator('[data-lootandorder-raid-edit][data-user-id="0"]').count()) === 0
     && /ab Stufe 70/.test(await text(leader.locator('.lootAndOrderRaidRoster__tools'))));
+  const gap = await leader.evaluate(() => document.querySelector('.lootAndOrderRaidRoster__tools').getBoundingClientRect().top
+    - document.querySelector('.lootAndOrderRaidRoster__closed').getBoundingClientRect().bottom);
+  check('Niemand berechtigt: Abstand des Hinweises zur Info-Box', gap >= 14, `${gap} px`);
   check('Niemand berechtigt: kein leerer Dialog', (await request(leader, editUrl(DATE, 0))).status === 404);
   sql('UPDATE wcf1_lootandorder_raid SET minLevel = 60 WHERE raidID = 1');
 

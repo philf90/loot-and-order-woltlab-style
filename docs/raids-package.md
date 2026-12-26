@@ -55,7 +55,9 @@ Stand (2026-12-14):
   Deinstallation ohne Fehlerseiten (s. „Versionshinweise 0.3.0“, „Tests 0.3.0“). Lokal getestet, auf der Testinstanz
   installiert (s. „0.3.0 auf der Testinstanz“). Nicht veröffentlicht.
 - **0.3.1** (2026-12-26): Hinweis statt leerem Dialog, wenn sich niemand eintragen lässt (s. „Versionshinweise 0.3.1“). Lokal
-  getestet, auf der Testinstanz installiert und am echten Kalender geprüft (s. „0.3.1 auf der Testinstanz“). Abnahme offen.
+  getestet, auf der Testinstanz installiert und am echten Kalender geprüft (s. „0.3.1 auf der Testinstanz“).
+- **0.3.2** (2026-12-26): Abstand zwischen Info-Box und Hinweis (s. „Versionshinweise 0.3.2“). Lokal gebaut und getestet.
+  Abnahme offen.
 
 ## Was das Paket tut
 
@@ -362,12 +364,21 @@ JS-Fehler.
 - Ob ein Gildenmitglied sich an einem Raid-Termin anmelden kann: Das Recht „Termine sehen“ hat die Gruppe; die
   Anmeldung selbst ist nicht ausprobiert.
 
+## Versionshinweise 0.3.2 (2026-12-26)
+
+- **Abstand:** Der Hinweis „Mitglieder lassen sich eintragen, sobald …“ klebte an der Info-Box darüber (Rückmeldung des Inhabers
+  mit Bildschirmfoto; gemessen 0 px). Jetzt 15 px. Alle 16 Kombinationen aus Info-Box, Knopf oder Hinweis, Warnbox und den
+  Breiten 390 und 1280 px gemessen: 14 bis 20 px.
+- Enthält alles aus 0.3.0 und 0.3.1, die nicht einzeln veröffentlicht werden.
+- Paket 50 776 Byte, SHA-256 `feeecad1e927d99e97db59e19e8b0aaf16afbb070586668cabc225ba617461df`.
+- Tests (lokal): `leadership-local.cjs` 42/42 (neu: Abstand), `raids-store` und `raids-install` grün.
+
 ## Versionshinweise 0.3.1 (2026-12-26)
 
 - **Kein leerer Dialog mehr:** Hat kein Mitglied einen verknüpften Gildencharakter ab der Mindeststufe, öffnete „Mitglied
   eintragen“ einen Dialog ohne Felder (auf der Testinstanz gesehen). Jetzt steht an der Stelle des Knopfs ein Hinweis mit dem
   Grund.
-- Enthält alles aus 0.3.0, das nicht einzeln veröffentlicht wird.
+- Enthält alles aus 0.3.0.
 - Paket 50 724 Byte, SHA-256 `824ffbc631a1a5bbb3852691dc972204e643bd6551493789788e2d61320b8f73`.
 - Tests (lokal): `leadership-local.cjs` 41/41, `raids`, `raids-store` und `raids-install` grün; Updates 0.2.1 → 0.3.1 und
   0.3.0 → 0.3.1 `step=success`, danach 41/41.
