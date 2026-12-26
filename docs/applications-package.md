@@ -9,7 +9,8 @@ Stand: **0.4.3 (Abstände, Armory-Hinweis unter Stufe 10) gebaut und lokal getes
 „Versionshinweise 0.4.3“ und „Tests 0.4.3“) und auf der Testinstanz installiert (Abschnitt „0.4.3 auf der
 Testinstanz“); vom Inhaber abgenommen am 2026-12-26 (Etappe 4); veröffentlicht am selben Tag
 (PR #68, `releases/applications/0.4.3/`, Tag `applications-v0.4.3`, SHA-256 wie getestet). 0.4.0 bis
-0.4.2 werden nicht einzeln veröffentlicht. Zielseite: noch 0.3.1.** Davor: **0.4.2 (Charaktere der Gilde im Hinweis als Liste mit Symbolen und Stufe) gebaut und lokal getestet (2026-12-26;
+0.4.2 werden nicht einzeln veröffentlicht. Auf der Zielseite installiert am 2026-12-26
+(Abschnitt „0.4.3 auf der Zielseite“).** Davor: **0.4.2 (Charaktere der Gilde im Hinweis als Liste mit Symbolen und Stufe) gebaut und lokal getestet (2026-12-26;
 Abschnitte „Versionshinweise 0.4.2“ und „Tests 0.4.2“) und auf der Testinstanz installiert
 (Abschnitt „0.4.2 auf der Testinstanz“); noch nicht abgenommen. 0.4.0 und 0.4.1 werden nicht
 einzeln veröffentlicht, 0.4.2 enthält alles daraus.** Davor: **0.4.1 (Rückmeldung des Inhabers zu 0.4.0: Charaktere der Gilde nicht mehr zur Auswahl, Abstand über dem Knopf)
@@ -53,6 +54,21 @@ Tag `applications-v0.2.2`)**; braucht Roster 0.8.4 (mit PR #11 veröffentlicht).
   anmelden“.
 - 0.4.3: Abstände auf Status- und Detailseite, richtiger Armory-Hinweis unter Stufe 10.
 - 0.4.2: Charaktere der Gilde im Hinweis als Liste mit Symbolen und Stufe; Platzhalter für Völker ohne Symbol.
+
+## 0.4.3 auf der Zielseite (2026-12-26)
+
+Freigabe des Inhabers (2026-12-26): „Ja“ auf die Frage, ob Bewerbungen 0.4.3 und Winter 0.1.3 auf der Zielseite installiert
+werden sollen. Archiv aus `releases/applications/0.4.3/`, Konto `lao_bot`, POST-Abstand 20 s. Keine Sicherung angelegt (dem
+Inhaber vorher mitgeteilt).
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 09:19:25 | Vorher, nur lesend | Core 6.2.10, Bewerbungen 0.3.1, 0 Bewerbungen, Regeln-Link gesetzt, Standardtext, Protokoll nur `2026-12-24.txt` |
+| 09:19:55–09:22:34 | Update Paket 14: 0.3.1 → 0.4.3 | `step=success`, 0 Seitenfehler |
+| 09:25–09:27 | Nachher, nur lesend, nach dem Winter-Update | 8 Seiten als Gast (iPhone 13 und 1440 px) alle 200, keine Überbreite, 0 Skriptfehler; Satz zur Wartezeit sichtbar, Abstand über dem Knopf 20 px; Bewerbungsliste und Löschprotokoll 200 und leer; Regeln-Link unverändert; keine neue Protokolldatei |
+
+Nicht geprüft: Anmeldung und Bewerbung auf der Zielseite (nur auf der Testinstanz mit echtem Konto); erster Lauf des
+Bewerbungs-Cronjobs mit 0.4.3 dort (letzter Lauf 09:19:38 UTC, noch mit 0.3.1, erfolgreich).
 
 ## 0.4.3 auf der Testinstanz (2026-12-26)
 
