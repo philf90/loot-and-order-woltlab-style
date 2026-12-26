@@ -3,9 +3,10 @@
 namespace wcf\system\event\listener;
 
 use wcf\data\user\avatar\StaticAvatar;
+use wcf\data\user\User;
 use wcf\data\user\UserProfile;
-use wcf\system\cache\runtime\UserProfileRuntimeCache;
 use wcf\system\lootandorder\CharacterRules;
+use wcf\system\WCF;
 
 /**
  * Standard-Avatar nach Klasse (Benutzeroption lootAndOrderClass).
@@ -21,6 +22,13 @@ use wcf\system\lootandorder\CharacterRules;
 final class LootAndOrderAvatarListener implements IParameterizedEventListener
 {
     private const PATH = 'images/lootandorder/avatars/';
+
+    /**
+     * Klassen aller Benutzer mit einer Angabe, je Anfrage höchstens einmal gelesen (storedClass()).
+     *
+     * @var ?array<int, string>
+     */
+    private static ?array $storedClasses = null;
 
     /**
      * @param UserProfile $eventObj
@@ -58,15 +66,34 @@ final class LootAndOrderAvatarListener implements IParameterizedEventListener
         $class = $profile->getUserOption('lootAndOrderClass');
 
         // Manche Listen laden nur einzelne Spalten der Benutzertabelle ohne Optionswerte (z. B. UserProfileVisitorList,
-        // UserFollowerList); getUserOption() liefert dann null (ein gespeicherter Wert ist mindestens „0“). In diesem
-        // Fall den Wert aus dem vollständigen Profil des Laufzeit-Caches lesen (UserProfileList mit Optionswerten).
-        if ($class === null) {
-            $full = UserProfileRuntimeCache::getInstance()->getObject($profile->userID);
-            if ($full !== null && $full !== $profile) {
-                $class = $full->getUserOption('lootAndOrderClass');
+        // UserFollowerList); getUserOption() liefert dann null (ein gespeicherter Wert ist mindestens „0“).
+        return (string)($class ?? self::storedClass((int)$profile->userID));
+    }
+
+    /**
+     * Klasse aus der Datenbank. Das Ereignis kommt je Benutzer einzeln; bis 1.1.0 lud der Listener dafür jedes Mal das
+     * vollständige Profil (eine Abfrage je Avatar, bis zu 14 auf einer Profilseite). Ab 1.1.1 liest er beim ersten Bedarf
+     * die Klassen aller Benutzer mit einer Angabe: eine Abfrage je Anfrage, nur zwei Spalten, immer aktuell.
+     */
+    private static function storedClass(int $userID): string
+    {
+        if (self::$storedClasses === null) {
+            self::$storedClasses = [];
+            $optionID = User::getUserOptionID('lootAndOrderClass');
+            if ($optionID !== null) {
+                $column = 'userOption' . (int)$optionID;
+                $sql = "SELECT  userID, {$column} AS class
+                        FROM    wcf1_user_option_value
+                        WHERE   {$column} IS NOT NULL
+                            AND {$column} NOT IN ('', '0')";
+                $statement = WCF::getDB()->prepare($sql);
+                $statement->execute();
+                while ($row = $statement->fetchArray()) {
+                    self::$storedClasses[(int)$row['userID']] = (string)$row['class'];
+                }
             }
         }
 
-        return (string)$class;
+        return self::$storedClasses[$userID] ?? '';
     }
 }
