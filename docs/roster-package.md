@@ -5,8 +5,8 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.25.0 (Berufs-Symbole, Höchststufe hervorgehoben) gebaut und lokal getestet (2026-12-26; Abschnitt „Versionshinweise 0.25.0“);
-nicht auf der Testinstanz, nicht veröffentlicht.** Davor: **0.24.0 (Etappe 8: Karten auf dem Handy, größere Namenslinks, Druck) lokal getestet und auf der Testinstanz installiert (2026-12-26;
+Stand: **0.25.0 (Berufs-Symbole, Höchststufe hervorgehoben) lokal getestet und auf der Testinstanz installiert (2026-12-26; Abschnitt
+„Versionshinweise 0.25.0“); nicht veröffentlicht.** Davor: **0.24.0 (Etappe 8: Karten auf dem Handy, größere Namenslinks, Druck) lokal getestet und auf der Testinstanz installiert (2026-12-26;
 Abschnitt „Versionshinweise 0.24.0“); nicht veröffentlicht.** Davor: **0.23.0 (Etappe 7: Export persönlicher Daten, Zusammenführen von Konten) gebaut und lokal getestet (2026-12-26; Abschnitte
 „Versionshinweise 0.23.0“ und „Tests Etappe 7“) und auf der Testinstanz installiert (Abschnitt „Etappe 7 auf der
 Testinstanz“); abgenommen am 2026-12-26 („Etappe 7 abgenommen, PR öffnen, mergen und auf Zielseite installieren“), veröffentlicht (PR #71,
@@ -1125,6 +1125,11 @@ Wunsch des Inhabers beim Ansehen von Etappe 8 (2026-12-26): Symbole der Berufe u
 - Keine neuen personenbezogenen Daten, keine neue Tabelle oder Spalte.
 - Paket 200 690 Byte, SHA-256 `ccf3e5628f821823aa738d91e3bca9c596c2af3ad16ed27f8fce24b5578be354`.
 - Tests: `game-data-test.php` (201), `game-icons-test.php` (Fälle 17 und 18), `tests/style/cards-local.cjs` (44).
+- **Testinstanz:** Freigabe „Ja“ am 2026-12-26 (Installation bei grünem Prüflauf; Lauf 51990262696 mit 22/22, Prüfsumme gleich).
+  Installiert 18:43:45–18:45:57 UTC, `step=success`, keine Seitenfehler. Nachkontrolle nur lesend ab 18:46:12 UTC: sechs Ansichten
+  bei 390 und 1440 px mit HTTP 200, keine Überbreite, keine Skriptfehler, Ausnahmeprotokoll leer. Berufs-Symbole nach dem ersten
+  Abgleich vorhanden (Berufe 29, erste Rezeptseite 50, Charakterseite 5; 0 Platzhalter, 0 defekte Bilder). Die Hervorhebung ist dort
+  nicht zu sehen, weil kein Charakter Stufe 60 hat (höchste: 53); geprüft ist sie nur lokal.
 
 ## Versionshinweise 0.24.0 (2026-12-26)
 
