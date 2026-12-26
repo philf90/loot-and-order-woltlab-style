@@ -323,7 +323,8 @@ Zusammenführen zweier Testkonten am echten Kalender geprüft (`docs/roster-pack
 Abgenommen am 2026-12-26 („Etappe 7 abgenommen, PR öffnen, mergen und auf Zielseite installieren“),
 veröffentlicht (PR #71) und auf der Zielseite installiert. Etappe 8 freigegeben am 2026-12-26 („Wenn Installation erfolgreich,
 Etappe 8 freigegeben“); Entwurf der Kartenansicht freigegeben am selben Tag („Ja“). Lokal umgesetzt und getestet:
-Stil 1.1.0, Roster 0.24.0, Bewerbungen 0.6.0, am selben Tag auf der Testinstanz installiert; Druckkorrekturen in Stil 1.1.1 und 1.1.2 (beide Testinstanz); Abnahme offen
+Stil 1.1.0, Roster 0.24.0, Bewerbungen 0.6.0, am selben Tag auf der Testinstanz installiert; Druckkorrekturen in Stil 1.1.1 und 1.1.2 (beide Testinstanz)
 (`docs/release-notes.md` „1.1.0“ bis „1.1.2“). Die Bewerbungsseite mit zwei Spalten war nicht
 Teil der Freigabe. Karten vom Inhaber auf dem iPhone angesehen („Die Sachen sind gut zu lesen“); dazu gewünscht: Berufs-Symbole und
 Hervorhebung der Höchststufe, umgesetzt in Roster 0.25.0, am selben Tag auf der Testinstanz installiert (`docs/roster-package.md` „Versionshinweise 0.25.0“).
+Etappe 8 abgenommen am 2026-12-26 („Ja“ auf die Frage nach Abnahme, Pull Request und Merge bei grünem Prüflauf).
