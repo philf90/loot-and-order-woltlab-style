@@ -122,8 +122,17 @@
 	display: none;
 }
 
+.lootAndOrderRaidRoster__tools {
+	margin: 0 0 10px;
+}
+
+/* Hinweis statt des Knopfs „Mitglied eintragen“: ohne den Knopf fehlt der Abstand zur Info-Box */
+.lootAndOrderRaidRoster__closed + .lootAndOrderRaidRoster__hint {
+	margin-top: 15px;
+}
+
 .lootAndOrderRaidRoster__marks {
-	margin-bottom: 15px;
+	margin: 15px 0;
 }
 
 .lootAndOrderRaidRoster__groups {

@@ -4,8 +4,8 @@
 	<packageinformation>
 		<packagename><![CDATA[TEST-STUB Kalender (nur lokale Tests)]]></packagename>
 		<packagedescription><![CDATA[Nachbildung der vom Raid-Paket genutzten Schnittstelle. Nicht der WoltLab-Kalender.]]></packagedescription>
-		<version>6.2.9</version>
-		<date>2026-12-14</date>
+		<version>6.2.10</version>
+		<date>2026-12-26</date>
 	</packageinformation>
 	<authorinformation>
 		<author><![CDATA[Loot & Order – Horde Edition (Projekt), Test]]></author>
@@ -18,5 +18,10 @@
 		<instruction type="database">acp/database/install_com.woltlab.calendar.php</instruction>
 		<instruction type="template">templates.tar</instruction>
 		<instruction type="objectType">objectType.xml</instruction>
+	</instructions>
+	<instructions type="update" fromversion="6.2.9">
+		<instruction type="file">files.tar</instruction>
+		<instruction type="database">acp/database/install_com.woltlab.calendar.php</instruction>
+		<instruction type="template">templates.tar</instruction>
 	</instructions>
 </package>

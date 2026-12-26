@@ -6,6 +6,7 @@ use wcf\data\lootandorder\character\Character;
 use wcf\data\lootandorder\character\CharacterList;
 use wcf\data\lootandorder\character\UserCharacterList;
 use wcf\data\lootandorder\raid\Raid;
+use wcf\data\lootandorder\raid\RaidCandidateList;
 use wcf\system\cache\runtime\UserProfileRuntimeCache;
 use wcf\system\exception\NamedUserException;
 use wcf\system\lootandorder\ArmoryView;
@@ -13,8 +14,11 @@ use wcf\system\lootandorder\GameData;
 use wcf\system\SingletonFactory;
 use wcf\system\WCF;
 
+use function wcf\functions\exception\logThrowable;
+
 /**
- * Zugang der Templates zum Raid-Paket (Core-Objekt: `$__wcf->getLootAndOrderRaidHandler()`, coreObject.xml).
+ * Zugang der Templates zum Raid-Paket (Template-Variable `$lootAndOrderRaidHandler`, bereitgestellt von
+ * LootAndOrderRaidTemplateListener; bis 0.2.1 ein Core-Objekt).
  *
  * Die Template-Listener übergeben `$eventDate` und `$participantList` aus den Kalender-Templates. Ist der Kalender
  * nicht wie erwartet (CalendarBridge::isAvailable()) oder gehört die Kategorie des Termins zu keiner Raid-Vorlage,
@@ -30,6 +34,88 @@ final class LootAndOrderRaidHandler extends SingletonFactory
      * @var array<int, RaidRosterView|null>
      */
     private array $rosters = [];
+
+    /**
+     * Raid-Felder des Teilnahme-Dialogs als HTML ('' außerhalb von Raid-Terminen).
+     */
+    public function renderSignupFields(mixed $eventDate): string
+    {
+        return $this->render(
+            '__lootAndOrderRaidSignupFields',
+            'lootAndOrderRaidSignup',
+            fn (): ?object => $this->getSignupForm($eventDate)
+        );
+    }
+
+    /**
+     * Raid-Roster der Terminseite als HTML ('' außerhalb von Raid-Terminen).
+     */
+    public function renderRoster(mixed $eventDate, mixed $participantList): string
+    {
+        return $this->render(
+            '__lootAndOrderRaidRoster',
+            'lootAndOrderRaidRoster',
+            fn (): ?object => $this->getRoster($eventDate, $participantList)
+        );
+    }
+
+    /**
+     * Kurzfassung für die Box „Termin-Informationen“ als HTML ('' außerhalb von Raid-Terminen).
+     */
+    public function renderSummary(mixed $eventDate, mixed $participantList): string
+    {
+        return $this->render(
+            '__lootAndOrderRaidSummary',
+            'lootAndOrderRaidRoster',
+            fn (): ?object => $this->getRoster($eventDate, $participantList)
+        );
+    }
+
+    /**
+     * Fehlt während Installation, Update oder Deinstallation ein Teil des Pakets (Template, Tabelle), bleibt die Seite
+     * des Kalenders erreichbar (K18): Der Fehler steht im Protokoll, die Seite erscheint ohne die Raid-Angaben.
+     *
+     * @param \Closure(): ?object $view
+     */
+    private function render(string $templateName, string $variable, \Closure $view): string
+    {
+        try {
+            $object = $view();
+
+            return $object !== null ? WCF::getTPL()->render('wcf', $templateName, [$variable => $object]) : '';
+        } catch (\Throwable $e) {
+            logThrowable($e);
+
+            return '';
+        }
+    }
+
+    /**
+     * Termin-Datum eines Raids, das der aktuelle Benutzer lesen darf. Null ohne Unterschied, ob es das Termin-Datum
+     * nicht gibt, ob es kein Raid ist oder ob das Leserecht fehlt (K17): Endpunkte antworten dann gleich.
+     */
+    public function getReadableRaidDate(int $eventDateID): ?object
+    {
+        $eventDate = CalendarBridge::getEventDate($eventDateID);
+
+        return $eventDate !== null && CalendarBridge::canReadEvent($eventDate) && $this->getRaid($eventDate) !== null
+            ? $eventDate
+            : null;
+    }
+
+    /**
+     * Ob der aktuelle Benutzer jederzeit Anmeldungen ändern darf, auch die anderer (F6): der gesetzte Raidleiter und
+     * alle mit dem Gruppenrecht „Kann Raid-Roster verwalten“ (Administratoren ab Werk, Offiziere per Gruppenrecht).
+     */
+    public function canEditSignups(object $eventDate): bool
+    {
+        $userID = (int)WCF::getUser()->userID;
+
+        return $userID > 0 && (
+            (bool)WCF::getSession()->getPermission(self::PERMISSION_MANAGE)
+            || RaidStore::getLeaderUserID(CalendarBridge::getEventDateID($eventDate)) === $userID
+        );
+    }
 
     /**
      * Vorlage zum Termin-Datum (über die Kategorie des Termins, E2) oder null.
@@ -59,31 +145,37 @@ final class LootAndOrderRaidHandler extends SingletonFactory
             return $this->rosters[$eventDateID];
         }
 
-        $participants = CalendarBridge::readParticipants($participantList);
         $signups = RaidStore::getSignups($eventDateID);
+        $profiles = $participants = [];
+        foreach (CalendarBridge::readParticipants($participantList) as $participant) {
+            $profiles[$participant['userID']] = $participant['profile'];
+            unset($participant['profile']);
+            $participants[] = $participant;
+        }
+        // F6: Einträge der Raidleitung gelten statt der Entscheidung im Kalender; Ergänzte stehen dort nicht
+        $participants = RaidRoster::applyOverrides($participants, $signups);
+        $missingUserIDs = \array_values(\array_diff(\array_column($participants, 'userID'), \array_keys($profiles)));
+        if ($missingUserIDs !== []) {
+            $profiles += \array_filter(UserProfileRuntimeCache::getInstance()->getObjects($missingUserIDs));
+            $participants = \array_values(\array_filter(
+                $participants,
+                static fn (array $participant): bool => isset($profiles[$participant['userID']])
+            ));
+        }
         $leaderUserID = RaidStore::getLeaderUserID($eventDateID);
         $characters = $this->readCharacters($signups);
         $signups = self::withEligibility($signups, $characters, $raid->getMinLevel());
         $data = RaidRoster::build(
             $raid->getSlots(),
             (int)$raid->raidSize,
-            \array_map(static fn (array $p) => [
-                'userID' => $p['userID'],
-                'decision' => $p['decision'],
-                'participants' => $p['participants'],
-            ], $participants),
+            $participants,
             $signups,
             $leaderUserID
         );
 
-        $profiles = [];
-        foreach ($participants as $participant) {
-            $profiles[$participant['userID']] = $participant['profile'];
-        }
-
         $toEntry = function (array $entry) use ($profiles, $signups, $characters): RaidRosterEntry {
             $signup = $signups[$entry['userID']] ?? null;
-            $character = ($signup !== null && $signup['characterID'] !== null) ? ($characters[$signup['characterID']] ?? null) : null;
+            $character = $characters[$entry['userID']] ?? null;
             $specializationName = '';
             $specializationIconUrl = null;
             if ($character !== null && $signup['specializationID'] !== null
@@ -105,6 +197,7 @@ final class LootAndOrderRaidHandler extends SingletonFactory
                 $character,
                 $specializationName,
                 $specializationIconUrl,
+                $entry['isOverride'],
             );
         };
 
@@ -112,7 +205,7 @@ final class LootAndOrderRaidHandler extends SingletonFactory
         $members = [];
         foreach ($data['roles'] as $group) {
             foreach ($group['entries'] as $entry) {
-                $member = self::buffMember($signups[$entry['userID']] ?? null, $characters);
+                $member = self::buffMember($signups[$entry['userID']] ?? null, $characters[$entry['userID']] ?? null);
                 if ($member !== null) {
                     $members[] = $member;
                 }
@@ -134,6 +227,7 @@ final class LootAndOrderRaidHandler extends SingletonFactory
         $userID = (int)WCF::getUser()->userID;
         $canManage = $userID > 0
             && (CalendarBridge::canEditEvent($eventDate) || (bool)WCF::getSession()->getPermission(self::PERMISSION_MANAGE));
+        $canEditSignups = $this->canEditSignups($eventDate);
 
         return $this->rosters[$eventDateID] = new RaidRosterView(
             $raid,
@@ -157,6 +251,9 @@ final class LootAndOrderRaidHandler extends SingletonFactory
             $canManage || ($userID > 0 && $leaderUserID === $userID),
             $raid->getReadableArticle(),
             \array_map(static fn (array $effect) => (object)$effect, RaidBuffs::evaluate($members)),
+            CalendarBridge::getClosingTime($eventDate),
+            $canEditSignups,
+            $canEditSignups && (new RaidCandidateList($raid->getMinLevel()))->countObjects() > 0,
         );
     }
 
@@ -220,8 +317,8 @@ final class LootAndOrderRaidHandler extends SingletonFactory
         $others = \array_filter($others, static fn (array $other): bool => $other['decision'] === 'yes');
         $otherCharacters = $this->readCharacters($others);
         $members = [];
-        foreach (self::withEligibility($others, $otherCharacters, $minLevel) as $other) {
-            $member = self::buffMember($other, $otherCharacters);
+        foreach (self::withEligibility($others, $otherCharacters, $minLevel) as $otherUserID => $other) {
+            $member = self::buffMember($other, $otherCharacters[$otherUserID] ?? null);
             if ($member !== null) {
                 $members[] = $member;
             }
@@ -242,6 +339,7 @@ final class LootAndOrderRaidHandler extends SingletonFactory
             $selectedRole,
             $minLevel,
             $effects,
+            CalendarBridge::getClosingTime($eventDate),
         );
     }
 
@@ -267,6 +365,19 @@ final class LootAndOrderRaidHandler extends SingletonFactory
                 $minLevel
             )
         ));
+    }
+
+    /**
+     * Berechtigte Charaktere für den Dialog der Raidleitung (F6): die des Benutzers oder mit 0 die aller Mitglieder.
+     *
+     * @return array<int, Character> characterID => Charakter mit `ownerID` und `ownerName`
+     */
+    public function getCandidates(Raid $raid, int $userID): array
+    {
+        $candidateList = new RaidCandidateList($raid->getMinLevel(), $userID);
+        $candidateList->readObjects();
+
+        return $candidateList->getObjects();
     }
 
     /**
@@ -310,13 +421,13 @@ final class LootAndOrderRaidHandler extends SingletonFactory
      * Mindeststufe, gültige Rolle.
      *
      * @param array<int, array{characterID: int|null, role: string}> $signups userID => Anmeldung
-     * @param array<int, Character> $characters characterID => Charakter (readCharacters())
+     * @param array<int, Character> $characters userID => Charakter (readCharacters())
      * @return array<int, array> userID => Anmeldung mit `eligible`
      */
     private static function withEligibility(array $signups, array $characters, int $minLevel): array
     {
         foreach ($signups as $userID => $signup) {
-            $character = $signup['characterID'] !== null ? ($characters[$signup['characterID']] ?? null) : null;
+            $character = $characters[$userID] ?? null;
             $signups[$userID]['eligible'] = $character !== null
                 && GameData::isRole($signup['role'])
                 && RaidRoster::isEligibleCharacter(
@@ -332,17 +443,12 @@ final class LootAndOrderRaidHandler extends SingletonFactory
     /**
      * Klasse und gültige Spezialisierung einer berechtigten Anmeldung für RaidBuffs (null: nicht berechtigt).
      *
-     * @param array{characterID: int|null, specializationID: int|null, eligible?: bool}|null $signup
-     * @param array<int, Character> $characters
+     * @param array{specializationID: int|null, eligible?: bool}|null $signup
      * @return array{classID: int, specializationID: int|null}|null
      */
-    private static function buffMember(?array $signup, array $characters): ?array
+    private static function buffMember(?array $signup, ?Character $character): ?array
     {
-        if ($signup === null || !($signup['eligible'] ?? false)) {
-            return null;
-        }
-        $character = $characters[$signup['characterID']] ?? null;
-        if ($character === null) {
+        if ($signup === null || $character === null || !($signup['eligible'] ?? false)) {
             return null;
         }
         $classID = (int)$character->classID;
@@ -355,8 +461,12 @@ final class LootAndOrderRaidHandler extends SingletonFactory
     }
 
     /**
+     * Charakter je Benutzer, nur solange er ihm noch zugeordnet ist. Nach dem Benutzer geordnet, nicht nach dem
+     * Charakter: Nach einem Besitzerwechsel nennen zwei Anmeldungen denselben Charakter, zählen darf nur die des
+     * neuen Besitzers (K14).
+     *
      * @param array<int, array{characterID: int|null}> $signups userID => Anmeldung
-     * @return array<int, Character> characterID => Charakter
+     * @return array<int, Character> userID => Charakter
      */
     private function readCharacters(array $signups): array
     {
@@ -368,13 +478,12 @@ final class LootAndOrderRaidHandler extends SingletonFactory
         $list->setObjectIDs($characterIDs);
         $list->readObjects();
 
-        // nur Charaktere, die noch dem angemeldeten Benutzer zugeordnet sind
         $owners = RaidStore::getCharacterOwners($characterIDs);
         $characters = [];
         foreach ($signups as $userID => $signup) {
             $characterID = $signup['characterID'];
             if ($characterID !== null && ($owners[$characterID] ?? null) === $userID && isset($list->getObjects()[$characterID])) {
-                $characters[$characterID] = $list->getObjects()[$characterID];
+                $characters[$userID] = $list->getObjects()[$characterID];
             }
         }
 

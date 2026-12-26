@@ -9,7 +9,8 @@ Stand: **0.22.0 (Etappe 5: Kennwort vor dem Verknüpfen, Benachrichtigung, Rück
 Charakter hält die übrigen nicht mehr auf; Drosselung durch Blizzard wird beachtet; ein Abruf je Charakter; Bilder schon
 beim Laden begrenzt) gebaut und lokal getestet (2026-12-26; Abschnitte „Versionshinweise 0.22.0“ und „Tests 0.22.0“)
 und auf der Testinstanz installiert (Abschnitt „0.22.0 auf der Testinstanz“); abgenommen am 2026-12-26
-(„Etappe 5 abgenommen, PR öffnen und bei grüner CI mergen“).**
+(„Etappe 5 abgenommen, PR öffnen und bei grüner CI mergen“), veröffentlicht (PR #69, `releases/roster/0.22.0/`, Tag
+`roster-v0.22.0`) und am selben Tag auf der Zielseite installiert (Abschnitt „0.22.0 auf der Zielseite“).**
 Davor: **0.21.0 (Etappe 3: Unvollständige Antworten von Blizzard löschen nichts mehr, Anmeldung ohne Charakterliste,
 Austritt nach sechs Stunden, saubere Deinstallation) gebaut und lokal getestet (2026-12-25; Abschnitte „Versionshinweise
 0.21.0“ und „Tests 0.21.0“), auf der Testinstanz installiert (Abschnitt „0.21.0 auf der Testinstanz“), abgenommen am
@@ -277,6 +278,20 @@ Freigabe des Inhabers (2026-12-25, wörtlich): „Etappe 3 freigegeben, Installa
 - Link zu den Regeln (Forum 5 „Gildeninfo & Regeln“): seit 2026-12-25 eingetragen (nachgesehen 21:22 UTC).
 - Wartungsmodus und Optionen nicht berührt. Vorher keine eigene Sicherung angelegt; das Skript kann das nicht.
 
+## 0.22.0 auf der Zielseite (2026-12-26)
+
+Freigabe des Inhabers (2026-12-26, wörtlich): „Ja, Roster 0.22.0 auf der Zielseite installieren, Etappe 6 freigegeben“. Konto
+`lao_bot`, `LO_POST_GAP_MS=20000`. Archiv aus `releases/roster/0.22.0/`, SHA-256 `d6a48819…` = abgenommenes Archiv.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 11:06:16–11:09:15 | Update Paket 13: 0.21.0 → 0.22.0 | `step=success`, alle POST 200, 0 Seitenfehler |
+| 11:09:50 | Nachkontrolle, nach der Anmeldung nur GET | „Verknüpfen“ führt zur Kennwortabfrage (302), 7 Charaktere, 0 Skriptfehler, kein neuer Protokolleintrag |
+
+- **Erste Cronjobs mit 0.22.0** (11:54:27 UTC, lesend geprüft 12:01 UTC): Gildenabgleich, Charaktere, Armory, Rezepte und
+  Bewerbungen „Erfolgreich“, 7 Mitglieder, „0 Armory-Einträge … gelöscht“ (letzter Lauf mit 0.21.0: 5), Armory 8 abgefragt und
+  8 aktualisiert; kein neuer Protokolleintrag.
+
 ## 0.22.0 auf der Testinstanz (2026-12-26)
 
 Freigabe des Inhabers (2026-12-26): „Ja, Etappe 5 mit beiden Korrekturen freigegeben“, einschließlich dieser Installation bei
@@ -289,6 +304,10 @@ Archiv der CI = lokales Archiv, SHA-256 `d6a48819…`.
 | 10:19:44–10:22:43 | Update Paket 18: 0.21.0 → 0.22.0 | `step=success`, alle POST 200, 0 Seitenfehler |
 | 10:23:25 | „Mit Battle.net verknüpfen“ | HTTP 302 zur Kennwortabfrage; Benachrichtigung steht in den Einstellungen; Armory von 2 Charakteren ohne Hinweis, 0 Skriptfehler |
 | 10:23:33, 10:30:43 | erste Cronjobs mit 0.22.0 | Gildenabgleich erfolgreich, 7 Mitglieder; Armory und Rezepte erfolgreich, nichts fällig; Fehlerprotokoll leer |
+| 10:55:11 | erste Löschregel mit 0.22.0 | „0 Armory-Einträge … gelöscht“ (vorher bei jedem Lauf 3) |
+| 11:00:35 | Armory-Lauf mit fälligen Charakteren | 6 abgefragt: 1 aktualisiert, 5 nicht gefunden. Das sind die 6 Charaktere außerhalb der Gilde, die der Inhaber beim Test neu verknüpft hat; 5 davon unter Stufe 10 (kein Profil bei Blizzard) |
+
+Die Rückkehr von Blizzard mit echtem Konto ist durch diesen Test des Inhabers belegt.
 
 ## 0.21.0 auf der Testinstanz (2026-12-25)
 
@@ -1100,7 +1119,7 @@ nur noch `localhost`.
 
 Zwei ältere Prüfungen erwarteten den Abbruch beim ersten Fehler und sind an die neue Regel angepasst.
 
-**Nicht geprüft:** eine echte Drosselung durch Blizzard (nur nachgestellt); die Rückkehr von Blizzard mit echtem Konto.
+**Nicht geprüft:** eine echte Drosselung durch Blizzard (nur nachgestellt).
 
 ## Versionshinweise 0.21.0 (2026-12-25)
 

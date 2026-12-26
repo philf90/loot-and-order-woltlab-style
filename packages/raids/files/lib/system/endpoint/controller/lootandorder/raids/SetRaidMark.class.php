@@ -34,8 +34,10 @@ final class SetRaidMark implements IController
         if ($userID <= 0) {
             throw new PermissionDeniedException();
         }
-        $eventDate = CalendarBridge::getEventDate((int)$variables['id']);
-        $raid = $eventDate !== null ? LootAndOrderRaidHandler::getInstance()->getRaid($eventDate) : null;
+        // K17: ohne Leserecht dieselbe Antwort wie für ein Termin-Datum, das es nicht gibt
+        $handler = LootAndOrderRaidHandler::getInstance();
+        $eventDate = $handler->getReadableRaidDate((int)$variables['id']);
+        $raid = $eventDate !== null ? $handler->getRaid($eventDate) : null;
         if ($raid === null) {
             throw new IllegalLinkException();
         }
@@ -59,14 +61,14 @@ final class SetRaidMark implements IController
         }
         // E20 (ab 0.2.0): Kennzeichen nur für Zusagen mit berechtigtem Charakter (wie die Menüs im Roster)
         if ($parameters->userID > 0 && $parameters->mark !== 'none'
-            && !LootAndOrderRaidHandler::getInstance()->isEligibleSignup($parameters->userID, $target, $raid)) {
+            && !$handler->isEligibleSignup($parameters->userID, $target, $raid)) {
             throw new UserInputException('mark', 'ineligible');
         }
 
         if ($parameters->mark === 'leader') {
             RaidStore::setLeader($eventDateID, $parameters->userID > 0 ? $parameters->userID : null, $userID);
-        } else {
-            RaidStore::setTankMark($eventDateID, $parameters->userID, $parameters->mark === 'none' ? '' : $parameters->mark);
+        } elseif (!RaidStore::setTankMark($eventDateID, $parameters->userID, $parameters->mark === 'none' ? '' : $parameters->mark)) {
+            throw new UserInputException('mark', 'notTank');
         }
 
         return new JsonResponse([]);

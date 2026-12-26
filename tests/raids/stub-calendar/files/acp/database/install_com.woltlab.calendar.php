@@ -18,6 +18,8 @@ return [
             VarcharDatabaseTableColumn::create('subject')->length(255)->notNull()->defaultValue(''),
             NotNullInt10DatabaseTableColumn::create('categoryID'),
             NotNullInt10DatabaseTableColumn::create('userID'),
+            // 1 = Kategorie für andere als Ersteller und Administratoren verborgen
+            NotNullInt10DatabaseTableColumn::create('isHidden')->defaultValue(0),
         ])
         ->indices([DatabaseTablePrimaryIndex::create()->columns(['eventID'])]),
     DatabaseTable::create('wcf1_stubcal_event_date')
@@ -25,6 +27,8 @@ return [
             ObjectIdDatabaseTableColumn::create('eventDateID'),
             NotNullInt10DatabaseTableColumn::create('eventID'),
             NotNullInt10DatabaseTableColumn::create('startTime')->defaultValue(0),
+            NotNullInt10DatabaseTableColumn::create('endTime')->defaultValue(0),
+            NotNullInt10DatabaseTableColumn::create('participationEndTime')->defaultValue(0),
         ])
         ->indices([DatabaseTablePrimaryIndex::create()->columns(['eventDateID'])]),
     DatabaseTable::create('wcf1_stubcal_participation')
@@ -34,6 +38,7 @@ return [
             NotNullInt10DatabaseTableColumn::create('userID'),
             VarcharDatabaseTableColumn::create('decision')->length(10)->notNull()->defaultValue(''),
             NotNullInt10DatabaseTableColumn::create('participants')->defaultValue(1),
+            NotNullInt10DatabaseTableColumn::create('decisionTime')->defaultValue(0),
         ])
         ->indices([
             DatabaseTablePrimaryIndex::create()->columns(['participationID']),

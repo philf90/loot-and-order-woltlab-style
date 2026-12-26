@@ -8,7 +8,7 @@
 		</category>
 		<category name="wcf.acp.group">
 			<item name="wcf.acp.group.option.user.lootandorder.canManageRaidRoster"><![CDATA[Kann Raid-Roster verwalten]]></item>
-			<item name="wcf.acp.group.option.user.lootandorder.canManageRaidRoster.description"><![CDATA[Raidleiter, Main Tank und Off Tanks in jedem Raid-Termin des Kalenders setzen. Ohne dieses Recht dürfen das nur Benutzer, die den Termin bearbeiten dürfen; Main und Off Tank zusätzlich der Raidleiter des Termins.]]></item>
+			<item name="wcf.acp.group.option.user.lootandorder.canManageRaidRoster.description"><![CDATA[Raidleiter, Main Tank und Off Tanks in jedem Raid-Termin des Kalenders setzen. Ohne dieses Recht dürfen das nur Benutzer, die den Termin bearbeiten dürfen; Main und Off Tank zusätzlich der Raidleiter des Termins. Mit diesem Recht lassen sich außerdem jederzeit Anmeldungen ändern und Mitglieder eintragen, auch nach dem Anmeldeschluss; ohne es darf das nur der Raidleiter des Termins.]]></item>
 			<item name="wcf.acp.group.option.admin.lootandorder.canManageRaids"><![CDATA[Kann Raid-Vorlagen verwalten]]></item>
 			<item name="wcf.acp.group.option.admin.lootandorder.canManageRaids.description"><![CDATA[ACP-Seite „Raid-Vorlagen“: Name, Spielerzahl, Plätze je Rolle und Kalender-Kategorien der Raids. Setzt den Zugriff auf die Administrationsoberfläche voraus.]]></item>
 		</category>
@@ -52,6 +52,11 @@
 			<item name="wcf.lootandorder.raid.signup.role.description"><![CDATA[Pflicht bei „Ja“ und „Vielleicht“. Gilt nur für dich, nicht für andere Benutzer, die du einträgst.]]></item>
 			<item name="wcf.lootandorder.raid.signup.error.role"><![CDATA[Bitte wähle eine Rolle.]]></item>
 			<item name="wcf.lootandorder.raid.signup.error.noCharacter"><![CDATA[Ohne Gildencharakter ab Stufe {#$minLevel} ist nur „Nein“ möglich.]]></item>
+			<item name="wcf.lootandorder.raid.signup.closing"><![CDATA[Ändern kannst du deine Anmeldung bis zum Anmeldeschluss, danach nur noch die Raidleitung. Anmeldeschluss:]]></item>
+			<item name="wcf.lootandorder.raid.signup.failure.title"><![CDATA[Rolle nicht gespeichert]]></item>
+			<item name="wcf.lootandorder.raid.signup.failure"><![CDATA[Deine Rolle und dein Charakter für den Raid sind nicht gespeichert. Bitte versuche es erneut.]]></item>
+			<item name="wcf.lootandorder.raid.signup.failure.retry"><![CDATA[Erneut versuchen]]></item>
+			<item name="wcf.lootandorder.raid.signup.failure.closed"><![CDATA[Die Anmeldung ist geschlossen. Deine Rolle und dein Charakter sind nicht gespeichert. Bitte wende dich an die Raidleitung.]]></item>
 			<item name="wcf.lootandorder.raid.signup.effects.brings"><![CDATA[Dein Charakter bringt:]]></item>
 			<item name="wcf.lootandorder.raid.signup.effects.missing"><![CDATA[Im Raid fehlt noch:]]></item>
 			<item name="wcf.lootandorder.raid.signup.effects.description"><![CDATA[Nur ein Hinweis; er sperrt keine Anmeldung. Grundlage sind die bisher gespeicherten Zusagen „Ja“ der anderen mit berechtigtem Charakter.]]></item>
@@ -65,6 +70,8 @@
 			<item name="wcf.lootandorder.raid.roster.ineligible.description"><![CDATA[Zusagen ohne Gildencharakter ab Stufe {#$minLevel}. Sie zählen als Zusage, belegen aber keinen Rollenplatz.]]></item>
 			<item name="wcf.lootandorder.raid.roster.maybe"><![CDATA[Vielleicht]]></item>
 			<item name="wcf.lootandorder.raid.roster.companions"><![CDATA[+{#$count} Begleiter]]></item>
+			<item name="wcf.lootandorder.raid.roster.override"><![CDATA[durch Raidleitung]]></item>
+			<item name="wcf.lootandorder.raid.roster.closed"><![CDATA[Die Anmeldung ist geschlossen. Änderungen kann nur noch die Raidleitung vornehmen.]]></item>
 			<item name="wcf.lootandorder.raid.roster.warning.roleOver"><![CDATA[{lang}wcf.lootandorder.role.{$role}{/lang}: {#$count} über Soll.]]></item>
 			<item name="wcf.lootandorder.raid.roster.warning.overSize"><![CDATA[{#$count} {if $count == 1}Person{else}Personen{/if} mehr als Plätze im Raid.]]></item>
 			<item name="wcf.lootandorder.raid.roster.warning.companions"><![CDATA[Es {if $count == 1}ist {#$count} Begleiter{else}sind {#$count} Begleiter{/if} eingetragen. Begleiter belegen Plätze, haben aber keine Rolle.]]></item>
@@ -79,12 +86,25 @@
 			<item name="wcf.lootandorder.raid.offTank.short"><![CDATA[OT]]></item>
 			<item name="wcf.lootandorder.raid.offTanks"><![CDATA[Off Tanks]]></item>
 			<item name="wcf.lootandorder.raid.notSet"><![CDATA[–]]></item>
-			<item name="wcf.lootandorder.raid.mark.actions"><![CDATA[Kennzeichen]]></item>
+			<item name="wcf.lootandorder.raid.mark.actions"><![CDATA[Aktionen für {$username}]]></item>
 			<item name="wcf.lootandorder.raid.mark.leader.set"><![CDATA[Als Raidleiter setzen]]></item>
 			<item name="wcf.lootandorder.raid.mark.leader.remove"><![CDATA[Raidleiter entfernen]]></item>
 			<item name="wcf.lootandorder.raid.mark.main.set"><![CDATA[Als Main Tank setzen]]></item>
 			<item name="wcf.lootandorder.raid.mark.off.set"><![CDATA[Als Off Tank setzen]]></item>
 			<item name="wcf.lootandorder.raid.mark.tank.remove"><![CDATA[Tank-Kennzeichen entfernen]]></item>
+			<item name="wcf.lootandorder.raid.edit"><![CDATA[Anmeldung bearbeiten]]></item>
+			<item name="wcf.lootandorder.raid.edit.add"><![CDATA[Mitglied eintragen]]></item>
+			<item name="wcf.lootandorder.raid.edit.add.noCandidates"><![CDATA[Mitglieder lassen sich eintragen, sobald jemand einen Gildencharakter ab Stufe {#$minLevel} mit seinem Benutzerkonto verknüpft hat.]]></item>
+			<item name="wcf.lootandorder.raid.edit.title"><![CDATA[Anmeldung von {$username}]]></item>
+			<item name="wcf.lootandorder.raid.edit.decision"><![CDATA[Teilnahme]]></item>
+			<item name="wcf.lootandorder.raid.edit.decision.description"><![CDATA[Gilt für das Raid-Roster. Die Teilnehmerliste des Kalenders bleibt unverändert. Entscheidet sich das Mitglied dort später selbst neu, gilt dessen Entscheidung.]]></item>
+			<item name="wcf.lootandorder.raid.edit.decision.yes"><![CDATA[Dabei]]></item>
+			<item name="wcf.lootandorder.raid.edit.decision.maybe"><![CDATA[Vielleicht]]></item>
+			<item name="wcf.lootandorder.raid.edit.decision.no"><![CDATA[Nicht dabei]]></item>
+			<item name="wcf.lootandorder.raid.edit.noCharacter"><![CDATA[Es ist kein Gildencharakter ab Stufe {#$minLevel} verknüpft. Eine Zusage ist deshalb nicht möglich.]]></item>
+			<item name="wcf.lootandorder.raid.edit.character.description"><![CDATA[Nur verknüpfte Gildencharaktere ab Stufe {#$minLevel}.]]></item>
+			<item name="wcf.lootandorder.raid.edit.selection"><![CDATA[Spezialisierung und Rolle]]></item>
+			<item name="wcf.lootandorder.raid.edit.specialization.none"><![CDATA[Ohne Spezialisierung]]></item>
 			<item name="wcf.lootandorder.raid.summary.raid"><![CDATA[Raid]]></item>
 			<item name="wcf.lootandorder.raid.summary.roles"><![CDATA[Rollen]]></item>
 			<item name="wcf.lootandorder.raid.effects.buff"><![CDATA[Buffs (möglich)]]></item>

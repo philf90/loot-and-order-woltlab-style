@@ -2,8 +2,10 @@
 
 namespace wcf\system\lootandorder\raid;
 
+use wcf\action\LootAndOrderRaidSignupEditAction;
 use wcf\data\article\Article;
 use wcf\data\lootandorder\raid\Raid;
+use wcf\system\request\LinkHandler;
 
 /**
  * Alles, was die Templates __lootAndOrderRaidRoster und __lootAndOrderRaidSummary für ein Termin-Datum brauchen.
@@ -40,7 +42,31 @@ final class RaidRosterView
         public readonly bool $canSetTankMarks,
         public readonly ?Article $article,
         public readonly array $effects,
+        public readonly int $closingTime,
+        public readonly bool $canEditSignups,
+        /** ob es ein Mitglied mit berechtigtem Charakter gibt; nur für die Raidleitung ermittelt, sonst false */
+        public readonly bool $hasCandidates,
     ) {
+    }
+
+    /**
+     * Ob die Anmeldung für Mitglieder geschlossen ist (F6).
+     */
+    public function isClosed(): bool
+    {
+        return RaidRoster::isClosed($this->closingTime, \TIME_NOW);
+    }
+
+    /**
+     * Adresse des Dialogs der Raidleitung (LootAndOrderRaidSignupEditAction); ohne Benutzer zum Eintragen eines Mitglieds.
+     */
+    public function getEditLink(?RaidRosterEntry $entry = null): string
+    {
+        return LinkHandler::getInstance()->getControllerLink(LootAndOrderRaidSignupEditAction::class, [
+            'id' => $this->eventDateID,
+            'userID' => $entry !== null ? $entry->userID : 0,
+            'decision' => $entry !== null ? $entry->decision : 'yes',
+        ]);
     }
 
     /**

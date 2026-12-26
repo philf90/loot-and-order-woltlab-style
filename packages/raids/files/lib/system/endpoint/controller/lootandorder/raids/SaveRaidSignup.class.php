@@ -29,6 +29,9 @@ use wcf\system\WCF;
  * Mindeststufe der Vorlage, E19/E20); sonst Anmeldung löschen. Die Teilnahme selbst speichert der Kalender: Wer das
  * Skript umgeht, steht danach im Roster unter „nicht berechtigt“.
  *
+ * Ab 0.3.0 (F6): Nach dem Anmeldeschluss abgelehnt, außer für die Raidleitung. Einträge der Raidleitung für andere laufen
+ * über LootAndOrderRaidSignupEditAction.
+ *
  * @license MIT
  */
 #[PostRequest('/lootandorder/raids/dates/{id:\d+}/signup')]
@@ -41,16 +44,20 @@ final class SaveRaidSignup implements IController
         if ($userID <= 0) {
             throw new PermissionDeniedException();
         }
-        $eventDate = CalendarBridge::getEventDate((int)$variables['id']);
-        if ($eventDate === null) {
-            throw new IllegalLinkException();
-        }
-        $raid = LootAndOrderRaidHandler::getInstance()->getRaid($eventDate);
+        // K17: ohne Leserecht dieselbe Antwort wie für ein Termin-Datum, das es nicht gibt
+        $handler = LootAndOrderRaidHandler::getInstance();
+        $eventDate = $handler->getReadableRaidDate((int)$variables['id']);
+        $raid = $eventDate !== null ? $handler->getRaid($eventDate) : null;
         if ($raid === null) {
             throw new IllegalLinkException();
         }
 
         $parameters = Helper::mapApiParameters($request, SaveRaidSignupParameters::class);
+        // F6: Der Kalender sperrt nach dem Anmeldeschluss nur Zu- und Absagen, nicht Rolle und Charakter
+        if (RaidRoster::isClosed(CalendarBridge::getClosingTime($eventDate), \TIME_NOW, RaidRoster::CLOSING_GRACE)
+            && !$handler->canEditSignups($eventDate)) {
+            throw new UserInputException('participation', 'closed');
+        }
         $eventDateID = CalendarBridge::getEventDateID($eventDate);
         $decision = CalendarBridge::getDecision($eventDate);
         if ($decision !== $parameters->decision) {

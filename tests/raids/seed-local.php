@@ -74,12 +74,19 @@ $event = static function (string $subject, int $categoryID) use ($db, $admin): i
     }
     $db->prepare("INSERT INTO wcf1_stubcal_event (subject, categoryID, userID) VALUES (?, ?, ?)")->execute([$subject, $categoryID, $admin]);
     $eventID = (int)$db->getInsertID('wcf1_stubcal_event', 'eventID');
-    $db->prepare("INSERT INTO wcf1_stubcal_event_date (eventID, startTime) VALUES (?, ?)")->execute([$eventID, TIME_NOW + 86400]);
+    $db->prepare("INSERT INTO wcf1_stubcal_event_date (eventID, startTime, endTime) VALUES (?, ?, ?)")
+        ->execute([$eventID, TIME_NOW + 86400, TIME_NOW + 86400 + 3 * 3600]);
 
     return (int)$db->getInsertID('wcf1_stubcal_event_date', 'eventDateID');
 };
 $raidDate = $event('Testraid', $raidCategory);
 $otherDate = $event('Stammtisch', $otherCategory);
+// Raid-Termin, dessen Kategorie Mitglieder nicht sehen dürfen (K17)
+$hiddenDate = $event('Verborgener Raid', $raidCategory);
+$db->prepare("UPDATE wcf1_stubcal_event SET isHidden = 1 WHERE subject = 'Verborgener Raid'")->execute();
+// Zeiten bei jedem Lauf: Beginn morgen, kein eigener Anmeldeschluss
+$db->prepare("UPDATE wcf1_stubcal_event_date SET startTime = ?, endTime = ?, participationEndTime = 0")
+    ->execute([TIME_NOW + 86400, TIME_NOW + 86400 + 3 * 3600]);
 
 // erfundene Charaktere (Region „eu“, Blizzard-IDs im Testbereich 900000+); Stufe und Gildenrang (null = nicht in der
 // Gilde) werden bei jedem Lauf gesetzt (Berechtigung E20: Gildencharakter ab Mindeststufe)
@@ -112,7 +119,7 @@ $recruitWarrior = $character(900006, 'Testkaempfer', 1, $recruit, true, 26, 'dam
 // RaidMember „vielleicht“ ohne Anmeldung, RaidRecruit „ja“ mit nicht berechtigtem Charakter; keine Kennzeichen, kein
 // Raidleiter
 foreach (['wcf1_stubcal_participation', 'wcf1_lootandorder_raid_signup', 'wcf1_lootandorder_raid_date'] as $table) {
-    $db->prepare("DELETE FROM {$table} WHERE eventDateID IN (?, ?)")->execute([$raidDate, $otherDate]);
+    $db->prepare("DELETE FROM {$table} WHERE eventDateID IN (?, ?, ?)")->execute([$raidDate, $otherDate, $hiddenDate]);
 }
 $db->prepare("INSERT INTO wcf1_stubcal_participation (eventDateID, userID, decision, participants) VALUES (?, ?, 'yes', 2)")
     ->execute([$raidDate, $healer]);
@@ -128,7 +135,7 @@ $db->prepare("INSERT INTO wcf1_lootandorder_raid_signup (eventDateID, userID, ch
 echo json_encode([
     'admin' => $admin, 'healer' => $healer, 'member' => $member, 'recruit' => $recruit,
     'raidCategory' => $raidCategory, 'otherCategory' => $otherCategory,
-    'raidDate' => $raidDate, 'otherDate' => $otherDate,
+    'raidDate' => $raidDate, 'otherDate' => $otherDate, 'hiddenDate' => $hiddenDate,
     'characters' => [
         'adminWarrior' => $adminWarrior, 'adminPriest' => $adminPriest, 'healerDruid' => $healerDruid,
         'memberHunter' => $memberHunter, 'memberMage' => $memberMage, 'recruitWarrior' => $recruitWarrior,

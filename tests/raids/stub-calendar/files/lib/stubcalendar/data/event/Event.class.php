@@ -26,6 +26,11 @@ class Event extends DatabaseObject
         return CategoryHandler::getInstance()->getCategory((int)$this->categoryID);
     }
 
+    public function canRead(): bool
+    {
+        return !$this->isHidden || $this->canEdit();
+    }
+
     public function canEdit(): bool
     {
         return WCF::getUser()->userID && ((int)WCF::getUser()->userID === (int)$this->userID

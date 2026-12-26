@@ -40,7 +40,7 @@ final class RaidStore
     }
 
     /**
-     * @return array<int, array{characterID: int|null, specializationID: int|null, role: string, tankMark: string, decision: string, time: int}>
+     * @return array<int, array{characterID: int|null, specializationID: int|null, role: string, tankMark: string, decision: string, time: int, isOverride: bool}>
      */
     public static function getSignups(int $eventDateID): array
     {
@@ -58,7 +58,7 @@ final class RaidStore
     }
 
     /**
-     * @return array{characterID: int|null, specializationID: int|null, role: string, tankMark: string, decision: string, time: int}|null
+     * @return array{characterID: int|null, specializationID: int|null, role: string, tankMark: string, decision: string, time: int, isOverride: bool}|null
      */
     public static function getSignup(int $eventDateID, int $userID): ?array
     {
@@ -73,6 +73,13 @@ final class RaidStore
         return $row ? self::normalizeRow($row) : null;
     }
 
+    /**
+     * Speichert eine Anmeldung. Das Tank-Kennzeichen bleibt nur bei Zusage „ja“ als Tank erhalten (E16); das entscheidet
+     * die Datenbank in derselben Anweisung. Vorher gelesen und danach geschrieben könnte es ein inzwischen vergebenes
+     * Kennzeichen wiederherstellen (zwei Main Tanks, K15).
+     *
+     * @param bool $isOverride Eintrag der Raidleitung (F6); eine Anmeldung des Benutzers selbst hebt ihn auf
+     */
     public static function saveSignup(
         int $eventDateID,
         int $userID,
@@ -80,19 +87,20 @@ final class RaidStore
         ?int $specializationID,
         string $role,
         string $decision,
+        bool $isOverride = false,
     ): void {
-        WCF::getDB()->beginTransaction();
-        $previous = self::getSignup($eventDateID, $userID);
-        $tankMark = RaidRoster::keptTankMark($previous['tankMark'] ?? '', $role, $decision);
-
         $sql = "INSERT INTO             wcf1_lootandorder_raid_signup
-                                        (eventDateID, userID, characterID, specializationID, role, tankMark, decision, time)
+                                        (eventDateID, userID, characterID, specializationID, role, decision, isOverride, time)
                 VALUES                  (?, ?, ?, ?, ?, ?, ?, ?)
-                ON DUPLICATE KEY UPDATE characterID = VALUES(characterID),
+                ON DUPLICATE KEY UPDATE tankMark = CASE
+                                            WHEN VALUES(role) = 'tank' AND VALUES(decision) = 'yes' THEN tankMark
+                                            ELSE ''
+                                        END,
+                                        characterID = VALUES(characterID),
                                         specializationID = VALUES(specializationID),
                                         role = VALUES(role),
-                                        tankMark = VALUES(tankMark),
                                         decision = VALUES(decision),
+                                        isOverride = VALUES(isOverride),
                                         time = VALUES(time)";
         WCF::getDB()->prepare($sql)->execute([
             $eventDateID,
@@ -100,11 +108,10 @@ final class RaidStore
             $characterID,
             $specializationID,
             $role,
-            $tankMark,
             $decision,
+            $isOverride ? 1 : 0,
             \TIME_NOW,
         ]);
-        WCF::getDB()->commitTransaction();
     }
 
     /**
@@ -161,24 +168,54 @@ final class RaidStore
     }
 
     /**
-     * Setzt das Tank-Kennzeichen ('' | 'main' | 'off'); ein neuer Main Tank löst den bisherigen ab (E16).
+     * Setzt das Tank-Kennzeichen ('' | 'main' | 'off'); ein neuer Main Tank löst den bisherigen ab (E16). Sperrt dazu die
+     * Anmeldungen des Termin-Datums: Sonst bekäme das Kennzeichen, wer zwischen Prüfung und Schreiben die Rolle wechselt.
+     *
+     * @return bool false, wenn der Benutzer inzwischen nicht mehr als Tank zugesagt hat
      */
-    public static function setTankMark(int $eventDateID, int $userID, string $mark): void
+    public static function setTankMark(int $eventDateID, int $userID, string $mark): bool
     {
         WCF::getDB()->beginTransaction();
-        if ($mark === 'main') {
+        try {
+            $sql = "SELECT      userID, role, decision
+                    FROM        wcf1_lootandorder_raid_signup
+                    WHERE       eventDateID = ?
+                    ORDER BY    userID
+                    FOR UPDATE";
+            $statement = WCF::getDB()->prepare($sql);
+            $statement->execute([$eventDateID]);
+            $isTank = false;
+            while ($row = $statement->fetchArray()) {
+                if ((int)$row['userID'] === $userID) {
+                    $isTank = $row['role'] === 'tank' && $row['decision'] === 'yes';
+                }
+            }
+            if ($mark !== '' && !$isTank) {
+                WCF::getDB()->rollBackTransaction();
+
+                return false;
+            }
+
+            if ($mark === 'main') {
+                $sql = "UPDATE  wcf1_lootandorder_raid_signup
+                        SET     tankMark = ''
+                        WHERE   eventDateID = ?
+                            AND tankMark = 'main'";
+                WCF::getDB()->prepare($sql)->execute([$eventDateID]);
+            }
             $sql = "UPDATE  wcf1_lootandorder_raid_signup
-                    SET     tankMark = ''
+                    SET     tankMark = ?
                     WHERE   eventDateID = ?
-                        AND tankMark = 'main'";
-            WCF::getDB()->prepare($sql)->execute([$eventDateID]);
+                        AND userID = ?";
+            WCF::getDB()->prepare($sql)->execute([$mark, $eventDateID, $userID]);
+            WCF::getDB()->commitTransaction();
+        } catch (\Throwable $e) {
+            WCF::getDB()->rollBackTransaction();
+
+            throw $e;
         }
-        $sql = "UPDATE  wcf1_lootandorder_raid_signup
-                SET     tankMark = ?
-                WHERE   eventDateID = ?
-                    AND userID = ?";
-        WCF::getDB()->prepare($sql)->execute([$mark, $eventDateID, $userID]);
-        WCF::getDB()->commitTransaction();
+
+        return true;
     }
 
     /**
@@ -223,7 +260,7 @@ final class RaidStore
 
     /**
      * @param array<string, mixed> $row
-     * @return array{characterID: int|null, specializationID: int|null, role: string, tankMark: string, decision: string, time: int}
+     * @return array{characterID: int|null, specializationID: int|null, role: string, tankMark: string, decision: string, time: int, isOverride: bool}
      */
     private static function normalizeRow(array $row): array
     {
@@ -234,6 +271,8 @@ final class RaidStore
             'tankMark' => (string)$row['tankMark'],
             'decision' => (string)$row['decision'],
             'time' => (int)$row['time'],
+            // während des Updates auf 0.3.0 fehlt die Spalte kurz (Dateien vor der Datenbank)
+            'isOverride' => (bool)($row['isOverride'] ?? false),
         ];
     }
 }

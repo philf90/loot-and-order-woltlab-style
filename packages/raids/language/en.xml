@@ -8,7 +8,7 @@
 		</category>
 		<category name="wcf.acp.group">
 			<item name="wcf.acp.group.option.user.lootandorder.canManageRaidRoster"><![CDATA[Can manage raid rosters]]></item>
-			<item name="wcf.acp.group.option.user.lootandorder.canManageRaidRoster.description"><![CDATA[Set raid leader, main tank and off tanks in every raid event of the calendar. Without this permission only users who may edit the event can do so; main and off tank additionally the event's raid leader.]]></item>
+			<item name="wcf.acp.group.option.user.lootandorder.canManageRaidRoster.description"><![CDATA[Set raid leader, main tank and off tanks in every raid event of the calendar. Without this permission only users who may edit the event can do so; main and off tank additionally the event's raid leader. This permission also allows editing sign-ups and adding members at any time, even after the registration deadline; without it only the event's raid leader can do so.]]></item>
 			<item name="wcf.acp.group.option.admin.lootandorder.canManageRaids"><![CDATA[Can manage raid templates]]></item>
 			<item name="wcf.acp.group.option.admin.lootandorder.canManageRaids.description"><![CDATA[ACP page “Raid templates”: name, player count, slots per role and calendar categories of the raids. Requires access to the administration panel.]]></item>
 		</category>
@@ -52,6 +52,11 @@
 			<item name="wcf.lootandorder.raid.signup.role.description"><![CDATA[Required for “Yes” and “Maybe”. Applies only to you, not to other users you sign up.]]></item>
 			<item name="wcf.lootandorder.raid.signup.error.role"><![CDATA[Please choose a role.]]></item>
 			<item name="wcf.lootandorder.raid.signup.error.noCharacter"><![CDATA[Without a guild character of level {#$minLevel} or higher only “No” is possible.]]></item>
+			<item name="wcf.lootandorder.raid.signup.closing"><![CDATA[You can change your sign-up until the registration deadline, afterwards only the raid leadership can. Deadline:]]></item>
+			<item name="wcf.lootandorder.raid.signup.failure.title"><![CDATA[Role Not Saved]]></item>
+			<item name="wcf.lootandorder.raid.signup.failure"><![CDATA[Your role and your character for the raid have not been saved. Please try again.]]></item>
+			<item name="wcf.lootandorder.raid.signup.failure.retry"><![CDATA[Try Again]]></item>
+			<item name="wcf.lootandorder.raid.signup.failure.closed"><![CDATA[The sign-up is closed. Your role and your character have not been saved. Please contact the raid leadership.]]></item>
 			<item name="wcf.lootandorder.raid.signup.effects.brings"><![CDATA[Your character brings:]]></item>
 			<item name="wcf.lootandorder.raid.signup.effects.missing"><![CDATA[Still missing in the raid:]]></item>
 			<item name="wcf.lootandorder.raid.signup.effects.description"><![CDATA[Just a hint; it does not block a sign-up. Based on the other members’ saved “Yes” sign-ups with an eligible character.]]></item>
@@ -65,6 +70,8 @@
 			<item name="wcf.lootandorder.raid.roster.ineligible.description"><![CDATA[Sign-ups without a guild character of level {#$minLevel} or higher. They count as sign-ups but take no role slot.]]></item>
 			<item name="wcf.lootandorder.raid.roster.maybe"><![CDATA[Maybe]]></item>
 			<item name="wcf.lootandorder.raid.roster.companions"><![CDATA[+{#$count} {if $count == 1}companion{else}companions{/if}]]></item>
+			<item name="wcf.lootandorder.raid.roster.override"><![CDATA[by raid leadership]]></item>
+			<item name="wcf.lootandorder.raid.roster.closed"><![CDATA[The sign-up is closed. Only the raid leadership can still make changes.]]></item>
 			<item name="wcf.lootandorder.raid.roster.warning.roleOver"><![CDATA[{lang}wcf.lootandorder.role.{$role}{/lang}: {#$count} over target.]]></item>
 			<item name="wcf.lootandorder.raid.roster.warning.overSize"><![CDATA[{#$count} {if $count == 1}person{else}people{/if} more than slots in the raid.]]></item>
 			<item name="wcf.lootandorder.raid.roster.warning.companions"><![CDATA[{#$count} {if $count == 1}companion is{else}companions are{/if} registered. Companions take slots but have no role.]]></item>
@@ -79,12 +86,25 @@
 			<item name="wcf.lootandorder.raid.offTank.short"><![CDATA[OT]]></item>
 			<item name="wcf.lootandorder.raid.offTanks"><![CDATA[Off tanks]]></item>
 			<item name="wcf.lootandorder.raid.notSet"><![CDATA[–]]></item>
-			<item name="wcf.lootandorder.raid.mark.actions"><![CDATA[Marks]]></item>
+			<item name="wcf.lootandorder.raid.mark.actions"><![CDATA[Actions for {$username}]]></item>
 			<item name="wcf.lootandorder.raid.mark.leader.set"><![CDATA[Set as raid leader]]></item>
 			<item name="wcf.lootandorder.raid.mark.leader.remove"><![CDATA[Remove raid leader]]></item>
 			<item name="wcf.lootandorder.raid.mark.main.set"><![CDATA[Set as main tank]]></item>
 			<item name="wcf.lootandorder.raid.mark.off.set"><![CDATA[Set as off tank]]></item>
 			<item name="wcf.lootandorder.raid.mark.tank.remove"><![CDATA[Remove tank mark]]></item>
+			<item name="wcf.lootandorder.raid.edit"><![CDATA[Edit Sign-up]]></item>
+			<item name="wcf.lootandorder.raid.edit.add"><![CDATA[Add Member]]></item>
+			<item name="wcf.lootandorder.raid.edit.add.noCandidates"><![CDATA[Members can be added once someone has linked a guild character of level {#$minLevel} or higher to their account.]]></item>
+			<item name="wcf.lootandorder.raid.edit.title"><![CDATA[Sign-up of {$username}]]></item>
+			<item name="wcf.lootandorder.raid.edit.decision"><![CDATA[Participation]]></item>
+			<item name="wcf.lootandorder.raid.edit.decision.description"><![CDATA[Applies to the raid roster. The participant list of the calendar remains unchanged. If the member decides anew there later on, their decision applies.]]></item>
+			<item name="wcf.lootandorder.raid.edit.decision.yes"><![CDATA[Taking part]]></item>
+			<item name="wcf.lootandorder.raid.edit.decision.maybe"><![CDATA[Maybe]]></item>
+			<item name="wcf.lootandorder.raid.edit.decision.no"><![CDATA[Not taking part]]></item>
+			<item name="wcf.lootandorder.raid.edit.noCharacter"><![CDATA[There is no linked guild character of level {#$minLevel} or higher. Signing up is therefore not possible.]]></item>
+			<item name="wcf.lootandorder.raid.edit.character.description"><![CDATA[Only linked guild characters of level {#$minLevel} or higher.]]></item>
+			<item name="wcf.lootandorder.raid.edit.selection"><![CDATA[Specialization and Role]]></item>
+			<item name="wcf.lootandorder.raid.edit.specialization.none"><![CDATA[No specialization]]></item>
 			<item name="wcf.lootandorder.raid.summary.raid"><![CDATA[Raid]]></item>
 			<item name="wcf.lootandorder.raid.summary.roles"><![CDATA[Roles]]></item>
 			<item name="wcf.lootandorder.raid.effects.buff"><![CDATA[Buffs (possible)]]></item>

@@ -161,6 +161,7 @@ for prefix, group in (("effects", "KIND"), ("effects.source", "SOURCE"), ("effec
     assert values, group
     needed |= {f"wcf.lootandorder.raid.{prefix}.{v}" for v in values}
 needed |= {f"wcf.acp.lootandorder.raid.{a}" for a in ("add", "edit")}
+needed |= {f"wcf.lootandorder.raid.edit.decision.{d}" for d in ("yes", "maybe", "no")}
 for o in ET.parse(stage / "package/userGroupOption.xml").getroot().iter(W + "option"):
     needed |= {"wcf.acp.group.option." + o.get("name"), "wcf.acp.group.option." + o.get("name") + ".description"}
 # Sprachvariablen des Roster-Pakets (vorausgesetzt): Rollen und Spezialisierungen
@@ -177,7 +178,7 @@ for name in ("de.xml", "en.xml"):
 
 # Template-Tags: nur bekannte Tags (Tippfehler fielen sonst erst beim Kompilieren auf der Instanz auf)
 known = {"if", "else", "elseif", "/if", "foreach", "/foreach", "include", "assign", "lang", "/lang", "user", "icon",
-         "implode", "/implode", "event", "link", "/link", "unsafe"}
+         "implode", "/implode", "event", "link", "/link", "unsafe", "time"}
 tags = 0
 for t in tpls:
     s = re.sub(r"\{\*.*?\*\}", "", t.read_text(encoding="utf-8"), flags=re.S)
@@ -191,10 +192,15 @@ for t in tpls:
     for inc in re.findall(r"\{include file='([A-Za-z0-9_]+)'", s):
         assert (stage / t.parent.name / f"{inc}.tpl").is_file() or (roster / "templates" / f"{inc}.tpl").is_file() \
             or inc in ("header", "footer"), (t.name, inc)
-# Template-Listener: eingebundene Templates vorhanden
+# Template-Listener: Handler-Variable abgesichert (K18), aufgerufene Methoden und gerenderte Templates vorhanden
+handler_php = (stage / "files/lib/system/lootandorder/raid/LootAndOrderRaidHandler.class.php").read_text()
+for inc in re.findall(r"'(__lootAndOrderRaid\w+)'", handler_php):
+    assert (stage / "templates" / f"{inc}.tpl").is_file(), inc
 for l in ET.parse(stage / "package/templateListener.xml").getroot().iter(W + "templatelistener"):
-    for inc in re.findall(r"\{include file='([A-Za-z0-9_]+)'\}", l.find(W + "templatecode").text):
-        assert (stage / "templates" / f"{inc}.tpl").is_file(), inc
+    code = l.find(W + "templatecode").text
+    assert code.startswith("{if $lootAndOrderRaidHandler|isset"), l.get("name")
+    for method in re.findall(r"\$lootAndOrderRaidHandler->(\w+)", code):
+        assert f"public function {method}(" in handler_php, method
 
 # Event-Listener und Cronjobs: Klassen vorhanden
 for xml_name, tag, field in (("eventListener.xml", "eventlistener", "listenerclassname"), ("cronjob.xml", "cronjob", "classname")):
@@ -206,10 +212,16 @@ boot = (stage / "files/lib/bootstrap/de.pf90.lootandorder.raids.php").read_text(
 endpoints = sorted(p.name[:-len(".class.php")] for p in (stage / "files/lib/system/endpoint").rglob("*.class.php"))
 for e in endpoints:
     assert f"new {e}()" in boot, ("endpoint not registered", e)
-# Core-Objekt: Klasse vorhanden und SingletonFactory
-core = ET.parse(stage / "package/coreObject.xml").getroot().find(f"{W}import/{W}coreobject/{W}objectname").text
-path = stage / "files/lib" / (core.split("\\", 1)[1].replace("\\", "/") + ".class.php")
-assert "extends SingletonFactory" in path.read_text(), core
+# Core-Objekt nur noch entfernen (ab 0.3.0, K18); Templates greifen nicht mehr über $__wcf darauf zu
+core = ET.parse(stage / "package/coreObject.xml").getroot()
+assert core.find(f"{W}import") is None and core.find(f"{W}delete/{W}coreobject") is not None, "coreObject.xml"
+for f in tpls + [stage / "package/templateListener.xml"]:
+    assert "getLootAndOrderRaidHandler" not in f.read_text(encoding="utf-8"), f.name
+# jede Anweisung der package.xml liegt im Paket (die Dateiliste unten ist fest)
+packed = {"files.tar", "templates.tar", "acptemplates.tar", "coreObject.xml", "userGroupOption.xml", "templateListener.xml",
+          "cronjob.xml", "eventListener.xml", "language/*.xml"}
+for ins in ET.parse(stage / "package/package.xml").getroot().iter(W + "instruction"):
+    assert ins.text in packed or (stage / "files" / ins.text).is_file(), ("instruction not packed", ins.text)
 print(f"raids: {len(needed)} phrases referenced, {len(langs['de.xml'])} per language, {len(external)} roster phrases, "
       f"{tags} template tags, {len(endpoints)} endpoints – OK")
 PY
