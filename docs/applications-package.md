@@ -5,7 +5,8 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 2026-12-10: „Ja, Stufe 1 nach diesem Konzept umsetzen.“ Quelle `packages/applications/`, Build
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
-Stand: **0.4.3 (Abstände, Armory-Hinweis unter Stufe 10) gebaut und lokal getestet (2026-12-26; Abschnitte
+Stand: **0.5.0 (Etappe 7: Export persönlicher Daten, Zusammenführen von Konten) gebaut und lokal getestet (2026-12-26;
+Abschnitt „Versionshinweise 0.5.0“); nicht auf der Testinstanz, nicht veröffentlicht.** Davor: **0.4.3 (Abstände, Armory-Hinweis unter Stufe 10) gebaut und lokal getestet (2026-12-26; Abschnitte
 „Versionshinweise 0.4.3“ und „Tests 0.4.3“) und auf der Testinstanz installiert (Abschnitt „0.4.3 auf der
 Testinstanz“); vom Inhaber abgenommen am 2026-12-26 (Etappe 4); veröffentlicht am selben Tag
 (PR #68, `releases/applications/0.4.3/`, Tag `applications-v0.4.3`, SHA-256 wie getestet). 0.4.0 bis
@@ -327,6 +328,20 @@ Eintrag 4, 09:23:16 MEZ, zunächst „Wartend“; beim nächsten Abarbeiten der 
 verschickt, von mir nicht ausgelöst). Stand 08:26 UTC: Eintrag 4 „Versand erfolgt“ („2.0.0 Ok: queued as …“); der
 Inhaber hat die Ankunft bestätigt („Jetzt kam die Mail an“). Die Verzögerung kam daher, dass die Warteschlange erst bei
 einem Seitenaufruf läuft (`BootstrapFrontend`: etwa jeder zehnte Aufruf oder erzwungen in der erzeugenden Sitzung).
+
+## Versionshinweise 0.5.0 (2026-12-26)
+
+Etappe 7 (`docs/guild-plugins-open-items.md` O10), freigegeben am 2026-12-26.
+
+- **Export persönlicher Daten (Q1):** Umfang im Abschnitt „Export persönlicher Daten“.
+- **Konten zusammenführen (Q1):** Bewerbungen, Nachrichten, Verlauf und Löschvermerke gehen auf das Zielkonto über. Haben mehrere
+  der Konten eine Bewerbung, bleiben alle erhalten; der Bewerber sieht auf seiner Seite die neuere. Interne Kommentare überträgt
+  der Core selbst.
+- **Grenze:** Eine Bewerbung ohne Benutzerkonto hängt nur über die Prüfsumme am Battle.net-Konto. Fällt dieses beim Zusammenführen
+  weg (`docs/roster-package.md` „Versionshinweise 0.23.0“), bleibt sie bestehen und über ihren Link erreichbar, steht aber nicht
+  mehr im Export des Zielkontos.
+- Paket 57 580 Byte, SHA-256 `6606a8873b3abde8072ef64126680b43cf0c6910cb91e8ff7c943fa08436f6ad`.
+- Tests: `docs/roster-package.md` „Tests Etappe 7“.
 
 ## Versionshinweise 0.4.3 (2026-12-26)
 
@@ -991,6 +1006,33 @@ Gruppen, die bei der Installation bestehen. Eine später angelegte Offiziersgrup
   werden nur übernommen, wenn die Blizzard-Charakter-ID gleich ist). Nach 30 Tagen ohne erfolgreiche Auffrischung
   entfernt er die Charakterdaten; Name und Freitext bleiben mit dem Hinweis „Charakterdaten veraltet“ (E10).
 - Beim Löschen einer Bewerbung werden Nachrichten, Verlauf, interne Kommentare und Benachrichtigungen mitgelöscht.
+
+### Export persönlicher Daten
+
+Der Export des Core (Recht `admin.user.canExportGdprData`) enthält ab 0.5.0 unter `de.pf90.lootandorder.applications`:
+
+- alle Bewerbungen des Kontos und solche, die mit dem jetzt verknüpften Battle.net-Konto ohne Benutzerkonto gestellt wurden, mit
+  allen Angaben, Status, Zeiten, Charakterdaten und den Nachrichten beider Seiten;
+- das Ende der Wartezeit nach einer Ablehnung.
+
+Nicht enthalten: Namen der Bearbeiter, Prüfsummen von Link und Battle.net-Konto, Bilder und **interne Kommentare der Gilde**.
+
+**Interne Kommentare – Entscheidung des Inhabers offen.** Quellen, gelesen am 2026-12-26:
+
+- Art. 20 Abs. 1 DSGVO (Datenübertragbarkeit) umfasst nur Daten, „die sie einem Verantwortlichen bereitgestellt hat“
+  ([Wortlaut](https://dsgvo-gesetz.de/art-20-dsgvo/)). Daten, die der Verantwortliche selbst erzeugt, etwa Bewertungen, fallen laut
+  Leitlinien WP 242 rev.01, S. 11–12 „in der Regel“ nicht darunter
+  ([deutsche Fassung](https://lfd.niedersachsen.de/download/123975)).
+- Fußnote 20 derselben Leitlinien: Die Auskunft nach Art. 15 DSGVO bleibt davon unberührt.
+- Der EuGH hat in C-434/16 (Nowak, 20.12.2017, noch zur alten Richtlinie 95/46/EG) Anmerkungen eines Prüfers als
+  personenbezogene Daten des Prüflings eingestuft, „hinsichtlich deren er grundsätzlich ein Auskunftsrecht hat“
+  ([Pressemitteilung](https://curia.europa.eu/jcms/upload/docs/application/pdf/2017-12/cp170140de.pdf)).
+- Art. 15 Abs. 4 DSGVO: Die Kopie „darf die Rechte und Freiheiten anderer Personen nicht beeinträchtigen“
+  ([Wortlaut](https://dsgvo-gesetz.de/art-15-dsgvo/)).
+
+Folge: Im Export als Datei zum Mitnehmen dürfen interne Kommentare fehlen. Bei einem Auskunftsersuchen genügt der Export allein
+deshalb wahrscheinlich nicht; die Kommentare über die Person sind dann von Hand zu prüfen, ohne Namen und Angaben anderer. Das ist
+eine Auswertung der Quellen, keine Rechtsberatung.
 
 ### Abweichungen vom Konzept und bewusste Entscheidungen
 

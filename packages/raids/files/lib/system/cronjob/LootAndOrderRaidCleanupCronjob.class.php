@@ -6,7 +6,8 @@ use wcf\data\cronjob\Cronjob;
 use wcf\system\lootandorder\raid\RaidCleanup;
 
 /**
- * Täglich: Anmeldungen und Raidleiter zu nicht mehr vorhandenen Termin-Daten löschen (E26, RaidCleanup).
+ * Täglich: Anmeldungen und Raidleiter zu nicht mehr vorhandenen und vor mehr als 90 Tagen beendeten Terminen löschen (E26, F7,
+ * RaidCleanup).
  *
  * @license MIT
  */

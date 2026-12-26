@@ -72,6 +72,7 @@
 			<item name="wcf.lootandorder.raid.roster.companions"><![CDATA[+{#$count} {if $count == 1}companion{else}companions{/if}]]></item>
 			<item name="wcf.lootandorder.raid.roster.override"><![CDATA[by raid leadership]]></item>
 			<item name="wcf.lootandorder.raid.roster.closed"><![CDATA[The sign-up is closed. Only the raid leadership can still make changes.]]></item>
+			<item name="wcf.lootandorder.raid.roster.expired"><![CDATA[The raid sign-ups for this event are no longer available. They are deleted {#$days} days after the raid.]]></item>
 			<item name="wcf.lootandorder.raid.roster.warning.roleOver"><![CDATA[{lang}wcf.lootandorder.role.{$role}{/lang}: {#$count} over target.]]></item>
 			<item name="wcf.lootandorder.raid.roster.warning.overSize"><![CDATA[{#$count} {if $count == 1}person{else}people{/if} more than slots in the raid.]]></item>
 			<item name="wcf.lootandorder.raid.roster.warning.companions"><![CDATA[{#$count} {if $count == 1}companion is{else}companions are{/if} registered. Companions take slots but have no role.]]></item>

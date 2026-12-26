@@ -484,6 +484,45 @@ final class ApplicationService
         ));
     }
 
+    /**
+     * Konten zusammenführen (Q1, ab 0.5.0): Bewerbungen, Nachrichten, Protokoll und Löschvermerke gehen auf das
+     * Zielkonto über. Zwei Bewerbungen bleiben beide erhalten; findByUser() zeigt die neuere. Ein leerer Name
+     * kennzeichnet Einträge des Bewerbers und bleibt leer.
+     *
+     * @param list<int> $userIDs alte Konten, ohne das Zielkonto
+     */
+    public static function mergeUsers(array $userIDs, int $destinationUserID, string $destinationUsername): void
+    {
+        if ($userIDs === []) {
+            return;
+        }
+        $conditions = new PreparedStatementConditionBuilder();
+        $conditions->add('userID IN (?)', [$userIDs]);
+        WCF::getDB()->beginTransaction();
+        try {
+            $sql = "UPDATE  wcf1_lootandorder_application
+                    SET     userID = ?
+                    {$conditions}";
+            WCF::getDB()->prepare($sql)->execute([$destinationUserID, ...$conditions->getParameters()]);
+            foreach (['message', 'log', 'deletion'] as $table) {
+                $sql = "UPDATE  wcf1_lootandorder_application_{$table}
+                        SET     userID = ?,
+                                username = IF(username = '', '', ?)
+                        {$conditions}";
+                WCF::getDB()->prepare($sql)->execute([
+                    $destinationUserID,
+                    $destinationUsername,
+                    ...$conditions->getParameters(),
+                ]);
+            }
+            WCF::getDB()->commitTransaction();
+        } catch (\Throwable $e) {
+            WCF::getDB()->rollBackTransaction();
+
+            throw $e;
+        }
+    }
+
     private static function findBy(string $column, string $value): ?Application
     {
         $sql = "SELECT  *

@@ -19,5 +19,18 @@
 			<eventname>save</eventname>
 			<listenerclassname>wcf\system\event\listener\LootAndOrderBattleNetAccountManagementListener</listenerclassname>
 		</eventlistener>
+		<!-- ab 0.23.0 (Q1): Konten zusammenführen und Export persönlicher Daten im ACP -->
+		<eventlistener name="lootAndOrderUserMerge">
+			<environment>admin</environment>
+			<eventclassname>wcf\acp\form\UserMergeForm</eventclassname>
+			<eventname>save,saved</eventname>
+			<listenerclassname>wcf\system\event\listener\LootAndOrderUserMergeListener</listenerclassname>
+		</eventlistener>
+		<eventlistener name="lootAndOrderUserExport">
+			<environment>admin</environment>
+			<eventclassname>wcf\acp\action\UserExportGdprAction</eventclassname>
+			<eventname>export</eventname>
+			<listenerclassname>wcf\system\event\listener\LootAndOrderUserExportListener</listenerclassname>
+		</eventlistener>
 	</import>
 </data>

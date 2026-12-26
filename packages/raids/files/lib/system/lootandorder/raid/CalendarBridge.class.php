@@ -153,6 +153,26 @@ final class CalendarBridge
         return RaidRoster::closingTime((int)$eventDate->getParticipationEndTime(), (int)($eventDate->endTime ?? 0));
     }
 
+    /**
+     * Ende des Termins; ohne Angabe der Anmeldeschluss (0 = beides fehlt).
+     */
+    public static function getEndTime(object $eventDate): int
+    {
+        if (!self::isEventDate($eventDate)) {
+            return 0;
+        }
+
+        return \max(0, (int)($eventDate->endTime ?? 0)) ?: \max(0, (int)$eventDate->getParticipationEndTime());
+    }
+
+    /**
+     * Ob die Aufbewahrung der Anmeldungen zu diesem Termin-Datum abgelaufen ist (F7).
+     */
+    public static function isExpired(object $eventDate): bool
+    {
+        return RaidRoster::isExpired(self::getEndTime($eventDate), \TIME_NOW);
+    }
+
     public static function canViewParticipationList(object $eventDate): bool
     {
         return self::isEventDate($eventDate) && (bool)$eventDate->canViewParticipationList();

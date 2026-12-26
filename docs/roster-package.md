@@ -5,7 +5,8 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.22.0 (Etappe 5: Kennwort vor dem Verknüpfen, Benachrichtigung, Rückfrage beim Trennen; ein fehlerhafter
+Stand: **0.23.0 (Etappe 7: Export persönlicher Daten, Zusammenführen von Konten) gebaut und lokal getestet (2026-12-26; Abschnitte
+„Versionshinweise 0.23.0“ und „Tests Etappe 7“); nicht auf der Testinstanz, nicht veröffentlicht.** Davor: **0.22.0 (Etappe 5: Kennwort vor dem Verknüpfen, Benachrichtigung, Rückfrage beim Trennen; ein fehlerhafter
 Charakter hält die übrigen nicht mehr auf; Drosselung durch Blizzard wird beachtet; ein Abruf je Charakter; Bilder schon
 beim Laden begrenzt) gebaut und lokal getestet (2026-12-26; Abschnitte „Versionshinweise 0.22.0“ und „Tests 0.22.0“)
 und auf der Testinstanz installiert (Abschnitt „0.22.0 auf der Testinstanz“); abgenommen am 2026-12-26
@@ -1056,6 +1057,39 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.23.0 (2026-12-26)
+
+Etappe 7 (`docs/guild-plugins-open-items.md` O10), freigegeben am 2026-12-26.
+
+- **Export persönlicher Daten (Q1).** Der Export des Core (ACP → Benutzer → Benutzer bearbeiten) enthält unter
+  `de.pf90.lootandorder.roster` das verknüpfte Battle.net-Konto und alle zugeordneten Charaktere mit Zuordnung, Berufen, Rezepten,
+  Aufstiegen und Armory. Nicht enthalten: Bilder, wer einen Charakter zugeordnet hat, interne Zähler.
+- **Konten zusammenführen (Q1).** Bisher löschte der Core mit dem alten Konto auch dessen Zuordnungen. Jetzt gehen sie vorher auf
+  das Zielkonto über. Regeln:
+  - Ein Konto hat höchstens ein Battle.net-Konto: Es bleibt das des Zielkontos, sonst das zuletzt aktualisierte.
+  - Main bleibt der des Zielkontos, sonst der zuletzt zugeordnete.
+  - Gildencharaktere eines wegfallenden Battle.net-Kontos gelten danach als durch den zusammenführenden Administrator zugeordnet;
+    sonst würde sie das nächste Verknüpfen entfernen.
+  - Die Gildengruppe wird danach abgeglichen.
+  - Schlägt etwas fehl, bricht das Zusammenführen ab, bevor der Core ein Konto löscht; es lässt sich wiederholen.
+- **Grenzen:** Charaktere eines wegfallenden Battle.net-Kontos **außerhalb** der Gilde bleiben nur bis zum nächsten Verknüpfen.
+- Paket 198 316 Byte, SHA-256 `04e71d83d96b88d82d45187e96870299e6451a6c3348a12b95d6b7d1885706e7`.
+
+## Tests Etappe 7 (lokal, 2026-12-26)
+
+Roster 0.23.0, Bewerbungen 0.5.0 und Raids 0.4.0, als Update von 0.22.0, 0.4.3 und 0.3.2 installiert (`step=success`, 0 Seitenfehler).
+
+| Prüfung | Ergebnis |
+|---|---|
+| `tests/privacy/privacy-local.cjs`: Export und Zusammenführen über die echten ACP-Seiten, zweimal nacheinander, davor ein absichtlicher Fehler | 31/31, sechsmal hintereinander |
+| `tests/privacy/merge-store-test.php`: zwei alte Konten auf einmal, Konflikte bei Battle.net-Konto, Main und Raid-Anmeldung, erneutes Verknüpfen | 12/12 |
+| `tests/raids/cleanup-local.php`: Raid-Ende 10 Minuten vor und nach der 90-Tage-Grenze | 12/12 |
+| `tests/raids/leadership-local.cjs`: Hinweis statt Roster nach 90 Tagen, keine neuen Einträge, axe-core | 47/47 |
+| Gegenprobe mit fünf eingebauten Fehlern (Nachweis nicht umgewandelt, falsche Reihenfolge, Frist 80 Tage, Name des Bewerbers gesetzt, fremde Bewerbungen im Export) | alle fünf erkannt |
+| Alle 20 Gruppen von `scripts/ci/integration-test.sh` | 20 von 20 grün |
+
+Nicht geprüft: echter Kalender, Testinstanz und Zielseite.
 
 ## Versionshinweise 0.22.0 (2026-12-26)
 

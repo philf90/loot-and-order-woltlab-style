@@ -32,6 +32,19 @@ final class RaidRoster
     public const CLOSING_GRACE = 30;
 
     /**
+     * Aufbewahrung der Anmeldungen und Raidleiter nach dem Ende des Termins (Entscheidung F7 des Inhabers: 90 Tage).
+     */
+    public const KEEP_DAYS = 90;
+
+    /**
+     * Ob die Anmeldungen zu löschen sind (F7, ab 0.4.0). Ohne Zeitangabe nie.
+     */
+    public static function isExpired(int $endTime, int $now): bool
+    {
+        return $endTime > 0 && $now > $endTime + self::KEEP_DAYS * 86400;
+    }
+
+    /**
      * Anmeldeschluss des Kalenders, höchstens das Ende des Termins (0 = Angabe fehlt).
      */
     public static function closingTime(int $participationEndTime, int $endTime): int

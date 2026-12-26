@@ -936,6 +936,92 @@ final class CharacterStore
     }
 
     /**
+     * Konten zusammenführen (Q1, ab 0.23.0): überträgt Charaktere und Battle.net-Verknüpfung auf das Zielkonto.
+     *
+     * - Ein Benutzer hat höchstens ein Battle.net-Konto: Es bleibt das des Zielkontos, sonst das zuletzt aktualisierte.
+     * - Charaktere eines wegfallenden Battle.net-Kontos würden beim nächsten Verknüpfen als „nicht mehr im Konto“
+     *   entfernt. In der Gilde gelten sie deshalb ab jetzt als durch Offiziere zugeordnet ($mergedBy); außerhalb der
+     *   Gilde bleibt der Nachweis bis zum nächsten Verknüpfen stehen (eine Zuordnung durch Offiziere wirkt dort nicht).
+     * - Main-Charakter bleibt der des Zielkontos, sonst der zuletzt zugeordnete der alten Konten.
+     *
+     * @param list<int> $userIDs alte Konten, ohne das Zielkonto
+     */
+    public static function mergeUsers(array $userIDs, int $destinationUserID, int $mergedBy): void
+    {
+        if ($userIDs === []) {
+            return;
+        }
+        WCF::getDB()->beginTransaction();
+        try {
+            $all = new PreparedStatementConditionBuilder();
+            $all->add('userID IN (?)', [[$destinationUserID, ...$userIDs]]);
+            $sql = "SELECT      userID
+                    FROM        wcf1_lootandorder_battlenet_account
+                    {$all}
+                    ORDER BY    userID = ? DESC, lastUpdate DESC, userID
+                    FOR UPDATE";
+            $statement = WCF::getDB()->prepare($sql);
+            $statement->execute([...$all->getParameters(), $destinationUserID]);
+            $accountUserID = (int)$statement->fetchSingleColumn();
+            $statement->closeCursor();
+            if ($accountUserID !== 0 && $accountUserID !== $destinationUserID) {
+                $sql = "UPDATE  wcf1_lootandorder_battlenet_account
+                        SET     userID = ?
+                        WHERE   userID = ?";
+                WCF::getDB()->prepare($sql)->execute([$destinationUserID, $accountUserID]);
+            }
+
+            $otherUserIDs = \array_values(\array_diff($userIDs, [$accountUserID]));
+            if ($otherUserIDs !== []) {
+                $conditions = new PreparedStatementConditionBuilder();
+                $conditions->add('character_to_user.userID IN (?)', [$otherUserIDs]);
+                $conditions->add('character_to_user.verification = ?', [self::VERIFICATION_BATTLENET]);
+                $conditions->add('c.guildRank IS NOT NULL');
+                $sql = "UPDATE      wcf1_lootandorder_character_to_user character_to_user
+                        INNER JOIN  wcf1_lootandorder_character c
+                        ON          c.characterID = character_to_user.characterID
+                        SET         character_to_user.verification = ?,
+                                    character_to_user.assignedBy = ?
+                        {$conditions}";
+                WCF::getDB()->prepare($sql)->execute([
+                    self::VERIFICATION_OFFICER,
+                    $mergedBy ?: null,
+                    ...$conditions->getParameters(),
+                ]);
+            }
+
+            $sql = "SELECT      characterID
+                    FROM        wcf1_lootandorder_character_to_user
+                    {$all}
+                            AND isMain = 1
+                    ORDER BY    userID = ? DESC, time DESC, characterID";
+            $statement = WCF::getDB()->prepare($sql, 1);
+            $statement->execute([...$all->getParameters(), $destinationUserID]);
+            $mainCharacterID = (int)$statement->fetchSingleColumn();
+
+            $sql = "UPDATE  wcf1_lootandorder_character_to_user
+                    SET     userID = ?,
+                            isMain = IF(characterID = ?, 1, 0)
+                    {$all}";
+            WCF::getDB()->prepare($sql)->execute([$destinationUserID, $mainCharacterID, ...$all->getParameters()]);
+
+            // Zuordnungen, die eines der alten Konten als Offizier vorgenommen hat
+            $conditions = new PreparedStatementConditionBuilder();
+            $conditions->add('assignedBy IN (?)', [$userIDs]);
+            $sql = "UPDATE  wcf1_lootandorder_character_to_user
+                    SET     assignedBy = ?
+                    {$conditions}";
+            WCF::getDB()->prepare($sql)->execute([$destinationUserID, ...$conditions->getParameters()]);
+
+            WCF::getDB()->commitTransaction();
+        } catch (\Throwable $e) {
+            WCF::getDB()->rollBackTransaction();
+
+            throw $e;
+        }
+    }
+
+    /**
      * Entfernt Charaktere, die weder im Gilden-Roster stehen noch einem Benutzer zugeordnet sind (Datensparsamkeit).
      */
     public static function deleteOrphans(): void
