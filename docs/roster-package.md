@@ -9,7 +9,8 @@ Stand: **0.22.0 (Etappe 5: Kennwort vor dem Verknüpfen, Benachrichtigung, Rück
 Charakter hält die übrigen nicht mehr auf; Drosselung durch Blizzard wird beachtet; ein Abruf je Charakter; Bilder schon
 beim Laden begrenzt) gebaut und lokal getestet (2026-12-26; Abschnitte „Versionshinweise 0.22.0“ und „Tests 0.22.0“)
 und auf der Testinstanz installiert (Abschnitt „0.22.0 auf der Testinstanz“); abgenommen am 2026-12-26
-(„Etappe 5 abgenommen, PR öffnen und bei grüner CI mergen“).**
+(„Etappe 5 abgenommen, PR öffnen und bei grüner CI mergen“), veröffentlicht (PR #69, `releases/roster/0.22.0/`, Tag
+`roster-v0.22.0`).**
 Davor: **0.21.0 (Etappe 3: Unvollständige Antworten von Blizzard löschen nichts mehr, Anmeldung ohne Charakterliste,
 Austritt nach sechs Stunden, saubere Deinstallation) gebaut und lokal getestet (2026-12-25; Abschnitte „Versionshinweise
 0.21.0“ und „Tests 0.21.0“), auf der Testinstanz installiert (Abschnitt „0.21.0 auf der Testinstanz“), abgenommen am
@@ -289,6 +290,10 @@ Archiv der CI = lokales Archiv, SHA-256 `d6a48819…`.
 | 10:19:44–10:22:43 | Update Paket 18: 0.21.0 → 0.22.0 | `step=success`, alle POST 200, 0 Seitenfehler |
 | 10:23:25 | „Mit Battle.net verknüpfen“ | HTTP 302 zur Kennwortabfrage; Benachrichtigung steht in den Einstellungen; Armory von 2 Charakteren ohne Hinweis, 0 Skriptfehler |
 | 10:23:33, 10:30:43 | erste Cronjobs mit 0.22.0 | Gildenabgleich erfolgreich, 7 Mitglieder; Armory und Rezepte erfolgreich, nichts fällig; Fehlerprotokoll leer |
+| 10:55:11 | erste Löschregel mit 0.22.0 | „0 Armory-Einträge … gelöscht“ (vorher bei jedem Lauf 3) |
+| 11:00:35 | Armory-Lauf mit fälligen Charakteren | 6 abgefragt: 1 aktualisiert, 5 nicht gefunden. Das sind die 6 Charaktere außerhalb der Gilde, die der Inhaber beim Test neu verknüpft hat; 5 davon unter Stufe 10 (kein Profil bei Blizzard) |
+
+Die Rückkehr von Blizzard mit echtem Konto ist durch diesen Test des Inhabers belegt.
 
 ## 0.21.0 auf der Testinstanz (2026-12-25)
 
@@ -1100,7 +1105,7 @@ nur noch `localhost`.
 
 Zwei ältere Prüfungen erwarteten den Abbruch beim ersten Fehler und sind an die neue Regel angepasst.
 
-**Nicht geprüft:** eine echte Drosselung durch Blizzard (nur nachgestellt); die Rückkehr von Blizzard mit echtem Konto.
+**Nicht geprüft:** eine echte Drosselung durch Blizzard (nur nachgestellt).
 
 ## Versionshinweise 0.21.0 (2026-12-25)
 

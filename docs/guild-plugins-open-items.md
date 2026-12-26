@@ -305,4 +305,5 @@ Etappe 5 freigegeben am 2026-12-26 („Ja, Etappe 5 mit beiden Korrekturen freig
 Roster 0.22.0 (`docs/roster-package.md` „Versionshinweise 0.22.0“). Zusätzlich enthalten: Erfolglose Armory-Abrufe werden
 nicht mehr stündlich als „älter als 30 Tage“ gelöscht und gemeldet, und der Satz „etwa stündlich aufgefrischt“ ist
 berichtigt. PKCE (K7) bietet Blizzard nicht an. Seit 2026-12-26 auf der Testinstanz,
-abgenommen am selben Tag.
+abgenommen am selben Tag, veröffentlicht (PR #69).
+Nächster Schritt: Installation auf der Zielseite und Etappe 6 (je eigene Freigabe).
