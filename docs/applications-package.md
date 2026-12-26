@@ -7,7 +7,8 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 
 Stand: **0.4.3 (Abstände, Armory-Hinweis unter Stufe 10) gebaut und lokal getestet (2026-12-26; Abschnitte
 „Versionshinweise 0.4.3“ und „Tests 0.4.3“) und auf der Testinstanz installiert (Abschnitt „0.4.3 auf der
-Testinstanz“); vom Inhaber abgenommen am 2026-12-26 (Etappe 4); wird mit dem Merge nach `main` veröffentlicht. 0.4.0 bis
+Testinstanz“); vom Inhaber abgenommen am 2026-12-26 (Etappe 4); veröffentlicht am selben Tag
+(PR #68, `releases/applications/0.4.3/`, Tag `applications-v0.4.3`, SHA-256 wie getestet). 0.4.0 bis
 0.4.2 werden nicht einzeln veröffentlicht. Zielseite: noch 0.3.1.** Davor: **0.4.2 (Charaktere der Gilde im Hinweis als Liste mit Symbolen und Stufe) gebaut und lokal getestet (2026-12-26;
 Abschnitte „Versionshinweise 0.4.2“ und „Tests 0.4.2“) und auf der Testinstanz installiert
 (Abschnitt „0.4.2 auf der Testinstanz“); noch nicht abgenommen. 0.4.0 und 0.4.1 werden nicht
