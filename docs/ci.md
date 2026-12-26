@@ -94,7 +94,7 @@ Freigabe des Inhabers: F2 (die CI darf ein vollständiges WoltLab von `assets.wo
 | `api-client`, `armory-lock`, `armory-refresh`, `character-store`, `game-icons`, `guild-member-group`, `incomplete-responses`, `log-secrets`, `recipe-refresh` | `tests/roster/<name>-test.php` | 126 + 5, 6, 62, 113, 54, 38, 52, 147, 96 |
 | `battlenet-link` | `tests/roster/battlenet-link-test.php`, `battlenet-link-local.cjs` | 15, 15 im Browser |
 | `application-store` | `tests/applications/application-store-test.php`, `application-login-test.php` | 65, 39 |
-| `applications` | `tests/applications/e2e-local.cjs` (mit `e2e-helper.php`) | 41 im Browser |
+| `applications` | `tests/applications/e2e-local.cjs` (mit `e2e-helper.php`) | 42 im Browser |
 | `avatars` | `tests/avatars/query-count-test.php` | 17 |
 | `trophies` | `tests/trophies/install-check.php`, `resume-test.php` | 513, 18 |
 | `raids` | `tests/raids/seed-local.php`, `e2e-local.cjs`, `cleanup-local.php` | 87 im Browser, 12 |

@@ -26,7 +26,7 @@
 		<woltlab-core-notice type="info">{lang}wcf.lootandorder.application.notConfigured{/lang}</woltlab-core-notice>
 	{else}
 		<div class="formSubmit">
-			<a href="{link controller='LootAndOrderApplicationAuth'}{/link}" class="button buttonPrimary">{lang}wcf.lootandorder.application.apply.login{/lang}</a>
+			<a href="{link controller='LootAndOrderApplicationAuth'}{/link}" class="button buttonPrimary">{icon size=24 name='battle-net' type='brand'} <span>{lang}wcf.lootandorder.application.apply.login{/lang}</span></a>
 		</div>
 	{/if}
 </section>
