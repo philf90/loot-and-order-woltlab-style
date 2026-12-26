@@ -202,3 +202,14 @@ label:has(> .lootAndOrderApplicationOption) {
 .lootAndOrderApplication__notice p + p {
 	margin-top: 10px;
 }
+
+/* Seite „Bewerbung“ (ab 0.4.1): Der Core setzt vor .formSubmit 30px, dazu käme der Abstand unter dem letzten Absatz. */
+.lootAndOrderApplicationApply {
+	.lootAndOrderApplication__notice > :last-child {
+		margin-bottom: 0;
+	}
+
+	.formSubmit {
+		margin-top: 20px;
+	}
+}

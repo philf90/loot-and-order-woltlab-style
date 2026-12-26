@@ -23,6 +23,7 @@ use wcf\system\lootandorder\application\ApplicationService;
 use wcf\system\lootandorder\ArmoryView;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterArmory;
+use wcf\system\lootandorder\CharacterStore;
 use wcf\system\request\LinkHandler;
 use wcf\system\WCF;
 use wcf\util\HtmlString;
@@ -50,6 +51,13 @@ class LootAndOrderApplicationForm extends AbstractFormBuilderForm
      */
     public array $selection;
 
+    /**
+     * Namen der Charaktere, die schon in der Gilde sind und deshalb nicht zur Auswahl stehen (ab 0.4.1).
+     *
+     * @var list<string>
+     */
+    public array $guildMembers = [];
+
     #[\Override]
     public function readParameters()
     {
@@ -69,6 +77,21 @@ class LootAndOrderApplicationForm extends AbstractFormBuilderForm
         if ($selection['characters'] === []) {
             WCF::getSession()->unregister(ApplicationService::SESSION_SELECTION);
             WCF::getSession()->register(LootAndOrderApplyPage::SESSION_NO_CHARACTERS, 1);
+
+            return new RedirectResponse(LinkHandler::getInstance()->getControllerLink(LootAndOrderApplyPage::class));
+        }
+
+        // Stand des letzten Gildenabgleichs, auch beim Absenden neu geprüft
+        [$selection['characters'], $this->guildMembers] = ApplicationRules::splitGuildMembers(
+            $selection['characters'],
+            CharacterStore::getGuildCharacterIDs(
+                BlizzardApiClient::getRegion(),
+                \array_map('intval', \array_column($selection['characters'], 'blizzardCharacterID'))
+            )
+        );
+        if ($selection['characters'] === []) {
+            WCF::getSession()->unregister(ApplicationService::SESSION_SELECTION);
+            WCF::getSession()->register(LootAndOrderApplyPage::SESSION_GUILD_MEMBERS, $this->guildMembers);
 
             return new RedirectResponse(LinkHandler::getInstance()->getControllerLink(LootAndOrderApplyPage::class));
         }
@@ -136,13 +159,17 @@ class LootAndOrderApplicationForm extends AbstractFormBuilderForm
             FormContainer::create('characterSection')
                 ->label('wcf.lootandorder.application.section.character')
                 ->description('wcf.lootandorder.application.section.character.description')
-                ->appendChild(
+                ->appendChildren([
+                    TemplateFormNode::create('guildMembers')
+                        ->templateName('__lootAndOrderApplicationGuildMembers')
+                        ->variables(['guildMembers' => $this->guildMembers])
+                        ->available($this->guildMembers !== []),
                     RadioButtonFormField::create('character')
                         ->label('wcf.lootandorder.application.character')
                         ->required()
                         ->options($characterOptions, false, false)
-                        ->value(\array_key_first($characterOptions))
-                ),
+                        ->value(\array_key_first($characterOptions)),
+                ]),
             FormContainer::create('detailSection')
                 ->label('wcf.lootandorder.application.section.details')
                 ->appendChildren([

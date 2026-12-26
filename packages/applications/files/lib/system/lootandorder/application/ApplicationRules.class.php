@@ -174,6 +174,27 @@ final class ApplicationRules
     }
 
     /**
+     * Trennt Charaktere, die laut Roster schon in der Gilde sind, von der Auswahl (ab 0.4.1).
+     *
+     * @param list<array> $characters
+     * @param list<int> $guildCharacterIDs Blizzard-Charakter-IDs
+     * @return array{0: list<array>, 1: list<string>} wählbare Charaktere und die Namen der übrigen
+     */
+    public static function splitGuildMembers(array $characters, array $guildCharacterIDs): array
+    {
+        $available = $members = [];
+        foreach ($characters as $character) {
+            if (\in_array((int)$character['blizzardCharacterID'], $guildCharacterIDs, true)) {
+                $members[] = self::fullName($character['name'], $character['surname'] ?? '');
+            } else {
+                $available[] = $character;
+            }
+        }
+
+        return [$available, $members];
+    }
+
+    /**
      * Zeitpunkt, ab dem nach einer Ablehnung eine neue Bewerbung möglich ist; 0, wenn schon möglich (F4).
      */
     public static function reapplyTime(int $rejectedTime, int $now): int

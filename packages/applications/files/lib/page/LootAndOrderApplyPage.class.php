@@ -21,12 +21,21 @@ class LootAndOrderApplyPage extends AbstractPage
      */
     public const SESSION_NO_CHARACTERS = 'de.pf90.lootandorder.applications.noCharacters';
 
+    public const SESSION_GUILD_MEMBERS = 'de.pf90.lootandorder.applications.guildMembers';
+
     /**
      * @inheritDoc
      */
     public $neededPermissions = [Application::PERMISSION_APPLY];
 
     public bool $noCharacters = false;
+
+    /**
+     * Alle passenden Charaktere sind schon in der Gilde: ihre Namen (ab 0.4.1).
+     *
+     * @var list<string>
+     */
+    public array $guildMembers = [];
 
     public ?Application $ownApplication = null;
 
@@ -37,6 +46,8 @@ class LootAndOrderApplyPage extends AbstractPage
 
         $this->noCharacters = (bool)WCF::getSession()->getVar(self::SESSION_NO_CHARACTERS);
         WCF::getSession()->unregister(self::SESSION_NO_CHARACTERS);
+        $this->guildMembers = WCF::getSession()->getVar(self::SESSION_GUILD_MEMBERS) ?? [];
+        WCF::getSession()->unregister(self::SESSION_GUILD_MEMBERS);
 
         if (WCF::getUser()->userID) {
             $this->ownApplication = ApplicationService::findByUser(WCF::getUser()->userID);
@@ -51,6 +62,7 @@ class LootAndOrderApplyPage extends AbstractPage
         WCF::getTPL()->assign([
             'isConfigured' => BlizzardApiClient::isConfigured() && BlizzardApiClient::getGuildSlug() !== '',
             'noCharacters' => $this->noCharacters,
+            'guildMembers' => $this->guildMembers,
             'ownApplication' => $this->ownApplication,
             'applicationNotice' => \LOOTANDORDER_APPLICATION_NOTICE,
         ]);

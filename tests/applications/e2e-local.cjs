@@ -41,10 +41,10 @@ const shot = async (page, name) => { if (process.env.E2E_SHOTS) await page.scree
     c.on('page', (p) => p.on('pageerror', (e) => errors.push(`${name}: ${e.message}`)));
     return c;
   };
-  const select = async (page, name, nr) => {
+  const select = async (page, name, ...nrs) => {
     // networkidle: Der Hintergrundaufruf der Seite schreibt sonst die alte Sitzung über die Auswahl
     await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
-    helper('selection', `lo-e2e-${name}`, nr);
+    helper('selection', `lo-e2e-${name}`, ...nrs);
     await page.goto(`${BASE}/index.php?loot-and-order-application/`, { waitUntil: 'load' });
   };
   const fill = async (page) => {
@@ -92,6 +92,34 @@ const shot = async (page, name) => { if (process.env.E2E_SHOTS) await page.scree
   for (let i = 0; i < 10 && helper('jobs') > 0; i++) await guest.request.post(`${BASE}/index.php?background-queue-perform/`);
   check('K10: background job done, attempt stored', helper('jobs') === 0
     && helper('scalar', `SELECT status FROM wcf1_lootandorder_application_armory WHERE applicationID = ${id}`) === 'error');
+
+  // ---- 0.4.1: Charaktere der Gilde nicht zur Auswahl, Abstand des Knopfs ----
+  helper('guild', 51);
+  helper('guild', 52);
+  const member = await context('member', { ...iphone });
+  const p3 = await member.newPage();
+  await select(p3, 'member', 51, 53, 54);
+  const options = (await p3.locator('input[name=character]').evaluateAll((l) => l.map((e) => `${e.value}${e.checked ? '*' : ''}`))).join(' ');
+  check('guild: only characters outside the guild, the first one selected', options === '980053* 980054', options);
+  check('guild: notice names the character', /bereits in der Gilde.*Testtroll51\./.test(await body(p3)) && !(await body(p3)).includes('Testtroll51 –'));
+  await shot(p3, 'guild-m');
+  await p3.locator('input[name=character]').first().evaluate((e) => { e.value = '980051'; });
+  await fill(p3);
+  const count = helper('scalar', 'SELECT COUNT(*) FROM wcf1_lootandorder_application');
+  await submit(p3, p3.locator('#content .formSubmit [type=submit]').first());
+  check('guild: manipulated choice is refused', helper('scalar', 'SELECT COUNT(*) FROM wcf1_lootandorder_application') === count);
+  await select(p3, 'member', 51, 52);
+  check('guild: all characters are members', p3.url().includes('application-apply') || p3.url().includes('order-apply'), p3.url());
+  check('guild: notice for this case', /bereits in der Gilde.*Testtroll51, Testtroll52/.test(await body(p3)));
+  await shot(p3, 'guild-all-m');
+  await p3.goto(`${BASE}/index.php?loot-and-order-apply/`, { waitUntil: 'load' });
+  check('guild: notice only once', !(await body(p3)).includes('Testtroll51'));
+  const gap = await p3.evaluate(() => {
+    const button = document.querySelector('.formSubmit a.buttonPrimary');
+    const text = [...button.closest('section').querySelectorAll('.htmlContent p')].pop();
+    return Math.round(button.getBoundingClientRect().top - text.getBoundingClientRect().bottom);
+  });
+  check('distance between text and button', gap >= 15 && gap <= 24, `${gap} px`);
 
   // ---- geheimer Link in einem anderen Browser ----
   const other = await context('other');

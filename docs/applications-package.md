@@ -5,7 +5,9 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 2026-12-10: „Ja, Stufe 1 nach diesem Konzept umsetzen.“ Quelle `packages/applications/`, Build
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
-Stand: **0.4.0 (Etappe 4: Link nicht mehr in der Adresse, 30 Tage Wartezeit nach einer Ablehnung, gleichzeitige
+Stand: **0.4.1 (Rückmeldung des Inhabers zu 0.4.0: Charaktere der Gilde nicht mehr zur Auswahl, Abstand über dem Knopf)
+gebaut und lokal getestet (2026-12-26; Abschnitte „Versionshinweise 0.4.1“ und „Tests 0.4.1“); nicht installiert, nicht
+abgenommen. 0.4.0 wird nicht einzeln veröffentlicht, 0.4.1 enthält alles daraus.** Davor: **0.4.0 (Etappe 4: Link nicht mehr in der Adresse, 30 Tage Wartezeit nach einer Ablehnung, gleichzeitige
 Entscheidungen, Armory im Hintergrund, Hinweis bei internen Kommentaren) gebaut und lokal getestet (2026-12-25;
 Abschnitte „Versionshinweise 0.4.0“ und „Tests 0.4.0“) und auf der Testinstanz installiert (Abschnitt „0.4.0 auf der
 Testinstanz“); noch nicht abgenommen.** Davor: **0.3.1 (Etappe 1: Benachrichtigungen, 30-Tage-Regel für jeden Status, Texte, Datenschutzhinweis) gebaut und lokal
@@ -40,6 +42,8 @@ Tag `applications-v0.2.2`)**; braucht Roster 0.8.4 (mit PR #11 veröffentlicht).
   Bewerber.
 - 0.4.0: persönlicher Link nur einmal sichtbar, Wartezeit nach einer Ablehnung, Schutz bei gleichzeitigen Entscheidungen,
   Armory im Hintergrund, interne Kommentare mit Benachrichtigung, Liste der Löschungen.
+- 0.4.1: Charaktere, die schon in der Gilde sind, stehen nicht mehr zur Auswahl; kleinerer Abstand über „Mit Battle.net
+  anmelden“.
 
 ## 0.4.0 auf der Testinstanz (2026-12-25)
 
@@ -54,8 +58,14 @@ der Installation auf der Testinstanz, sobald die CI grün ist. Konto `claude_tes
 | danach | Gast, iPhone 13 | Bewerbungsseite 200 mit dem neuen Satz, keine Überbreite; Statusseite ohne Zugriff 403 mit Hinweis; ungültiger Link 404 |
 | danach | Administrator, nur GET | Liste 200 mit „Gelöschte Bewerbungen“ (keine); Detailseite 200; neues Ereignis in den Benachrichtigungseinstellungen; 0 Skriptfehler; kein neuer Eintrag im Fehlerprotokoll |
 
-Nicht geprüft: Bewerbung mit echter Battle.net-Anmeldung, einmalige Anzeige des Links und Abruf der Armory im Hintergrund auf
-dieser Instanz, Bewerbungs-Cronjob mit 0.4.0.
+**Rückmeldung des Inhabers (2026-12-26, iPhone, privates Fenster, echtes Battle.net-Konto):** Anmeldung, Auswahl mit acht
+Charakteren und Datenschutzhinweis in Ordnung. Zwei Punkte, umgesetzt in 0.4.1: Der Knopf „Mit Battle.net anmelden“ steht zu
+weit vom Text entfernt; Charaktere, die schon in der Gilde sind, sollen nicht zur Auswahl stehen, mit Hinweis. Die alte
+Testbewerbung hat der Inhaber gelöscht; „Gelöschte Bewerbungen“ zeigt sie mit Status und Person. Nachgesehen 07:43 UTC:
+Es liegt keine neue Bewerbung vor, das Absenden mit echtem Konto ist also noch nicht geprüft.
+
+Nicht geprüft: einmalige Anzeige des Links und Abruf der Armory im Hintergrund auf
+dieser Instanz. Der Bewerbungs-Cronjob läuft mit 0.4.0 (2026-12-26, 07:00:19 und 07:39:19 UTC), kein Protokolleintrag.
 
 ## 0.2.3 auf der Zielseite (2026-12-11)
 
@@ -234,6 +244,29 @@ Eintrag 4, 09:23:16 MEZ, zunächst „Wartend“; beim nächsten Abarbeiten der 
 verschickt, von mir nicht ausgelöst). Stand 08:26 UTC: Eintrag 4 „Versand erfolgt“ („2.0.0 Ok: queued as …“); der
 Inhaber hat die Ankunft bestätigt („Jetzt kam die Mail an“). Die Verzögerung kam daher, dass die Warteschlange erst bei
 einem Seitenaufruf läuft (`BootstrapFrontend`: etwa jeder zehnte Aufruf oder erzwungen in der erzeugenden Sitzung).
+
+## Versionshinweise 0.4.1 (2026-12-26)
+
+Rückmeldung des Inhabers zu 0.4.0 auf der Testinstanz (2026-12-26).
+
+- **Charaktere, die schon in der Gilde sind, stehen nicht mehr zur Auswahl.** Ein Hinweis über der Auswahl nennt ihre Namen.
+  Sind alle passenden Charaktere in der Gilde, erscheint statt des Formulars ein Hinweis auf der Seite „Bewerbung“. Geprüft
+  wird beim Öffnen und beim Absenden. Grundlage ist der letzte Gildenabgleich (`CharacterStore::getGuildCharacterIDs()`,
+  Roster ab 0.16.0): Wer gerade erst beigetreten ist, fehlt dort bis zum nächsten Lauf; wer ausgetreten ist, zählt mit Roster
+  0.21.0 noch mindestens sechs Stunden als Mitglied. Mit anderen Charakteren kann sich ein Mitglied weiterhin bewerben.
+- **Abstand über „Mit Battle.net anmelden“** 20 statt 44 px (14 px unter dem letzten Absatz + 30 px des Core).
+- **Sprache:** 2 neue Phrasen (de, en). Keine Datenbankänderung. Update über `fromversion="0.*"`.
+- Paket (lokaler Build) 54 944 Byte, SHA-256 `7c7d071eb54049864dfd516730f16dd79ee9811cfa45c9eaf705997ba8b50189`
+  (= lokal installiert und getestet).
+
+## Tests 0.4.1 (lokal, 2026-12-26)
+
+| Prüfung | Ergebnis |
+|---|---|
+| Build | `application-rules-test` 69/69 (vorher 65); 169 Phrasen je Sprache |
+| `tests/applications/e2e-local.cjs` | **37/37** (vorher 30); mit 0.3.1 → 0.4.1 aktualisiert. Mit 0.4.0 sind 6 der 7 neuen Prüfungen rot (die siebte, „Hinweis nur einmal“, kann dort nicht scheitern) |
+| Manipulierte Auswahl eines Gildenmitglieds beim Absenden | abgelehnt, keine Bewerbung angelegt |
+| Abstand, gemessen bei 390 und 1280 px | 20 px (0.4.0: 44 und 45 px) |
 
 ## Versionshinweise 0.4.0 (2026-12-25)
 

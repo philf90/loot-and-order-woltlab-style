@@ -123,6 +123,18 @@ $check(R::reapplyTime($now, $now) === $now + 30 * $day, 'reapply: 30 days after 
 $check(R::reapplyTime($now - 30 * $day + 1, $now) === $now + 1 && R::reapplyTime($now - 30 * $day, $now) === 0, 'reapply: possible after exactly 30 days');
 $check(R::reapplyTime(0, $now) === 0, 'reapply: never rejected');
 
+// Charaktere, die schon in der Gilde sind (0.4.1)
+$characters = [
+    ['blizzardCharacterID' => 1, 'name' => 'Knochen', 'surname' => 'Werner'],
+    ['blizzardCharacterID' => 2, 'name' => 'Ochsen', 'surname' => 'Bernd'],
+    ['blizzardCharacterID' => 3, 'name' => 'Zichheiner', 'surname' => ''],
+];
+[$open, $members] = R::splitGuildMembers($characters, [3, 1, 99]);
+$check(array_column($open, 'blizzardCharacterID') === [2] && array_is_list($open), 'guild members: only the others remain');
+$check($members === ['Knochen Werner', 'Zichheiner'], 'guild members: names in the order of the account');
+$check(R::splitGuildMembers($characters, []) === [$characters, []], 'guild members: none');
+$check(R::splitGuildMembers($characters, [1, 2, 3])[0] === [], 'guild members: all');
+
 // Vor- und Nachname (0.1.1)
 $check(R::fullName('Testtroll', 'Steinfaust') === 'Testtroll Steinfaust', 'name: first and last name');
 $check(R::fullName('Testtroll', '') === 'Testtroll' && R::fullName('Testtroll', '  ') === 'Testtroll', 'name: without surname no trailing space');
