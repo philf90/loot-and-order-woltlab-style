@@ -873,7 +873,7 @@ Termins).
 `Raidtest_Mitglied`: als Schaden, mit verknüpftem Charakter. Das Roster zeigt Charakter, Klasse und Spezialisierung.
 Namen werden hier nicht genannt.
 
-**Testdaten auf der Testinstanz:**
+**Testdaten auf der Testinstanz** (Termine und Konto entfernt am 2026-12-26, `docs/development-environment.md` 5d; Kategorien behalten):
 - Kalender-Kategorien „Tiefengrabhügel“ (vorher „Raids“), „Hyjalgipfel“ und „Onyxias Hort“, je der gleichnamigen
   Vorlage zugeordnet.
 - Termin-Datum 6 von `claude_test`, mit öffentlicher Teilnehmerliste. Dort: `claude_test` Tank und Main Tank,
@@ -954,7 +954,7 @@ Category“).
 **Installation:** `install-package.cjs` mit dem Archiv 0.1.0 (SHA-256 `bffeebd8…a52e`) → Paket 21, `step=success`,
 0 Seitenfehler.
 
-**Testdaten auf der Testinstanz:**
+**Testdaten auf der Testinstanz** (Termine und Konto entfernt am 2026-12-26, `docs/development-environment.md` 5d; Kategorien behalten):
 - Kalender-Kategorie „Raids“, der Vorlage „Tiefengrabhügel“ zugeordnet.
 - Termin „Testraid Raid-Paket (Test, bitte ignorieren)“ (Termin-Datum 6), 15.12.2026 19:00–22:00, mit
   Teilnehmerliste, Umentscheiden erlaubt, maximal 2 Begleiter. Die 2 Begleiter sind Absicht: Ohne das Paket würde der
