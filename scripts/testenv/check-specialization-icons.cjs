@@ -3,7 +3,7 @@
 //   node scripts/testenv/check-specialization-icons.cjs <m01-id> <m03-id> <m07-id> [baseUrl] [screenshotDir]
 // Voraussetzung: Charaktere aus scripts/testenv/seed-character-recipes.php, mit TestAdmin verknüpft und mit
 // Spezialisierung m01 184 (Vergeltung), m03 613 (Disziplin), m07 134 (Wilder Kampf); Symbole `spec-<id>` gespeichert
-// (Gildenabgleich bzw. CharacterArmory::storeGameIcons()). Prüft „Meine Charaktere“, das Gilden-Roster (m01 und m03 sind
+// (Gildenabgleich bzw. ArmoryImages::storeGameIcons()). Prüft „Meine Charaktere“, das Gilden-Roster (m01 und m03 sind
 // Gildenmitglieder) und die Armory-Seiten (Kopf und Talente) bei 1440 px und iPhone 13: Symbol vorhanden, vom eigenen
 // Server geladen (56 × 56), Reihenfolge Rollen-Symbol → Spezialisierungs-Symbol → Name, keine Konsolenfehler, keine
 // fehlgeschlagenen Anfragen, keine Anfrage an fremde Hosts.

@@ -8,6 +8,9 @@
 declare(strict_types=1);
 
 use wcf\data\lootandorder\character\RosterCharacterList;
+use wcf\system\lootandorder\OfficerAssignment;
+use wcf\system\lootandorder\CharacterSelection;
+use wcf\system\lootandorder\CharacterLevelUps;
 use wcf\system\lootandorder\CharacterData;
 use wcf\system\lootandorder\CharacterStore;
 use wcf\system\lootandorder\BlizzardApiClient;
@@ -79,7 +82,7 @@ $col0 = static fn (int $blizzardID) => $scalar(
 
 // Aufstiege ohne Datenbank (0.10.0): nur bekannte Charaktere mit 0 < alt < neu
 $known = [100 => ['characterID' => 1, 'level' => 10], 200 => ['characterID' => 2, 'level' => 0], 300 => ['characterID' => 3, 'level' => 20]];
-$detected = CharacterStore::detectLevelUps($known, [
+$detected = CharacterLevelUps::detect($known, [
     ['blizzardCharacterID' => 100, 'level' => 12],
     ['blizzardCharacterID' => 200, 'level' => 5],
     ['blizzardCharacterID' => 300, 'level' => 19],
@@ -87,7 +90,7 @@ $detected = CharacterStore::detectLevelUps($known, [
     ['blizzardCharacterID' => 300, 'level' => 20],
 ]);
 $check($detected === [['characterID' => 1, 'oldLevel' => 10, 'newLevel' => 12]], 'detectLevelUps: only known, 0 < old < new');
-$check(CharacterStore::detectLevelUps([], [['blizzardCharacterID' => 1, 'level' => 2]]) === [], 'detectLevelUps: new character, no entry');
+$check(CharacterLevelUps::detect([], [['blizzardCharacterID' => 1, 'level' => 2]]) === [], 'detectLevelUps: new character, no entry');
 
 // Kontoprofil wie /profile/user/wow aus den Roster-Fixtures (Feldstruktur laut WoW-Profil-API: wow_accounts[].characters[])
 $roster = $load('guild-roster.json')['members'];
@@ -152,20 +155,20 @@ try {
         $fetchAll("SELECT c.blizzardCharacterID FROM wcf1_lootandorder_character_to_user ctu JOIN wcf1_lootandorder_character c USING (characterID) WHERE ctu.userID = ? AND ctu.isMain = 1", [$userID]),
         'blizzardCharacterID'
     ));
-    $check(CharacterStore::setMainCharacter($userA, $characterID($c3['id'])) && $mains($userA) === [$c3['id']], 'main: c3 set');
+    $check(CharacterSelection::setMainCharacter($userA, $characterID($c3['id'])) && $mains($userA) === [$c3['id']], 'main: c3 set');
     // Profil-Sidebar (0.4.0): getMainCharacter liefert genau den Main
-    $mainOf = static fn (int $userID): ?int => ($m = CharacterStore::getMainCharacter($userID)) === null ? null : (int)$m->blizzardCharacterID;
-    $check($mainOf($userA) === $c3['id'] && CharacterStore::getMainCharacter($userA)->getTitle() !== '', 'sidebar: main of A is c3');
+    $mainOf = static fn (int $userID): ?int => ($m = CharacterSelection::getMainCharacter($userID)) === null ? null : (int)$m->blizzardCharacterID;
+    $check($mainOf($userA) === $c3['id'] && CharacterSelection::getMainCharacter($userA)->getTitle() !== '', 'sidebar: main of A is c3');
     $check($mainOf($userB) === null && $mainOf(0) === null, 'sidebar: no main for B and user 0');
-    $check(CharacterStore::setMainCharacter($userA, $characterID($c2['id'])) && $mains($userA) === [$c2['id']], 'main: switch to c2, only one main');
-    $check(!CharacterStore::setMainCharacter($userB, $characterID($c2['id'])) && $mains($userA) === [$c2['id']] && $mains($userB) === [], 'main: foreign character rejected, nothing changed');
-    $check(!CharacterStore::setMainCharacter($userA, 999999999) && $mains($userA) === [$c2['id']], 'main: unknown character rejected');
-    $check(CharacterStore::setMainCharacter($userA, 0) && $mains($userA) === [], 'main: removed with 0');
+    $check(CharacterSelection::setMainCharacter($userA, $characterID($c2['id'])) && $mains($userA) === [$c2['id']], 'main: switch to c2, only one main');
+    $check(!CharacterSelection::setMainCharacter($userB, $characterID($c2['id'])) && $mains($userA) === [$c2['id']] && $mains($userB) === [], 'main: foreign character rejected, nothing changed');
+    $check(!CharacterSelection::setMainCharacter($userA, 999999999) && $mains($userA) === [$c2['id']], 'main: unknown character rejected');
+    $check(CharacterSelection::setMainCharacter($userA, 0) && $mains($userA) === [], 'main: removed with 0');
     $check($mainOf($userA) === null, 'sidebar: no main after removal');
-    $check(CharacterStore::setMainCharacter($userB, 0) && $mains($userB) === [], 'main: removing without characters is harmless');
+    $check(CharacterSelection::setMainCharacter($userB, 0) && $mains($userB) === [], 'main: removing without characters is harmless');
 
     // 2) Main-Kennzeichen bleibt beim erneuten Einlesen desselben Benutzers erhalten
-    CharacterStore::setMainCharacter($userA, $characterID($c3['id']));
+    CharacterSelection::setMainCharacter($userA, $characterID($c3['id']));
     CharacterStore::linkBattleNetAccount($userA, 'eu', 'acct-a', $accountA, 2000);
     $check((int)$scalar("SELECT ctu.isMain FROM wcf1_lootandorder_character_to_user ctu JOIN wcf1_lootandorder_character c USING (characterID) WHERE c.blizzardCharacterID = ?", [$c3['id']]) === 1, 'refresh A: isMain kept');
     $check((int)$scalar("SELECT ctu.time FROM wcf1_lootandorder_character_to_user ctu JOIN wcf1_lootandorder_character c USING (characterID) WHERE c.blizzardCharacterID = ?", [$c3['id']]) === 1000, 'refresh A: link time kept');
@@ -296,27 +299,27 @@ try {
         [$blizzardID]
     )[0] ?? null;
     $id4 = $characterID($c4['id']);
-    $check(CharacterStore::isAssignableByOfficer('eu', $id4), 'officer: guild character without owner assignable');
-    $check(!CharacterStore::isAssignableByOfficer('eu', $characterID($c2['id'])), 'officer: Battle.net character not assignable');
-    $check(!CharacterStore::isAssignableByOfficer('us', $id4) && !CharacterStore::isAssignableByOfficer('eu', 999999999), 'officer: other region and unknown ID not assignable');
-    $check(CharacterStore::assignCharacterByOfficer('eu', $id4, $userB, $userA, 8100), 'officer: c4 assigned to B');
+    $check(OfficerAssignment::isAssignable('eu', $id4), 'officer: guild character without owner assignable');
+    $check(!OfficerAssignment::isAssignable('eu', $characterID($c2['id'])), 'officer: Battle.net character not assignable');
+    $check(!OfficerAssignment::isAssignable('us', $id4) && !OfficerAssignment::isAssignable('eu', 999999999), 'officer: other region and unknown ID not assignable');
+    $check(OfficerAssignment::assign('eu', $id4, $userB, $userA, 8100), 'officer: c4 assigned to B');
     $l = $link($c4['id']);
     $check((int)$l['userID'] === $userB && $l['verification'] === 'officer' && (int)$l['assignedBy'] === $userA && (int)$l['time'] === 8100, 'officer: owner B, verification officer, assignedBy A, time');
-    $check(CharacterStore::isAssignableByOfficer('eu', $id4), 'officer: officer-assigned character stays assignable');
-    $check(CharacterStore::assignCharacterByOfficer('eu', $id4, $userB, $userB, 8200) && (int)$link($c4['id'])['assignedBy'] === $userA && (int)$link($c4['id'])['time'] === 8100, 'officer: same user again keeps assignedBy and time');
-    $check(CharacterStore::setMainCharacter($userB, $id4) && $mainOf($userB) === $c4['id'], 'officer: B can pick officer-assigned main');
-    $check(CharacterStore::assignCharacterByOfficer('eu', $id4, $userA, $userB, 8300), 'officer: c4 reassigned to A');
+    $check(OfficerAssignment::isAssignable('eu', $id4), 'officer: officer-assigned character stays assignable');
+    $check(OfficerAssignment::assign('eu', $id4, $userB, $userB, 8200) && (int)$link($c4['id'])['assignedBy'] === $userA && (int)$link($c4['id'])['time'] === 8100, 'officer: same user again keeps assignedBy and time');
+    $check(CharacterSelection::setMainCharacter($userB, $id4) && $mainOf($userB) === $c4['id'], 'officer: B can pick officer-assigned main');
+    $check(OfficerAssignment::assign('eu', $id4, $userA, $userB, 8300), 'officer: c4 reassigned to A');
     $l = $link($c4['id']);
     $check((int)$l['userID'] === $userA && (int)$l['isMain'] === 0 && (int)$l['assignedBy'] === $userB && (int)$l['time'] === 8300 && $mainOf($userB) === null, 'officer: reassign resets main, time, assignedBy');
-    $check(!CharacterStore::assignCharacterByOfficer('eu', $characterID($c2['id']), $userB, $userA, 8400) && $link($c2['id'])['verification'] === 'battlenet' && (int)$owner($c2['id']) === $userA, 'officer: Battle.net character rejected, unchanged');
-    $check(!CharacterStore::assignCharacterByOfficer('eu', $id4, 999999999, $userA, 8400) && (int)$owner($c4['id']) === $userA, 'officer: unknown user rejected, unchanged');
-    $check(!CharacterStore::removeOfficerAssignment($characterID($c2['id'])) && (int)$owner($c2['id']) === $userA, 'officer: Battle.net link cannot be removed');
-    $check(CharacterStore::removeOfficerAssignment($id4) && $owner($c4['id']) === false && $exists($c4['id']), 'officer: removed, guild character kept');
-    $check(!CharacterStore::removeOfficerAssignment($id4), 'officer: removing twice reports false');
+    $check(!OfficerAssignment::assign('eu', $characterID($c2['id']), $userB, $userA, 8400) && $link($c2['id'])['verification'] === 'battlenet' && (int)$owner($c2['id']) === $userA, 'officer: Battle.net character rejected, unchanged');
+    $check(!OfficerAssignment::assign('eu', $id4, 999999999, $userA, 8400) && (int)$owner($c4['id']) === $userA, 'officer: unknown user rejected, unchanged');
+    $check(!OfficerAssignment::remove($characterID($c2['id'])) && (int)$owner($c2['id']) === $userA, 'officer: Battle.net link cannot be removed');
+    $check(OfficerAssignment::remove($id4) && $owner($c4['id']) === false && $exists($c4['id']), 'officer: removed, guild character kept');
+    $check(!OfficerAssignment::remove($id4), 'officer: removing twice reports false');
 
     // Gilde verlassen (ab 0.21.0): Offiziers-Zuordnung ruht (Einzelheiten in incomplete-responses-test.php);
     // Battle.net-Zuordnung (c2) bleibt
-    CharacterStore::assignCharacterByOfficer('eu', $characterID($c3['id']), $userB, $userA, 8500);
+    OfficerAssignment::assign('eu', $characterID($c3['id']), $userB, $userA, 8500);
     $withoutC3 = $rosterResponse;
     $withoutC3['members'] = array_values(array_filter(
         $rosterResponse['members'],
@@ -326,12 +329,12 @@ try {
     $check((int)$owner($c3['id']) === $userB, 'leave guild: first miss keeps officer link');
     GuildRosterSync::applyResponse($withoutC3, 'eu', 8600 + CharacterStore::LEAVE_AFTER);
     $check($guildRank($c3['id']) === null && (int)$owner($c3['id']) === $userB, 'leave guild: officer link suspended, character kept');
-    $check(CharacterStore::removeOfficerAssignment($characterID($c3['id'])) && !$exists($c3['id']), 'leave guild: removing the suspended link deletes the character');
+    $check(OfficerAssignment::remove($characterID($c3['id'])) && !$exists($c3['id']), 'leave guild: removing the suspended link deletes the character');
     $check((int)$owner($c2['id']) === $userA && $exists($c2['id']), 'leave guild: Battle.net link kept');
     GuildRosterSync::applyResponse($rosterResponse, 'eu', 8800);
 
     // für Schritt 7: Offizier A ordnet c4 an B zu
-    CharacterStore::assignCharacterByOfficer('eu', $id4, $userB, $userA, 8900);
+    OfficerAssignment::assign('eu', $id4, $userB, $userA, 8900);
 
     // Neu einlesen aus einer Quelle ohne Nachnamen: der Nachname aus dem Roster bleibt
     $withoutSurname = array_map(static fn (array $c): array => ['surname' => ''] + $c, CharacterData::fromRoster($rosterResponse));
@@ -459,7 +462,7 @@ try {
         $check($status['result'] === 'notConfigured' && $status['checked'] === 0, 'refresh without credentials: notConfigured');
     }
     // 30 Tage ohne Erfolg: m5, m6, m7 (lastUpdate 8800) samt Zuordnung gelöscht; aufgefrischte bleiben
-    CharacterStore::assignCharacterByOfficer('eu', $characterID($m5['id']), $userB, $userA, 9100);
+    OfficerAssignment::assign('eu', $characterID($m5['id']), $userB, $userA, 9100);
     $tExpire = 8800 + ProfileRefresh::EXPIRE_AGE + 1;
     $oldOther = (int)$scalar(
         "SELECT COUNT(*) FROM wcf1_lootandorder_character WHERE lastUpdate < ? AND NOT (region = 'eu' AND blizzardCharacterID IN (?, ?, ?, ?, ?, ?, ?, ?))",

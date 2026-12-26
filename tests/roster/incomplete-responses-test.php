@@ -20,6 +20,8 @@ use wcf\data\package\PackageCache;
 use wcf\data\user\User;
 use wcf\event\package\PackageUninstallationStarted;
 use wcf\system\event\EventHandler;
+use wcf\system\lootandorder\OfficerAssignment;
+use wcf\system\lootandorder\CharacterSelection;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterArmory;
 use wcf\system\lootandorder\CharacterData;
@@ -275,21 +277,21 @@ try {
     // 4) R7: Zuordnung durch Offiziere ruht beim Austritt und lebt bei der Rückkehr wieder auf
     $sync($roster, 200 * HOUR);
     $id = $characterID(7);
-    $check(CharacterStore::assignCharacterByOfficer('eu', $id, $userB, $userA, 200 * HOUR), 'officer: assigned to B');
+    $check(OfficerAssignment::assign('eu', $id, $userB, $userA, 200 * HOUR), 'officer: assigned to B');
     $listed = static fn (): int => (new UserCharacterList($userB))->countObjects();
-    CharacterStore::setMainCharacter($userB, $id);
+    CharacterSelection::setMainCharacter($userB, $id);
     $check($listed() === 1 && CharacterArmory::getOwnerUserID($id) === $userB, 'officer: active');
     $sync($without(7), 201 * HOUR);
     $sync($without(7), 207 * HOUR);
     $check($guild() === 7 && $owned($userB) === 1, 'officer: assignment kept after leaving, got ' . $owned($userB));
     $check(
-        $listed() === 0 && CharacterArmory::getOwnerUserID($id) === null && CharacterStore::getMainCharacter($userB) === null
-            && CharacterStore::getRoleSelection($id) === null && !CharacterStore::setMainCharacter($userB, $id)
-            && CharacterStore::setCharacterRole($userB, $id, null, null) === null,
+        $listed() === 0 && CharacterArmory::getOwnerUserID($id) === null && CharacterSelection::getMainCharacter($userB) === null
+            && CharacterSelection::getRoleSelection($id) === null && !CharacterSelection::setMainCharacter($userB, $id)
+            && CharacterSelection::setCharacterRole($userB, $id, null, null) === null,
         'officer: suspended assignment has no effect'
     );
     $sync($roster, 208 * HOUR);
-    $check($listed() === 1 && CharacterStore::getMainCharacter($userB)?->characterID === $id, 'officer: active again with main character');
+    $check($listed() === 1 && CharacterSelection::getMainCharacter($userB)?->characterID === $id, 'officer: active again with main character');
     $sync($without(7), 209 * HOUR);
     $sync($without(7), 215 * HOUR);
     $sync($without(7), (208 + 30 * 24) * HOUR);

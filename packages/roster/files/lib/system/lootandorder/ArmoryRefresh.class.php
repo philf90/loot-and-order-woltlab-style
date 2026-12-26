@@ -3,9 +3,7 @@
 namespace wcf\system\lootandorder;
 
 use wcf\data\lootandorder\character\Character;
-use wcf\system\registry\RegistryHandler;
 use wcf\system\WCF;
-use wcf\util\JSON;
 
 /**
  * Hintergrundabruf der Armory-Daten (ab Roster 0.8.1, Cronjob alle 15 Minuten), damit die Armory-Seite nicht auf
@@ -29,10 +27,14 @@ use wcf\util\JSON;
  *
  * Der Status des letzten Laufs liegt in der Registry (nur Zeit, Ergebnis, Anzahlen und Fehlertext ohne Charakterdaten).
  *
+ * @method static array{time: int, result: string, checked: int, updated: int, notFound: int, message: string}|null getStatus()
+ *
  * @license MIT
  */
 final class ArmoryRefresh
 {
+    use TStoredStatus;
+
     /**
      * Alter, ab dem ein Stand erneuert wird: mit einem Lauf alle 15 Minuten ist ein Stand höchstens etwa eine Stunde alt.
      */
@@ -56,11 +58,7 @@ final class ArmoryRefresh
     /** ab 0.22.0: Blizzard drosselt den API-Client, Lauf beendet */
     public const RESULT_THROTTLED = 'throttled';
 
-    private const REGISTRY_PACKAGE = 'de.pf90.lootandorder.roster';
-
     private const REGISTRY_STATUS = 'armoryRefresh';
-
-    private static ?array $status = null;
 
     /**
      * @param ?CharacterArmory $armory für Tests mit einem vorgegebenen API-Client; ohne Angabe der echte
@@ -117,7 +115,7 @@ final class ArmoryRefresh
             }
         }
 
-        return self::saveStatus([
+        return self::storeStatus([
             'time' => $time,
             'result' => $result,
             'checked' => $counts['checked'],
@@ -180,32 +178,5 @@ final class ArmoryRefresh
         $statement->execute([$region, $time - self::REFRESH_AGE]);
 
         return (int)$statement->fetchSingleColumn();
-    }
-
-    /**
-     * @return array{time: int, result: string, checked: int, updated: int, notFound: int, message: string}|null
-     */
-    public static function getStatus(): ?array
-    {
-        if (self::$status !== null) {
-            return self::$status;
-        }
-
-        $value = RegistryHandler::getInstance()->get(self::REGISTRY_PACKAGE, self::REGISTRY_STATUS);
-        if ($value === null) {
-            return null;
-        }
-        $data = JSON::decode($value, true);
-        self::$status = \is_array($data) ? $data : null;
-
-        return self::$status;
-    }
-
-    private static function saveStatus(array $status): array
-    {
-        RegistryHandler::getInstance()->set(self::REGISTRY_PACKAGE, self::REGISTRY_STATUS, JSON::encode($status));
-        self::$status = $status;
-
-        return $status;
     }
 }

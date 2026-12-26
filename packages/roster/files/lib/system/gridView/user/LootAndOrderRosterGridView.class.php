@@ -14,9 +14,9 @@ use wcf\system\gridView\renderer\ILinkColumnRenderer;
 use wcf\system\gridView\renderer\LootAndOrderCardColumnRenderer;
 use wcf\system\gridView\renderer\TimeColumnRenderer;
 use wcf\system\gridView\renderer\UserLinkColumnRenderer;
+use wcf\system\lootandorder\ArmoryImages;
 use wcf\system\lootandorder\ArmoryView;
 use wcf\system\lootandorder\BlizzardApiClient;
-use wcf\system\lootandorder\CharacterArmory;
 use wcf\system\lootandorder\GameData;
 use wcf\system\view\filter\IntegerFilter;
 use wcf\system\view\filter\SelectFilter;
@@ -28,7 +28,7 @@ use wcf\util\StringUtil;
  * Gilden-Roster: alle Mitglieder laut letztem Gildenabgleich mit Stufe, Klasse, Volk, Rang und – falls verknüpft – dem
  * Benutzer sowie (ab 0.9.0) der vom Besitzer gewählten Rolle und Spezialisierung, ab 0.10.0 die Stufe mit Balken zur
  * Höchststufe. Klasse und Volk mit Symbol (ab 0.9.0,
- * gespeichert vom Gildenabgleich, CharacterArmory::storeGameIcons()). Sortier- und filterbar (Grid View des Core, ab 6.2). Sichtbar mit dem Gruppenrecht
+ * gespeichert vom Gildenabgleich, ArmoryImages::storeGameIcons()). Sortier- und filterbar (Grid View des Core, ab 6.2). Sichtbar mit dem Gruppenrecht
  * `user.lootandorder.canViewRoster`; die Prüfung steht in isAccessible(), weil der Core die Zeilen auch über eine
  * eigene Schnittstelle nachlädt (`core/grid-views/…`).
  *
@@ -261,9 +261,9 @@ final class LootAndOrderRosterGridView extends AbstractGridView
      */
     private function gameIcon(string $key, string $title): string
     {
-        $this->gameIconTimes ??= CharacterArmory::getImageTimes(CharacterArmory::gameIconKeys(
+        $this->gameIconTimes ??= ArmoryImages::getTimes(ArmoryImages::gameIconKeys(
             \array_keys(GameData::SPECIALIZATIONS),
-            \array_keys(CharacterArmory::RACE_ICONS)
+            \array_keys(ArmoryImages::RACE_ICONS)
         ));
 
         return '<span class="lootAndOrderGameIconText">'
@@ -290,6 +290,7 @@ final class LootAndOrderRosterGridView extends AbstractGridView
      * Auswahlwerte eines Filters aus den Werten, die im Roster vorkommen (Klassen, Völker, Ränge), beschriftet wie in
      * der Tabelle.
      *
+     * @param 'class'|'race'|'rank' $type
      * @return array<int, string>
      */
     private function getOptions(string $column, string $type): array

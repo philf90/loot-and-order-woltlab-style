@@ -12,6 +12,7 @@ use wcf\system\form\builder\field\user\UserFormField;
 use wcf\system\form\builder\field\validation\FormFieldValidationError;
 use wcf\system\form\builder\field\validation\FormFieldValidator;
 use wcf\system\form\builder\TemplateFormNode;
+use wcf\system\lootandorder\OfficerAssignment;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterStore;
 use wcf\system\lootandorder\GuildMemberGroupSync;
@@ -99,7 +100,7 @@ final class LootAndOrderCharacterAssignForm extends AbstractFormBuilderForm
                     if ($field->getValue() === null || $field->getValue() === '') {
                         return;
                     }
-                    if (!CharacterStore::isAssignableByOfficer($region, (int)$field->getSaveValue())) {
+                    if (!OfficerAssignment::isAssignable($region, (int)$field->getSaveValue())) {
                         $field->addValidationError(new FormFieldValidationError(
                             'notAssignable',
                             'wcf.acp.lootandorder.assign.error.notAssignable'
@@ -118,7 +119,7 @@ final class LootAndOrderCharacterAssignForm extends AbstractFormBuilderForm
         AbstractForm::save();
 
         $data = $this->form->getData()['data'];
-        $assigned = CharacterStore::assignCharacterByOfficer(
+        $assigned = OfficerAssignment::assign(
             BlizzardApiClient::getRegion(),
             (int)$data['characterID'],
             (int)$data['userID'],

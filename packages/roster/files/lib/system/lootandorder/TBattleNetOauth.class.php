@@ -10,7 +10,7 @@ use wcf\util\JSON;
 /**
  * Gemeinsamer OAuth-Teil für Aktionen, die von `AbstractOauth2AuthAction` erben und Battle.net mit dem Client des
  * Rosters ansprechen (Verknüpfung `LootAndOrderBattleNetAction`, Anmeldung `LootAndOrderBattleNetAuthAction` ab
- * 0.16.0). Bis 0.15.0 stand derselbe Code in der Verknüpfung.
+ * 0.16.0, im Bewerbungspaket `LootAndOrderApplicationAuthAction` ab 0.26.0). Bis 0.15.0 stand derselbe Code in der Verknüpfung.
  *
  * Ablauf: Authorization Code mit `state`-Prüfung der Core-Basisklasse; Token-Tausch mit Client-Authentifizierung per
  * HTTP-Basic (Blizzard-Dokumentation) statt im Body.

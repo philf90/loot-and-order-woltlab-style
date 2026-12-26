@@ -24,6 +24,8 @@ use Psr\Http\Message\RequestInterface;
 use wcf\data\lootandorder\recipe\CharacterRecipeList;
 use wcf\data\lootandorder\recipe\GuildRecipeList;
 use wcf\system\gridView\user\LootAndOrderRecipeGridView;
+use wcf\system\lootandorder\ArmoryImages;
+use wcf\system\lootandorder\ApiThrottle;
 use wcf\system\lootandorder\ArmoryData;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterArmory;
@@ -486,7 +488,7 @@ try {
     $status = RecipeRefresh::run($client, $t3, $noClock);
     $check($status['result'] === 'error' && $status['checked'] === 3 && $status['updated'] === 2 && $row($good1)['status'] === 'ok' && $row($good2)['status'] === 'ok'
         && $row($bad)['status'] === 'pending' && (int)$row($bad)['failures'] === 1, 'one failing recipe: the others stored (' . json_encode($status) . ')');
-    $check(isset(CharacterArmory::getImageTimes(['item-' . $itemOf($good2)])['item-' . $itemOf($good2)]) && $row($good2)['craftedItemTooltip'] !== null
+    $check(isset(ArmoryImages::getTimes(['item-' . $itemOf($good2)])['item-' . $itemOf($good2)]) && $row($good2)['craftedItemTooltip'] !== null
         && $row($good1)['craftedItemTooltip'] === null, 'one failing item: icon and tooltip of the other stored');
     $exec("UPDATE wcf1_lootandorder_recipe SET status = 'pending' WHERE recipeID = ?", [$good2]);
     $check(RecipeRefresh::getCandidates($locale, $t3 + 700, 1) === [$good2], 'one failing recipe: queued behind the others');
@@ -494,7 +496,7 @@ try {
     // 14) ab 0.22.0 (K2): Drosselung zählt nicht als Versuch und beendet den Lauf auch zwischen den Schritten
     $mode['failing'] = [];
     $exec("UPDATE wcf1_lootandorder_recipe SET failures = 0, lastAttempt = 5 WHERE recipeID = ?", [$bad]);
-    $throttled = new ReflectionProperty(BlizzardApiClient::class, 'throttledUntil');
+    $throttled = new ReflectionProperty(ApiThrottle::class, 'end');
     foreach (['/data/wow/recipe/', '/data/wow/media/item/', '/data/wow/item/'] as $step) {
         $throttled->setValue(null, 0);
         $exec("UPDATE wcf1_lootandorder_recipe SET status = 'pending', lastAttempt = 5 WHERE recipeID = ?", [$bad]);

@@ -8,10 +8,11 @@ use wcf\data\user\UserProfile;
 use wcf\system\cache\runtime\UserProfileRuntimeCache;
 use wcf\system\exception\IllegalLinkException;
 use wcf\system\exception\PermissionDeniedException;
+use wcf\system\lootandorder\CharacterSelection;
+use wcf\system\lootandorder\ArmoryImages;
 use wcf\system\lootandorder\ArmoryView;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterArmory;
-use wcf\system\lootandorder\CharacterStore;
 use wcf\system\lootandorder\GuildRosterSync;
 use wcf\system\request\LinkHandler;
 use wcf\system\WCF;
@@ -80,7 +81,7 @@ class LootAndOrderCharacterPage extends AbstractPage
             $this->character = new Character($this->characterID);
         }
         // Rolle und Spezialisierung des Besitzers (ab 0.9.0) stehen in der Zuordnung, nicht in der Charaktertabelle
-        $selection = CharacterStore::getRoleSelection($this->characterID);
+        $selection = CharacterSelection::getRoleSelection($this->characterID);
         if ($selection !== null) {
             $this->character = new Character(null, [
                 'specializationID' => $selection['specializationID'],
@@ -101,10 +102,10 @@ class LootAndOrderCharacterPage extends AbstractPage
 
         $data = $this->armory['data'];
         $id = $this->character->characterID;
-        $imageTimes = CharacterArmory::getImageTimes(\array_merge(
+        $imageTimes = ArmoryImages::getTimes(\array_merge(
             ["character-{$id}-avatar", "character-{$id}-main"],
             ArmoryView::itemImageKeys($data['items'] ?? []),
-            CharacterArmory::gameIconKeys([$this->character->classID], [$this->character->raceID])
+            ArmoryImages::gameIconKeys([$this->character->classID], [$this->character->raceID])
         ));
 
         $view = ArmoryView::variables($data, $imageTimes);

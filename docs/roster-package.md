@@ -5,7 +5,8 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.25.0 (Berufs-Symbole, Höchststufe hervorgehoben) lokal getestet und auf der Testinstanz installiert (2026-12-26; Abschnitt
+Stand: **0.26.0 (Code aufgeteilt, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt „Versionshinweise
+0.26.0“).** Davor: **0.25.0 (Berufs-Symbole, Höchststufe hervorgehoben) lokal getestet und auf der Testinstanz installiert (2026-12-26; Abschnitt
 „Versionshinweise 0.25.0“), mit Etappe 8 abgenommen am 2026-12-26 („Ja“) und
 veröffentlicht am selben Tag (PR #72, Release-Commit `5f78ead`, Tag `roster-v0.25.0`).** Davor: **0.24.0 (Etappe 8: Karten auf dem Handy, größere Namenslinks, Druck) lokal getestet und auf der Testinstanz installiert (2026-12-26;
 Abschnitt „Versionshinweise 0.24.0“); nicht veröffentlicht.** Davor: **0.23.0 (Etappe 7: Export persönlicher Daten, Zusammenführen von Konten) gebaut und lokal getestet (2026-12-26; Abschnitte
@@ -1111,6 +1112,27 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.26.0 (2026-12-26)
+
+Etappe 9 (`docs/guild-plugins-open-items.md` O10), Befund K8. **Keine sichtbare Änderung**, keine neue Tabelle, Spalte oder Option.
+
+- Große Klassen geteilt; die Methoden sind wortgleich verschoben, nur Namen wurden angepasst:
+
+| Vorher | Zeilen vorher → nachher | Herausgelöst |
+|---|---|---|
+| `CharacterStore` | 1037 → 702 | `CharacterLevelUps` (Aufstiege), `OfficerAssignment` (Zuordnung durch Offiziere), `CharacterSelection` (Main und Rolle) |
+| `CharacterArmory` | 861 → 541 | `ArmoryImages` (gespeicherte Bilder und Symbole) |
+| `BlizzardApiClient` | 771 → 604 | `ApiThrottle` (Drosselung), `ImageDownload` (Bilder laden und prüfen) |
+
+- Das Speichern des letzten Ergebnisses stand fünfmal gleich im Code und liegt jetzt in `TStoredStatus` (`ArmoryRefresh`,
+  `GuildMemberGroupSync`, `GuildRosterSync`, `ProfileRefresh`, `RecipeRefresh`).
+- **Reihenfolge der Updates:** zuerst Roster, dann Bewerbungen. Bewerbungen 0.6.0 laufen auch mit Roster 0.26.0:
+  `CharacterArmory` behält dafür fünf Weiterleitungen (`@deprecated`).
+- Ältere Abschnitte dieser Datei nennen die alten Klassennamen.
+- Typangaben nach PHPStan ergänzt (`docs/ci.md` „Statische Analyse“).
+- Paket 203 099 Byte, SHA-256 `1a5fc7ac8131c417a7e8cdb39edf9f9d3e2e60757c08b01af85865b2975ecf7d`.
+- Tests: dieselben wie bei 0.25.0, in den Tests nur Klassennamen angepasst.
 
 ## Versionshinweise 0.25.0 (2026-12-26)
 

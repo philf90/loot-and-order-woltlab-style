@@ -9,6 +9,7 @@
 declare(strict_types=1);
 
 use wcf\data\user\group\UserGroup;
+use wcf\system\lootandorder\OfficerAssignment;
 use wcf\system\lootandorder\CharacterData;
 use wcf\system\lootandorder\CharacterStore;
 use wcf\system\lootandorder\GuildMemberGroupSync;
@@ -189,11 +190,11 @@ try {
         "SELECT characterID FROM wcf1_lootandorder_character WHERE region = 'eu' AND blizzardCharacterID = ?",
         [$roster[4]['character']['id']]
     );
-    $check(CharacterStore::assignCharacterByOfficer('eu', $officerCharacter, $userB, $userA, 5400), 'officer assigns a guild character to B');
+    $check(OfficerAssignment::assign('eu', $officerCharacter, $userB, $userA, 5400), 'officer assigns a guild character to B');
     $status = GuildMemberGroupSync::run($groupIDs['ok'], 5500);
     $check($status['added'] === 1 && GuildMemberGroupSync::getMemberIDs($groupIDs['ok']) === [$userA, $userB], 'officer assignment: B added');
     $check(GuildMemberGroupSync::getQualifiedUserIDs() === $trophySet(), 'qualified = trophy set (with officer)');
-    $check(CharacterStore::removeOfficerAssignment($officerCharacter), 'officer assignment removed');
+    $check(OfficerAssignment::remove($officerCharacter), 'officer assignment removed');
     $status = GuildMemberGroupSync::run($groupIDs['ok'], 5600);
     $check($status['removed'] === 1 && GuildMemberGroupSync::getMemberIDs($groupIDs['ok']) === [$userA], 'removed assignment: B removed');
 

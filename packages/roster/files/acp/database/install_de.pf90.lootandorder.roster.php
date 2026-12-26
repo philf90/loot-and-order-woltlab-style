@@ -250,7 +250,7 @@ return [
 
     DatabaseTable::create('wcf1_lootandorder_armory_image')
         ->columns([
-            // „character-<characterID>-avatar|main“ oder „item-<mediaID>“ (CharacterArmory::isValidImageKey())
+            // „character-<characterID>-avatar|main“ oder „item-<mediaID>“ (ArmoryImages::isValidKey())
             VarcharDatabaseTableColumn::create('imageKey')
                 ->length(64)
                 ->notNull(),

@@ -4,7 +4,7 @@ namespace wcf\action;
 
 use wcf\page\LootAndOrderCharacterListPage;
 use wcf\system\exception\IllegalLinkException;
-use wcf\system\lootandorder\CharacterStore;
+use wcf\system\lootandorder\CharacterSelection;
 use wcf\system\request\LinkHandler;
 use wcf\system\WCF;
 use wcf\util\HeaderUtil;
@@ -48,7 +48,7 @@ final class LootAndOrderCharacterMainAction extends AbstractSecureAction
     {
         parent::execute();
 
-        if (!CharacterStore::setMainCharacter(WCF::getUser()->userID, $this->characterID)) {
+        if (!CharacterSelection::setMainCharacter(WCF::getUser()->userID, $this->characterID)) {
             throw new IllegalLinkException();
         }
         WCF::getSession()->register(self::SESSION_RESULT, $this->characterID !== 0 ? 'saved' : 'removed');

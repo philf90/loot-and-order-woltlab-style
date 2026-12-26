@@ -13,11 +13,12 @@ use wcf\data\lootandorder\character\Character;
 use wcf\http\Helper;
 use wcf\system\exception\IllegalLinkException;
 use wcf\system\exception\PermissionDeniedException;
+use wcf\system\lootandorder\ArmoryImages;
 use wcf\system\lootandorder\CharacterArmory;
 
 /**
  * Liefert ein lokal gespeichertes Armory-Bild aus (ab 0.8.0): `index.php?loot-and-order-armory-image/&key=…`.
- * Schlüssel siehe CharacterArmory::isValidImageKey(). Charakterbilder nur mit derselben Sichtbarkeit wie die
+ * Schlüssel siehe ArmoryImages::isValidKey(). Charakterbilder nur mit derselben Sichtbarkeit wie die
  * Armory-Seite (CharacterArmory::canView()), eine Stunde im Browser-Cache; Item-Symbole sind statische Spieldaten,
  * eine Woche. `private` setzt der Core für jede Antwort selbst (Middleware EnforceCacheControlPrivate seit 6.0, verwirft
  * `public`), ein geteilter Cache speichert die Bilder also nicht.
@@ -39,7 +40,7 @@ final class LootAndOrderArmoryImageAction implements RequestHandlerInterface
         );
 
         $key = $parameters['key'];
-        $image = CharacterArmory::getImage($key);
+        $image = ArmoryImages::get($key);
         if ($image === null || !\in_array($image['mimeType'], ['image/png', 'image/jpeg', 'image/webp'], true)) {
             throw new IllegalLinkException();
         }

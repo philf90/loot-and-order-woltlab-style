@@ -1,5 +1,5 @@
 <?php
-// Integrationstest für die Klassen- und Volks-Symbole (CharacterArmory::storeGameIcons(), Roster 0.8.4; Abruf im
+// Integrationstest für die Klassen- und Volks-Symbole (ArmoryImages::storeGameIcons(), Roster 0.8.4; Abruf im
 // Gildenabgleich GuildRosterSync::run() ab 0.9.0, Antwort tests/fixtures/blizzard-forever/guild-roster.json) gegen eine
 // lokale Testinstanz mit installiertem Roster-Paket. Aufruf (als Webserver-Benutzer, z. B. www-data):
 //   php tests/roster/game-icons-test.php /var/www/wsc
@@ -21,6 +21,7 @@ use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Psr7\Response;
 use Psr\Http\Message\RequestInterface;
 use wcf\data\lootandorder\character\Character;
+use wcf\system\lootandorder\ArmoryImages;
 use wcf\system\lootandorder\ArmoryView;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterArmory;
@@ -149,14 +150,14 @@ $savedSync = $registry->get('de.pf90.lootandorder.roster', 'guildSync');
 
 // Schlüssel
 foreach (['class-1', 'class-11', 'race-2', 'race-96', 'spec-6', 'spec-613', 'prof-129'] as $key) {
-    $check(CharacterArmory::isValidImageKey($key), "key ok: {$key}");
+    $check(ArmoryImages::isValidKey($key), "key ok: {$key}");
 }
 foreach (['class-0', 'class-1000', 'race-', 'race-x', 'class-1-avatar', 'classes-1', 'spec-0', 'spec-1000', 'specs-26', 'spec-26-x', 'prof-0', 'prof-2933', 'profs-129'] as $key) {
-    $check(!CharacterArmory::isValidImageKey($key), "key rejected: {$key}");
+    $check(!ArmoryImages::isValidKey($key), "key rejected: {$key}");
 }
-$check(CharacterArmory::gameIconKeys([7, 1, 7, 0, -3], [2, 96, 4, 8]) === ['class-7', 'class-1', 'race-2', 'race-8'], 'keys: unique, races only with a known icon');
-$check(CharacterArmory::gameIconKeys([7], [], [26, 62, 26, 0, 613]) === ['class-7', 'spec-26', 'spec-613'], 'keys: specializations unique, only known ones');
-$check(CharacterArmory::gameIconKeys([], [], GameData::allSpecializationIDs()) === array_map(static fn (int $id) => "spec-{$id}", GameData::allSpecializationIDs()), 'keys: all 27 specializations');
+$check(ArmoryImages::gameIconKeys([7, 1, 7, 0, -3], [2, 96, 4, 8]) === ['class-7', 'class-1', 'race-2', 'race-8'], 'keys: unique, races only with a known icon');
+$check(ArmoryImages::gameIconKeys([7], [], [26, 62, 26, 0, 613]) === ['class-7', 'spec-26', 'spec-613'], 'keys: specializations unique, only known ones');
+$check(ArmoryImages::gameIconKeys([], [], GameData::allSpecializationIDs()) === array_map(static fn (int $id) => "spec-{$id}", GameData::allSpecializationIDs()), 'keys: all 27 specializations');
 
 $db->beginTransaction();
 try {
@@ -164,7 +165,7 @@ try {
     $now = TIME_NOW;
 
     // 1) erster Abruf: Klassenmedien über die API, Volkssymbol im Verzeichnis eines Klassensymbols
-    $known = $armory->storeGameIcons($client, [1, 7], [2, 96], $now);
+    $known = ArmoryImages::storeGameIcons($client, [1, 7], [2, 96], $now);
     sort($requests);
     $check($requests === [
         'eu.api.blizzard.com/data/wow/media/playable-class/1',
@@ -179,16 +180,16 @@ try {
         ['imageKey' => 'class-7', 'characterID' => null, 'mimeType' => 'image/jpeg'],
         ['imageKey' => 'race-2', 'characterID' => null, 'mimeType' => 'image/jpeg'],
     ], 'stored without character (public)');
-    $check(CharacterArmory::getImage('class-1') !== null && CharacterArmory::getImage('race-2') !== null, 'getImage finds the icons');
+    $check(ArmoryImages::get('class-1') !== null && ArmoryImages::get('race-2') !== null, 'getImage finds the icons');
 
     // 2) alles aktuell: keine Anfrage
     $requests = [];
-    $known = $armory->storeGameIcons($client, [7, 1], [2, 96], $now + 3600);
+    $known = ArmoryImages::storeGameIcons($client, [7, 1], [2, 96], $now + 3600);
     $check($requests === [] && count($known) === 3, 'second call: no request');
 
     // 3) nur ein Volk fehlt: eine Klasse wird nur für das Verzeichnis abgefragt, kein Klassenbild geladen
     $requests = [];
-    $known = $armory->storeGameIcons($client, [7, 1], [8], $now + 3600);
+    $known = ArmoryImages::storeGameIcons($client, [7, 1], [8], $now + 3600);
     $check($requests === [
         'eu.api.blizzard.com/data/wow/media/playable-class/7',
         'render.worldofwarcraft.com/forever-eu/icons/56/race_troll_male.jpg',
@@ -197,20 +198,20 @@ try {
 
     // 4) nach Ablauf (wie Item-Symbole) neu laden
     $requests = [];
-    $armory->storeGameIcons($client, [1], [], $now + ProfileRefresh::EXPIRE_AGE - CharacterArmory::IMAGE_TTL + 1);
+    ArmoryImages::storeGameIcons($client, [1], [], $now + ProfileRefresh::EXPIRE_AGE - ArmoryImages::CHARACTER_IMAGE_TTL + 1);
     $check(count($requests) === 2, 'expired icon fetched again');
 
     // 5) fremde Bildadresse: nichts laden, nichts speichern
     $db->prepare("DELETE FROM wcf1_lootandorder_armory_image WHERE imageKey LIKE 'class-%' OR imageKey LIKE 'race-%'")->execute();
     $mode['foreignHost'] = true;
     $requests = [];
-    $known = $armory->storeGameIcons($client, [3], [6], $now);
+    $known = ArmoryImages::storeGameIcons($client, [3], [6], $now);
     $check($known === [] && $rows() === [] && $requests === ['eu.api.blizzard.com/data/wow/media/playable-class/3'], 'foreign host: no download, nothing stored');
     $mode['foreignHost'] = false;
 
     // 6) ohne bekannte IDs: keine Anfrage
     $requests = [];
-    $check($armory->storeGameIcons($client, [], [96, 4], $now) === [] && $requests === [], 'no class, unknown races: no request');
+    $check(ArmoryImages::storeGameIcons($client, [], [96, 4], $now) === [] && $requests === [], 'no class, unknown races: no request');
 
     // 7) Gildenabgleich (ab 0.9.0): nach erfolgreichem Abgleich die Symbole der Mitglieder (Fixture: Klassen 2, 3, 5,
     // 8, 11; Völker 5, 6, 8, 96 – 96 ohne Symbol)
@@ -234,7 +235,7 @@ try {
     // (Waffen 26 und Meucheln 253 teilen sich 132292.jpg); 62 ist keine Spezialisierung
     $db->prepare("DELETE FROM wcf1_lootandorder_armory_image WHERE imageKey LIKE 'class-%' OR imageKey LIKE 'race-%' OR imageKey LIKE 'spec-%' OR imageKey LIKE 'prof-%'")->execute();
     $requests = [];
-    $known = $armory->storeGameIcons($client, [], [], $now, [26, 253, 594, 0, 62, 26]);
+    $known = ArmoryImages::storeGameIcons($client, [], [], $now, [26, 253, 594, 0, 62, 26]);
     sort($requests);
     $check($requests === [
         'eu.api.blizzard.com/data/wow/media/playable-specialization/253',
@@ -245,19 +246,19 @@ try {
     ], 'specs: 3 media requests, 2 downloads (shared file once), no class request');
     $check(array_keys($known) === ['spec-26', 'spec-253', 'spec-594'] || (count($known) === 3 && isset($known['spec-26'], $known['spec-253'], $known['spec-594'])), 'specs: 3 icons known');
     $check($specRows() === ['spec-253', 'spec-26', 'spec-594'] && $rows() === [], 'specs: stored without character, no class/race rows');
-    $check(CharacterArmory::getImage('spec-26')['data'] === CharacterArmory::getImage('spec-253')['data'], 'specs: shared file stored for both');
+    $check(ArmoryImages::get('spec-26')['data'] === ArmoryImages::get('spec-253')['data'], 'specs: shared file stored for both');
 
     // 10) alles aktuell: keine Anfrage; Aufruf wie im Bewerbungspaket (ohne Spezialisierungen) fragt keine an
     $requests = [];
-    $armory->storeGameIcons($client, [], [], $now + 3600, [253, 26, 594]);
+    ArmoryImages::storeGameIcons($client, [], [], $now + 3600, [253, 26, 594]);
     $check($requests === [], 'specs: second call, no request');
     $requests = [];
-    $armory->storeGameIcons($client, [1], [], $now + 3600);
+    ArmoryImages::storeGameIcons($client, [1], [], $now + 3600);
     $check($requests !== [] && array_filter($requests, static fn (string $r) => str_contains($r, 'specialization')) === [], 'call without specializations: no specialization request');
 
     // 11) nach Ablauf neu laden
     $requests = [];
-    $armory->storeGameIcons($client, [], [], $now + ProfileRefresh::EXPIRE_AGE - CharacterArmory::IMAGE_TTL + 1, [594]);
+    ArmoryImages::storeGameIcons($client, [], [], $now + ProfileRefresh::EXPIRE_AGE - ArmoryImages::CHARACTER_IMAGE_TTL + 1, [594]);
     $check($requests === [
         'eu.api.blizzard.com/data/wow/media/playable-specialization/594',
         'render.worldofwarcraft.com/forever-eu/icons/56/135920.jpg',
@@ -325,9 +326,9 @@ try {
 
         return $statement->fetchAll(\PDO::FETCH_COLUMN);
     };
-    $check(CharacterArmory::gameIconKeys([], [], [], [186, 2933, 186, 0]) === ['prof-186'], 'professions: unique, only known ones');
+    $check(ArmoryImages::gameIconKeys([], [], [], [186, 2933, 186, 0]) === ['prof-186'], 'professions: unique, only known ones');
     $requests = [];
-    $armory->storeGameIcons($client, [], [], $now, [], [186, 2933]);
+    ArmoryImages::storeGameIcons($client, [], [], $now, [], [186, 2933]);
     sort($requests);
     $check($requests === [
         'eu.api.blizzard.com/data/wow/media/profession/186',

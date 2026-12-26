@@ -5,17 +5,17 @@ namespace wcf\system\box;
 use wcf\data\lootandorder\character\Character;
 use wcf\page\LootAndOrderRosterPage;
 use wcf\system\gridView\user\LootAndOrderRosterGridView;
+use wcf\system\lootandorder\CharacterLevelUps;
+use wcf\system\lootandorder\ArmoryImages;
 use wcf\system\lootandorder\ArmoryView;
 use wcf\system\lootandorder\BlizzardApiClient;
-use wcf\system\lootandorder\CharacterArmory;
-use wcf\system\lootandorder\CharacterStore;
 use wcf\system\lootandorder\GameData;
 use wcf\system\request\LinkHandler;
 use wcf\system\WCF;
 
 /**
  * Box „Aufstiege“ (ab Roster 0.10.0, docs/roster-0.10.0-plan.md L2): die letzten Aufstiege der Gildenmitglieder aus
- * den letzten 30 Tagen (CharacterStore::LEVEL_UP_AGE), neueste zuerst; Anzahl aus `<limit>` in box.xml (10; im ACP nicht einstellbar, das ginge nur
+ * den letzten 30 Tagen (CharacterLevelUps::MAX_AGE), neueste zuerst; Anzahl aus `<limit>` in box.xml (10; im ACP nicht einstellbar, das ginge nur
  * mit AbstractDatabaseObjectListBoxController).
  * Sichtbar wie das Roster mit dem Gruppenrecht `user.lootandorder.canViewRoster`; ohne Recht oder ohne Einträge hat die
  * Box keinen Inhalt und erscheint nicht.
@@ -63,7 +63,7 @@ class LootAndOrderLevelUpBoxController extends AbstractBoxController
                         AND l.time >= ?
                 ORDER BY    l.time DESC, l.levelUpID DESC";
         $statement = WCF::getDB()->prepare($sql, $limit > 0 ? $limit : self::DEFAULT_LIMIT);
-        $statement->execute([BlizzardApiClient::getRegion(), \TIME_NOW - CharacterStore::LEVEL_UP_AGE]);
+        $statement->execute([BlizzardApiClient::getRegion(), \TIME_NOW - CharacterLevelUps::MAX_AGE]);
 
         $levelUps = [];
         while ($row = $statement->fetchArray()) {
@@ -78,7 +78,7 @@ class LootAndOrderLevelUpBoxController extends AbstractBoxController
             return;
         }
 
-        $iconTimes = CharacterArmory::getImageTimes(CharacterArmory::gameIconKeys(
+        $iconTimes = ArmoryImages::getTimes(ArmoryImages::gameIconKeys(
             \array_keys(GameData::SPECIALIZATIONS),
             []
         ));

@@ -4,6 +4,7 @@ namespace wcf\data\lootandorder\recipe;
 
 use wcf\data\DatabaseObject;
 use wcf\data\lootandorder\character\Character;
+use wcf\system\lootandorder\ArmoryImages;
 use wcf\system\lootandorder\ArmoryData;
 use wcf\system\lootandorder\ArmoryView;
 use wcf\system\lootandorder\CharacterArmory;
@@ -178,7 +179,7 @@ class Recipe extends DatabaseObject
      */
     public static function loadIconTimes(array $recipes): void
     {
-        $iconTimes = CharacterArmory::getImageTimes(\array_values(\array_filter(\array_map(
+        $iconTimes = ArmoryImages::getTimes(\array_values(\array_filter(\array_map(
             static fn (Recipe $recipe) => $recipe->getIconKey(),
             $recipes
         ))));

@@ -15,6 +15,7 @@ use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Psr7\Response;
 use Psr\Http\Message\RequestInterface;
 use wcf\data\lootandorder\character\Character;
+use wcf\system\lootandorder\ApiThrottle;
 use wcf\system\lootandorder\ArmoryData;
 use wcf\system\lootandorder\ArmoryRefresh;
 use wcf\system\lootandorder\ArmoryView;
@@ -321,7 +322,7 @@ try {
         'deleteExpired: recipe rows older than the limit removed, newer kept');
 
     // 11) ab 0.22.0 (K2): Drosselung beendet den Lauf, zählt nicht als Versuch und gilt auch für Seite und nächsten Lauf
-    $throttled = new ReflectionProperty(BlizzardApiClient::class, 'throttledUntil');
+    $throttled = new ReflectionProperty(ApiThrottle::class, 'end');
     $before = $rowOf($ids['m01']);
     $mode['profileStatus'] = 429;
     $mode['retryAfter'] = '900';

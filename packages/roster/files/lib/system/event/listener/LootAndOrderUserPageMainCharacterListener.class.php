@@ -4,8 +4,8 @@ namespace wcf\system\event\listener;
 
 use wcf\page\UserPage;
 use wcf\system\gridView\user\LootAndOrderRosterGridView;
+use wcf\system\lootandorder\CharacterSelection;
 use wcf\system\lootandorder\CharacterArmory;
-use wcf\system\lootandorder\CharacterStore;
 use wcf\system\lootandorder\GuildRosterSync;
 use wcf\system\WCF;
 
@@ -29,7 +29,7 @@ final class LootAndOrderUserPageMainCharacterListener implements IParameterizedE
             && !$eventObj->user->isProtected()
             && WCF::getSession()->getPermission(LootAndOrderRosterGridView::PERMISSION)
         ) {
-            $character = CharacterStore::getMainCharacter((int)$eventObj->user->userID);
+            $character = CharacterSelection::getMainCharacter((int)$eventObj->user->userID);
         }
 
         WCF::getTPL()->assign([
