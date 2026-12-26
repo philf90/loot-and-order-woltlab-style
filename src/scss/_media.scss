@@ -28,8 +28,11 @@
 		padding-inline: 2px;
 	}
 
-	// Metallrahmen der Boxen (_mixins.scss, 12 bzw. 6 px) sonst als breiter Vollton
-	.box {
+	// Metallrahmen (_mixins.scss, 12 bzw. 6 px) sonst als breiter Vollton
+	.box,
+	.entryCardList__container,
+	.wbbBoardNodeContainer,
+	.wbbThreadList {
 		border-width: 1px !important;
 	}
 
@@ -75,6 +78,38 @@
 		flex-shrink: 0;
 		white-space: nowrap;
 	}
+
+	// Gleicher Grund, ab 1.1.2: Benutzerkarten (Core style/ui/userCard.scss: eine Zeile, Rest verborgen), letzte Beiträge der
+	// Forenliste und Termine in der Monatsansicht (einzeilig) brechen auf Papier um
+	.userCard__details .dataList dd {
+		display: block;
+		overflow: visible;
+	}
+
+	.wbbBoardNode__lastPostTime,
+	.wbbBoardNode__lastPostLink {
+		overflow: visible;
+		white-space: normal;
+	}
+
+	// Name und Datum stehen als Raster nebeneinander; das lange Datum drückte den Namen auf 0 px
+	.wbbBoardNode__lastPostMeta {
+		display: block;
+	}
+
+	.calendarEventSingleDay,
+	.calendarEventLink {
+		height: auto !important;
+		overflow: visible !important;
+		overflow-wrap: break-word;
+		white-space: normal !important;
+	}
+
+	// Spalten auf A4 rund 92 px: „Donnerstag“ brach sonst mitten im Wort um
+	.calendarMonthViewHeader > li {
+		font-size: 12px !important;
+		padding-inline: 2px !important;
+	}
 }
 
 // Kontrastmodus des Betriebssystems (forced-colors) und „erhöhter Kontrast“ (prefers-contrast): Der Browser ersetzt im
@@ -106,7 +141,10 @@
 
 	// Metallrahmen (_mixins.scss, 12 bzw. 6 px) würden zu dicken Balken in der Schriftfarbe
 	.main > .layoutBoundary,
-	.box {
+	.box,
+	.entryCardList__container,
+	.wbbBoardNodeContainer,
+	.wbbThreadList {
 		border-width: 1px !important;
 	}
 

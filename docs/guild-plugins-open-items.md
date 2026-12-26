@@ -323,6 +323,6 @@ Zusammenführen zweier Testkonten am echten Kalender geprüft (`docs/roster-pack
 Abgenommen am 2026-12-26 („Etappe 7 abgenommen, PR öffnen, mergen und auf Zielseite installieren“),
 veröffentlicht (PR #71) und auf der Zielseite installiert. Etappe 8 freigegeben am 2026-12-26 („Wenn Installation erfolgreich,
 Etappe 8 freigegeben“); Entwurf der Kartenansicht freigegeben am selben Tag („Ja“). Lokal umgesetzt und getestet:
-Stil 1.1.0, Roster 0.24.0, Bewerbungen 0.6.0, am selben Tag auf der Testinstanz installiert; zwei Druckkorrekturen in Stil 1.1.1 lokal
-(`docs/release-notes.md` „1.1.0“ und „1.1.1“). Die Bewerbungsseite mit zwei Spalten war nicht
+Stil 1.1.0, Roster 0.24.0, Bewerbungen 0.6.0, am selben Tag auf der Testinstanz installiert; Druckkorrekturen in Stil 1.1.1 (Testinstanz) und 1.1.2 (lokal)
+(`docs/release-notes.md` „1.1.0“ bis „1.1.2“). Die Bewerbungsseite mit zwei Spalten war nicht
 Teil der Freigabe.

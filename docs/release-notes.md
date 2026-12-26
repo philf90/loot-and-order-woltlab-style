@@ -1,9 +1,30 @@
 # Versionshinweise – Loot & Order – Horde Edition
 
+## 1.1.2 (2026-12-26) – Druck und Kontrastmodus auf allen Seitentypen
+
+Stand: lokal gebaut und geprüft. Anlass: Nachkontrolle von 1.1.1 auf der Testinstanz, danach systematische Suche über 24 Seitentypen
+(Startseite, Mitglieder, Team, Profil, Artikel, Forum, Themen, Kalender, Termin, Konversationen und die Seiten der Pakete). Nicht auf der
+Testinstanz, nicht veröffentlicht; ersetzt 1.1.1.
+
+- **Benutzerkarten** (Mitglieder, Team): „Letzte Aktivität“ und „Aufenthaltsort“ brechen im Druck um statt nach einer Zeile zu enden.
+- **Forenliste:** Name des letzten Autors und Datum stehen im Druck vollständig da; vorher fehlte der Name, das Datum ragte über den Rand.
+- **Kalender, Monatsansicht:** Terminnamen vollständig, Wochentage ohne Umbruch im Wort.
+- **Metallrahmen** von Forum, Themenliste und Artikelliste: 1 px statt 12 px Vollton, im Druck und im Kontrastmodus.
+- **Ergebnis:** Seitentypen mit Befund im Druck 7 von 24 → 0, dicke Rahmen im Kontrastmodus 4 → 0. Gemessen auf der Testinstanz, nur
+  lesend, mit im Browser eingespielten Regeln. Avatarringe (5 px) sind gewollt.
+- **Grenze:** Forum und Kalender gibt es auf der lokalen Instanz nicht; dafür kein dauerhafter Test. Benutzerkarten und Artikelliste
+  prüft `tests/style/media-local.cjs` (40 Prüfungen).
+- **Update-Weg:** aus `1.*` und `0.*` (unverändert).
+
+| Datei | Größe | SHA-256 |
+|---|---|---|
+| `de.pf90.lootandorder.style_v1.1.2.tar.gz` (Paket, empfohlen) | 2 159 226 Byte | `f34f920c8b2d8388a887352208a6b26a9b46fd857eae81677f967bad6e4a264f` |
+| `de.pf90.lootandorder.style_v1.1.2_import.tgz` (nur Stil, ohne Cinzel) | 2 107 131 Byte | `ad5f68e1f4ff7e6de269dc5bf3a0eb6a0c57ffbd962cb2ef36fb6835b5f18e70` |
+
 ## 1.1.1 (2026-12-26) – Artikelkarten und rechte Rahmenlinie im Druck
 
-Stand: lokal gebaut und geprüft. Anlass: Nachkontrolle von 1.1.0 auf der Testinstanz. Nicht auf der Testinstanz, nicht veröffentlicht;
-ersetzt 1.1.0 (gleicher Inhalt plus zwei Korrekturen).
+Stand: lokal gebaut und geprüft. Anlass: Nachkontrolle von 1.1.0 auf der Testinstanz. Dort installiert (2026-12-26 17:28:52–17:31:04
+UTC, Freigabe „Ja“, `step=success`, 6 POST, alle 200). Nicht veröffentlicht, ersetzt durch 1.1.2. Ersetzt 1.1.0 (gleicher Inhalt plus zwei Korrekturen).
 
 - **Artikelkarten im Druck** (Startseite, Artikelliste): Der Core schreibt im Druck das volle Datum aus, die Fußzeile der Karte ist
   aber einzeilig. Das Datum lief unter das Kommentarsymbol und war 37 px abgeschnitten. Jetzt bricht es um; die Bedienknöpfe der

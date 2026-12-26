@@ -107,6 +107,23 @@ const measure = () => {
     meta.length === 3 && meta.every((m) => m.cut <= 0 && !m.overlap && m.buttons === 0), meta);
   await cards.close();
 
+  // Benutzerkarten: gleicher Grund (Core: eine Zeile, Rest verborgen)
+  const users = await open(PAGES.Mitglieder, { viewport: { width: 718, height: 1000 } }, 'print');
+  const hidden = await users.page.evaluate(() => [...document.querySelectorAll('.userCard__details dd')].map((dd) => {
+    const date = dd.querySelector('woltlab-core-date-time');
+    return date ? Math.round(Math.max(...[...date.getClientRects()].map((r) => r.bottom)) - dd.getBoundingClientRect().bottom) : 0;
+  }));
+  check('Druck Benutzerkarten: Datum vollständig', hidden.length > 0 && hidden.every((h) => h <= 2), hidden);
+  await users.close();
+
+  // Metallrahmen (12 px) ohne Rahmenbild: 1 px statt breiter Balken; Forum gibt es auf der lokalen Instanz nicht
+  for (const [name, options, media] of [['Druck', { viewport: { width: 718, height: 1000 } }, 'print'], ['Kontrastmodus', { forcedColors: 'active' }, null]]) {
+    const list = await open(PAGES.Artikel, options, media);
+    const width = await list.page.locator('.content > .entryCardList__container').evaluate((el) => getComputedStyle(el).borderLeftWidth);
+    check(`${name} Artikelliste: Rahmen 1 px`, width === '1px', width);
+    await list.close();
+  }
+
   const more = await run('/', { contrast: 'more' });
   check('Erhöhter Kontrast: Hintergrundbilder weg, Rahmen (Fläche der Schaltflächen) bleiben',
     more.images.length === 0 && more.frames.length > 0, [more.images.slice(0, 4), more.frames.length]);
