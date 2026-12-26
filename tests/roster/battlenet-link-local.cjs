@@ -47,7 +47,33 @@ const LIST = `${BASE}/index.php?loot-and-order-character-list/`;
 
   // Kennwort vor der Verknüpfung
   const connect = () => page.locator('.lootAndOrderBattleNet__actions a.buttonPrimary');
+  // Battle.net-Logo auf dem Knopf (Roster 0.26.1): Symbol des Core, wirklich gezeichnet und in der Zeile mit dem Text.
+  // „Gezeichnet“: Der Knopf sieht anders aus, wenn das Symbol unsichtbar geschaltet ist (unabhängig vom Aufbau im Core).
+  const logo = async () => {
+    const icon = connect().locator('fa-brand');
+    let drawn = false;
+    if (await icon.count()) {
+      await connect().scrollIntoViewIfNeeded();
+      const shown = await connect().screenshot({ animations: 'disabled' });
+      const again = await connect().screenshot({ animations: 'disabled' });
+      await icon.evaluate((e) => { e.style.visibility = 'hidden'; });
+      const hidden = await connect().screenshot({ animations: 'disabled' });
+      await icon.evaluate((e) => { e.style.visibility = ''; });
+      drawn = shown.equals(again) && !shown.equals(hidden);
+    }
+    return { drawn, ...await connect().evaluate((a) => {
+      const span = a.querySelector('span');
+      const [i, t, b] = [a.querySelector('fa-brand'), span, a].map((e) => e && e.getBoundingClientRect());
+      return { text: a.innerText.trim(), centered: !!i && Math.abs(i.top + i.height / 2 - (t.top + t.height / 2)) < 2,
+        before: !!i && i.right <= t.left, inside: !!i && i.left >= b.left && t.right <= b.right, height: Math.round(b.height) };
+    }) };
+  };
+  const logoOk = (l, text) => l.text === text && l.drawn && l.centered && l.before && l.inside;
   await page.goto(LIST);
+  await page.waitForTimeout(300);
+  let state = await logo();
+  check('Knopf „Mit Battle.net verknüpfen“ mit Logo', logoOk(state, 'Mit Battle.net verknüpfen'), JSON.stringify(state));
+  await shot('verknuepfen');
   await connect().click();
   await page.waitForSelector('input[name=password]');
   check('Verknüpfen: Kennwortabfrage statt Weiterleitung', page.url().includes('reauthentication') && !oauth.length, page.url());
@@ -71,6 +97,15 @@ const LIST = `${BASE}/index.php?loot-and-order-character-list/`;
   helper('link', userID);
   helper('notify', userID);
   await page.goto(LIST);
+  await page.waitForTimeout(300);
+  state = await logo();
+  check('Knopf „Charaktere neu einlesen“ mit Logo', logoOk(state, 'Charaktere neu einlesen'), JSON.stringify(state));
+  await page.setViewportSize({ width: 320, height: 700 });
+  state = await logo();
+  check('Logo auch bei 320 px im Knopf', logoOk(state, 'Charaktere neu einlesen'), JSON.stringify(state));
+  await shot('neu-einlesen-320');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await shot('neu-einlesen');
   const disconnect = page.locator('#lootAndOrderBattleNetDisconnect button');
   await disconnect.click();
   const dialog = page.locator('dialog[open]');

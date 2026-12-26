@@ -5,7 +5,8 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.26.0 (Code aufgeteilt, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt „Versionshinweise
+Stand: **0.26.1 (Battle.net-Logo auf dem Knopf unter „Meine Charaktere“) gebaut und lokal getestet (2026-12-26).** Davor:
+**0.26.0 (Code aufgeteilt, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt „Versionshinweise
 0.26.0“).** Davor: **0.25.0 (Berufs-Symbole, Höchststufe hervorgehoben) lokal getestet und auf der Testinstanz installiert (2026-12-26; Abschnitt
 „Versionshinweise 0.25.0“), mit Etappe 8 abgenommen am 2026-12-26 („Ja“) und
 veröffentlicht am selben Tag (PR #72, Release-Commit `5f78ead`, Tag `roster-v0.25.0`).** Davor: **0.24.0 (Etappe 8: Karten auf dem Handy, größere Namenslinks, Druck) lokal getestet und auf der Testinstanz installiert (2026-12-26;
@@ -164,6 +165,8 @@ gleich mit dem Prüflauf 51998408682. Zeiten in UTC.
 | 20:17:26–20:19:38 | Bewerbungen 0.7.0 | `step=success`, Paketliste 0.7.0 |
 | 20:20 | Nachkontrolle, nur lesend | 31 Seitenaufrufe (Administrator 390 und 1440 px, Gast 360 px): 200, keine Überbreite, keine defekten Bilder, keine Skriptfehler; Fehlerprotokoll leer; Bewerbung leitet mit unveränderter Rücksprungadresse und `openid wow.profile` zu Battle.net weiter (Weiterleitung nicht aufgerufen) |
 
+- **Inhaber:** Bewerbung mit Battle.net-Anmeldung im privaten Fenster, neue Verknüpfung unter „Meine Charaktere“ und Schnee-Knopf auf dem
+  iPhone geprüft („Die Prüfungen zu 1, 2 und 3 sind alle erfolgreich“, 2026-12-26).
 - **Zum Abbruch:** Bei 90 % sind alle Anweisungen des Pakets ausgeführt; offen waren Versionsnummer und Aufräumen. Lokal nachgestellt (503 an
   derselben Stelle): Das erneute Update führt zu 0.26.0, danach Bewerbungen zu 0.7.0, die Plugin-Tabellen bleiben gleich.
 - Die Ursache des 503 ist ohne Serverprotokolle nicht feststellbar (wie am 2026-12-09, `docs/development-environment.md` 5c-31).
@@ -1131,6 +1134,17 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.26.1 (2026-12-26)
+
+Wunsch des Inhabers bei der Prüfung von Etappe 9: „Bei der Verknüpfung mit Battle.net unter Meine Charaktere sollte auch das Battle.net
+Logo auf dem Button sein.“
+
+- „Mit Battle.net verknüpfen“ und „Charaktere neu einlesen“ (derselbe Knopf nach der Verknüpfung) zeigen links das Symbol `battle-net`
+  des Core (Font Awesome), wie der Knopf „Mit Battle.net anmelden“. Kein neues Bild im Paket.
+- Paket 203 106 Byte, SHA-256 `e171a21cb5d8b009b51a146c6ae1735e37be9485e4ee2fa2977cd3ef9f8896f0`.
+- Tests: `battlenet-link-local.cjs` 15 (vorher 12): Symbol gezeichnet, vor dem Text, mittig und im Knopf, auch bei 320 px. Gegenprobe mit
+  0.26.0: 3 Fehler.
 
 ## Versionshinweise 0.26.0 (2026-12-26)
 
