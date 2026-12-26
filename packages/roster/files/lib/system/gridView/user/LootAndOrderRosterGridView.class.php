@@ -99,9 +99,13 @@ final class LootAndOrderRosterGridView extends AbstractGridView
                     public function render(mixed $value, DatabaseObject $row): string
                     {
                         \assert($row instanceof Character);
-                        $maxLevel = \defined('LOOTANDORDER_MAX_LEVEL') ? (int)\LOOTANDORDER_MAX_LEVEL : GameData::DEFAULT_MAX_LEVEL;
 
-                        return ArmoryView::meter((string)$row->level, GameData::levelPercent($row->level, $maxLevel));
+                        return ArmoryView::meter(
+                            (string)$row->level,
+                            GameData::levelPercent($row->level, GameData::maxLevel()),
+                            // ab 0.25.0: Höchststufe hervorgehoben
+                            $row->isMaxLevel()
+                        );
                     }
                 }),
             GridViewColumn::for('classID')

@@ -5,7 +5,8 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.24.0 (Etappe 8: Karten auf dem Handy, größere Namenslinks, Druck) lokal getestet und auf der Testinstanz installiert (2026-12-26;
+Stand: **0.25.0 (Berufs-Symbole, Höchststufe hervorgehoben) gebaut und lokal getestet (2026-12-26; Abschnitt „Versionshinweise 0.25.0“);
+nicht auf der Testinstanz, nicht veröffentlicht.** Davor: **0.24.0 (Etappe 8: Karten auf dem Handy, größere Namenslinks, Druck) lokal getestet und auf der Testinstanz installiert (2026-12-26;
 Abschnitt „Versionshinweise 0.24.0“); nicht veröffentlicht.** Davor: **0.23.0 (Etappe 7: Export persönlicher Daten, Zusammenführen von Konten) gebaut und lokal getestet (2026-12-26; Abschnitte
 „Versionshinweise 0.23.0“ und „Tests Etappe 7“) und auf der Testinstanz installiert (Abschnitt „Etappe 7 auf der
 Testinstanz“); abgenommen am 2026-12-26 („Etappe 7 abgenommen, PR öffnen, mergen und auf Zielseite installieren“), veröffentlicht (PR #71,
@@ -1109,6 +1110,21 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.25.0 (2026-12-26)
+
+Wunsch des Inhabers beim Ansehen von Etappe 8 (2026-12-26): Symbole der Berufe und „ein leichtes Highlight eines Max Level chars“.
+
+- **Berufs-Symbole:** `/data/wow/media/profession/{id}` liefert für alle 12 Berufe ein Symbol (`docs/blizzard-api-forever.md`
+  Abschnitt 9). Gezeigt vor dem Namen im Berufe- und im Rezept-Verzeichnis und auf der Charakterseite. Der Gildenabgleich holt sie wie
+  die Symbole der Klassen (Schlüssel `prof-<ID>`), einmalig 12 API- und 12 Bildabrufe, danach erst wieder kurz vor Ablauf der 30 Tage.
+  Bis zum ersten Abgleich nach dem Update steht ein Platzhalter; ausgeliefert werden die Bilder vom eigenen Server.
+- **Höchststufe:** Ab der Stufe aus der ACP-Option „Höchststufe“ (Vorgabe 60) steht die Zahl fett in der Verweisfarbe, im Gilden-Roster
+  auch der Balken. Bisher war dort nur der rote Balken voll. Ebenso auf der Charakterseite, in „Meine Charaktere“ und im Kasten
+  „Main-Charakter“. Volle Fertigkeit bei Berufen wird nicht hervorgehoben.
+- Keine neuen personenbezogenen Daten, keine neue Tabelle oder Spalte.
+- Paket 200 690 Byte, SHA-256 `ccf3e5628f821823aa738d91e3bca9c596c2af3ad16ed27f8fce24b5578be354`.
+- Tests: `game-data-test.php` (201), `game-icons-test.php` (Fälle 17 und 18), `tests/style/cards-local.cjs` (44).
 
 ## Versionshinweise 0.24.0 (2026-12-26)
 

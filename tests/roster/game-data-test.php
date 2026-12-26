@@ -115,6 +115,21 @@ $check(count(GameData::PROFESSIONS) === 12, '12 professions');
 $check(GameData::isKnownProfession(186) && GameData::isKnownProfession(129), 'Bergbau, Erste Hilfe known');
 $check(!GameData::isKnownProfession(2933) && !GameData::isKnownProfession(0), 'test profession and 0 unknown');
 
+// 5a) Berufs-Symbole (ab 0.25.0): je Beruf ein Symbol in der echten Antwort von /data/wow/media/profession/{id}
+$professionMedia = $json('profession-media.json');
+$check(array_map('intval', array_keys($professionMedia)) === GameData::PROFESSIONS, 'profession media fixture: the 12 professions');
+$professionFiles = [];
+foreach ($professionMedia as $id => $response) {
+    $icons = array_values(array_filter($response['assets'] ?? [], static fn ($a) => ($a['key'] ?? null) === 'icon'));
+    $check((int)$id === ($response['id'] ?? null) && count($icons) === 1
+        && preg_match('~^https://render\.worldofwarcraft\.com/forever-eu/icons/56/\d+\.jpg$~', $icons[0]['value']) === 1, "profession media {$id}: one icon on the image server");
+    $professionFiles[] = $icons[0]['value'] ?? '';
+}
+$check(count(array_unique($professionFiles)) === 12, 'profession media: 12 different files');
+
+// 5b) Höchststufe ohne gesetzte Option: Vorgabe
+$check(defined('LOOTANDORDER_MAX_LEVEL') || GameData::maxLevel() === GameData::DEFAULT_MAX_LEVEL, 'maxLevel: default without option');
+
 // 6) Spezialisierungs-Symbole (ab 0.20.0): alle IDs, Prüfung, und je Spezialisierung ein Symbol in der echten Antwort
 // von /data/wow/media/playable-specialization/{id} (playable-specialization-media.json, Abruf 2026-12-18)
 $allSpecs = GameData::allSpecializationIDs();

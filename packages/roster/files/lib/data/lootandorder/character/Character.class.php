@@ -86,6 +86,14 @@ class Character extends DatabaseObject implements IRouteController, ITitledLinkO
         return $this->characterID;
     }
 
+    /**
+     * Ob der Charakter die eingestellte Höchststufe erreicht hat (GameData::maxLevel(); ab 0.25.0).
+     */
+    public function isMaxLevel(): bool
+    {
+        return $this->level >= GameData::maxLevel();
+    }
+
     public function getClassName(): string
     {
         return $this->getLabel('class', $this->classID);

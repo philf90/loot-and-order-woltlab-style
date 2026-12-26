@@ -92,6 +92,17 @@
 	}
 }
 
+/* Höchststufe (ab 0.25.0): Stufe hervorgehoben, im Roster samt Balken; Fettschrift trägt den Unterschied auch ohne Farbe */
+.lootAndOrderMaxLevel,
+.lootAndOrderMeter--maxLevel .lootAndOrderMeter__value {
+	color: var(--wcfContentLink);
+	font-weight: 600;
+}
+
+.lootAndOrderMeter--maxLevel .lootAndOrderMeter__bar > span {
+	background-color: var(--wcfContentLink);
+}
+
 /* Hinweistext über den Grid Views (Roster, Berufe, Rezepte) und der Verweis auf „Rezepte“: Abstand zur Filterleiste des
    Core, die oben keinen Abstand hat (`.gridView__filterBar`, style/ui/gridView.scss, 6.2.9). Ohne ihn stößt ein aktiver
    Filter direkt an den Text (Rückmeldung des Inhabers 2026-12-11). */

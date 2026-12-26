@@ -80,6 +80,12 @@ $specMedia = json_decode(
     512,
     JSON_THROW_ON_ERROR
 );
+$professionMedia = json_decode(
+    (string)file_get_contents(__DIR__ . '/../fixtures/blizzard-forever/profession-media.json'),
+    true,
+    512,
+    JSON_THROW_ON_ERROR
+);
 
 $jpeg = (static function (): string {
     ob_start();
@@ -89,11 +95,11 @@ $jpeg = (static function (): string {
 })();
 // $mode['foreignHost']: Klassenmedien mit fremder Bildadresse
 $requests = [];
-$mode = ['foreignHost' => false, 'mediaError' => false, 'specError' => false];
+$mode = ['foreignHost' => false, 'mediaError' => false, 'specError' => false, 'profError' => false];
 $guildRoster = (string)file_get_contents(__DIR__ . '/../fixtures/blizzard-forever/guild-roster.json');
 $json = static fn (int $status, mixed $body): Response
     => new Response($status, ['Content-Type' => 'application/json'], is_string($body) ? $body : json_encode($body));
-$handler = static function (RequestInterface $request) use (&$requests, &$mode, $json, $jpeg, $guildRoster, $specMedia) {
+$handler = static function (RequestInterface $request) use (&$requests, &$mode, $json, $jpeg, $guildRoster, $specMedia, $professionMedia) {
     $uri = $request->getUri();
     $path = $uri->getPath();
     if (str_ends_with($uri->getHost(), 'battle.net') && str_contains($path, 'token')) {
@@ -125,6 +131,11 @@ $handler = static function (RequestInterface $request) use (&$requests, &$mode, 
 
         return Create::promiseFor($json(200, $specMedia[$m[1]]));
     }
+    if (preg_match('~^/data/wow/media/profession/(\d+)$~', $path, $m) && isset($professionMedia[$m[1]])) {
+        return Create::promiseFor($mode['profError']
+            ? $json(500, ['code' => 500, 'type' => 'BLZWEBAPI00000500', 'detail' => 'Internal'])
+            : $json(200, $professionMedia[$m[1]]));
+    }
 
     return Create::promiseFor($json(404, ['code' => 404, 'type' => 'BLZWEBAPI00000404', 'detail' => 'Not Found']));
 };
@@ -137,10 +148,10 @@ $savedToken = $registry->get('de.pf90.lootandorder.roster', 'appToken');
 $savedSync = $registry->get('de.pf90.lootandorder.roster', 'guildSync');
 
 // Schlüssel
-foreach (['class-1', 'class-11', 'race-2', 'race-96', 'spec-6', 'spec-613'] as $key) {
+foreach (['class-1', 'class-11', 'race-2', 'race-96', 'spec-6', 'spec-613', 'prof-129'] as $key) {
     $check(CharacterArmory::isValidImageKey($key), "key ok: {$key}");
 }
-foreach (['class-0', 'class-1000', 'race-', 'race-x', 'class-1-avatar', 'classes-1', 'spec-0', 'spec-1000', 'specs-26', 'spec-26-x'] as $key) {
+foreach (['class-0', 'class-1000', 'race-', 'race-x', 'class-1-avatar', 'classes-1', 'spec-0', 'spec-1000', 'specs-26', 'spec-26-x', 'prof-0', 'prof-2933', 'profs-129'] as $key) {
     $check(!CharacterArmory::isValidImageKey($key), "key rejected: {$key}");
 }
 $check(CharacterArmory::gameIconKeys([7, 1, 7, 0, -3], [2, 96, 4, 8]) === ['class-7', 'class-1', 'race-2', 'race-8'], 'keys: unique, races only with a known icon');
@@ -149,7 +160,7 @@ $check(CharacterArmory::gameIconKeys([], [], GameData::allSpecializationIDs()) =
 
 $db->beginTransaction();
 try {
-    $db->prepare("DELETE FROM wcf1_lootandorder_armory_image WHERE imageKey LIKE 'class-%' OR imageKey LIKE 'race-%' OR imageKey LIKE 'spec-%'")->execute();
+    $db->prepare("DELETE FROM wcf1_lootandorder_armory_image WHERE imageKey LIKE 'class-%' OR imageKey LIKE 'race-%' OR imageKey LIKE 'spec-%' OR imageKey LIKE 'prof-%'")->execute();
     $now = TIME_NOW;
 
     // 1) erster Abruf: Klassenmedien über die API, Volkssymbol im Verzeichnis eines Klassensymbols
@@ -221,7 +232,7 @@ try {
 
     // 9) Spezialisierungen (ab 0.20.0): nur bekannte IDs, Medien über die API, gleiche Datei nur einmal geladen
     // (Waffen 26 und Meucheln 253 teilen sich 132292.jpg); 62 ist keine Spezialisierung
-    $db->prepare("DELETE FROM wcf1_lootandorder_armory_image WHERE imageKey LIKE 'class-%' OR imageKey LIKE 'race-%' OR imageKey LIKE 'spec-%'")->execute();
+    $db->prepare("DELETE FROM wcf1_lootandorder_armory_image WHERE imageKey LIKE 'class-%' OR imageKey LIKE 'race-%' OR imageKey LIKE 'spec-%' OR imageKey LIKE 'prof-%'")->execute();
     $requests = [];
     $known = $armory->storeGameIcons($client, [], [], $now, [26, 253, 594, 0, 62, 26]);
     sort($requests);
@@ -286,13 +297,13 @@ try {
         'talent panel: 1 icon, 2 placeholders, icon directly in dt');
 
     // 15) Gildenabgleich: Symbole aller 27 Spezialisierungen (25 Dateien), danach keine weitere Anfrage
-    $db->prepare("DELETE FROM wcf1_lootandorder_armory_image WHERE imageKey LIKE 'class-%' OR imageKey LIKE 'race-%' OR imageKey LIKE 'spec-%'")->execute();
+    $db->prepare("DELETE FROM wcf1_lootandorder_armory_image WHERE imageKey LIKE 'class-%' OR imageKey LIKE 'race-%' OR imageKey LIKE 'spec-%' OR imageKey LIKE 'prof-%'")->execute();
     $requests = [];
     $status = GuildRosterSync::run($client);
     $specRequests = array_values(array_filter($requests, static fn (string $r) => str_contains($r, 'playable-specialization')));
     $downloads = array_values(array_filter($requests, static fn (string $r) => str_starts_with($r, 'render.')));
     $check($status['result'] === GuildRosterSync::RESULT_OK && count($specRequests) === 27, 'sync: 27 specialization media requests');
-    $check(count($downloads) === 25 + 5 + 3, 'sync: 25 spec files, 5 class and 3 race icons downloaded');
+    $check(count($downloads) === 25 + 12 + 5 + 3, 'sync: 25 spec files, 12 profession, 5 class and 3 race icons downloaded');
     $expectedSpecs = array_map(static fn (int $id) => "spec-{$id}", GameData::allSpecializationIDs());
     sort($expectedSpecs);
     $check($specRows() === $expectedSpecs, 'sync: 27 specialization icons stored');
@@ -301,11 +312,48 @@ try {
     $check(array_values(array_filter($requests, static fn (string $r) => str_contains($r, 'media/'))) === [], 'sync again: no media request');
 
     // 16) Spezialisierungs-Medien scheitern (HTTP 500): Status bleibt „ok“, nichts gespeichert
-    $db->prepare("DELETE FROM wcf1_lootandorder_armory_image WHERE imageKey LIKE 'class-%' OR imageKey LIKE 'race-%' OR imageKey LIKE 'spec-%'")->execute();
+    $db->prepare("DELETE FROM wcf1_lootandorder_armory_image WHERE imageKey LIKE 'class-%' OR imageKey LIKE 'race-%' OR imageKey LIKE 'spec-%' OR imageKey LIKE 'prof-%'")->execute();
     $mode['specError'] = true;
     $status = GuildRosterSync::run($client);
     $mode['specError'] = false;
     $check($status['result'] === GuildRosterSync::RESULT_OK && $specRows() === [], 'sync: specialization media error does not change the status');
+
+    // 17) Berufe (ab 0.25.0): nur bekannte IDs; Gildenabgleich holt alle 12; Fehler ändert den Status nicht
+    $professionKeys = static function () use ($db): array {
+        $statement = $db->prepare("SELECT imageKey FROM wcf1_lootandorder_armory_image WHERE imageKey LIKE 'prof-%' AND characterID IS NULL ORDER BY imageKey");
+        $statement->execute();
+
+        return $statement->fetchAll(\PDO::FETCH_COLUMN);
+    };
+    $check(CharacterArmory::gameIconKeys([], [], [], [186, 2933, 186, 0]) === ['prof-186'], 'professions: unique, only known ones');
+    $requests = [];
+    $armory->storeGameIcons($client, [], [], $now, [], [186, 2933]);
+    sort($requests);
+    $check($requests === [
+        'eu.api.blizzard.com/data/wow/media/profession/186',
+        'render.worldofwarcraft.com/forever-eu/icons/56/136248.jpg',
+    ], 'professions: 1 media request, 1 download');
+    ArmoryView::resetSpecializationIconTimes();
+    $check(str_contains((string)ArmoryView::professionIconUrl(186), 'key=prof-186') && ArmoryView::professionIconUrl(129) === null
+        && ArmoryView::professionIconUrl(2933) === null, 'professions: url only for the stored icon');
+    $html = ArmoryView::professionHtml(186, 'Berg<bau');
+    $check(str_contains($html, '<img') && str_ends_with($html, 'Berg&lt;bau</span>') && !str_contains($html, 'Berg<bau'), 'professions: icon and encoded name');
+    $check(str_contains(ArmoryView::professionHtml(129, 'X'), 'lootAndOrderGameIcon--none'), 'professions: placeholder without icon');
+    GuildRosterSync::run($client);
+    $check(count($professionKeys()) === 12, 'sync: 12 profession icons stored');
+    $requests = [];
+    GuildRosterSync::run($client);
+    $check(array_filter($requests, static fn (string $r) => str_contains($r, 'media/')) === [], 'sync again: no profession request');
+    $db->prepare("DELETE FROM wcf1_lootandorder_armory_image WHERE imageKey LIKE 'prof-%'")->execute();
+    $mode['profError'] = true;
+    $status = GuildRosterSync::run($client);
+    $mode['profError'] = false;
+    $check($status['result'] === GuildRosterSync::RESULT_OK && $professionKeys() === [], 'sync: profession media error does not change the status');
+
+    // 18) Höchststufe (ab 0.25.0)
+    $max = GameData::maxLevel();
+    $check((new Character(null, ['level' => $max]))->isMaxLevel() && !(new Character(null, ['level' => $max - 1]))->isMaxLevel(), 'max level: reached only at the configured level');
+    $check(str_contains(ArmoryView::meter((string)$max, 100, true), 'lootAndOrderMeter--maxLevel') && !str_contains(ArmoryView::meter('225 / 225', 100), '--maxLevel'), 'meter: highlight only for the level, not for a full skill bar');
 } finally {
     $db->rollBackTransaction();
     if ($savedToken === null) {

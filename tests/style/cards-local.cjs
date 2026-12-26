@@ -163,6 +163,23 @@ const same = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].s
   check('Bewerbung antippen öffnet die Detailseite', /application-detail\/1/.test(page.url()), page.url());
   await page.context().close();
 
+  // Höchststufe hervorgehoben, nur dort; Berufe mit Symbol oder Platzhalter vor dem Namen (Roster 0.25.0)
+  page = await open(VIEWS.roster.path, 390);
+  const levels = await page.locator('.lootAndOrderMeter').evaluateAll((list) => list.map((el) => [
+    Number(el.innerText.trim()), el.classList.contains('lootAndOrderMeter--maxLevel'),
+  ]));
+  check('Roster: genau die Charaktere auf Höchststufe hervorgehoben', levels.some(([, max]) => max) && levels.some(([, max]) => !max)
+    && levels.every(([level, max]) => max === (level >= 60)), levels);
+  await page.context().close();
+  page = await open(VIEWS.berufe.path, 390);
+  const professions = await page.locator('td.lootAndOrderCard__column--aside').evaluateAll((list) => list.map((td) => [
+    td.innerText.trim(), td.querySelectorAll('.lootAndOrderGameIcon').length, Math.round(td.getBoundingClientRect().height),
+  ]));
+  check('Berufe: Symbol vor jedem Berufsnamen, einzeilig, keine Hervorhebung voller Fertigkeit', professions.length > 0
+    && professions.every(([name, icons, height]) => name !== '' && icons === 1 && height < 40)
+    && (await page.locator('.lootAndOrderMeter--maxLevel').count()) === 0, professions.slice(0, 3));
+  await page.context().close();
+
   // Englisch
   const old = sql('SELECT languageID FROM wcf1_user WHERE userID = 1');
   sql("UPDATE wcf1_user SET languageID = (SELECT languageID FROM wcf1_language WHERE languageCode = 'en') WHERE userID = 1");

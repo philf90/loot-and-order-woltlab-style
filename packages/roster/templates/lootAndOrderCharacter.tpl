@@ -14,7 +14,7 @@
 			<h1 class="contentTitle">{$character->getTitle()}{unsafe:$character->getRankBadgeHtml()}</h1>
 			<ul class="inlineList contentHeaderMetaData">
 				<li>{lang}wcf.lootandorder.armory.gameVersion{/lang}</li>
-				{if $character->level}<li>{lang level=$character->level}wcf.lootandorder.armory.level{/lang}</li>{/if}
+				{if $character->level}<li{if $character->isMaxLevel()} class="lootAndOrderMaxLevel" title="{lang}wcf.lootandorder.character.maxLevel{/lang}"{/if}>{lang level=$character->level}wcf.lootandorder.armory.level{/lang}</li>{/if}
 				{if $character->getRaceName() !== ''}<li class="lootAndOrderGameIconText">{include file='__lootAndOrderGameIcons' gameIconUrl=$raceIconUrl gameIconTitle=$character->getRaceName()}{$character->getRaceName()}</li>{/if}
 				{if $character->getClassName() !== ''}<li class="lootAndOrderGameIconText">{include file='__lootAndOrderGameIcons' gameIconUrl=$classIconUrl gameIconTitle=$character->getClassName()}{$character->getClassName()}</li>{/if}
 				{if $character->getRole() !== null || $character->getSpecializationName() !== ''}<li class="lootAndOrderGameIconText">{include file='__lootAndOrderRoleText' role=$character->getRole() roleLabel=$character->getRoleLabel() specialization=$character->getSpecializationName() specializationIconUrl=$character->getSpecializationIconUrl()}</li>{/if}

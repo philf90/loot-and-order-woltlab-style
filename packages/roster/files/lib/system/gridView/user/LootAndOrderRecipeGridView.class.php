@@ -106,7 +106,8 @@ final class LootAndOrderRecipeGridView extends AbstractGridView
                     {
                         \assert($row instanceof Recipe);
 
-                        return StringUtil::encodeHTML($row->getProfessionName());
+                        // ab 0.25.0 mit Symbol
+                        return ArmoryView::professionHtml($row->professionID, $row->getProfessionName());
                     }
                 }),
         ]);

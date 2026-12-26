@@ -295,3 +295,14 @@ Abrufe: 1 Token (`POST https://oauth.battle.net/token`, Client-Credentials über
   Läufe (1 manuelle Prüfung, 3 Läufe über das Paket auf der lokalen Testinstanz). Dazu ein Token-Abruf mit den
   erfundenen Test-Zugangsdaten der Instanz, HTTP 401 (der Proxy ersetzt einen vorhandenen `Authorization`-Kopf nicht).
   Antworten und Bilder im Scratchpad, Token nicht gespeichert.
+
+## 9. Symbole der Berufe (2026-12-26, Roster 0.25.0)
+
+Anlass: Frage des Inhabers, ob die Symbole der Berufe über die API kommen. Namespace `static-forever-eu`, `locale=de_DE`.
+
+- `GET /data/wow/media/profession/{id}` → **HTTP 200 für alle 12 Berufe** aus `GameData::PROFESSIONS`, je genau ein Asset `key: icon`
+  unter `https://render.worldofwarcraft.com/forever-eu/icons/56/<fileDataID>.jpg`, zwölf verschiedene Dateien. Ohne `_links` in
+  `tests/fixtures/blizzard-forever/profession-media.json`.
+- `GET /data/wow/profession/{id}` → HTTP 200 für alle 12, mit Feld `media`.
+- Bildserver: 12 von 12 Bildern HTTP 200, JPEG 56 × 56.
+- Anzahl Abrufe: 1 Token, 24 API- und 12 Bildserver-Abrufe. Das Token lag nur kurz im Scratchpad und ist gelöscht.

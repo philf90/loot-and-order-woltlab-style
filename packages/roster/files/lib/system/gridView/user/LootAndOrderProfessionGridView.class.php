@@ -50,7 +50,8 @@ final class LootAndOrderProfessionGridView extends AbstractGridView
                     {
                         \assert($row instanceof CharacterProfession);
 
-                        return StringUtil::encodeHTML($row->getProfessionName());
+                        // ab 0.25.0 mit Symbol
+                        return ArmoryView::professionHtml($row->professionID, $row->getProfessionName());
                     }
                 }),
             GridViewColumn::for('characterName')
