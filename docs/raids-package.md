@@ -55,7 +55,7 @@ Stand (2026-12-14):
   Deinstallation ohne Fehlerseiten (s. „Versionshinweise 0.3.0“, „Tests 0.3.0“). Lokal getestet, auf der Testinstanz
   installiert (s. „0.3.0 auf der Testinstanz“). Nicht veröffentlicht.
 - **0.3.1** (2026-12-26): Hinweis statt leerem Dialog, wenn sich niemand eintragen lässt (s. „Versionshinweise 0.3.1“). Lokal
-  gebaut und getestet.
+  getestet, auf der Testinstanz installiert und am echten Kalender geprüft (s. „0.3.1 auf der Testinstanz“). Abnahme offen.
 
 ## Was das Paket tut
 
@@ -372,6 +372,35 @@ JS-Fehler.
 - Tests (lokal): `leadership-local.cjs` 41/41, `raids`, `raids-store` und `raids-install` grün; Updates 0.2.1 → 0.3.1 und
   0.3.0 → 0.3.1 `step=success`, danach 41/41.
 
+## 0.3.1 auf der Testinstanz (2026-12-26)
+
+Freigabe des Inhabers (2026-12-26, wörtlich): „Ja“ auf die Frage, ob bei grüner CI Raids 0.3.1 installiert, das Passwort von
+`Raidtest_Mitglied` neu gesetzt und die Mindeststufe von „Tiefengrabhügel“ für den Test kurz gesenkt werden soll. CI zu
+`754b875` grün (19 von 19), Archiv der CI identisch.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| bis 12:38:36 | Update Paket 21: 0.3.0 → 0.3.1 | `step=success`, alle POST 200, 0 Seitenfehler |
+| 12:38:59 | Testtermin 11, niemand berechtigt | Hinweis statt „Mitglied eintragen“ |
+| 12:39:37 | Passwort von `Raidtest_Mitglied` (Konto 11) neu gesetzt | übrige Felder unverändert |
+| 12:40:02 | als `Raidtest_Mitglied` | Hinweis „geschlossen“, kein Teilnahme-Knopf, keine Aktionen im Roster |
+| 12:40:43–12:41:25 | Dialog für eine fremde Anmeldung, Kennzeichen, Teilnahme im Kalender | je HTTP 403 |
+| 12:42:12 | Rolle über den Endpunkt ändern, als Mitglied | **abgelehnt** (s. u.) |
+| 12:42:38 | dieselbe Anfrage als Administrator | HTTP 200, also nicht durch die Frist gesperrt |
+| 12:43:15 | Mindeststufe „Tiefengrabhügel“ 60 → 1 | übrige Felder unverändert |
+| 12:45:09 | „Mitglied eintragen“: Knochen Werner, Schutz · Tank | im Roster unter Tank mit „durch Raidleitung“, auch in der Kurzfassung; Teilnehmerliste des Kalenders unverändert |
+| 12:45:50 | derselbe Eintrag auf „Nicht dabei“ | aus dem Roster entfernt |
+| 12:46:20 | Mindeststufe 1 → 60 | zurückgestellt, übrige Felder unverändert |
+
+- **Warum die Ablehnung an der Frist liegt:** Das Paket antwortet mit HTTP 400, der Webserver der Testinstanz macht daraus eine
+  403-Seite („a 400 Bad Request error was encountered“). Gesendet wurde „vielleicht“, im Kalender steht „ja“. Bei offener Frist
+  ergibt das HTTP 200 `{"saved":false}`; lokal mit demselben Zustand bestätigt (offen 200, geschlossen 400 `closed`).
+- **Folge der ersetzten Fehlerseite:** Läuft die Frist ab, während der Dialog offen ist, erscheint dort die allgemeine Meldung
+  „nicht gespeichert“ statt der Meldung „geschlossen“.
+- Kein Skriptfehler, keine Protokolldatei.
+- **Nicht am echten Kalender geprüft:** Raidleiter ohne Gruppenrecht (alle verknüpften Charaktere gehören zu einem Konto; mit dem
+  Kalender-Ersatz geprüft).
+
 ## 0.3.0 auf der Testinstanz (2026-12-26)
 
 Freigabe des Inhabers (2026-12-26, wörtlich): „… Etappe 6 freigegeben“, auf die Frage nach Etappe 6 „einschließlich eines
@@ -384,9 +413,7 @@ Testtermins und der Installation von Raids 0.3.0 auf der Testinstanz woltlab.pf9
 | 12:17:13 | „Mitglied eintragen“ | leerer Dialog, weil kein berechtigter Charakter verknüpft ist → 0.3.1 |
 | 12:18:30 | Anmeldung von `Raidtest_Mitglied` auf „Nicht dabei“ | HTTP 200, aus dem Roster entfernt; Teilnehmerliste des Kalenders unverändert; 0 Skriptfehler |
 
-**Noch offen am echten Kalender:** Ablehnung für ein einfaches Mitglied nach dem Anmeldeschluss (braucht die Anmeldung mit einem
-Mitgliedskonto) sowie „Dabei“ mit Charakter und Rolle (braucht einen verknüpften Gildencharakter ab der Mindeststufe). Beides ist
-mit dem Kalender-Ersatz geprüft.
+Die Ablehnung für ein einfaches Mitglied und das Eintragen mit Charakter und Rolle folgten mit 0.3.1.
 
 ## Versionshinweise 0.3.0 (2026-12-26)
 
