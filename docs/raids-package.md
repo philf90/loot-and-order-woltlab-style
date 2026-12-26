@@ -63,7 +63,8 @@ Stand (2026-12-14):
   Zielseite“).
 - **0.4.0** (2026-12-26, Etappe 7): Export persönlicher Daten, Zusammenführen von Konten, Löschen der Anmeldungen 90 Tage nach
   dem Termin (s. „Versionshinweise 0.4.0“). Lokal getestet, auf der Testinstanz installiert (`docs/roster-package.md` „Etappe 7
-  auf der Testinstanz“). Nicht veröffentlicht.
+  auf der Testinstanz“). **Vom Inhaber abgenommen am 2026-12-26** („Etappe 7 abgenommen, PR öffnen, mergen
+  und auf Zielseite installieren“).
 
 ## Was das Paket tut
 

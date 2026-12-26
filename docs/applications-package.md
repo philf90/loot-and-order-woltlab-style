@@ -7,7 +7,7 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 
 Stand: **0.5.0 (Etappe 7: Export persönlicher Daten, Zusammenführen von Konten) gebaut und lokal getestet (2026-12-26;
 Abschnitt „Versionshinweise 0.5.0“) und auf der Testinstanz installiert (`docs/roster-package.md` „Etappe 7 auf der
-Testinstanz“); noch nicht abgenommen.** Davor: **0.4.3 (Abstände, Armory-Hinweis unter Stufe 10) gebaut und lokal getestet (2026-12-26; Abschnitte
+Testinstanz“); abgenommen am 2026-12-26.** Davor: **0.4.3 (Abstände, Armory-Hinweis unter Stufe 10) gebaut und lokal getestet (2026-12-26; Abschnitte
 „Versionshinweise 0.4.3“ und „Tests 0.4.3“) und auf der Testinstanz installiert (Abschnitt „0.4.3 auf der
 Testinstanz“); vom Inhaber abgenommen am 2026-12-26 (Etappe 4); veröffentlicht am selben Tag
 (PR #68, `releases/applications/0.4.3/`, Tag `applications-v0.4.3`, SHA-256 wie getestet). 0.4.0 bis

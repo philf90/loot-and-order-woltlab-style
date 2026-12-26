@@ -320,4 +320,4 @@ Raids 0.3.2 seit 2026-12-26 auf der Zielseite. Etappe 7 freigegeben am selben Ta
 Seit 2026-12-26 auf der Testinstanz. Entschieden am selben Tag: Interne Kommentare bleiben aus dem Export
 (`docs/applications-package.md` „Export persönlicher Daten“); Satz zur 90-Tage-Löschung für die Datenschutzerklärung freigegeben.
 Zusammenführen zweier Testkonten am echten Kalender geprüft (`docs/roster-package.md` „Etappe 7 auf der Testinstanz“).
-Nächster Schritt: Abnahme von Etappe 7 durch den Inhaber.
+Abgenommen am 2026-12-26 („Etappe 7 abgenommen, PR öffnen, mergen und auf Zielseite installieren“).
