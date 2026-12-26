@@ -328,4 +328,6 @@ Stil 1.1.0, Roster 0.24.0, Bewerbungen 0.6.0, am selben Tag auf der Testinstanz 
 Teil der Freigabe. Karten vom Inhaber auf dem iPhone angesehen („Die Sachen sind gut zu lesen“); dazu gewünscht: Berufs-Symbole und
 Hervorhebung der Höchststufe, umgesetzt in Roster 0.25.0, am selben Tag auf der Testinstanz installiert (`docs/roster-package.md` „Versionshinweise 0.25.0“).
 Etappe 8 abgenommen am 2026-12-26 („Ja“ auf die Frage nach Abnahme, Pull Request und Merge bei grünem Prüflauf),
-veröffentlicht am selben Tag (PR #72, Release-Commit `5f78ead`). Zielseite: noch nicht installiert.
+veröffentlicht am selben Tag (PR #72, Release-Commit `5f78ead`). auf der Zielseite installiert am selben Tag
+(`docs/release-notes.md` „Etappe 8 auf der Zielseite“). Etappe 9 (Pflege: K8, K12, K20–K23) freigegeben am 2026-12-26 („Wenn Installation
+erfolgreich, Etappe 9 freigegeben“).
