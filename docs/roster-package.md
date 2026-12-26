@@ -165,6 +165,9 @@ gleich mit dem Prüflauf 51998408682. Zeiten in UTC.
 | 20:17:26–20:19:38 | Bewerbungen 0.7.0 | `step=success`, Paketliste 0.7.0 |
 | 20:20 | Nachkontrolle, nur lesend | 31 Seitenaufrufe (Administrator 390 und 1440 px, Gast 360 px): 200, keine Überbreite, keine defekten Bilder, keine Skriptfehler; Fehlerprotokoll leer; Bewerbung leitet mit unveränderter Rücksprungadresse und `openid wow.profile` zu Battle.net weiter (Weiterleitung nicht aufgerufen) |
 
+- **Roster 0.26.1 und Bewerbungen 0.7.1** (Battle.net-Logo; Freigabe „Ja und ja“, Installation bei grünem Prüflauf 52005701315, 23/23,
+  Prüfsummen gleich): 20:57:57–21:00:09 und 21:00:29–21:02:41 UTC, je `step=success`, kein Abbruch. Danach nur lesend: Logo auf beiden
+  Knöpfen bei 390 und 1280 px, 31 Seitenaufrufe ohne Befund, Fehlerprotokoll leer.
 - **Inhaber:** Bewerbung mit Battle.net-Anmeldung im privaten Fenster, neue Verknüpfung unter „Meine Charaktere“ und Schnee-Knopf auf dem
   iPhone geprüft („Die Prüfungen zu 1, 2 und 3 sind alle erfolgreich“, 2026-12-26).
 - **Zum Abbruch:** Bei 90 % sind alle Anweisungen des Pakets ausgeführt; offen waren Versionsnummer und Aufräumen. Lokal nachgestellt (503 an

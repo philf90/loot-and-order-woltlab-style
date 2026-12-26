@@ -334,4 +334,6 @@ erfolgreich, Etappe 9 freigegeben“). Lokal umgesetzt und getestet am selben Ta
 Winter 0.1.4 (K22, K23), Roster 0.26.0 (K8), Bewerbungen 0.7.0 (K12, K8), dazu PHPStan in der CI (`docs/ci.md`). `LootAndOrderRaidHandler`
 (512 Zeilen) blieb ungeteilt, weil der Plan für das Raid-Paket keine neue Version vorsieht. Am selben Tag auf der Testinstanz
 installiert (`docs/roster-package.md` „Etappe 9 auf der Testinstanz“); vom Inhaber geprüft, dazu gewünscht: Battle.net-Logo auf dem Verknüpfungsknopf
-(Roster 0.26.1), ebenso auf der Bewerbungsseite (Bewerbungen 0.7.1). Abnahme offen.
+(Roster 0.26.1), ebenso auf der Bewerbungsseite (Bewerbungen 0.7.1).
+Beide am selben Tag auf der Testinstanz installiert. Etappe 9 abgenommen am 2026-12-26 („Wenn Installation erfolgreich, Etappe 9
+abgenommen, PR öffnen und mergen“).
