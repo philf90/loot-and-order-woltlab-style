@@ -6,8 +6,8 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
 Stand: **0.4.1 (Rückmeldung des Inhabers zu 0.4.0: Charaktere der Gilde nicht mehr zur Auswahl, Abstand über dem Knopf)
-gebaut und lokal getestet (2026-12-26; Abschnitte „Versionshinweise 0.4.1“ und „Tests 0.4.1“); nicht installiert, nicht
-abgenommen. 0.4.0 wird nicht einzeln veröffentlicht, 0.4.1 enthält alles daraus.** Davor: **0.4.0 (Etappe 4: Link nicht mehr in der Adresse, 30 Tage Wartezeit nach einer Ablehnung, gleichzeitige
+gebaut und lokal getestet (2026-12-26; Abschnitte „Versionshinweise 0.4.1“ und „Tests 0.4.1“) und auf der Testinstanz
+installiert (Abschnitt „0.4.1 auf der Testinstanz“); noch nicht abgenommen. 0.4.0 wird nicht einzeln veröffentlicht, 0.4.1 enthält alles daraus.** Davor: **0.4.0 (Etappe 4: Link nicht mehr in der Adresse, 30 Tage Wartezeit nach einer Ablehnung, gleichzeitige
 Entscheidungen, Armory im Hintergrund, Hinweis bei internen Kommentaren) gebaut und lokal getestet (2026-12-25;
 Abschnitte „Versionshinweise 0.4.0“ und „Tests 0.4.0“) und auf der Testinstanz installiert (Abschnitt „0.4.0 auf der
 Testinstanz“); noch nicht abgenommen.** Davor: **0.3.1 (Etappe 1: Benachrichtigungen, 30-Tage-Regel für jeden Status, Texte, Datenschutzhinweis) gebaut und lokal
@@ -44,6 +44,20 @@ Tag `applications-v0.2.2`)**; braucht Roster 0.8.4 (mit PR #11 veröffentlicht).
   Armory im Hintergrund, interne Kommentare mit Benachrichtigung, Liste der Löschungen.
 - 0.4.1: Charaktere, die schon in der Gilde sind, stehen nicht mehr zur Auswahl; kleinerer Abstand über „Mit Battle.net
   anmelden“.
+
+## 0.4.1 auf der Testinstanz (2026-12-26)
+
+Freigabe des Inhabers (2026-12-26): „Ja“ auf die Frage nach der Installation von 0.4.1, sobald die CI grün ist. Konto
+`claude_test`, `LO_POST_GAP_MS=20000`. CI zu Commit `b528be1`: 14 von 14 Tests grün; Archiv byte-gleich mit dem CI-Build.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 08:02:15–08:04:14 | Update Paket 19: 0.4.0 → 0.4.1 | `step=success`, alle POST 200, 0 Seitenfehler |
+| danach | Gast, iPhone 13 | Bewerbungsseite 200, Abstand über dem Knopf 20 px, keine Überbreite, 0 Skriptfehler |
+| danach | Administrator, nur GET | Liste 200, keine Bewerbung vorhanden; keine Protokolldatei; 0 Skriptfehler |
+
+Nicht geprüft (braucht eine echte Battle.net-Anmeldung): Auswahl ohne Charaktere der Gilde, Absenden, einmalige Anzeige des
+Links, Armory im Hintergrund.
 
 ## 0.4.0 auf der Testinstanz (2026-12-25)
 
@@ -267,6 +281,10 @@ Rückmeldung des Inhabers zu 0.4.0 auf der Testinstanz (2026-12-26).
 | `tests/applications/e2e-local.cjs` | **37/37** (vorher 30); mit 0.3.1 → 0.4.1 aktualisiert. Mit 0.4.0 sind 6 der 7 neuen Prüfungen rot (die siebte, „Hinweis nur einmal“, kann dort nicht scheitern) |
 | Manipulierte Auswahl eines Gildenmitglieds beim Absenden | abgelehnt, keine Bewerbung angelegt |
 | Abstand, gemessen bei 390 und 1280 px | 20 px (0.4.0: 44 und 45 px) |
+
+Im ersten Gesamtlauf brach der Browsertest einmal ab: Die verzögerte Weiterleitung nach einem Statuswechsel (Core, Meldeseite)
+unterbrach einen späteren Aufruf des Tests. Der Test folgt ihr jetzt sofort; danach dreimal lokal und in der CI grün. Das Paket
+war nicht betroffen.
 
 ## Versionshinweise 0.4.0 (2026-12-25)
 
