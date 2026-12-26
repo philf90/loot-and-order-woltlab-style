@@ -147,7 +147,17 @@ $lo-winter-images: "../images/lootandorder/winter/";
 
 	@include screen-md-down {
 		bottom: 8px;
+		// schmal, damit der Schalter das Logo in der Mitte frei lässt (ab 0.1.4)
+		font-size: 12px;
+		padding: 0 8px;
 		right: 8px;
+	}
+
+	// neben dem Logo (112 px breit) bleibt für eine Zeile kein Platz mehr
+	@media (max-width: 409px) {
+		line-height: 1.2;
+		max-width: 90px;
+		padding-block: 4px;
 	}
 }
 

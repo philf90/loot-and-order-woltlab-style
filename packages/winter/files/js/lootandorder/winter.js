@@ -39,8 +39,12 @@
 	const resize = () => {
 		const ratio = Math.min(devicePixelRatio || 1, 2);
 		width = host.clientWidth;
-		// Desktop: nur das Kopfbild, nicht das Menü darunter; mobil ist die Facade ausgeblendet
-		height = document.getElementById("pageHeaderFacade")?.offsetHeight || host.clientHeight;
+		// Desktop: nur das Kopfbild, nicht das Menü darunter. Mobil ist die Facade ausgeblendet; dort liegt die fixierte
+		// Kopfleiste oben auf dem Kopfbild und bleibt frei (ab 0.1.4)
+		const facade = document.getElementById("pageHeaderFacade")?.offsetHeight || 0;
+		const bar = facade ? 0 : document.getElementById("pageHeader")?.offsetHeight || 0;
+		height = facade || Math.max(0, host.clientHeight - bar);
+		canvas.style.top = `${bar}px`;
 		canvas.width = width * ratio;
 		canvas.height = height * ratio;
 		canvas.style.width = `${width}px`;

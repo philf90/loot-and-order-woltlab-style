@@ -57,6 +57,12 @@ async function viewport(browser, [width, height]) {
     const c = document.querySelector('.loWinterSnow');
     return c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v) => v > 0);
   }, null, { polling: 100, timeout: 15000 }).then(() => true, () => false));
+  // Kopfleiste ausgespart (ab 0.1.4): schmal beginnt die Zeichenfläche unter der fixierten Leiste
+  const [bar, top, bottom, area] = await page.evaluate(() => {
+    const r = (s) => document.querySelector(s).getBoundingClientRect();
+    return [r('#pageHeader').bottom, r('.loWinterSnow').top, r('.loWinterSnow').bottom, r('#pageHeaderContainer').bottom].map(Math.round);
+  });
+  check(`${width}: Kopfleiste ausgespart, Schnee endet mit dem Kopfbild`, wide ? top === 0 : top === bar && bar > 0 && bottom === area, [bar, top, bottom, area].join());
   const hits = await covered(page);
   check(`${width}: nichts verdeckt`, !hits.length, hits.join());
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `winter-${width}.png`) });
@@ -81,15 +87,28 @@ async function viewport(browser, [width, height]) {
   await context.close();
 }
 
+// Der Schalter liegt auf schmalen Bildschirmen neben dem Logo, nicht darauf (Logo mittig, 112 px breit; ab 0.1.4)
+async function beside(browser) {
+  for (const width of [430, 412, 390, 360, 320]) {
+    const context = await browser.newContext({ viewport: { width, height: 700 } });
+    const page = await context.newPage();
+    await isWinter(page);
+    const box = await page.locator('.loWinterToggle').boundingBox();
+    check(`${width}: Schalter neben dem Logo, mindestens 24 px hoch`, box.x >= width / 2 + 56 && box.x + box.width <= width && box.height >= 24,
+      `${Math.round(box.x)}–${Math.round(box.x + box.width)}, ${Math.round(box.height)} hoch`);
+    await context.close();
+  }
+}
+
 async function behaviour(browser) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
   await isWinter(page);
   const toggle = page.locator('.loWinterToggle');
   const snow = page.locator('.loWinterSnow');
-  check('Schalter: Beschriftung', (await toggle.textContent()) === 'Schneefall aus');
+  check('Schalter: Beschriftung', (await toggle.textContent()) === 'Schnee ausschalten');
   await toggle.click();
-  check('Schalter: Schneefall aus', !(await snow.isVisible()) && (await toggle.textContent()) === 'Schneefall an');
+  check('Schalter: Schneefall aus', !(await snow.isVisible()) && (await toggle.textContent()) === 'Schnee einschalten');
   await page.reload();
   check('Schalter: Wahl bleibt nach Neuladen', !(await snow.isVisible()));
   await toggle.focus();
@@ -192,7 +211,7 @@ async function acp(browser, { context, page, url, save }) {
   const browser = await chromium.launch();
   const options = await optionsPage(browser);
   if (!inPreset) await options.save({});
-  await Promise.all([[1920, 1000], [1440, 900], [1024, 900], [768, 900], [390, 844]].map((v) => viewport(browser, v)).concat(behaviour(browser)));
+  await Promise.all([[1920, 1000], [1440, 900], [1024, 900], [768, 900], [390, 844]].map((v) => viewport(browser, v)).concat(behaviour(browser), beside(browser)));
   await acp(browser, options);
   await browser.close();
   console.log(`winter e2e: ${ok}/${ok + failed.length}${failed.length ? ' FAILED' : ' OK'}`);

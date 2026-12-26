@@ -18,6 +18,9 @@ namespace wcf\system {
 namespace wcf\system\style {
     final class StyleHandler
     {
+        public static string $packageName = 'de.pf90.lootandorder.style';
+        public static string $scss = '';
+
         public static function getInstance(): self
         {
             return new self();
@@ -25,13 +28,24 @@ namespace wcf\system\style {
 
         public function getStyle(): object
         {
-            return (object)['packageName' => 'de.pf90.lootandorder.style'];
+            return new class {
+                public string $packageName;
+                public function __construct()
+                {
+                    $this->packageName = StyleHandler::$packageName;
+                }
+                public function getVariables(): array
+                {
+                    return ['individualScss' => StyleHandler::$scss];
+                }
+            };
         }
     }
 }
 
 namespace {
     use wcf\system\lootandorder\winter\LootAndOrderWinterHandler;
+    use wcf\system\style\StyleHandler;
 
     $dir = $argv[1] ?? __DIR__ . '/../../packages/winter/files/lib/system/lootandorder/winter';
     require $dir . '/WinterSeason.class.php';
@@ -61,6 +75,14 @@ namespace {
     $check('letzter Tag fehlt', false);
     \define('LOOTANDORDER_WINTER_TO', '06.01.');
     $check('alle Optionen definiert, 24.12.', true);
+    // Stil im ACP freigegeben oder kopiert: Paketkennung leer, SCSS des Stils bleibt (ab 0.1.4)
+    StyleHandler::$packageName = '';
+    $check('anderer Stil ohne Kennung', false);
+    StyleHandler::$scss = (string)file_get_contents(__DIR__ . '/../../src/scss/_variables.scss');
+    $check('Stil freigegeben, Kennzeichen im SCSS', true);
+    StyleHandler::$packageName = 'com.woltlab.wcf';
+    StyleHandler::$scss = '.box { color: red; }';
+    $check('Core-Stil mit eigenem SCSS', false);
 
     echo "winter-handler-test: {$checks} checks, {$failed} failed\n";
     exit($failed ? 1 : 0);

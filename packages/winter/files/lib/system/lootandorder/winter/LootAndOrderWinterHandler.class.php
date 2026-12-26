@@ -17,6 +17,13 @@ final class LootAndOrderWinterHandler extends SingletonFactory
      */
     private const STYLE_PACKAGE = 'de.pf90.lootandorder.style';
 
+    /**
+     * Kennzeichen im SCSS des Stils (`src/scss/_variables.scss`, seit 1.0.1). Gibt ein Administrator den Stil im ACP zum
+     * Bearbeiten frei, leert der Core die Paketkennung (StyleAction::markAsTainted()); auch eine Kopie hat keine. Das SCSS
+     * des Stils bleibt in beiden Fällen erhalten (ab 0.1.4).
+     */
+    private const STYLE_MARKER = '$lo-version:';
+
     public function isActive(): bool
     {
         // Während der Erstinstallation wirkt der Template-Listener schon, bevor der Core die neuen Optionen im letzten
@@ -36,6 +43,9 @@ final class LootAndOrderWinterHandler extends SingletonFactory
             return false;
         }
 
-        return StyleHandler::getInstance()->getStyle()->packageName === self::STYLE_PACKAGE;
+        $style = StyleHandler::getInstance()->getStyle();
+
+        return $style->packageName === self::STYLE_PACKAGE
+            || \str_contains((string)($style->getVariables()['individualScss'] ?? ''), self::STYLE_MARKER);
     }
 }

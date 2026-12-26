@@ -84,7 +84,8 @@ Freigabe des Inhabers: F2 (die CI darf ein vollständiges WoltLab von `assets.wo
 | `battlenet-link` | `tests/roster/battlenet-link-test.php`, `battlenet-link-local.cjs` | 15, 12 im Browser |
 | `application-store` | `tests/applications/application-store-test.php` | 65 |
 | `applications` | `tests/applications/e2e-local.cjs` (mit `e2e-helper.php`) | 41 im Browser |
-| `trophies` | `tests/trophies/install-check.php` | 513 |
+| `avatars` | `tests/avatars/query-count-test.php` | 17 |
+| `trophies` | `tests/trophies/install-check.php`, `resume-test.php` | 513, 18 |
 | `raids` | `tests/raids/seed-local.php`, `e2e-local.cjs`, `cleanup-local.php` | 87 im Browser, 12 |
 | `winter` | `tests/winter/e2e-local.cjs` | 56 im Browser |
 | `raids-leadership` | `tests/raids/leadership-local.cjs` | 47 im Browser, mit axe-core |
