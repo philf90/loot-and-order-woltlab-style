@@ -5,7 +5,10 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.21.0 (Etappe 3: Unvollständige Antworten von Blizzard löschen nichts mehr, Anmeldung ohne Charakterliste,
+Stand: **0.22.0 (Etappe 5: Kennwort vor dem Verknüpfen, Benachrichtigung, Rückfrage beim Trennen; ein fehlerhafter
+Charakter hält die übrigen nicht mehr auf; Drosselung durch Blizzard wird beachtet; ein Abruf je Charakter; Bilder schon
+beim Laden begrenzt) gebaut und lokal getestet (2026-12-26; Abschnitte „Versionshinweise 0.22.0“ und „Tests 0.22.0“).**
+Davor: **0.21.0 (Etappe 3: Unvollständige Antworten von Blizzard löschen nichts mehr, Anmeldung ohne Charakterliste,
 Austritt nach sechs Stunden, saubere Deinstallation) gebaut und lokal getestet (2026-12-25; Abschnitte „Versionshinweise
 0.21.0“ und „Tests 0.21.0“), auf der Testinstanz installiert (Abschnitt „0.21.0 auf der Testinstanz“), abgenommen am
 2026-12-25, veröffentlicht (PR #67, `releases/roster/0.21.0/`, Tag `roster-v0.21.0`) und am selben Tag auf der Zielseite
@@ -1019,6 +1022,70 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.22.0 (2026-12-26)
+
+Etappe 5 der Prüfung vom 2026-12-25 (Befunde R3, K6, R6, K1, K2, K3, K7 und zwei Korrekturen). Freigabe des Inhabers
+(2026-12-26): „Ja, Etappe 5 mit beiden Korrekturen freigegeben“, einschließlich der Installation auf der Testinstanz bei
+grüner CI. Neue Spalten: `character.profileFailures`, `character_armory.failures`, `recipe.failures`.
+
+- **Kennwort vor dem Verknüpfen (R3, F5):** „Mit Battle.net verknüpfen“ fragt zuerst nach dem Kennwort des Forums. Genutzt
+  wird die Abfrage des Core (`TReauthenticationCheck`), wie bei der Verwaltung des zweiten Faktors. Wie dort gilt sie danach
+  in derselben Sitzung weiter (Core: 2 Stunden, höchstens 12 Stunden nach der Eingabe). Konten ohne Kennwort (`authData`)
+  überspringt der Core. Geprüft wird vor der Weiterleitung und noch einmal vor dem Speichern, falls bei Blizzard ein
+  anderes Konto gewählt wurde. „Charaktere neu einlesen“ mit demselben Konto fragt nicht.
+- **Benachrichtigung (F5):** Nach jeder neuen Verknüpfung „Ein Battle.net-Konto wurde mit deinem Benutzerkonto verknüpft …“
+  (Ereignis `linked`, eigene Kategorie in den Einstellungen). Ab Werk eingeschaltet, **ohne E-Mail**: WoltLab rät von
+  E-Mails als Vorgabe ab ([Dokumentation](https://docs.woltlab.com/6.2/package/pip/user-notification-event/), „Avoid using this
+  option“), und das XML-Schema des Core kennt das Feld nicht. Mitglieder können die E-Mail selbst einschalten.
+- **Rückfrage beim Trennen (K6):** „Verknüpfung aufheben“ zeigt vorher, was dabei gelöscht wird.
+- **Fehlerhafte Charaktere halten die übrigen nicht mehr auf (R6):** Armory-, Profil- und Rezeptabruf nehmen den am
+  längsten nicht versuchten Eintrag zuerst. Bis 0.21.0 endete der Lauf beim ersten Fehler, und derselbe Eintrag stand beim
+  nächsten Mal wieder vorn. Jetzt verdoppelt sich die Wartezeit je Fehlschlag (`RefreshBackoff`): Armory 10 Minuten bis
+  3 Stunden, Profile 30 Minuten bis 1 Tag, Rezepte 10 Minuten bis 1 Tag. Nach 3 Fehlern in einem Lauf (vermutlich ein
+  Ausfall bei Blizzard) endet er.
+- **Drosselung (K2):** Antwortet Blizzard mit 429 (oder 503 mit `Retry-After`), geht bis zum genannten Zeitpunkt keine
+  Anfrage mehr hinaus, auch nicht in anderen Aufrufen und Cronjobs (Registry `throttledUntil`). Ohne lesbare Angabe 60
+  Sekunden, höchstens 1 Tag. Der Lauf endet und zählt nicht als Fehlversuch. Laut
+  [Blizzard](https://community.developer.battle.net/documentation/guides/getting-started) (abgerufen 2026-12-26) gelten
+  36.000 Anfragen je Stunde und 100 je Sekunde; einen Kopf `Retry-After` erwähnt die Seite nicht. Ausgenommen sind die
+  Kontoabfrage bei der Anmeldung (`/userinfo`) und Fehler des Bildservers.
+- **Ein Abruf je Charakter (K1):** Rufen mehrere Besucher dieselbe Armory auf, holt nur einer die Daten (`GET_LOCK` der
+  Datenbank, ohne Warten). Die übrigen sehen den bisherigen Stand oder „wird gerade geladen“.
+- **Bilder beim Laden begrenzt (K3):** Abbruch bei mehr als 4 MB schon beim Empfang, höchstens 8 Millionen Pixel (geprüft
+  vor dem Entpacken), keine Weiterleitungen.
+- **PKCE (K7): nicht eingebaut, weil Blizzard es nicht ausweist.** Der Core könnte es (`usePkce()`). Blizzards
+  [OpenID-Konfiguration](https://oauth.battle.net/.well-known/openid-configuration) nennt kein
+  `code_challenge_methods_supported`; laut [RFC 8414 §2](https://www.rfc-editor.org/rfc/rfc8414.txt) heißt das: „If omitted,
+  the authorization server does not support PKCE.“ Auch
+  [Blizzards Anleitung](https://community.developer.battle.net/documentation/guides/using-oauth/authorization-code-flow) nennt
+  die Parameter nicht (alles abgerufen 2026-12-26). Schutz bleiben `state` und das Client-Secret auf dem Server.
+- **Zusatz a:** Unter der Armory stand „etwa stündlich aufgefrischt“, was bei Bewerbungen nicht stimmt; jetzt „regelmäßig“.
+- **Zusatz b:** Nie erfolgreich geladene Armory-Einträge gelten nicht mehr als „älter als 30 Tage“. Bisher löschte und
+  meldete sie jeder Lauf und verlor dabei ihre Wartezeit.
+
+**Bekannte Grenze:** Das Bewerbungspaket (unverändert) verbucht einen Abruf während der Drosselung als Fehler mit seiner
+eigenen Wartezeit. Eine Anfrage an Blizzard geht dabei nicht hinaus.
+
+## Tests 0.22.0 (lokal, 2026-12-26)
+
+Lokale Instanz (Core 6.2.9), Update 0.21.0 → 0.22.0 ohne Seitenfehler. Es ging keine Anfrage an Blizzards Schnittstellen;
+beim ersten Lauf des Browsertests lud der Testbrowser einmal Blizzards Anmeldeseite (Client-ID `dummy`), seitdem erreicht er
+nur noch `localhost`.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `battlenet-link` (neu): Datenbanktest und Browser | 15 und 12, alle grün: falsches Kennwort bleibt gesperrt, richtiges leitet zu Blizzard weiter, Konto mit `authData` ohne Abfrage, Benachrichtigung, Rückfrage mit Abbrechen und Bestätigen |
+| `armory-lock` (neu): zehn gleichzeitige PHP-Prozesse | 6, alle grün: 1 Profilabruf, 9 Aufrufe „wird gerade geladen“; ohne die Sperre 10 Abrufe |
+| `api-client` | 126 (vorher 94): Drosselung auch in der nächsten PHP-Anfrage; Bild mit 40 MB von einem lokalen Server: mit `Content-Length` 0 Bytes geladen, ohne höchstens 6 MB |
+| `armory-refresh` | 62 (vorher 46): ein Charakter mit dauerhaftem Fehler wird in 8 Stunden 6-mal statt 32-mal versucht, die übrigen bleiben frisch |
+| `character-store`, `recipe-refresh`, `refresh-backoff-test.php` | 113 (vorher 108), 96 (vorher 83), 11 (neu, im Build) |
+| Gegenproben: 15 einzeln eingebaute Fehler | alle machen den zugehörigen Test rot |
+| Alle 16 Datenbank- und Browsertests (`scripts/ci/integration-test.sh`) | grün, 16 von 16 |
+
+Zwei ältere Prüfungen erwarteten den Abbruch beim ersten Fehler und sind an die neue Regel angepasst.
+
+**Nicht geprüft:** eine echte Drosselung durch Blizzard (nur nachgestellt); die Rückkehr von Blizzard mit echtem Konto.
 
 ## Versionshinweise 0.21.0 (2026-12-25)
 

@@ -49,7 +49,7 @@ oder **offen** (nicht geprüft, vor der Umsetzung klären).
 - „Gilden-Design“ (Backlog Prio 2) ist mit Stil 1.0.1 **erledigt**.
 
 ### 2.3 Core-Bausteine, die den Aufwand senken (geprüft im Quelltext 6.2.9)
-- `wcf\action\AbstractOauth2AuthAction`: fertiger OAuth2-Ablauf mit `state` und PKCE; eigene Anbieter implementieren
+- `wcf\action\AbstractOauth2AuthAction`: fertiger OAuth2-Ablauf mit `state` und wahlweise PKCE (bietet Blizzard nicht an, `docs/roster-package.md` „Versionshinweise 0.22.0“); eigene Anbieter implementieren
   ca. 10 Methoden (`GithubAuthAction` hat 123 Zeilen). Ein Battle.net-Login ist damit **klein**.
 - List Views (`AbstractListView`, `AbstractListViewPage`) und Grid Views gibt es ab 6.2 (Doku) → Roster-Seite und
   ACP-Liste ohne eigenes Listen-Gerüst.
