@@ -6,7 +6,8 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
 Stand: **0.23.0 (Etappe 7: Export persönlicher Daten, Zusammenführen von Konten) gebaut und lokal getestet (2026-12-26; Abschnitte
-„Versionshinweise 0.23.0“ und „Tests Etappe 7“); nicht auf der Testinstanz, nicht veröffentlicht.** Davor: **0.22.0 (Etappe 5: Kennwort vor dem Verknüpfen, Benachrichtigung, Rückfrage beim Trennen; ein fehlerhafter
+„Versionshinweise 0.23.0“ und „Tests Etappe 7“) und auf der Testinstanz installiert (Abschnitt „Etappe 7 auf der
+Testinstanz“); noch nicht abgenommen.** Davor: **0.22.0 (Etappe 5: Kennwort vor dem Verknüpfen, Benachrichtigung, Rückfrage beim Trennen; ein fehlerhafter
 Charakter hält die übrigen nicht mehr auf; Drosselung durch Blizzard wird beachtet; ein Abruf je Charakter; Bilder schon
 beim Laden begrenzt) gebaut und lokal getestet (2026-12-26; Abschnitte „Versionshinweise 0.22.0“ und „Tests 0.22.0“)
 und auf der Testinstanz installiert (Abschnitt „0.22.0 auf der Testinstanz“); abgenommen am 2026-12-26
@@ -278,6 +279,22 @@ Freigabe des Inhabers (2026-12-25, wörtlich): „Etappe 3 freigegeben, Installa
   Winter-Paket), kein Eintrag zu Blizzard. Alte Einträge mit Token gibt es dort also nicht, zu löschen ist nichts.
 - Link zu den Regeln (Forum 5 „Gildeninfo & Regeln“): seit 2026-12-25 eingetragen (nachgesehen 21:22 UTC).
 - Wartungsmodus und Optionen nicht berührt. Vorher keine eigene Sicherung angelegt; das Skript kann das nicht.
+
+## Etappe 7 auf der Testinstanz (2026-12-26)
+
+Freigabe des Inhabers (2026-12-26): „Zu 3: ja“ auf die Frage, ob bei grüner CI Roster 0.23.0, Bewerbungen 0.5.0 und Raids 0.4.0
+installiert, zwei Wegwerf-Konten angelegt und zur Prüfung am echten Kalender zusammengeführt werden sollen. Konto `claude_test`,
+`LO_POST_GAP_MS=20000`. CI zu `8461ae1` grün (20 von 20), Archive der CI = lokale Archive.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 13:50:07–13:52:19 | Update Paket 18: Roster 0.22.0 → 0.23.0 | `step=success`, alle POST 200, 0 Seitenfehler |
+| 13:52:39–13:54:51 | Update Paket 19: Bewerbungen 0.4.3 → 0.5.0 | wie oben |
+| 13:55:11–13:57:22 | Update Paket 21: Raids 0.3.2 → 0.4.0 | wie oben |
+| 13:57:49 | Export von `Raidtest_Mitglied` (Konto 11) | HTTP 200, alle drei Bereiche: keine Charaktere und Bewerbungen, 3 Raid-Anmeldungen (Termine 6, 7, 11), Raidleiter bei 6 und 7 |
+
+- **Offen: Zusammenführen am echten Kalender.** Bei allen vorhandenen Testterminen (6, 7, 8, 9, 11) ist die Anmeldefrist abgelaufen.
+  Neue Konten können dort nicht zusagen; ein neuer Testtermin braucht eine Freigabe. Bis dahin sind auch die Konten nicht angelegt.
 
 ## 0.22.0 auf der Zielseite (2026-12-26)
 
@@ -1089,7 +1106,7 @@ Roster 0.23.0, Bewerbungen 0.5.0 und Raids 0.4.0, als Update von 0.22.0, 0.4.3 u
 | Gegenprobe mit fünf eingebauten Fehlern (Nachweis nicht umgewandelt, falsche Reihenfolge, Frist 80 Tage, Name des Bewerbers gesetzt, fremde Bewerbungen im Export) | alle fünf erkannt |
 | Alle 20 Gruppen von `scripts/ci/integration-test.sh` | 20 von 20 grün |
 
-Nicht geprüft: echter Kalender, Testinstanz und Zielseite.
+Nicht geprüft: Zusammenführen am echten Kalender, Zielseite.
 
 ## Versionshinweise 0.22.0 (2026-12-26)
 

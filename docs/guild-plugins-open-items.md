@@ -317,5 +317,6 @@ Rückmeldung des Inhabers (Abstand unter der Info-Box) behoben in 0.3.2, seit
 veröffentlicht (PR #70).
 Raids 0.3.2 seit 2026-12-26 auf der Zielseite. Etappe 7 freigegeben am selben Tag („Ja“), umgesetzt und lokal getestet als Roster
 0.23.0, Bewerbungen 0.5.0 und Raids 0.4.0 (`docs/roster-package.md` „Tests Etappe 7“).
-Nächster Schritt: Etappe 7 auf der Testinstanz (eigene Freigabe). Offen: Sollen interne Kommentare in den Export
-(`docs/applications-package.md` „Export persönlicher Daten“)?
+Seit 2026-12-26 auf der Testinstanz. Entschieden am selben Tag: Interne Kommentare bleiben aus dem Export
+(`docs/applications-package.md` „Export persönlicher Daten“); Satz zur 90-Tage-Löschung für die Datenschutzerklärung freigegeben.
+Nächster Schritt: Zusammenführen zweier Testkonten am echten Kalender (braucht einen neuen Testtermin), danach Abnahme.

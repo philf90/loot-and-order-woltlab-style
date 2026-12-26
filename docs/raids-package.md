@@ -62,7 +62,8 @@ Stand (2026-12-14):
   Prüfsumme = abgenommenes Archiv). **Auf der Zielseite als Update von 0.2.1 installiert** (2026-12-26; s. „0.3.2 auf der
   Zielseite“).
 - **0.4.0** (2026-12-26, Etappe 7): Export persönlicher Daten, Zusammenführen von Konten, Löschen der Anmeldungen 90 Tage nach
-  dem Termin (s. „Versionshinweise 0.4.0“). Lokal getestet. Nicht auf der Testinstanz, nicht veröffentlicht.
+  dem Termin (s. „Versionshinweise 0.4.0“). Lokal getestet, auf der Testinstanz installiert (`docs/roster-package.md` „Etappe 7
+  auf der Testinstanz“). Nicht veröffentlicht.
 
 ## Was das Paket tut
 
@@ -386,6 +387,9 @@ Etappe 7 (`docs/guild-plugins-open-items.md` O10), freigegeben am 2026-12-26 (�
   angemeldet, bleibt die Anmeldung des Zielkontos, sonst die zuletzt gespeicherte.
 - Paket 52 952 Byte, SHA-256 `13f0bec668350c9f9e046ee85035a05e534c4031b0ddd8987575fdd11486d614`.
 - Tests: `docs/roster-package.md` „Tests Etappe 7“.
+- **Satz für die Datenschutzerklärung**, vom Inhaber freigegeben am 2026-12-26 („Zu 2: ja“), einzutragen mit der Installation auf
+  der Zielseite: „Raid-Anmeldungen (Charakter, Rolle, Spezialisierung und Zusage) löschen wir 90 Tage nach dem Raid. Der Termin
+  und deine Zu- oder Absage bleiben im Kalender gespeichert.“
 - **Nicht geprüft:** Was der echte Kalender beim Zusammenführen mit Zu- und Absagen macht (lokal nur ein Ersatz).
 
 ## 0.3.2 auf der Zielseite (2026-12-26)
