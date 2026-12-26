@@ -22,3 +22,4 @@ _pages.scss
 _boxes.scss
 _gamification.scss
 _accessibility.scss
+_media.scss

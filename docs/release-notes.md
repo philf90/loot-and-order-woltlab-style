@@ -1,5 +1,41 @@
 # Versionshinweise – Loot & Order – Horde Edition
 
+## 1.1.0 (2026-12-26) – Druck, Kontrastmodus, reduzierte Bewegung
+
+Stand: lokal gebaut und geprüft (Etappe 8, Befunde K24 und K25; Freigabe des Inhabers 2026-12-26: „Wenn Installation
+erfolgreich, Etappe 8 freigegeben“). Nicht auf der Testinstanz, nicht veröffentlicht. Die Kartenansicht der Tabellen auf dem Handy
+(S1, K26) gehört ebenfalls zu 1.1.0, ist aber noch nicht enthalten: Der Entwurf wartet auf die Freigabe des Inhabers.
+Größen und Prüfsummen folgen mit dem endgültigen Build.
+
+- **Neu:** `src/scss/_media.scss`, letztes Partial. Fünf Media-Blöcke, keine Regel außerhalb.
+- **Druck:** Mindestbreite 1000 px des Core aufgehoben (A4 mit 10 mm Rand: 718 px), Rahmenbilder entfernt, Boxrahmen 1 px, Tabellen
+  brechen zwischen Wörtern um, Filterleiste und Seitenauswahl entfallen.
+- **Kontrastmodus** (`forced-colors`): keine Hintergrund- und Rahmenbilder, Rahmen 1 px, Schaltflächen mit Kontur, aktiver Reiter
+  markiert. Das Kopflogo auf dem Handy und die Titelbilder der Profile bleiben.
+- **Erhöhter Kontrast** (`prefers-contrast: more`): nur Hintergrundbilder weg. Rahmenbilder bleiben, sie liefern die Fläche der
+  Schaltflächen.
+- **Reduzierte Bewegung** (`prefers-reduced-motion`): Übergänge und Animationen enden nach 0,01 ms.
+- **Update-Weg:** aus `1.*` und `0.*` (unverändert).
+
+Getestet (2026-12-26, lokal, Update 1.0.6 → 1.1.0):
+
+- **Normale Ansicht unverändert:** Das Kompilat 1.1.0 beginnt zeichengleich mit dem Kompilat aus `main` (103 522 Zeichen, bis auf die
+  Versionsangabe), danach folgen nur die fünf Media-Blöcke. Kontrastpaare 211/0.
+- **Messung vorher → nachher:**
+
+  | Prüfung | 1.0.6 | 1.1.0 |
+  |---|---|---|
+  | Druck, 5 Seiten: Elemente rechts außerhalb | 50–393 je Seite | 0 |
+  | Kontrastmodus, 14 Seiten: Schmuck- und Rahmenbilder | 9–39 je Seite | 0 |
+  | Reduzierte Bewegung, 14 Seiten: bewegte Elemente | 3–15 je Seite | 0 |
+
+- **Dauerhafter Test:** `tests/style/media-local.cjs` (26/26), Gruppe `style-media` in `scripts/ci/integration-test.sh`. Gegenprobe
+  mit Stil 1.0.6: 23 von 26 Prüfungen schlagen fehl.
+- **Offen:**
+  - Auf der Charakterseite kürzt das Roster-Paket Gegenstandsnamen im Druck („Südmeerto…“); vorgesehen für Roster 0.24.0.
+  - Der Schneefall des Winter-Pakets bleibt im Kontrastmodus sichtbar (nur im Kopfbereich, abschaltbar).
+  - Echter Windows-Kontrastmodus und echter Drucker nicht geprüft (Chromium-Nachbildung, PDF).
+
 ## 1.0.6 (2026-12-15) – Plaketten auf Kartenbildern
 
 Stand: lokal gebaut und geprüft (Auftrag 2026-12-15: Frage „Soll ich für Befund 1 den Stil 1.0.6 zunächst nur

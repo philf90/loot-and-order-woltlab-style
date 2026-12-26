@@ -13,7 +13,7 @@ export TZ=Europe/Berlin   # wie die Instanz, sonst weicht „heute“ um Mittern
 [[ -s "$STATE/integration.sql" && -d "$STATE/integration-files" ]] || { echo "no snapshot, run scripts/ci/integration-setup.sh first" >&2; exit 1; }
 
 TESTS=(api-client armory-lock armory-refresh battlenet-link character-store game-icons guild-member-group incomplete-responses log-secrets recipe-refresh
-	application-store applications trophies raids raids-leadership raids-store raids-install privacy winter winter-install)
+	application-store applications trophies raids raids-leadership raids-store raids-install privacy style-media winter winter-install)
 
 restore() {
 	service apache2 stop >/dev/null 2>&1
@@ -46,6 +46,8 @@ run() {
 		privacy)
 			raid_seed && as_www php tests/privacy/merge-store-test.php "$DOCROOT" "$SEED" \
 				&& timeout 300 node tests/privacy/privacy-local.cjs "$DOCROOT" "$SEED" ;;
+		style-media)
+			as_www php scripts/testenv/seed-character-recipes.php "$DOCROOT" >/dev/null && timeout 300 node tests/style/media-local.cjs ;;
 		winter) timeout 300 node tests/winter/e2e-local.cjs ;;
 		winter-install)
 			node scripts/testenv/uninstall-package.cjs "$(sed -n 's/^WI_NAME="\(.*\)"$/\1/p' packages/winter/release.conf)" \

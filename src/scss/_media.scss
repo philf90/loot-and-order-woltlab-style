@@ -1,0 +1,121 @@
+// ---------------------------------------------------------------------------
+// Druck, Kontrastmodus und reduzierte Bewegung (Stil 1.1.0, Etappe 8: K24, K25).
+// Steht als letztes Partial (order.txt). Alle Regeln liegen in Media-Queries, die am Bildschirm ohne diese
+// Einstellungen nicht greifen; !important, weil die Schmuckregeln je Element unterschiedlich spezifisch sind.
+// ---------------------------------------------------------------------------
+
+// Druck: Core (style/layout/print.scss) entfernt Hintergründe, Schatten und Farben, aber nicht border-image. Außerdem
+// gilt im Druck die Desktop-Mindestbreite (screen-lg schließt print ein, style/layout/global.scss: 1000 px); auf A4
+// passen rund 718 px, der rechte Rand fehlte.
+@media print {
+	*,
+	::before,
+	::after {
+		border-image: none !important;
+	}
+
+	.layoutBoundary {
+		min-width: 0 !important;
+	}
+
+	.main > .layoutBoundary {
+		border: 0;
+		padding: 0;
+	}
+
+	// Metallrahmen der Boxen (_mixins.scss, 12 bzw. 6 px) sonst als breiter Vollton
+	.box {
+		border-width: 1px !important;
+	}
+
+	// Tabellen (Core style/ui/gridView.scss): am Bildschirm einzeilig mit seitlichem Scrollen; auf Papier umbrechen
+	.gridView__tableContainer {
+		overflow: visible;
+	}
+
+	.gridView__table {
+		font-size: 11px;
+	}
+
+	.gridView__column,
+	.gridView__headerColumn {
+		overflow: visible;
+		overflow-wrap: normal; // nur zwischen Wörtern umbrechen
+		padding: 4px !important;
+		white-space: normal !important;
+		width: auto !important;
+	}
+
+	.gridView__row {
+		break-inside: avoid;
+	}
+
+	.gridView__filterBar,
+	.gridView__footer {
+		display: none;
+	}
+}
+
+// Kontrastmodus des Betriebssystems (forced-colors) und „erhöhter Kontrast“ (prefers-contrast): Der Browser ersetzt im
+// Kontrastmodus Farben, lässt Bilder aber stehen und hinterlegt jeden Text einzeln. Ohne Schmuckbilder bleiben ruhige
+// Volltonflächen. Inhaltsbilder sind <img> und bleiben; Titelbilder der Profile (Inhalt des Benutzers) ebenfalls.
+@media (forced-colors: active), (prefers-contrast: more) {
+	*:not(.userProfileCoverPhoto):not(.userCard__header__background__image),
+	::before,
+	::after {
+		background-image: none !important;
+	}
+}
+
+// Kopflogo unter 1025 px ist ein Hintergrundbild (_header.scss) und trägt Inhalt: ohne die Kulisse dahinter behalten
+@media (max-width: 1024px) and (forced-colors: active), (max-width: 1024px) and (prefers-contrast: more) {
+	.pageHeaderContainer::before {
+		background-image: lo-image("logo/guild-logo-compact.webp") !important;
+	}
+}
+
+// Nur bei Systemfarben: Rahmenbilder weg, dafür schlichte Linien. Bei „erhöhtem Kontrast“ bleiben sie stehen, weil sie
+// dort die Fläche der Schaltflächen liefern (_buttons.scss: background-color transparent).
+@media (forced-colors: active) {
+	*,
+	::before,
+	::after {
+		border-image: none !important;
+	}
+
+	// Metallrahmen (_mixins.scss, 12 bzw. 6 px) würden zu dicken Balken in der Schriftfarbe
+	.main > .layoutBoundary,
+	.box {
+		border-width: 1px !important;
+	}
+
+	// Schaltflächen und Reiter: Kontur innen, ohne Einfluss auf die Maße; der Fokusrahmen bleibt vorrangig
+	:is(input[type="button"], input[type="reset"], input[type="submit"], .button, a.button, .userPanel > ul > li > a):not(:focus-visible) {
+		outline: 1px solid ButtonText;
+		outline-offset: -1px;
+	}
+
+	.mainMenu .boxMenu > li.active > a:not(:focus-visible) {
+		outline: 2px solid Highlight;
+		outline-offset: -2px;
+	}
+
+	// Titelschild (_sidebar.scss): das rote Glühen ist ein Filter und bliebe stehen
+	.box > .boxTitle {
+		filter: none !important;
+	}
+}
+
+// Reduzierte Bewegung: Übergänge und Animationen des Core und des Stils enden sofort. 0,01 ms statt 0, damit
+// transitionend/animationend weiter ausgelöst werden (Core-Dialoge und Menüs warten darauf).
+@media (prefers-reduced-motion: reduce) {
+	*,
+	::before,
+	::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		scroll-behavior: auto !important;
+		transition-delay: 0s !important;
+		transition-duration: 0.01ms !important;
+	}
+}
