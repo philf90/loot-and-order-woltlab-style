@@ -7,7 +7,8 @@ Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster
 
 Stand: **0.22.0 (Etappe 5: Kennwort vor dem Verknüpfen, Benachrichtigung, Rückfrage beim Trennen; ein fehlerhafter
 Charakter hält die übrigen nicht mehr auf; Drosselung durch Blizzard wird beachtet; ein Abruf je Charakter; Bilder schon
-beim Laden begrenzt) gebaut und lokal getestet (2026-12-26; Abschnitte „Versionshinweise 0.22.0“ und „Tests 0.22.0“).**
+beim Laden begrenzt) gebaut und lokal getestet (2026-12-26; Abschnitte „Versionshinweise 0.22.0“ und „Tests 0.22.0“)
+und auf der Testinstanz installiert (Abschnitt „0.22.0 auf der Testinstanz“); Abnahme offen.**
 Davor: **0.21.0 (Etappe 3: Unvollständige Antworten von Blizzard löschen nichts mehr, Anmeldung ohne Charakterliste,
 Austritt nach sechs Stunden, saubere Deinstallation) gebaut und lokal getestet (2026-12-25; Abschnitte „Versionshinweise
 0.21.0“ und „Tests 0.21.0“), auf der Testinstanz installiert (Abschnitt „0.21.0 auf der Testinstanz“), abgenommen am
@@ -274,6 +275,19 @@ Freigabe des Inhabers (2026-12-25, wörtlich): „Etappe 3 freigegeben, Installa
   Winter-Paket), kein Eintrag zu Blizzard. Alte Einträge mit Token gibt es dort also nicht, zu löschen ist nichts.
 - Link zu den Regeln (Forum 5 „Gildeninfo & Regeln“): seit 2026-12-25 eingetragen (nachgesehen 21:22 UTC).
 - Wartungsmodus und Optionen nicht berührt. Vorher keine eigene Sicherung angelegt; das Skript kann das nicht.
+
+## 0.22.0 auf der Testinstanz (2026-12-26)
+
+Freigabe des Inhabers (2026-12-26): „Ja, Etappe 5 mit beiden Korrekturen freigegeben“, einschließlich dieser Installation bei
+grüner CI. Konto `claude_test`, `LO_POST_GAP_MS=20000`. CI zu Commit `7ba13ea`: lint, build und integration (16 von 16) grün,
+Archiv der CI = lokales Archiv, SHA-256 `d6a48819…`.
+
+| Zeit (UTC) | Aktion | Ergebnis |
+|---|---|---|
+| 10:08:27 | Vorher, nach der Anmeldung nur GET | Roster 0.21.0 (Paket 18); Armory „3 nicht gefunden“ und in derselben Stunde „3 Armory-Einträge … älter als 30 Tage gelöscht“ (Zusatz b) |
+| 10:19:44–10:22:43 | Update Paket 18: 0.21.0 → 0.22.0 | `step=success`, alle POST 200, 0 Seitenfehler |
+| 10:23:25 | „Mit Battle.net verknüpfen“ | HTTP 302 zur Kennwortabfrage; Benachrichtigung steht in den Einstellungen; Armory von 2 Charakteren ohne Hinweis, 0 Skriptfehler |
+| 10:23:33, 10:30:43 | erste Cronjobs mit 0.22.0 | Gildenabgleich erfolgreich, 7 Mitglieder; Armory und Rezepte erfolgreich, nichts fällig; Fehlerprotokoll leer |
 
 ## 0.21.0 auf der Testinstanz (2026-12-25)
 
