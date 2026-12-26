@@ -44,6 +44,8 @@ final class RaidRosterView
         public readonly array $effects,
         public readonly int $closingTime,
         public readonly bool $canEditSignups,
+        /** ob es ein Mitglied mit berechtigtem Charakter gibt; nur für die Raidleitung ermittelt, sonst false */
+        public readonly bool $hasCandidates,
     ) {
     }
 

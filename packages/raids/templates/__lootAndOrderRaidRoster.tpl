@@ -12,7 +12,11 @@
 		<woltlab-core-notice type="info" class="lootAndOrderRaidRoster__closed">{lang}wcf.lootandorder.raid.roster.closed{/lang}</woltlab-core-notice>
 	{/if}
 	{if $lootAndOrderRaidRoster->canEditSignups}
-		<p class="lootAndOrderRaidRoster__tools"><button type="button" class="button small" data-lootandorder-raid-edit="{$lootAndOrderRaidRoster->getEditLink()}" data-user-id="0" data-event-date-id="{$lootAndOrderRaidRoster->eventDateID}">{icon name='plus'} <span>{lang}wcf.lootandorder.raid.edit.add{/lang}</span></button></p>
+		{if $lootAndOrderRaidRoster->hasCandidates}
+			<p class="lootAndOrderRaidRoster__tools"><button type="button" class="button small" data-lootandorder-raid-edit="{$lootAndOrderRaidRoster->getEditLink()}" data-user-id="0" data-event-date-id="{$lootAndOrderRaidRoster->eventDateID}">{icon name='plus'} <span>{lang}wcf.lootandorder.raid.edit.add{/lang}</span></button></p>
+		{else}
+			<p class="lootAndOrderRaidRoster__tools lootAndOrderRaidRoster__hint">{lang minLevel=$lootAndOrderRaidRoster->raid->getMinLevel()}wcf.lootandorder.raid.edit.add.noCandidates{/lang}</p>
+		{/if}
 	{/if}
 
 	{if $lootAndOrderRaidRoster->warnings|count}

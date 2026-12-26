@@ -52,7 +52,10 @@ Stand (2026-12-14):
   Update von 0.2.0 installiert** (2026-12-18; s. „0.2.1 auf der Zielseite“).
 - **0.3.0** (2026-12-26, Etappe 6): Anmeldeschluss auf dem Server, Raidleitung ändert jederzeit auch die Anmeldungen
   anderer, höchstens ein Main Tank, Meldung bei gescheitertem Speichern, gleiche Antwort für verborgene Termine,
-  Deinstallation ohne Fehlerseiten (s. „Versionshinweise 0.3.0“, „Tests 0.3.0“). Lokal gebaut und getestet.
+  Deinstallation ohne Fehlerseiten (s. „Versionshinweise 0.3.0“, „Tests 0.3.0“). Lokal getestet, auf der Testinstanz
+  installiert (s. „0.3.0 auf der Testinstanz“). Nicht veröffentlicht.
+- **0.3.1** (2026-12-26): Hinweis statt leerem Dialog, wenn sich niemand eintragen lässt (s. „Versionshinweise 0.3.1“). Lokal
+  gebaut und getestet.
 
 ## Was das Paket tut
 
@@ -358,6 +361,32 @@ JS-Fehler.
   Administratorrechte: Auf der Zielseite gibt es dafür keine Testkonten.
 - Ob ein Gildenmitglied sich an einem Raid-Termin anmelden kann: Das Recht „Termine sehen“ hat die Gruppe; die
   Anmeldung selbst ist nicht ausprobiert.
+
+## Versionshinweise 0.3.1 (2026-12-26)
+
+- **Kein leerer Dialog mehr:** Hat kein Mitglied einen verknüpften Gildencharakter ab der Mindeststufe, öffnete „Mitglied
+  eintragen“ einen Dialog ohne Felder (auf der Testinstanz gesehen). Jetzt steht an der Stelle des Knopfs ein Hinweis mit dem
+  Grund.
+- Enthält alles aus 0.3.0, das nicht einzeln veröffentlicht wird.
+- Paket 50 724 Byte, SHA-256 `824ffbc631a1a5bbb3852691dc972204e643bd6551493789788e2d61320b8f73`.
+- Tests (lokal): `leadership-local.cjs` 41/41, `raids`, `raids-store` und `raids-install` grün; Updates 0.2.1 → 0.3.1 und
+  0.3.0 → 0.3.1 `step=success`, danach 41/41.
+
+## 0.3.0 auf der Testinstanz (2026-12-26)
+
+Freigabe des Inhabers (2026-12-26, wörtlich): „… Etappe 6 freigegeben“, auf die Frage nach Etappe 6 „einschließlich eines
+Testtermins und der Installation von Raids 0.3.0 auf der Testinstanz woltlab.pf90.de bei grüner CI“. CI zu `abed3d5` grün (19 von 19 Testgruppen), Archiv der CI identisch. Konto `claude_test`, `LO_POST_GAP_MS=20000`.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 12:14:36–12:16:55 | Update Paket 21: 0.2.1 → 0.3.0 | `step=success`, alle POST 200, 0 Seitenfehler |
+| 12:17:13 | Testtermin 11, Anmeldeschluss 11:17 UTC vorbei | Raid-Roster und Hinweis „geschlossen“ sichtbar; damit sind `getParticipationEndTime()` und `canRead()` am echten Kalender belegt. Kein Teilnahme-Knopf des Kalenders |
+| 12:17:13 | „Mitglied eintragen“ | leerer Dialog, weil kein berechtigter Charakter verknüpft ist → 0.3.1 |
+| 12:18:30 | Anmeldung von `Raidtest_Mitglied` auf „Nicht dabei“ | HTTP 200, aus dem Roster entfernt; Teilnehmerliste des Kalenders unverändert; 0 Skriptfehler |
+
+**Noch offen am echten Kalender:** Ablehnung für ein einfaches Mitglied nach dem Anmeldeschluss (braucht die Anmeldung mit einem
+Mitgliedskonto) sowie „Dabei“ mit Charakter und Rolle (braucht einen verknüpften Gildencharakter ab der Mindeststufe). Beides ist
+mit dem Kalender-Ersatz geprüft.
 
 ## Versionshinweise 0.3.0 (2026-12-26)
 

@@ -310,4 +310,5 @@ berichtigt. PKCE (K7) bietet Blizzard nicht an. Seit 2026-12-26 auf der Testinst
 abgenommen am selben Tag, veröffentlicht (PR #69) und auf der Zielseite installiert.
 Etappe 6 freigegeben am 2026-12-26 („Ja, Roster 0.22.0 auf der Zielseite installieren, Etappe 6 freigegeben“), umgesetzt und
 lokal getestet als Raids 0.3.0 (`docs/raids-package.md` „Versionshinweise 0.3.0“).
-Nächster Schritt: Raids 0.3.0 auf der Testinstanz, dann Abnahme.
+Seit 2026-12-26 auf der Testinstanz; dort gefunden: leerer Dialog ohne berechtigte Charaktere, behoben in 0.3.1.
+Nächster Schritt: Raids 0.3.1 auf der Testinstanz (eigene Freigabe), dann Abnahme.

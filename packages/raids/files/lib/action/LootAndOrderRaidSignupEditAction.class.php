@@ -62,6 +62,10 @@ final class LootAndOrderRaidSignupEditAction implements RequestHandlerInterface
             }
         }
         $candidates = $handler->getCandidates($raid, $parameters->userID);
+        if ($user === null && $candidates === []) {
+            // Das Roster zeigt dann einen Hinweis statt des Knopfs; ein Dialog ohne Felder hülfe niemandem
+            throw new IllegalLinkException();
+        }
         $form = $this->getForm($raid, $parameters, $user, $candidates);
 
         if ($request->getMethod() === 'GET') {
@@ -106,9 +110,7 @@ final class LootAndOrderRaidSignupEditAction implements RequestHandlerInterface
             ])
             ->required()
             ->options($decisions, false, false);
-        if ($decisions !== []) {
-            $decision->value(isset($decisions[$parameters->decision]) ? $parameters->decision : \array_key_first($decisions));
-        }
+        $decision->value(isset($decisions[$parameters->decision]) ? $parameters->decision : \array_key_first($decisions));
         $form->appendChild($decision);
 
         if ($candidates !== []) {

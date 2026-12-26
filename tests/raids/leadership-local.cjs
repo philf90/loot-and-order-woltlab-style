@@ -212,6 +212,14 @@ const save = (page) => refreshed(page, () => dialogOf(page).locator('.dialog__co
     && (await leader.locator('#lootAndOrderRaidEdit_raidCharacter').count()) === 0 && (await text(dialogOf(leader))).includes('Stufe 60'));
   await dialogOf(leader).locator('button[value=cancel]').click();
 
+  // Kein Mitglied mit berechtigtem Charakter: Hinweis statt Knopf und kein leerer Dialog
+  sql('UPDATE wcf1_lootandorder_raid SET minLevel = 70 WHERE raidID = 1');
+  await leader.goto(eventUrl(DATE), { waitUntil: 'networkidle' });
+  check('Niemand berechtigt: Hinweis statt „Mitglied eintragen“', (await leader.locator('[data-lootandorder-raid-edit][data-user-id="0"]').count()) === 0
+    && /ab Stufe 70/.test(await text(leader.locator('.lootAndOrderRaidRoster__tools'))));
+  check('Niemand berechtigt: kein leerer Dialog', (await request(leader, editUrl(DATE, 0))).status === 404);
+  sql('UPDATE wcf1_lootandorder_raid SET minLevel = 60 WHERE raidID = 1');
+
   // Gruppenrecht genügt, auch ohne Raidleiter zu sein; nur mit der Tastatur
   await admin.goto(eventUrl(DATE), { waitUntil: 'networkidle' });
   await slot(admin, SEED.member).locator('.dropdownToggle').focus();

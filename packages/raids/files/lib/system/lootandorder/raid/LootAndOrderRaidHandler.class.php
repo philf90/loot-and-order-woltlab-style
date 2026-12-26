@@ -227,6 +227,7 @@ final class LootAndOrderRaidHandler extends SingletonFactory
         $userID = (int)WCF::getUser()->userID;
         $canManage = $userID > 0
             && (CalendarBridge::canEditEvent($eventDate) || (bool)WCF::getSession()->getPermission(self::PERMISSION_MANAGE));
+        $canEditSignups = $this->canEditSignups($eventDate);
 
         return $this->rosters[$eventDateID] = new RaidRosterView(
             $raid,
@@ -251,7 +252,8 @@ final class LootAndOrderRaidHandler extends SingletonFactory
             $raid->getReadableArticle(),
             \array_map(static fn (array $effect) => (object)$effect, RaidBuffs::evaluate($members)),
             CalendarBridge::getClosingTime($eventDate),
-            $this->canEditSignups($eventDate),
+            $canEditSignups,
+            $canEditSignups && (new RaidCandidateList($raid->getMinLevel()))->countObjects() > 0,
         );
     }
 

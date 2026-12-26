@@ -94,6 +94,7 @@
 			<item name="wcf.lootandorder.raid.mark.tank.remove"><![CDATA[Tank-Kennzeichen entfernen]]></item>
 			<item name="wcf.lootandorder.raid.edit"><![CDATA[Anmeldung bearbeiten]]></item>
 			<item name="wcf.lootandorder.raid.edit.add"><![CDATA[Mitglied eintragen]]></item>
+			<item name="wcf.lootandorder.raid.edit.add.noCandidates"><![CDATA[Mitglieder lassen sich eintragen, sobald jemand einen Gildencharakter ab Stufe {#$minLevel} mit seinem Benutzerkonto verknüpft hat.]]></item>
 			<item name="wcf.lootandorder.raid.edit.title"><![CDATA[Anmeldung von {$username}]]></item>
 			<item name="wcf.lootandorder.raid.edit.decision"><![CDATA[Teilnahme]]></item>
 			<item name="wcf.lootandorder.raid.edit.decision.description"><![CDATA[Gilt für das Raid-Roster. Die Teilnehmerliste des Kalenders bleibt unverändert. Entscheidet sich das Mitglied dort später selbst neu, gilt dessen Entscheidung.]]></item>

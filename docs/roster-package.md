@@ -288,7 +288,9 @@ Freigabe des Inhabers (2026-12-26, wörtlich): „Ja, Roster 0.22.0 auf der Ziel
 | 11:06:16–11:09:15 | Update Paket 13: 0.21.0 → 0.22.0 | `step=success`, alle POST 200, 0 Seitenfehler |
 | 11:09:50 | Nachkontrolle, nach der Anmeldung nur GET | „Verknüpfen“ führt zur Kennwortabfrage (302), 7 Charaktere, 0 Skriptfehler, kein neuer Protokolleintrag |
 
-- **Offen:** erste Cronjob-Läufe mit 0.22.0 (letzte Läufe vor dem Update um 11:05:59 UTC).
+- **Erste Cronjobs mit 0.22.0** (11:54:27 UTC, lesend geprüft 12:01 UTC): Gildenabgleich, Charaktere, Armory, Rezepte und
+  Bewerbungen „Erfolgreich“, 7 Mitglieder, „0 Armory-Einträge … gelöscht“ (letzter Lauf mit 0.21.0: 5), Armory 8 abgefragt und
+  8 aktualisiert; kein neuer Protokolleintrag.
 
 ## 0.22.0 auf der Testinstanz (2026-12-26)
 

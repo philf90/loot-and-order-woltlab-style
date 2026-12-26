@@ -94,6 +94,7 @@
 			<item name="wcf.lootandorder.raid.mark.tank.remove"><![CDATA[Remove tank mark]]></item>
 			<item name="wcf.lootandorder.raid.edit"><![CDATA[Edit Sign-up]]></item>
 			<item name="wcf.lootandorder.raid.edit.add"><![CDATA[Add Member]]></item>
+			<item name="wcf.lootandorder.raid.edit.add.noCandidates"><![CDATA[Members can be added once someone has linked a guild character of level {#$minLevel} or higher to their account.]]></item>
 			<item name="wcf.lootandorder.raid.edit.title"><![CDATA[Sign-up of {$username}]]></item>
 			<item name="wcf.lootandorder.raid.edit.decision"><![CDATA[Participation]]></item>
 			<item name="wcf.lootandorder.raid.edit.decision.description"><![CDATA[Applies to the raid roster. The participant list of the calendar remains unchanged. If the member decides anew there later on, their decision applies.]]></item>
