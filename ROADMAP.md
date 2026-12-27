@@ -127,6 +127,10 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
 
 - [~] Style 1.1.5: slideshow button always 12 px below the text up to 768 px (owner feedback 2026-12-27 with two iPhone screenshots)
   - [x] Build, 215 contrast pairs/0, read-only preview with the compiled CSS (12 widths, 470 checks, 0 failures; Chromium only) — **tested** (`docs/release-notes.md` 1.1.5)
+  - [x] Test instance (style package 14: 1.1.4 → 1.1.5; approved "Ja") — **tested** 2026-12-27: `step=success`, 483 checks against the delivered CSS, 0 failures
+  - [ ] Acceptance, release, target site
+- [~] Slideshow package 0.2.0: height follows the slide on display (owner request 2026-12-27: "Bitte auch bewusst die Höhe je slide wechseln")
+  - [x] Build, integration 17/17, update from 0.1.0 without failing requests, read-only preview on the test instance with the script (12 widths, 574 checks, 0 failures; Chromium only) — **tested locally**
   - [ ] Test instance, acceptance, release, target site
 - [~] Style 1.1.4: blog articles on parchment, teaser slideshow (owner request 2026-12-27: evaluate the new Blog app and Teaser Slideshow Pro, create a slideshow with the latest articles and news)
   - [x] Evaluation on the test instance: blog lists, cards, boxes, forms fit; article page, empty lists and navigation width did not; slideshow did not fit (text over the lettering of the teaser images)

@@ -106,8 +106,8 @@ Freigabe des Inhabers: F2 (die CI darf ein vollständiges WoltLab von `assets.wo
 | `privacy` | `tests/privacy/merge-store-test.php`, `privacy-local.cjs` | 12, 31 im Browser (Export und Zusammenführen im ACP) |
 | `raids-install` | `tests/install-window.sh` | Abrufe während Deinstallation und Installation |
 | `winter-install` | `tests/install-window.sh` | Abrufe während Installation und Deinstallation |
-| `slideshow` | `tests/slideshow/articles-test.php` | 16 |
-| `slideshow-install` | `tests/install-window.sh` | Abrufe während Deinstallation und Installation |
+| `slideshow` | `tests/slideshow/articles-test.php` | 17 |
+| `slideshow-install` | `tests/install-window.sh` | Abrufe während Deinstallation, Installation und Update von 0.1.0 |
 
 **Keine Anfragen an Blizzard:** Die Zugangsdaten sind erfunden, der Proxy der Instanz zeigt auf einen geschlossenen Port.
 Die Tests nutzen Attrappen und die bereinigten Fixtures.

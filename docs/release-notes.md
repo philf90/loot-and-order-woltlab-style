@@ -2,12 +2,13 @@
 
 ## 1.1.5 (2026-12-27) – Slideshow: gleicher Abstand zwischen Text und Knopf
 
-Stand: gebaut und geprüft, noch nicht installiert. Anlass: Rückmeldung vom 2026-12-27 mit zwei iPhone-Aufnahmen der Zielseite (Safari;
+Stand: gebaut, geprüft und am 2026-12-27 auf der Testinstanz installiert (Paket 14, 1.1.4 → 1.1.5, Freigabe „Ja“; `step=success`,
+483 Prüfungen gegen das ausgelieferte CSS, 0 Fehler). Anlass: Rückmeldung vom 2026-12-27 mit zwei iPhone-Aufnahmen der Zielseite (Safari;
 Darstellung sonst wie vorgesehen).
 
 - **Bis 768 px** stand „Artikel lesen“ am unteren Rand des Slides, je nach Textlänge 12, 36 oder 60 px unter dem Text. Jetzt immer 12 px.
 - **Text dort höchstens vier Zeilen**, damit die Slides ähnlich hoch werden: Slideshow bei 320, 360 und 390 px 45, 23 und 23 px niedriger.
-- **Keine Höhe je Slide:** Alle bleiben so hoch wie der höchste, der Rest (bis 48 px, durch ein- bis dreizeilige Titel) steht unter dem Knopf.
+- **Keine Höhe je Slide im Stil** (das übernimmt auf Wunsch des Inhabers das Slideshow-Paket ab 0.2.0): Alle bleiben so hoch wie der höchste, der Rest (bis 48 px, durch ein- bis dreizeilige Titel) steht unter dem Knopf.
   Sonst verschöbe der Wechsel alle 5 s jedes Mal die Seite darunter.
 - Ab 769 px unverändert (Knopf neben dem Text).
 - **Geprüft** (Zielseite, nur lesend, kompiliertes CSS im Browser eingespielt; Chromium): `check-slideshow-blog.cjs` mit neuem Prüfpunkt für den
@@ -16,8 +17,8 @@ Darstellung sonst wie vorgesehen).
 
 | Datei | Größe | SHA-256 |
 |---|---|---|
-| `de.pf90.lootandorder.style_v1.1.5.tar.gz` (Paket  empfohlen) | 2 162 581 Byte | `0b4c5b9f009c45ac525d943e8ee53b545d26112ce6e52789856112fcce21ea36` |
-| `de.pf90.lootandorder.style_v1.1.5_import.tgz` (nur Stil  ohne Cinzel) | 2 110 464 Byte | `14037c13f424476947a6cfcc4d5c090ecac36f34ab9f39fc40b6437fef8bc39e` |
+| `de.pf90.lootandorder.style_v1.1.5.tar.gz` (Paket, empfohlen) | 2 162 581 Byte | `0b4c5b9f009c45ac525d943e8ee53b545d26112ce6e52789856112fcce21ea36` |
+| `de.pf90.lootandorder.style_v1.1.5_import.tgz` (nur Stil, ohne Cinzel) | 2 110 464 Byte | `14037c13f424476947a6cfcc4d5c090ecac36f34ab9f39fc40b6437fef8bc39e` |
 
 ## 1.1.4 (2026-12-27) – Blog-Artikel auf Pergament, Teaser-Slideshow
 

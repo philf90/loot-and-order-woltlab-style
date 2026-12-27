@@ -6,7 +6,8 @@ Artikel und News automatisch übernimmt: „ja“. Grund: „Teaser Slideshow Pr
 Slides. Quelle `packages/slideshow/`, Build `scripts/build-slideshow.sh`, Ausgabe `dist/slideshow/`.
 
 Stand: **0.1.0 gebaut, lokal getestet und am 2026-12-27 auf Testinstanz und Zielseite installiert.** Veröffentlicht mit PR #79
-(`releases/slideshow/0.1.0/`, Tag `slideshow-v0.1.0`). Sichtprüfung auf dem iPhone offen.
+(`releases/slideshow/0.1.0/`, Tag `slideshow-v0.1.0`). Sichtprüfung auf dem iPhone 2026-12-27: Abstand des Knopfs
+(Stil 1.1.5) und Höhe je Slide (0.2.0). **0.2.0 gebaut und lokal getestet, noch nicht auf einer Website installiert.**
 
 ## Was das Paket tut
 
@@ -21,11 +22,17 @@ Stand: **0.1.0 gebaut, lokal getestet und am 2026-12-27 auf Testinstanz und Ziel
   Testinstanz: 678 KB statt 1,69 MB). Ohne Bild das Titelbild des Stils, wie in den Artikelkarten des Core.
 - **Text:** Teaser, sonst der Anfang des Artikels; höchstens 180 Zeichen, an einer Wortgrenze gekürzt. Knopf „Artikel lesen“.
 - Blog-Artikel sind nicht enthalten.
+- **Höhe je Slide (ab 0.2.0):** Die Box ist so hoch wie der gezeigte Slide. Größer wird sie beim Wechsel, kleiner erst 0,4 s danach, wenn der
+  höhere Slide aus dem Bild ist; jeweils 0,3 s. **Folge:** Der Inhalt darunter rückt bei jedem Wechsel zwischen verschieden hohen Slides mit
+  (alle 5 s; bei 390 px bis 47 px). Ist die Slideshow aus dem Bild gescrollt, bleibt die Höhe stehen. Ohne JavaScript sind alle Slides so
+  hoch wie der höchste, bei „weniger Bewegung“ stehen sie wie bisher ohne Wechsel nebeneinander.
 
 ## Aufbau
 
 - `LootAndOrderArticleSlideshowBoxController` erbt von `ArticleListBoxController` (Core 6.2.9) und ersetzt nur die Ausgabe: das
   Template `boxTeaserSlideshow` des Plugins, dazu dessen Skript und Stylesheet. Kein Quelltext des Plugins im Paket.
+- `js/lootandorder/slideshow.js` (ab 0.2.0) liest den gezeigten Slide am Auswahlbalken ab (`.slideshowProItemIndicator > .active`) und setzt
+  die Höhe der Liste. Das Skript des Plugins bleibt unberührt.
 - `ArticleSlide` bildet einen Artikel auf die Eigenschaften ab, die das Template liest. Das Template gibt Titel, Text und Bildadresse
   unmaskiert aus, daher maskiert diese Klasse.
 - **Voraussetzung:** `de.darkwood-studios.wcf.slideshow` ab 6.2.2. **Vor einem Update des Plugins** auf der Testinstanz prüfen, ob das
@@ -46,9 +53,10 @@ Stand: **0.1.0 gebaut, lokal getestet und am 2026-12-27 auf Testinstanz und Ziel
 | Prüfung | Ergebnis |
 |---|---|
 | `article-slide-test.php` (im Build): Maskierung, Kürzen, UTF-8 | 16 von 16 |
-| `articles-test.php` (CI `slideshow`): neuer Artikel vorn, Reihenfolge, Leserechte, Entwürfe, Löschen, Maskierung | 16 von 16; Gegenprobe ohne Filter: 1 Fehler wie erwartet |
-| derselbe Test mit dem echten Template 6.2.2 (lokal, nicht im Repository) | 16 von 16 |
-| `install-window.sh` (CI `slideshow-install`): Abrufe während Deinstallation und Installation | zweimal ohne Fehler |
+| `articles-test.php` (CI `slideshow`): neuer Artikel vorn, Reihenfolge, Leserechte, Entwürfe, Löschen, Maskierung, Skript | 17 von 17 (0.2.0); Gegenprobe ohne Filter: 1 Fehler wie erwartet |
+| derselbe Test mit dem echten Template 6.2.2 (lokal, nicht im Repository) | 16 von 16 (0.1.0) |
+| `install-window.sh` (CI `slideshow-install`): Abrufe während Deinstallation, Installation und Update von 0.1.0 | ohne Fehler |
+| `check-slideshow-blog.cjs` mit `LO_SCRIPT` auf der Testinstanz (Stil 1.1.5, echtes Plugin, nur lesend): Höhe je Slide, Stillstand außerhalb des Bilds, Tastatur, Fensterbreite, reduzierte Bewegung | 12 Breiten, 574 Prüfungen, 0 Fehler; Gegenprobe ohne Stillstand: 9 Fehler wie erwartet. Nur Chromium |
 | PHPStan | 0 Fehler |
 
 Die CI nutzt den Ersatz `tests/slideshow/stub-slideshow/`, weil das Plugin kommerziell ist. Vom Plugin bleiben: kein Pausenknopf, Auswahlbalken ohne Beschriftung für Screenreader.
@@ -74,6 +82,13 @@ Freigabe des Inhabers: „Ja“ auf die Frage nach Stil 1.1.4, diesem Paket und 
 - **Umstieg:** neue Box als Gast und als `lao_bot` mit fünf Slides gesehen, danach Box 35 „Neue Artikel (Dashboard)“ deaktiviert (14:36:34).
   Box 41 „Teaser Slideshow Pro“ (Position „Hero“) ist aktiv, aber ohne Slides und zeigt nichts; nicht verändert.
 - **Nachkontrolle:** `docs/release-notes.md` 1.1.4. Nur Chromium.
+
+## Versionshinweise 0.2.0 (2026-12-27)
+
+- Die Höhe der Slideshow folgt dem gezeigten Slide (Wunsch des Inhabers vom 2026-12-27: „Bitte auch bewusst die Höhe je slide wechseln“).
+- **Update-Weg:** aus `0.*`. Empfohlen mit Stil 1.1.5: Mit 1.1.4 folgt die Höhe auch, der Text ist mobil aber nicht auf vier Zeilen begrenzt.
+- `de.pf90.lootandorder.slideshow_v0.2.0.tar.gz`, 5992 Byte, SHA-256
+  `bee8567b27684d74e19d694f3cf6bc49814e093a64bb9f74156c1a493be44631`.
 
 ## Versionshinweise 0.1.0 (2026-12-27)
 

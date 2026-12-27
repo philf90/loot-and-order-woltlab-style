@@ -5,6 +5,7 @@ namespace wcf\system\box;
 use wcf\data\article\Article;
 use wcf\system\lootandorder\slideshow\ArticleSlide;
 use wcf\system\WCF;
+use wcf\util\StringUtil;
 
 /**
  * Neueste Artikel als Slideshow, ausgegeben mit dem Template des Plugins „Teaser Slideshow Pro“. Leserechte, Kategorien,
@@ -51,13 +52,20 @@ class LootAndOrderArticleSlideshowBoxController extends ArticleListBoxController
             return '';
         }
 
+        // Name einer JavaScript-Konstante im Template, daher ohne Bindestrich
+        $containerID = 'lootAndOrderSlideshow' . $this->box->boxID;
+
         return WCF::getTPL()->render('wcf', 'boxTeaserSlideshow', [
             'slideshowEntries' => $slides,
-            // Name einer JavaScript-Konstante im Template, daher ohne Bindestrich
-            'slideshowContainerID' => 'lootAndOrderSlideshow' . $this->box->boxID,
+            'slideshowContainerID' => $containerID,
             'legacyLayout' => false,
             'stretchWidth' => false,
             'fullSize' => false,
-        ]);
+        ]) . \sprintf(
+            // Höhe je Slide
+            '<script defer src="%s" data-slideshow="%s"></script>',
+            StringUtil::encodeHTML(WCF::getPath() . 'js/lootandorder/slideshow.js?v=' . \LAST_UPDATE_TIME),
+            $containerID
+        );
     }
 }
