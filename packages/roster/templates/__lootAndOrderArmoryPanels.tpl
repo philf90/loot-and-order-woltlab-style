@@ -5,7 +5,7 @@
    <Charakter>“; ohne diese Werte (Bewerbungspaket) bleibt der Berufe-Block wie bisher. Ab 0.20.0 die Talentbäume aus
    $talentTrees (ArmoryView::variables(), je Baum `iconUrl`: Symbol der Spezialisierung, Platzhalter ohne Symbol). Ab 0.27.0
    je Baum optional `grid`: der ganze Baum (__lootAndOrderArmoryTalentTree) statt nur der Punkte; Bäume ohne Punkte
-   eingeklappt. *}
+   in der mobilen Ansicht eingeklappt, sonst offen daneben (ab 0.27.2; reines CSS: Der Baum folgt auf das leere <details>). *}
 {if $armory !== null && !$talentTrees|isset}{assign var=talentTrees value=$armory[talents]}{/if}
 {if $armory !== null && ($statGroups|count || $armory[talents]|count || $professions|count)}
 	<div class="lootAndOrderArmory__panels">
@@ -37,22 +37,17 @@
 					<p class="lootAndOrderTalentTrees__hint">{lang}wcf.lootandorder.armory.talentHint{/lang}</p>
 					<div class="lootAndOrderTalentTrees">
 						{foreach from=$talentTrees item=tree}
-							{if $tree[points]}
-								<div class="lootAndOrderTalentTrees__tree">
-									<h3 class="lootAndOrderTalentTrees__title">{include file='__lootAndOrderGameIcons' gameIconUrl=$tree[iconUrl] gameIconTitle=$tree[name]}<span>{$tree[name]}</span> <span class="lootAndOrderTalentTrees__points">{lang points=$tree[points]}wcf.lootandorder.armory.talentTreePoints{/lang}</span></h3>
-									{if $tree[grid]|isset}{include file='__lootAndOrderArmoryTalentTree'}{/if}
-								</div>
-							{/if}
+							<div class="lootAndOrderTalentTrees__tree{if !$tree[points]} lootAndOrderTalentTrees__tree--empty{/if}">
+								<h3 class="lootAndOrderTalentTrees__title">{include file='__lootAndOrderGameIcons' gameIconUrl=$tree[iconUrl] gameIconTitle=$tree[name]}<span>{$tree[name]}</span> <span class="lootAndOrderTalentTrees__points">{lang points=$tree[points]}wcf.lootandorder.armory.talentTreePoints{/lang}</span></h3>
+								{if !$tree[points]}
+									<details class="lootAndOrderTalentTrees__toggle">
+										<summary>{include file='__lootAndOrderGameIcons' gameIconUrl=$tree[iconUrl] gameIconTitle=$tree[name]}<span>{$tree[name]}</span> <span class="lootAndOrderTalentTrees__points">{lang points=$tree[points]}wcf.lootandorder.armory.talentTreePoints{/lang}</span></summary>
+									</details>
+								{/if}
+								{if $tree[grid]|isset}{include file='__lootAndOrderArmoryTalentTree'}{/if}
+							</div>
 						{/foreach}
 					</div>
-					{foreach from=$talentTrees item=tree}
-						{if !$tree[points]}
-							<details class="lootAndOrderTalentTrees__empty">
-								<summary>{include file='__lootAndOrderGameIcons' gameIconUrl=$tree[iconUrl] gameIconTitle=$tree[name]}<span>{$tree[name]}</span> <span class="lootAndOrderTalentTrees__points">{lang points=$tree[points]}wcf.lootandorder.armory.talentTreePoints{/lang}</span></summary>
-								{include file='__lootAndOrderArmoryTalentTree'}
-							</details>
-						{/if}
-					{/foreach}
 				{else}
 				<dl class="plain dataList lootAndOrderArmory__talents">
 					{foreach from=$talentTrees item=tree}

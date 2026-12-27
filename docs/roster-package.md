@@ -5,7 +5,7 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.27.1 (Talentbäume mittig) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
+Stand: **0.27.2 (am PC alle drei Talentbäume offen) gebaut und lokal getestet (2026-12-27), nicht installiert, nicht veröffentlicht.** Davor: **0.27.1 (Talentbäume mittig) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
 und auf der Testinstanz installiert (Abschnitt „0.27.0 auf der Testinstanz“); nicht veröffentlicht.** Davor: **0.26.1 (Battle.net-Logo auf dem Knopf unter „Meine Charaktere“) gebaut und lokal getestet (2026-12-26).** Davor:
 **0.26.0 (Code aufgeteilt, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt „Versionshinweise
 0.26.0“).** Davor: **0.25.0 (Berufs-Symbole, Höchststufe hervorgehoben) lokal getestet und auf der Testinstanz installiert (2026-12-26; Abschnitt
@@ -1192,6 +1192,19 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.27.2 (2026-12-27)
+
+Anlass: Sichtung von 0.27.1 durch den Inhaber. Bestätigt: „das Armory ist so besser“, Antippen öffnet die Beschreibung, die Punkte von einem Charakter stimmen
+mit dem Spiel überein. Wunsch: am Laptop und PC alle drei Bäume offen nebeneinander, nur mobil ein Baum ohne Punkte eingeklappt.
+
+- **Ab 1025 px** stehen alle drei Bäume offen in einer Zeile, der mit den meisten Punkten vorn. **Bis 1024 px** (mobile Ansicht des Core mit
+  Menüsymbol, also auch Tablets) bleibt ein Baum ohne Punkte eingeklappt und lässt sich öffnen.
+- Umsetzung nur mit Vorlage und CSS, ohne Skript: kein Umspringen beim Laden. Abstand der Bäume 24 bis 80 px je nach Breite.
+- Keine Änderung an Daten oder Abrufen. Stil 1.1.8 bleibt.
+- **Geprüft (lokal, Chromium):** Update 0.27.0 → 0.27.2 und 0.27.1 → 0.27.2; `talent-photo-local.cjs` 133 Prüfungen (neu: 1025 px, eine Zeile, mobil auf-
+  und zuklappen), `talent-tree-refresh-test.php` 54, `media-local.cjs` 40, `cards-local.cjs` 44: 0 Fehler.
+- Paket 218 641 Byte, SHA-256 `fd5fbf25984576d0ba42eeb944d1b9e96ff48e708a4fa53216327d6dfc5a4796`.
 
 ## Versionshinweise 0.27.1 (2026-12-27)
 

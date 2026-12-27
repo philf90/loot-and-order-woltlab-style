@@ -1,6 +1,6 @@
 'use strict';
 // Talentbaum und Gildenfoto (Roster ab 0.27.0, Stil ab 1.1.6; Pergament und Mitte: 0.27.1 und 1.1.7) im Browser auf einer LOKALEN Testinstanz mit den Testdaten aus
-// scripts/testenv/seed-character-recipes.php: 390, 768, 1024 und 1440 px, im Stil „Loot & Order“ und im Core-Stil; dazu
+// scripts/testenv/seed-character-recipes.php: 390, 768, 1024, 1025 und 1440 px, im Stil „Loot & Order“ und im Core-Stil; dazu
 // Tooltip, Dialog, Tastatur, die Armory einer Bewerbung und Gäste.
 //   sudo -E node tests/roster/talent-photo-local.cjs
 // Schreibt auf der Instanz direkt in die Datenbank (mysql, als root). Der Browser erreicht nur localhost. E2E_SHOTS=<Ordner>
@@ -48,7 +48,9 @@ const inspectTalents = () => {
   return {
     trees: trees.length,
     open: open.map((t) => t.getAttribute('aria-label')),
-    collapsed: [...panel.querySelectorAll('details')].map((d) => [d.open, d.querySelector('summary').innerText.replace(/\s+/g, ' ').trim()]),
+    // Zeilen, auf die sich die offenen Bäume verteilen
+    rows: new Set(open.map((el) => Math.round(rect(el).top))).size,
+    collapsed: [...panel.querySelectorAll('details')].filter((d) => d.checkVisibility()).map((d) => [d.open, d.querySelector('summary').innerText.replace(/\s+/g, ' ').trim()]),
     points: open.map((t) => [...t.querySelectorAll('.lootAndOrderTalent__rank')].reduce((s, r) => s + Number(r.textContent.split('/')[0]), 0)),
     small: buttons.filter((b) => rect(b).width < 44 || rect(b).height < 44).length,
     outside: [...panel.querySelectorAll('*')].filter((el) => el.checkVisibility() && rect(el).right > width + 0.5 && !el.closest('.lootAndOrderTalent__label')).map((el) => el.className),
@@ -131,7 +133,7 @@ const inspectPhoto = () => {
     // Stil einmal allein kompilieren lassen: Der Core schreibt die CSS-Datei nicht in einem Schritt, gleichzeitige erste
     // Aufrufe bekommen sonst eine leere Datei (nachgestellt 2026-12-27: 2 von 4 Durchgängen, danach 0 von 4)
     await (await open(character, 390)).context().close();
-    await Promise.all([390, 768, 1024, 1440].map(async (width) => {
+    await Promise.all([390, 768, 1024, 1025, 1440].map(async (width) => {
       const label = `${style} ${width} px`;
       const slug = `${style === 'Core' ? 'core' : 'lo'}-${width}`;
       const page = await open(character, width);
@@ -140,10 +142,13 @@ const inspectPhoto = () => {
       await page.locator('.lootAndOrderArmory__panel--talents').scrollIntoViewIfNeeded();
       await page.waitForLoadState('networkidle');
       const t = await page.evaluate(inspectTalents);
-      check(`${label}: Talente vollständig`, t.trees === 3 && t.open.join() === 'Vergeltung,Heilig' && t.points.join() === '31,10'
-        && t.collapsed.length === 1 && !t.collapsed[0][0] && t.collapsed[0][1] === 'Schutz 0 Punkte' && t.broken === 0, t);
+      // ab 0.27.2: Baum ohne Punkte nur in der mobilen Ansicht (bis 1024 px) eingeklappt, darüber alle drei in einer Zeile
+      const mobile = width <= 1024;
+      check(`${label}: Talente vollständig`, t.trees === 3 && t.broken === 0 && (mobile
+        ? t.open.join() === 'Vergeltung,Heilig' && t.points.join() === '31,10' && JSON.stringify(t.collapsed) === '[[false,"Schutz 0 Punkte"]]'
+        : t.open.join() === 'Vergeltung,Heilig,Schutz' && t.points.join() === '31,10,0' && t.collapsed.length === 0 && t.rows === 1), t);
       check(`${label}: Talente passen, Ziele ≥ 44 px`, !t.scroll && t.outside.length === 0 && t.small === 0, t);
-      check(`${label}: Verbindungen treffen die Symbole`, t.links === 5 && t.badLinks === 0, t);
+      check(`${label}: Verbindungen treffen die Symbole`, t.links >= 5 && t.badLinks === 0, t);
       check(`${label}: Bäume mittig`, t.offCenter <= 1, t.offCenter);
       const s = await page.evaluate(inspectSheets);
       check(`${label}: Pergament nur im Stil „Loot & Order“`, s.sheets === 4 && s.parchment === (style === 'Core' ? 0 : 4) && s.figureFree, s);
@@ -204,10 +209,18 @@ const inspectPhoto = () => {
   await page.keyboard.press('Escape');
   await dialog.waitFor({ state: 'hidden' });
   check('Escape schließt, Fokus zurück', await page.evaluate(() => document.activeElement.dataset.armoryTitle) === 'Segnung');
-  await page.locator('.lootAndOrderTalentTrees__empty summary').focus();
+  await page.context().close();
+
+  // Mobil: Baum ohne Punkte mit der Tastatur auf- und zuklappen
+  page = await open(character, 390);
+  const emptyTalent = page.locator('.lootAndOrderTalentTrees__tree--empty .lootAndOrderTalent').first();
+  await page.locator('.lootAndOrderTalentTrees__toggle summary').focus();
   await page.keyboard.press('Enter');
-  check('Baum ohne Punkte aufklappbar', await page.locator('.lootAndOrderTalentTrees__empty .lootAndOrderTalent').first().isVisible());
-  await axe(page, 'Baum ohne Punkte', '.lootAndOrderTalentTrees__empty');
+  check('Mobil: Baum ohne Punkte aufklappbar', await emptyTalent.isVisible());
+  await axe(page, 'Mobil: Baum ohne Punkte', '.lootAndOrderTalentTrees__tree--empty');
+  await shot(page, '.lootAndOrderArmory__panel--talents', 'talente-lo-390-offen');
+  await page.keyboard.press('Enter');
+  check('Mobil: wieder eingeklappt', await emptyTalent.isHidden());
   await page.context().close();
 
   // Telefon: Tippen öffnet den Dialog, kein Tooltip

@@ -272,7 +272,7 @@ $lootAndOrderArmoryQualities: (
 .lootAndOrderTalentTrees {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 30px 80px;
+	gap: 30px clamp(24px, 5vw, 80px);
 	justify-content: center;
 }
 
@@ -291,9 +291,10 @@ $lootAndOrderArmoryQualities: (
 	font-weight: 400;
 }
 
-.lootAndOrderTalentTrees__empty {
-	margin-top: 15px;
-
+/* Baum ohne Punkte (ab 0.27.2, Wunsch des Inhabers): mobile Ansicht des Core (bis 1024 px) eingeklappt, darüber offen neben
+   den anderen. Der Baum steht hinter dem leeren <details>, nicht darin: So entscheidet allein das CSS, ohne Skript und ohne
+   Umspringen beim Laden. */
+.lootAndOrderTalentTrees__toggle {
 	> summary {
 		cursor: pointer;
 		padding: 5px 0;
@@ -305,8 +306,23 @@ $lootAndOrderArmoryQualities: (
 		}
 	}
 
-	> .lootAndOrderTalentTree {
-		margin-top: 10px;
+	@include screen-lg {
+		display: none;
+	}
+}
+
+@include screen-md-down {
+	.lootAndOrderTalentTrees__tree--empty {
+		flex-basis: 100%;
+
+		> .lootAndOrderTalentTrees__title,
+		> .lootAndOrderTalentTrees__toggle:not([open]) + .lootAndOrderTalentTree {
+			display: none;
+		}
+
+		> .lootAndOrderTalentTree {
+			margin-top: 10px;
+		}
 	}
 }
 
