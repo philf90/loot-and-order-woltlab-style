@@ -5,7 +5,7 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.27.2 (am PC alle drei Talentbäume offen) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.1 (Talentbäume mittig) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
+Stand: **0.27.2 (am PC alle drei Talentbäume offen) gebaut, lokal getestet, auf der Testinstanz installiert und abgenommen (2026-12-27), veröffentlicht am 2026-12-27 (PR #84, Release-Commit `b7aa509`, Tag `roster-v0.27.2`); auf der Zielseite nicht installiert.** Davor: **0.27.1 (Talentbäume mittig) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
 und auf der Testinstanz installiert (Abschnitt „0.27.0 auf der Testinstanz“); nicht veröffentlicht.** Davor: **0.26.1 (Battle.net-Logo auf dem Knopf unter „Meine Charaktere“) gebaut und lokal getestet (2026-12-26).** Davor:
 **0.26.0 (Code aufgeteilt, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt „Versionshinweise
 0.26.0“).** Davor: **0.25.0 (Berufs-Symbole, Höchststufe hervorgehoben) lokal getestet und auf der Testinstanz installiert (2026-12-26; Abschnitt
@@ -1251,7 +1251,10 @@ Plan, Entscheidungen E1–E5 und Abweichungen: `docs/roster-0.27.0-plan.md`. Bef
 - **Datenbank:** neue Tabelle `wcf1_lootandorder_talent_tree` (Spieldaten); `wcf1_lootandorder_armory_image` mit `width` und `height`.
   Figuren von vor 0.27.0 haben keine Maße; der nächste Armory-Abruf lädt sie neu, bis dahin fehlen sie auf dem Foto.
 - **Je Charakter kein zusätzlicher Abruf.** Der Export persönlicher Daten enthält die Ränge, weil er den Armory-Stand vollständig ausgibt.
-- **Offen:** Datenschutzerklärung der Zielseite auf einzelne Talente prüfen, bevor 0.27.0 dort installiert wird. Darstellung bei
+- **Datenschutzerklärung der Zielseite** am 2026-12-27 als Gast gelesen, Abschnitt „Registrierung und Anmeldung mit Battle.net“: „öffentliche
+  Spieldaten (z. B. Name, Realm, Stufe, Klasse, Volk, Gildenrang, Ausrüstung und Berufe)“. Die Aufzählung ist offen („z. B.“), nennt Talente und
+  Figurbild aber nicht. Ergänzung vor der Installation dem Inhaber vorgeschlagen, Entscheidung offen.
+- **Offen:** Darstellung bei
   Charakteren mit zwei Talentgruppen ungeprüft (keiner der 7 hat eine zweite).
 - Paket 217 936 Byte, SHA-256 `075e1dc5ec63a63e1835da0a760f19e39ea642533bf7e47b276a4abb9701d8b0`.
 

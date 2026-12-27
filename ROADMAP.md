@@ -129,11 +129,12 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Build, local install/update/uninstall, 28 integration groups — **tested** 2026-12-27 (`docs/roster-package.md` "Versionshinweise 0.27.0")
   - [x] Test instance (approved "Ja"): roster 0.26.1 → 0.27.0, style 1.1.5 → 1.1.6 — 2026-12-27: `step=success`, 24 page views without findings
   - [x] Owner feedback (trees left-aligned on the phone, no parchment on the armory page): roster 0.27.1, style 1.1.7 — **tested** locally and installed on the test instance (approved "Ja") 2026-12-27: `step=success`, 33 page views without findings
-  - [x] Owner request: all three talent trees open side by side on desktop, trees without points collapsed only in the mobile view: roster 0.27.2 — **tested** locally and installed on the test instance 2026-12-27 (33 page views, 0 findings); **accepted** by the owner 2026-12-27; not released
-  - [x] Raids 0.4.1: no error page on event pages while the package is being uninstalled (found by CI run 52161482124) — **tested** locally and in CI (run 52166433015, 28 of 28 groups); installed on the test instance 2026-12-27 (event page with roster not checked there: no event exists); not released
+  - [x] Owner request: all three talent trees open side by side on desktop, trees without points collapsed only in the mobile view: roster 0.27.2 — **tested** locally and installed on the test instance 2026-12-27 (33 page views, 0 findings); **accepted** by the owner 2026-12-27
+  - [x] Raids 0.4.1: no error page on event pages while the package is being uninstalled (found by CI run 52161482124) — **tested** locally and in CI (run 52166433015, 28 of 28 groups); installed on the test instance 2026-12-27 (event page with roster not checked there: no event exists)
   - [x] CI: cache for the pinned XSD files (`docs/ci.md`)
   - [x] Owner request: armory figure without backdrop, directly on the parchment: style 1.1.8 — **tested** locally and installed on the test instance (approved "ja") 2026-12-27: `step=success`, 33 page views without findings
-  - [ ] Acceptance, release, target site: separate approvals; check the privacy policy for individual talents before the target site
+  - [x] Release: style 1.1.8, roster 0.27.2, raids 0.4.1 — 2026-12-27, PR #84 (approved "Ja, PR öffnen und bei grüner CI mergen"), archives identical to the test instance
+  - [ ] Target site: separate approval; privacy policy checked 2026-12-27, talents not named explicitly, addition proposed to the owner
 
 - [x] Style 1.1.5: slideshow button always 12 px below the text up to 768 px (owner feedback 2026-12-27 with two iPhone screenshots)
   - [x] Build, 215 contrast pairs/0, read-only preview with the compiled CSS (12 widths, 470 checks, 0 failures; Chromium only) — **tested** (`docs/release-notes.md` 1.1.5)
