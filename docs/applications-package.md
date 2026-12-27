@@ -6,7 +6,7 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
 Stand: **0.8.0 (Bearbeitungsseite: eine Spalte, Aktionen als Knopfzeile) gebaut und lokal getestet (2026-12-27, Abschnitt
-„Versionshinweise 0.8.0“); noch auf keiner Instanz installiert.** Davor: **0.7.1 (Battle.net-Logo auf dem Anmeldeknopf) gebaut und lokal getestet (2026-12-26).** Davor: **0.7.0 (gemeinsamer Anmeldebaustein, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt
+„Versionshinweise 0.8.0“) und auf der Testinstanz installiert; noch nicht abgenommen.** Davor: **0.7.1 (Battle.net-Logo auf dem Anmeldeknopf) gebaut und lokal getestet (2026-12-26).** Davor: **0.7.0 (gemeinsamer Anmeldebaustein, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt
 „Versionshinweise 0.7.0“).** Davor: **0.6.0 (Etappe 8: Bewerbungsliste als Karten auf dem Handy) lokal getestet und auf der Testinstanz installiert
 (2026-12-26; Abschnitt „Versionshinweise 0.6.0“), braucht Roster 0.24.0; abgenommen („Ja“) und veröffentlicht am selben Tag (PR #72, Tag `applications-v0.6.0`).** Davor: **0.5.0 (Etappe 7: Export persönlicher Daten, Zusammenführen von Konten) gebaut und lokal getestet (2026-12-26;
 Abschnitt „Versionshinweise 0.5.0“) und auf der Testinstanz installiert (`docs/roster-package.md` „Etappe 7 auf der
@@ -361,6 +361,19 @@ am 2026-12-27: „Ja, eine Spalte als Bewerbungen 0.8.0 umsetzen“.
 - Von Hand geprüft: nur ansehen, nur löschen, Status ohne Löschrecht, ohne Nachrichtenrecht; alle vier Status; Charakterdaten
   abgelaufen; übernommene Bewerbung; 320, 390, 768, 1280 und 1440 px ohne Überbreite, 0 Skriptfehler.
 - Offen: Safari auf einem echten iPhone.
+
+### 0.8.0 auf der Testinstanz (2026-12-27)
+
+Freigabe des Inhabers („Ja“ auf die Frage nach der Installation bei grünem Prüflauf). CI zu Commit `a846ad2`: 23 von 23 Tests grün, Archiv
+byte-gleich mit dem CI-Build. Konto `claude_test`, `LO_POST_GAP_MS=20000`.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 08:29:18 | Vorher, nur GET | Bewerbungen 0.7.1, Roster 0.26.1, keine Bewerbung, Fehlerprotokoll leer |
+| 08:32:37–08:34:35 | Update Paket 19: 0.7.1 → 0.8.0 | `step=success`, alle POST 200, 0 Seitenfehler |
+| ab 08:34:51 | Nachher, nur GET | 31 Seitenaufrufe ohne Befund, neue Stilregeln im CSS der Seite, Fehlerprotokoll leer, 0 Skriptfehler |
+
+Offen: Die neue Seite selbst ist dort noch nicht angesehen, weil es keine Bewerbung gibt.
 
 ## Versionshinweise 0.7.1 (2026-12-26)
 
