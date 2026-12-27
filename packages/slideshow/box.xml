@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Anzahl, Sortierung, Kategorien, Seiten und Titel sind im ACP an der Box änderbar; ein Update des Pakets überschreibt
+     Position und Sichtbarkeit nicht (BoxPackageInstallationPlugin::import(), 6.2.9). Die CSS-Klasse loSlideshow gehört
+     zu src/scss/_slideshow.scss (Stil ab 1.1.4). -->
+<data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/box.xsd">
+	<import>
+		<box identifier="de.pf90.lootandorder.slideshow.Articles">
+			<name language="de">Artikel-Slideshow (Loot &amp; Order)</name>
+			<name language="en">Article slideshow (Loot &amp; Order)</name>
+			<boxType>system</boxType>
+			<position>contentTop</position>
+			<objectType>de.pf90.lootandorder.slideshow.articles</objectType>
+			<cssClassName>loSlideshow</cssClassName>
+			<showHeader>1</showHeader>
+			<visibleEverywhere>0</visibleEverywhere>
+			<visibilityExceptions>
+				<page>com.woltlab.wcf.Dashboard</page>
+			</visibilityExceptions>
+			<sortField>time</sortField>
+			<sortOrder>DESC</sortOrder>
+			<limit>5</limit>
+			<content language="de">
+				<title>Neu bei Loot &amp; Order</title>
+			</content>
+			<content language="en">
+				<title>New at Loot &amp; Order</title>
+			</content>
+		</box>
+	</import>
+</data>

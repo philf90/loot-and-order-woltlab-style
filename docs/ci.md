@@ -24,19 +24,21 @@ releases/
   raids/<version>/SHA256SUMS
   winter/<version>/de.pf90.lootandorder.winter_v<version>.tar.gz              Winter-Paket (ab 0.1.0, docs/winter-package.md)
   winter/<version>/SHA256SUMS
+  slideshow/<version>/de.pf90.lootandorder.slideshow_v<version>.tar.gz        Slideshow-Paket (ab 0.1.0, docs/slideshow-package.md)
+  slideshow/<version>/SHA256SUMS
 ```
 
 Eine Version liegt dort, sobald ihr Stand in `main` ist (Workflow „Release“). Zusätzlich setzt der Workflow die Tags
-`style-v<version>`, `avatars-v<version>`, `roster-v<version>`, `applications-v<version>`, `trophies-v<version>`, `raids-v<version>` und `winter-v<version>`. Eine veröffentlichte Version wird nie geändert oder gelöscht.
+`style-v<version>`, `avatars-v<version>`, `roster-v<version>`, `applications-v<version>`, `trophies-v<version>`, `raids-v<version>`, `winter-v<version>` und `slideshow-v<version>`. Eine veröffentlichte Version wird nie geändert oder gelöscht.
 
 ## Ablauf für eine neue Version
 
 1. Änderung auf einem Branch; bei Änderungen am Paketinhalt die Version erhöhen (`src/release.conf` `LO_VERSION`,
    `LO_DATE` bzw. `packages/avatars/release.conf` `AV_VERSION`, `AV_DATE` bzw. `packages/roster/release.conf`
-   `RO_VERSION`, `RO_DATE`, `packages/applications/release.conf` `AP_VERSION`, `AP_DATE` bzw. `packages/trophies/release.conf` `TR_VERSION`, `TR_DATE` bzw. `packages/raids/release.conf` `RA_VERSION`, `RA_DATE` bzw. `packages/winter/release.conf` `WI_VERSION`, `WI_DATE`) und Versionshinweise schreiben (Stil: Überschrift `## <version>` in
+   `RO_VERSION`, `RO_DATE`, `packages/applications/release.conf` `AP_VERSION`, `AP_DATE` bzw. `packages/trophies/release.conf` `TR_VERSION`, `TR_DATE` bzw. `packages/raids/release.conf` `RA_VERSION`, `RA_DATE` bzw. `packages/winter/release.conf` `WI_VERSION`, `WI_DATE` bzw. `packages/slideshow/release.conf` `SL_VERSION`, `SL_DATE`) und Versionshinweise schreiben (Stil: Überschrift `## <version>` in
    `docs/release-notes.md`; Avatar-Paket: `## Versionshinweise <version>` in `docs/avatar-package.md`; Roster-Paket:
    `## Versionshinweise <version>` in `docs/roster-package.md`; Bewerbungs-Paket: `## Versionshinweise <version>` in
-   `docs/applications-package.md`; Trophäen-Paket: `## Versionshinweise <version>` in `docs/trophies-package.md`; Raid-Paket: `## Versionshinweise <version>` in `docs/raids-package.md`; Winter-Paket: `## Versionshinweise <version>` in `docs/winter-package.md`). Bei Paketen mit Update-Weg die `fromversion`-Anweisung in `package.xml.in` prüfen.
+   `docs/applications-package.md`; Trophäen-Paket: `## Versionshinweise <version>` in `docs/trophies-package.md`; Raid-Paket: `## Versionshinweise <version>` in `docs/raids-package.md`; Winter-Paket: `## Versionshinweise <version>` in `docs/winter-package.md`; Slideshow-Paket: `## Versionshinweise <version>` in `docs/slideshow-package.md`). Bei Paketen mit Update-Weg die `fromversion`-Anweisung in `package.xml.in` prüfen.
 2. Push → Workflow „CI“ prüft (unten); die gebauten Archive stehen 7 Tage als Artefakt `pakete-<commit>` am Lauf
    (für Tests auf der Testinstanz vor dem Merge). Scheitert nur der Upload, z. B. bei vollem Artefakt-Speicher,
    bleibt der Job grün und zeigt eine Warnung; fehlende Pakete, Builds und Prüfungen machen ihn weiterhin rot.
@@ -52,7 +54,7 @@ Eine Version liegt dort, sobald ihr Stand in `main` ist (Workflow „Release“)
 | Workflow | Auslöser | Job | Prüft |
 |---|---|---|---|
 | CI (`.github/workflows/ci.yml`) | Push auf jeden Branch außer `main`; Pull Requests (aus Forks; für Branches dieses Repositorys zählt der Push-Lauf auf demselben Commit) | `lint` | `scripts/ci/lint.sh`: `bash -n`, `php -l`, `node --check`, Python-Syntax, JSON; keine `.env`-Dateien |
-| | | `build` | alle sieben Builds mit allen eingebauten Prüfungen (XSD 6.2.9, SCSS-Testkompilat mit scssphp 2.1.0 des Core, Archivregeln, Avatar-Logiktest, Bildregeln, Roster-Logiktest gegen die bereinigten API-Fixtures, Bewerbungs-Regeltest und SCSS-Testkompilat des Bewerbungs-Pakets, Sprachvariablen-Abdeckung, Trophäen-Katalog gegen Manifest, Roster-Bedingungen und Bild-Prüfsummen, Raid-Logiktest, SCSS-Testkompilat, JS-Syntax und Template-/Sprach-/Endpunkt-Prüfungen des Raid-Pakets, Zeitraum-Logiktest, SCSS-Testkompilat und Grafik-Abgleich des Winter-Pakets); `SHA256SUMS` im Wurzelverzeichnis; Release-Regeln (`scripts/ci/releases.sh check`) |
+| | | `build` | alle acht Builds mit allen eingebauten Prüfungen (XSD 6.2.9, SCSS-Testkompilat mit scssphp 2.1.0 des Core, Archivregeln, Avatar-Logiktest, Bildregeln, Roster-Logiktest gegen die bereinigten API-Fixtures, Bewerbungs-Regeltest und SCSS-Testkompilat des Bewerbungs-Pakets, Sprachvariablen-Abdeckung, Trophäen-Katalog gegen Manifest, Roster-Bedingungen und Bild-Prüfsummen, Raid-Logiktest, SCSS-Testkompilat, JS-Syntax und Template-/Sprach-/Endpunkt-Prüfungen des Raid-Pakets, Zeitraum-Logiktest, SCSS-Testkompilat und Grafik-Abgleich des Winter-Pakets, Logiktest und Template-Abgleich des Slideshow-Pakets); `SHA256SUMS` im Wurzelverzeichnis; Release-Regeln (`scripts/ci/releases.sh check`) |
 | | | `integration` | Datenbank- und Browsertests gegen ein vollständiges WoltLab 6.2.9 mit allen Paketen (Abschnitt unten) |
 | Release (`.github/workflows/release.yml`) | Push auf `main`, manuell | `release` | wie oben, dann `releases.sh publish`, Commit, Tags |
 
@@ -84,8 +86,8 @@ Freigabe des Inhabers: F2 (die CI darf ein vollständiges WoltLab von `assets.wo
 (`docs/guild-plugins-open-items.md` O10).
 
 1. `scripts/ci/integration-setup.sh` installiert das offizielle Archiv 6.2.9 (SHA-256 geprüft) und über das ACP nacheinander
-   Stil, Avatare, Roster, Bewerbungen, Trophäen, den Kalender-Ersatz `tests/raids/stub-calendar/`, Raids und Winter, jeweils
-   den frischen Build des Commits. Danach legt es einen Schnappschuss von Datenbank und Dateien an.
+   Stil, Avatare, Roster, Bewerbungen, Trophäen, den Kalender-Ersatz `tests/raids/stub-calendar/`, Raids, Winter,
+   den Slideshow-Ersatz `tests/slideshow/stub-slideshow/` und Slideshow, jeweils den frischen Build des Commits. Danach legt es einen Schnappschuss von Datenbank und Dateien an.
 2. `scripts/ci/integration-test.sh [test …]` setzt vor **jedem** Test auf den Schnappschuss zurück und führt alle Tests aus,
    auch wenn einer fehlschlägt. Bei einem Fehler zeigt es dessen Ausgabe und die letzten Einträge im Fehlerprotokoll.
 
@@ -104,6 +106,8 @@ Freigabe des Inhabers: F2 (die CI darf ein vollständiges WoltLab von `assets.wo
 | `privacy` | `tests/privacy/merge-store-test.php`, `privacy-local.cjs` | 12, 31 im Browser (Export und Zusammenführen im ACP) |
 | `raids-install` | `tests/install-window.sh` | Abrufe während Deinstallation und Installation |
 | `winter-install` | `tests/install-window.sh` | Abrufe während Installation und Deinstallation |
+| `slideshow` | `tests/slideshow/articles-test.php` | 16 |
+| `slideshow-install` | `tests/install-window.sh` | Abrufe während Deinstallation und Installation |
 
 **Keine Anfragen an Blizzard:** Die Zugangsdaten sind erfunden, der Proxy der Instanz zeigt auf einen geschlossenen Port.
 Die Tests nutzen Attrappen und die bereinigten Fixtures.

@@ -191,16 +191,30 @@
 
 // Ab $lo-search-inline-min-viewport: rechts Platz für das dauerhaft sichtbare Suchfeld (_header.scss)
 @media (min-width: $lo-search-inline-min-viewport) {
+	.pageHeader {
+		--lo-search-inline-width: #{$lo-search-inline-width-narrow};
+	}
+
 	.pageHeaderPanel > .layoutBoundary {
-		padding-right: $lo-nav-bar-padding-narrow + $lo-nav-tab-gap + $lo-search-inline-width + $lo-search-inline-gap;
+		padding-right: calc(#{$lo-nav-bar-padding-narrow + $lo-nav-tab-gap + $lo-search-inline-gap} + var(--lo-search-inline-width));
+	}
+}
+
+@media (min-width: $lo-search-inline-wide-min-viewport) {
+	.pageHeader:has(.userPanelLoggedIn) {
+		--lo-search-inline-width: #{$lo-search-inline-width};
 	}
 }
 
 // Ab 1600 px ist neben der Layoutbreite Platz: Kappen ragen in den Seitenrand, Innenabstand wie im Core-Layout
 @media (min-width: $lo-ornament-min-viewport) {
+	.pageHeader {
+		--lo-search-inline-width: #{$lo-search-inline-width};
+	}
+
 	.pageHeaderPanel > .layoutBoundary {
 		padding-left: $lo-gutter;
-		padding-right: $lo-gutter + $lo-nav-tab-gap + $lo-search-inline-width + $lo-search-inline-gap;
+		padding-right: calc(#{$lo-gutter + $lo-nav-tab-gap + $lo-search-inline-gap} + var(--lo-search-inline-width));
 
 		&::before,
 		&::after {

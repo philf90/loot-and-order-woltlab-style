@@ -51,6 +51,11 @@
 	}
 }
 
+// Leere Liste (1.1.4): Der Core versteckt die Kartenliste (hidden), es bliebe nur der Innenabstand als Pergamentstreifen über dem Hinweis stehen
+.content > .section.entryCardList__container > .listView > .listView__itemContainer:has(> .listView__items[hidden]) {
+	display: none;
+}
+
 // Hinweis „keine Einträge“ und Blätterleiste liegen auf der dunklen Rahmenfläche
 .content > .section.entryCardList__container > .listView > woltlab-core-notice {
 	margin: 10px;
@@ -61,8 +66,9 @@
 	padding: 10px;
 }
 
-// Artikel als Pergamentblatt (Werte wie $lo-post-sheet in _messages.scss)
-.content > .section.entry.article {
+// Artikel als Pergamentblatt (Werte wie $lo-post-sheet in _messages.scss). Ab 1.1.4 auch Artikel der Blog-App:
+// .content > div.section.entry.blogEntry mit demselben Aufbau (WoltLab Suite Blog 6.2.10)
+.content > .section.entry:is(.article, .blogEntry) {
 	@include lo-parchment-surface;
 
 	--wcfContentHeadlineText: #{$lo-parchment-ink};
@@ -119,23 +125,23 @@
 
 // Links im Artikeltext unterstrichen (WCAG 1.4.1, Begründung wie bei .messageText in _messages.scss: Link und Text
 // auf Pergament nur 1,12 : 1). Inhaltsverzeichnis ist eine Linkliste und bleibt ohne Unterstreichung.
-.entry.article > .entry__teaser a,
-.entry.article > .entry__content a {
+.entry:is(.article, .blogEntry) > .entry__teaser a,
+.entry:is(.article, .blogEntry) > .entry__content a {
 	text-decoration: underline;
 	text-decoration-thickness: 1px;
 	text-underline-offset: 2px;
 }
 
-.entry.article > .entry__teaser a.button,
-.entry.article > .entry__content a.button,
-.entry.article > .entry__content .codeBox a,
-.entry.article > .entry__content a.userMention,
-.entry.article > .entry__content .tableOfContentsWrapper a {
+.entry:is(.article, .blogEntry) > .entry__teaser a.button,
+.entry:is(.article, .blogEntry) > .entry__content a.button,
+.entry:is(.article, .blogEntry) > .entry__content .codeBox a,
+.entry:is(.article, .blogEntry) > .entry__content a.userMention,
+.entry:is(.article, .blogEntry) > .entry__content .tableOfContentsWrapper a {
 	text-decoration: none;
 }
 
-.entry.article > .entry__teaser a:has(img),
-.entry.article > .entry__content a:has(img) {
+.entry:is(.article, .blogEntry) > .entry__teaser a:has(img),
+.entry:is(.article, .blogEntry) > .entry__content a:has(img) {
 	text-decoration: none;
 }
 

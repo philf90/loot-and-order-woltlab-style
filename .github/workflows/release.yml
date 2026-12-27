@@ -1,7 +1,7 @@
 # Veröffentlicht neue Paketversionen nach dem Merge in main (docs/ci.md): baut alle Pakete, legt jede noch nicht
 # veröffentlichte Version unter releases/<paket>/<version>/ ab, committet sie als github-actions[bot] nach main und
 # setzt die Tags style-v<version> / avatars-v<version> / roster-v<version> / applications-v<version> /
-# trophies-v<version> / raids-v<version> / winter-v<version>. Bereits veröffentlichte Versionen müssen byte-gleich gebaut werden, sonst schlägt der Lauf fehl.
+# trophies-v<version> / raids-v<version> / winter-v<version> / slideshow-v<version>. Bereits veröffentlichte Versionen müssen byte-gleich gebaut werden, sonst schlägt der Lauf fehl.
 name: Release
 
 on:
@@ -48,6 +48,8 @@ jobs:
         run: bash scripts/build-raids.sh
       - name: Winter-Paket bauen
         run: bash scripts/build-winter.sh
+      - name: Slideshow-Paket bauen
+        run: bash scripts/build-slideshow.sh
       - name: Prüfsummen (SHA256SUMS)
         run: sha256sum -c --quiet SHA256SUMS
       - name: Neue Versionen ablegen

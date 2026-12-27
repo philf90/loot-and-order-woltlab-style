@@ -13,7 +13,7 @@ export TZ=Europe/Berlin   # wie die Instanz, sonst weicht „heute“ um Mittern
 [[ -s "$STATE/integration.sql" && -d "$STATE/integration-files" ]] || { echo "no snapshot, run scripts/ci/integration-setup.sh first" >&2; exit 1; }
 
 TESTS=(api-client armory-lock armory-refresh battlenet-link character-store game-icons guild-member-group incomplete-responses log-secrets recipe-refresh
-	avatars application-store applications trophies raids raids-leadership raids-store raids-install privacy style-media style-cards winter winter-install)
+	avatars application-store applications trophies raids raids-leadership raids-store raids-install privacy style-media style-cards winter winter-install slideshow slideshow-install)
 
 restore() {
 	service apache2 stop >/dev/null 2>&1
@@ -60,6 +60,12 @@ run() {
 			node scripts/testenv/uninstall-package.cjs "$(sed -n 's/^WI_NAME="\(.*\)"$/\1/p' packages/winter/release.conf)" \
 				&& timeout 300 bash tests/install-window.sh "$(sed -n 's/^WI_NAME="\(.*\)"$/\1/p' packages/winter/release.conf)" \
 					'/ /index.php?article-list/ /index.php?members-list/' dist/winter/*.tar.gz uninstall ;;
+		slideshow) as_www php tests/slideshow/articles-test.php "$DOCROOT" ;;
+		slideshow-install)
+			# mit Artikeln, sonst gibt die Box während der Schritte nichts aus
+			as_www php scripts/testenv/seed-articles.php "$DOCROOT" >/dev/null \
+				&& timeout 300 bash tests/install-window.sh "$(sed -n 's/^SL_NAME="\(.*\)"$/\1/p' packages/slideshow/release.conf)" \
+					'/ /index.php?article-list/ /index.php?members-list/' uninstall dist/slideshow/*.tar.gz ;;
 		battlenet-link)
 			as_www php tests/roster/battlenet-link-test.php "$DOCROOT" && timeout 120 node tests/roster/battlenet-link-local.cjs "$DOCROOT" ;;
 		*) [[ -f "tests/roster/$1-test.php" ]] || { echo "unknown test: $1"; return 2; }

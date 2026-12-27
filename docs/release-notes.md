@@ -1,5 +1,33 @@
 # Versionshinweise – Loot & Order – Horde Edition
 
+## 1.1.4 (2026-12-27) – Blog-Artikel auf Pergament, Teaser-Slideshow
+
+Stand: gebaut, geprüft und am 2026-12-27 auf der Testinstanz installiert (Paket 14, 1.1.3 → 1.1.4, Freigabe „ja“; 387 Prüfungen gegen
+das ausgelieferte CSS, 0 Fehler). Abnahme offen. Anlass: WoltLab Suite Blog 6.2.10 und Teaser Slideshow Pro 6.2.2
+(Darkwood.Design) sind neu auf Test- und Zielseite.
+
+- **Blog, Artikelseite:** stand als einzige Inhaltsseite auf dunklem Grund, weil der Stil nur `.entry.article` kannte. Jetzt
+  Pergamentblatt wie Core-Artikel (Zitat, Tabelle, Code, unterstrichene Links). Alle übrigen Blogseiten passten ohne Änderung:
+  Blog- und Artikellisten, Karten, Seitenleisten-Boxen, Formulare, Zuschneide-Dialog.
+- **Leere Kartenlisten** (Blog, Artikel): kein leerer Pergamentstreifen mehr über „Es wurden keine Einträge gefunden“.
+- **Navigation:** Durch den Menüpunkt „Blog“ erschien der Scrollpfeil des Core (angemeldet bei 1280 px: 68 px zu wenig, Gäste bei
+  1440 px: 21 px). Suchfeld dort 250 statt 320 px; angemeldet ab 1366 px und für alle ab 1600 px unverändert.
+- **Teaser-Slideshow** (`_slideshow.scss`, Box mit CSS-Klasse `loSlideshow`, Layout „Pro“): Das Plugin legt Titel, Text und Knopf auf das
+  Bild; unsere Teaserbilder tragen den Titel schon als Schrift. Jetzt Bild vollständig (3 : 1), darunter Titel in Cinzel, Text und
+  Primärknopf auf Pergament; ganzer Slide anklickbar; Auswahlbalken mit 24 px Klickhöhe. Bei reduzierter Bewegung stehen alle
+  Slides nebeneinander, weil das Plugin sonst trotzdem weiterschaltet.
+- **Geprüft** (Testinstanz, nur lesend, kompiliertes CSS im Browser eingespielt; Chromium): `check-slideshow-blog.cjs`, 12 Breiten von 320
+  bis 1920 px, 387 Prüfungen, 0 Fehler. 215 Kontrastpaare, 0 Fehler.
+- **Grenzen:** Gästen fehlen bei 1366 px weiterhin 25 px und bei 1280 px 111 px (Scrollpfeil). Safari/WebKit und Firefox nicht geprüft.
+  Nicht per Stil lösbar, Sache des Plugins: Auswahlbalken ohne Beschriftung für Screenreader, kein Pausenknopf, Slide-Titel als `h1`.
+  Blog-Kommentare und ein selbst hochgeladenes Titelbild waren im Testinhalt nicht vorhanden.
+- **Update-Weg:** aus `1.*` und `0.*` (unverändert).
+
+| Datei | Größe | SHA-256 |
+|---|---|---|
+| `de.pf90.lootandorder.style_v1.1.4.tar.gz` (Paket, empfohlen) | 2 162 292 Byte | `8cf727bcbe430c45326a9a9419bf92bea38f9c1f71781046c49f073742b3a06b` |
+| `de.pf90.lootandorder.style_v1.1.4_import.tgz` (nur Stil, ohne Cinzel) | 2 110 251 Byte | `d648ea5ee4b8e184cc1072f9aa8f7c4386e9d705256e7c8ad83c2be8b8e3d612` |
+
 ## 1.1.3 (2026-12-27) – Level als Siegel am Avatar, Abstand der Ungelesen-Kante
 
 Stand: gebaut, geprüft und am 2026-12-27 auf der Testinstanz installiert (Paket 14, 1.1.2 → 1.1.3, Freigabe „Ja“); vom Inhaber
