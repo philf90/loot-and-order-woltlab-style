@@ -6,7 +6,8 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
 Stand: **0.8.2 (Porträt neben dem Armory-Titel) gebaut, lokal getestet und auf der Testinstanz
-installiert, vom Inhaber abgenommen (2026-12-27).** Davor: **0.8.1 (Hinweis auf die Grenze von 3 Bewerbungen in 24 Stunden) gebaut, lokal getestet und auf der Testinstanz
+installiert, vom Inhaber abgenommen, veröffentlicht (PR #75, Tag `applications-v0.8.2`) und auf der Zielseite installiert
+(2026-12-27).** Davor: **0.8.1 (Hinweis auf die Grenze von 3 Bewerbungen in 24 Stunden) gebaut, lokal getestet und auf der Testinstanz
 installiert (2026-12-27).** Davor: **0.8.0 (Bearbeitungsseite: eine Spalte, Aktionen als Knopfzeile) gebaut und lokal getestet (2026-12-27, Abschnitt
 „Versionshinweise 0.8.0“) und auf der Testinstanz installiert.** Davor: **0.7.1 (Battle.net-Logo auf dem Anmeldeknopf) gebaut und lokal getestet (2026-12-26).** Davor: **0.7.0 (gemeinsamer Anmeldebaustein, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt
 „Versionshinweise 0.7.0“).** Davor: **0.6.0 (Etappe 8: Bewerbungsliste als Karten auf dem Handy) lokal getestet und auf der Testinstanz installiert
@@ -362,6 +363,20 @@ CI zu Commit `ad7cd1e`: 23 von 23 Tests grün, Archiv byte-gleich mit dem CI-Bui
 Abgenommen vom Inhaber am 2026-12-27 nach Prüfung am iPhone (Porträt auf der Statusseite, Bearbeitungsseite mit Aktionen, Nachricht der
 Gilde an den Bewerber): „Hat alles gepasst. Abgenommen. PR öffnen, bei Grün mergen und danach auf der Zielseite installieren“. Das
 gilt für 0.8.0 bis 0.8.2.
+
+### 0.8.2 auf der Zielseite (2026-12-27)
+
+Veröffentlicht mit PR #75 (Merge `47d91be`, Release-Commit `bb7acbb`); 0.8.0 und 0.8.1 werden nicht einzeln veröffentlicht. Installiert wurde das
+Archiv aus `releases/applications/0.8.2/` (SHA-256 wie getestet). Konto `lao_bot`, `LO_POST_GAP_MS=20000`.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 10:02:48 | Vorher, nur GET | Bewerbungen 0.7.1, Roster 0.26.1, keine Bewerbung; im Fehlerprotokoll nur der bekannte Eintrag vom 2026-12-24 |
+| 10:03:04–10:05:03 | Update Paket 14: 0.7.1 → 0.8.2 | `step=success`, alle POST 200, 0 Seitenfehler |
+| 10:05:24–10:06:18 | Nachher, nur GET | 31 Seitenaufrufe ohne Befund, neue Stilregeln im CSS, kein neuer Eintrag im Fehlerprotokoll, 0 Skriptfehler |
+
+Die Bearbeitungsseite ist auf der Zielseite nicht mit einer Bewerbung geprüft, weil es dort keine gibt. Die Seitenaufrufe der Nachprüfung können
+um 10:05 und 10:06 Uhr UTC zusätzliche Cronjob-Läufe ausgelöst haben.
 
 ## Versionshinweise 0.8.1 (2026-12-27)
 
