@@ -1257,12 +1257,12 @@ Auftrag des Inhabers: „Plan freigegeben mit deinen Empfehlungen, baue Roster 0
 - **Kein neuer Stil nötig:** getestet mit Stil 1.1.8 und im Core-Stil.
 - **Geprüft (lokal):** `activity-data-test.php` 42, `quest-companions-test.php` 13, `guild-hall-test.php` 60, `guild-hall-local.cjs` 137
   Prüfungen (Gast, Benutzer, Mitglied, Administrator; 390, 768, 1024, 1440 px; beide Stile; Tastatur; axe; kleinster gemessener Kontrast auf
-  dem Pergament 5,5 : 1), PHPStan und Lint ohne Befund, dazu die übrigen Integrationsgruppen (`docs/ci.md`).
+  dem Pergament 5,56 : 1), PHPStan und Lint ohne Befund, dazu die übrigen Integrationsgruppen (`docs/ci.md`).
 - **Beim Testen gefunden und behoben:** Die Gildenhalle antwortete mit HTTP 500 (den Modifier `default` gibt es in Templates nicht). Bei
   einer Neuinstallation antwortete die Startseite 15-mal mit HTTP 500, weil die neue Box die Region vor der Option abfragte.
 - **Neuinstallation, Update 0.27.2 → 0.28.0 und Deinstallation** mit Seitenaufrufen währenddessen: Alle drei laufen durch, Plätze von Menüpunkt
   und Boxen stimmen, die Deinstallation hinterlässt keine Tabellen, Seiten, Boxen, Rechte oder Texte. **Bekannte Einschränkung:**
-  `tests/install-window.sh` meldet je Installation 1 Fehlerseite (1 von 1463 und 1 von 673 Abrufen). Sie entsteht im Core
+  `tests/install-window.sh` meldet je Installation 1 Fehlerseite (1 von 1462 und 1 von 672 Abrufen). Sie entsteht im Core
   (`MenuItem::getURL()` ohne Seite, während Menü- und Seiten-Cache neu entstehen) und kommt bei 0.27.2 ebenso vor (je Lauf 1). Danach tritt sie nicht mehr auf.
 - Paket 234 482 Byte, SHA-256 `89d454d7322f44ff81cb324482fbff96db90070271ead7a53948d238b137d8b5`.
 - **Offen:** Datenschutztext (Vorschlag im Plan §7) vor dem Einschalten des Rechts auf der Zielseite; ob ein weiterer Sieg den Zeitpunkt
