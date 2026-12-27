@@ -1,0 +1,103 @@
+// ---------------------------------------------------------------------------
+// Armory (Paket de.pf90.lootandorder.roster, Seite lootAndOrderCharacter; dieselben Bausteine in der Bewerbung). Ab 1.1.7
+// auf Pergament wie Forum, Artikel und Boxen (Rückmeldung des Inhabers 2026-12-27). Aufbau, Raster und Abstände setzt das
+// Paket (style/lootAndOrderArmory.scss) nur über Stilvariablen; hier stehen Rahmen, Flächen und Farben. Ohne Paket
+// wirkungslos.
+//   Ausrüstung: Metallrahmen, Pergament, die Figur vor der Kulisse des Seitenhintergrunds (wie das Gildenfoto)
+//   Werte, Talente, Berufe: Metallrahmen, Überschrift als Stahlleiste, Inhalt auf Pergament (wie die Themenliste)
+// Tooltip und Dialog liegen außerhalb dieser Flächen und bleiben dunkel.
+// ---------------------------------------------------------------------------
+
+$lo-armory-padding: 20px;
+$lo-armory-padding-sm: 12px;
+
+@mixin lo-armory-sheet {
+	@include lo-parchment-surface;
+	@include lo-frame-panel;
+
+	// von den Überschriften gelesen, setzt lo-parchment-surface nicht (wie in _articles.scss)
+	--wcfContentHeadlineText: #{$lo-parchment-ink};
+	--wcfContentHeadlineLink: #{$lo-parchment-ink};
+	--wcfContentHeadlineLinkActive: #{$lo-parchment-link};
+
+	box-shadow: inset 0 0 18px rgba(60, 35, 15, 0.28);
+	padding: $lo-armory-padding;
+
+	@include screen-sm-down {
+		@include lo-frame-panel(8px);
+
+		padding: $lo-armory-padding-sm;
+	}
+}
+
+.content .section.lootAndOrderArmory {
+	@include lo-armory-sheet;
+}
+
+.lootAndOrderArmory__panels > .section.lootAndOrderArmory__panel {
+	@include lo-armory-sheet;
+
+	> .sectionTitle {
+		@include lo-steel-bar;
+
+		margin: (-$lo-armory-padding) (-$lo-armory-padding) $lo-armory-padding;
+		padding: 8px $lo-armory-padding;
+
+		@include screen-sm-down {
+			margin: (-$lo-armory-padding-sm) (-$lo-armory-padding-sm) $lo-armory-padding-sm;
+			padding: 6px $lo-armory-padding-sm;
+		}
+	}
+}
+
+.lootAndOrderArmory .lootAndOrderArmory__figure {
+	background-color: $lo-obsidian;
+	background-image:
+		linear-gradient(to bottom, rgba($lo-obsidian, 0) 60%, rgba($lo-obsidian, 0.55) 100%),
+		lo-image("backgrounds/body-background.webp");
+	// Hochformat: linker Rand des Bildes mit Banner, Festung und Feuerschale; die Bildmitte ist dort fast schwarz
+	background-position: center, left top;
+	background-repeat: no-repeat;
+	background-size: cover, auto 140%;
+	border: 1px solid $lo-border-strong;
+	box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.8);
+}
+
+.lootAndOrderArmory .lootAndOrderArmory__tile {
+	background-color: $lo-parchment-hover;
+	border-radius: 0;
+}
+
+// Leere Plätze und Verbindungen ohne Punkte: Die Trennlinienfarbe des Pergaments wäre hier zu blass
+.lootAndOrderArmory .lootAndOrderArmory__icon--empty {
+	border-color: $lo-parchment-dimmed;
+}
+
+.lootAndOrderArmory__panel .lootAndOrderTalentTree__link {
+	background-color: $lo-parchment-dimmed;
+
+	&--active {
+		background-color: $lo-red-dark;
+	}
+}
+
+.lootAndOrderArmory__panel .lootAndOrderTalent__icon {
+	border-color: $lo-parchment-dimmed;
+}
+
+// Rand wie die Zahl am Symbol: teilweise grün, voll rot
+.lootAndOrderArmory__panel .lootAndOrderTalent--partial .lootAndOrderTalent__icon {
+	border-color: $lo-success;
+}
+
+.lootAndOrderArmory__panel .lootAndOrderTalent--full .lootAndOrderTalent__icon {
+	border-color: $lo-red-dark;
+}
+
+.lootAndOrderArmory__panel .lootAndOrderTalent__rank {
+	border-color: $lo-parchment-dimmed;
+}
+
+.lootAndOrderArmory__panel .lootAndOrderArmory__bar > span {
+	background-color: $lo-red-dark;
+}

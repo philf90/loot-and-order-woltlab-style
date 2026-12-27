@@ -1,5 +1,5 @@
 'use strict';
-// Talentbaum und Gildenfoto (Roster 0.27.0, Stil 1.1.6) im Browser auf einer LOKALEN Testinstanz mit den Testdaten aus
+// Talentbaum und Gildenfoto (Roster ab 0.27.0, Stil ab 1.1.6; Pergament und Mitte: 0.27.1 und 1.1.7) im Browser auf einer LOKALEN Testinstanz mit den Testdaten aus
 // scripts/testenv/seed-character-recipes.php: 390, 768, 1024 und 1440 px, im Stil „Loot & Order“ und im Core-Stil; dazu
 // Tooltip, Dialog, Tastatur, die Armory einer Bewerbung und Gäste.
 //   sudo -E node tests/roster/talent-photo-local.cjs
@@ -56,7 +56,24 @@ const inspectTalents = () => {
     badLinks: badLinks.length,
     links: open.reduce((s, t) => s + t.querySelectorAll('.lootAndOrderTalentTree__link').length, 0),
     broken: buttons.map((b) => b.querySelector('img')).filter((i) => i && i.complete && !i.naturalWidth).length,
+    // Mitte jedes offenen Baums: nebeneinander mittig als Gruppe, untereinander jeder für sich (ab 0.27.1)
+    offCenter: (() => {
+      const p = rect(panel);
+      const rows = {};
+      for (const box of open.map((el) => el.closest('.lootAndOrderTalentTrees__tree')).map(rect)) (rows[Math.round(box.top)] ??= []).push(box);
+      return Math.max(...Object.values(rows).map((r) => Math.abs((Math.min(...r.map((b) => b.left)) + Math.max(...r.map((b) => b.right))) / 2 - (p.left + p.right) / 2)));
+    })(),
     name: buttons[0].innerText.replace(/\s+/g, ' ').trim(),
+  };
+};
+// Flächen der Armory (Stil ab 1.1.7): Ausrüstung und alle Bereiche auf Pergament, Kulisse hinter der Figur
+const inspectSheets = () => {
+  const bg = (el) => getComputedStyle(el).backgroundImage;
+  const sheets = [document.querySelector('.section.lootAndOrderArmory'), ...document.querySelectorAll('.lootAndOrderArmory__panel')];
+  return {
+    sheets: sheets.length,
+    parchment: sheets.filter((el) => bg(el).includes('parchment-light.webp')).length,
+    figure: bg(document.querySelector('.lootAndOrderArmory__figure')).includes('body-background.webp'),
   };
 };
 const inspectPhoto = () => {
@@ -124,7 +141,13 @@ const inspectPhoto = () => {
         && t.collapsed.length === 1 && !t.collapsed[0][0] && t.collapsed[0][1] === 'Schutz 0 Punkte' && t.broken === 0, t);
       check(`${label}: Talente passen, Ziele ≥ 44 px`, !t.scroll && t.outside.length === 0 && t.small === 0, t);
       check(`${label}: Verbindungen treffen die Symbole`, t.links === 5 && t.badLinks === 0, t);
-      await axe(page, `${label} Talente`, '.lootAndOrderArmory__panel--talents');
+      check(`${label}: Bäume mittig`, t.offCenter <= 1, t.offCenter);
+      const s = await page.evaluate(inspectSheets);
+      check(`${label}: Pergament nur im Stil „Loot & Order“`, s.sheets === 4 && s.parchment === (style === 'Core' ? 0 : 4) && s.figure === (style !== 'Core'), s);
+      await axe(page, `${label} Ausrüstung`, '.section.lootAndOrderArmory');
+      // Core-Stil nur die Talente: Die Datenlisten daneben sind Core-Bausteine, deren gedämpfte Schrift dort 4,44 : 1 hat
+      await axe(page, `${label} ${style === 'Core' ? 'Talente' : 'Werte, Talente, Berufe'}`, style === 'Core' ? '.lootAndOrderArmory__panel--talents' : '.lootAndOrderArmory__panels');
+      await shot(page, '.section.lootAndOrderArmory', `armory-${slug}`);
       await shot(page, '.lootAndOrderArmory__panel--talents', `talente-${slug}`);
       await page.context().close();
 
@@ -196,6 +219,11 @@ const inspectPhoto = () => {
   let t = await page.locator('.lootAndOrderArmory__panel--talents').count() ? await page.evaluate(inspectTalents) : null;
   check('Bewerbung: Talentbäume', t !== null && t.trees === 3 && t.points.join() === '31,10' && !t.scroll && t.badLinks === 0, t ?? page.url());
   if (t !== null) {
+    const s = await page.evaluate(inspectSheets);
+    check('Bewerbung: Pergament', s.sheets >= 3 && s.parchment === s.sheets && t.offCenter <= 1, [s, t.offCenter]);
+    await axe(page, 'Bewerbung: Armory', '.section.lootAndOrderArmory');
+    await axe(page, 'Bewerbung: Werte, Talente, Berufe', '.lootAndOrderArmory__panels');
+    if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/bewerbung-1024.png`, fullPage: true });
     await page.locator('.lootAndOrderTalent').first().click();
     await page.locator('dialog[open]').waitFor();
     check('Bewerbung: Dialog', /Abwehr/.test(await page.locator('dialog[open]').innerText()));

@@ -246,8 +246,16 @@ $lootAndOrderArmoryQualities: (
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 
 	.lootAndOrderArmory__panel--stats,
-	.lootAndOrderArmory__panel--talents {
+	.lootAndOrderArmory__panel--talents,
+	.lootAndOrderArmory__panel--talents + .lootAndOrderArmory__panel {
 		grid-column: 1 / -1;
+	}
+
+	/* ab 0.27.1: Stehen die Talentbäume über die ganze Breite, gilt das auch für die Berufe darunter (zweispaltig, wo Platz ist) */
+	.lootAndOrderArmory__panel--talents + .lootAndOrderArmory__panel .lootAndOrderArmory__professions {
+		display: grid;
+		gap: 10px 40px;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
 	}
 }
 
@@ -256,13 +264,16 @@ $lootAndOrderArmoryQualities: (
    hellen Core-Stil hat sie nur 4,44 : 1 (axe, 2026-12-27). */
 .lootAndOrderTalentTrees__hint {
 	font-size: var(--wcfFontSizeSmall);
-	margin-bottom: 10px;
+	margin-bottom: 15px;
+	text-align: center;
 }
 
+/* ab 0.27.1 mittig (Rückmeldung 2026-12-27: auf dem Telefon klebten die Bäume am linken Rand) */
 .lootAndOrderTalentTrees {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 20px 40px;
+	gap: 30px 80px;
+	justify-content: center;
 }
 
 .lootAndOrderTalentTrees__title {
@@ -271,6 +282,7 @@ $lootAndOrderArmoryQualities: (
 	display: flex;
 	font-weight: 600;
 	gap: 6px;
+	justify-content: center;
 	margin-bottom: 10px;
 }
 
@@ -285,6 +297,7 @@ $lootAndOrderArmoryQualities: (
 	> summary {
 		cursor: pointer;
 		padding: 5px 0;
+		text-align: center;
 
 		.lootAndOrderGameIcon {
 			margin-right: 6px;
@@ -302,7 +315,7 @@ $lootAndOrderArmoryQualities: (
 	gap: 12px 18px;
 	grid-auto-rows: 48px;
 	grid-template-columns: repeat(4, 48px);
-	justify-content: start;
+	justify-content: center;
 }
 
 .lootAndOrderTalentTree__link {
@@ -422,7 +435,7 @@ $lootAndOrderArmoryQualities: (
 
 .lootAndOrderArmory__statGroups {
 	display: grid;
-	gap: 20px 40px;
+	gap: 20px 24px;
 	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
 }
 

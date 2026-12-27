@@ -1,5 +1,25 @@
 # Versionshinweise – Loot & Order – Horde Edition
 
+## 1.1.7 (2026-12-27) – Armory auf Pergament
+
+Stand: gebaut und lokal getestet, nicht installiert, nicht veröffentlicht. Anlass: Sichtung des Inhabers auf der Testinstanz („die Pergament
+Anteile komplett fehlen“).
+
+- **Armory-Seite** (`src/scss/_armory.scss`, neu): Ausrüstung, Werte, Talente und Berufe im Metallrahmen auf Pergament, Überschriften als
+  Stahlleiste wie bei der Themenliste. Die Figur steht vor dem vorhandenen Bild des Seitenhintergrunds (Banner, Festung, Feuerschale). Kein neues Bild.
+- Dieselben Bausteine gelten für den **Armory-Teil einer Bewerbung**; die übrigen Abschnitte dort bleiben dunkel.
+- Tooltip und Dialog bleiben dunkel. Druck und Kontrastmodus: dünner Rahmen wie bei den übrigen Flächen (`_media.scss`).
+- Zusammen mit Roster 0.27.1 gedacht (Talentbäume mittig); ohne Roster wirkungslos.
+- **Geprüft (lokal, Chromium):** Build mit Kontrastprüfung, Update 1.1.6 → 1.1.7, `talent-photo-local.cjs` (110), `media-local.cjs` (40),
+  `cards-local.cjs` (44): 0 Fehler. Dazu das CSS nur im eigenen Browser über eine echte Armory-Seite der Testinstanz gelegt (1440 und 390 px):
+  keine Überbreite, keine defekten Bilder.
+- **Update-Weg:** aus `1.*` und `0.*` (unverändert).
+
+| Datei | Größe | SHA-256 |
+|---|---|---|
+| `de.pf90.lootandorder.style_v1.1.7.tar.gz` (Paket, empfohlen) | 2 164 201 Byte | `94ba7e57290e2d84cbfcb388841524d2476cb401f36f9173621f95d002c368c3` |
+| `de.pf90.lootandorder.style_v1.1.7_import.tgz` (nur Stil, ohne Cinzel) | 2 112 195 Byte | `1f3b020a7c9762c9556b28b07e0b57425a1a0a63e934035ab614fde5afbb72a7` |
+
 ## 1.1.6 (2026-12-27) – Kulisse für das Gildenfoto
 
 Stand: gebaut, lokal getestet und am 2026-12-27 auf der Testinstanz installiert (Paket 14, 1.1.5 → 1.1.6, `step=success`), nicht veröffentlicht. Anlass: Box „Gildenfoto“ in Roster 0.27.0, Entscheidung E2 des Inhabers
