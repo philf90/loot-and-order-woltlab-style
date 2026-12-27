@@ -40,6 +40,11 @@ class LootAndOrderApplyPage extends AbstractPage
 
     public ?Application $ownApplication = null;
 
+    /**
+     * Zu viele Bewerbungen in 24 Stunden: ab wann es wieder geht, sonst 0 (ab 0.8.1).
+     */
+    public int $nextApplicationTime = 0;
+
     #[\Override]
     public function readData()
     {
@@ -52,6 +57,9 @@ class LootAndOrderApplyPage extends AbstractPage
 
         if (WCF::getUser()->userID) {
             $this->ownApplication = ApplicationService::findByUser(WCF::getUser()->userID);
+        }
+        if ($this->ownApplication === null) {
+            $this->nextApplicationTime = ApplicationService::getNextApplicationTime();
         }
     }
 
@@ -66,6 +74,8 @@ class LootAndOrderApplyPage extends AbstractPage
             'guildMemberOptions' => ApplicationCharacterOptions::render($this->guildMembers, false),
             'guildMembersOnly' => true,
             'ownApplication' => $this->ownApplication,
+            'nextApplicationTime' => $this->nextApplicationTime,
+            'limit' => ApplicationService::FLOOD_LIMIT,
             'applicationNotice' => \LOOTANDORDER_APPLICATION_NOTICE,
         ]);
     }

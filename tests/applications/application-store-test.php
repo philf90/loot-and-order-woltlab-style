@@ -17,6 +17,7 @@ use wcf\system\background\job\LootAndOrderApplicationArmoryBackgroundJob;
 use wcf\system\comment\manager\LootAndOrderApplicationCommentManager;
 use wcf\system\event\EventHandler;
 use wcf\system\exception\NamedUserException;
+use wcf\system\flood\FloodControl;
 use wcf\system\lootandorder\application\ApplicationNotifications;
 use wcf\system\lootandorder\application\ApplicationDeletion;
 use wcf\system\lootandorder\application\ApplicationAccess;
@@ -26,6 +27,7 @@ use wcf\system\lootandorder\application\ApplicationService;
 use wcf\system\user\storage\UserStorageHandler;
 use wcf\system\user\authentication\oauth\User as OauthUser;
 use wcf\system\WCF;
+use wcf\util\UserUtil;
 
 $wscDir = rtrim($argv[1] ?? '', '/');
 if ($wscDir === '' || !is_file($wscDir . '/global.php')) {
@@ -314,6 +316,26 @@ try {
     $check(count(ApplicationDeletion::getLog()) === 1, 'K11: deletion visible for 90 days');
     ApplicationDeletion::deleteExpiredRecords(TIME_NOW + 90 * $day + 1);
     $check(ApplicationDeletion::getLog() === [], 'K11: entry deleted after 90 days');
+
+    // ---- Grenze von 3 Bewerbungen in 24 Stunden (0.8.1) ----
+    $flood = static function (int ...$ages): int {
+        WCF::getDB()->prepare("DELETE FROM wcf1_flood_control")->execute();
+        foreach ($ages as $age) {
+            if (WCF::getUser()->userID) {
+                FloodControl::getInstance()->registerUserContent(ApplicationService::FLOOD_CONTROL_APPLICATION, WCF::getUser()->userID, TIME_NOW - $age);
+            } else {
+                FloodControl::getInstance()->registerGuestContent(ApplicationService::FLOOD_CONTROL_APPLICATION, UserUtil::getIpAddress(), TIME_NOW - $age);
+            }
+        }
+
+        return ApplicationService::getNextApplicationTime();
+    };
+    $minute = static fn (int $time): int => (int)ceil($time / 60) * 60;
+    $check($flood() === 0 && $flood(10, 20) === 0, 'limit: two applications are fine');
+    $check($flood(10, 20, 30) === $minute(TIME_NOW - 30 + $day), 'limit: three: 24 hours after the oldest, full minute');
+    $check($flood(10, 20, $day) === 0 && $flood(10, 20, $day - 1) === $minute(TIME_NOW + 1), 'limit: free after exactly 24 hours');
+    $check($flood(10, 20, 30, 40, 50) === $minute(TIME_NOW - 30 + $day), 'limit: five: the third newest counts');
+    $check($flood(10, 10, 10, 10) === $minute(TIME_NOW - 10 + $day), 'limit: several in the same second');
 } finally {
     $db->rollBackTransaction();
     // vorgemerkte Zwischenspeicher der zurückgerollten Testbenutzer verwerfen; der Core schriebe sie sonst am Ende

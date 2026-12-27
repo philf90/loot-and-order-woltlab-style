@@ -53,7 +53,7 @@
 			<item name="wcf.lootandorder.application.status.quick.confirm.accepted"><![CDATA[Accept the application?]]></item>
 			<item name="wcf.lootandorder.application.status.quick.confirm.rejected"><![CDATA[Reject the application?]]></item>
 			<item name="wcf.lootandorder.application.status.quick.message"><![CDATA[Send the prepared message to the applicant]]></item>
-			<item name="wcf.lootandorder.application.status.quick.hint"><![CDATA[You can write your own message under “Actions” further down the page.]]></item>
+			<item name="wcf.lootandorder.application.status.quick.hint"><![CDATA[You can write your own message under “Actions”.]]></item>
 			<item name="wcf.lootandorder.application.role.tank"><![CDATA[Tank]]></item>
 			<item name="wcf.lootandorder.application.role.healer"><![CDATA[Healer]]></item>
 			<item name="wcf.lootandorder.application.role.damage"><![CDATA[Damage]]></item>
@@ -101,6 +101,9 @@
 			<item name="wcf.lootandorder.application.error.emptyMessage"><![CDATA[Please enter a message.]]></item>
 			<item name="wcf.lootandorder.application.error.messageTooLong"><![CDATA[The message must not be longer than {#$maxLength} characters.]]></item>
 			<item name="wcf.lootandorder.application.error.noAccess"><![CDATA[No application is open for you here. Open your personal link again or sign in with Battle.net once more on the page <a href="{$applyLink}">“Application”</a>.]]></item>
+			<item name="wcf.lootandorder.application.error.limit"><![CDATA[{#$limit} applications have already been submitted {if $__wcf->user->userID}with your user account{else}from your internet connection{/if} within the last 24 hours. The next one is possible from {time time=$nextApplicationTime}.]]></item>
+			<item name="wcf.lootandorder.application.error.limit.existing"><![CDATA[Have you already applied? Then sign in with Battle.net as usual to open your application.]]></item>
+			<item name="wcf.lootandorder.application.error.limit.form"><![CDATA[Your application was not submitted. {unsafe:$limitText} Your texts are still in the form but not saved: copy them before you leave the page.]]></item>
 			<item name="wcf.lootandorder.application.error.reapply"><![CDATA[Your last application was rejected. You can apply again from {time time=$reapplyTime}.]]></item>
 			<item name="wcf.lootandorder.application.error.statusConflict"><![CDATA[The status was not changed because the application has a different status by now: {$application->getStatusLabel()}{if $change !== null} ({if $change->username}{$change->username}, {/if}{time time=$change->time}){/if}. No message was sent. <a href="{$application->getLink()}">Go to the application</a>]]></item>
 			<item name="wcf.lootandorder.application.characterExpired"><![CDATA[Character data outdated: it was not refreshed via the Blizzard API for 30 days and was therefore removed.]]></item>
@@ -134,6 +137,7 @@
 			<item name="wcf.lootandorder.application.action.review"><![CDATA[Mark as in review]]></item>
 			<item name="wcf.lootandorder.application.action.accepted"><![CDATA[Accept]]></item>
 			<item name="wcf.lootandorder.application.action.rejected"><![CDATA[Reject]]></item>
+			<item name="wcf.lootandorder.application.action.delete"><![CDATA[Delete]]></item>
 			<item name="wcf.lootandorder.application.action.sendMessage"><![CDATA[Send a message to the applicant]]></item>
 			<item name="wcf.lootandorder.application.log"><![CDATA[History]]></item>
 			<item name="wcf.lootandorder.application.log.created"><![CDATA[Application received]]></item>

@@ -6,6 +6,7 @@ use wcf\data\lootandorder\application\Application;
 use wcf\data\lootandorder\application\ApplicationEditor;
 use wcf\data\lootandorder\application\log\ApplicationLogEntry;
 use wcf\system\database\util\PreparedStatementConditionBuilder;
+use wcf\system\flood\FloodControl;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\WCF;
 
@@ -21,6 +22,11 @@ final class ApplicationService
     public const COMMENT_OBJECT_TYPE = 'de.pf90.lootandorder.application.comment';
 
     public const FLOOD_CONTROL_APPLICATION = 'de.pf90.lootandorder.application';
+
+    /**
+     * Höchstzahl neuer Bewerbungen in 24 Stunden je Internetanschluss (Gäste) bzw. Benutzerkonto.
+     */
+    public const FLOOD_LIMIT = 3;
 
     public const FLOOD_CONTROL_REPLY = 'de.pf90.lootandorder.application.reply';
 
@@ -41,6 +47,30 @@ final class ApplicationService
      * PreserveVariablesCollecting im Bootstrap); ausgewertet von LootAndOrderApplicationRegisterListener.
      */
     public const SESSION_CLAIM = 'de.pf90.lootandorder.applications.claim';
+
+    /**
+     * Zeitpunkt, ab dem der aktuelle Besucher wieder eine Bewerbung absenden kann, auf die volle Minute aufgerundet;
+     * 0, wenn er es sofort kann (ab 0.8.1).
+     */
+    public static function getNextApplicationTime(): int
+    {
+        $time = \TIME_NOW;
+        while (true) {
+            $requests = FloodControl::getInstance()->countContent(
+                self::FLOOD_CONTROL_APPLICATION,
+                new \DateInterval('PT24H'),
+                $time
+            );
+            if ($requests['count'] < self::FLOOD_LIMIT) {
+                break;
+            }
+
+            // dann zählt die älteste Bewerbung des Zeitraums nicht mehr mit
+            $time = (int)$requests['earliestTime'] + 86400;
+        }
+
+        return $time === \TIME_NOW ? 0 : (int)\ceil($time / 60) * 60;
+    }
 
     public static function hashAccount(#[\SensitiveParameter] string $accountID): string
     {

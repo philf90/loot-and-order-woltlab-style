@@ -8,6 +8,7 @@ use wcf\page\LootAndOrderApplyPage;
 use wcf\system\background\BackgroundQueueHandler;
 use wcf\system\background\job\LootAndOrderApplicationArmoryBackgroundJob;
 use wcf\system\exception\NamedUserException;
+use wcf\system\exception\UserInputException;
 use wcf\system\flood\FloodControl;
 use wcf\system\form\builder\container\FormContainer;
 use wcf\system\form\builder\field\CaptchaFormField;
@@ -33,14 +34,13 @@ use wcf\util\StringUtil;
  * Bewerbungsformular (docs/application-concept.md §6.1, Schritte 3–6). Nur nach der Battle.net-Anmeldung
  * (LootAndOrderApplicationAuthAction): Die Charakterauswahl kommt aus der Sitzung, Name, Volk, Klasse und Stufe aus der
  * API und sind nicht änderbar. Übrige Felder wie das bisherige Themenformular (docs/guild-forum-structure.md).
- * Captcha für Gäste, Flood Control (höchstens FLOOD_LIMIT Bewerbungen in 24 Stunden je IP bzw. Benutzer).
+ * Captcha für Gäste, Flood Control (ApplicationService::FLOOD_LIMIT Bewerbungen in 24 Stunden je IP bzw. Benutzer): Ist die
+ * Grenze erreicht, führt der Aufruf vor dem Ausfüllen zurück zur Seite „Bewerbung“, die den Zeitpunkt nennt (ab 0.8.1).
  *
  * @license MIT
  */
 class LootAndOrderApplicationForm extends AbstractFormBuilderForm
 {
-    public const FLOOD_LIMIT = 3;
-
     /**
      * @inheritDoc
      */
@@ -93,6 +93,11 @@ class LootAndOrderApplicationForm extends AbstractFormBuilderForm
             WCF::getSession()->unregister(ApplicationService::SESSION_SELECTION);
             WCF::getSession()->register(LootAndOrderApplyPage::SESSION_GUILD_MEMBERS, $this->guildMembers);
 
+            return new RedirectResponse(LinkHandler::getInstance()->getControllerLink(LootAndOrderApplyPage::class));
+        }
+
+        // erst nach dem Absenden erreicht: validate(), damit die Texte erhalten bleiben
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' && ApplicationService::getNextApplicationTime() !== 0) {
             return new RedirectResponse(LinkHandler::getInstance()->getControllerLink(LootAndOrderApplyPage::class));
         }
 
@@ -188,14 +193,17 @@ class LootAndOrderApplicationForm extends AbstractFormBuilderForm
     #[\Override]
     public function validate()
     {
-        $requests = FloodControl::getInstance()->countContent(
-            ApplicationService::FLOOD_CONTROL_APPLICATION,
-            new \DateInterval('P1D')
-        );
-        if ($requests['count'] >= self::FLOOD_LIMIT) {
-            throw new NamedUserException(HtmlString::fromSafeHtml(
-                WCF::getLanguage()->getDynamicVariable('wcf.page.error.flood')
-            ));
+        $nextApplicationTime = ApplicationService::getNextApplicationTime();
+        if ($nextApplicationTime !== 0) {
+            $this->form->errorMessage('wcf.lootandorder.application.error.limit.form', [
+                'limitText' => WCF::getLanguage()->getDynamicVariable('wcf.lootandorder.application.error.limit', [
+                    'limit' => ApplicationService::FLOOD_LIMIT,
+                    'nextApplicationTime' => $nextApplicationTime,
+                ]),
+            ]);
+            $this->form->invalid();
+
+            throw new UserInputException($this->form->getPrefixedId());
         }
 
         parent::validate();

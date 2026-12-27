@@ -5,7 +5,10 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 2026-12-10: „Ja, Stufe 1 nach diesem Konzept umsetzen.“ Quelle `packages/applications/`, Build
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
-Stand: **0.7.1 (Battle.net-Logo auf dem Anmeldeknopf) gebaut und lokal getestet (2026-12-26).** Davor: **0.7.0 (gemeinsamer Anmeldebaustein, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt
+Stand: **0.8.2 (Porträt neben dem Armory-Titel) gebaut, lokal getestet und auf der Testinstanz
+installiert, vom Inhaber abgenommen (2026-12-27).** Davor: **0.8.1 (Hinweis auf die Grenze von 3 Bewerbungen in 24 Stunden) gebaut, lokal getestet und auf der Testinstanz
+installiert (2026-12-27).** Davor: **0.8.0 (Bearbeitungsseite: eine Spalte, Aktionen als Knopfzeile) gebaut und lokal getestet (2026-12-27, Abschnitt
+„Versionshinweise 0.8.0“) und auf der Testinstanz installiert.** Davor: **0.7.1 (Battle.net-Logo auf dem Anmeldeknopf) gebaut und lokal getestet (2026-12-26).** Davor: **0.7.0 (gemeinsamer Anmeldebaustein, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt
 „Versionshinweise 0.7.0“).** Davor: **0.6.0 (Etappe 8: Bewerbungsliste als Karten auf dem Handy) lokal getestet und auf der Testinstanz installiert
 (2026-12-26; Abschnitt „Versionshinweise 0.6.0“), braucht Roster 0.24.0; abgenommen („Ja“) und veröffentlicht am selben Tag (PR #72, Tag `applications-v0.6.0`).** Davor: **0.5.0 (Etappe 7: Export persönlicher Daten, Zusammenführen von Konten) gebaut und lokal getestet (2026-12-26;
 Abschnitt „Versionshinweise 0.5.0“) und auf der Testinstanz installiert (`docs/roster-package.md` „Etappe 7 auf der
@@ -331,6 +334,110 @@ Eintrag 4, 09:23:16 MEZ, zunächst „Wartend“; beim nächsten Abarbeiten der 
 verschickt, von mir nicht ausgelöst). Stand 08:26 UTC: Eintrag 4 „Versand erfolgt“ („2.0.0 Ok: queued as …“); der
 Inhaber hat die Ankunft bestätigt („Jetzt kam die Mail an“). Die Verzögerung kam daher, dass die Warteschlange erst bei
 einem Seitenaufruf läuft (`BootstrapFrontend`: etwa jeder zehnte Aufruf oder erzwungen in der erzeugenden Sitzung).
+
+## Versionshinweise 0.8.2 (2026-12-27)
+
+Fund des Inhabers am iPhone mit einer echten Bewerbung auf der Testinstanz („Am Armory ist oben links ein Icon. Was soll das sein?“).
+Freigabe am 2026-12-27 („Ja“ auf die Frage nach Korrektur und Installation bei grünem Prüflauf).
+
+- **Porträt neben „Armory“** auf Status- und Bearbeitungsseite: Der Text daneben drückte den Rahmen zusammen. Gemessen 16 px bei 320, 21 px bei
+  390, 44 px bei 768 und 55 px bei 1024 px Breite statt 64 px. Jetzt immer 64 × 64 px (`flex: 0 0 auto`).
+- Der Kopf stammt aus 0.2.0. Lokal fiel der Fehler nicht auf, weil die Testdaten kein Porträt hatten.
+- Paket 59 441 Byte, SHA-256 `4c7b02f1077f4a7585faf28542db702b6e06f844a257d8742ecf1b708e55c44e`.
+- Tests: `e2e-local.cjs` 59 (vorher 57), neu die Größe des Porträts bei fünf Breiten auf beiden Seiten. Gegenprobe mit 0.8.1: 2 Fehler.
+  `application-store` und `privacy` grün, Update 0.8.1 → 0.8.2 ohne Seitenfehler.
+- Bearbeitungsseite aus 0.8.0 mit der echten Bewerbung Nr. 6 geprüft (nur GET, 390, 768 und 1440 px): Angaben, Armory und Aktionen
+  vollständig, keine Überbreite, 0 kaputte Bilder, 0 Skriptfehler.
+
+### 0.8.2 auf der Testinstanz (2026-12-27)
+
+CI zu Commit `ad7cd1e`: 23 von 23 Tests grün, Archiv byte-gleich mit dem CI-Build. Konto `claude_test`, `LO_POST_GAP_MS=20000`.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 09:54:22–09:56:21 | Update Paket 19: 0.8.1 → 0.8.2 | `step=success`, 0 Seitenfehler |
+| danach | Bewerbung Nr. 6, nur GET | Porträt 64 × 64 px bei 320, 390, 430, 600, 768 und 1024 px; Angaben, Armory und Aktionen vollständig |
+| bis 09:57:49 | Übrige Seiten, nur GET | 31 Seitenaufrufe ohne Befund, Fehlerprotokoll leer, 0 Skriptfehler |
+
+Abgenommen vom Inhaber am 2026-12-27 nach Prüfung am iPhone (Porträt auf der Statusseite, Bearbeitungsseite mit Aktionen, Nachricht der
+Gilde an den Bewerber): „Hat alles gepasst. Abgenommen. PR öffnen, bei Grün mergen und danach auf der Zielseite installieren“. Das
+gilt für 0.8.0 bis 0.8.2.
+
+## Versionshinweise 0.8.1 (2026-12-27)
+
+Anlass: Der Inhaber stieß auf der Testinstanz beim Absenden auf „Sie haben zu viele Aktionen dieser Art ausgeführt“ (Testbewerbungen vom
+Vortag). Freigabe am 2026-12-27: „Ja, Hinweis als Bewerbungen 0.8.1 umsetzen“. Die Grenze bleibt: 3 Bewerbungen in 24 Stunden je
+Internetanschluss (IPv4-Adresse bzw. IPv6-Netz /64, Core) oder Benutzerkonto.
+
+- **Vor dem Ausfüllen:** Die Seite „Bewerbung“ nennt die Grenze und den Zeitpunkt der nächsten möglichen Bewerbung, auf die volle Minute
+  aufgerundet. Das Formular leitet bis dahin dorthin zurück. Die Anmeldung mit Battle.net bleibt offen: Wer sich schon beworben hat,
+  bekommt darüber wie bisher einen neuen Link.
+- **Grenze erst während des Ausfüllens erreicht:** Meldung im Formular statt Fehlerseite; Texte und Auswahl bleiben stehen. Der
+  irreführende Kasten „Anmeldung“ der Fehlerseite entfällt.
+- **Nicht geändert:** Antworten auf der Statusseite (höchstens 5 je Stunde) nutzen weiter die allgemeine Meldung des Core.
+- Paket 59 395 Byte, SHA-256 `75c1a7031870ec81c25b0cdfed381831fd40c58264ed0d0202b2f25fdd300b40`.
+- Tests (lokal, Core 6.2.9): `application-store-test.php` 70 (vorher 65), `e2e-local.cjs` 57 (vorher 49), `privacy` grün. Update 0.8.0 →
+  0.8.1 ohne Seitenfehler. Von Hand: angemeldeter Benutzer und englische Fassung.
+- **Fehler vor der Auslieferung gefunden:** `{lang}` mit festem Namen in einem Sprachtext derselben Kategorie führt zu Fehler 500 auf jeder
+  Seite („Circular dependency detected“), obwohl die Installation Erfolg meldet. Behoben; `scripts/ci/lint.sh` weist solche Texte
+  in allen Paketen jetzt ab.
+- **Testumgebung:** `privacy` schwankte lokal (1 von 4 Läufen grün): Apache las bis zu 2 s lang alte Cache-Dateien aus dem OPcache, wenn
+  ein Test Daten über die Kommandozeile anlegt. `opcache.revalidate_freq = 0` in `setup-native.sh`; danach 6 von 6 grün.
+
+### 0.8.1 auf der Testinstanz (2026-12-27)
+
+Freigabe des Inhabers („Ja“ auf die Frage nach der Installation bei grünem Prüflauf). CI zu Commit `767a726`: 23 von 23 Tests grün, Archiv
+byte-gleich mit dem CI-Build. Konto `claude_test`, `LO_POST_GAP_MS=20000`.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 09:02:15 | Vorher, nur GET | Bewerbungen 0.8.0, keine Bewerbung, Fehlerprotokoll leer |
+| 09:15:17–09:17:16 | Update Paket 19: 0.8.0 → 0.8.1 | `step=success`, 0 Seitenfehler |
+| ab 09:17:35 | Nachher, nur GET | 31 Seitenaufrufe ohne Befund, Fehlerprotokoll leer, 0 Skriptfehler |
+
+Offen: Hinweis auf die Grenze am echten iPhone; Bearbeitungsseite (0.8.0) mit einer echten Bewerbung.
+
+## Versionshinweise 0.8.0 (2026-12-27)
+
+Detailseite der Gilde neu gegliedert. Anlass: Frage des Inhabers zum zurückgestellten Entwurf „Bewerbungsseite mit zwei Spalten“. Freigabe
+am 2026-12-27: „Ja, eine Spalte als Bewerbungen 0.8.0 umsetzen“.
+
+- **Warum keine zwei Spalten:** Der alte Entwurf entstand mit einer Bewerbung ohne Armory. Mit vollem Armory (Fixture m01) schnitt er
+  bei 1280 px 12 von 19 Gegenstandsnamen ab, bei 1440 px 6. Eine Mischform mit Armory in voller Breite ließ Leerräume
+  neben ungleich hohen Kästen (Inhaber: „Es wirkt sehr zerstückelt“).
+- **Aktionen** stehen oben als eine Knopfzeile. „Annehmen“, „Ablehnen“ und „Löschen“ öffnen ihr Formular darunter, immer nur
+  eines; die Knöpfe bleiben an ihrem Platz. „In Prüfung nehmen“ wirkt wie bisher sofort.
+- **Angaben:** Charakter und Angaben in einem Kasten, kurze Angaben nebeneinander. Der Name steht nur noch im Seitentitel.
+- **Nachrichten:** Verlauf und Eingabefeld in einem Kasten. Danach Verlauf und interne Kommentare wie bisher.
+- **Unverändert:** Formular und Statusseite des Bewerbers, Rechte, Bestätigung, Sicherheitstoken und Schutz bei gleichzeitigen
+  Entscheidungen (`LootAndOrderApplicationManageAction` ohne Änderung), Statusfeld oben auf der Seite.
+- Der Hinweis im Statusfeld verweist auf „Aktionen“ ohne „weiter unten“.
+
+| Seitenhöhe mit vollem Armory (lokal) | 0.7.1 | 0.8.0 |
+|---|---|---|
+| 1440 px | 5436 px | 3919 px (−28 %) |
+| 390 px | 6130 px | 4902 px (−20 %) |
+
+- Paket 58 443 Byte, SHA-256 `e980c0bb981a969fe494b63a93f9a52ebc10d3e1d61b9ea2496bce1d2d690961`.
+- Tests (lokal, Core 6.2.9): Update 0.7.1 → 0.8.0 ohne Seitenfehler, vorhandene Bewerbung erhalten. `e2e-local.cjs` 49 (vorher 42): neu
+  Reihenfolge der Kästen, gleiche Höhe der Angaben, Knopfzeile, nur ein offenes Formular, feste Knöpfe, iPhone-Breite, Nachricht der Gilde,
+  Statusseite ohne Aktionen. `application-store` und `privacy` grün.
+- Von Hand geprüft: nur ansehen, nur löschen, Status ohne Löschrecht, ohne Nachrichtenrecht; alle vier Status; Charakterdaten
+  abgelaufen; übernommene Bewerbung; 320, 390, 768, 1280 und 1440 px ohne Überbreite, 0 Skriptfehler.
+- Offen: Safari auf einem echten iPhone.
+
+### 0.8.0 auf der Testinstanz (2026-12-27)
+
+Freigabe des Inhabers („Ja“ auf die Frage nach der Installation bei grünem Prüflauf). CI zu Commit `a846ad2`: 23 von 23 Tests grün, Archiv
+byte-gleich mit dem CI-Build. Konto `claude_test`, `LO_POST_GAP_MS=20000`.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 08:29:18 | Vorher, nur GET | Bewerbungen 0.7.1, Roster 0.26.1, keine Bewerbung, Fehlerprotokoll leer |
+| 08:32:37–08:34:35 | Update Paket 19: 0.7.1 → 0.8.0 | `step=success`, alle POST 200, 0 Seitenfehler |
+| ab 08:34:51 | Nachher, nur GET | 31 Seitenaufrufe ohne Befund, neue Stilregeln im CSS der Seite, Fehlerprotokoll leer, 0 Skriptfehler |
+
+Offen: Die neue Seite selbst ist dort noch nicht angesehen, weil es keine Bewerbung gibt.
 
 ## Versionshinweise 0.7.1 (2026-12-26)
 

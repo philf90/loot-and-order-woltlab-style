@@ -9,11 +9,15 @@
 //   token <text>                     sucht den Text in beiden Sitzungstabellen (0 = nirgends)
 //   status <id> <status> <alter>     Status und Entscheidung (Sekunden zurück) setzen
 //   armoryNotFound <id> <stufe>      Armory-Abruf ohne Profil, Stufe des Charakters setzen
+//   avatar <id>                      Porträt des Charakters speichern (84 × 84 wie von Blizzard)
 //   row <id>                         Bewerbung
 //   jobs                             offene Hintergrundaufgaben des Pakets
+//   flood <sekunden …>               Zähler neuer Bewerbungen des lokalen Besuchers (Gast) ersetzen, je Eintrag das Alter
 //   scalar <sql>
 declare(strict_types=1);
 
+use wcf\data\object\type\ObjectTypeCache;
+use wcf\system\flood\FloodControl;
 use wcf\system\lootandorder\application\ApplicationService;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\WCF;
@@ -65,6 +69,17 @@ echo json_encode(match ($command) {
              ON DUPLICATE KEY UPDATE data = '', lastFetch = 0, status = 'notFound'",
             [(int)$args[0], TIME_NOW]
         ),
+    'avatar' => (static function () use ($args, $exec): int {
+        $image = imagecreatetruecolor(84, 84);
+        imagefill($image, 0, 0, imagecolorallocate($image, 170, 40, 30));
+        ob_start();
+        imagepng($image);
+
+        return $exec(
+            "INSERT INTO wcf1_lootandorder_application_image (applicationID, imageType, mimeType, data, time) VALUES (?, 'avatar', 'image/png', ?, ?)",
+            [(int)$args[0], ob_get_clean(), TIME_NOW]
+        );
+    })(),
     'icons' => (static function () use ($exec): int {
         $file = tempnam(sys_get_temp_dir(), 'icon');
         $image = imagecreatetruecolor(56, 56);
@@ -90,5 +105,19 @@ echo json_encode(match ($command) {
     ),
     'row' => $query("SELECT * FROM wcf1_lootandorder_application WHERE applicationID = ?", [(int)$args[0]])[0] ?? null,
     'jobs' => (int)$query("SELECT COUNT(*) c FROM wcf1_background_job WHERE job LIKE '%LootAndOrderApplicationArmory%'")[0]['c'],
+    'flood' => (static function () use ($args, $exec): int {
+        $type = ApplicationService::FLOOD_CONTROL_APPLICATION;
+        $exec(
+            "DELETE FROM wcf1_flood_control WHERE objectTypeID = ?",
+            [ObjectTypeCache::getInstance()->getObjectTypeIDByName('com.woltlab.wcf.floodControl', $type)]
+        );
+        foreach ($args as $age) {
+            foreach (['127.0.0.1', '::1'] as $ip) {
+                FloodControl::getInstance()->registerGuestContent($type, $ip, TIME_NOW - (int)$age);
+            }
+        }
+
+        return count($args);
+    })(),
     'scalar' => array_values($query($args[0])[0] ?? [null])[0],
 }), "\n";

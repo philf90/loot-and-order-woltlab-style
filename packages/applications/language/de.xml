@@ -53,7 +53,7 @@
 			<item name="wcf.lootandorder.application.status.quick.confirm.accepted"><![CDATA[Bewerbung annehmen?]]></item>
 			<item name="wcf.lootandorder.application.status.quick.confirm.rejected"><![CDATA[Bewerbung ablehnen?]]></item>
 			<item name="wcf.lootandorder.application.status.quick.message"><![CDATA[Vorbereitete Nachricht an den Bewerber senden]]></item>
-			<item name="wcf.lootandorder.application.status.quick.hint"><![CDATA[Eine eigene Nachricht kannst du unter „Aktionen“ weiter unten auf der Seite schreiben.]]></item>
+			<item name="wcf.lootandorder.application.status.quick.hint"><![CDATA[Eine eigene Nachricht kannst du unter „Aktionen“ schreiben.]]></item>
 			<item name="wcf.lootandorder.application.role.tank"><![CDATA[Tank]]></item>
 			<item name="wcf.lootandorder.application.role.healer"><![CDATA[Heiler]]></item>
 			<item name="wcf.lootandorder.application.role.damage"><![CDATA[Schaden]]></item>
@@ -101,6 +101,9 @@
 			<item name="wcf.lootandorder.application.error.emptyMessage"><![CDATA[Bitte gib eine Nachricht ein.]]></item>
 			<item name="wcf.lootandorder.application.error.messageTooLong"><![CDATA[Die Nachricht darf höchstens {#$maxLength} Zeichen lang sein.]]></item>
 			<item name="wcf.lootandorder.application.error.noAccess"><![CDATA[Hier ist keine Bewerbung für dich geöffnet. Öffne deinen persönlichen Link erneut oder melde dich auf der Seite <a href="{$applyLink}">„Bewerbung“</a> noch einmal mit Battle.net an.]]></item>
+			<item name="wcf.lootandorder.application.error.limit"><![CDATA[{if $__wcf->user->userID}Mit deinem Benutzerkonto{else}Von deinem Internetanschluss{/if} wurden in den letzten 24 Stunden bereits {#$limit} Bewerbungen abgeschickt. Die nächste ist ab dem {time time=$nextApplicationTime} möglich.]]></item>
+			<item name="wcf.lootandorder.application.error.limit.existing"><![CDATA[Hast du dich schon beworben? Dann melde dich wie gewohnt mit Battle.net an, um deine Bewerbung zu öffnen.]]></item>
+			<item name="wcf.lootandorder.application.error.limit.form"><![CDATA[Deine Bewerbung wurde nicht abgeschickt. {unsafe:$limitText} Deine Texte stehen noch im Formular, sind aber nicht gespeichert: Kopiere sie, bevor du die Seite verlässt.]]></item>
 			<item name="wcf.lootandorder.application.error.reapply"><![CDATA[Deine letzte Bewerbung wurde abgelehnt. Du kannst dich ab dem {time time=$reapplyTime} wieder bewerben.]]></item>
 			<item name="wcf.lootandorder.application.error.statusConflict"><![CDATA[Der Status wurde nicht geändert, denn die Bewerbung hat inzwischen einen anderen Stand: {$application->getStatusLabel()}{if $change !== null} ({if $change->username}{$change->username}, {/if}{time time=$change->time}){/if}. Eine Nachricht wurde nicht gesendet. <a href="{$application->getLink()}">Zur Bewerbung</a>]]></item>
 			<item name="wcf.lootandorder.application.characterExpired"><![CDATA[Charakterdaten veraltet: Sie wurden 30 Tage lang nicht über die Blizzard-API aufgefrischt und deshalb entfernt.]]></item>
@@ -134,6 +137,7 @@
 			<item name="wcf.lootandorder.application.action.review"><![CDATA[In Prüfung nehmen]]></item>
 			<item name="wcf.lootandorder.application.action.accepted"><![CDATA[Annehmen]]></item>
 			<item name="wcf.lootandorder.application.action.rejected"><![CDATA[Ablehnen]]></item>
+			<item name="wcf.lootandorder.application.action.delete"><![CDATA[Löschen]]></item>
 			<item name="wcf.lootandorder.application.action.sendMessage"><![CDATA[Nachricht an den Bewerber senden]]></item>
 			<item name="wcf.lootandorder.application.log"><![CDATA[Verlauf]]></item>
 			<item name="wcf.lootandorder.application.log.created"><![CDATA[Bewerbung eingegangen]]></item>
