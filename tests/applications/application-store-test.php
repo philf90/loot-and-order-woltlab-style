@@ -336,6 +336,17 @@ try {
     $check($flood(10, 20, $day) === 0 && $flood(10, 20, $day - 1) === $minute(TIME_NOW + 1), 'limit: free after exactly 24 hours');
     $check($flood(10, 20, 30, 40, 50) === $minute(TIME_NOW - 30 + $day), 'limit: five: the third newest counts');
     $check($flood(10, 10, 10, 10) === $minute(TIME_NOW - 10 + $day), 'limit: several in the same second');
+    $check(ApplicationService::getNextReplyTime() === 0, 'reply limit: applications do not count as replies');
+    foreach ([10, 20, 30, 40, 3600] as $age) {
+        if (WCF::getUser()->userID) {
+            FloodControl::getInstance()->registerUserContent(ApplicationService::FLOOD_CONTROL_REPLY, WCF::getUser()->userID, TIME_NOW - $age);
+        } else {
+            FloodControl::getInstance()->registerGuestContent(ApplicationService::FLOOD_CONTROL_REPLY, UserUtil::getIpAddress(), TIME_NOW - $age);
+        }
+    }
+    $check(ApplicationService::getNextReplyTime() === 0, 'reply limit: free after exactly one hour');
+    FloodControl::getInstance()->registerContent(ApplicationService::FLOOD_CONTROL_REPLY);
+    $check(ApplicationService::getNextReplyTime() === $minute(TIME_NOW - 40 + 3600), 'reply limit: one hour after the oldest of five');
 } finally {
     $db->rollBackTransaction();
     // vorgemerkte Zwischenspeicher der zurückgerollten Testbenutzer verwerfen; der Core schriebe sie sonst am Ende

@@ -9,7 +9,7 @@ use wcf\action\LootAndOrderApplicationWithdrawAction;
 use wcf\data\lootandorder\application\Application;
 use wcf\data\lootandorder\application\message\ApplicationMessageList;
 use wcf\system\exception\IllegalLinkException;
-use wcf\system\exception\NamedUserException;
+use wcf\system\exception\UserInputException;
 use wcf\system\flood\FloodControl;
 use wcf\system\form\builder\field\CaptchaFormField;
 use wcf\system\form\builder\field\MultilineTextFormField;
@@ -19,12 +19,12 @@ use wcf\system\lootandorder\application\ApplicationRules;
 use wcf\system\lootandorder\application\ApplicationService;
 use wcf\system\request\LinkHandler;
 use wcf\system\WCF;
-use wcf\util\HtmlString;
 use wcf\util\StringUtil;
 
 /**
  * Statusseite des Bewerbers (docs/application-concept.md §6.2): eigene Angaben, Status, Armory des Charakters (E17, ab
- * 0.2.0), Nachrichten der Gilde; Antwort (Klartext, Captcha für Gäste, Flood Control) und Zurückziehen. Nach der
+ * 0.2.0), Nachrichten der Gilde; Antwort (Klartext, Captcha für Gäste, höchstens
+ * ApplicationService::FLOOD_LIMIT_REPLY je Stunde) und Zurückziehen. Nach der
  * Annahme die Übernahme ins Benutzerkonto (E13, LootAndOrderApplicationClaimAction). Interne Kommentare der Gilde werden
  * hier nie geladen.
  *
@@ -37,11 +37,6 @@ use wcf\util\StringUtil;
  */
 class LootAndOrderApplicationStatusForm extends AbstractFormBuilderForm
 {
-    /**
-     * höchstens so viele Antworten je Stunde (je IP bzw. Benutzer)
-     */
-    public const FLOOD_LIMIT = 5;
-
     public Application $application;
 
     #[\Override]
@@ -87,14 +82,18 @@ class LootAndOrderApplicationStatusForm extends AbstractFormBuilderForm
     #[\Override]
     public function validate()
     {
-        $requests = FloodControl::getInstance()->countContent(
-            ApplicationService::FLOOD_CONTROL_REPLY,
-            new \DateInterval('PT1H')
-        );
-        if ($requests['count'] >= self::FLOOD_LIMIT) {
-            throw new NamedUserException(HtmlString::fromSafeHtml(
-                WCF::getLanguage()->getDynamicVariable('wcf.page.error.flood')
-            ));
+        // Meldung im Formular statt Fehlerseite, damit der Text erhalten bleibt (ab 0.8.3)
+        $nextReplyTime = ApplicationService::getNextReplyTime();
+        if ($nextReplyTime !== 0) {
+            $this->form->errorMessage('wcf.lootandorder.application.error.replyLimit.form', [
+                'limitText' => WCF::getLanguage()->getDynamicVariable('wcf.lootandorder.application.error.replyLimit', [
+                    'limit' => ApplicationService::FLOOD_LIMIT_REPLY,
+                    'nextReplyTime' => $nextReplyTime,
+                ]),
+            ]);
+            $this->form->invalid();
+
+            throw new UserInputException($this->form->getPrefixedId());
         }
 
         parent::validate();
@@ -117,7 +116,8 @@ class LootAndOrderApplicationStatusForm extends AbstractFormBuilderForm
     #[\Override]
     protected function setFormAction()
     {
-        $this->form->action($this->getStatusLink($this->application));
+        // Die Seite ist lang: Fehler stehen beim Antwortfeld, nicht am Seitenanfang
+        $this->form->action($this->getStatusLink($this->application) . '#reply');
     }
 
     #[\Override]
@@ -140,6 +140,9 @@ class LootAndOrderApplicationStatusForm extends AbstractFormBuilderForm
             'application' => $this->application,
             'messages' => $messageList->getObjects(),
             'issuedLink' => $issuedLink,
+            // Grenze erreicht: Hinweis statt Antwortfeld; nach dem Absenden bleibt das Feld mit dem Text stehen (ab 0.8.3)
+            'nextReplyTime' => $_SERVER['REQUEST_METHOD'] === 'POST' ? 0 : ApplicationService::getNextReplyTime(),
+            'limit' => ApplicationService::FLOOD_LIMIT_REPLY,
             // Wartezeit nach dem Zurückziehen einer abgelehnten Bewerbung (F4, ab 0.4.0)
             'reapplyTime' => $this->application->getReapplyTime(),
             'withdrawAction' => LinkHandler::getInstance()->getControllerLink(LootAndOrderApplicationWithdrawAction::class),

@@ -5,8 +5,10 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 2026-12-10: „Ja, Stufe 1 nach diesem Konzept umsetzen.“ Quelle `packages/applications/`, Build
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
-Stand: **0.8.2 (Porträt neben dem Armory-Titel) gebaut, lokal getestet und auf der Testinstanz
-installiert, vom Inhaber abgenommen (2026-12-27).** Davor: **0.8.1 (Hinweis auf die Grenze von 3 Bewerbungen in 24 Stunden) gebaut, lokal getestet und auf der Testinstanz
+Stand: **0.8.3 (Hinweis auf die Grenze von 5 Antworten je Stunde) gebaut, lokal getestet und auf der Testinstanz
+installiert, vom Inhaber abgenommen (2026-12-27).** Davor: **0.8.2 (Porträt neben dem Armory-Titel) gebaut, lokal getestet und auf der Testinstanz
+installiert, vom Inhaber abgenommen, veröffentlicht (PR #75, Tag `applications-v0.8.2`) und auf der Zielseite installiert
+(2026-12-27).** Davor: **0.8.1 (Hinweis auf die Grenze von 3 Bewerbungen in 24 Stunden) gebaut, lokal getestet und auf der Testinstanz
 installiert (2026-12-27).** Davor: **0.8.0 (Bearbeitungsseite: eine Spalte, Aktionen als Knopfzeile) gebaut und lokal getestet (2026-12-27, Abschnitt
 „Versionshinweise 0.8.0“) und auf der Testinstanz installiert.** Davor: **0.7.1 (Battle.net-Logo auf dem Anmeldeknopf) gebaut und lokal getestet (2026-12-26).** Davor: **0.7.0 (gemeinsamer Anmeldebaustein, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt
 „Versionshinweise 0.7.0“).** Davor: **0.6.0 (Etappe 8: Bewerbungsliste als Karten auf dem Handy) lokal getestet und auf der Testinstanz installiert
@@ -335,6 +337,35 @@ verschickt, von mir nicht ausgelöst). Stand 08:26 UTC: Eintrag 4 „Versand erf
 Inhaber hat die Ankunft bestätigt („Jetzt kam die Mail an“). Die Verzögerung kam daher, dass die Warteschlange erst bei
 einem Seitenaufruf läuft (`BootstrapFrontend`: etwa jeder zehnte Aufruf oder erzwungen in der erzeugenden Sitzung).
 
+## Versionshinweise 0.8.3 (2026-12-27)
+
+Fortsetzung von 0.8.1 für die Statusseite. Freigabe des Inhabers am 2026-12-27: „Hinweis mit Uhrzeit auch für Antworten der Bewerber
+umsetzen“. Die Grenze bleibt: 5 Antworten je Stunde je Internetanschluss oder Benutzerkonto.
+
+- **Grenze erreicht:** Statt des Antwortfelds steht dort ein Hinweis mit dem Zeitpunkt der nächsten möglichen Antwort, auf die volle Minute
+  aufgerundet. Er erscheint gleich nach der fünften Antwort.
+- **Grenze erst beim Schreiben erreicht** (zweiter Tab, gemeinsamer Anschluss): Meldung im Formular statt der allgemeinen Fehlerseite, der Text
+  bleibt stehen.
+- **Sprungziel:** Nach dem Absenden öffnet sich die Seite beim Antwortfeld, auch bei anderen Eingabefehlern. Vorher stand man am Anfang der langen
+  Seite und sah die Meldung nicht. `scroll-margin-top` hält die Überschrift unter der festen Kopfleiste frei.
+- `ApplicationService`: eine gemeinsame Berechnung für beide Grenzen (`getNextApplicationTime()`, `getNextReplyTime()`).
+- Paket 59 949 Byte, SHA-256 `80a21962fd0e0f9e9419224251d07537799edee160027788fce299f779226f7e`.
+- Tests (lokal, Core 6.2.9): `e2e-local.cjs` 66 (vorher 59), `application-store-test.php` 73 (vorher 70), `privacy` grün. Update 0.8.2 → 0.8.3
+  ohne Seitenfehler. Von Hand: deutsche und englische Texte für Gast und Benutzer, Sprungziele bei 768 und 1440 px.
+
+### 0.8.3 auf der Testinstanz (2026-12-27)
+
+Freigabe des Inhabers: „Ja, 0.8.3 auf der Testinstanz installieren“. CI zu Commit `6587446`: 23 von 23 Tests grün, Archiv byte-gleich mit dem
+CI-Build. Konto `claude_test`, `LO_POST_GAP_MS=20000`.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 10:21:11 | Vorher, nur GET | Bewerbungen 0.8.2, keine Bewerbung, Fehlerprotokoll leer |
+| 10:29:55–10:31:54 | Update Paket 19: 0.8.2 → 0.8.3 | `step=success`, 0 Seitenfehler |
+| 10:32:12–10:33:02 | Nachher, nur GET | 31 Seitenaufrufe ohne Befund, neue Stilregeln im CSS, Fehlerprotokoll leer, 0 Skriptfehler |
+
+Abgenommen vom Inhaber am 2026-12-27: „Alles gepasst, 0.8.3 abgenommen, PR mergen und auf Zielseite installieren“.
+
 ## Versionshinweise 0.8.2 (2026-12-27)
 
 Fund des Inhabers am iPhone mit einer echten Bewerbung auf der Testinstanz („Am Armory ist oben links ein Icon. Was soll das sein?“).
@@ -363,6 +394,20 @@ Abgenommen vom Inhaber am 2026-12-27 nach Prüfung am iPhone (Porträt auf der S
 Gilde an den Bewerber): „Hat alles gepasst. Abgenommen. PR öffnen, bei Grün mergen und danach auf der Zielseite installieren“. Das
 gilt für 0.8.0 bis 0.8.2.
 
+### 0.8.2 auf der Zielseite (2026-12-27)
+
+Veröffentlicht mit PR #75 (Merge `47d91be`, Release-Commit `bb7acbb`); 0.8.0 und 0.8.1 werden nicht einzeln veröffentlicht. Installiert wurde das
+Archiv aus `releases/applications/0.8.2/` (SHA-256 wie getestet). Konto `lao_bot`, `LO_POST_GAP_MS=20000`.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 10:02:48 | Vorher, nur GET | Bewerbungen 0.7.1, Roster 0.26.1, keine Bewerbung; im Fehlerprotokoll nur der bekannte Eintrag vom 2026-12-24 |
+| 10:03:04–10:05:03 | Update Paket 14: 0.7.1 → 0.8.2 | `step=success`, alle POST 200, 0 Seitenfehler |
+| 10:05:24–10:06:18 | Nachher, nur GET | 31 Seitenaufrufe ohne Befund, neue Stilregeln im CSS, kein neuer Eintrag im Fehlerprotokoll, 0 Skriptfehler |
+
+Die Bearbeitungsseite ist auf der Zielseite nicht mit einer Bewerbung geprüft, weil es dort keine gibt. Die Seitenaufrufe der Nachprüfung können
+um 10:05 und 10:06 Uhr UTC zusätzliche Cronjob-Läufe ausgelöst haben.
+
 ## Versionshinweise 0.8.1 (2026-12-27)
 
 Anlass: Der Inhaber stieß auf der Testinstanz beim Absenden auf „Sie haben zu viele Aktionen dieser Art ausgeführt“ (Testbewerbungen vom
@@ -374,7 +419,7 @@ Internetanschluss (IPv4-Adresse bzw. IPv6-Netz /64, Core) oder Benutzerkonto.
   bekommt darüber wie bisher einen neuen Link.
 - **Grenze erst während des Ausfüllens erreicht:** Meldung im Formular statt Fehlerseite; Texte und Auswahl bleiben stehen. Der
   irreführende Kasten „Anmeldung“ der Fehlerseite entfällt.
-- **Nicht geändert:** Antworten auf der Statusseite (höchstens 5 je Stunde) nutzen weiter die allgemeine Meldung des Core.
+- **Nicht geändert:** Antworten auf der Statusseite (höchstens 5 je Stunde) nutzen weiter die allgemeine Meldung des Core (geändert in 0.8.3).
 - Paket 59 395 Byte, SHA-256 `75c1a7031870ec81c25b0cdfed381831fd40c58264ed0d0202b2f25fdd300b40`.
 - Tests (lokal, Core 6.2.9): `application-store-test.php` 70 (vorher 65), `e2e-local.cjs` 57 (vorher 49), `privacy` grün. Update 0.8.0 →
   0.8.1 ohne Seitenfehler. Von Hand: angemeldeter Benutzer und englische Fassung.

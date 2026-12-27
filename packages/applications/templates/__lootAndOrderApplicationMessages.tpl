@@ -1,4 +1,4 @@
-<section class="section" id="messages">
+<section class="section lootAndOrderApplicationMessages" id="messages">
 	<header class="sectionHeader">
 		<h2 class="sectionTitle">{lang}wcf.lootandorder.application.messages{/lang} <span class="badge">{#$messages|count}</span></h2>
 		<p class="sectionDescription">{if $showMessageAuthor}{lang}wcf.lootandorder.application.messages.description{/lang}{else}{lang}wcf.lootandorder.application.messages.description.applicant{/lang}{/if}</p>

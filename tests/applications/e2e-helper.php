@@ -13,6 +13,7 @@
 //   row <id>                         Bewerbung
 //   jobs                             offene Hintergrundaufgaben des Pakets
 //   flood <sekunden …>               Zähler neuer Bewerbungen des lokalen Besuchers (Gast) ersetzen, je Eintrag das Alter
+//   floodReply <sekunden …>          ebenso für Antworten auf der Statusseite
 //   scalar <sql>
 declare(strict_types=1);
 
@@ -105,8 +106,8 @@ echo json_encode(match ($command) {
     ),
     'row' => $query("SELECT * FROM wcf1_lootandorder_application WHERE applicationID = ?", [(int)$args[0]])[0] ?? null,
     'jobs' => (int)$query("SELECT COUNT(*) c FROM wcf1_background_job WHERE job LIKE '%LootAndOrderApplicationArmory%'")[0]['c'],
-    'flood' => (static function () use ($args, $exec): int {
-        $type = ApplicationService::FLOOD_CONTROL_APPLICATION;
+    'flood', 'floodReply' => (static function () use ($args, $exec, $command): int {
+        $type = $command === 'flood' ? ApplicationService::FLOOD_CONTROL_APPLICATION : ApplicationService::FLOOD_CONTROL_REPLY;
         $exec(
             "DELETE FROM wcf1_flood_control WHERE objectTypeID = ?",
             [ObjectTypeCache::getInstance()->getObjectTypeIDByName('com.woltlab.wcf.floodControl', $type)]

@@ -28,6 +28,11 @@ final class ApplicationService
      */
     public const FLOOD_LIMIT = 3;
 
+    /**
+     * Höchstzahl der Antworten je Stunde je Internetanschluss (Gäste) bzw. Benutzerkonto.
+     */
+    public const FLOOD_LIMIT_REPLY = 5;
+
     public const FLOOD_CONTROL_REPLY = 'de.pf90.lootandorder.application.reply';
 
     /**
@@ -54,19 +59,32 @@ final class ApplicationService
      */
     public static function getNextApplicationTime(): int
     {
+        return self::getNextTime(self::FLOOD_CONTROL_APPLICATION, self::FLOOD_LIMIT, 86400);
+    }
+
+    /**
+     * Wie getNextApplicationTime() für Antworten auf der Statusseite (ab 0.8.3).
+     */
+    public static function getNextReplyTime(): int
+    {
+        return self::getNextTime(self::FLOOD_CONTROL_REPLY, self::FLOOD_LIMIT_REPLY, 3600);
+    }
+
+    private static function getNextTime(string $objectType, int $limit, int $seconds): int
+    {
         $time = \TIME_NOW;
         while (true) {
             $requests = FloodControl::getInstance()->countContent(
-                self::FLOOD_CONTROL_APPLICATION,
-                new \DateInterval('PT24H'),
+                $objectType,
+                new \DateInterval("PT{$seconds}S"),
                 $time
             );
-            if ($requests['count'] < self::FLOOD_LIMIT) {
+            if ($requests['count'] < $limit) {
                 break;
             }
 
-            // dann zählt die älteste Bewerbung des Zeitraums nicht mehr mit
-            $time = (int)$requests['earliestTime'] + 86400;
+            // dann zählt der älteste Eintrag des Zeitraums nicht mehr mit
+            $time = (int)$requests['earliestTime'] + $seconds;
         }
 
         return $time === \TIME_NOW ? 0 : (int)\ceil($time / 60) * 60;
