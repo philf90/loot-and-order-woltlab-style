@@ -98,3 +98,16 @@ Voraussetzung, die in beiden Richtungen steht. Verwendet von `tests/roster/talen
 | `talent-tree-index.json` | `/data/wow/talent-tree/` |
 | `talent-tree-NNN.json` | `/data/wow/talent-tree/{Baum}/playable-specialization/NNN` |
 | `media-spell-20060.json` | `/data/wow/media/spell/20060` |
+
+Quests und Dungeon-Siege (Roster 0.28.0): echte Antworten vom 2026-12-27. Die Charakterantworten sind bereinigt wie die Armory
+(Name `M01`, Slug `m01-surname`, ID ab 900001), die Zeitpunkte der Statistik um einen festen Betrag verschoben. Von der Statistik
+bleiben nur die Kategorie 14807 und zwei Werte der Kategorie 130. Bei den Quests (Spieldaten) fehlen `_links`, `description`,
+`requirements` und `rewards`. m03 ist hier ein anderer Charakter als in den Armory-Dateien (dort Klasse 5, hier 11). m03 und m07
+haben 870 und 5726 gemeinsam. Verwendet von `tests/roster/activity-data-test.php`, `guild-hall-test.php` und
+`scripts/testenv/seed-guild-hall.php`.
+
+| Datei | Abruf |
+|---|---|
+| `armory-quests-mNN.json` | `/profile/wow/character/{slug}/quests` (24, 8 und 11 offene Quests, Namen englisch) |
+| `armory-achievements_statistics-mNN.json` | `…/achievements/statistics` (13, 1 und 0 Siege) |
+| `quests-de.json` | `/data/wow/quest/{id}` für 99 Quests, gesammelt als `{"quests": [...]}`, nach ID sortiert |

@@ -23,6 +23,7 @@ use wcf\util\JSON;
  * 2. Unterseiten gleichzeitig (BlizzardApiClient::CHARACTER_RESOURCES).
  * 3. Bilder lokal speichern: Avatar und Ganzkörperbild (zugeschnitten, ArmoryImageProcessor) höchstens einmal am Tag,
  *    Item-Symbole einmal je Medien-ID. Der Browser lädt dadurch keine Bilder von Blizzard-Servern.
+ * 4. Ab 0.28.0 nach einem neuen Login: offene Quests und Dungeon-Siege (CharacterActivity).
  * Schlägt ein Abruf fehl, bleibt der letzte gespeicherte Stand sichtbar (mit Hinweis).
  *
  * 30-Tage-Regel (wie die Charakterdaten, docs/guild-plugins-evaluation.md §2.6): deleteExpired() löscht Daten und
@@ -82,6 +83,11 @@ final class CharacterArmory
      * Text der letzten BlizzardApiException in refresh() (nur Methode, URL ohne Query, HTTP-Status), sonst null.
      */
     public ?string $lastError = null;
+
+    /**
+     * Fehler beim Abruf der Quests und Siege im letzten refresh(), sonst null (ab 0.28.0). Die Armory ist davon unberührt.
+     */
+    public ?string $activityError = null;
 
     /**
      * SQL-Ausdruck mit zwei Platzhaltern (WCF_N, Charakter-ID), höchstens 64 Zeichen lang.
@@ -179,7 +185,7 @@ final class CharacterArmory
      */
     public function refresh(Character $character, int $time, ?int $lastAttempt = null): string
     {
-        $this->lastError = null;
+        $this->lastError = $this->activityError = null;
         if (!self::lock($character->characterID)) {
             return self::STATUS_BUSY;
         }
@@ -293,8 +299,25 @@ final class CharacterArmory
         ]);
         self::storeProfessions($character->characterID, $data['professions'], $time);
         self::storeRecipes($character->characterID, ArmoryData::knownRecipes($responses['professions'] ?? null), $time);
+        $this->refreshActivity($client, $character, $locale, $time);
 
         return self::STATUS_OK;
+    }
+
+    /**
+     * Offene Quests und Dungeon-Siege (ab 0.28.0). Der Armory-Stand ist hier schon gespeichert; ein Fehler steht nur im
+     * Status (`activityError`), eine Drosselung beendet den Lauf beim nächsten Charakter.
+     */
+    private function refreshActivity(BlizzardApiClient $client, Character $character, string $locale, int $time): void
+    {
+        try {
+            $this->activityError = CharacterActivity::refresh($client, $character, $locale, $time);
+        } catch (BlizzardApiException $e) {
+            $this->activityError = $e->getMessage();
+        } catch (\Throwable $e) {
+            \wcf\functions\exception\logThrowable($e);
+            $this->activityError = $e::class;
+        }
     }
 
     /**
@@ -407,6 +430,7 @@ final class CharacterArmory
             $statement->execute([$before]);
             $count += $statement->getAffectedRows();
         }
+        CharacterActivity::deleteExpired($before);
 
         return $count;
     }

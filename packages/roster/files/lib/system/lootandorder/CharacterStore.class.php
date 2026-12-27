@@ -454,8 +454,8 @@ final class CharacterStore
                 $statement->execute($conditions->getParameters());
             }
 
-            // Besitznachweis hat Vorrang: Zuordnung übernehmen; Main-Kennzeichen, Spezialisierung und Rolle nur beim
-            // selben Benutzer behalten. Reihenfolge der Zuweisungen ist wichtig (die IF vergleichen noch den alten
+            // Besitznachweis hat Vorrang: Zuordnung übernehmen; Main-Kennzeichen, Spezialisierung, Rolle und
+            // ausgeblendete Quests nur beim selben Benutzer behalten. Reihenfolge der Zuweisungen ist wichtig (die IF vergleichen noch den alten
             // userID-Wert).
             $sql = "INSERT INTO wcf1_lootandorder_character_to_user
                                 (characterID, userID, verification, isMain, time)
@@ -464,6 +464,7 @@ final class CharacterStore
                                 isMain = IF(userID = VALUES(userID), isMain, 0),
                                 specializationID = IF(userID = VALUES(userID), specializationID, NULL),
                                 role = IF(userID = VALUES(userID), role, NULL),
+                                hideQuests = IF(userID = VALUES(userID), hideQuests, 0),
                                 time = IF(userID = VALUES(userID), time, VALUES(time)),
                                 userID = VALUES(userID),
                                 verification = VALUES(verification),

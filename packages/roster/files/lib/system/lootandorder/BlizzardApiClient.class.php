@@ -55,6 +55,15 @@ final class BlizzardApiClient
         'mounts' => 'collections/mounts',
     ];
 
+    /**
+     * Unterseiten für offene Quests und Dungeon-Siege (CharacterActivity, geprüft 2026-12-27 an 7 Charakteren: je HTTP 200);
+     * getrennt von CHARACTER_RESOURCES, weil sie nur nach einem neuen Login nötig sind. Seit 0.28.0.
+     */
+    public const ACTIVITY_RESOURCES = [
+        'quests' => 'quests',
+        'bossKills' => 'achievements/statistics',
+    ];
+
     private ClientInterface $httpClient;
 
     /**
@@ -185,6 +194,55 @@ final class BlizzardApiClient
         }
 
         return $this->requestMany($requests);
+    }
+
+    /**
+     * Wie getCharacterResources() für ACTIVITY_RESOURCES, mit den Fehlern je Unterseite in `$errors`. Seit 0.28.0.
+     *
+     * @param list<string> $keys Schlüssel aus ACTIVITY_RESOURCES
+     * @param ?array<string, BlizzardApiException> $errors siehe requestMany()
+     * @param-out array<array-key, BlizzardApiException> $errors
+     * @return array<string, ?array>
+     */
+    public function getCharacterActivity(string $slug, array $keys, string $locale, ?array &$errors): array
+    {
+        $token = $this->getAppToken();
+        $requests = [];
+        foreach ($keys as $key) {
+            $requests[$key] = $this->buildGet(
+                '/profile/wow/character/' . \rawurlencode($slug) . '/' . self::ACTIVITY_RESOURCES[$key],
+                self::getProfileNamespace(),
+                $token,
+                $locale
+            );
+        }
+
+        return $this->requestMany($requests, $errors);
+    }
+
+    /**
+     * Mehrere Quests gleichzeitig (`/data/wow/quest/{id}`, statischer Namespace, in der angegebenen Sprache; Felder geprüft
+     * 2026-12-27 an 99 Antworten, docs/blizzard-api-forever.md); null je Quest bei 404. Seit 0.28.0.
+     *
+     * @param list<int> $questIDs
+     * @param ?array<int, BlizzardApiException> $errors siehe requestMany()
+     * @param-out array<array-key, BlizzardApiException> $errors
+     * @return array<int, ?array>
+     */
+    public function getQuests(array $questIDs, string $locale, ?array &$errors): array
+    {
+        $token = $this->getAppToken();
+        $requests = [];
+        foreach ($questIDs as $questID) {
+            $requests[(int)$questID] = $this->buildGet(
+                '/data/wow/quest/' . (int)$questID,
+                self::getStaticNamespace(),
+                $token,
+                $locale
+            );
+        }
+
+        return $this->requestMany($requests, $errors);
     }
 
     /**

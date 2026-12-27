@@ -83,6 +83,7 @@ final class OfficerAssignment
                                 isMain = IF(userID = VALUES(userID), isMain, 0),
                                 specializationID = IF(userID = VALUES(userID), specializationID, NULL),
                                 role = IF(userID = VALUES(userID), role, NULL),
+                                hideQuests = IF(userID = VALUES(userID), hideQuests, 0),
                                 time = IF(userID = VALUES(userID), time, VALUES(time)),
                                 assignedBy = IF(userID = VALUES(userID), assignedBy, VALUES(assignedBy)),
                                 userID = VALUES(userID)";

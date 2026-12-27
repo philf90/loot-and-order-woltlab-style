@@ -100,6 +100,10 @@ final class ArmoryRefresh
                 $counts['checked']++;
                 if ($status === CharacterArmory::STATUS_OK) {
                     $counts['updated']++;
+                    // ab 0.28.0: Quests und Siege; der Armory-Stand ist gespeichert, das Ergebnis bleibt „ok“
+                    if ($message === '') {
+                        $message = (string)$armory->activityError;
+                    }
                 } elseif ($status === CharacterArmory::STATUS_NOT_FOUND || $status === CharacterArmory::STATUS_ID_MISMATCH) {
                     $counts['notFound']++;
                 } elseif ($status === CharacterArmory::STATUS_NOT_CONFIGURED) {

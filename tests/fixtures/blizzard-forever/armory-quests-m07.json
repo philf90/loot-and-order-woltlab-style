@@ -1,0 +1,98 @@
+{
+ "_links": {
+  "self": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m07-surname/quests?namespace=profile-forever-eu"
+  }
+ },
+ "character": {
+  "id": 900007,
+  "key": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m07-surname?namespace=profile-forever-eu"
+  },
+  "name": "M07",
+  "slug": "m07-surname",
+  "surname": "Surname"
+ },
+ "completed": {
+  "href": "https://eu.api.blizzard.com/profile/wow/character/m07-surname/quests/completed?namespace=profile-forever-eu"
+ },
+ "in_progress": [
+  {
+   "id": 773,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/773?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Rite of Wisdom"
+  },
+  {
+   "id": 870,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/870?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "The Forgotten Pools"
+  },
+  {
+   "id": 745,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/745?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Sharing the Land"
+  },
+  {
+   "id": 749,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/749?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "The Ravaged Caravan"
+  },
+  {
+   "id": 756,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/756?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Thunderhorn Totem"
+  },
+  {
+   "id": 5761,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/5761?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Slaying the Beast"
+  },
+  {
+   "id": 76156,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/76156?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Stalk With The Earthmother"
+  },
+  {
+   "id": 5726,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/5726?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Hidden Enemies"
+  },
+  {
+   "id": 5723,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/5723?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Testing an Enemy's Strength"
+  },
+  {
+   "id": 5722,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/5722?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Searching for the Lost Satchel"
+  },
+  {
+   "id": 99080,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/99080?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Drive Them Out"
+  }
+ ]
+}

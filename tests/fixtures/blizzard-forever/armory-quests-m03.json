@@ -1,0 +1,77 @@
+{
+ "_links": {
+  "self": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m03-surname/quests?namespace=profile-forever-eu"
+  }
+ },
+ "character": {
+  "id": 900003,
+  "key": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m03-surname?namespace=profile-forever-eu"
+  },
+  "name": "M03",
+  "slug": "m03-surname",
+  "surname": "Surname"
+ },
+ "completed": {
+  "href": "https://eu.api.blizzard.com/profile/wow/character/m03-surname/quests/completed?namespace=profile-forever-eu"
+ },
+ "in_progress": [
+  {
+   "id": 819,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/819?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Chen's Empty Keg"
+  },
+  {
+   "id": 844,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/844?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Plainstrider Menace"
+  },
+  {
+   "id": 848,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/848?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Fungal Spores"
+  },
+  {
+   "id": 870,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/870?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "The Forgotten Pools"
+  },
+  {
+   "id": 871,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/871?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Disrupt the Attacks"
+  },
+  {
+   "id": 869,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/869?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Raptor Thieves"
+  },
+  {
+   "id": 1492,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/1492?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Wharfmaster Dizzywig"
+  },
+  {
+   "id": 5726,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/5726?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Hidden Enemies"
+  }
+ ]
+}

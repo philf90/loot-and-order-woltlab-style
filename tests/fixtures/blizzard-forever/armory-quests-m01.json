@@ -1,0 +1,189 @@
+{
+ "_links": {
+  "self": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m01-surname/quests?namespace=profile-forever-eu"
+  }
+ },
+ "character": {
+  "id": 900001,
+  "key": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m01-surname?namespace=profile-forever-eu"
+  },
+  "name": "M01",
+  "slug": "m01-surname",
+  "surname": "Surname"
+ },
+ "completed": {
+  "href": "https://eu.api.blizzard.com/profile/wow/character/m01-surname/quests/completed?namespace=profile-forever-eu"
+ },
+ "in_progress": [
+  {
+   "id": 2601,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/2601?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "The Basilisk's Bite"
+  },
+  {
+   "id": 2581,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/2581?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Snickerfang Jowls"
+  },
+  {
+   "id": 2603,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/2603?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Vulture's Vigor"
+  },
+  {
+   "id": 626,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/626?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Cortello's Riddle"
+  },
+  {
+   "id": 736,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/736?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "The Star, the Hand and the Heart"
+  },
+  {
+   "id": 2583,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/2583?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "A Boar's Vitality"
+  },
+  {
+   "id": 2585,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/2585?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "The Decisive Striker"
+  },
+  {
+   "id": 1446,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/1446?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Jammal'an the Prophet"
+  },
+  {
+   "id": 4120,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/4120?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "The Strength of Corruption"
+  },
+  {
+   "id": 93464,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/93464?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "The Visiting Mage"
+  },
+  {
+   "id": 2936,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/2936?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "The Spider God"
+  },
+  {
+   "id": 3568,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/3568?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Seeping Corruption"
+  },
+  {
+   "id": 3447,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/3447?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Secret of the Circle"
+  },
+  {
+   "id": 3446,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/3446?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Into the Depths"
+  },
+  {
+   "id": 4502,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/4502?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Volcanic Activity"
+  },
+  {
+   "id": 4289,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/4289?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "The Apes of Un'Goro"
+  },
+  {
+   "id": 3908,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/3908?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "It's a Secret to Everybody"
+  },
+  {
+   "id": 4292,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/4292?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "The Bait for Lar'korwi"
+  },
+  {
+   "id": 87492,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/87492?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Uncanny Crystal"
+  },
+  {
+   "id": 91735,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/91735?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Remote Contact"
+  },
+  {
+   "id": 95982,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/95982?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Not My Circus"
+  },
+  {
+   "id": 95327,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/95327?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "All's Well That Ends Well"
+  },
+  {
+   "id": 94309,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/94309?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "Craftsman's Writ: Star Belt"
+  },
+  {
+   "id": 99187,
+   "key": {
+    "href": "https://eu.api.blizzard.com/data/wow/quest/99187?namespace=static-1.60.1_70399-forever-eu"
+   },
+   "name": "The Reliquary of Tyr"
+  }
+ ]
+}

@@ -1,0 +1,1240 @@
+{
+ "quests": [
+  {
+   "category": {
+    "id": 263,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/category/263?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Druide"
+   },
+   "id": 30,
+   "title": "Prüfung des Seelöwen"
+  },
+  {
+   "area": {
+    "id": 331,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/331?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Ashenvale"
+   },
+   "id": 216,
+   "title": "Hart auf hart"
+  },
+  {
+   "area": {
+    "id": 1638,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/1638?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Thunder Bluff"
+   },
+   "id": 264,
+   "title": "Bis dass der Tod uns scheidet"
+  },
+  {
+   "area": {
+    "id": 267,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/267?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Vorgebirge von Hillsbrad"
+   },
+   "id": 515,
+   "title": "Elixier der Pein"
+  },
+  {
+   "area": {
+    "id": 267,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/267?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Vorgebirge von Hillsbrad"
+   },
+   "id": 532,
+   "title": "Kampf um Hillsbrad"
+  },
+  {
+   "area": {
+    "id": 33,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/33?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Schlingendorntal"
+   },
+   "id": 626,
+   "title": "Cortellos Rätsel"
+  },
+  {
+   "area": {
+    "id": 1497,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/1497?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Undercity"
+   },
+   "id": 736,
+   "title": "Der Stern, die Hand und das Herz",
+   "type": {
+    "id": 1,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/type/1?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Elite"
+   }
+  },
+  {
+   "area": {
+    "id": 215,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/215?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Mulgore"
+   },
+   "id": 745,
+   "title": "Gemeinsame Nutzung des Landes"
+  },
+  {
+   "area": {
+    "id": 215,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/215?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Mulgore"
+   },
+   "id": 749,
+   "title": "Die überfallene Karawane"
+  },
+  {
+   "area": {
+    "id": 215,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/215?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Mulgore"
+   },
+   "id": 756,
+   "title": "Thunderhorn-Totem"
+  },
+  {
+   "area": {
+    "id": 215,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/215?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Mulgore"
+   },
+   "id": 759,
+   "title": "Wildmane-Totem"
+  },
+  {
+   "area": {
+    "id": 215,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/215?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Mulgore"
+   },
+   "id": 764,
+   "title": "Die Venture Company"
+  },
+  {
+   "area": {
+    "id": 215,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/215?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Mulgore"
+   },
+   "id": 765,
+   "title": "Vorsteher Fizsprocket"
+  },
+  {
+   "area": {
+    "id": 215,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/215?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Mulgore"
+   },
+   "id": 773,
+   "title": "Ritus der Weisheit"
+  },
+  {
+   "area": {
+    "id": 17,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/17?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Brachland"
+   },
+   "id": 819,
+   "title": "Chens leeres Fässchen"
+  },
+  {
+   "area": {
+    "id": 17,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/17?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Brachland"
+   },
+   "id": 822,
+   "title": "Chens leeres Fässchen"
+  },
+  {
+   "area": {
+    "id": 14,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/14?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Durotar"
+   },
+   "id": 825,
+   "title": "Aus den Wrackteilen geborgen..."
+  },
+  {
+   "area": {
+    "id": 14,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/14?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Durotar"
+   },
+   "id": 840,
+   "title": "Freiwilliger der Horde"
+  },
+  {
+   "area": {
+    "id": 17,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/17?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Brachland"
+   },
+   "id": 844,
+   "title": "Ebenenschreiter-Bedrohung"
+  },
+  {
+   "area": {
+    "id": 17,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/17?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Brachland"
+   },
+   "id": 845,
+   "title": "Die Zhevras"
+  },
+  {
+   "area": {
+    "id": 17,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/17?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Brachland"
+   },
+   "id": 846,
+   "title": "Ganns Rache"
+  },
+  {
+   "area": {
+    "id": 17,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/17?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Brachland"
+   },
+   "id": 848,
+   "title": "Pilzsporen"
+  },
+  {
+   "area": {
+    "id": 17,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/17?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Brachland"
+   },
+   "id": 851,
+   "title": "Verog der Derwisch"
+  },
+  {
+   "area": {
+    "id": 215,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/215?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Mulgore"
+   },
+   "id": 861,
+   "title": "Der Weg der Jäger"
+  },
+  {
+   "area": {
+    "id": 17,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/17?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Brachland"
+   },
+   "id": 868,
+   "title": "Eierjagd"
+  },
+  {
+   "area": {
+    "id": 17,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/17?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Brachland"
+   },
+   "id": 869,
+   "title": "Raptorendiebe"
+  },
+  {
+   "area": {
+    "id": 17,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/17?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Brachland"
+   },
+   "id": 870,
+   "title": "Die vergessenen Teiche"
+  },
+  {
+   "area": {
+    "id": 17,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/17?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Brachland"
+   },
+   "id": 871,
+   "title": "Vereitelung der Angriffe"
+  },
+  {
+   "area": {
+    "id": 17,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/17?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Brachland"
+   },
+   "id": 875,
+   "title": "Offiziere der Harpyien"
+  },
+  {
+   "area": {
+    "id": 17,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/17?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Brachland"
+   },
+   "id": 891,
+   "title": "Die Kanonen von Northwatch"
+  },
+  {
+   "area": {
+    "id": 17,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/17?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Brachland"
+   },
+   "id": 899,
+   "title": "Von Hass zerfressen"
+  },
+  {
+   "area": {
+    "id": 718,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/718?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Die Höhlen des Wehklagens"
+   },
+   "id": 914,
+   "title": "Anführer der Giftzähne",
+   "type": {
+    "id": 81,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/type/81?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Dungeon"
+   }
+  },
+  {
+   "area": {
+    "id": 14,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/14?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Durotar"
+   },
+   "id": 924,
+   "title": "Die Dämonensaat"
+  },
+  {
+   "area": {
+    "id": 406,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/406?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Steinkrallengebirge"
+   },
+   "id": 1089,
+   "title": "Der Höhlenbau",
+   "type": {
+    "id": 1,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/type/1?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Elite"
+   }
+  },
+  {
+   "area": {
+    "id": 1638,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/1638?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Thunder Bluff"
+   },
+   "id": 1131,
+   "title": "Stahlbiss"
+  },
+  {
+   "area": {
+    "id": 1638,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/1638?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Thunder Bluff"
+   },
+   "id": 1195,
+   "title": "Die heilige Flamme"
+  },
+  {
+   "area": {
+    "id": 1497,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/1497?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Undercity"
+   },
+   "id": 1358,
+   "title": "Probe für Helbrim"
+  },
+  {
+   "area": {
+    "id": 1417,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/1417?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Versunkener Tempel"
+   },
+   "id": 1446,
+   "title": "Jammal'an der Prophet",
+   "type": {
+    "id": 81,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/type/81?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Dungeon"
+   }
+  },
+  {
+   "area": {
+    "id": 718,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/718?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Die Höhlen des Wehklagens"
+   },
+   "id": 1491,
+   "title": "Klugheitstränke",
+   "type": {
+    "id": 81,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/type/81?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Dungeon"
+   }
+  },
+  {
+   "area": {
+    "id": 17,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/17?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Brachland"
+   },
+   "id": 1492,
+   "title": "Werftmeister Dizzywig"
+  },
+  {
+   "area": {
+    "id": 4,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/4?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Verwüstete Lande"
+   },
+   "id": 2581,
+   "title": "Kicherfangunterkiefer"
+  },
+  {
+   "area": {
+    "id": 4,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/4?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Verwüstete Lande"
+   },
+   "id": 2583,
+   "title": "Lebenskraft des Ebers"
+  },
+  {
+   "area": {
+    "id": 4,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/4?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Verwüstete Lande"
+   },
+   "id": 2585,
+   "title": "Der Entscheidungsschlag"
+  },
+  {
+   "area": {
+    "id": 4,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/4?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Verwüstete Lande"
+   },
+   "id": 2601,
+   "title": "Der Biss des Basilisken"
+  },
+  {
+   "area": {
+    "id": 4,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/4?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Verwüstete Lande"
+   },
+   "id": 2603,
+   "title": "Lebensenergie des Geiers"
+  },
+  {
+   "area": {
+    "id": 1176,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/1176?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Zul'Farrak"
+   },
+   "id": 2936,
+   "title": "Der Spinnengott",
+   "type": {
+    "id": 81,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/type/81?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Dungeon"
+   }
+  },
+  {
+   "area": {
+    "id": 17,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/17?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Brachland"
+   },
+   "id": 3281,
+   "title": "Gestohlenes Silber"
+  },
+  {
+   "area": {
+    "id": 17,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/17?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Brachland"
+   },
+   "id": 3301,
+   "title": "Mura Runetotem"
+  },
+  {
+   "area": {
+    "id": 1417,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/1417?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Versunkener Tempel"
+   },
+   "id": 3446,
+   "title": "In die Tiefen",
+   "type": {
+    "id": 81,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/type/81?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Dungeon"
+   }
+  },
+  {
+   "area": {
+    "id": 1417,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/1417?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Versunkener Tempel"
+   },
+   "id": 3447,
+   "title": "Das Geheimnis des Kreises",
+   "type": {
+    "id": 81,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/type/81?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Dungeon"
+   }
+  },
+  {
+   "area": {
+    "id": 1497,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/1497?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Undercity"
+   },
+   "id": 3568,
+   "title": "Verbreitete Verderbnis"
+  },
+  {
+   "area": {
+    "id": 490,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/490?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Un'Goro-Krater"
+   },
+   "id": 3908,
+   "title": "Es ist für jeden ein Geheimnis"
+  },
+  {
+   "area": {
+    "id": 17,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/17?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Brachland"
+   },
+   "id": 3922,
+   "title": "Nugget-Patronen"
+  },
+  {
+   "area": {
+    "id": 357,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/357?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Feralas"
+   },
+   "id": 4120,
+   "title": "Die Kraft der Verderbnis"
+  },
+  {
+   "area": {
+    "id": 490,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/490?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Un'Goro-Krater"
+   },
+   "id": 4289,
+   "title": "Die Affen von Un'Goro"
+  },
+  {
+   "area": {
+    "id": 490,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/490?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Un'Goro-Krater"
+   },
+   "id": 4292,
+   "title": "Ein Köder für Lar'korwi"
+  },
+  {
+   "area": {
+    "id": 490,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/490?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Un'Goro-Krater"
+   },
+   "id": 4502,
+   "title": "Vulkanische Aktivität"
+  },
+  {
+   "area": {
+    "id": 400,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/400?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Tausend Nadeln"
+   },
+   "id": 4767,
+   "title": "Windreiter"
+  },
+  {
+   "area": {
+    "id": 17,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/17?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Brachland"
+   },
+   "id": 4921,
+   "title": "In der Schlacht vermisst"
+  },
+  {
+   "area": {
+    "id": 17,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/17?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Brachland"
+   },
+   "id": 5041,
+   "title": "Vorräte für Crossroads"
+  },
+  {
+   "area": {
+    "id": 400,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/400?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Tausend Nadeln"
+   },
+   "id": 5064,
+   "title": "Grimmtotemspionage"
+  },
+  {
+   "area": {
+    "id": 400,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/400?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Tausend Nadeln"
+   },
+   "id": 5088,
+   "title": "Arikara",
+   "type": {
+    "id": 1,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/type/1?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Elite"
+   }
+  },
+  {
+   "area": {
+    "id": 400,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/400?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Tausend Nadeln"
+   },
+   "id": 5147,
+   "title": "GESUCHT: Arnak Grimmtotem"
+  },
+  {
+   "area": {
+    "id": 2437,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/2437?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Ragefireabgrund"
+   },
+   "id": 5722,
+   "title": "Die Suche nach dem verloren gegangenen Ranzen",
+   "type": {
+    "id": 81,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/type/81?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Dungeon"
+   }
+  },
+  {
+   "area": {
+    "id": 2437,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/2437?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Ragefireabgrund"
+   },
+   "id": 5723,
+   "title": "Die Kraft des Feindes wird auf die Probe gestellt",
+   "type": {
+    "id": 81,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/type/81?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Dungeon"
+   }
+  },
+  {
+   "area": {
+    "id": 1637,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/1637?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Orgrimmar"
+   },
+   "id": 5726,
+   "title": "Verborgene Feinde"
+  },
+  {
+   "area": {
+    "id": 2437,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/2437?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Ragefireabgrund"
+   },
+   "id": 5728,
+   "title": "Verborgene Feinde",
+   "type": {
+    "id": 81,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/type/81?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Dungeon"
+   }
+  },
+  {
+   "area": {
+    "id": 2437,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/2437?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Ragefireabgrund"
+   },
+   "id": 5761,
+   "title": "Vernichtung der Bestie",
+   "type": {
+    "id": 81,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/type/81?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Dungeon"
+   }
+  },
+  {
+   "category": {
+    "id": 263,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/category/263?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Druide"
+   },
+   "id": 5922,
+   "title": "Moonglade"
+  },
+  {
+   "area": {
+    "id": 406,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/406?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Steinkrallengebirge"
+   },
+   "id": 6421,
+   "title": "Steinschlagklamm"
+  },
+  {
+   "area": {
+    "id": 331,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/331?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Ashenvale"
+   },
+   "id": 6441,
+   "title": "Satyrhörner"
+  },
+  {
+   "area": {
+    "id": 331,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/331?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Ashenvale"
+   },
+   "id": 6462,
+   "title": "Troll-Glücksbringer"
+  },
+  {
+   "area": {
+    "id": 17,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/17?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Brachland"
+   },
+   "id": 6541,
+   "title": "Meldung bei Kadrak"
+  },
+  {
+   "area": {
+    "id": 719,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/719?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Blackfathom-Tiefe"
+   },
+   "id": 6563,
+   "title": "Die Essenz von Aku'mai",
+   "type": {
+    "id": 81,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/type/81?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Dungeon"
+   }
+  },
+  {
+   "area": {
+    "id": 331,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/331?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Ashenvale"
+   },
+   "id": 6571,
+   "title": "Warsongnachschub"
+  },
+  {
+   "area": {
+    "id": 1637,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/1637?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Orgrimmar"
+   },
+   "id": 7926,
+   "title": "Der Dunkelmond-Jahrmarkt"
+  },
+  {
+   "area": {
+    "id": 3277,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/3277?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Warsongschlucht"
+   },
+   "id": 8368,
+   "title": "Schlacht der Warsongschlucht",
+   "type": {
+    "id": 41,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/type/41?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "PvP"
+   }
+  },
+  {
+   "area": {
+    "id": 215,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/215?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Mulgore"
+   },
+   "id": 76156,
+   "title": "Schleicht mit der Erdenmutter"
+  },
+  {
+   "area": {
+    "id": 17,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/17?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Brachland"
+   },
+   "id": 79007,
+   "title": "... und diese Notiz, die Ihr gefunden habt."
+  },
+  {
+   "area": {
+    "id": 490,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/490?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Un'Goro-Krater"
+   },
+   "id": 87492,
+   "title": "Unheimlicher Kristall"
+  },
+  {
+   "area": {
+    "id": 16,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/16?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Azshara"
+   },
+   "id": 91735,
+   "title": "Entfernter Kontakt"
+  },
+  {
+   "area": {
+    "id": 8,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/8?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Sümpfe des Elends"
+   },
+   "id": 93464,
+   "title": "Magier auf Besuch"
+  },
+  {
+   "area": {
+    "id": 16941,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/16941?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Handwerk"
+   },
+   "id": 94309,
+   "title": "Handwerksverfügung: Sternengürtel"
+  },
+  {
+   "area": {
+    "id": 16591,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/16591?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Flusslande"
+   },
+   "id": 95327,
+   "title": "Ende gut, alles gut"
+  },
+  {
+   "area": {
+    "id": 16732,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/16732?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Ausgrabungsstätte: Sumpfland"
+   },
+   "id": 95697,
+   "title": "Geschmackswandel",
+   "type": {
+    "id": 81,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/type/81?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Dungeon"
+   }
+  },
+  {
+   "area": {
+    "id": 16591,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/16591?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Flusslande"
+   },
+   "id": 95982,
+   "title": "Sind wir hier im Zirkus?"
+  },
+  {
+   "area": {
+    "id": 14,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/14?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Durotar"
+   },
+   "id": 96875,
+   "title": "Bestien des Donnergrats"
+  },
+  {
+   "area": {
+    "id": 16544,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/16544?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Dalaran"
+   },
+   "id": 96986,
+   "title": "Der Grabritter",
+   "type": {
+    "id": 81,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/type/81?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Dungeon"
+   }
+  },
+  {
+   "area": {
+    "id": 16544,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/16544?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Dalaran"
+   },
+   "id": 96988,
+   "title": "Quelle der Macht",
+   "type": {
+    "id": 81,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/type/81?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Dungeon"
+   }
+  },
+  {
+   "area": {
+    "id": 17,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/17?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Brachland"
+   },
+   "id": 97003,
+   "title": "Chol'aruk der Verschlinger",
+   "type": {
+    "id": 1,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/type/1?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Elite"
+   }
+  },
+  {
+   "area": {
+    "id": 16611,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/16611?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Die Ruinen von Lordaeron"
+   },
+   "id": 97291,
+   "title": "Endlose Qual"
+  },
+  {
+   "category": {
+    "id": 666,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/category/666?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Lager aufschlagen"
+   },
+   "id": 97903,
+   "title": "Grundlagen des Zeltens: Erste Hilfe"
+  },
+  {
+   "category": {
+    "id": 666,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/category/666?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Lager aufschlagen"
+   },
+   "id": 97904,
+   "title": "Grundlagen des Zeltens: Angeln"
+  },
+  {
+   "area": {
+    "id": 1497,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/1497?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Undercity"
+   },
+   "id": 97985,
+   "title": "Donnernde Herzen",
+   "type": {
+    "id": 1,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/type/1?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Elite"
+   }
+  },
+  {
+   "area": {
+    "id": 400,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/400?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Tausend Nadeln"
+   },
+   "id": 98070,
+   "title": "Ausgekreischt"
+  },
+  {
+   "area": {
+    "id": 267,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/267?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Vorgebirge von Hillsbrad"
+   },
+   "id": 98095,
+   "title": "Nützliche Vorteile"
+  },
+  {
+   "area": {
+    "id": 215,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/215?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Mulgore"
+   },
+   "id": 98430,
+   "title": "Die Langläufer"
+  },
+  {
+   "area": {
+    "id": 215,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/area/215?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Mulgore"
+   },
+   "id": 99080,
+   "title": "Vertreibt sie"
+  },
+  {
+   "category": {
+    "id": 141,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/category/141?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Paladin"
+   },
+   "id": 99187,
+   "title": "Das Reliquiar von Tyr",
+   "type": {
+    "id": 81,
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/quest/type/81?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Dungeon"
+   }
+  }
+ ]
+}
