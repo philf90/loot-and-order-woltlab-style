@@ -3,7 +3,8 @@
 ## 1.1.4 (2026-12-27) – Blog-Artikel auf Pergament, Teaser-Slideshow
 
 Stand: gebaut, geprüft und am 2026-12-27 auf der Testinstanz installiert (Paket 14, 1.1.3 → 1.1.4, Freigabe „ja“; 387 Prüfungen gegen
-das ausgelieferte CSS, 0 Fehler). Abnahme offen. Anlass: WoltLab Suite Blog 6.2.10 und Teaser Slideshow Pro 6.2.2
+das ausgelieferte CSS, 0 Fehler). Veröffentlicht mit PR #79 (`releases/style/1.1.4/`, Tag `style-v1.1.4`) und am selben Tag auf der
+Zielseite installiert (unten). Sichtprüfung auf dem iPhone offen. Anlass: WoltLab Suite Blog 6.2.10 und Teaser Slideshow Pro 6.2.2
 (Darkwood.Design) sind neu auf Test- und Zielseite.
 
 - **Blog, Artikelseite:** stand als einzige Inhaltsseite auf dunklem Grund, weil der Stil nur `.entry.article` kannte. Jetzt
@@ -21,6 +22,10 @@ das ausgelieferte CSS, 0 Fehler). Abnahme offen. Anlass: WoltLab Suite Blog 6.2.
 - **Grenzen:** Gästen fehlen bei 1366 px weiterhin 25 px und bei 1280 px 111 px (Scrollpfeil). Safari/WebKit und Firefox nicht geprüft.
   Nicht per Stil lösbar, Sache des Plugins: Auswahlbalken ohne Beschriftung für Screenreader, kein Pausenknopf, Slide-Titel als `h1`.
   Blog-Kommentare und ein selbst hochgeladenes Titelbild waren im Testinhalt nicht vorhanden.
+- **Zielseite (2026-12-27, Freigabe „Ja“):** ab 14:30:52 UTC Paket 9: 1.1.3 → 1.1.4, Archiv aus `releases/style/1.1.4/`, Konto `lao_bot`,
+  `LO_POST_GAP_MS=20000`: `step=success`, 0 Seitenfehler; danach das Slideshow-Paket 0.1.0 (`docs/slideshow-package.md`). Nachkontrolle, nach
+  der Anmeldung nur GET: `check-slideshow-blog.cjs` 458 Prüfungen, 0 Fehler (ohne Blog-Artikel, dort gibt es noch keinen); 16 Seiten bei 390
+  und 1440 px als Gast und als `lao_bot`, 64 Ansichten HTTP 200, kein Querscrollen, 0 Skriptfehler.
 - **Update-Weg:** aus `1.*` und `0.*` (unverändert).
 
 | Datei | Größe | SHA-256 |
