@@ -390,7 +390,8 @@ Beauftragt vom Inhaber am 2026-12-27 („Ja, behebe den Fehler als Raid-Anmeldun
 - Tests: `tests/raids/signup-store-test.php` prüft jetzt in einem eigenen Prozess, dass bei fehlender Klasse und bei fehlender
   Tabelle nichts ausgegeben wird, sowie den Hinweis für abgelaufene Raids (26 Prüfungen, vorher 22). Gegenprobe mit dem
   Handler aus 0.4.0: genau die zwei neuen Fehlerfälle rot.
-- Übrige Raid-Gruppen (`raids`, `raids-leadership`, `raids-install`, `privacy`): Lauf mit 0.4.1 steht beim Commit noch aus.
+- Lokale Gruppen mit 0.4.1 (Update von 0.4.0, `step=success`, 0 Seitenfehler), alle grün: `raids`, `raids-leadership` (47),
+  `raids-store` (26), `raids-install` (Fehlerseiten: 0), `privacy` (31).
 
 ## Versionshinweise 0.4.0 (2026-12-26)
 
