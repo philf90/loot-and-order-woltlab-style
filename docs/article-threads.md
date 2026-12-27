@@ -88,12 +88,28 @@ vorhanden.“); auf der Testinstanz war es mit Thema 17 HTTP 200.
 Zurück: Option wieder auf Ja (ohne Forum und Kategorien entstehen keine neuen Themen), Themen 4–8 und Forum 22 löschen,
 Kategorie „News“ löschen, „Eigene Version verwenden“ auf Nein. Nicht erprobt.
 
-Offen:
+Dashboard-Box „Neu bei Loot & Order“ zeigt weiter die 3 neuesten Artikel aller Kategorien.
 
-- Rechte vom 2026-12-25: „Gildenleben“ ist für „Registrierte Benutzer“ gesperrt und nur für „Gildenmitglied“ offen.
-  Offiziere und Administratoren ohne diese Gruppe sind nach der Verrechnung in `docs/guild-forum-structure.md`
-  ausgesperrt (nicht mit einem Konto geprüft).
-- Artikelrechte haben nur Administratoren. Für News durch Offiziere (Entscheidung offen):
-  `admin.content.article.canManageOwnArticles`, `admin.content.cms.canUseMedia`, für Uploads
-  `admin.content.cms.canManageMedia`.
-- Dashboard-Box „Neu bei Loot & Order“ zeigt weiter die 3 neuesten Artikel aller Kategorien.
+## Rechte der Offiziere (2026-12-27)
+
+Entscheidung des Inhabers: Offiziere schreiben News, „auch mit eigenen Bildern“. Gesetzt mit `set-group-options.cjs` von
+Nein auf Ja, neu geladen und nachgelesen, alle übrigen Felder der Gruppe unverändert:
+
+| Recht | Testinstanz (Gruppe 7) | Zielseite (Gruppe 6) |
+|---|---|---|
+| `admin.content.article.canManageOwnArticles` „Kann eigene Artikel verwalten“ | 11:47 UTC | 11:48 UTC |
+| `admin.content.cms.canUseMedia` „Kann Medien einbinden“ | 11:47 UTC | 11:48 UTC |
+| `admin.content.cms.canManageMedia` „Kann Medien verwalten“ (Hochladen) | 11:47 UTC | 11:48 UTC |
+
+Wirkung laut Core-Quelltext (nicht mit einem Offizierskonto geprüft; die Gruppe hat auf beiden Seiten 0 Mitglieder):
+
+- Eigene Artikel anlegen, veröffentlichen, bearbeiten und löschen, in allen Kategorien; auch ohne ACP über „Artikel“ →
+  Knopf zum Hinzufügen. Fremde Artikel nicht.
+- **Medien aller Benutzer** bearbeiten und löschen, auch die Bilder der Guides. Einschränkbar mit
+  `admin.content.cms.canOnlyAccessOwnMedia` „Kann nur auf eigene Medien zugreifen“ (Entscheidung offen). Dann stehen
+  auch nur eigene Bilder zur Auswahl. „Ja“ setzt sich beim Zusammenführen der Gruppen durch, die Einschränkung träfe
+  also auch einen Administrator, der zugleich in „Offizier“ ist.
+
+„Gildenleben“ ist nur für „Gildenmitglied“ offen. Der Inhaber bestätigt, dass Offiziere und Administratoren dort Mitglied
+sind. Nachgelesen am 2026-12-27: Das Konto des Inhabers ist in der Gruppe, das Bot-Konto nicht. Neue Offiziere brauchen
+deshalb beide Gruppen.

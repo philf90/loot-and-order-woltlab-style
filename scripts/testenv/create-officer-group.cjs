@@ -24,11 +24,15 @@ const NAME = 'Offizier';
 const DESCRIPTION = 'Gildenoffiziere von Loot & Order: moderieren das Forum wie die Moderatoren, sehen private '
   + 'Bewerbungen und den Offiziersbereich, ordnen im ACP Charaktere Benutzern zu.';
 // Rechte zusätzlich zur Vorlage: ACP-Zugang nur für die Roster-Zuordnung (ohne weitere admin.*-Rechte zeigt das ACP
-// nur „Charaktere zuordnen“, lokal mit 0.5.0 geprüft), Roster-Seite sehen.
+// nur „Charaktere zuordnen“, lokal mit 0.5.0 geprüft), Roster-Seite sehen. Seit 2026-12-27 eigene Artikel (News) mit
+// eigenen Bildern (docs/article-threads.md).
 const RIGHTS = {
   'admin.general.canUseAcp': '1',
   'admin.lootandorder.canAssignCharacters': '1',
   'user.lootandorder.canViewRoster': '1',
+  'admin.content.article.canManageOwnArticles': '1',
+  'admin.content.cms.canUseMedia': '1',
+  'admin.content.cms.canManageMedia': '1',
 };
 
 (async () => {
