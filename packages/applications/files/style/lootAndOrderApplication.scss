@@ -150,6 +150,16 @@
 	margin-top: 12px;
 }
 
+/* Sprungziele nach dem Absenden (ab 0.8.3): Platz für die feste Kopfleiste; Abstand zwischen Fehlermeldung und Feld */
+.lootAndOrderApplicationMessages,
+.lootAndOrderApplicationReply {
+	scroll-margin-top: 80px;
+}
+
+.lootAndOrderApplicationReply woltlab-core-notice + form {
+	margin-top: 20px;
+}
+
 /* Detailseite, Aktionen (ab 0.8.0): eine Knopfzeile, das gewählte Formular öffnet sich darunter */
 .lootAndOrderApplicationActions__buttons {
 	display: flex;

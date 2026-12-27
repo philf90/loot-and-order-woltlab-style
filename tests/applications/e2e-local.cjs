@@ -178,6 +178,43 @@ const shot = async (page, name) => { if (process.env.E2E_SHOTS) await page.scree
   await submit(p2, p2.locator('form:has(textarea[name=message]) [type=submit]').first());
   check('reply without the key', (await body(p2)).includes('Antwort vom Bewerber') && !p2.url().includes('key='));
 
+  // ---- Grenze von 5 Antworten je Stunde: Hinweis mit Zeitpunkt, Text bleibt stehen (0.8.3) ----
+  const replyText = 'Von deinem Internetanschluss wurden in den letzten 60 Minuten bereits 5 Antworten gesendet';
+  const replyField = 'textarea[name=message]';
+  const replies = () => Number(helper('scalar', `SELECT COUNT(*) FROM wcf1_lootandorder_application_message WHERE applicationID = ${id} AND fromApplicant = 1`));
+  // Überschrift unter der festen Kopfleiste sichtbar, Abstand zwischen Meldung und Feld
+  const position = (tab) => tab.locator('#reply').evaluate((e) => {
+    const box = (x) => x.getBoundingClientRect();
+    return { title: Math.round(box(e.querySelector('h2')).top - box(document.querySelector('.pageHeaderPanel, #pageHeaderPanel')).bottom),
+      gap: Math.round(box(e.querySelector('form dt')).top - box(e.querySelector('woltlab-core-notice')).bottom) };
+  });
+  await page.goto(`${STATUS}&id=${id}`, { waitUntil: 'load' });
+  helper('floodReply', 60, 120, 180, 240);
+  await page.fill(replyField, 'Fünfte Antwort');
+  await submit(page, page.locator(`form:has(${replyField}) [type=submit]`).first());
+  check('reply limit: after the fifth reply a notice with the time replaces the field', (await body(page)).includes('Fünfte Antwort') && (await body(page)).includes(replyText)
+    && await showsTime(page, Date.now() + 3360000) && (await page.locator(replyField).count()) === 0 && replies() === 2, `${replies()} replies`);
+  check('reply limit: notice fits the phone', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  await page.locator('#reply').scrollIntoViewIfNeeded();
+  await shot(page, 'reply-limit-m');
+  helper('floodReply', 60, 120, 180, 240);
+  await page.goto(`${STATUS}&id=${id}`, { waitUntil: 'load' });
+  check('reply limit: no notice after four replies', !(await body(page)).includes('Internetanschluss') && await page.locator(replyField).isVisible());
+  await page.fill(replyField, 'Text <b>bleibt</b> stehen');
+  helper('floodReply', 60, 120, 180, 240, 3000);
+  await submit(page, page.locator(`form:has(${replyField}) [type=submit]`).first());
+  const refused = await body(page);
+  check('reply limit: reached while writing: message with time in the form', refused.includes('Deine Antwort wurde nicht gesendet') && refused.includes(replyText)
+    && await showsTime(page, Date.now() + 600000) && !refused.includes('zu viele Aktionen'), refused.slice(0, 200));
+  check('reply limit: text stays, nothing stored, page at the field', (await page.inputValue(replyField)) === 'Text <b>bleibt</b> stehen' && replies() === 2);
+  const at = await position(page);
+  check('reply limit: page at the field, title below the header, distance to the field', at.title >= 0 && at.title < 120 && at.gap >= 12, JSON.stringify(at));
+  if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/reply-form-m.png` });
+  helper('floodReply', 60, 120, 180, 240, 3601);
+  await submit(page, page.locator(`form:has(${replyField}) [type=submit]`).first());
+  check('reply limit: same text accepted after an hour', replies() === 3 && (await body(page)).includes('Text <b>bleibt</b> stehen'));
+  helper('floodReply');
+
   // ---- Gilde: gleichzeitige Entscheidungen (K9), Kommentar (K11) ----
   const admin = await context('');
   const tabA = await admin.newPage();

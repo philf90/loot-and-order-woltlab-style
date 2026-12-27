@@ -41,12 +41,16 @@
 
 {include file='__lootAndOrderApplicationMessages' showMessageAuthor=false}
 
-<section class="section">
+<section class="section lootAndOrderApplicationReply" id="reply">
 	<header class="sectionHeader">
 		<h2 class="sectionTitle">{lang}wcf.lootandorder.application.reply{/lang}</h2>
 	</header>
 
-	{unsafe:$form->getHtml()}
+	{if $nextReplyTime}
+		<woltlab-core-notice type="info">{lang}wcf.lootandorder.application.error.replyLimit{/lang}</woltlab-core-notice>
+	{else}
+		{unsafe:$form->getHtml()}
+	{/if}
 </section>
 
 <section class="section">
