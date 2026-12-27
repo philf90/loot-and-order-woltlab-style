@@ -14,7 +14,7 @@
 						{foreach from=$quest[characters] item=questEntry}
 							{assign var=questCharacter value=$questEntry[character]}
 							<li>
-								{include file='__lootAndOrderGameIcons' gameIconUrl=$classIconUrls[$questCharacter->classID]|default:null gameIconTitle=$questCharacter->getClassName()}
+								{assign var=questClassID value=$questCharacter->classID}{if $classIconUrls[$questClassID]|isset}{include file='__lootAndOrderGameIcons' gameIconUrl=$classIconUrls[$questClassID] gameIconTitle=$questCharacter->getClassName()}{/if}
 								<a href="{$questCharacter->getLink()}">{$questCharacter->getTitle()}</a>
 								<span class="lootAndOrderQuests__level">{lang level=$questCharacter->level}wcf.lootandorder.armory.level{/lang}</span>
 								{if $questEntry[mine]}<span class="badge">{lang}wcf.lootandorder.quests.mine{/lang}</span>{/if}

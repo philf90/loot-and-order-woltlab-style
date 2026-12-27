@@ -98,7 +98,7 @@ Freigabe des Inhabers: F2 (die CI darf ein vollständiges WoltLab von `assets.wo
 | `talent-tree-refresh`, `guild-photo` | `tests/roster/<name>-test.php` | 54, 19 |
 | `talent-photo` | `tests/roster/talent-photo-local.cjs` | 83 im Browser, mit axe-core |
 | `guild-hall` | `tests/roster/guild-hall-test.php` | 60 |
-| `guild-hall-browser` | `tests/roster/guild-hall-local.cjs` | im Browser, mit axe-core |
+| `guild-hall-browser` | `tests/roster/guild-hall-local.cjs` | 137 im Browser, mit axe-core und Kontrastmessung |
 | `battlenet-link` | `tests/roster/battlenet-link-test.php`, `battlenet-link-local.cjs` | 15, 15 im Browser |
 | `application-store` | `tests/applications/application-store-test.php`, `application-login-test.php` | 65, 39 |
 | `applications` | `tests/applications/e2e-local.cjs` (mit `e2e-helper.php`) | 42 im Browser |

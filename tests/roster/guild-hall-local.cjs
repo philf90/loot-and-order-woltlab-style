@@ -30,8 +30,38 @@ async function axe(page, label, selector) {
   const result = await page.evaluate(async (include) => window.axe.run({ include: [include] }, {
     runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'],
   }), selector);
-  check(`axe: ${label}`, result.violations.length === 0 && result.passes.length > 0,
+  // „incomplete“ zählt als geprüftes Element: Auf dem Pergament kann axe den Kontrast nicht bestimmen, siehe contrast()
+  check(`axe: ${label}`, result.violations.length === 0 && result.passes.length + result.incomplete.length > 0,
     result.violations.map((v) => [v.id, v.nodes.length, v.nodes[0].target, v.nodes[0].failureSummary]));
+}
+// Kleinster Kontrast der Texte gegen die hellste und dunkelste Stelle des Pergaments, gemessen im Bildschirmfoto ohne Text
+// und ohne Trennlinien (auf ihnen steht kein Text)
+async function contrast(page, label, selector) {
+  const element = page.locator(selector).first();
+  const colors = await element.evaluate((root) => [...root.querySelectorAll('p, a:not(.button), small, strong, span:not(.badge), h3')]
+    .filter((el) => el.checkVisibility() && !el.closest('.boxTitle, .button, .badge') && [...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim()))
+    .map((el) => getComputedStyle(el).color));
+  const style = await page.addStyleTag({ content: `${selector} * { border-color: transparent !important; color: transparent !important; } ${selector} :is(img, .button, .badge, .boxTitle) { visibility: hidden !important; }` });
+  const png = (await element.screenshot()).toString('base64');
+  await style.evaluate((el) => el.remove());
+  const ratio = await page.evaluate(async ([data, list]) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height });
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    context.drawImage(image, 0, 0);
+    const lum = ([r, g, b]) => [r, g, b].map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+    // Mitte der Tafel ohne Rahmen; 1. und 99. Perzentil gegen einzelne Ausreißer
+    const [x, y] = [Math.round(image.width * 0.12), Math.round(image.height * 0.35)];
+    const pixels = context.getImageData(x, y, image.width - 2 * x, Math.round(image.height * 0.4)).data;
+    const lums = [];
+    for (let i = 0; i < pixels.length; i += 4) lums.push(lum(pixels.slice(i, i + 3)));
+    lums.sort((a, b) => a - b);
+    const backgrounds = [lums[Math.floor(lums.length * 0.01)], lums[Math.floor(lums.length * 0.99)]];
+    return Math.min(...list.map((c) => lum(c.match(/[\d.]+/g).map(Number))).flatMap((t) => backgrounds.map((b) => (Math.max(t, b) + 0.05) / (Math.min(t, b) + 0.05))));
+  }, [png, colors]);
+  check(`Kontrast ≥ 4,5: ${label} (${ratio.toFixed(2)} bei ${colors.length} Texten)`, colors.length > 0 && ratio >= 4.5);
 }
 // Inhalt der Halle: Abschnitt => Gebiet => Quests mit ihren Charakteren
 const inspectHall = () => {
@@ -117,7 +147,10 @@ const LEVELS = '[data-box-identifier="de.pf90.lootandorder.roster.LevelUps"]';
   check('Halle: Zähler je Gebiet', h.counts[1] === '3 Charaktere, 3 Quests' && h.counts[0] === '2 Charaktere, 1 Quest' && h.counts.at(-1) === '1 Charakter, 1 Quest', h.counts);
   const main = () => page.evaluate(() => document.querySelector('#main').innerText);
   check('Halle: weder Ausgetretene noch zu lange Abwesende', !/Ragna|Borok/.test(await main()));
-  check('Halle: Stand der Quests', /Stand der Quests: \S+/.test(await page.locator('.contentHeaderDescription').innerText()), await page.locator('.contentHeaderDescription').innerText());
+  // Zeitangabe im Shadow DOM: innerText der Zeile enthält sie nicht, der Locator des Elements schon
+  const updated = page.locator('.contentHeaderDescription woltlab-core-date-time');
+  const updatedText = await updated.evaluate((el) => (el.shadowRoot ?? el).querySelector('time').textContent.trim());
+  check('Halle: Stand der Quests', /Stand der Quests:/.test(await page.locator('.contentHeaderDescription').innerText()) && updatedText === 'Vor 10 Minuten', updatedText);
   check('Halle: aktiver Menüpunkt vor „Gilden-Roster“', await page.evaluate(() => {
     const titles = [...document.querySelectorAll('.boxMenuDepth1 .boxMenuLinkTitle')].map((el) => el.textContent.trim());
     return titles.indexOf('Gildenhalle') >= 0 && titles.indexOf('Gildenhalle') === titles.indexOf('Gilden-Roster') - 1;
@@ -154,6 +187,7 @@ const LEVELS = '[data-box-identifier="de.pf90.lootandorder.roster.LevelUps"]';
     check(`${who}: Knopf „Anmelden“ nur für Gäste`, await page.locator(`${QUESTS} a.button`).count() === (who === 'guest' ? 1 : 0));
     check(`${who}: kein Verweis auf die Halle`, !html.includes('loot-and-order-guild-hall'));
     await axe(page, `${who} Box`, QUESTS);
+    await contrast(page, `${who} Box`, QUESTS);
     await shot(page, `dashboard-${who}-1440`);
     if (who === 'guest') {
       await Promise.all([page.waitForNavigation(), page.locator(`${QUESTS} a.button`).click()]);
@@ -194,7 +228,11 @@ const LEVELS = '[data-box-identifier="de.pf90.lootandorder.roster.LevelUps"]';
       await axe(hall, `${label} Halle`, '.lootAndOrderGuildHall');
       await axe(hall, `${label} Einleitung`, '.lootAndOrderGuildHall__intro');
       // Core-Stil ohne die Boxen: gedämpfte Schrift des Core hat dort 4,44 : 1 (siehe talent-photo-local.cjs)
-      if (style !== 'Core') await axe(hall, `${label} Box „Dungeon-Siege“`, KILLS);
+      if (style !== 'Core') {
+        await axe(hall, `${label} Box „Dungeon-Siege“`, KILLS);
+        await contrast(hall, `${label} Box „Dungeon-Siege“`, KILLS);
+        await contrast(hall, `${label} Halle`, '.lootAndOrderGuildHall > .lootAndOrderArmory__panel');
+      }
       await shot(hall, `halle-${slug}`);
       await hall.context().close();
       const dashboard = await open('member', 'dashboard/', width);
