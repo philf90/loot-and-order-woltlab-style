@@ -30,4 +30,7 @@
 		<instruction type="script">acp/install_de.pf90.lootandorder.slideshow.php</instruction>
 		<instruction type="box" run="standalone">box.xml</instruction>
 	</instructions>
+	<instructions type="update" fromversion="0.*">
+		<instruction type="file">files.tar</instruction>
+	</instructions>
 </package>

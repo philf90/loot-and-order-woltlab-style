@@ -125,18 +125,27 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Test instance (style package 14: 1.0.1 → 1.0.2; approved "Ja, Stil 1.0.2 auf der Testinstanz installieren") — **tested** 2026-12-10: `step=success`, all POST 200, no WAF-403; rule in the delivered CSS; boards 12/32 9.67:1, geometry as normal boards; QA guest 12 pages × 5 widths 60/0
   - [x] Released with PR #8 (merge `decddcb`): bot commit `58d49d0`, `releases/style/1.0.2/`, tag `style-v1.0.2`, checksums = tested archives
 
+- [~] Style 1.1.5: slideshow button always 12 px below the text up to 768 px (owner feedback 2026-12-27 with two iPhone screenshots)
+  - [x] Build, 215 contrast pairs/0, read-only preview with the compiled CSS (12 widths, 470 checks, 0 failures; Chromium only) — **tested** (`docs/release-notes.md` 1.1.5)
+  - [x] Test instance (style package 14: 1.1.4 → 1.1.5; approved "Ja") — **tested** 2026-12-27: `step=success`, 483 checks against the delivered CSS, 0 failures
+  - [ ] Acceptance, release, target site
+- [~] Slideshow package 0.2.1: height follows the slide on display (owner request 2026-12-27: "Bitte auch bewusst die Höhe je slide wechseln")
+  - [x] Build, integration 17/17, update from 0.1.0 without failing requests, read-only preview on the test instance with the script (12 widths, 574 checks, 0 failures; Chromium only) — **tested locally**
+  - [x] 0.2.0 on the test instance (approved "Ja") 2026-12-27; owner's iPhone: smooth, but Safari kept slide 4 on screen when slide 5 is taller
+  - [x] 0.2.1: scroll snapping off; reproduced and fixed in WebKitGTK 2.52 (3 widths, 38 checks each, 0 failures; 0.2.0 fails as expected), Chromium 574/0 — **tested locally**
+  - [ ] Test instance 0.2.1, acceptance, release, target site
 - [~] Style 1.1.4: blog articles on parchment, teaser slideshow (owner request 2026-12-27: evaluate the new Blog app and Teaser Slideshow Pro, create a slideshow with the latest articles and news)
   - [x] Evaluation on the test instance: blog lists, cards, boxes, forms fit; article page, empty lists and navigation width did not; slideshow did not fit (text over the lettering of the teaser images)
   - [x] Slideshow on the test instance: slider 1 with 4 article slides, box 40 on the dashboard; the plugin has no automatic article source (`docs/guild-forum-structure.md`)
   - [x] Build, 215 contrast pairs/0, read-only preview with the compiled CSS (12 widths, 387 checks, 0 failures; Chromium only) — **tested** (`docs/release-notes.md` 1.1.4)
   - [x] Test instance (style package 14: 1.1.3 → 1.1.4; approved "ja") — **tested** 2026-12-27: `step=success`, 387 checks against the delivered CSS, 0 failures; box 34 "Neue Artikel (Dashboard)" disabled there
   - [x] Released with PR #79 (`releases/`, tag); target site installed 2026-12-27 (approved "Ja"): 458 checks and 64 page views, 0 failures; old box 35 disabled
-  - [ ] Owner check on the iPhone (Safari not tested)
+  - [x] Owner check on the iPhone 2026-12-27: button distance differs, fixed in style 1.1.5
 - [~] Slideshow package 0.1.0 (`de.pf90.lootandorder.slideshow`, `docs/slideshow-package.md`; approved "ja" 2026-12-27): dashboard box that reads the latest articles and news live and renders them with the template of "Teaser Slideshow Pro"
   - [x] Build, logic 16/16, integration 16/16 (also with the original template), installation without failing requests — **tested locally**
   - [x] Test instance (package 25; approved "Ja") — **tested** 2026-12-27: 5 slides for guests and members, 471 checks, 0 failures; box 40 with the manual slides disabled
   - [x] Released with PR #79 (`releases/`, tag); target site installed 2026-12-27 (approved "Ja"): 458 checks and 64 page views, 0 failures; old box 35 disabled
-  - [ ] Owner check on the iPhone (Safari not tested)
+  - [x] Owner check on the iPhone 2026-12-27: button distance differs, fixed in style 1.1.5
 - [x] Style 1.1.3: level seal on the avatar, gap for the unread edge (owner feedback 2026-12-27 with two iPhone screenshots; three variants shown, "A" approved)
   - [x] `_gamification.scss`: in posts the name is ink on parchment, the level a seal on the avatar (plate without avatar); `_threads.scss`: 8 px between unread edge and avatar ≤ 768 px; quick reply ≤ 768 px: name next to the avatar again; `_media.scss`: level next to the name in print
   - [x] Build, 213 contrast pairs/0, read-only preview on the test instance with the compiled CSS (8 widths, 48 checks, 0 failures; Chromium only) — **tested** (`docs/release-notes.md` 1.1.3)

@@ -50,6 +50,7 @@
 				align-items: flex-start;
 				flex-direction: column;
 				gap: 12px;
+				justify-content: flex-start;
 				padding: 12px 0 4px;
 			}
 		}
@@ -69,6 +70,13 @@
 			overflow: visible;
 			pointer-events: auto;
 
+			// Alle Slides sind so hoch wie der höchste. Der Knopf folgt trotzdem direkt auf den Text (1.1.5; vorher 12 bis
+			// 60 px Abstand), der Rest bleibt darunter frei. Keine Höhe je Slide: Der Wechsel alle 5 s würde die Seite
+			// darunter jedes Mal verschieben
+			@include screen-sm-down {
+				flex-grow: 0;
+			}
+
 			h1 {
 				@include lo-heading-font;
 
@@ -87,6 +95,14 @@
 				display: block;
 				font-size: 15px;
 				margin-top: 4px;
+
+				// gleicht die Höhen an: Die Texte sind ähnlich lang, danach unterscheiden sich nur noch die Titel
+				@include screen-sm-down {
+					-webkit-box-orient: vertical;
+					-webkit-line-clamp: 4;
+					display: -webkit-box;
+					overflow: hidden;
+				}
 			}
 		}
 

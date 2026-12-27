@@ -98,6 +98,13 @@ $ok('Box im gestalteten Rahmen', str_contains((string)file_get_contents('http://
 $ok('ohne Bild: Titelbild des Stils', (bool)preg_match("~url\('http://localhost/images/[^']+/coverPhoto\.\w+'\)~", $box), substr($box, 0, 1500));
 $ok('Text und Knopf', str_contains($box, '<p>Text zu Erster Artikel</p>') && preg_match('~>\s*(Artikel lesen|Read article)\s*</a>~', $box) === 1);
 
+$ok('Skript für die Höhe: Datei erreichbar, Bezug zur Liste', (static function (): bool {
+    $html = (string)file_get_contents('http://localhost/');
+
+    return preg_match('~<script defer src="([^"]+/js/lootandorder/slideshow\.js\?v=\d+)" data-slideshow="(\w+)">~', $html, $m) === 1
+        && str_contains($html, '<ul id="' . $m[2] . '"') && str_contains((string)file_get_contents($m[1]), 'MutationObserver');
+})());
+
 $xss = $create('<img src=x onerror=alert(1)> "A" & \'B\'', [], [
     'teaser' => '', 'content' => '<p>Eins</p><p>Zwei &lt;script&gt;alert(1)&lt;/script&gt; ' . str_repeat('Wort ', 100) . '</p>',
     'imageID' => $media('artikel.jpg'), 'teaserImageID' => $media('teaser.jpg'),

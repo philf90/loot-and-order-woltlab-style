@@ -2,7 +2,7 @@
 # Baut das Slideshow-Paket (packages/slideshow/, docs/slideshow-package.md) reproduzierbar nach dist/slideshow/.
 #
 # Ausgabe:
-#   dist/slideshow/<paket>_v<version>.tar.gz   package.xml, files.tar (acp/, lib/), objectType.xml, box.xml, language/*.xml
+#   dist/slideshow/<paket>_v<version>.tar.gz   package.xml, files.tar (acp/, js/, lib/), objectType.xml, box.xml, language/*.xml
 #   dist/slideshow/SHA256SUMS
 #
 # Zwischenstände in build/slideshow-stage/ (nicht versioniert). Prüft: XML gegen die WoltLab-XSDs 6.2.9 (Commit und
@@ -113,7 +113,7 @@ print(f"slideshow: {len(boxes)} box, {len(needed)} phrases per language, {len(me
 PY
 
 # 3) Paket
-(cd "$STAGE/files" && "${TAR[@]}" -cf "$STAGE/package/files.tar" acp lib)
+(cd "$STAGE/files" && "${TAR[@]}" -cf "$STAGE/package/files.tar" acp js lib)
 OUT="${SL_PACKAGE}_v${SL_VERSION}.tar.gz"
 rm -f "${OUTDIR:?}"/*.tar.gz "${OUTDIR:?}/SHA256SUMS"
 (cd "$STAGE/package" && "${TAR[@]}" -cf - package.xml files.tar objectType.xml box.xml language | gzip -n -9 > "$OUTDIR/$OUT")
