@@ -25,5 +25,11 @@
 			<description language="de">Lädt Rezeptnamen, hergestellte Gegenstände und Reagenzien in der Forensprache sowie die Symbole hergestellter Gegenstände (höchstens 25 Rezepte und 25 Symbole je Lauf)</description>
 			<expression>*/15 * * * *</expression>
 		</cronjob>
+		<cronjob name="de.pf90.lootandorder.roster.talentTreeRefresh">
+			<classname>wcf\system\cronjob\LootAndOrderTalentTreeRefreshCronjob</classname>
+			<description>Loads the talent trees in the forum language and the icons of the talents (at most 9 trees and the icons of 2 trees per run)</description>
+			<description language="de">Lädt die Talentbäume in der Forensprache und die Symbole der Talente (höchstens 9 Bäume und die Symbole von 2 Bäumen je Lauf)</description>
+			<expression>*/15 * * * *</expression>
+		</cronjob>
 	</import>
 </data>

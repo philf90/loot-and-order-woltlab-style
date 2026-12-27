@@ -128,6 +128,22 @@
 
 <section class="section">
 	<header class="sectionHeader">
+		<h2 class="sectionTitle">{lang}wcf.acp.lootandorder.talentTreeRefresh{/lang}</h2>
+		<p class="sectionDescription">{lang batch=$talentTreeRefreshRules[batch] iconTrees=$talentTreeRefreshRules[iconTrees] maxAgeDays=$talentTreeRefreshRules[maxAgeDays]}wcf.acp.lootandorder.talentTreeRefresh.description{/lang}</p>
+	</header>
+
+	<dl>
+		<dt>{lang}wcf.acp.lootandorder.guildSync.lastRun{/lang}</dt>
+		<dd>{if $talentTreeRefresh === null}{lang}wcf.acp.lootandorder.guildSync.never{/lang}{else}{time time=$talentTreeRefresh[time]} – {lang}wcf.acp.lootandorder.armoryRefresh.result.{$talentTreeRefresh[result]}{/lang}{if $talentTreeRefresh[message] !== ''} <small>({$talentTreeRefresh[message]})</small>{/if}<br>{lang checked=$talentTreeRefresh[checked] updated=$talentTreeRefresh[updated] icons=$talentTreeRefresh[icons]}wcf.acp.lootandorder.talentTreeRefresh.counts{/lang}{/if}</dd>
+	</dl>
+	<dl>
+		<dt>{lang}wcf.acp.lootandorder.profileRefresh.backlog{/lang}</dt>
+		<dd>{lang total=$talentTreeProgress[total] loaded=$talentTreeProgress[loaded] iconsMissing=$talentTreeProgress[iconsMissing]}wcf.acp.lootandorder.talentTreeRefresh.backlogValue{/lang}</dd>
+	</dl>
+</section>
+
+<section class="section">
+	<header class="sectionHeader">
 		<h2 class="sectionTitle">{lang}wcf.acp.lootandorder.profileReport{/lang}</h2>
 		<p class="sectionDescription">{lang}wcf.acp.lootandorder.profileReport.description{/lang}</p>
 	</header>

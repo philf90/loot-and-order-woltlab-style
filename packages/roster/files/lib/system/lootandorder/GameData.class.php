@@ -101,6 +101,20 @@ final class GameData
     }
 
     /**
+     * Klassen-ID einer Spezialisierung oder null, wenn sie unbekannt ist (ab 0.27.0).
+     */
+    public static function classOfSpecialization(int $specializationID): ?int
+    {
+        foreach (self::SPECIALIZATIONS as $classID => $specializations) {
+            if (isset($specializations[$specializationID])) {
+                return $classID;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Erlaubte Rollen der Klasse (ohne Spezialisierung) bzw. der Spezialisierung, in der Reihenfolge von ROLES.
      * Leer, wenn die Spezialisierung nicht zur Klasse gehört.
      *

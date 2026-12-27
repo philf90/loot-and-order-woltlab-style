@@ -335,9 +335,10 @@ final class ArmoryData
     /**
      * Talentbäume der aktiven Gruppe mit verteilten Punkten (Forever: `specialization_groups`, Fixture m01:
      * Heilig 10, Vergeltung 31); Bäume ohne Punkte nennt die API nicht. Seit 0.9.0 mit der Spezialisierungs-ID, wenn
-     * die API sie nennt (für den Vorschlag in GameData::suggestSpecialization()).
+     * die API sie nennt (für den Vorschlag in GameData::suggestSpecialization()). Ab 0.27.0 mit den Rängen je Talent
+     * (`ranks`, Talent-ID => Rang) für den Talentbaum; VERSION bleibt 1, ältere Stände ohne `ranks` zeigen nur die Punkte.
      *
-     * @return list<array{name: string, points: int, id?: int}>
+     * @return list<array{name: string, points: int, id?: int, ranks?: array<int, int>}>
      */
     public static function talents(?array $data): array
     {
@@ -361,6 +362,15 @@ final class ArmoryData
                 $entry = ['name' => $name, 'points' => $tree['spent_points']];
                 if (\is_int($tree['specialization']['id'] ?? null) && $tree['specialization']['id'] > 0) {
                     $entry['id'] = $tree['specialization']['id'];
+                }
+                $ranks = [];
+                foreach (\is_array($tree['talents'] ?? null) ? $tree['talents'] : [] as $talent) {
+                    if (\is_int($talent['talent']['id'] ?? null) && \is_int($talent['talent_rank'] ?? null)) {
+                        $ranks[$talent['talent']['id']] = $talent['talent_rank'];
+                    }
+                }
+                if ($ranks !== []) {
+                    $entry['ranks'] = $ranks;
                 }
                 $result[] = $entry;
             }

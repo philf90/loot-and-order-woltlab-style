@@ -245,9 +245,167 @@ $lootAndOrderArmoryQualities: (
 	gap: 0 40px;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 
-	.lootAndOrderArmory__panel--stats {
+	.lootAndOrderArmory__panel--stats,
+	.lootAndOrderArmory__panel--talents {
 		grid-column: 1 / -1;
 	}
+}
+
+/* Talentbaum (ab 0.27.0, Template __lootAndOrderArmoryTalentTree): Raster mit 4 Spalten, je Talent ein Symbol mit Rang.
+   Der Rang steht immer als Zahl daneben, Farbe und Entsättigung sind nur Beiwerk. Keine gedämpfte Schriftfarbe: Im
+   hellen Core-Stil hat sie nur 4,44 : 1 (axe, 2026-12-27). */
+.lootAndOrderTalentTrees__hint {
+	font-size: var(--wcfFontSizeSmall);
+	margin-bottom: 10px;
+}
+
+.lootAndOrderTalentTrees {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 20px 40px;
+}
+
+.lootAndOrderTalentTrees__title {
+	align-items: center;
+	color: var(--wcfContentHeadlineText);
+	display: flex;
+	font-weight: 600;
+	gap: 6px;
+	margin-bottom: 10px;
+}
+
+.lootAndOrderTalentTrees__points {
+	color: var(--wcfContentText);
+	font-weight: 400;
+}
+
+.lootAndOrderTalentTrees__empty {
+	margin-top: 15px;
+
+	> summary {
+		cursor: pointer;
+		padding: 5px 0;
+
+		.lootAndOrderGameIcon {
+			margin-right: 6px;
+			vertical-align: middle;
+		}
+	}
+
+	> .lootAndOrderTalentTree {
+		margin-top: 10px;
+	}
+}
+
+.lootAndOrderTalentTree {
+	display: grid;
+	gap: 12px 18px;
+	grid-auto-rows: 48px;
+	grid-template-columns: repeat(4, 48px);
+	justify-content: start;
+}
+
+.lootAndOrderTalentTree__link {
+	background-color: var(--wcfContentBorder);
+	border-radius: 2px;
+	pointer-events: none;
+
+	&--vertical {
+		justify-self: center;
+		margin: 24px 0;
+		width: 4px;
+	}
+
+	&--horizontal {
+		align-self: center;
+		height: 4px;
+		margin: 0 24px;
+	}
+
+	&--active {
+		background-color: var(--wcfButtonPrimaryBackground);
+	}
+}
+
+.lootAndOrderTalent {
+	background-color: transparent;
+	border: 0;
+	border-radius: var(--wcfBorderRadius);
+	color: var(--wcfContentText);
+	cursor: pointer;
+	display: block;
+	height: 48px;
+	padding: 0;
+	position: relative;
+	width: 48px;
+
+	&:focus-visible {
+		outline: 2px solid var(--wcfContentLink);
+		outline-offset: 2px;
+	}
+}
+
+.lootAndOrderTalent__icon {
+	background-color: var(--wcfContentBackground);
+	border: 2px solid var(--wcfContentBorder);
+	border-radius: var(--wcfBorderRadius);
+	box-sizing: border-box;
+	display: block;
+	height: 48px;
+	object-fit: cover;
+	width: 48px;
+
+	.lootAndOrderTalent--partial & {
+		border-color: var(--wcfStatusSuccessBorder);
+	}
+
+	.lootAndOrderTalent--full & {
+		border-color: var(--wcfButtonPrimaryBackground);
+	}
+
+	.lootAndOrderTalent--empty & {
+		filter: grayscale(1) brightness(0.7);
+	}
+
+	&--missing {
+		border-style: dashed;
+	}
+}
+
+/* für Screenreader erhalten, nur optisch ausgeblendet */
+.lootAndOrderTalent__label {
+	clip: rect(0 0 0 0);
+	clip-path: inset(50%);
+	height: 1px;
+	left: 0;
+	overflow: hidden;
+	position: absolute;
+	top: 0;
+	white-space: nowrap;
+	width: 1px;
+}
+
+.lootAndOrderTalent__rank {
+	background-color: var(--wcfContentBackground);
+	border: 1px solid var(--wcfContentBorder);
+	border-radius: 3px;
+	bottom: 0;
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+	line-height: 16px;
+	padding: 0 4px;
+	position: absolute;
+	right: -4px;
+
+	.lootAndOrderTalent--empty & {
+		font-weight: 400;
+	}
+}
+
+.lootAndOrderTalentTooltip__text {
+	/* Absätze der Beschreibung kommen als Zeilenumbrüche */
+	white-space: pre-line;
 }
 
 /* Talente (ab 0.20.0): Symbol der Spezialisierung vor dem Namen. Der Core setzt in dl.dataList dt auf float: left;
