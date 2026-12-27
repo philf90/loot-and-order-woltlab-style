@@ -198,6 +198,8 @@ Versuch: HTTP 503 beim Laden der XSD-Dateien; zweiter: Fehler im Raid-Paket, beh
 
 Talentsymbole um 20:24: auf allen 7 Charakterseiten vollständig; 120 Talente anderer Bäume noch ohne Symbol.
 
+**Abgenommen vom Inhaber am 2026-12-27:** „Talentbäume auf dem Laptop/PC passen und sind abgenommen.“
+
 ## Etappe 9 auf der Zielseite (2026-12-26)
 
 Freigabe „Ja“ für Avatare 1.1.1, Trophäen 0.1.1, Winter 0.1.4, Roster 0.26.1 und Bewerbungen 0.7.1 in dieser Reihenfolge. Installiert wurden

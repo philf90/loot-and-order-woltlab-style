@@ -67,7 +67,7 @@ Stand (2026-12-14):
   und auf Zielseite installieren“), veröffentlicht (PR #71, Tag `raids-v0.4.0`) und **auf der Zielseite installiert**
   (`docs/roster-package.md` „Etappe 7 auf der Zielseite“).
 - **0.4.1** (2026-12-27): keine Fehlerseite mehr auf Terminseiten während der Deinstallation (s. „Versionshinweise 0.4.1“).
-  Lokal getestet. Nicht installiert, nicht veröffentlicht (je eigene Freigabe).
+  Lokal getestet, auf der Testinstanz installiert (s. „0.4.1 auf der Testinstanz“). Nicht veröffentlicht.
 
 ## Was das Paket tut
 
@@ -393,6 +393,18 @@ Beauftragt vom Inhaber am 2026-12-27 („Ja, behebe den Fehler als Raid-Anmeldun
 - Lokale Gruppen mit 0.4.1 (Update von 0.4.0, `step=success`, 0 Seitenfehler), alle grün: `raids`, `raids-leadership` (47),
   `raids-store` (26), `raids-install` (Fehlerseiten: 0), `privacy` (31).
 - Prüflauf 52166433015 zu `76bf59b` grün: 28 von 28 Gruppen, Prüfsumme gleich.
+
+### 0.4.1 auf der Testinstanz (2026-12-27)
+
+Freigabe des Inhabers: „Ja, installiere Raid-Anmeldung 0.4.1 auf der Testinstanz.“ Konto `claude_test`, `LO_POST_GAP_MS=20000`, Zeiten in UTC.
+
+| Zeit | Schritt | Ergebnis |
+|---|---|---|
+| 20:43:39–20:44:00 | vorher, nur lesend | Raids 0.4.0 (Paket 21), 3 Vorlagen, Fehlerprotokoll leer |
+| 20:44:06–20:46:15 | Raids 0.4.0 → 0.4.1 | `step=success`, 0 Seitenfehler |
+| bis 20:46:40 | Nachkontrolle, nur lesend | 3 Vorlagen; je 5 Seiten (Start, Mitglieder, 3 Kalenderseiten) als Administrator 1440 und 390 px und Gast 360 px ohne Überbreite und Skriptfehler, gleiche Antworten wie vorher (Gast 403 auf „Termin-Teilnahme“); Fehlerprotokoll leer |
+
+**Nicht geprüft am echten Kalender:** die Terminseite mit Raid-Roster, denn dort gibt es derzeit keinen Termin. Lokal mit dem Kalender-Stub geprüft.
 
 ## Versionshinweise 0.4.0 (2026-12-26)
 
