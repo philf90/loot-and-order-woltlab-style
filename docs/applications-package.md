@@ -5,7 +5,8 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 2026-12-10: „Ja, Stufe 1 nach diesem Konzept umsetzen.“ Quelle `packages/applications/`, Build
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
-Stand: **0.8.0 (Bearbeitungsseite: eine Spalte, Aktionen als Knopfzeile) gebaut und lokal getestet (2026-12-27, Abschnitt
+Stand: **0.8.1 (Hinweis auf die Grenze von 3 Bewerbungen in 24 Stunden) gebaut und lokal getestet (2026-12-27); noch auf keiner Instanz
+installiert.** Davor: **0.8.0 (Bearbeitungsseite: eine Spalte, Aktionen als Knopfzeile) gebaut und lokal getestet (2026-12-27, Abschnitt
 „Versionshinweise 0.8.0“) und auf der Testinstanz installiert; noch nicht abgenommen.** Davor: **0.7.1 (Battle.net-Logo auf dem Anmeldeknopf) gebaut und lokal getestet (2026-12-26).** Davor: **0.7.0 (gemeinsamer Anmeldebaustein, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt
 „Versionshinweise 0.7.0“).** Davor: **0.6.0 (Etappe 8: Bewerbungsliste als Karten auf dem Handy) lokal getestet und auf der Testinstanz installiert
 (2026-12-26; Abschnitt „Versionshinweise 0.6.0“), braucht Roster 0.24.0; abgenommen („Ja“) und veröffentlicht am selben Tag (PR #72, Tag `applications-v0.6.0`).** Davor: **0.5.0 (Etappe 7: Export persönlicher Daten, Zusammenführen von Konten) gebaut und lokal getestet (2026-12-26;
@@ -332,6 +333,27 @@ Eintrag 4, 09:23:16 MEZ, zunächst „Wartend“; beim nächsten Abarbeiten der 
 verschickt, von mir nicht ausgelöst). Stand 08:26 UTC: Eintrag 4 „Versand erfolgt“ („2.0.0 Ok: queued as …“); der
 Inhaber hat die Ankunft bestätigt („Jetzt kam die Mail an“). Die Verzögerung kam daher, dass die Warteschlange erst bei
 einem Seitenaufruf läuft (`BootstrapFrontend`: etwa jeder zehnte Aufruf oder erzwungen in der erzeugenden Sitzung).
+
+## Versionshinweise 0.8.1 (2026-12-27)
+
+Anlass: Der Inhaber stieß auf der Testinstanz beim Absenden auf „Sie haben zu viele Aktionen dieser Art ausgeführt“ (Testbewerbungen vom
+Vortag). Freigabe am 2026-12-27: „Ja, Hinweis als Bewerbungen 0.8.1 umsetzen“. Die Grenze bleibt: 3 Bewerbungen in 24 Stunden je
+Internetanschluss (IPv4-Adresse bzw. IPv6-Netz /64, Core) oder Benutzerkonto.
+
+- **Vor dem Ausfüllen:** Die Seite „Bewerbung“ nennt die Grenze und den Zeitpunkt der nächsten möglichen Bewerbung, auf die volle Minute
+  aufgerundet. Das Formular leitet bis dahin dorthin zurück. Die Anmeldung mit Battle.net bleibt offen: Wer sich schon beworben hat,
+  bekommt darüber wie bisher einen neuen Link.
+- **Grenze erst während des Ausfüllens erreicht:** Meldung im Formular statt Fehlerseite; Texte und Auswahl bleiben stehen. Der
+  irreführende Kasten „Anmeldung“ der Fehlerseite entfällt.
+- **Nicht geändert:** Antworten auf der Statusseite (höchstens 5 je Stunde) nutzen weiter die allgemeine Meldung des Core.
+- Paket 59 395 Byte, SHA-256 `75c1a7031870ec81c25b0cdfed381831fd40c58264ed0d0202b2f25fdd300b40`.
+- Tests (lokal, Core 6.2.9): `application-store-test.php` 70 (vorher 65), `e2e-local.cjs` 57 (vorher 49), `privacy` grün. Update 0.8.0 →
+  0.8.1 ohne Seitenfehler. Von Hand: angemeldeter Benutzer und englische Fassung.
+- **Fehler vor der Auslieferung gefunden:** `{lang}` mit festem Namen in einem Sprachtext derselben Kategorie führt zu Fehler 500 auf jeder
+  Seite („Circular dependency detected“), obwohl die Installation Erfolg meldet. Behoben; `scripts/ci/lint.sh` weist solche Texte
+  in allen Paketen jetzt ab.
+- **Testumgebung:** `privacy` schwankte lokal (1 von 4 Läufen grün): Apache las bis zu 2 s lang alte Cache-Dateien aus dem OPcache, wenn
+  ein Test Daten über die Kommandozeile anlegt. `opcache.revalidate_freq = 0` in `setup-native.sh`; danach 6 von 6 grün.
 
 ## Versionshinweise 0.8.0 (2026-12-27)
 

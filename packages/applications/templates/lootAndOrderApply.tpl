@@ -12,6 +12,10 @@
 	<woltlab-core-notice type="info">{lang}wcf.lootandorder.application.ownApplication{/lang} <a href="{link controller='LootAndOrderApplicationStatus'}{/link}">{lang}wcf.lootandorder.application.ownApplication.link{/lang}</a></woltlab-core-notice>
 {/if}
 
+{if $isConfigured && $nextApplicationTime}
+	<woltlab-core-notice type="warning">{lang}wcf.lootandorder.application.error.limit{/lang} {lang}wcf.lootandorder.application.error.limit.existing{/lang}</woltlab-core-notice>
+{/if}
+
 <section class="section lootAndOrderApplicationApply">
 	<header class="sectionHeader">
 		<h2 class="sectionTitle">{lang}wcf.lootandorder.application.apply.title{/lang}</h2>

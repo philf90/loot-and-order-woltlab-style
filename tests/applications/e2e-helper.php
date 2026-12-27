@@ -11,9 +11,12 @@
 //   armoryNotFound <id> <stufe>      Armory-Abruf ohne Profil, Stufe des Charakters setzen
 //   row <id>                         Bewerbung
 //   jobs                             offene Hintergrundaufgaben des Pakets
+//   flood <sekunden …>               Zähler neuer Bewerbungen des lokalen Besuchers (Gast) ersetzen, je Eintrag das Alter
 //   scalar <sql>
 declare(strict_types=1);
 
+use wcf\data\object\type\ObjectTypeCache;
+use wcf\system\flood\FloodControl;
 use wcf\system\lootandorder\application\ApplicationService;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\WCF;
@@ -90,5 +93,19 @@ echo json_encode(match ($command) {
     ),
     'row' => $query("SELECT * FROM wcf1_lootandorder_application WHERE applicationID = ?", [(int)$args[0]])[0] ?? null,
     'jobs' => (int)$query("SELECT COUNT(*) c FROM wcf1_background_job WHERE job LIKE '%LootAndOrderApplicationArmory%'")[0]['c'],
+    'flood' => (static function () use ($args, $exec): int {
+        $type = ApplicationService::FLOOD_CONTROL_APPLICATION;
+        $exec(
+            "DELETE FROM wcf1_flood_control WHERE objectTypeID = ?",
+            [ObjectTypeCache::getInstance()->getObjectTypeIDByName('com.woltlab.wcf.floodControl', $type)]
+        );
+        foreach ($args as $age) {
+            foreach (['127.0.0.1', '::1'] as $ip) {
+                FloodControl::getInstance()->registerGuestContent($type, $ip, TIME_NOW - (int)$age);
+            }
+        }
+
+        return count($args);
+    })(),
     'scalar' => array_values($query($args[0])[0] ?? [null])[0],
 }), "\n";

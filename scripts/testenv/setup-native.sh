@@ -92,11 +92,13 @@ ${LISTEN_LINE}
 	CustomLog \${APACHE_LOG_DIR}/wsc-testenv-access.log combined
 </VirtualHost>
 APACHE
+# revalidate_freq=0: Tests legen Daten über die Kommandozeile an; sonst liest Apache bis zu 2 s lang alte Cache-Dateien aus dem OPcache
 cat > /etc/php/8.3/apache2/conf.d/99-wsc-testenv.ini <<'INI'
 memory_limit = 256M
 upload_max_filesize = 64M
 post_max_size = 64M
 max_execution_time = 300
+opcache.revalidate_freq = 0
 INI
 a2dissite -q 000-default >/dev/null 2>&1 || true
 a2ensite -q wsc-testenv >/dev/null

@@ -307,6 +307,40 @@ const shot = async (page, name) => { if (process.env.E2E_SHOTS) await page.scree
   check('K11: deletion with number, status and person', list.includes(`Bewerbung Nr. ${third}, Status „Abgelehnt“ (TestAdmin)`) && !list.includes('Testtroll'));
   await shot(tabA, 'list-d');
 
+  // ---- Grenze von 3 Bewerbungen in 24 Stunden: Hinweis vor dem Ausfüllen, Texte bleiben erhalten (0.8.1) ----
+  const day = 86400;
+  const applyLink = `${BASE}/index.php?loot-and-order-apply/`;
+  const limitText = 'Von deinem Internetanschluss wurden in den letzten 24 Stunden bereits 3 Bewerbungen abgeschickt';
+  await page.goto(applyLink, { waitUntil: 'load' });
+  check('limit: notice on the start page after three real applications', (await body(page)).includes(limitText) && await showsTime(page, start + day * 1000));
+  await select(page, 'guest', 3);
+  check('limit: form not reachable, notice instead', /loot-and-order-apply\//.test(page.url()) && (await body(page)).includes(limitText)
+    && (await page.locator('textarea[name=motivation]').count()) === 0, page.url());
+  check('limit: sign-in stays possible for existing applications', (await body(page)).includes('Hast du dich schon beworben?')
+    && await page.locator('a.buttonPrimary[href*="application-auth"]').isVisible());
+  check('limit: notice fits the phone', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  await shot(page, 'limit-m');
+  helper('flood', 100, 200);
+  await page.goto(applyLink, { waitUntil: 'load' });
+  check('limit: no notice after two applications', !(await body(page)).includes('Internetanschluss'));
+  await select(page, 'guest', 3);
+  await fill(page);
+  await page.fill('textarea[name=motivation]', 'Langer Text <b>bleibt</b> stehen');
+  helper('flood', 100, 200, day - 3600);
+  const stored = Number(helper('scalar', 'SELECT COUNT(*) FROM wcf1_lootandorder_application'));
+  const expected = Date.now() + 3600000;
+  await submit(page, page.locator('#content .formSubmit [type=submit]').first());
+  const limited = await body(page);
+  check('limit: reached while filling in: message with time, no sign-in box', limited.includes('Deine Bewerbung wurde nicht abgeschickt') && limited.includes(limitText)
+    && await showsTime(page, expected) && !limited.includes('nur angemeldeten Benutzern'), limited.slice(0, 200));
+  check('limit: texts stay in the form, nothing stored', (await page.inputValue('textarea[name=motivation]')) === 'Langer Text <b>bleibt</b> stehen'
+    && await page.locator('input[name=rules]').isChecked() && Number(helper('scalar', 'SELECT COUNT(*) FROM wcf1_lootandorder_application')) === stored);
+  await shot(page, 'limit-form-m');
+  helper('flood', 100, 200, day + 1);
+  await submit(page, page.locator('#content .formSubmit [type=submit]').first());
+  check('limit: same form accepted after 24 hours', Number(helper('scalar', 'SELECT COUNT(*) FROM wcf1_lootandorder_application')) === stored + 1
+    && helper('scalar', 'SELECT motivation FROM wcf1_lootandorder_application ORDER BY applicationID DESC LIMIT 1') === 'Langer Text <b>bleibt</b> stehen');
+
   check('no script errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await browser.close();
   console.log(`application e2e: ${checks} checks, ${failed} failed`);
