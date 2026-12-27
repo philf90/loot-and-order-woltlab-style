@@ -21,6 +21,10 @@ drei Vorschlägen freigegeben („A“).
   Seitenfehler. Dieselben 48 Prüfungen danach gegen das ausgelieferte CSS: 0 Fehler.
 - **Grenze:** Safari/WebKit nicht automatisch geprüft, nur Sichtprüfung durch den Inhaber. Forum und Gamification-Paket gibt es auf der lokalen Instanz nicht; dafür kein
   dauerhafter Test. „Ungelesen“, „angepinnt“ und die Level wurden für die Prüfung im Browser gesetzt.
+- **Zielseite (2026-12-27, Freigabe „Ja“):** 12:40:05–12:42:04 UTC Paket 9: 1.1.2 → 1.1.3, Archiv aus `releases/style/1.1.3/`, Konto
+  `lao_bot`, `LO_POST_GAP_MS=20000`: `step=success`, 0 Seitenfehler. Nachkontrolle, nach der Anmeldung nur GET: Start, Themenliste und
+  Thema bei 390, 768 und 1440 px als Gast und als `lao_bot`, 18 Ansichten HTTP 200, kein Querscrollen, 0 Skriptfehler, Siegel am Avatar.
+  390 px: Kante–Avatar 8 px, bei zwei Kanten 4 px („ungelesen“ im Browser gesetzt); Schnellantwort: Name 10 px neben dem Avatar.
 - **Update-Weg:** aus `1.*` und `0.*` (unverändert).
 
 | Datei | Größe | SHA-256 |
