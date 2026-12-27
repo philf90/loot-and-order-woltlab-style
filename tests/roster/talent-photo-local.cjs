@@ -108,6 +108,9 @@ const inspectPhoto = () => {
 
   for (const [style, styleID] of Object.entries(styles)) {
     sql(`UPDATE wcf1_user SET styleID = ${Number(styleID)} WHERE userID = 1`);
+    // Stil einmal allein kompilieren lassen: Der Core schreibt die CSS-Datei nicht in einem Schritt, gleichzeitige erste
+    // Aufrufe bekommen sonst eine leere Datei (nachgestellt 2026-12-27: 2 von 4 Durchgängen, danach 0 von 4)
+    await (await open(character, 390)).context().close();
     await Promise.all([390, 768, 1024, 1440].map(async (width) => {
       const label = `${style} ${width} px`;
       const slug = `${style === 'Core' ? 'core' : 'lo'}-${width}`;

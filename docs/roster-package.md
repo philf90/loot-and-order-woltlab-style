@@ -5,7 +5,7 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokale Tests noch nicht abgeschlossen (2026-12-27, Abschnitt „Versionshinweise 0.27.0“);
+Stand: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut und lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“);
 nicht installiert, nicht veröffentlicht.** Davor: **0.26.1 (Battle.net-Logo auf dem Knopf unter „Meine Charaktere“) gebaut und lokal getestet (2026-12-26).** Davor:
 **0.26.0 (Code aufgeteilt, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt „Versionshinweise
 0.26.0“).** Davor: **0.25.0 (Berufs-Symbole, Höchststufe hervorgehoben) lokal getestet und auf der Testinstanz installiert (2026-12-26; Abschnitt
@@ -1179,8 +1179,28 @@ Plan, Entscheidungen E1–E5 und Abweichungen: `docs/roster-0.27.0-plan.md`. Bef
 - **Je Charakter kein zusätzlicher Abruf.** Der Export persönlicher Daten enthält die Ränge, weil er den Armory-Stand vollständig ausgibt.
 - **Offen:** Datenschutzerklärung der Zielseite auf einzelne Talente prüfen, bevor 0.27.0 dort installiert wird. Darstellung bei
   Charakteren mit zwei Talentgruppen ungeprüft (keiner der 7 hat eine zweite).
-- **Tests: Zwischenstand, noch nicht abgeschlossen.** Die vollständige Integrationssuite, Neuinstallation und Deinstallation stehen aus. Offen ist
-  ein Fehler in `talent-photo` („Core 768 px: Verbindungen treffen die Symbole“), Ursache noch ungeklärt.
+- Paket 217 936 Byte, SHA-256 `075e1dc5ec63a63e1835da0a760f19e39ea642533bf7e47b276a4abb9701d8b0`.
+
+### Tests 0.27.0 (lokal, 2026-12-27)
+
+| Prüfung | Ergebnis |
+|---|---|
+| Build mit PHPStan, XSD, Sprachschlüsseln und SCSS | 0 Fehler |
+| `talent-tree-data-test` (echte Antworten von 6 Bäumen) | 86 Prüfungen, 0 Fehler; einmalig alle 27 Bäume: 467 Talente, 72 Voraussetzungen (74 abzüglich der 2 Gegenrichtungen) |
+| `guild-photo-layout-test` (Maße der 7 echten Figuren) | 263, 0 Fehler |
+| `talent-tree-refresh` (Datenbank, API als Attrappe) | 54, 0 Fehler: Reihenfolge, Fehler, Drosselung, Sprachwechsel, Erneuerung, Rückfall |
+| `guild-photo` (Datenbank) | 19, 0 Fehler: 0, 1, 2, 5, 6 und 42 Mitglieder, ohne Recht, Bilder ohne Maße |
+| `talent-photo` (Browser, 390, 768, 1024 und 1440 px, Stil „Loot & Order“ und Core-Stil, axe) | 83, 0 Fehler, dreimal hintereinander |
+| Übrige 25 Gruppen der Integrationssuite | alle grün |
+| Update 0.26.1 → 0.27.0 mit Daten, Seitenabrufe währenddessen | 420 Abrufe, 0 Fehler; alter Armory-Stand zeigt weiter die Punkte |
+| Deinstallation und Neuinstallation, Seitenabrufe währenddessen | 336 und 874 Abrufe, 0 Fehler; danach keine Tabelle, Box, Cronjob oder Sprachvariable übrig |
+
+- **Gefunden und behoben:** gedämpfte Schrift im Core-Stil nur 4,44 : 1; Unterschrift verdeckte auf dem Telefon die Füße; Figuren nutzten nur
+  die halbe Höhe; hintere Reihe schien zu schweben; Verbindungslinien 2 px neben der Mitte.
+- **Einmal rot, dann geklärt:** `talent-photo` schlug im ersten Gesamtlauf bei „Core 768 px“ an. Der Core schreibt die CSS-Datei eines Stils beim ersten
+  Aufruf nicht in einem Schritt; gleichzeitige Aufrufe bekamen in 2 von 4 Durchgängen eine leere oder keine Datei, danach in 0 von 4.
+  Der Test ruft jeden Stil jetzt zuerst einmal allein auf.
+- **Nicht geprüft:** echte API und echter Cronjob in der Instanz, Safari, Talentzahlen gegen das Spiel (vorgesehen auf der Testinstanz).
 
 ## Versionshinweise 0.26.1 (2026-12-26)
 

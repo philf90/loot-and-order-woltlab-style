@@ -2,14 +2,20 @@
 
 ## 1.1.6 (2026-12-27) – Kulisse für das Gildenfoto
 
-Stand: gebaut, lokale Tests noch nicht abgeschlossen, nicht installiert, nicht veröffentlicht. Anlass: Box „Gildenfoto“ in Roster 0.27.0, Entscheidung E2 des Inhabers
+Stand: gebaut und lokal getestet, nicht installiert, nicht veröffentlicht. Anlass: Box „Gildenfoto“ in Roster 0.27.0, Entscheidung E2 des Inhabers
 („Plan freigegeben mit deinen Empfehlungen.“, `docs/roster-0.27.0-plan.md`).
 
 - **Gildenfoto:** Metallrahmen wie beim Willkommensbanner, dahinter das vorhandene Bild des Seitenhintergrunds, Unterschrift in Cinzel und
   Gold. Kein neues Bild. Neue Datei `src/scss/_guild-photo.scss`; ohne Roster 0.27.0 wirkungslos.
 - Sonst unverändert.
-- **Geprüft (Zwischenstand):** Build mit 215 Kontrastpaaren, 0 Fehler; lokales Update 1.1.5 → 1.1.6 ohne Fehler. Browsertests noch nicht abgeschlossen.
+- **Geprüft (lokal, Chromium):** Build mit 215 Kontrastpaaren, Update 1.1.5 → 1.1.6, `talent-photo-local.cjs` bei 390, 768, 1024 und 1440 px mit axe
+  (83 Prüfungen), `media-local.cjs` (40) und `cards-local.cjs` (44): 0 Fehler.
 - **Update-Weg:** aus `1.*` und `0.*` (unverändert).
+
+| Datei | Größe | SHA-256 |
+|---|---|---|
+| `de.pf90.lootandorder.style_v1.1.6.tar.gz` (Paket, empfohlen) | 2 162 826 Byte | `fd0069755faf500c20abc73839008e03d699bfa252d95c0b30933846ecef7e5d` |
+| `de.pf90.lootandorder.style_v1.1.6_import.tgz` (nur Stil, ohne Cinzel) | 2 110 774 Byte | `00c8e328e63e00071ec945af0f1361e78bf62cf2de58efedcd6a86abe498ddcf` |
 
 ## 1.1.5 (2026-12-27) – Slideshow: gleicher Abstand zwischen Text und Knopf
 

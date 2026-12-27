@@ -125,6 +125,10 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Test instance (style package 14: 1.0.1 → 1.0.2; approved "Ja, Stil 1.0.2 auf der Testinstanz installieren") — **tested** 2026-12-10: `step=success`, all POST 200, no WAF-403; rule in the delivered CSS; boards 12/32 9.67:1, geometry as normal boards; QA guest 12 pages × 5 widths 60/0
   - [x] Released with PR #8 (merge `decddcb`): bot commit `58d49d0`, `releases/style/1.0.2/`, tag `style-v1.0.2`, checksums = tested archives
 
+- [~] Roster 0.27.0 and style 1.1.6: talent trees in the armory, box "Gildenfoto" (plan `docs/roster-0.27.0-plan.md`, approved 2026-12-27: "Plan freigegeben mit deinen Empfehlungen.")
+  - [x] Build, local install/update/uninstall, 28 integration groups — **tested** 2026-12-27 (`docs/roster-package.md` "Versionshinweise 0.27.0")
+  - [ ] Test instance, acceptance, release, target site: separate approvals; check the privacy policy for individual talents before the target site
+
 - [x] Style 1.1.5: slideshow button always 12 px below the text up to 768 px (owner feedback 2026-12-27 with two iPhone screenshots)
   - [x] Build, 215 contrast pairs/0, read-only preview with the compiled CSS (12 widths, 470 checks, 0 failures; Chromium only) — **tested** (`docs/release-notes.md` 1.1.5)
   - [x] Test instance (style package 14: 1.1.4 → 1.1.5; approved "Ja") — **tested** 2026-12-27: `step=success`, 483 checks against the delivered CSS, 0 failures
