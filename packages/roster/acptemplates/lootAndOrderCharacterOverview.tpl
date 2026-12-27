@@ -144,6 +144,22 @@
 
 <section class="section">
 	<header class="sectionHeader">
+		<h2 class="sectionTitle">{lang}wcf.acp.lootandorder.questRefresh{/lang}</h2>
+		<p class="sectionDescription">{lang batch=$questRefreshRules[batch] maxAgeDays=$questRefreshRules[maxAgeDays]}wcf.acp.lootandorder.questRefresh.description{/lang}</p>
+	</header>
+
+	<dl>
+		<dt>{lang}wcf.acp.lootandorder.guildSync.lastRun{/lang}</dt>
+		<dd>{if $questRefresh === null}{lang}wcf.acp.lootandorder.guildSync.never{/lang}{else}{time time=$questRefresh[time]} – {lang}wcf.acp.lootandorder.armoryRefresh.result.{$questRefresh[result]}{/lang}{if $questRefresh[message] !== ''} <small>({$questRefresh[message]})</small>{/if}<br>{lang checked=$questRefresh[checked] updated=$questRefresh[updated] notFound=$questRefresh[notFound]}wcf.acp.lootandorder.questRefresh.counts{/lang}{/if}</dd>
+	</dl>
+	<dl>
+		<dt>{lang}wcf.acp.lootandorder.profileRefresh.backlog{/lang}</dt>
+		<dd>{lang total=$questProgress[total] loaded=$questProgress[loaded]}wcf.acp.lootandorder.questRefresh.backlogValue{/lang}</dd>
+	</dl>
+</section>
+
+<section class="section">
+	<header class="sectionHeader">
 		<h2 class="sectionTitle">{lang}wcf.acp.lootandorder.profileReport{/lang}</h2>
 		<p class="sectionDescription">{lang}wcf.acp.lootandorder.profileReport.description{/lang}</p>
 	</header>

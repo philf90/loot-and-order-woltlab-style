@@ -22,5 +22,12 @@
 			<title language="en">Recipes</title>
 			<page>de.pf90.lootandorder.roster.RecipeList</page>
 		</item>
+		<!-- ab 0.28.0; den Platz vor „Gilden-Roster“ setzt acp/update_de.pf90.lootandorder.roster_guildHall.php -->
+		<item identifier="de.pf90.lootandorder.roster.GuildHall">
+			<parent>com.woltlab.wcf.MembersList</parent>
+			<title language="de">Gildenhalle</title>
+			<title language="en">Guild Hall</title>
+			<page>de.pf90.lootandorder.roster.GuildHall</page>
+		</item>
 	</import>
 </data>
