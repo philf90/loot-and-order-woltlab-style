@@ -392,6 +392,7 @@ Beauftragt vom Inhaber am 2026-12-27 („Ja, behebe den Fehler als Raid-Anmeldun
   Handler aus 0.4.0: genau die zwei neuen Fehlerfälle rot.
 - Lokale Gruppen mit 0.4.1 (Update von 0.4.0, `step=success`, 0 Seitenfehler), alle grün: `raids`, `raids-leadership` (47),
   `raids-store` (26), `raids-install` (Fehlerseiten: 0), `privacy` (31).
+- Prüflauf 52166433015 zu `76bf59b` grün: 28 von 28 Gruppen, Prüfsumme gleich.
 
 ## Versionshinweise 0.4.0 (2026-12-26)
 

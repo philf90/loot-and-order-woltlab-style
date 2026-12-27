@@ -5,7 +5,7 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.27.2 (am PC alle drei Talentbäume offen) gebaut und lokal getestet (2026-12-27), nicht installiert, nicht veröffentlicht.** Davor: **0.27.1 (Talentbäume mittig) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
+Stand: **0.27.2 (am PC alle drei Talentbäume offen) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.1 (Talentbäume mittig) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
 und auf der Testinstanz installiert (Abschnitt „0.27.0 auf der Testinstanz“); nicht veröffentlicht.** Davor: **0.26.1 (Battle.net-Logo auf dem Knopf unter „Meine Charaktere“) gebaut und lokal getestet (2026-12-26).** Davor:
 **0.26.0 (Code aufgeteilt, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt „Versionshinweise
 0.26.0“).** Davor: **0.25.0 (Berufs-Symbole, Höchststufe hervorgehoben) lokal getestet und auf der Testinstanz installiert (2026-12-26; Abschnitt
@@ -185,6 +185,18 @@ Prüfsummen gleich. Konto `claude_test`, POST-Abstand 20 s, Zeiten in UTC.
 
 Talentsymbole um 18:57: noch 331 offen, bei 2 von 7 Charakteren alle da. Zwischen den Läufen um 18:17 und 18:45 UTC lagen 28 statt 15 Minuten; die
 14 Läufe dauern dort also länger als die gerechneten 3½ Stunden.
+
+### 0.27.2 auf der Testinstanz (2026-12-27)
+
+Freigabe des Inhabers: „Ja, installiere Roster 0.27.2 auf der Testinstanz“. Prüflauf 52161482124 zu `b75486f` im dritten Versuch grün (erster
+Versuch: HTTP 503 beim Laden der XSD-Dateien; zweiter: Fehler im Raid-Paket, behoben in Raids 0.4.1), Prüfsumme gleich. Zeiten in UTC.
+
+| Zeit | Schritt | Ergebnis |
+|---|---|---|
+| 20:21:24–20:23:36 | Roster 0.27.1 → 0.27.2 (Paket 18) | `step=success`, 0 Seitenfehler |
+| 20:24 | Nachkontrolle, nur lesend | 33 Seitenaufrufe (Administrator 1440 und 390 px, Gast 360 px): 200, ohne Befund. Alle 7 Charaktere: bei 1440 px drei offene Bäume in einer Zeile, bei 390 und 360 px genau die Bäume ohne Punkte eingeklappt; Fehlerprotokoll leer |
+
+Talentsymbole um 20:24: auf allen 7 Charakterseiten vollständig; 120 Talente anderer Bäume noch ohne Symbol.
 
 ## Etappe 9 auf der Zielseite (2026-12-26)
 
