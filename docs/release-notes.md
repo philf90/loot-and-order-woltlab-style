@@ -2,7 +2,7 @@
 
 ## 1.1.8 (2026-12-27) – Armory: Figur freigestellt auf Pergament
 
-Stand: gebaut und lokal getestet, nicht installiert, nicht veröffentlicht. Anlass: Wunsch des Inhabers nach der Sichtung von 1.1.7
+Stand: gebaut, lokal getestet und am 2026-12-27 auf der Testinstanz installiert, nicht veröffentlicht. Anlass: Wunsch des Inhabers nach der Sichtung von 1.1.7
 („sodass es nur der Charakter auf dem Pargament ist“).
 
 - **Figur in der Armory** (auch in der Bewerbung) steht ohne Kulisse und Rahmen direkt auf dem Pergament, mit weichem Schatten entlang der
@@ -10,6 +10,11 @@ Stand: gebaut und lokal getestet, nicht installiert, nicht veröffentlicht. Anla
 - Das Gildenfoto behält seine Kulisse.
 - **Geprüft (lokal, Chromium):** Update 1.1.7 → 1.1.8, `talent-photo-local.cjs` (110), `media-local.cjs` (40), `cards-local.cjs` (44): 0 Fehler. Dazu alle
   7 echten Figuren der Testinstanz mit dem neuen CSS im eigenen Browser angesehen: keine Farbsäume.
+- **Testinstanz (2026-12-27, Freigabe „ja“):** Paket 14, 1.1.7 → 1.1.8, `claude_test`, `LO_POST_GAP_MS=20000`: 19:33:17–19:35:28 UTC, `step=success`,
+  0 Seitenfehler. Nachkontrolle, nur lesend: 33 Seitenaufrufe (Administrator 1440 und 390 px, Gast 360 px) ohne Befund, Figur auf allen 7
+  Armory-Seiten freigestellt, Fehlerprotokoll leer.
+- **Prüflauf 52156927812** zu `c8b5eea`: im ersten Versuch vor den Tests abgebrochen (503 beim Laden der XSD-Dateien von
+  `raw.githubusercontent.com`), Wiederholung mit demselben Code grün.
 - **Update-Weg:** aus `1.*` und `0.*` (unverändert).
 
 | Datei | Größe | SHA-256 |
