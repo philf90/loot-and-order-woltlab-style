@@ -45,7 +45,7 @@ Danach in der Bearbeitung der Kopie:
 | Administration → Benutzer → Loot & Order → „Kann Charaktere Benutzern zuordnen“ | Ja |
 | Benutzer → Loot & Order → „Kann das Gilden-Roster sehen“ | Ja (schon von den Moderatoren übernommen) |
 
-Seit 2026-12-27 kommen drei Rechte für eigene Artikel und Medien dazu (`docs/article-threads.md`, Abschnitt „Rechte der
+Seit 2026-12-27 kommen vier Rechte für eigene Artikel und Medien dazu (`docs/article-threads.md`, Abschnitt „Rechte der
 Offiziere“); der Rest dieses Absatzes beschreibt den Stand davor. Weitere Administrationsrechte hat die Gruppe nicht; das ACP sollte Offizieren deshalb nur „Charaktere zuordnen“ zeigen
 (lokal mit Roster-Paket 0.5.0 für einen Benutzer mit nur diesem Recht geprüft, auf der Testinstanz noch nicht). Priorisierung (100), Online-Markierung und „Auf Team-Seite anzeigen“ stammen von den
 Moderatoren. Einen eigenen Benutzerrang „Offizier“ gibt es nicht (nicht beauftragt); Offiziere zeigen den Rang ihrer

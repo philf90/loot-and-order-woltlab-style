@@ -100,15 +100,16 @@ Nein auf Ja, neu geladen und nachgelesen, alle übrigen Felder der Gruppe unver�
 | `admin.content.article.canManageOwnArticles` „Kann eigene Artikel verwalten“ | 11:47 UTC | 11:48 UTC |
 | `admin.content.cms.canUseMedia` „Kann Medien einbinden“ | 11:47 UTC | 11:48 UTC |
 | `admin.content.cms.canManageMedia` „Kann Medien verwalten“ (Hochladen) | 11:47 UTC | 11:48 UTC |
+| `admin.content.cms.canOnlyAccessOwnMedia` „Kann nur auf eigene Medien zugreifen“ (eigene Freigabe: „Ja“) | 11:53 UTC | 11:53 UTC |
 
 Wirkung laut Core-Quelltext (nicht mit einem Offizierskonto geprüft; die Gruppe hat auf beiden Seiten 0 Mitglieder):
 
 - Eigene Artikel anlegen, veröffentlichen, bearbeiten und löschen, in allen Kategorien; auch ohne ACP über „Artikel“ →
   Knopf zum Hinzufügen. Fremde Artikel nicht.
-- **Medien aller Benutzer** bearbeiten und löschen, auch die Bilder der Guides. Einschränkbar mit
-  `admin.content.cms.canOnlyAccessOwnMedia` „Kann nur auf eigene Medien zugreifen“ (Entscheidung offen). Dann stehen
-  auch nur eigene Bilder zur Auswahl. „Ja“ setzt sich beim Zusammenführen der Gruppen durch, die Einschränkung träfe
-  also auch einen Administrator, der zugleich in „Offizier“ ist.
+- Medien: hochladen, auswählen, bearbeiten und löschen, aber nur eigene. Ohne die Einschränkung gälte „Kann Medien
+  verwalten“ für die Medien aller Benutzer, auch für die Bilder der Guides.
+- „Ja“ setzt sich beim Zusammenführen der Gruppen durch: Die Einschränkung träfe auch einen Administrator, der zugleich
+  in „Offizier“ ist. Administratoren deshalb nicht zusätzlich in „Offizier“ aufnehmen.
 
 „Gildenleben“ ist nur für „Gildenmitglied“ offen. Der Inhaber bestätigt, dass Offiziere und Administratoren dort Mitglied
 sind. Nachgelesen am 2026-12-27: Das Konto des Inhabers ist in der Gruppe, das Bot-Konto nicht. Neue Offiziere brauchen

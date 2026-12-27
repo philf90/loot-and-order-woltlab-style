@@ -33,6 +33,7 @@ const RIGHTS = {
   'admin.content.article.canManageOwnArticles': '1',
   'admin.content.cms.canUseMedia': '1',
   'admin.content.cms.canManageMedia': '1',
+  'admin.content.cms.canOnlyAccessOwnMedia': '1',
 };
 
 (async () => {
