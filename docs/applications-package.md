@@ -6,7 +6,8 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
 Stand: **0.8.3 (Hinweis auf die Grenze von 5 Antworten je Stunde) gebaut, lokal getestet und auf der Testinstanz
-installiert, vom Inhaber abgenommen (2026-12-27).** Davor: **0.8.2 (Porträt neben dem Armory-Titel) gebaut, lokal getestet und auf der Testinstanz
+installiert, vom Inhaber abgenommen, veröffentlicht (PR #76, Tag `applications-v0.8.3`) und auf der Zielseite installiert
+(2026-12-27).** Davor: **0.8.2 (Porträt neben dem Armory-Titel) gebaut, lokal getestet und auf der Testinstanz
 installiert, vom Inhaber abgenommen, veröffentlicht (PR #75, Tag `applications-v0.8.2`) und auf der Zielseite installiert
 (2026-12-27).** Davor: **0.8.1 (Hinweis auf die Grenze von 3 Bewerbungen in 24 Stunden) gebaut, lokal getestet und auf der Testinstanz
 installiert (2026-12-27).** Davor: **0.8.0 (Bearbeitungsseite: eine Spalte, Aktionen als Knopfzeile) gebaut und lokal getestet (2026-12-27, Abschnitt
@@ -365,6 +366,19 @@ CI-Build. Konto `claude_test`, `LO_POST_GAP_MS=20000`.
 | 10:32:12–10:33:02 | Nachher, nur GET | 31 Seitenaufrufe ohne Befund, neue Stilregeln im CSS, Fehlerprotokoll leer, 0 Skriptfehler |
 
 Abgenommen vom Inhaber am 2026-12-27: „Alles gepasst, 0.8.3 abgenommen, PR mergen und auf Zielseite installieren“.
+
+### 0.8.3 auf der Zielseite (2026-12-27)
+
+Veröffentlicht mit PR #76 (Merge `11d2d60`, Release-Commit `dbba47f`). Installiert wurde das Archiv aus `releases/applications/0.8.3/` (SHA-256 wie
+getestet). Konto `lao_bot`, `LO_POST_GAP_MS=20000`.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 10:45:44 | Vorher, nur GET | Bewerbungen 0.8.2, keine Bewerbung; im Fehlerprotokoll nur der bekannte Eintrag vom 2026-12-24 |
+| 10:47:40–10:49:39 | Update Paket 14: 0.8.2 → 0.8.3 | `step=success`, 0 Seitenfehler |
+| 10:50:01–10:50:56 | Nachher, nur GET, ohne Cronjob-Aufrufe | 31 Seitenaufrufe ohne Befund, neue Stilregeln im CSS, kein neuer Eintrag im Fehlerprotokoll, 0 Skriptfehler |
+
+Den Hinweis selbst hat der Inhaber auf der Testinstanz geprüft; auf der Zielseite gibt es keine Bewerbung.
 
 ## Versionshinweise 0.8.2 (2026-12-27)
 
