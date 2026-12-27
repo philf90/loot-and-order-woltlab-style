@@ -69,7 +69,7 @@ Freigabe des Inhabers: „Ja“ auf die Frage nach Installation und Abschalten d
 
 - **Installation (13:50:49–13:53 UTC):** Konto `claude_test`, POST-Abstand 20 s, `step=success`, Paket 25, keine Seitenfehler.
 - **Umstieg:** neue Box als Gast und als `claude_test` mit fünf Slides gesehen, danach Box 40 „Teaser Slideshow Pro“ deaktiviert
-  (13:53:48). Slider 1 mit den vier Slides ist noch vorhanden, wird aber nicht angezeigt.
+  (13:53:48). Slider 1 mit den vier Slides am selben Tag gelöscht, ebenso der Testblog der Stilprüfung.
 - **Anzeige mit echtem Plugin:** Schlafsack, Hyjalgipfel, Tiefengrabhügel, Onyxias Hort und „Willkommen …“ (ohne Artikelbild, mit
   Titelbild des Stils). `check-slideshow-blog.cjs`: 12 Breiten, 471 Prüfungen, 0 Fehler. Selbsttätiger Wechsel bei 390 und 1440 px
   läuft. Nur Chromium.
