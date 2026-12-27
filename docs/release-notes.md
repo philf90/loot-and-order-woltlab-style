@@ -1,5 +1,16 @@
 # Versionshinweise – Loot & Order – Horde Edition
 
+## 1.1.6 (2026-12-27) – Kulisse für das Gildenfoto
+
+Stand: gebaut, lokale Tests noch nicht abgeschlossen, nicht installiert, nicht veröffentlicht. Anlass: Box „Gildenfoto“ in Roster 0.27.0, Entscheidung E2 des Inhabers
+(„Plan freigegeben mit deinen Empfehlungen.“, `docs/roster-0.27.0-plan.md`).
+
+- **Gildenfoto:** Metallrahmen wie beim Willkommensbanner, dahinter das vorhandene Bild des Seitenhintergrunds, Unterschrift in Cinzel und
+  Gold. Kein neues Bild. Neue Datei `src/scss/_guild-photo.scss`; ohne Roster 0.27.0 wirkungslos.
+- Sonst unverändert.
+- **Geprüft (Zwischenstand):** Build mit 215 Kontrastpaaren, 0 Fehler; lokales Update 1.1.5 → 1.1.6 ohne Fehler. Browsertests noch nicht abgeschlossen.
+- **Update-Weg:** aus `1.*` und `0.*` (unverändert).
+
 ## 1.1.5 (2026-12-27) – Slideshow: gleicher Abstand zwischen Text und Knopf
 
 Stand: gebaut, geprüft und am 2026-12-27 auf der Testinstanz installiert (Paket 14, 1.1.4 → 1.1.5, Freigabe „Ja“; `step=success`,
