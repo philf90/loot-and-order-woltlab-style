@@ -1364,7 +1364,9 @@ Schreibanfragen mindestens 20 s, vor jedem Schritt ID, Name und Besitzer verglic
 - Konten 3–8 (`lo_test_*`) und 11 (`Raidtest_Mitglied`). Artikel 1 gab es schon vorher nicht mehr.
 - Vorher geprüft: in den Foren nur die Themen 1–8, Beiträge nur von Testkonten.
 - Behalten, weil Einrichtung oder nicht von hier angelegt: Foren 1, 2 und ab 13, fünf Artikel, Kalender-Kategorien, Willkommensbanner,
-  Konten `philipp`, `claude_test` und `Battlenettest`.
+  Konten `philipp` und `claude_test`.
+- Konto 10 `Battlenettest` (nicht von hier angelegt, ohne Beiträge und Charaktere) nach eigener Freigabe gelöscht am 2026-12-27, 06:52 UTC
+  („Ja, Battlenettest auch löschen“).
 - Nicht prüfbar: Konversationen 1 und 2 (HTTP 403 für `claude_test`, kein Teilnehmer).
 - Nachkontrolle: 31 Seitenaufrufe ohne Befund, Fehlerprotokoll leer. Leere Foren liefern HTTP 404, sind aber vorhanden und benutzbar
   (`docs/guild-forum-structure.md`). Spätere Prüfungen mit Testkonten oder Testthemen brauchen neue Testdaten.
