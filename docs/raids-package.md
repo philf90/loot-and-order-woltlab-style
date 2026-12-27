@@ -68,7 +68,7 @@ Stand (2026-12-14):
   (`docs/roster-package.md` „Etappe 7 auf der Zielseite“).
 - **0.4.1** (2026-12-27): keine Fehlerseite mehr auf Terminseiten während der Deinstallation (s. „Versionshinweise 0.4.1“).
   Lokal getestet, auf der Testinstanz installiert (s. „0.4.1 auf der Testinstanz“), veröffentlicht am 2026-12-27 (PR #84, Release-Commit `b7aa509`, Tag
-  `raids-v0.4.1`). Auf der Zielseite nicht installiert.
+  `raids-v0.4.1`) und auf der Zielseite installiert (`docs/roster-package.md` „0.27.2, Stil 1.1.8 und Raids 0.4.1 auf der Zielseite“).
 
 ## Was das Paket tut
 

@@ -134,7 +134,8 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] CI: cache for the pinned XSD files (`docs/ci.md`)
   - [x] Owner request: armory figure without backdrop, directly on the parchment: style 1.1.8 — **tested** locally and installed on the test instance (approved "ja") 2026-12-27: `step=success`, 33 page views without findings
   - [x] Release: style 1.1.8, roster 0.27.2, raids 0.4.1 — 2026-12-27, PR #84 (approved "Ja, PR öffnen und bei grüner CI mergen"), archives identical to the test instance
-  - [ ] Target site: separate approval; privacy policy checked 2026-12-27, talents not named explicitly, addition proposed to the owner
+  - [x] Target site (approved "Ja, Satz ändern und danach alle drei Pakete installieren"): privacy policy sentence updated (de/en), roster 0.27.2, style 1.1.8, raids 0.4.1 installed 2026-12-27, 42 page views without findings
+  - [ ] Target site: guild photo and talent trees visible after the next armory refresh (0 at 21:05 UTC)
 
 - [x] Style 1.1.5: slideshow button always 12 px below the text up to 768 px (owner feedback 2026-12-27 with two iPhone screenshots)
   - [x] Build, 215 contrast pairs/0, read-only preview with the compiled CSS (12 widths, 470 checks, 0 failures; Chromium only) — **tested** (`docs/release-notes.md` 1.1.5)
