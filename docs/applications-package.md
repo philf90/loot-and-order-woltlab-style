@@ -5,8 +5,8 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 2026-12-10: „Ja, Stufe 1 nach diesem Konzept umsetzen.“ Quelle `packages/applications/`, Build
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
-Stand: **0.8.1 (Hinweis auf die Grenze von 3 Bewerbungen in 24 Stunden) gebaut und lokal getestet (2026-12-27); noch auf keiner Instanz
-installiert.** Davor: **0.8.0 (Bearbeitungsseite: eine Spalte, Aktionen als Knopfzeile) gebaut und lokal getestet (2026-12-27, Abschnitt
+Stand: **0.8.1 (Hinweis auf die Grenze von 3 Bewerbungen in 24 Stunden) gebaut, lokal getestet und auf der Testinstanz
+installiert (2026-12-27); noch nicht abgenommen.** Davor: **0.8.0 (Bearbeitungsseite: eine Spalte, Aktionen als Knopfzeile) gebaut und lokal getestet (2026-12-27, Abschnitt
 „Versionshinweise 0.8.0“) und auf der Testinstanz installiert; noch nicht abgenommen.** Davor: **0.7.1 (Battle.net-Logo auf dem Anmeldeknopf) gebaut und lokal getestet (2026-12-26).** Davor: **0.7.0 (gemeinsamer Anmeldebaustein, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt
 „Versionshinweise 0.7.0“).** Davor: **0.6.0 (Etappe 8: Bewerbungsliste als Karten auf dem Handy) lokal getestet und auf der Testinstanz installiert
 (2026-12-26; Abschnitt „Versionshinweise 0.6.0“), braucht Roster 0.24.0; abgenommen („Ja“) und veröffentlicht am selben Tag (PR #72, Tag `applications-v0.6.0`).** Davor: **0.5.0 (Etappe 7: Export persönlicher Daten, Zusammenführen von Konten) gebaut und lokal getestet (2026-12-26;
@@ -354,6 +354,19 @@ Internetanschluss (IPv4-Adresse bzw. IPv6-Netz /64, Core) oder Benutzerkonto.
   in allen Paketen jetzt ab.
 - **Testumgebung:** `privacy` schwankte lokal (1 von 4 Läufen grün): Apache las bis zu 2 s lang alte Cache-Dateien aus dem OPcache, wenn
   ein Test Daten über die Kommandozeile anlegt. `opcache.revalidate_freq = 0` in `setup-native.sh`; danach 6 von 6 grün.
+
+### 0.8.1 auf der Testinstanz (2026-12-27)
+
+Freigabe des Inhabers („Ja“ auf die Frage nach der Installation bei grünem Prüflauf). CI zu Commit `767a726`: 23 von 23 Tests grün, Archiv
+byte-gleich mit dem CI-Build. Konto `claude_test`, `LO_POST_GAP_MS=20000`.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 09:02:15 | Vorher, nur GET | Bewerbungen 0.8.0, keine Bewerbung, Fehlerprotokoll leer |
+| 09:15:17–09:17:16 | Update Paket 19: 0.8.0 → 0.8.1 | `step=success`, 0 Seitenfehler |
+| ab 09:17:35 | Nachher, nur GET | 31 Seitenaufrufe ohne Befund, Fehlerprotokoll leer, 0 Skriptfehler |
+
+Offen: Hinweis auf die Grenze am echten iPhone; Bearbeitungsseite (0.8.0) mit einer echten Bewerbung.
 
 ## Versionshinweise 0.8.0 (2026-12-27)
 
