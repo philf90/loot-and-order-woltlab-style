@@ -221,6 +221,10 @@ Freigabe des Inhabers: „Ja, Satz ändern und danach alle drei Pakete installie
   Arbeitsverzeichnis) und als Version im Core. Rechtlich geprüft ist der Text nicht.
 - **21:05:** Der erste Lauf hat 9 Bäume und 34 Symbole geladen, 9 von 27 Bäumen offen. Gildenfoto (0 Figuren) und Talentbäume (0 bei 7 Charakteren)
   fehlen noch; sie erscheinen nach dem nächsten Armory-Abruf der Charaktere.
+- **22:12, Nachkontrolle, nur lesend:** Gildenfoto mit 7 Figuren auf Startseite und Roster, auch als Gast; bei allen 7 Charakteren drei
+  Talentbäume. 42 Seitenaufrufe ohne Befund. Alle 27 Bäume geladen; 296 Talente noch ohne Symbol, davon sichtbar betroffen 4 von 7
+  Charakteren (35 oder 52 Platzhalter). Der letzte Lauf hat 35 Symbole gespeichert, der Rest folgt in weiteren Läufen. Fehlerprotokoll: nur der
+  bekannte Eintrag vom 24.12.
 
 ## Etappe 9 auf der Zielseite (2026-12-26)
 
@@ -1251,6 +1255,16 @@ Auftrag des Inhabers: „Plan freigegeben mit deinen Empfehlungen, baue Roster 0
 - **ACP** „Charaktere“: Abschnitt „Quests im Hintergrund“. **Datenexport** des Kontos: offene Quests, Siege und der Schalter.
 - **Löschung:** mit dem Charakter und nach 30 Tagen ohne Bestätigung durch Blizzard.
 - **Kein neuer Stil nötig:** getestet mit Stil 1.1.8 und im Core-Stil.
+- **Geprüft (lokal):** `activity-data-test.php` 42, `quest-companions-test.php` 13, `guild-hall-test.php` 60, `guild-hall-local.cjs` 137
+  Prüfungen (Gast, Benutzer, Mitglied, Administrator; 390, 768, 1024, 1440 px; beide Stile; Tastatur; axe; kleinster gemessener Kontrast auf
+  dem Pergament 5,5 : 1), PHPStan und Lint ohne Befund, dazu die übrigen Integrationsgruppen (`docs/ci.md`).
+- **Beim Testen gefunden und behoben:** Die Gildenhalle antwortete mit HTTP 500 (den Modifier `default` gibt es in Templates nicht). Bei
+  einer Neuinstallation antwortete die Startseite 15-mal mit HTTP 500, weil die neue Box die Region vor der Option abfragte.
+- **Neuinstallation, Update 0.27.2 → 0.28.0 und Deinstallation** mit Seitenaufrufen währenddessen: Alle drei laufen durch, Plätze von Menüpunkt
+  und Boxen stimmen, die Deinstallation hinterlässt keine Tabellen, Seiten, Boxen, Rechte oder Texte. **Bekannte Einschränkung:**
+  `tests/install-window.sh` meldet je Installation 1 Fehlerseite (1 von 1463 und 1 von 673 Abrufen). Sie entsteht im Core
+  (`MenuItem::getURL()` ohne Seite, während Menü- und Seiten-Cache neu entstehen) und kommt bei 0.27.2 ebenso vor (je Lauf 1). Danach tritt sie nicht mehr auf.
+- Paket 234 482 Byte, SHA-256 `89d454d7322f44ff81cb324482fbff96db90070271ead7a53948d238b137d8b5`.
 - **Offen:** Datenschutztext (Vorschlag im Plan §7) vor dem Einschalten des Rechts auf der Zielseite; ob ein weiterer Sieg den Zeitpunkt
   überschreibt; ob Raidbosse erscheinen.
 
