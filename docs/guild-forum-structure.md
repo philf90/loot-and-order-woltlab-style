@@ -132,9 +132,9 @@ Willkommensbanner, 3 Artikel, neueste zuerst, alle Kategorien, nur Seite „Dash
 |---|---|---|
 | Kategorie „Hilfe“ | ID 18 | ID 18 |
 | Artikel | ID 2 (Autor `claude_test`) | ID 1 (Autor `lao_bot`) |
-| Box „Neue Artikel (Dashboard)“ | ID 34, Reihenfolge 1 (Banner 24); **deaktiviert** 2026-12-27 | ID 35, Reihenfolge 1 (Banner 27) |
+| Box „Neue Artikel (Dashboard)“ | ID 34, Reihenfolge 1 (Banner 24); **deaktiviert** 2026-12-27 | ID 35, Reihenfolge 1 (Banner 27); **deaktiviert** 2026-12-27 |
 | Slider „Neu bei Loot & Order (Dashboard)“ | ID 1, 4 Slides (2026-12-27) | – |
-| Box „Artikel-Slideshow (Loot & Order)“ (Slideshow-Paket) | seit 2026-12-27 | – |
+| Box „Artikel-Slideshow (Loot & Order)“ (Slideshow-Paket) | seit 2026-12-27 | seit 2026-12-27 |
 | Box „Teaser Slideshow Pro“ | ID 40, Reihenfolge 1; **deaktiviert** 2026-12-27 | nicht eingerichtet |
 
 **Teaser-Slideshow (2026-12-27, soll die Box „Neue Artikel (Dashboard)“ ablösen):** Box des Plugins „Teaser Slideshow Pro“, von

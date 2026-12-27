@@ -5,7 +5,8 @@ soll „die neuesten Artikel und News beinhalten“ und die Box „Neu bei Loot 
 Artikel und News automatisch übernimmt: „ja“. Grund: „Teaser Slideshow Pro“ (Darkwood.Design, 6.2.2) kennt nur von Hand angelegte
 Slides. Quelle `packages/slideshow/`, Build `scripts/build-slideshow.sh`, Ausgabe `dist/slideshow/`.
 
-Stand: **0.1.0 gebaut, lokal getestet und am 2026-12-27 auf der Testinstanz installiert.** Abnahme, Veröffentlichung und Zielseite offen.
+Stand: **0.1.0 gebaut, lokal getestet und am 2026-12-27 auf Testinstanz und Zielseite installiert.** Veröffentlicht mit PR #79
+(`releases/slideshow/0.1.0/`, Tag `slideshow-v0.1.0`). Sichtprüfung auf dem iPhone offen.
 
 ## Was das Paket tut
 
@@ -63,6 +64,16 @@ Freigabe des Inhabers: „Ja“ auf die Frage nach Installation und Abschalten d
   Titelbild des Stils). `check-slideshow-blog.cjs`: 12 Breiten, 471 Prüfungen, 0 Fehler. Selbsttätiger Wechsel bei 390 und 1440 px
   läuft. Nur Chromium.
 - **Nicht auf der Testinstanz geprüft:** ein neu angelegter Artikel (nur lokal, `articles-test.php`).
+
+## 0.1.0 auf der Zielseite (2026-12-27)
+
+Freigabe des Inhabers: „Ja“ auf die Frage nach Stil 1.1.4, diesem Paket und dem Abschalten der alten Box.
+
+- **Installation (bis 14:35:46 UTC, nach Stil 1.1.4):** Konto `lao_bot`, POST-Abstand 20 s, `step=success`, Paket 21, keine Seitenfehler, keine
+  POST-Antwort 403 oder 5xx. Voraussetzung „Teaser Slideshow Pro“ 6.2.2 war vorhanden (Paket 20).
+- **Umstieg:** neue Box als Gast und als `lao_bot` mit fünf Slides gesehen, danach Box 35 „Neue Artikel (Dashboard)“ deaktiviert (14:36:34).
+  Box 41 „Teaser Slideshow Pro“ (Position „Hero“) ist aktiv, aber ohne Slides und zeigt nichts; nicht verändert.
+- **Nachkontrolle:** `docs/release-notes.md` 1.1.4. Nur Chromium.
 
 ## Versionshinweise 0.1.0 (2026-12-27)
 
