@@ -5,7 +5,8 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 2026-12-10: „Ja, Stufe 1 nach diesem Konzept umsetzen.“ Quelle `packages/applications/`, Build
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
-Stand: **0.7.1 (Battle.net-Logo auf dem Anmeldeknopf) gebaut und lokal getestet (2026-12-26).** Davor: **0.7.0 (gemeinsamer Anmeldebaustein, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt
+Stand: **0.8.0 (Bearbeitungsseite: eine Spalte, Aktionen als Knopfzeile) gebaut und lokal getestet (2026-12-27, Abschnitt
+„Versionshinweise 0.8.0“); noch auf keiner Instanz installiert.** Davor: **0.7.1 (Battle.net-Logo auf dem Anmeldeknopf) gebaut und lokal getestet (2026-12-26).** Davor: **0.7.0 (gemeinsamer Anmeldebaustein, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt
 „Versionshinweise 0.7.0“).** Davor: **0.6.0 (Etappe 8: Bewerbungsliste als Karten auf dem Handy) lokal getestet und auf der Testinstanz installiert
 (2026-12-26; Abschnitt „Versionshinweise 0.6.0“), braucht Roster 0.24.0; abgenommen („Ja“) und veröffentlicht am selben Tag (PR #72, Tag `applications-v0.6.0`).** Davor: **0.5.0 (Etappe 7: Export persönlicher Daten, Zusammenführen von Konten) gebaut und lokal getestet (2026-12-26;
 Abschnitt „Versionshinweise 0.5.0“) und auf der Testinstanz installiert (`docs/roster-package.md` „Etappe 7 auf der
@@ -331,6 +332,35 @@ Eintrag 4, 09:23:16 MEZ, zunächst „Wartend“; beim nächsten Abarbeiten der 
 verschickt, von mir nicht ausgelöst). Stand 08:26 UTC: Eintrag 4 „Versand erfolgt“ („2.0.0 Ok: queued as …“); der
 Inhaber hat die Ankunft bestätigt („Jetzt kam die Mail an“). Die Verzögerung kam daher, dass die Warteschlange erst bei
 einem Seitenaufruf läuft (`BootstrapFrontend`: etwa jeder zehnte Aufruf oder erzwungen in der erzeugenden Sitzung).
+
+## Versionshinweise 0.8.0 (2026-12-27)
+
+Detailseite der Gilde neu gegliedert. Anlass: Frage des Inhabers zum zurückgestellten Entwurf „Bewerbungsseite mit zwei Spalten“. Freigabe
+am 2026-12-27: „Ja, eine Spalte als Bewerbungen 0.8.0 umsetzen“.
+
+- **Warum keine zwei Spalten:** Der alte Entwurf entstand mit einer Bewerbung ohne Armory. Mit vollem Armory (Fixture m01) schnitt er
+  bei 1280 px 12 von 19 Gegenstandsnamen ab, bei 1440 px 6. Eine Mischform mit Armory in voller Breite ließ Leerräume
+  neben ungleich hohen Kästen (Inhaber: „Es wirkt sehr zerstückelt“).
+- **Aktionen** stehen oben als eine Knopfzeile. „Annehmen“, „Ablehnen“ und „Löschen“ öffnen ihr Formular darunter, immer nur
+  eines; die Knöpfe bleiben an ihrem Platz. „In Prüfung nehmen“ wirkt wie bisher sofort.
+- **Angaben:** Charakter und Angaben in einem Kasten, kurze Angaben nebeneinander. Der Name steht nur noch im Seitentitel.
+- **Nachrichten:** Verlauf und Eingabefeld in einem Kasten. Danach Verlauf und interne Kommentare wie bisher.
+- **Unverändert:** Formular und Statusseite des Bewerbers, Rechte, Bestätigung, Sicherheitstoken und Schutz bei gleichzeitigen
+  Entscheidungen (`LootAndOrderApplicationManageAction` ohne Änderung), Statusfeld oben auf der Seite.
+- Der Hinweis im Statusfeld verweist auf „Aktionen“ ohne „weiter unten“.
+
+| Seitenhöhe mit vollem Armory (lokal) | 0.7.1 | 0.8.0 |
+|---|---|---|
+| 1440 px | 5436 px | 3919 px (−28 %) |
+| 390 px | 6130 px | 4902 px (−20 %) |
+
+- Paket 58 443 Byte, SHA-256 `e980c0bb981a969fe494b63a93f9a52ebc10d3e1d61b9ea2496bce1d2d690961`.
+- Tests (lokal, Core 6.2.9): Update 0.7.1 → 0.8.0 ohne Seitenfehler, vorhandene Bewerbung erhalten. `e2e-local.cjs` 49 (vorher 42): neu
+  Reihenfolge der Kästen, gleiche Höhe der Angaben, Knopfzeile, nur ein offenes Formular, feste Knöpfe, iPhone-Breite, Nachricht der Gilde,
+  Statusseite ohne Aktionen. `application-store` und `privacy` grün.
+- Von Hand geprüft: nur ansehen, nur löschen, Status ohne Löschrecht, ohne Nachrichtenrecht; alle vier Status; Charakterdaten
+  abgelaufen; übernommene Bewerbung; 320, 390, 768, 1280 und 1440 px ohne Überbreite, 0 Skriptfehler.
+- Offen: Safari auf einem echten iPhone.
 
 ## Versionshinweise 0.7.1 (2026-12-26)
 

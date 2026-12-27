@@ -2,7 +2,7 @@
 {capture assign='contentTitle'}{lang}wcf.lootandorder.application.detail.title{/lang}{/capture}
 {* Status-Schnellaktion (ab 0.2.2): Für Berechtigte („Kann Status ändern“) wird die Plakette per Skript durch eine
    Plakette mit Pfeil und Auswahlmenü ersetzt. Das Menü steht in einem <template>, weil der Core die Beschreibung als <p>
-   ausgibt und ein <ul> darin ungültig wäre; ohne Skript bleibt die normale Plakette, die Aktionen unten gelten weiter. *}
+   ausgibt und ein <ul> darin ungültig wäre; ohne Skript bleibt die normale Plakette, die Aktionen darunter gelten weiter. *}
 {capture assign='contentDescription'}{lang}wcf.lootandorder.application.status{/lang}: <span id="lootAndOrderApplicationStatusBadge">{unsafe:$application->getStatusBadge(true)}</span>{if $canChangeStatus}<template id="lootAndOrderApplicationStatusQuickTemplate"><span class="dropdown lootAndOrderApplicationStatusQuick"><button type="button" class="dropdownToggle badge lootAndOrderApplicationStatus lootAndOrderApplicationStatus--{$application->status} lootAndOrderApplicationStatus--large lootAndOrderApplicationStatus--quick" aria-label="{lang}wcf.lootandorder.application.status.quick{/lang}: {$application->getStatusLabel()}" title="{lang}wcf.lootandorder.application.status.quick{/lang}"><span class="lootAndOrderApplicationStatusQuick__label">{$application->getStatusLabel()}</span><span class="lootAndOrderApplicationStatusQuick__arrow">{icon size=16 name='chevron-down' type='solid'}</span></button><ul class="dropdownMenu">{foreach from=$quickStatusTargets item=targetStatus}<li data-status="{$targetStatus}"{if $application->status == $targetStatus} class="active"{/if}{if $targetStatus == 'accepted' && $canMessage && $acceptText !== ''} data-message="{$acceptText}"{elseif $targetStatus == 'rejected' && $canMessage && $rejectText !== ''} data-message="{$rejectText}"{/if}{if $targetStatus != 'review'} data-question="{lang}wcf.lootandorder.application.status.quick.confirm.{$targetStatus}{/lang}"{/if}><a href="#"><span class="lootAndOrderApplicationStatusQuick__dot lootAndOrderApplicationStatusQuick__dot--{$targetStatus}"></span> {lang}wcf.lootandorder.application.status.{$targetStatus}{/lang}</a></li>{/foreach}</ul></span></template>{/if} · {lang}wcf.lootandorder.application.time{/lang}: {time time=$application->time}{/capture}
 
 {include file='header'}
@@ -13,78 +13,15 @@
 	<woltlab-core-notice type="info">{lang}wcf.lootandorder.application.account.notice{/lang}</woltlab-core-notice>
 {/if}
 
-{include file='__lootAndOrderApplicationData'}
+{if $canChangeStatus || $canDelete}
+	{include file='__lootAndOrderApplicationActions'}
+{/if}
+
+{include file='__lootAndOrderApplicationSummary'}
 
 {include file='__lootAndOrderApplicationArmory'}
 
 {include file='__lootAndOrderApplicationMessages' showMessageAuthor=true}
-
-{if $canMessage}
-	<section class="section">
-		<header class="sectionHeader">
-			<h2 class="sectionTitle">{lang}wcf.lootandorder.application.message.new{/lang}</h2>
-			<p class="sectionDescription">{lang}wcf.lootandorder.application.message.new.description{/lang}</p>
-		</header>
-
-		<form method="post" action="{$manageAction}">
-			<dl>
-				<dt><label for="applicationMessage">{lang}wcf.lootandorder.application.message{/lang}</label></dt>
-				<dd><textarea id="applicationMessage" name="message" rows="5" maxlength="5000" required></textarea></dd>
-			</dl>
-			<div class="formSubmit">
-				<button type="submit" class="button buttonPrimary">{lang}wcf.lootandorder.application.message.send{/lang}</button>
-			</div>
-			<input type="hidden" name="id" value="{$application->applicationID}">
-			<input type="hidden" name="do" value="message">
-			{csrfToken}
-		</form>
-	</section>
-{/if}
-
-{if $canChangeStatus}
-	<section class="section lootAndOrderApplicationActions">
-		<header class="sectionHeader">
-			<h2 class="sectionTitle">{lang}wcf.lootandorder.application.actions{/lang}</h2>
-		</header>
-
-		{if $application->status != 'review'}
-			<form method="post" action="{$manageAction}">
-				<div class="formSubmit">
-					<button type="submit" class="button">{lang}wcf.lootandorder.application.action.review{/lang}</button>
-				</div>
-				<input type="hidden" name="id" value="{$application->applicationID}">
-				<input type="hidden" name="do" value="status">
-				<input type="hidden" name="fromStatus" value="{$application->status}">
-				<input type="hidden" name="status" value="review">
-				{csrfToken}
-			</form>
-		{/if}
-
-		{foreach from=$statusTargets item=targetStatus}
-			{if $application->status != $targetStatus}
-				<form method="post" action="{$manageAction}">
-					<h3 class="sectionTitle">{lang}wcf.lootandorder.application.action.{$targetStatus}{/lang}</h3>
-					{if $canMessage}
-						<dl>
-							<dt></dt>
-							<dd><label><input type="checkbox" name="sendMessage" value="1" checked> {lang}wcf.lootandorder.application.action.sendMessage{/lang}</label></dd>
-							<dt><label for="statusMessage_{$targetStatus}">{lang}wcf.lootandorder.application.message{/lang}</label></dt>
-							<dd><textarea id="statusMessage_{$targetStatus}" name="message" rows="5" maxlength="5000">{if $targetStatus == 'accepted'}{$acceptText}{else}{$rejectText}{/if}</textarea></dd>
-						</dl>
-					{/if}
-					<div class="formSubmit">
-						<button type="submit" class="button{if $targetStatus == 'accepted'} buttonPrimary{/if}">{lang}wcf.lootandorder.application.action.{$targetStatus}{/lang}</button>
-					</div>
-					<input type="hidden" name="id" value="{$application->applicationID}">
-					<input type="hidden" name="do" value="status">
-					<input type="hidden" name="fromStatus" value="{$application->status}">
-					<input type="hidden" name="status" value="{$targetStatus}">
-					{csrfToken}
-				</form>
-			{/if}
-		{/foreach}
-	</section>
-{/if}
 
 {if $canChangeStatus}
 	<form method="post" action="{$manageAction}" id="lootAndOrderApplicationStatusQuickForm" hidden>
@@ -183,29 +120,5 @@
 
 	{include file='comments' commentContainerID='lootAndOrderApplicationCommentList' commentObjectID=$application->applicationID}
 </section>
-
-{if $canDelete}
-	<section class="section">
-		<header class="sectionHeader">
-			<h2 class="sectionTitle">{lang}wcf.lootandorder.application.delete{/lang}</h2>
-		</header>
-
-		<form method="post" action="{$manageAction}">
-			<dl>
-				<dt></dt>
-				<dd>
-					<label><input type="checkbox" name="confirm" value="1" required> {lang}wcf.lootandorder.application.delete.confirm{/lang}</label>
-					<small>{lang}wcf.lootandorder.application.delete.description{/lang}</small>
-				</dd>
-			</dl>
-			<div class="formSubmit">
-				<button type="submit" class="button">{lang}wcf.lootandorder.application.delete{/lang}</button>
-			</div>
-			<input type="hidden" name="id" value="{$application->applicationID}">
-			<input type="hidden" name="do" value="delete">
-			{csrfToken}
-		</form>
-	</section>
-{/if}
 
 {include file='footer'}

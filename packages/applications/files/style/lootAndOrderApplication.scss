@@ -145,9 +145,39 @@
 	margin-top: 12px;
 }
 
-/* Detailseite, Aktionen (ab 0.4.3): „Annehmen“ und „Ablehnen“ standen direkt unter dem Knopf davor */
-.lootAndOrderApplicationActions form + form {
-	margin-top: 30px;
+/* Detailseite, Aktionen (ab 0.8.0): eine Knopfzeile, das gewählte Formular öffnet sich darunter */
+.lootAndOrderApplicationActions__buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.lootAndOrderApplicationActions__panel {
+	border-top: 1px solid var(--wcfContentBorderInner);
+	margin-top: 20px;
+	padding-top: 20px;
+
+	.formSubmit {
+		margin-top: 20px;
+	}
+}
+
+/* Detailseite, Angaben (ab 0.8.0): kurze Angaben nebeneinander, so viele Spalten wie passen */
+.lootAndOrderApplicationFacts {
+	display: grid;
+	gap: 20px;
+	grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+	margin-bottom: 20px;
+
+	/* Der Core rückt jede Liste außer der ersten um 20px ab (style/element/dl.scss); hier stünde die erste sonst höher */
+	> dl:not(.plain):not(:first-child) {
+		margin-top: 0;
+	}
+}
+
+/* Detailseite, Nachricht an den Bewerber (ab 0.8.0) im Kasten der Nachrichten */
+.lootAndOrderApplication__messageForm {
+	margin-top: 20px;
 }
 
 /* Auswahl im Bewerbungsformular (ab 0.2.1): Klassen- und Volks-Symbol (Bilder von Blizzard, lokal gespeichert vom

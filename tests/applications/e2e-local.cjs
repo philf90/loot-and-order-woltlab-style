@@ -186,9 +186,48 @@ const shot = async (page, name) => { if (process.env.E2E_SHOTS) await page.scree
   const tabB = await admin.newPage();
   await tabA.goto(detail, { waitUntil: 'load' });
   await tabB.goto(detail, { waitUntil: 'load' });
-  const formGaps = await tabA.evaluate(() => [...document.querySelectorAll('.lootAndOrderApplicationActions form + form')].map((form) =>
-    Math.round(form.querySelector('h3').getBoundingClientRect().top - form.previousElementSibling.querySelector('.formSubmit').getBoundingClientRect().bottom)));
-  check('distance between the actions', formGaps.length === 2 && formGaps.every((g) => g >= 24 && g <= 40), `${formGaps.join(' and ')} px`);
+  // ab 0.8.0: eine Spalte, Aktionen als Knopfzeile, Formulare erst auf Klick
+  const titles = await tabA.locator('#content > section h2').evaluateAll((l) => l.map((e) => e.innerText.replace(/\s*\d+$/, '').trim().toLowerCase()));
+  check('order of the sections', titles.join(',') === 'aktionen,angaben,armory,nachrichten,verlauf,interne kommentare', titles.join(', '));
+  const actions = () => tabA.evaluate(() => {
+    const buttons = [...document.querySelectorAll('.lootAndOrderApplicationActions__buttons button')];
+    return {
+      labels: buttons.map((b) => b.innerText.trim()).join(' | '),
+      places: JSON.stringify(buttons.map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top + scrollY)]; })),
+      rows: new Set(buttons.map((b) => Math.round(b.getBoundingClientRect().top))).size,
+      expanded: buttons.filter((b) => b.getAttribute('aria-expanded') === 'true').map((b) => b.innerText.trim()).join(),
+      open: [...document.querySelectorAll('.lootAndOrderApplicationActions__panel')].filter((f) => f.offsetHeight > 0).map((f) => f.getAttribute('id').replace(/.*_/, '')).join(),
+    };
+  });
+  const facts = await tabA.locator('.lootAndOrderApplicationFacts > dl').evaluateAll((l) => l.map((e) => Math.round(e.getBoundingClientRect().top)));
+  check('facts next to each other at the same height', facts.length === 6 && new Set(facts).size === 1, facts.join(' '));
+  const openAction = (tab, name) => tab.locator(`[aria-controls=lootAndOrderApplicationAction_${name}]`).click();
+  const closed = await actions();
+  check('actions: one row, forms closed', closed.labels === 'In Prüfung nehmen | Annehmen … | Ablehnen … | Löschen …' && closed.rows === 1 && closed.open === '' && closed.expanded === '', JSON.stringify(closed));
+  const opened = [];
+  for (const name of ['accepted', 'rejected', 'delete']) {
+    await openAction(tabA, name);
+    const now = await actions();
+    opened.push(`${now.open}/${now.expanded}/${now.places === closed.places}`);
+  }
+  check('actions: one form at a time, buttons stay in place', opened.join(' ') === 'accepted/Annehmen …/true rejected/Ablehnen …/true delete/Löschen …/true', opened.join(' '));
+  await openAction(tabA, 'delete');
+  check('actions: second click closes the form', (await actions()).open === '');
+  const phone = await context('phone', { ...devices['iPhone 13'], storageState: await admin.storageState() });
+  const tabP = await phone.newPage();
+  const phoneStatus = (await tabP.goto(detail, { waitUntil: 'load' })).status();
+  const phoneWidth = await tabP.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  check('detail page on a phone', phoneStatus === 200 && await tabP.locator('.lootAndOrderApplicationActions').count() === 1 && phoneWidth === 0, `${phoneStatus}, ${phoneWidth} px too wide`);
+  await shot(tabP, 'detail-m');
+  await phone.close();
+  await tabA.fill('#applicationMessage', 'Nachricht der Gilde');
+  await submit(tabA, tabA.locator('.lootAndOrderApplication__messageForm [type=submit]'));
+  await tabA.goto(detail, { waitUntil: 'load' });
+  check('message of the guild', (await tabA.locator('#messages').innerText()).includes('Nachricht der Gilde'));
+  await p2.goto(`${STATUS}&id=${id}`, { waitUntil: 'load' });
+  const applicantPage = await body(p2);
+  check('status page: no actions, message visible, own form', applicantPage.includes('Nachricht der Gilde') && !/Aktionen|Annehmen|Löschen …/i.test(applicantPage)
+    && await p2.locator('.lootAndOrderApplication__messageForm, .lootAndOrderApplicationActions, .lootAndOrderApplicationFacts').count() === 0 && await p2.locator('textarea[name=message]').count() === 1);
   // Kein Armory-Profil: unter Stufe 10 mit dem richtigen Grund
   const reasons = [];
   for (const level of [3, 10]) {
@@ -199,6 +238,7 @@ const shot = async (page, name) => { if (process.env.E2E_SHOTS) await page.scree
   }
   check('no armory profile: reason by level', reasons.join(' ') === 'level not found', reasons.join(', '));
   const decide = async (tab, status) => {
+    await openAction(tab, status);
     await tab.fill(`#statusMessage_${status}`, `Nachricht ${status}`);
     await submit(tab, tab.locator(`form:has(input[name=status][value=${status}]) [type=submit]`).first());
   };
@@ -208,7 +248,7 @@ const shot = async (page, name) => { if (process.env.E2E_SHOTS) await page.scree
   check('K9: second decision gets a notice', conflict.includes('Der Status wurde nicht geändert') && conflict.includes('Angenommen') && conflict.includes('TestAdmin'), conflict.slice(0, 260));
   await shot(tabB, 'conflict-d');
   check('K9: nothing overwritten, no message sent', helper('row', id).status === 'accepted'
-    && Number(helper('scalar', `SELECT COUNT(*) FROM wcf1_lootandorder_application_message WHERE applicationID = ${id} AND fromApplicant = 0`)) === 1);
+    && Number(helper('scalar', `SELECT COUNT(*) FROM wcf1_lootandorder_application_message WHERE applicationID = ${id} AND fromApplicant = 0`)) === 2);
   await tabB.goto(detail, { waitUntil: 'networkidle' });
   helper('scalar', 'SELECT 1');
   const before = helper('row', id);
@@ -257,6 +297,7 @@ const shot = async (page, name) => { if (process.env.E2E_SHOTS) await page.scree
   // ---- Löschung durch die Gilde (K11) ----
   helper('status', third, 'rejected', 0);
   await tabA.goto(`${BASE}/index.php?loot-and-order-application-detail/&id=${third}`, { waitUntil: 'load' });
+  await openAction(tabA, 'delete');
   check('A2: officer sees the waiting period', (await body(tabA)).includes('nimm die Bewerbung vor dem Löschen in Prüfung'));
   await tabA.locator('form:has(input[name=do][value=delete]) input[name=confirm]').check();
   await shot(tabA, 'detail-d');
