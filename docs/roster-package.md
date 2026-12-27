@@ -5,7 +5,7 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.27.2 (am PC alle drei Talentbäume offen) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.1 (Talentbäume mittig) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
+Stand: **0.27.2 (am PC alle drei Talentbäume offen) gebaut, lokal getestet, auf der Testinstanz installiert und abgenommen (2026-12-27), veröffentlicht am 2026-12-27 (PR #84, Release-Commit `b7aa509`, Tag `roster-v0.27.2`) und auf der Zielseite installiert (Abschnitt „0.27.2, Stil 1.1.8 und Raids 0.4.1 auf der Zielseite“).** Davor: **0.27.1 (Talentbäume mittig) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
 und auf der Testinstanz installiert (Abschnitt „0.27.0 auf der Testinstanz“); nicht veröffentlicht.** Davor: **0.26.1 (Battle.net-Logo auf dem Knopf unter „Meine Charaktere“) gebaut und lokal getestet (2026-12-26).** Davor:
 **0.26.0 (Code aufgeteilt, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt „Versionshinweise
 0.26.0“).** Davor: **0.25.0 (Berufs-Symbole, Höchststufe hervorgehoben) lokal getestet und auf der Testinstanz installiert (2026-12-26; Abschnitt
@@ -199,6 +199,28 @@ Versuch: HTTP 503 beim Laden der XSD-Dateien; zweiter: Fehler im Raid-Paket, beh
 Talentsymbole um 20:24: auf allen 7 Charakterseiten vollständig; 120 Talente anderer Bäume noch ohne Symbol.
 
 **Abgenommen vom Inhaber am 2026-12-27:** „Talentbäume auf dem Laptop/PC passen und sind abgenommen.“
+
+## 0.27.2, Stil 1.1.8 und Raids 0.4.1 auf der Zielseite (2026-12-27)
+
+Freigabe des Inhabers: „Ja, Satz ändern und danach alle drei Pakete installieren“. Konto `lao_bot`, `LO_POST_GAP_MS=20000`. Archive aus `releases/`
+(Release-Commit `b7aa509`, `SHA256SUMS` geprüft, byte-gleich mit der Testinstanz). Core dort 6.2.10. Zeiten in UTC.
+
+| Zeit | Schritt | Ergebnis |
+|---|---|---|
+| 20:53–20:54 | Ausgangslage und Probelauf ohne Speichern | Roster 0.26.1, Stil 1.1.5, Raids 0.4.0; Probe: nur der eine Satz ändert sich |
+| 20:55:14 | Datenschutzerklärung (Seite 51), deutsch und englisch | gespeichert; als Gast je einmal sichtbar; übriger Text, 23 Links, 45 Überschriften und 19 andere Felder unverändert |
+| 20:55 | 42 Seitenaufrufe vorher, nur lesend | ohne Befund (Armory noch ohne Pergament) |
+| 20:56:23–20:59:15 | Roster 0.26.1 → 0.27.2 (Paket 13) | `step=success`, 0 Seitenfehler |
+| 20:59:35–21:01:45 | Stil 1.1.5 → 1.1.8 (Paket 9) | `step=success`, 0 Seitenfehler |
+| 21:02:05–21:04:16 | Raids 0.4.0 → 0.4.1 (Paket 17) | `step=success`, 0 Seitenfehler |
+| 21:04 | Nachkontrolle, nur lesend | 42 Seitenaufrufe (Administrator 1440 und 390 px, Gast 360 px): 200, ohne Befund; 7 Armory-Seiten auf Pergament; Fehlerprotokoll nur mit dem bekannten Eintrag vom 24.12. |
+
+- **Neuer Wortlaut:** „… (z. B. Name, Realm, Stufe, Klasse, Volk, Gildenrang, Ausrüstung, Talente, Berufe und das Bild der Figur) und zeigen sie auf
+  unserer Website, zum Beispiel im Gilden-Roster und auf dem Gildenfoto, an.“ Englisch: „… equipment, talents, professions and the image of the
+  character) and display it on our website, for example in the guild roster and in the guild photo.“ Vorheriger Inhalt gesichert (nur im
+  Arbeitsverzeichnis) und als Version im Core. Rechtlich geprüft ist der Text nicht.
+- **21:05:** Der erste Lauf hat 9 Bäume und 34 Symbole geladen, 9 von 27 Bäumen offen. Gildenfoto (0 Figuren) und Talentbäume (0 bei 7 Charakteren)
+  fehlen noch; sie erscheinen nach dem nächsten Armory-Abruf der Charaktere.
 
 ## Etappe 9 auf der Zielseite (2026-12-26)
 
@@ -1251,7 +1273,10 @@ Plan, Entscheidungen E1–E5 und Abweichungen: `docs/roster-0.27.0-plan.md`. Bef
 - **Datenbank:** neue Tabelle `wcf1_lootandorder_talent_tree` (Spieldaten); `wcf1_lootandorder_armory_image` mit `width` und `height`.
   Figuren von vor 0.27.0 haben keine Maße; der nächste Armory-Abruf lädt sie neu, bis dahin fehlen sie auf dem Foto.
 - **Je Charakter kein zusätzlicher Abruf.** Der Export persönlicher Daten enthält die Ränge, weil er den Armory-Stand vollständig ausgibt.
-- **Offen:** Datenschutzerklärung der Zielseite auf einzelne Talente prüfen, bevor 0.27.0 dort installiert wird. Darstellung bei
+- **Datenschutzerklärung der Zielseite** am 2026-12-27 als Gast gelesen, Abschnitt „Registrierung und Anmeldung mit Battle.net“: „öffentliche
+  Spieldaten (z. B. Name, Realm, Stufe, Klasse, Volk, Gildenrang, Ausrüstung und Berufe)“. Die Aufzählung ist offen („z. B.“), nennt Talente und
+  Figurbild aber nicht. Vor der Installation dort ergänzt (Abschnitt „0.27.2, Stil 1.1.8 und Raids 0.4.1 auf der Zielseite“).
+- **Offen:** Darstellung bei
   Charakteren mit zwei Talentgruppen ungeprüft (keiner der 7 hat eine zweite).
 - Paket 217 936 Byte, SHA-256 `075e1dc5ec63a63e1835da0a760f19e39ea642533bf7e47b276a4abb9701d8b0`.
 
