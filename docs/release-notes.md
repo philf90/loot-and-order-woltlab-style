@@ -1,5 +1,30 @@
 # Versionshinweise – Loot & Order – Horde Edition
 
+## 1.1.3 (2026-12-27) – Level als Siegel am Avatar, Abstand der Ungelesen-Kante
+
+Stand: gebaut und geprüft, **noch nicht installiert**. Anlass: Rückmeldung vom 2026-12-27 mit zwei iPhone-Aufnahmen; Variante A von
+drei Vorschlägen freigegeben („A“).
+
+- **Beitrag, Level und Name** (Gamification-Paket): Die dunkle Leiste entfällt im Beitragsblatt. Der Name steht in Tinte auf dem
+  Pergament (9,09 : 1), das Level als Siegel unten rechts am Avatar: Ziffer Gold auf Obsidian (≥ 11,17 : 1), Ring in der
+  bisherigen Stufenfarbe. Der Beitragskopf wird auf dem Handy 12 px niedriger (81 → 69 px). Ohne Avatar steht das Level als Plakette vor
+  dem Namen; im Druck umrandet vor dem Namen. Außerhalb des Beitragsblatts bleibt die Leiste.
+- **Themenliste ≤ 768 px:** Die rote Kante ungelesener Themen überlappte den Avatar um 4 px; jetzt 8 px Abstand (angepinnt und
+  ungelesen: 4 px). Alle Zeilen rücken 8 px ein, gelesene und ungelesene Titel bleiben in einer Flucht. Ab 769 px unverändert.
+- **Schnellantwort ≤ 768 px:** Der Name lag auf dem Avatar, weil das Gamification-Paket den Abstand auf 0 setzt; ebenso bei Beiträgen
+  ohne Titel und Trophäe. Jetzt wieder 58 px wie im Core, mittig neben dem Avatar.
+- **Geprüft** (Testinstanz, nur lesend, kompiliertes CSS im Browser eingespielt; Chromium): 48 Prüfungen bei 320, 390, 768, 769, 1024,
+  1025, 1440 und 1920 px, 0 Fehler. Je Breite 20 Beitragsköpfe (alle 15 Stufen, Level 150, langer Name, ohne Avatar, ohne Titel): nichts
+  überlappt, kein Querscrollen. Sichtprüfung: Tastaturfokus, Kontrastmodus, Systemfarben, PDF in A4. 213 Kontrastpaare, 0 Fehler.
+- **Grenze:** Safari/WebKit nicht geprüft. Forum und Gamification-Paket gibt es auf der lokalen Instanz nicht; dafür kein
+  dauerhafter Test. „Ungelesen“, „angepinnt“ und die Level wurden für die Prüfung im Browser gesetzt.
+- **Update-Weg:** aus `1.*` und `0.*` (unverändert).
+
+| Datei | Größe | SHA-256 |
+|---|---|---|
+| `de.pf90.lootandorder.style_v1.1.3.tar.gz` (Paket, empfohlen) | 2 160 730 Byte | `69a5e0e0ec3a322a1bc049c7ffd20f431e3afb247f3ec74b4699668c6ab6c5f1` |
+| `de.pf90.lootandorder.style_v1.1.3_import.tgz` (nur Stil, ohne Cinzel) | 2 108 654 Byte | `092e511ad12134eed4fbc9b4712cc2ab15940cf61eead95a040f5299ca661f1d` |
+
 ## 1.1.2 (2026-12-26) – Druck und Kontrastmodus auf allen Seitentypen
 
 Stand: lokal gebaut und geprüft. Anlass: Nachkontrolle von 1.1.1 auf der Testinstanz, danach systematische Suche über 24 Seitentypen
