@@ -53,6 +53,26 @@
       "description": "Neu dabei? Erzähl kurz, wer du bist, was du spielst und wann du meistens online bist."
     },
     {
+      "title": "Guides & Hilfe",
+      "type": "board",
+      "parent": "Willkommen bei Loot & Order",
+      "description": "Diskussionen zu den Guides und Hilfe-Artikeln. Zu jedem Artikel gibt es hier automatisch ein Thema.",
+      "acl": {
+        "Registrierte Benutzer": {
+          "canStartThread": "deny"
+        },
+        "Gildenmitglied": {
+          "canStartThread": "deny"
+        },
+        "Offizier": {
+          "canStartThread": "grant"
+        },
+        "Administratoren": {
+          "canStartThread": "grant"
+        }
+      }
+    },
+    {
       "title": "Bewerbungen",
       "type": "category",
       "description": "Der Weg in die Gilde. Bewerben kannst du dich ohne Benutzerkonto, mit deinem Battle.net-Konto."

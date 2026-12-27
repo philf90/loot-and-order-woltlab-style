@@ -1,5 +1,5 @@
 'use strict';
-// Legt Artikel-Kategorien für Guides über das ACP-Formular „Kategorie hinzufügen“ an (Core 6.2.9).
+// Legt Artikel-Kategorien für News und Guides über das ACP-Formular „Kategorie hinzufügen“ an (Core 6.2.9).
 //   node scripts/testenv/create-article-categories.cjs <baseUrl>
 // Felder auf der Testinstanz 2026-12-09 nur lesend ausgelesen: title, description, parentCategoryID, showOrder;
 // isDisabled bleibt „Nein“, Rechte bleiben auf den Vorgaben (alle dürfen lesen). Vorhandene Titel werden
@@ -17,6 +17,7 @@ if (!baseArg) {
 const BASE = baseArg.replace(/\/$/, '');
 const GAP = Number(process.env.LO_POST_GAP_MS || 0);
 const CATEGORIES = [
+  { title: 'News', description: 'Neuigkeiten aus der Gilde und zu WoW Forever.', showOrder: 0 },
   { title: 'Guides', description: 'Anleitungen von Mitgliedern für Mitglieder.', showOrder: 1 },
   { title: 'Einsteiger', parent: 'Guides', description: 'Erste Schritte im Spiel und in der Gilde.', showOrder: 1 },
   { title: 'Klassen', parent: 'Guides', description: 'Talente, Rotation und Ausrüstung je Klasse.', showOrder: 2 },

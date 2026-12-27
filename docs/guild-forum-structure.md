@@ -74,6 +74,7 @@ Forum-Quelltext haben wir nicht eingesehen):
 | – Ankündigungen | Neuigkeiten der Gildenleitung. Themen starten die Offiziere, antworten dürfen alle Mitglieder. | Registrierte Benutzer: „Kann Themen starten“ Nein; Offizier, Administratoren: Ja |
 | – Gildeninfo & Regeln | Wer wir sind und wie wir spielen: entspannt nach Feierabend, ohne Pflichttermine. Gepflegt von den Offizieren. | Registrierte Benutzer: Themen starten, antworten, auf eigene Themen antworten jeweils Nein; Offizier, Administratoren: jeweils Ja |
 | – Vorstellungen | Neu dabei? Erzähl kurz, wer du bist, was du spielst und wann du meistens online bist. | |
+| – Guides & Hilfe | Diskussionen zu den Guides und Hilfe-Artikeln. Zu jedem Artikel gibt es hier automatisch ein Thema. | seit 2026-12-27, nur Testinstanz (`docs/article-threads.md`); Registrierte Benutzer, Gildenmitglied: „Kann Themen starten“ Nein; Offizier, Administratoren: Ja |
 | **Bewerbungen** | Der Weg in die Gilde. Bewerben kannst du dich ohne Benutzerkonto, mit deinem Battle.net-Konto. | seit E9 (2026-12-10) |
 | – Bewerbung einreichen | Du möchtest zu uns? Hier geht es zum Bewerbungsformular: Anmeldung mit Battle.net, Charakter auswählen, fertig. Ein Benutzerkonto im Forum brauchst du nicht. | Forentyp „Externer Verweis“ auf `<Seite>/index.php?loot-and-order-apply/` (Bewerbungs-Paket, `docs/applications-package.md`); seit E9, vorher privates Forum mit Themenformular |
 | **Gildenleben** | Raids, Gruppen, Klassen und Berufe. | |
@@ -115,6 +116,7 @@ Skript: `node scripts/testenv/create-article-categories.cjs <baseUrl>`. Rechte a
 
 | Kategorie | Beschreibung |
 |---|---|
+| News | Neuigkeiten aus der Gilde und zu WoW Forever. (seit 2026-12-27, nur Testinstanz, `docs/article-threads.md`) |
 | Guides | Anleitungen von Mitgliedern für Mitglieder. |
 | – Einsteiger | Erste Schritte im Spiel und in der Gilde. |
 | – Klassen | Talente, Rotation und Ausrüstung je Klasse. |
