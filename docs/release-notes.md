@@ -2,7 +2,8 @@
 
 ## 1.1.4 (2026-12-27) – Blog-Artikel auf Pergament, Teaser-Slideshow
 
-Stand: gebaut und geprüft, noch nicht installiert. Anlass: WoltLab Suite Blog 6.2.10 und Teaser Slideshow Pro 6.2.2
+Stand: gebaut, geprüft und am 2026-12-27 auf der Testinstanz installiert (Paket 14, 1.1.3 → 1.1.4, Freigabe „ja“; 387 Prüfungen gegen
+das ausgelieferte CSS, 0 Fehler). Abnahme offen. Anlass: WoltLab Suite Blog 6.2.10 und Teaser Slideshow Pro 6.2.2
 (Darkwood.Design) sind neu auf Test- und Zielseite.
 
 - **Blog, Artikelseite:** stand als einzige Inhaltsseite auf dunklem Grund, weil der Stil nur `.entry.article` kannte. Jetzt

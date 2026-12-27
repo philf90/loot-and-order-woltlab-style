@@ -58,6 +58,8 @@ jobs:
         run: bash scripts/build-raids.sh
       - name: Winter-Paket bauen
         run: bash scripts/build-winter.sh
+      - name: Slideshow-Paket bauen
+        run: bash scripts/build-slideshow.sh
       - name: Prüfsummen (SHA256SUMS)
         run: sha256sum -c --quiet SHA256SUMS
       - name: Release-Regeln
@@ -66,7 +68,7 @@ jobs:
       - name: Alle Pakete gebaut
         run: |
           fehlt=0
-          for d in dist dist/avatars dist/roster dist/applications dist/trophies dist/raids dist/winter; do
+          for d in dist dist/avatars dist/roster dist/applications dist/trophies dist/raids dist/winter dist/slideshow; do
             compgen -G "$d/*.tar.gz" > /dev/null || { echo "::error::kein Paket in $d"; fehlt=1; }
           done
           exit "$fehlt"
@@ -87,6 +89,7 @@ jobs:
             dist/trophies/*.tar.gz
             dist/raids/*.tar.gz
             dist/winter/*.tar.gz
+            dist/slideshow/*.tar.gz
           if-no-files-found: error
           retention-days: 7
       - name: Hinweis bei fehlendem Artefakt
@@ -138,7 +141,7 @@ jobs:
         if: steps.known.outputs.cache-hit != 'true'
         run: |
           bash scripts/build.sh > /dev/null
-          for p in avatars roster applications trophies raids winter; do bash "scripts/build-$p.sh" > /dev/null; done
+          for p in avatars roster applications trophies raids winter slideshow; do bash "scripts/build-$p.sh" > /dev/null; done
       - name: WoltLab mit allen Paketen installieren
         if: steps.known.outputs.cache-hit != 'true'
         run: |

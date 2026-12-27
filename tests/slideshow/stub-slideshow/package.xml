@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TEST-STUB, nur lokal (tests/slideshow/stub-slideshow/README.md). Nicht das Plugin von Darkwood.Design. -->
+<package name="de.darkwood-studios.wcf.slideshow" xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/package.xsd">
+	<packageinformation>
+		<packagename><![CDATA[TEST-STUB Slideshow (nur lokale Tests)]]></packagename>
+		<packagedescription><![CDATA[Nachbildung des Templates boxTeaserSlideshow. Nicht das Plugin.]]></packagedescription>
+		<version>6.2.2</version>
+		<date>2026-12-27</date>
+	</packageinformation>
+	<authorinformation>
+		<author><![CDATA[Loot & Order – Horde Edition (Projekt), Test]]></author>
+	</authorinformation>
+	<requiredpackages>
+		<requiredpackage minversion="6.2.9">com.woltlab.wcf</requiredpackage>
+	</requiredpackages>
+	<instructions type="install">
+		<instruction type="template">templates.tar</instruction>
+	</instructions>
+</package>

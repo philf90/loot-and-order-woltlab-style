@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Baut für die Datenbank- und Browsertests (docs/ci.md, Job „integration“) eine leere WoltLab-Instanz mit allen Paketen
 # aus dist/ auf: Core 6.2.9 (offizielles Archiv, SHA-256 geprüft), Stil, Avatare, Roster, Bewerbungen, Trophäen,
-# Kalender-Ersatz (tests/raids/stub-calendar/), Raids, Winter. Danach Testoptionen, Willkommensbanner und ein
+# Kalender-Ersatz (tests/raids/stub-calendar/), Raids, Winter,
+# Slideshow-Ersatz (tests/slideshow/stub-slideshow/), Slideshow. Danach Testoptionen, Willkommensbanner und ein
 # Schnappschuss, den scripts/ci/integration-test.sh vor jedem Test wiederherstellt.
 #   sudo -E bash scripts/ci/integration-setup.sh        (vorher alle Pakete bauen)
 # Nur für flüchtige Umgebungen. Bricht ab, wenn schon eine Instanz da ist (dann scripts/testenv/reset.sh, das löscht sie).
@@ -30,7 +31,7 @@ install_package() { # <archiv> <anzeigename>
 # vor der langen Installation prüfen, ob alles gebaut ist
 STYLE=$(archive_in dist); AVATARS=$(archive_in dist/avatars); ROSTER=$(archive_in dist/roster)
 APPLICATIONS=$(archive_in dist/applications); TROPHIES=$(archive_in dist/trophies); RAIDS=$(archive_in dist/raids)
-WINTER=$(archive_in dist/winter)
+WINTER=$(archive_in dist/winter); SLIDESHOW=$(archive_in dist/slideshow)
 
 bash scripts/testenv/setup-native.sh
 step "Server bereit"
@@ -46,6 +47,8 @@ install_package "$TROPHIES" "$(name_of trophies TR)"
 install_package "$(bash tests/raids/build-stub-calendar.sh)" "TEST-STUB Kalender (nur lokale Tests)"
 install_package "$RAIDS" "$(name_of raids RA)"
 install_package "$WINTER" "$(name_of winter WI)"
+install_package "$(bash tests/slideshow/build-stub-slideshow.sh)" "TEST-STUB Slideshow (nur lokale Tests)"
+install_package "$SLIDESHOW" "$(name_of slideshow SL)"
 
 # Erfundene API-Zugangsdaten, die einige Tests voraussetzen. Der Proxy zeigt auf einen geschlossenen Port: Selbst ein
 # Cronjob oder ein Test ohne eigene HTTP-Attrappe erreicht Blizzard nicht.

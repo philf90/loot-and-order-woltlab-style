@@ -132,7 +132,7 @@ Willkommensbanner, 3 Artikel, neueste zuerst, alle Kategorien, nur Seite „Dash
 |---|---|---|
 | Kategorie „Hilfe“ | ID 18 | ID 18 |
 | Artikel | ID 2 (Autor `claude_test`) | ID 1 (Autor `lao_bot`) |
-| Box „Neue Artikel (Dashboard)“ | ID 34, Reihenfolge 1 (Banner 24) | ID 35, Reihenfolge 1 (Banner 27) |
+| Box „Neue Artikel (Dashboard)“ | ID 34, Reihenfolge 1 (Banner 24); **deaktiviert** 2026-12-27 | ID 35, Reihenfolge 1 (Banner 27) |
 | Slider „Neu bei Loot & Order (Dashboard)“ | ID 1, 4 Slides (2026-12-27) | – |
 | Box „Teaser Slideshow Pro“ | ID 40, Reihenfolge 1 | nicht eingerichtet |
 
@@ -141,7 +141,8 @@ Willkommensbanner, 3 Artikel, neueste zuerst, alle Kategorien, nur Seite „Dash
 (Stil ab 1.1.4), Layout „Pro“, nur Dashboard. Slides: `scripts/testenv/create-article-slides.cjs <baseUrl> <slider-id> [anzahl]`
 (neueste Artikel mit Artikelbild; „Willkommen …“ hat keins und fehlt daher). **Das Plugin übernimmt neue Artikel nicht von selbst**;
 Slides sind Handarbeit im ACP oder ein erneuter Lauf des Skripts, das nur fehlende Slides ergänzt (Reihenfolge danach im ACP
-prüfen). Ablösen: Box „Neue Artikel (Dashboard)“ deaktivieren. Artikel-Kategorie „News“ (ID 19) ist auf der Testinstanz noch leer.
+prüfen). Box „Neue Artikel (Dashboard)“ auf der Testinstanz am 2026-12-27, 13:47:57 UTC deaktiviert (Freigabe „ja“). Automatisch wird
+es mit dem Slideshow-Paket (`docs/slideshow-package.md`), das dann auch Slider und Slides ersetzt. Artikel-Kategorie „News“ (ID 19) ist auf der Testinstanz noch leer.
 
 ## Testinstanz
 

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Box mit den neuesten Artikeln in der Darstellung von „Teaser Slideshow Pro“ (Auftrag des Inhabers 2026-12-27,
+     docs/slideshow-package.md). Ändert weder das Plugin noch den Core. -->
+<package name="@@SL_PACKAGE@@" xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/package.xsd">
+	<packageinformation>
+		<packagename><![CDATA[@@SL_NAME@@]]></packagename>
+		<packagedescription><![CDATA[Zeigt die neuesten Artikel und News automatisch als Slideshow auf dem Dashboard, in der Darstellung von „Teaser Slideshow Pro“.]]></packagedescription>
+		<packagedescription language="en"><![CDATA[Shows the latest articles and news automatically as a slideshow on the dashboard, using the presentation of “Teaser Slideshow Pro”.]]></packagedescription>
+		<version>@@SL_VERSION@@</version>
+		<date>@@SL_DATE@@</date>
+		<license><![CDATA[MIT (LICENSE)]]></license>
+	</packageinformation>
+	<authorinformation>
+		<author><![CDATA[@@SL_AUTHOR@@]]></author>
+	</authorinformation>
+	<requiredpackages>
+		<requiredpackage minversion="6.2.9">com.woltlab.wcf</requiredpackage>
+		<!-- liefert Template boxTeaserSlideshow, Skript und Stylesheet; Schnittstelle geprüft gegen 6.2.2 -->
+		<requiredpackage minversion="6.2.2">de.darkwood-studios.wcf.slideshow</requiredpackage>
+	</requiredpackages>
+	<excludedpackages>
+		<excludedpackage version="7.0.0 Alpha 1">com.woltlab.wcf</excludedpackage>
+	</excludedpackages>
+	<instructions type="install">
+		<instruction type="file">files.tar</instruction>
+		<instruction type="language">language/*.xml</instruction>
+		<instruction type="objectType">objectType.xml</instruction>
+		<!-- leert den Zwischenspeicher der Objekttypen, bevor es die Box gibt; Box im eigenen Schritt, damit auch
+		     Anfragen, die gerade laufen, vorher fertig sind (Begründung im Skript) -->
+		<instruction type="script">acp/install_de.pf90.lootandorder.slideshow.php</instruction>
+		<instruction type="box" run="standalone">box.xml</instruction>
+	</instructions>
+</package>

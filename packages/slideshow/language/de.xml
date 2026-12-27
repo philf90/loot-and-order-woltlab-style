@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<language xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/language.xsd" languagecode="de" languagename="Deutsch">
+	<import>
+		<category name="wcf.acp.box">
+			<item name="wcf.acp.box.boxController.de.pf90.lootandorder.slideshow.articles"><![CDATA[Artikel-Slideshow (Loot & Order)]]></item>
+		</category>
+		<category name="wcf.lootandorder">
+			<item name="wcf.lootandorder.slideshow.readArticle"><![CDATA[Artikel lesen]]></item>
+		</category>
+	</import>
+</language>
