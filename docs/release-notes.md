@@ -2,7 +2,7 @@
 
 ## 1.1.6 (2026-12-27) – Kulisse für das Gildenfoto
 
-Stand: gebaut und lokal getestet, nicht installiert, nicht veröffentlicht. Anlass: Box „Gildenfoto“ in Roster 0.27.0, Entscheidung E2 des Inhabers
+Stand: gebaut, lokal getestet und am 2026-12-27 auf der Testinstanz installiert (Paket 14, 1.1.5 → 1.1.6, `step=success`), nicht veröffentlicht. Anlass: Box „Gildenfoto“ in Roster 0.27.0, Entscheidung E2 des Inhabers
 („Plan freigegeben mit deinen Empfehlungen.“, `docs/roster-0.27.0-plan.md`).
 
 - **Gildenfoto:** Metallrahmen wie beim Willkommensbanner, dahinter das vorhandene Bild des Seitenhintergrunds, Unterschrift in Cinzel und

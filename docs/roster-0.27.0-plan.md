@@ -1,6 +1,6 @@
 # Roster 0.27.0: Plan (Talentbaum und Gildenfoto)
 
-Stand: **2026-12-27**. Status: **freigegeben, umgesetzt und lokal getestet, nicht installiert.** Auftrag des Inhabers vom 2026-12-27:
+Stand: **2026-12-27**. Status: **freigegeben, umgesetzt, lokal getestet und auf der Testinstanz installiert.** Auftrag des Inhabers vom 2026-12-27:
 „Mit Talentbaum und Gildenfoto anfangen, Plan dafür erstellen“; Freigabe am selben Tag: „Plan freigegeben mit deinen
 Empfehlungen.“ Ergebnis und Tests: `docs/roster-package.md` „Versionshinweise 0.27.0“, Abweichungen in Abschnitt 10.
 

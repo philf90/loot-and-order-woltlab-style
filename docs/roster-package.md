@@ -5,8 +5,8 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut und lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“);
-nicht installiert, nicht veröffentlicht.** Davor: **0.26.1 (Battle.net-Logo auf dem Knopf unter „Meine Charaktere“) gebaut und lokal getestet (2026-12-26).** Davor:
+Stand: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
+und auf der Testinstanz installiert (Abschnitt „0.27.0 auf der Testinstanz“); nicht veröffentlicht.** Davor: **0.26.1 (Battle.net-Logo auf dem Knopf unter „Meine Charaktere“) gebaut und lokal getestet (2026-12-26).** Davor:
 **0.26.0 (Code aufgeteilt, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt „Versionshinweise
 0.26.0“).** Davor: **0.25.0 (Berufs-Symbole, Höchststufe hervorgehoben) lokal getestet und auf der Testinstanz installiert (2026-12-26; Abschnitt
 „Versionshinweise 0.25.0“), mit Etappe 8 abgenommen am 2026-12-26 („Ja“) und
@@ -151,6 +151,20 @@ Entscheidungen des Projektverantwortlichen vom 2026-12-09 zu den offenen Punkten
   unverändert (Gäste nein); die Freigabe erfolgt im ACP über das Gruppenrecht.
 - Offiziersrechte: „Offiziere werden später im Zielsystem korrekt eingerichtet“. Auf der Testinstanz werden sie
   nicht vergeben.
+
+## 0.27.0 auf der Testinstanz (2026-12-27)
+
+Freigabe des Inhabers: „Ja“ auf die Frage nach Roster 0.27.0 und danach Stil 1.1.6. Prüflauf 52142947273 zu `4a116fd` grün, Prüfsummen gleich. Konto
+`claude_test`, POST-Abstand 20 s. Core dort 6.2.10 (lokal getestet: 6.2.9). Zeiten in UTC.
+
+| Zeit | Schritt | Ergebnis |
+|---|---|---|
+| 17:36 | vorher, nur lesend | Roster 0.26.1, Stil 1.1.5, Fehlerprotokoll leer |
+| 17:36:38–17:39:30 | Roster 0.27.0 (Paket 18) | `step=success`, 0 Seitenfehler |
+| 17:39:30–17:41:40 | Stil 1.1.6 (Paket 14) | `step=success`, 0 Seitenfehler |
+| 17:42 | Nachkontrolle, nur lesend | 24 Seitenaufrufe (Administrator 1440 und 390 px, Gast 390 px): 200, keine Überbreite, keine defekten Bilder, keine Skriptfehler; Fehlerprotokoll leer |
+
+Direkt danach zeigt die Armory wie vorgesehen die bisherigen Punkte (0 von 27 Bäumen geladen), das Gildenfoto fehlt noch.
 
 ## Etappe 9 auf der Zielseite (2026-12-26)
 
