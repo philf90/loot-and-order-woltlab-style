@@ -151,6 +151,26 @@ Entscheidungen des Projektverantwortlichen vom 2026-12-09 zu den offenen Punkten
 - Offiziersrechte: „Offiziere werden später im Zielsystem korrekt eingerichtet“. Auf der Testinstanz werden sie
   nicht vergeben.
 
+## Etappe 9 auf der Zielseite (2026-12-26)
+
+Freigabe „Ja“ für Avatare 1.1.1, Trophäen 0.1.1, Winter 0.1.4, Roster 0.26.1 und Bewerbungen 0.7.1 in dieser Reihenfolge. Installiert wurden
+die Dateien aus `releases/` (`SHA256SUMS` geprüft, byte-gleich mit den Paketen der Testinstanz). Zeiten in UTC.
+
+| Zeit | Schritt | Ergebnis |
+|---|---|---|
+| 21:39 | Ausgangslage, nur lesend | Vorversionen, 31 Seitenaufrufe ohne Befund |
+| 21:39:56–21:42:05 | Avatare 1.1.1 | `step=success` |
+| 21:42:25–21:44:36 | Trophäen 0.1.1 | `step=success` |
+| 21:44:56–21:47:07 | Winter 0.1.4 | `step=success` |
+| 21:47:27–21:49:38 | Roster 0.26.1 | `step=success` |
+| 21:49:59–21:52:10 | Bewerbungen 0.7.1 | `step=success` |
+| ab 21:52 | Nachkontrolle, nur lesend | 31 Seitenaufrufe: 200, keine Überbreite, keine defekten Bilder, keine Skriptfehler, Zahl der Symbole und Avatare je Seite wie vorher; Logo auf beiden Knöpfen bei 390 und 1280 px; 20 Trophäen |
+
+- Armory-Abruf um 21:52:41 mit dem neuen Code: 8 von 8 aktualisiert. Der Gildenabgleich lief zuletzt um 21:39:10, also vor dem Update; auf der
+  Testinstanz lief er mit Roster 0.26.0 erfolgreich (20:27:03). 0.26.1 ändert nur die Vorlage des Knopfs.
+- Fehlerprotokoll: nur der bekannte Eintrag vom 24.12. (`docs/winter-package.md`), kein neuer.
+- Die Bewerbung leitet zu Battle.net weiter, Rücksprungadresse aus unverändertem Code. Die Anmeldung selbst wurde dort nicht ausgeführt.
+
 ## Etappe 9 auf der Testinstanz (2026-12-26)
 
 Freigabe „Ja“ für Avatare 1.1.1, Trophäen 0.1.1, Winter 0.1.4, Roster 0.26.0 und Bewerbungen 0.7.0 in dieser Reihenfolge. Prüfsummen

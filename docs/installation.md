@@ -121,3 +121,19 @@ Für Instanzen, auf denen keine Pakete installiert werden dürfen. ACP → **Sti
 - Der Core lädt das große und das mobile Logo (zwei `<img>` in `pageHeaderLogo.tpl`), `qa-suite.md` §Performance.
 - Mit eingeschaltetem Debug-Modus liefert der Core JavaScript einzeln aus (110–158 Dateien statt 5); für die
   Zielseite Debug-Modus aus lassen.
+
+## Regelmäßiger Aufruf der Hintergrundaufgaben (Plesk)
+
+WoltLab führt Cronjobs nur aus, wenn jemand die Seite aufruft. Ein Aufruf durch den Server schließt die Lücken ohne Besucher.
+
+- Plesk: Websites & Domains → Geplante Aufgaben → Aufgabe hinzufügen; Typ „URL abrufen“, `https://lootandorder.de/cronjob-perform/`,
+  alle 10 Minuten (`*/10 * * * *`). Menünamen laut Plesk-Dokumentation, nicht in der Oberfläche des Hosters geprüft.
+- Adresse: Die Zielseite nennt sie selbst im Quelltext (`executeCronjobs`, gelesen 2026-12-27). Kein Kennwort nötig; es ist derselbe Aufruf, den
+  sonst der Browser eines Besuchers auslöst.
+- Lokal gemessen am 2026-12-27 (Core 6.2.9, `index.php?cronjob-perform/`, ohne Cookies, ein fälliger Core-Cronjob): dreimal HTTP 204 mit
+  0 Bytes; der erste Aufruf führte den Cronjob aus, die beiden folgenden nichts; Zahl der Sitzungen unverändert (41).
+- Zwei gleichzeitige Aufrufe führen einen Cronjob nicht doppelt aus (`CronjobScheduler::loadCronjobs()`: Sperre, Zustand `PENDING`).
+- Im Wartungsmodus wirkt der Aufruf nicht (`CheckForOfflineMode`, gelesen).
+- Plesk wertet die leere Antwort 204 als Erfolg (Bildschirmfoto des Inhabers, 2026-12-27, „erfolgreich in 0 Sekunden abgeschlossen“).
+- Eingerichtet vom Inhaber am 2026-12-27. Cronjob-Protokoll der Zielseite, nur gelesen: Handstarts 08:34:41 und 08:36:11, erster
+  automatischer Lauf 08:40:01 (7 Aufgaben), 0 Fehler in den letzten 120 Einträgen. Offen: Prüfung der ersten Nacht (28.12., 07:30 Uhr).
