@@ -321,3 +321,17 @@ Namespace `static-forever-eu`, `locale=de_DE`. Zahlen und Aufbau im Einzelnen: `
 - `/profile/wow/character/{slug}/specializations` nennt je Talent `talent.id` und `talent_rank`. Bei 7 Charakteren mit 12 Bäumen
   stimmen die Summen mit `spent_points` überein.
 - Aufbau nicht dokumentiert. Passt eine Antwort nicht dazu, verwirft `TalentTreeData::parse()` den ganzen Baum.
+
+## 11. Quests und Dungeon-Siege (2026-12-27, Roster 0.28.0)
+
+Namespace `profile-forever-eu` und `static-forever-eu`, `locale=de_DE`, 7 Gildencharaktere. Zahlen und Folgerungen:
+`docs/roster-0.28.0-plan.md` §3.
+
+- `GET /profile/wow/character/{slug}/quests` → `in_progress[]` mit `id`, `name`, `key`; `completed` ist nur ein Verweis. 8 bis 34
+  offene Quests je Charakter. **Die Namen sind immer englisch**, auch mit `locale=de_DE`. Kein Fortschritt, keine Stufe.
+- `GET /data/wow/quest/{id}` → 99 von 99 mit HTTP 200: `title` in der angefragten Sprache, `area` (94) oder `category` (5), `type` bei
+  21 (81 „Dungeon“, 1 „Elite“, 41 „PvP“). Quest 99187 ist eine Dungeon-Quest ohne Gebiet, ihre Kategorie ist eine Klasse.
+- `GET /profile/wow/character/{slug}/achievements/statistics` → Kategorie 14807, Unterkategorie 14821 „Boss-Kills“ mit `id`, `name`,
+  `quantity`, `last_updated_timestamp` (Millisekunden). Ohne Siege fehlt die Kategorie. Namen: de „Siege über X (Y)“, en „X kills (Y)“.
+- `last_updated_timestamp` taugt nur als Tag. **Ungeklärt:** ob ein weiterer Sieg ihn überschreibt und ob Raidbosse hier erscheinen.
+- Beides ändert sich nur mit einem neuen `last_login_timestamp` (5 von 5 geprüften Charakteren).

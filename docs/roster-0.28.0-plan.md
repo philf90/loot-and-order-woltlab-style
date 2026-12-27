@@ -1,7 +1,8 @@
 # Roster 0.28.0: Plan (Gildenhalle mit Quest-Gefährten, Dungeon-Siege speichern)
 
-Stand: **2026-12-27**. Status: **Entwurf, wartet auf Freigabe. Es ist nichts gebaut oder installiert.** Auftrag des Inhabers
-vom 2026-12-27: „Ja, Plan für Roster 0.28.0 erstellen. Plan als Artefakt mit gerenderten Bildern erstellen und zusätzlich
+Stand: **2026-12-27**. Status: **freigegeben mit den Empfehlungen E1 bis E7 und lokal gebaut**
+(„Plan freigegeben mit deinen Empfehlungen, baue Roster 0.28.0“, 2026-12-27). Umsetzung und Testnachweise:
+`docs/roster-package.md`, Abschnitt „Versionshinweise 0.28.0“. Auftrag des Inhabers vom 2026-12-27: „Ja, Plan für Roster 0.28.0 erstellen. Plan als Artefakt mit gerenderten Bildern erstellen und zusätzlich
 aufzeigen wo auf welchen Seiten welche neuen Boxen und Informationen angezeigt werden. Zudem prüfen, ob dafür und für weitere
 Ausbauideen eine neue gildeneigene und gildeninterne Seite sinnvoll ist.“ Die Bilder stehen im Artefakt zum Plan.
 
@@ -18,7 +19,7 @@ im Test zu klären.
 Nicht enthalten: Chronik-Seite, Ruhmeshalle, Werkbank, Verabredung über Kalender oder Unterhaltung, Benachrichtigungen,
 Fortschritt oder Stufe einer Quest (beides liefert die API nicht, 3.1).
 
-## 2. Entscheidungen (offen, mit Empfehlung)
+## 2. Entscheidungen (wie empfohlen freigegeben, 2026-12-27)
 
 | Nr. | Frage | Empfehlung | Alternative |
 |---|---|---|---|
@@ -35,7 +36,8 @@ Fortschritt oder Stufe einer Quest (beides liefert die API nicht, 3.1).
 ### 3.1 Quests (geprüft)
 
 - `/profile/wow/character/{slug}/quests`: 1 Abruf je Charakter. `in_progress` nennt je Quest nur ID und Namen. **Kein
-  Fortschritt, keine Stufe, kein Zeitpunkt.**
+  Fortschritt, keine Stufe, kein Zeitpunkt.** Der Name ist immer englisch, auch mit `locale=de_DE` (ergänzt bei der Umsetzung);
+  den deutschen Titel liefert erst der Katalog.
 - `/data/wow/quest/{id}`: 99 von 99 abgefragten Quests antworten mit 200. Gebiet bei 94, eine Kategorie bei den übrigen 5
   (zum Beispiel „Druide“). Typ bei 21: 15 „Dungeon“ (ID 81), 5 „Elite“, 1 „PvP“. Eine Stufe fehlt in allen 99 Antworten.
 - Heute 96 verschiedene offene Quests bei 7 Charakteren, 15 davon bei mindestens zwei Charakteren verschiedener Spieler. Mit der
@@ -125,12 +127,13 @@ ACP verschieben und abschalten.
 2. **Abruf:** im bestehenden Armory-Cronjob (alle 15 Minuten), nur wenn sich der Login geändert hat. Ein Fehler bei Quests oder
    Statistik darf die Armory nicht aufhalten. Leere oder unvollständige Antworten löschen keinen gespeicherten Stand.
 3. **Questnamen:** eigener Cronjob nach dem Muster von `RecipeRefresh` (25 je Lauf, `RefreshBackoff`). Bei 99 Quests sind das 4
-   Läufe, also rund eine Stunde nach dem Update. Bis dahin steht der Name aus dem Charakterabruf da.
+   Läufe, also rund eine Stunde nach dem Update. Bis dahin steht der englische Name aus dem Charakterabruf da.
 4. **Auswertung** in einer eigenen Klasse ohne Ausgabe: gleiche Quest-ID bei mindestens zwei Charakteren in der Gilde, Login
    höchstens 14 Tage alt, Schalter an. Mehrere Charaktere mit demselben Benutzerkonto zählen als einer. **Grenze:** Bei nicht
    verknüpften Charakteren ist nicht erkennbar, ob sie demselben Spieler gehören. Die Texte sprechen deshalb von „Charakteren“.
 5. **Darstellung:** Seite und Boxen mit den Bausteinen der Armory (Metallrahmen, Stahlleiste, Pergament). Ob dafür eine neue
-   Stilversion nötig ist, ist **offen**; die Vorschau nutzt Stil 1.1.8 und einige zusätzliche Regeln.
+   Stilversion nötig ist, ist **offen**; die Vorschau nutzt Stil 1.1.8 und einige zusätzliche Regeln. **Ergebnis:** nicht nötig, die
+   Regeln stehen im Roster-Paket.
 6. **Pakete:** `release.conf` 0.28.0, Sprachdateien de/en, Versionshinweise in `docs/roster-package.md`.
 
 ## 7. Datenschutz

@@ -1,0 +1,254 @@
+'use strict';
+// Gildenhalle, Boxen „Quest-Gefährten“ und „Dungeon-Siege“ und der Schalter je Charakter (Roster 0.28.0) im Browser auf einer
+// LOKALEN Testinstanz mit den erfundenen Testdaten aus scripts/testenv/seed-guild-hall.php: Rechte als Gast, Benutzer,
+// Gildenmitglied und Administrator, 390 bis 1440 px im Stil „Loot & Order“ und im Core-Stil, Tastatur, axe.
+//   sudo -E node tests/roster/guild-hall-local.cjs <wsc-dir>
+// Schreibt auf der Instanz direkt in die Datenbank (mysql, als root). Der Browser erreicht nur localhost. E2E_SHOTS=<Ordner>
+// legt Bildschirmfotos ab. axe-core wie in tests/roster/talent-photo-local.cjs.
+const { execFileSync } = require('child_process');
+const path = require('path');
+const { chromium } = require('playwright');
+const { acpLogin } = require('../../scripts/testenv/acp-login.cjs');
+
+const BASE = 'http://localhost';
+const WSC = process.argv[2];
+if (!WSC) throw new Error('usage: guild-hall-local.cjs <wsc-dir>');
+const AXE = [() => require.resolve('axe-core/axe.min.js'), () => require.resolve('../qa/node_modules/axe-core/axe.min.js')]
+  .map((f) => { try { return f(); } catch { return null; } }).find(Boolean);
+if (!AXE) throw new Error('axe-core missing (npm ci --prefix tests/qa)');
+const PASSWORD = 'e2e-Kennwort-1';
+const SHOTS = process.env.E2E_SHOTS;
+const sql = (query) => execFileSync('mysql', ['wsc', '-N', '-B', '--default-character-set=utf8mb4', '-e', query], { encoding: 'utf8' }).trim();
+let passed = 0;
+let failed = 0;
+function check(name, ok, detail = '') {
+  ok ? passed++ : failed++;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : ` ${JSON.stringify(detail)}`}`);
+}
+async function axe(page, label, selector) {
+  if (!(await page.evaluate(() => 'axe' in window))) await page.addScriptTag({ path: AXE });
+  const result = await page.evaluate(async (include) => window.axe.run({ include: [include] }, {
+    runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'],
+  }), selector);
+  check(`axe: ${label}`, result.violations.length === 0 && result.passes.length > 0,
+    result.violations.map((v) => [v.id, v.nodes.length, v.nodes[0].target, v.nodes[0].failureSummary]));
+}
+// Inhalt der Halle: Abschnitt => Gebiet => Quests mit ihren Charakteren
+const inspectHall = () => {
+  const text = (el) => el.innerText.replace(/\s+/g, ' ').trim();
+  const width = document.documentElement.clientWidth;
+  const panels = [...document.querySelectorAll('.lootAndOrderGuildHall > .lootAndOrderArmory__panel')];
+  return {
+    sections: Object.fromEntries(panels.map((panel) => [text(panel.querySelector('h2')), Object.fromEntries(
+      [...panel.querySelectorAll('.lootAndOrderQuests')].map((area) => [text(area.querySelector('h3')), [...area.querySelectorAll('.lootAndOrderQuests__quest')]
+        .map((q) => [text(q.querySelector('.lootAndOrderQuests__title')), ...[...q.querySelectorAll('.lootAndOrderQuests__characters li')].map(text)])]),
+    )])),
+    counts: [...document.querySelectorAll('.lootAndOrderQuests__count')].map(text),
+    parchment: panels.filter((el) => getComputedStyle(el).backgroundImage.includes('parchment-light.webp')).length,
+    widths: new Set(panels.map((el) => Math.round(el.getBoundingClientRect().width))).size,
+    scroll: document.documentElement.scrollWidth > width,
+    outside: [...document.querySelectorAll('.lootAndOrderGuildHall *, .lootAndOrderGuildHall__intro *, .lootAndOrderLevelUps *')]
+      .filter((el) => el.checkVisibility() && el.getBoundingClientRect().right > width + 0.5).map((el) => el.className),
+    // Ziele nach WCAG 2.2 (2.5.8): mindestens 24 px hoch
+    small: [...document.querySelectorAll('.lootAndOrderQuests__characters a')].filter((a) => a.closest('li').getBoundingClientRect().height < 24).length,
+  };
+};
+const HALL = 'loot-and-order-guild-hall/';
+const QUESTS = '[data-box-identifier="de.pf90.lootandorder.roster.Quests"]';
+const KILLS = '[data-box-identifier="de.pf90.lootandorder.roster.BossKills"]';
+const LEVELS = '[data-box-identifier="de.pf90.lootandorder.roster.LevelUps"]';
+
+(async () => {
+  const seed = JSON.parse(execFileSync('runuser', ['-u', 'www-data', '--', 'php',
+    path.join(__dirname, '../../scripts/testenv/seed-guild-hall.php'), WSC, PASSWORD], { encoding: 'utf8' }));
+  const styles = { 'Loot & Order': sql('SELECT styleID FROM wcf1_style WHERE isDefault = 1'), Core: sql('SELECT MIN(styleID) FROM wcf1_style WHERE isDefault = 0') };
+  const browser = await chromium.launch({ args: ['--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost'] });
+  const errors = [];
+  const states = { guest: undefined };
+  const admin = await browser.newContext({ locale: 'de-DE' });
+  await acpLogin(await admin.newPage(), BASE);
+  states.admin = await admin.storageState();
+  for (const [key, name] of [['member', 'HallMember'], ['user', 'HallUser']]) {
+    const context = await browser.newContext({ locale: 'de-DE' });
+    const page = await context.newPage();
+    await page.goto(`${BASE}/index.php?login/`);
+    await page.fill('input[name=username]', name);
+    await page.fill('input[name=password]', PASSWORD);
+    await Promise.all([page.waitForNavigation(), page.locator('input[name=password]').press('Enter')]);
+    states[key] = await context.storageState();
+    await context.close();
+  }
+  const open = async (who, url, width = 1440, status = 200) => {
+    const context = await browser.newContext({ locale: 'de-DE', viewport: { width, height: 900 }, reducedMotion: 'reduce', storageState: states[who], deviceScaleFactor: SHOTS ? 2 : 1 });
+    const page = await context.newPage();
+    page.on('pageerror', (e) => errors.push(e.message));
+    const response = await page.goto(`${BASE}/index.php?${url}`, { waitUntil: 'networkidle' });
+    check(`${who} ${url} ${width} px: HTTP ${status}`, response.status() === status, response.status());
+    return page;
+  };
+  const shot = async (page, name, options = { fullPage: true }) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png`, ...options }); };
+
+  // 1) Inhalt der Halle aus Sicht eines Mitglieds mit zwei Charakteren
+  let page = await open('member', HALL);
+  let h = await page.evaluate(inspectHall);
+  const du = (name) => `${name} Du`;
+  const tharok = 'Tharok Aschenfaust Stufe 24';
+  const zinji = 'Zinji Knochenlied Stufe 17';
+  const ysra = 'Ysra Nachtfunke Stufe 25';
+  const vela = 'Vela Windschnitt Stufe 19';
+  const halka = 'Halka Donnerhuf Stufe 22';
+  const murgan = 'Murgan Steinhuf Stufe 23';
+  const wantDungeons = {
+    'Die Höhlen des Wehklagens': [['Anführer der Giftzähne', du(tharok), vela]],
+    Ragefireabgrund: [['Die Suche nach dem verloren gegangenen Ranzen', ysra, du(zinji)], ['Verborgene Feinde', du(tharok), ysra], ['Vernichtung der Bestie', du(tharok), ysra]],
+  };
+  const wantShared = {
+    Brachland: [['Die vergessenen Teiche', du(tharok), vela, du(zinji)], ['Ebenenschreiter-Bedrohung', vela, du(zinji)], ['Pilzsporen', murgan, du(tharok)], ['Von Hass zerfressen', vela, du(zinji)]],
+    Mulgore: [['Die überfallene Karawane', halka, murgan], ['Thunderhorn-Totem', halka, murgan]],
+    Orgrimmar: [['Verborgene Feinde', du(tharok), vela]],
+    'Tausend Nadeln': [['Arikara Elite', halka, murgan]],
+    'Ohne Gebiet': [["Craftsman's Writ: Star Belt", halka, du(tharok)]],
+  };
+  const wantWanted = { 'Blackfathom-Tiefe': [["Die Essenz von Aku'mai", ysra]], 'Die Höhlen des Wehklagens': [['Klugheitstränke', du(tharok)]] };
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  check('Halle: Dungeons', same(h.sections['Gemeinsam in den Dungeon'], wantDungeons), h.sections['Gemeinsam in den Dungeon']);
+  check('Halle: gemeinsame Quests nach Gebiet', same(h.sections['Gemeinsame Quests'], wantShared), h.sections['Gemeinsame Quests']);
+  check('Halle: Mitstreiter gesucht', same(h.sections['Mitstreiter gesucht'], wantWanted), h.sections['Mitstreiter gesucht']);
+  check('Halle: Zähler je Gebiet', h.counts[1] === '3 Charaktere, 3 Quests' && h.counts[0] === '2 Charaktere, 1 Quest' && h.counts.at(-1) === '1 Charakter, 1 Quest', h.counts);
+  const main = () => page.evaluate(() => document.querySelector('#main').innerText);
+  check('Halle: weder Ausgetretene noch zu lange Abwesende', !/Ragna|Borok/.test(await main()));
+  check('Halle: Stand der Quests', /Stand der Quests: \S+/.test(await page.locator('.contentHeaderDescription').innerText()), await page.locator('.contentHeaderDescription').innerText());
+  check('Halle: aktiver Menüpunkt vor „Gilden-Roster“', await page.evaluate(() => {
+    const titles = [...document.querySelectorAll('.boxMenuDepth1 .boxMenuLinkTitle')].map((el) => el.textContent.trim());
+    return titles.indexOf('Gildenhalle') >= 0 && titles.indexOf('Gildenhalle') === titles.indexOf('Gilden-Roster') - 1;
+  }));
+  const kills = (await page.locator(KILLS).innerText()).replace(/\s+/g, ' ');
+  check('Box „Dungeon-Siege“', /Tharok Aschenfaust.*Sieg über Bazzalan \(Flammenschlund\).*Ysra Nachtfunke.*4\. Sieg über Bazzalan \(Flammenschlund\).*Vela Windschnitt.*Ein anders aufgebauter Name: 2/.test(kills) && !/Ragna|Uhr|\d\d:\d\d/.test(kills), kills);
+  check('Box „Aufstiege“ unter „Dungeon-Siege“', await page.evaluate(([a, b]) => Boolean(document.querySelector(a).compareDocumentPosition(document.querySelector(b)) & Node.DOCUMENT_POSITION_FOLLOWING), [KILLS, LEVELS]).catch(() => false));
+
+  // Filter mit der Tastatur
+  await page.getByRole('link', { name: 'Nur mit meinen Charakteren' }).focus();
+  await Promise.all([page.waitForNavigation(), page.keyboard.press('Enter')]);
+  h = await page.evaluate(inspectHall);
+  check('Filter: nur Quests eigener Charaktere', same(h.sections['Gemeinsam in den Dungeon'], wantDungeons) && same(Object.keys(h.sections['Gemeinsame Quests']), ['Brachland', 'Orgrimmar', 'Ohne Gebiet'])
+    && same(h.sections['Mitstreiter gesucht'], { 'Die Höhlen des Wehklagens': wantWanted['Die Höhlen des Wehklagens'] }), h.sections);
+  await Promise.all([page.waitForNavigation(), page.getByRole('link', { name: 'Alle Quests zeigen' }).click()]);
+  check('Filter: zurück', Object.keys((await page.evaluate(inspectHall)).sections['Gemeinsame Quests']).length === 5);
+  await page.context().close();
+
+  // 2) Rechte
+  page = await open('admin', HALL);
+  h = await page.evaluate(inspectHall);
+  check('Administrator: sieht alles, nichts ist „Du“', same(Object.keys(h.sections), ['Gemeinsam in den Dungeon', 'Gemeinsame Quests', 'Mitstreiter gesucht']) && !JSON.stringify(h.sections).includes(' Du"') && await page.getByRole('link', { name: 'Nur mit meinen Charakteren' }).count() === 0);
+  await page.context().close();
+  const secrets = ['Die vergessenen Teiche', 'Verborgene Feinde', 'Vernichtung der Bestie', 'Ragefireabgrund', 'Brachland', 'Mulgore', 'Bazzalan'];
+  for (const who of ['guest', 'user']) {
+    page = await open(who, HALL, 1440, 403);
+    let html = await page.content();
+    check(`${who}: Halle gesperrt, ohne Inhalt`, secrets.every((s) => !html.includes(s)) && await page.locator('.lootAndOrderGuildHall').count() === 0);
+    await page.context().close();
+    page = await open(who, 'dashboard/');
+    html = await page.content();
+    const box = (await page.locator(QUESTS).innerText()).replace(/\s+/g, ' ');
+    check(`${who}: Box nennt nur die Anzahl`, /13 offene Quests haben gerade mindestens zwei Charaktere/.test(box) && secrets.every((s) => !html.includes(s)) && !/Tharok|Zinji|Ysra|Vela|Halka|Murgan/.test(box), box);
+    check(`${who}: Knopf „Anmelden“ nur für Gäste`, await page.locator(`${QUESTS} a.button`).count() === (who === 'guest' ? 1 : 0));
+    check(`${who}: kein Verweis auf die Halle`, !html.includes('loot-and-order-guild-hall'));
+    await axe(page, `${who} Box`, QUESTS);
+    await shot(page, `dashboard-${who}-1440`);
+    if (who === 'guest') {
+      await Promise.all([page.waitForNavigation(), page.locator(`${QUESTS} a.button`).click()]);
+      check('Gast: „Anmelden“ führt zur Anmeldung', await page.locator('input[name=password]').count() > 0, page.url());
+    }
+    await page.context().close();
+  }
+
+  // 3) Dashboard des Mitglieds
+  page = await open('member', 'dashboard/');
+  const areas = (await page.locator(`${QUESTS} li`).allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
+  check('Box: drei Gebiete, Dungeons zuerst', same(areas, ['Ragefireabgrund 3 gemeinsame Dungeon-Quests, 3 mit dir', 'Die Höhlen des Wehklagens 1 gemeinsame Dungeon-Quest, 1 mit dir', 'Brachland 4 gemeinsame Quests, 4 mit dir']), areas);
+  check('Box vor „Statistiken“', await page.evaluate((q) => {
+    const statistics = document.querySelector('[data-box-identifier="com.woltlab.wcf.Statistics"]');
+    return !statistics || Boolean(document.querySelector(q).compareDocumentPosition(statistics) & Node.DOCUMENT_POSITION_FOLLOWING);
+  }, QUESTS));
+  await Promise.all([page.waitForNavigation(), page.locator(`${QUESTS} a.button`).click()]);
+  check('Box: Knopf führt zur Halle', await page.locator('.lootAndOrderGuildHall').count() > 0, page.url());
+  await page.context().close();
+  page = await open('member', 'members-list/');
+  check('andere Seiten ohne die Boxen', await page.locator(`${QUESTS}, ${KILLS}`).count() === 0);
+  await page.context().close();
+
+  // 4) Darstellung je Stil und Breite
+  for (const [style, styleID] of Object.entries(styles)) {
+    sql(`UPDATE wcf1_user SET styleID = ${Number(styleID)} WHERE userID = ${Number(seed.users.HallMember)}`);
+    // Stil einmal allein kompilieren lassen, siehe talent-photo-local.cjs
+    await (await open('member', HALL)).context().close();
+    await Promise.all([390, 768, 1024, 1440].map(async (width) => {
+      const label = `${style} ${width} px`;
+      const slug = `${style === 'Core' ? 'core' : 'lo'}-${width}`;
+      const hall = await open('member', HALL, width);
+      const css = await hall.evaluate(() => [...document.querySelectorAll('link[rel=stylesheet]')].map((l) => l.href).join());
+      check(`${label}: Stil aktiv`, css.includes(`style-${styleID}.css`), css);
+      const r = await hall.evaluate(inspectHall);
+      check(`${label}: Halle passt, Abschnitte gleich breit`, !r.scroll && r.outside.length === 0 && r.small === 0 && r.widths === 1, r);
+      check(`${label}: Pergament nur im Stil „Loot & Order“`, r.parchment === (style === 'Core' ? 0 : 3), r.parchment);
+      await axe(hall, `${label} Halle`, '.lootAndOrderGuildHall');
+      await axe(hall, `${label} Einleitung`, '.lootAndOrderGuildHall__intro');
+      // Core-Stil ohne die Boxen: gedämpfte Schrift des Core hat dort 4,44 : 1 (siehe talent-photo-local.cjs)
+      if (style !== 'Core') await axe(hall, `${label} Box „Dungeon-Siege“`, KILLS);
+      await shot(hall, `halle-${slug}`);
+      await hall.context().close();
+      const dashboard = await open('member', 'dashboard/', width);
+      check(`${label}: Box passt`, await dashboard.evaluate((q) => document.documentElement.scrollWidth <= document.documentElement.clientWidth && document.querySelector(q).checkVisibility(), QUESTS));
+      if (style !== 'Core') await axe(dashboard, `${label} Box`, QUESTS);
+      await shot(dashboard, `dashboard-${slug}`);
+      if (SHOTS) await dashboard.locator(QUESTS).screenshot({ path: `${SHOTS}/box-${slug}.png` });
+      await dashboard.context().close();
+    }));
+  }
+  sql(`UPDATE wcf1_user SET styleID = 0 WHERE userID = ${Number(seed.users.HallMember)}`);
+
+  // 5) Schalter je Charakter
+  page = await open('member', `loot-and-order-character-edit/${seed.characters.Tharok}/`);
+  check('Schalter: Vorgabe an', await page.locator('input[name=showQuests][value="1"]').isChecked());
+  await axe(page, 'Formular', '#main form');
+  await shot(page, 'schalter-1440');
+  await page.locator('label[for="showQuests_no"]').click();
+  await Promise.all([page.waitForNavigation(), page.locator('#main .formSubmit input[type=submit], #main .formSubmit button[type=submit]').first().click()]);
+  check('Schalter: gespeichert, Badge in „Meine Charaktere“', page.url().includes('character-list') && await page.getByText('Quests verborgen', { exact: true }).count() === 1, page.url());
+  await shot(page, 'meine-charaktere-1440');
+  await page.context().close();
+  page = await open('member', HALL);
+  h = await page.evaluate(inspectHall);
+  check('Schalter: Tharok fehlt in der Halle', !JSON.stringify(h.sections).includes('Tharok') && same(h.sections['Gemeinsam in den Dungeon'], { Ragefireabgrund: [wantDungeons.Ragefireabgrund[0]] }), h.sections);
+  await page.context().close();
+  page = await open('member', `loot-and-order-character-edit/${seed.characters.Tharok}/`);
+  check('Schalter: Formular zeigt „Nein“', await page.locator('input[name=showQuests][value="0"]').isChecked());
+  await page.context().close();
+  page = await open('admin', 'dashboard/');
+  check('Administrator: Box zählt ohne Tharok', (await page.locator(`${QUESTS} li`).allInnerTexts()).some((t) => /Brachland\s+3 gemeinsame Quests$/.test(t.trim())), await page.locator(`${QUESTS} li`).allInnerTexts());
+  await page.context().close();
+
+  // 6) Leere Zustände
+  sql("UPDATE wcf1_lootandorder_character_activity SET questLogin = 1");
+  page = await open('member', HALL);
+  check('ohne gemeinsame Quests: Hinweis', /Gerade gibt es keine gemeinsame Quest/.test(await page.locator('#main').innerText()));
+  await page.context().close();
+  page = await open('guest', 'dashboard/');
+  check('ohne gemeinsame Quests: keine Box', await page.locator(QUESTS).count() === 0);
+  await page.context().close();
+  sql('DELETE FROM wcf1_lootandorder_character_activity');
+  page = await open('member', HALL);
+  check('ohne Questdaten: Hinweis, kein Stand', /Noch keine Questdaten/.test(await page.locator('#main').innerText()) && !/Stand der Quests/.test(await page.locator('body').innerText()));
+  await page.context().close();
+
+  // 7) ACP: Abschnitt „Quests im Hintergrund“
+  const acp = await admin.newPage();
+  await acp.goto(`${BASE}/acp/index.php?loot-and-order-character-overview/`, { waitUntil: 'networkidle' });
+  const acpText = await acp.locator('#content').innerText();
+  check('ACP: Quests im Hintergrund', /Quests im Hintergrund/.test(acpText) && /\d+ von \d+ offenen Quests mit Angaben in der Forensprache/.test(acpText));
+
+  check('keine Skriptfehler', errors.length === 0, errors);
+  await browser.close();
+  console.log(`guild-hall-local: ${passed} ok, ${failed} failed`);
+  process.exit(failed ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });
