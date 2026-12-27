@@ -129,9 +129,11 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Build, 215 contrast pairs/0, read-only preview with the compiled CSS (12 widths, 470 checks, 0 failures; Chromium only) — **tested** (`docs/release-notes.md` 1.1.5)
   - [x] Test instance (style package 14: 1.1.4 → 1.1.5; approved "Ja") — **tested** 2026-12-27: `step=success`, 483 checks against the delivered CSS, 0 failures
   - [ ] Acceptance, release, target site
-- [~] Slideshow package 0.2.0: height follows the slide on display (owner request 2026-12-27: "Bitte auch bewusst die Höhe je slide wechseln")
+- [~] Slideshow package 0.2.1: height follows the slide on display (owner request 2026-12-27: "Bitte auch bewusst die Höhe je slide wechseln")
   - [x] Build, integration 17/17, update from 0.1.0 without failing requests, read-only preview on the test instance with the script (12 widths, 574 checks, 0 failures; Chromium only) — **tested locally**
-  - [ ] Test instance, acceptance, release, target site
+  - [x] 0.2.0 on the test instance (approved "Ja") 2026-12-27; owner's iPhone: smooth, but Safari kept slide 4 on screen when slide 5 is taller
+  - [x] 0.2.1: scroll snapping off; reproduced and fixed in WebKitGTK 2.52 (3 widths, 38 checks each, 0 failures; 0.2.0 fails as expected), Chromium 574/0 — **tested locally**
+  - [ ] Test instance 0.2.1, acceptance, release, target site
 - [~] Style 1.1.4: blog articles on parchment, teaser slideshow (owner request 2026-12-27: evaluate the new Blog app and Teaser Slideshow Pro, create a slideshow with the latest articles and news)
   - [x] Evaluation on the test instance: blog lists, cards, boxes, forms fit; article page, empty lists and navigation width did not; slideshow did not fit (text over the lettering of the teaser images)
   - [x] Slideshow on the test instance: slider 1 with 4 article slides, box 40 on the dashboard; the plugin has no automatic article source (`docs/guild-forum-structure.md`)

@@ -7,7 +7,8 @@ Slides. Quelle `packages/slideshow/`, Build `scripts/build-slideshow.sh`, Ausgab
 
 Stand: **0.1.0 gebaut, lokal getestet und am 2026-12-27 auf Testinstanz und Zielseite installiert.** Veröffentlicht mit PR #79
 (`releases/slideshow/0.1.0/`, Tag `slideshow-v0.1.0`). Sichtprüfung auf dem iPhone 2026-12-27: Abstand des Knopfs
-(Stil 1.1.5) und Höhe je Slide (0.2.0). **0.2.0 gebaut und lokal getestet, noch nicht auf einer Website installiert.**
+(Stil 1.1.5) und Höhe je Slide (0.2.0). Testinstanz: 0.2.0. **0.2.1 gebaut und getestet, noch
+nicht installiert.**
 
 ## Was das Paket tut
 
@@ -32,7 +33,7 @@ Stand: **0.1.0 gebaut, lokal getestet und am 2026-12-27 auf Testinstanz und Ziel
 - `LootAndOrderArticleSlideshowBoxController` erbt von `ArticleListBoxController` (Core 6.2.9) und ersetzt nur die Ausgabe: das
   Template `boxTeaserSlideshow` des Plugins, dazu dessen Skript und Stylesheet. Kein Quelltext des Plugins im Paket.
 - `js/lootandorder/slideshow.js` (ab 0.2.0) liest den gezeigten Slide am Auswahlbalken ab (`.slideshowProItemIndicator > .active`) und setzt
-  die Höhe der Liste. Das Skript des Plugins bleibt unberührt.
+  die Höhe der Liste. Das Skript des Plugins bleibt unberührt. **Nach Änderungen auch in WebKit prüfen.**
 - `ArticleSlide` bildet einen Artikel auf die Eigenschaften ab, die das Template liest. Das Template gibt Titel, Text und Bildadresse
   unmaskiert aus, daher maskiert diese Klasse.
 - **Voraussetzung:** `de.darkwood-studios.wcf.slideshow` ab 6.2.2. **Vor einem Update des Plugins** auf der Testinstanz prüfen, ob das
@@ -56,7 +57,8 @@ Stand: **0.1.0 gebaut, lokal getestet und am 2026-12-27 auf Testinstanz und Ziel
 | `articles-test.php` (CI `slideshow`): neuer Artikel vorn, Reihenfolge, Leserechte, Entwürfe, Löschen, Maskierung, Skript | 17 von 17 (0.2.0); Gegenprobe ohne Filter: 1 Fehler wie erwartet |
 | derselbe Test mit dem echten Template 6.2.2 (lokal, nicht im Repository) | 16 von 16 (0.1.0) |
 | `install-window.sh` (CI `slideshow-install`): Abrufe während Deinstallation, Installation und Update von 0.1.0 | ohne Fehler |
-| `check-slideshow-blog.cjs` mit `LO_SCRIPT` auf der Testinstanz (Stil 1.1.5, echtes Plugin, nur lesend): Höhe je Slide, Stillstand außerhalb des Bilds, Tastatur, Fensterbreite, reduzierte Bewegung | 12 Breiten, 574 Prüfungen, 0 Fehler; Gegenprobe ohne Stillstand: 9 Fehler wie erwartet. Nur Chromium |
+| `check-slideshow-blog.cjs` mit `LO_SCRIPT` auf der Testinstanz (Stil 1.1.5, echtes Plugin, nur lesend): Höhe je Slide, Stillstand außerhalb des Bilds, Tastatur, Fensterbreite, reduzierte Bewegung | 12 Breiten, 574 Prüfungen, 0 Fehler; Gegenprobe ohne Stillstand: 9 Fehler wie erwartet. Chromium |
+| `check-slideshow-webkit.py` (WebKitGTK 2.52, Engine von Safari; Testinstanz, nur lesend): gezeigter Slide und Höhe nach 12 Klicks, selbsttätiger Wechsel, andere Breite | 0.2.1 bei 447, 900 und 1280 px je 38 Prüfungen, 0 Fehler; Gegenprobe 0.2.0: 6 Fehler wie erwartet |
 | PHPStan | 0 Fehler |
 
 Die CI nutzt den Ersatz `tests/slideshow/stub-slideshow/`, weil das Plugin kommerziell ist. Vom Plugin bleiben: kein Pausenknopf, Auswahlbalken ohne Beschriftung für Screenreader.
@@ -83,12 +85,26 @@ Freigabe des Inhabers: „Ja“ auf die Frage nach Stil 1.1.4, diesem Paket und 
   Box 41 „Teaser Slideshow Pro“ (Position „Hero“) ist aktiv, aber ohne Slides und zeigt nichts; nicht verändert.
 - **Nachkontrolle:** `docs/release-notes.md` 1.1.4. Nur Chromium.
 
-## Versionshinweise 0.2.0 (2026-12-27)
+## 0.2.0 auf der Testinstanz (2026-12-27)
+
+Freigabe des Inhabers: „Ja“. Konto `claude_test`, POST-Abstand 20 s, `step=success` 15:10:29 UTC, Paket 25, keine Seitenfehler; 587 Prüfungen in
+Chromium ohne Fehler. **Rückmeldung vom iPhone (Bildschirmfoto):** Höhe wechselt weich, „sehr gut“, aber bei Balken 5 steht noch Slide 4 da,
+mit der Höhe von Slide 5. Ursache und Behebung: 0.2.1.
+
+## Versionshinweise 0.2.1 (2026-12-27)
+
+- **Behoben: In Safari blieb der vorige Slide stehen, wenn der nächste höher ist.** Ändert sich während des Gleitens das Layout, rastet WebKit wegen
+  `scroll-snap` (Plugin) sofort am nächstgelegenen Slide ein. In WebKitGTK 2.52 nachgestellt: 0.2.0 vier von vier Wechseln zu Slide 5
+  falsch, ohne Einrasten keiner. Das Skript schaltet das Einrasten ab und richtet den Slide selbst aus (Fensterbreite, Tastatur, spätestens
+  1,5 s nach dem Wechsel).
+- **Update-Weg:** aus `0.*`.
+- `de.pf90.lootandorder.slideshow_v0.2.1.tar.gz`, 6293 Byte, SHA-256
+  `ecfc719dc0989c3a836286c677aa3ea731266c7ff3c4512d3c2b6f782a8b8744`.
+
+## Versionshinweise 0.2.0 (2026-12-27, nur Testinstanz, nicht veröffentlicht)
 
 - Die Höhe der Slideshow folgt dem gezeigten Slide (Wunsch des Inhabers vom 2026-12-27: „Bitte auch bewusst die Höhe je slide wechseln“).
-- **Update-Weg:** aus `0.*`. Empfohlen mit Stil 1.1.5: Mit 1.1.4 folgt die Höhe auch, der Text ist mobil aber nicht auf vier Zeilen begrenzt.
-- `de.pf90.lootandorder.slideshow_v0.2.0.tar.gz`, 5992 Byte, SHA-256
-  `bee8567b27684d74e19d694f3cf6bc49814e093a64bb9f74156c1a493be44631`.
+- Empfohlen mit Stil 1.1.5: Mit 1.1.4 folgt die Höhe auch, der Text ist mobil aber nicht auf vier Zeilen begrenzt.
 
 ## Versionshinweise 0.1.0 (2026-12-27)
 

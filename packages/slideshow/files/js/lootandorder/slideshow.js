@@ -3,6 +3,9 @@
  * die Slides nebeneinander, ohne dieses Skript sind alle so hoch wie der höchste. Den gezeigten Slide verrät der
  * Auswahlbalken (Klasse „active“), den das Plugin bei jedem Wechsel umsetzt; dessen Skript bleibt unberührt.
  *
+ * Das Einrasten (scroll-snap) des Plugins ist hier aus: Ändert sich die Höhe, während die Liste gleitet, rastet Safari
+ * sofort am vorigen Slide ein und bleibt dort stehen (0.2.0, Rückmeldung vom iPhone). Die Lage stellt align() her.
+ *
  * @license MIT
  */
 (() => {
@@ -10,6 +13,7 @@
 
 	const DURATION = 0.3; // Sekunden
 	const SHRINK_DELAY = 0.4; // erst kleiner werden, wenn der höhere Slide aus dem Bild geglitten ist
+	const GLIDE = 1500; // Millisekunden, danach ist der Wechsel sicher beendet
 	const PAGE_HEADER = 60; // so viel verdeckt die mitlaufende Kopfzeile höchstens
 
 	const list = document.getElementById(document.currentScript.dataset.slideshow);
@@ -23,6 +27,7 @@
 	let current = slides[0];
 	let height = 0;
 	let visible = true;
+	let timer = 0;
 
 	// Höhere Nachbarn begrenzen: Sonst ließe sich die Liste senkrecht verschieben, etwa beim Durchtabben
 	const settle = () => {
@@ -31,12 +36,19 @@
 		}
 	};
 
+	const align = () => {
+		const offset = current.getBoundingClientRect().left - list.getBoundingClientRect().left;
+		if (!calm.matches && Math.abs(offset) > 1) {
+			list.scrollTo({ left: list.scrollLeft + offset, behavior: "instant" });
+		}
+	};
+
 	const fit = (animate) => {
 		if (calm.matches) {
 			// der Stil zeigt dann alle Slides gleichzeitig
 			height = 0;
 			settle();
-			list.style.alignItems = list.style.height = list.style.transition = "";
+			list.style.alignItems = list.style.height = list.style.transition = list.style.scrollSnapType = "";
 			return;
 		}
 
@@ -45,6 +57,7 @@
 			slide.style.overflow = "clip";
 		}
 		list.style.alignItems = "flex-start";
+		list.style.scrollSnapType = "none";
 		const next = current.getBoundingClientRect().height;
 		if (!next) {
 			return; // ausgeblendet
@@ -66,6 +79,8 @@
 		if (visible) {
 			fit(true);
 		}
+		clearTimeout(timer);
+		timer = setTimeout(align, GLIDE);
 	};
 
 	list.addEventListener("transitionend", (event) => {
@@ -73,7 +88,10 @@
 			settle();
 		}
 	});
-	list.addEventListener("focusin", (event) => show(slides.find((slide) => slide.contains(event.target))));
+	list.addEventListener("focusin", (event) => {
+		show(slides.find((slide) => slide.contains(event.target)));
+		align();
+	});
 	new MutationObserver(() => {
 		show(slides[[...indicator.children].findIndex((button) => button.classList.contains("active"))]);
 	}).observe(indicator, { attributeFilter: ["class"], subtree: true });
@@ -83,7 +101,10 @@
 	}, { rootMargin: `-${PAGE_HEADER}px 0px 0px` }).observe(list);
 
 	// Fensterbreite, nachgeladene Schrift. Beobachtet wird der Textblock, seine Höhe hängt nicht von der Liste ab
-	const resize = new ResizeObserver(() => fit(false));
+	const resize = new ResizeObserver(() => {
+		fit(false);
+		align();
+	});
 	for (const slide of slides) {
 		resize.observe(slide.firstElementChild);
 	}
