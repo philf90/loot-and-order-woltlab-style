@@ -255,6 +255,9 @@ für Gildenmitglieder bis zu einigen Stunden verzögert; die 30-Tage-Löschung b
 Minuten `https://lootandorder.de/cronjob-perform/` aufruft (`CronjobPerformAction` prüft die Methode nicht und führt die
 fälligen Cronjobs aus). Nicht auf der Zielseite getestet, weil ein Aufruf Cronjobs ausführt.
 
+**2026-12-27:** Lücke auf der Zielseite erneut gelesen (Gildenabgleich 2026-12-26 22:39 bis 2026-12-27 08:04 deutscher Zeit). Der Inhaber möchte die
+Anleitung („Ja“): `docs/installation.md` „Regelmäßiger Aufruf der Hintergrundaufgaben“. **Offen:** Einrichtung durch den Inhaber.
+
 ## O10 Prüfung vom 2026-12-25: Etappen und Entscheidungen
 
 Neutrale Prüfung von Stil und Paketen (43 Befunde) und Umsetzungsplan in neun Etappen. Jede Etappe braucht eine eigene
