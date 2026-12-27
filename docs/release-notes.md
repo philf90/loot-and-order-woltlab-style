@@ -1,10 +1,29 @@
 # Versionshinweise – Loot & Order – Horde Edition
 
+## 1.1.5 (2026-12-27) – Slideshow: gleicher Abstand zwischen Text und Knopf
+
+Stand: gebaut und geprüft, noch nicht installiert. Anlass: Rückmeldung vom 2026-12-27 mit zwei iPhone-Aufnahmen der Zielseite (Safari;
+Darstellung sonst wie vorgesehen).
+
+- **Bis 768 px** stand „Artikel lesen“ am unteren Rand des Slides, je nach Textlänge 12, 36 oder 60 px unter dem Text. Jetzt immer 12 px.
+- **Text dort höchstens vier Zeilen**, damit die Slides ähnlich hoch werden: Slideshow bei 320, 360 und 390 px 45, 23 und 23 px niedriger.
+- **Keine Höhe je Slide:** Alle bleiben so hoch wie der höchste, der Rest (bis 48 px, durch ein- bis dreizeilige Titel) steht unter dem Knopf.
+  Sonst verschöbe der Wechsel alle 5 s jedes Mal die Seite darunter.
+- Ab 769 px unverändert (Knopf neben dem Text).
+- **Geprüft** (Zielseite, nur lesend, kompiliertes CSS im Browser eingespielt; Chromium): `check-slideshow-blog.cjs` mit neuem Prüfpunkt für den
+  Abstand, 12 Breiten, 470 Prüfungen, 0 Fehler; gegen 1.1.4 schlägt er wie erwartet an. 215 Kontrastpaare, 0 Fehler.
+- **Update-Weg:** aus `1.*` und `0.*` (unverändert).
+
+| Datei | Größe | SHA-256 |
+|---|---|---|
+| `de.pf90.lootandorder.style_v1.1.5.tar.gz` (Paket  empfohlen) | 2 162 581 Byte | `0b4c5b9f009c45ac525d943e8ee53b545d26112ce6e52789856112fcce21ea36` |
+| `de.pf90.lootandorder.style_v1.1.5_import.tgz` (nur Stil  ohne Cinzel) | 2 110 464 Byte | `14037c13f424476947a6cfcc4d5c090ecac36f34ab9f39fc40b6437fef8bc39e` |
+
 ## 1.1.4 (2026-12-27) – Blog-Artikel auf Pergament, Teaser-Slideshow
 
 Stand: gebaut, geprüft und am 2026-12-27 auf der Testinstanz installiert (Paket 14, 1.1.3 → 1.1.4, Freigabe „ja“; 387 Prüfungen gegen
 das ausgelieferte CSS, 0 Fehler). Veröffentlicht mit PR #79 (`releases/style/1.1.4/`, Tag `style-v1.1.4`) und am selben Tag auf der
-Zielseite installiert (unten). Sichtprüfung auf dem iPhone offen. Anlass: WoltLab Suite Blog 6.2.10 und Teaser Slideshow Pro 6.2.2
+Zielseite installiert (unten). Sichtprüfung auf dem iPhone: ein Punkt, behoben in 1.1.5. Anlass: WoltLab Suite Blog 6.2.10 und Teaser Slideshow Pro 6.2.2
 (Darkwood.Design) sind neu auf Test- und Zielseite.
 
 - **Blog, Artikelseite:** stand als einzige Inhaltsseite auf dunklem Grund, weil der Stil nur `.entry.article` kannte. Jetzt

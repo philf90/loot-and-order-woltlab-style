@@ -2,7 +2,7 @@
 // Prüft Teaser-Slideshow (Box „loSlideshow“) und Blog im Stil (ab 1.1.4), nur GET-Anfragen:
 //   node scripts/testenv/check-slideshow-blog.cjs <baseUrl> <screenshotDir> [css]
 // Ohne [css] gilt der installierte Stil; mit [css] (build/stage/individual.css) wird es im Browser eingespielt.
-// Slideshow bei 12 Breiten: Bild 3 : 1, Text nicht auf dem Bild, nichts abgeschnitten, Klickflächen >= 24 px, Bild führt
+// Slideshow bei 12 Breiten: Bild 3 : 1, Text nicht auf dem Bild, nichts abgeschnitten, Knopf bei allen Slides gleich weit unter dem Text, Klickflächen >= 24 px, Bild führt
 // zum Artikel, Auswahlbalken; reduzierte Bewegung ohne Bildwechsel. Braucht mindestens 3 Slides auf dem Dashboard.
 // LO_STORAGE_STATE + LO_ENTRY=<Blog-Artikel-ID> + LO_ARTICLE=<Artikel-ID>: Artikelseiten auf Pergament.
 // LO_EMPTY_LIST=<Pfad>: leere Kartenliste ohne Pergamentstreifen (z. B. /blog/ ohne öffentliche Blogs).
@@ -18,12 +18,13 @@ let fail=0,n=0;const ok=(c,m)=>{n++;if(!c){fail++;console.log('FAIL',m)}};
 const ctx=(w,o={})=>b.newContext({viewport:{width:w,height:900},locale:'de-DE',...o});
 const open=async(c,u)=>{const p=await c.newPage();p.on('pageerror',e=>ok(false,'pageerror '+e.message));await p.goto(B+u,{waitUntil:'networkidle'});if(cssFile){const id=await p.evaluate(()=>[...document.styleSheets].map(s=>(s.href||'').match(/style-(\d+)\.css/)).find(Boolean)?.[1]);await p.addStyleTag({content:fs.readFileSync(cssFile,'utf8').replace(/\.\.\/images\/style-0\//g,`${B}/images/style-${id}/`)})}await p.waitForTimeout(300);return p};
 await Promise.all([320,390,544,545,768,1024,1025,1280,1366,1440,1600,1920].map(async w=>{const c=await ctx(w);const p=await open(c,'/');
- const m=await p.evaluate(()=>{const r=e=>e.getBoundingClientRect();const box=document.querySelector('.loSlideshow .slideshowBox');const ul=box.querySelector('.slideshowPro');const u=r(ul);const lis=[...ul.children].map(li=>{const l=r(li),bg=r(li.querySelector('.slideshowBackgroundImage')),h=li.querySelector('header'),a=li.querySelector('.slideshowMore'),P=li.querySelector('p');return{ratio:bg.width/bg.height,bgBelow:r(h).top>=bg.bottom&&r(a).top>=bg.bottom,wide:Math.abs(l.width-u.width)<1,fit:r(a).bottom<=l.bottom+.5&&r(P).bottom<=l.bottom+.5&&h.scrollHeight<=h.clientHeight+1&&r(a).right<=l.right+.5,p:getComputedStyle(P).display,ah:r(a).height}});
+ const m=await p.evaluate(()=>{const r=e=>e.getBoundingClientRect();const box=document.querySelector('.loSlideshow .slideshowBox');const ul=box.querySelector('.slideshowPro');const u=r(ul);const lis=[...ul.children].map(li=>{const l=r(li),bg=r(li.querySelector('.slideshowBackgroundImage')),h=li.querySelector('header'),a=li.querySelector('.slideshowMore'),P=li.querySelector('p');return{ratio:bg.width/bg.height,bgBelow:r(h).top>=bg.bottom&&r(a).top>=bg.bottom,wide:Math.abs(l.width-u.width)<1,fit:r(a).bottom<=l.bottom+.5&&r(P).bottom<=l.bottom+.5&&h.scrollHeight<=h.clientHeight+1&&r(a).right<=l.right+.5,p:getComputedStyle(P).display,ah:r(a).height,gap:r(a).left>r(P).left+50?null:r(a).top-r(P).bottom}});
  const ind=[...box.querySelectorAll('.slideshowProItemIndicator a')].map(a=>[r(a).width,r(a).height]);const mm=document.querySelector('.mainMenu .boxMenu');
- // Klick mitten aufs Bild trifft den Link
- const b0=r(ul.children[0].querySelector('.slideshowBackgroundImage'));scrollTo(0,b0.top+scrollY-200);const b1=r(ul.children[0].querySelector('.slideshowBackgroundImage'));const hit=document.elementFromPoint(b1.left+b1.width/2,b1.top+b1.height/2);
+ // Klick mitten aufs Bild trifft den Link (gerade sichtbarer Slide, das Plugin schaltet von selbst weiter)
+ const b0=r(ul.children[0].querySelector('.slideshowBackgroundImage'));scrollTo(0,b0.top+scrollY-200);const b1=r(ul.children[0].querySelector('.slideshowBackgroundImage'));const hit=document.elementFromPoint(r(ul).left+r(ul).width/2,b1.top+b1.height/2);
  return{lis,ind,ov:document.documentElement.scrollWidth-innerWidth,h:u.height,hit:hit?.className,nav:mm&&mm.clientWidth?mm.scrollWidth-mm.clientWidth:0}});
- m.lis.forEach((l,i)=>{ok(Math.abs(l.ratio-3)<.03,w+' ratio '+l.ratio);ok(l.bgBelow,w+' text overlaps '+i);ok(l.wide,w+' width');ok(l.fit,w+' clipped '+i);ok(l.p=='block',w+' p hidden');ok(l.ah>=24,w+' button h')});
+ m.lis.forEach((l,i)=>{ok(Math.abs(l.ratio-3)<.03,w+' ratio '+l.ratio);ok(l.bgBelow,w+' text overlaps '+i);ok(l.wide,w+' width');ok(l.fit,w+' clipped '+i);ok(l.p!='none',w+' p hidden');ok(l.ah>=24,w+' button h')});
+ {const g=m.lis.map(l=>l.gap).filter(x=>x!==null);ok(!g.length||Math.max(...g)-Math.min(...g)<1,w+' button gap '+g.map(Math.round))}
  m.ind.forEach(([x,y])=>ok(x>=24&&y>=24,w+' indicator '+x+'x'+y));ok(m.ov<=0,w+' overflow '+m.ov);ok(m.hit=='slideshowMore',w+' hit '+m.hit);
  console.log(w,'Höhe',m.h|0,'Nav fehlt',m.nav);
  // Balken 3 anklicken
