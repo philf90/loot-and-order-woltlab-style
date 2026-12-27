@@ -7,8 +7,8 @@ Slides. Quelle `packages/slideshow/`, Build `scripts/build-slideshow.sh`, Ausgab
 
 Stand: **0.1.0 gebaut, lokal getestet und am 2026-12-27 auf Testinstanz und Zielseite installiert.** Veröffentlicht mit PR #79
 (`releases/slideshow/0.1.0/`, Tag `slideshow-v0.1.0`). Sichtprüfung auf dem iPhone 2026-12-27: Abstand des Knopfs
-(Stil 1.1.5) und Höhe je Slide (0.2.0). Testinstanz: 0.2.0. **0.2.1 gebaut und getestet, noch
-nicht installiert.**
+(Stil 1.1.5) und Höhe je Slide (0.2.0). **0.2.1 veröffentlicht mit PR #81 und auf
+Testinstanz und Zielseite installiert**, Abnahme auf dem iPhone 2026-12-27: „Passt jetzt“.
 
 ## Was das Paket tut
 
@@ -90,6 +90,14 @@ Freigabe des Inhabers: „Ja“ auf die Frage nach Stil 1.1.4, diesem Paket und 
 Freigabe des Inhabers: „Ja“. Konto `claude_test`, POST-Abstand 20 s, `step=success` 15:10:29 UTC, Paket 25, keine Seitenfehler; 587 Prüfungen in
 Chromium ohne Fehler. **Rückmeldung vom iPhone (Bildschirmfoto):** Höhe wechselt weich, „sehr gut“, aber bei Balken 5 steht noch Slide 4 da,
 mit der Höhe von Slide 5. Ursache und Behebung: 0.2.1.
+
+## 0.2.1 auf Testinstanz und Zielseite (2026-12-27)
+
+- **Testinstanz (Freigabe „Ja“):** `step=success` 15:28:23 UTC; Chromium 587, WebKitGTK drei Breiten je 38 Prüfungen, 0 Fehler.
+- **Zielseite (Freigabe „Danach Installation auf dem Live System“):** Paket 21: 0.1.0 → 0.2.1 nach Stil 1.1.5, `step=success` 15:47:17 UTC, keine
+  Seitenfehler, keine POST-Antwort 403 oder 5xx; Startseite während der Installation durchgehend HTTP 200. Nachkontrolle: Chromium 574
+  Prüfungen, WebKitGTK bei 447 und 1280 px je 38, 0 Fehler; 16 Seiten bei 390 und 1440 px als Gast und als `lao_bot`, 64 Ansichten
+  HTTP 200, kein Querscrollen, 0 Skriptfehler.
 
 ## Versionshinweise 0.2.1 (2026-12-27)
 

@@ -3,7 +3,8 @@
 ## 1.1.5 (2026-12-27) – Slideshow: gleicher Abstand zwischen Text und Knopf
 
 Stand: gebaut, geprüft und am 2026-12-27 auf der Testinstanz installiert (Paket 14, 1.1.4 → 1.1.5, Freigabe „Ja“; `step=success`,
-483 Prüfungen gegen das ausgelieferte CSS, 0 Fehler). Anlass: Rückmeldung vom 2026-12-27 mit zwei iPhone-Aufnahmen der Zielseite (Safari;
+483 Prüfungen gegen das ausgelieferte CSS, 0 Fehler). Abnahme auf dem iPhone: „Passt jetzt“. Veröffentlicht mit PR #81
+(`releases/style/1.1.5/`, Tag `style-v1.1.5`), am selben Tag auf der Zielseite (unten). Anlass: Rückmeldung vom 2026-12-27 mit zwei iPhone-Aufnahmen der Zielseite (Safari;
 Darstellung sonst wie vorgesehen).
 
 - **Bis 768 px** stand „Artikel lesen“ am unteren Rand des Slides, je nach Textlänge 12, 36 oder 60 px unter dem Text. Jetzt immer 12 px.
@@ -13,6 +14,8 @@ Darstellung sonst wie vorgesehen).
 - Ab 769 px unverändert (Knopf neben dem Text).
 - **Geprüft** (Zielseite, nur lesend, kompiliertes CSS im Browser eingespielt; Chromium): `check-slideshow-blog.cjs` mit neuem Prüfpunkt für den
   Abstand, 12 Breiten, 470 Prüfungen, 0 Fehler; gegen 1.1.4 schlägt er wie erwartet an. 215 Kontrastpaare, 0 Fehler.
+- **Zielseite (2026-12-27, Freigabe „Danach Installation auf dem Live System“):** Paket 9: 1.1.4 → 1.1.5, Archiv aus `releases/`, Konto `lao_bot`,
+  `LO_POST_GAP_MS=20000`: `step=success` 15:44:47 UTC, 0 Seitenfehler; danach Slideshow 0.2.1. Nachkontrolle: `docs/slideshow-package.md`.
 - **Update-Weg:** aus `1.*` und `0.*` (unverändert).
 
 | Datei | Größe | SHA-256 |
