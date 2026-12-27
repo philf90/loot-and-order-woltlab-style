@@ -35,6 +35,24 @@ $db = WCF::getDB();
 $date = (int)$seed['raidDate'];
 [$a, $b] = [(int)$seed['admin'], (int)$seed['healer']];
 
+// Hilfsprozess für K18: Terminseite in einem frischen Prozess rendern, in dem noch keine Klasse des Pakets geladen ist
+if (($argv[3] ?? '') === 'roster') {
+    $list = new EventDateParticipationList($date);
+    $list->readObjects();
+    try {
+        $html = LootAndOrderRaidHandler::getInstance()->renderRoster(CalendarBridge::getEventDate($date), $list);
+        echo match (true) {
+            $html === '' => 'empty',
+            str_contains($html, '<woltlab-core-notice') && !str_contains($html, 'data-lootandorder-raid-part') => 'expired',
+            default => 'roster',
+        };
+    } catch (Throwable $e) {
+        echo 'error page: ' . $e->getMessage();
+    }
+    $completed = true;
+    exit(0);
+}
+
 // Kategorie der Vorlage zuordnen (im Browsertest geschieht das im ACP)
 $db->prepare("INSERT IGNORE INTO wcf1_lootandorder_raid_category (categoryID, raidID) VALUES (?, 1)")->execute([(int)$seed['raidCategory']]);
 
@@ -172,6 +190,36 @@ $level = ob_get_level();
 $html = $handler->renderSummary(CalendarBridge::getEventDate($date), $list);
 rename($template . '.away', $template);
 $check($html === '' && ob_get_level() === $level, 'missing template: empty output instead of an error page');
+
+// ab 0.4.1: auch die Prüfung auf abgelaufene Raids (F7). Prüflauf 52161482124 (2026-12-27): 1 von 540 Abrufen während der
+// Deinstallation endete mit HTTP 500, weil RaidRoster schon gelöscht war
+$roster = static fn (): string => (string)shell_exec(implode(' ', array_map('escapeshellarg', [PHP_BINARY, __FILE__, $wscDir, $argv[2], 'roster'])));
+$away = static function (string $file) use ($roster): string {
+    rename($file, $file . '.away');
+    try {
+        return $roster();
+    } finally {
+        rename($file . '.away', $file);
+    }
+};
+$result = $roster();
+$check($result === 'roster', 'roster rendered in a separate process', $result);
+$result = $away($wscDir . '/lib/system/lootandorder/raid/RaidRoster.class.php');
+$check($result === 'empty', 'missing class: empty output instead of an error page', $result);
+
+// abgelaufener Raid (F7): Hinweis statt Roster, ohne Fehlerseite, wenn die Tabelle der Zuordnung schon fehlt
+$statement = $db->prepare("SELECT startTime, endTime, participationEndTime FROM wcf1_stubcal_event_date WHERE eventDateID = ?");
+$statement->execute([$date]);
+$times = array_values($statement->fetchArray());
+$setTimes = $db->prepare("UPDATE wcf1_stubcal_event_date SET startTime = ?, endTime = ?, participationEndTime = ? WHERE eventDateID = ?");
+$setTimes->execute([TIME_NOW - 91 * 86400, TIME_NOW - 90 * 86400 - 60, 0, $date]);
+$result = $roster();
+$check($result === 'expired', 'expired raid: note instead of the roster', $result);
+$db->prepare("RENAME TABLE wcf1_lootandorder_raid_category TO wcf1_lootandorder_raid_category_away")->execute();
+$result = $roster();
+$db->prepare("RENAME TABLE wcf1_lootandorder_raid_category_away TO wcf1_lootandorder_raid_category")->execute();
+$check($result === 'empty', 'expired raid, missing table: empty output instead of an error page', $result);
+$setTimes->execute([...$times, $date]);
 
 $completed = true;
 echo "signup-store-test: {$checks} checks, {$failed} failed\n";
