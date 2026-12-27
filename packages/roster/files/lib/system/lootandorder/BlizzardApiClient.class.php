@@ -89,7 +89,8 @@ final class BlizzardApiClient
 
     public static function getRegion(): string
     {
-        $region = StringUtil::trim(\LOOTANDORDER_REGION);
+        // Während der Installation gibt es die Konstante noch nicht, die Box „Quest-Gefährten“ aber schon (ab 0.28.0)
+        $region = \defined('LOOTANDORDER_REGION') ? StringUtil::trim((string)\LOOTANDORDER_REGION) : '';
 
         return \in_array($region, ['eu', 'us', 'kr', 'tw'], true) ? $region : 'eu';
     }

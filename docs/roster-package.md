@@ -5,7 +5,7 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.27.2 (am PC alle drei Talentbäume offen) gebaut, lokal getestet, auf der Testinstanz installiert und abgenommen (2026-12-27), veröffentlicht am 2026-12-27 (PR #84, Release-Commit `b7aa509`, Tag `roster-v0.27.2`) und auf der Zielseite installiert (Abschnitt „0.27.2, Stil 1.1.8 und Raids 0.4.1 auf der Zielseite“).** Davor: **0.27.1 (Talentbäume mittig) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
+Stand: **0.28.0 (Gildenhalle, Quest-Gefährten, Dungeon-Siege) gebaut und lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.28.0“); nicht auf der Testinstanz, nicht veröffentlicht.** Davor: **0.27.2 (am PC alle drei Talentbäume offen) gebaut, lokal getestet, auf der Testinstanz installiert und abgenommen (2026-12-27), veröffentlicht am 2026-12-27 (PR #84, Release-Commit `b7aa509`, Tag `roster-v0.27.2`) und auf der Zielseite installiert (Abschnitt „0.27.2, Stil 1.1.8 und Raids 0.4.1 auf der Zielseite“).** Davor: **0.27.1 (Talentbäume mittig) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
 und auf der Testinstanz installiert (Abschnitt „0.27.0 auf der Testinstanz“); nicht veröffentlicht.** Davor: **0.26.1 (Battle.net-Logo auf dem Knopf unter „Meine Charaktere“) gebaut und lokal getestet (2026-12-26).** Davor:
 **0.26.0 (Code aufgeteilt, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt „Versionshinweise
 0.26.0“).** Davor: **0.25.0 (Berufs-Symbole, Höchststufe hervorgehoben) lokal getestet und auf der Testinstanz installiert (2026-12-26; Abschnitt
@@ -1228,6 +1228,31 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.28.0 (2026-12-27)
+
+Auftrag des Inhabers: „Plan freigegeben mit deinen Empfehlungen, baue Roster 0.28.0“. Plan und Befunde: `docs/roster-0.28.0-plan.md`.
+
+- **Gildenhalle** (neue Seite unter „Mitglieder“, vor „Gilden-Roster“): „Gemeinsam in den Dungeon“, „Gemeinsame Quests“ nach Gebiet und
+  „Mitstreiter gesucht“ (Dungeon-Quests, die nur ein Mitglied offen hat). Filter „Nur mit meinen Charakteren“ für Mitglieder mit
+  verknüpftem Charakter. Gezählt wird, wer in der Gilde ist und in den letzten 14 Tagen gespielt hat; Charaktere desselben Benutzerkontos
+  zählen als ein Spieler. Bei nicht verknüpften Charakteren ist das nicht erkennbar.
+- **Neues Gruppenrecht** `user.lootandorder.canViewGuildHall`, Vorgabe nur Administratoren. **Nach der Installation im ACP für die
+  Gildengruppen einschalten**, sonst sehen Mitglieder die Seite nicht.
+- **Box „Quest-Gefährten“** auf dem Dashboard, über „Statistiken“: bis zu drei Gebiete und der Weg zur Gildenhalle. Ohne das Recht
+  nur die Anzahl gemeinsamer Quests, ohne Namen, Titel und Gebiete, auch nicht im HTML. Ohne gemeinsame Quests keine Box.
+- **Box „Dungeon-Siege“** in der Gildenhalle: die letzten zehn Siege mit Tag. Dazu die vorhandene Box „Aufstiege“.
+- **Dungeon-Siege werden ab jetzt gespeichert:** ein Eintrag je gestiegener Anzahl. Beim ersten Abruf entsteht je Endgegner ein Eintrag
+  mit dem Stand von Blizzard; frühere Einzelsiege sind nicht rekonstruierbar.
+- **Schalter je Charakter** unter „Meine Charaktere“ → Bearbeiten: „Offene Quests in der Gildenhalle zeigen“, Vorgabe an. Er blendet nur
+  die Quests aus, nicht die Dungeon-Siege. Wechselt der Charakter den Benutzer, gilt wieder die Vorgabe.
+- **Abruf:** mit der Armory, nur nach einem neuen Login; höchstens 2 Anfragen mehr je Charakter. Ein Fehler hält die Armory nicht auf.
+  Titel, Gebiet und Typ lädt ein eigener Cronjob (alle 15 Minuten, 25 Quests). Bis dahin steht der englische Titel da, unter „Ohne Gebiet“.
+- **ACP** „Charaktere“: Abschnitt „Quests im Hintergrund“. **Datenexport** des Kontos: offene Quests, Siege und der Schalter.
+- **Löschung:** mit dem Charakter und nach 30 Tagen ohne Bestätigung durch Blizzard.
+- **Kein neuer Stil nötig:** getestet mit Stil 1.1.8 und im Core-Stil.
+- **Offen:** Datenschutztext (Vorschlag im Plan §7) vor dem Einschalten des Rechts auf der Zielseite; ob ein weiterer Sieg den Zeitpunkt
+  überschreibt; ob Raidbosse erscheinen.
 
 ## Versionshinweise 0.27.2 (2026-12-27)
 
