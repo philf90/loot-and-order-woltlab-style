@@ -5,7 +5,8 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 2026-12-10: „Ja, Stufe 1 nach diesem Konzept umsetzen.“ Quelle `packages/applications/`, Build
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
-Stand: **0.8.2 (Porträt neben dem Armory-Titel) gebaut und lokal getestet (2026-12-27).** Davor: **0.8.1 (Hinweis auf die Grenze von 3 Bewerbungen in 24 Stunden) gebaut, lokal getestet und auf der Testinstanz
+Stand: **0.8.2 (Porträt neben dem Armory-Titel) gebaut, lokal getestet und auf der Testinstanz
+installiert (2026-12-27); noch nicht abgenommen.** Davor: **0.8.1 (Hinweis auf die Grenze von 3 Bewerbungen in 24 Stunden) gebaut, lokal getestet und auf der Testinstanz
 installiert (2026-12-27); noch nicht abgenommen.** Davor: **0.8.0 (Bearbeitungsseite: eine Spalte, Aktionen als Knopfzeile) gebaut und lokal getestet (2026-12-27, Abschnitt
 „Versionshinweise 0.8.0“) und auf der Testinstanz installiert; noch nicht abgenommen.** Davor: **0.7.1 (Battle.net-Logo auf dem Anmeldeknopf) gebaut und lokal getestet (2026-12-26).** Davor: **0.7.0 (gemeinsamer Anmeldebaustein, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt
 „Versionshinweise 0.7.0“).** Davor: **0.6.0 (Etappe 8: Bewerbungsliste als Karten auf dem Handy) lokal getestet und auf der Testinstanz installiert
@@ -347,6 +348,18 @@ Freigabe am 2026-12-27 („Ja“ auf die Frage nach Korrektur und Installation b
   `application-store` und `privacy` grün, Update 0.8.1 → 0.8.2 ohne Seitenfehler.
 - Bearbeitungsseite aus 0.8.0 mit der echten Bewerbung Nr. 6 geprüft (nur GET, 390, 768 und 1440 px): Angaben, Armory und Aktionen
   vollständig, keine Überbreite, 0 kaputte Bilder, 0 Skriptfehler.
+
+### 0.8.2 auf der Testinstanz (2026-12-27)
+
+CI zu Commit `ad7cd1e`: 23 von 23 Tests grün, Archiv byte-gleich mit dem CI-Build. Konto `claude_test`, `LO_POST_GAP_MS=20000`.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 09:54:22–09:56:21 | Update Paket 19: 0.8.1 → 0.8.2 | `step=success`, 0 Seitenfehler |
+| danach | Bewerbung Nr. 6, nur GET | Porträt 64 × 64 px bei 320, 390, 430, 600, 768 und 1024 px; Angaben, Armory und Aktionen vollständig |
+| bis 09:57:49 | Übrige Seiten, nur GET | 31 Seitenaufrufe ohne Befund, Fehlerprotokoll leer, 0 Skriptfehler |
+
+Offen: Abnahme durch den Inhaber am iPhone, Nachricht der Gilde an den Bewerber.
 
 ## Versionshinweise 0.8.1 (2026-12-27)
 
