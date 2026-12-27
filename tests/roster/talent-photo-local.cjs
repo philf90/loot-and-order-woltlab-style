@@ -66,14 +66,17 @@ const inspectTalents = () => {
     name: buttons[0].innerText.replace(/\s+/g, ' ').trim(),
   };
 };
-// Flächen der Armory (Stil ab 1.1.7): Ausrüstung und alle Bereiche auf Pergament, Kulisse hinter der Figur
+// Flächen der Armory (Stil ab 1.1.7): Ausrüstung und alle Bereiche auf Pergament, die Figur ab 1.1.8 ohne eigenen Hintergrund
 const inspectSheets = () => {
   const bg = (el) => getComputedStyle(el).backgroundImage;
   const sheets = [document.querySelector('.section.lootAndOrderArmory'), ...document.querySelectorAll('.lootAndOrderArmory__panel')];
   return {
     sheets: sheets.length,
     parchment: sheets.filter((el) => bg(el).includes('parchment-light.webp')).length,
-    figure: bg(document.querySelector('.lootAndOrderArmory__figure')).includes('body-background.webp'),
+    figureFree: ['.lootAndOrderArmory__figure', '.lootAndOrderArmory__figure img'].every((selector) => {
+      const el = document.querySelector(selector);
+      return !el || (bg(el) === 'none' && getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)' && getComputedStyle(el).borderTopWidth === '0px');
+    }),
   };
 };
 const inspectPhoto = () => {
@@ -143,7 +146,7 @@ const inspectPhoto = () => {
       check(`${label}: Verbindungen treffen die Symbole`, t.links === 5 && t.badLinks === 0, t);
       check(`${label}: Bäume mittig`, t.offCenter <= 1, t.offCenter);
       const s = await page.evaluate(inspectSheets);
-      check(`${label}: Pergament nur im Stil „Loot & Order“`, s.sheets === 4 && s.parchment === (style === 'Core' ? 0 : 4) && s.figure === (style !== 'Core'), s);
+      check(`${label}: Pergament nur im Stil „Loot & Order“`, s.sheets === 4 && s.parchment === (style === 'Core' ? 0 : 4) && s.figureFree, s);
       await axe(page, `${label} Ausrüstung`, '.section.lootAndOrderArmory');
       // Core-Stil nur die Talente: Die Datenlisten daneben sind Core-Bausteine, deren gedämpfte Schrift dort 4,44 : 1 hat
       await axe(page, `${label} ${style === 'Core' ? 'Talente' : 'Werte, Talente, Berufe'}`, style === 'Core' ? '.lootAndOrderArmory__panel--talents' : '.lootAndOrderArmory__panels');
@@ -220,7 +223,7 @@ const inspectPhoto = () => {
   check('Bewerbung: Talentbäume', t !== null && t.trees === 3 && t.points.join() === '31,10' && !t.scroll && t.badLinks === 0, t ?? page.url());
   if (t !== null) {
     const s = await page.evaluate(inspectSheets);
-    check('Bewerbung: Pergament', s.sheets >= 3 && s.parchment === s.sheets && t.offCenter <= 1, [s, t.offCenter]);
+    check('Bewerbung: Pergament', s.sheets >= 3 && s.parchment === s.sheets && s.figureFree && t.offCenter <= 1, [s, t.offCenter]);
     await axe(page, 'Bewerbung: Armory', '.section.lootAndOrderArmory');
     await axe(page, 'Bewerbung: Werte, Talente, Berufe', '.lootAndOrderArmory__panels');
     if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/bewerbung-1024.png`, fullPage: true });

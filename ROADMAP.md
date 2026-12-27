@@ -129,6 +129,7 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Build, local install/update/uninstall, 28 integration groups — **tested** 2026-12-27 (`docs/roster-package.md` "Versionshinweise 0.27.0")
   - [x] Test instance (approved "Ja"): roster 0.26.1 → 0.27.0, style 1.1.5 → 1.1.6 — 2026-12-27: `step=success`, 24 page views without findings
   - [x] Owner feedback (trees left-aligned on the phone, no parchment on the armory page): roster 0.27.1, style 1.1.7 — **tested** locally and installed on the test instance (approved "Ja") 2026-12-27: `step=success`, 33 page views without findings
+  - [x] Owner request: armory figure without backdrop, directly on the parchment: style 1.1.8 — **tested** locally 2026-12-27; test instance: pending approval
   - [ ] Acceptance, release, target site: separate approvals; check the privacy policy for individual talents before the target site
 
 - [x] Style 1.1.5: slideshow button always 12 px below the text up to 768 px (owner feedback 2026-12-27 with two iPhone screenshots)

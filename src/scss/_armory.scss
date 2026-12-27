@@ -3,7 +3,8 @@
 // auf Pergament wie Forum, Artikel und Boxen (Rückmeldung des Inhabers 2026-12-27). Aufbau, Raster und Abstände setzt das
 // Paket (style/lootAndOrderArmory.scss) nur über Stilvariablen; hier stehen Rahmen, Flächen und Farben. Ohne Paket
 // wirkungslos.
-//   Ausrüstung: Metallrahmen, Pergament, die Figur vor der Kulisse des Seitenhintergrunds (wie das Gildenfoto)
+//   Ausrüstung: Metallrahmen, Pergament, die Figur freigestellt direkt darauf (Wunsch des Inhabers 2026-12-27; in 1.1.7
+//   stand sie vor der Kulisse des Seitenhintergrunds)
 //   Werte, Talente, Berufe: Metallrahmen, Überschrift als Stahlleiste, Inhalt auf Pergament (wie die Themenliste)
 // Tooltip und Dialog liegen außerhalb dieser Flächen und bleiben dunkel.
 // ---------------------------------------------------------------------------
@@ -50,17 +51,9 @@ $lo-armory-padding-sm: 12px;
 	}
 }
 
-.lootAndOrderArmory .lootAndOrderArmory__figure {
-	background-color: $lo-obsidian;
-	background-image:
-		linear-gradient(to bottom, rgba($lo-obsidian, 0) 60%, rgba($lo-obsidian, 0.55) 100%),
-		lo-image("backgrounds/body-background.webp");
-	// Hochformat: linker Rand des Bildes mit Banner, Festung und Feuerschale; die Bildmitte ist dort fast schwarz
-	background-position: center, left top;
-	background-repeat: no-repeat;
-	background-size: cover, auto 140%;
-	border: 1px solid $lo-border-strong;
-	box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.8);
+.lootAndOrderArmory .lootAndOrderArmory__figure img {
+	// folgt der Kontur der Figur (das Bild ist freigestellt), damit helle Teile sich vom Pergament abheben
+	filter: drop-shadow(0 3px 5px rgba($lo-parchment-ink, 0.45));
 }
 
 .lootAndOrderArmory .lootAndOrderArmory__tile {

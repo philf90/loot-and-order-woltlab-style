@@ -1,5 +1,22 @@
 # Versionshinweise – Loot & Order – Horde Edition
 
+## 1.1.8 (2026-12-27) – Armory: Figur freigestellt auf Pergament
+
+Stand: gebaut und lokal getestet, nicht installiert, nicht veröffentlicht. Anlass: Wunsch des Inhabers nach der Sichtung von 1.1.7
+(„sodass es nur der Charakter auf dem Pargament ist“).
+
+- **Figur in der Armory** (auch in der Bewerbung) steht ohne Kulisse und Rahmen direkt auf dem Pergament, mit weichem Schatten entlang der
+  Kontur. Das Bild von Blizzard ist bereits freigestellt; kein neues Bild, keine Änderung am Roster-Paket.
+- Das Gildenfoto behält seine Kulisse.
+- **Geprüft (lokal, Chromium):** Update 1.1.7 → 1.1.8, `talent-photo-local.cjs` (110), `media-local.cjs` (40), `cards-local.cjs` (44): 0 Fehler. Dazu alle
+  7 echten Figuren der Testinstanz mit dem neuen CSS im eigenen Browser angesehen: keine Farbsäume.
+- **Update-Weg:** aus `1.*` und `0.*` (unverändert).
+
+| Datei | Größe | SHA-256 |
+|---|---|---|
+| `de.pf90.lootandorder.style_v1.1.8.tar.gz` (Paket, empfohlen) | 2 164 176 Byte | `d4b7c3d235eaf83efbacb0bed1baa9a047aa3e33f5c2a2d0a46e11a097e6b8f9` |
+| `de.pf90.lootandorder.style_v1.1.8_import.tgz` (nur Stil, ohne Cinzel) | 2 112 168 Byte | `232f6213c29a17b6b82b918e60b21b75f48805c1ea21ac2facaed8fb7fee00e7` |
+
 ## 1.1.7 (2026-12-27) – Armory auf Pergament
 
 Stand: gebaut, lokal getestet und am 2026-12-27 auf der Testinstanz installiert (Paket 14, 1.1.6 → 1.1.7, `step=success`), nicht veröffentlicht. Anlass: Sichtung des Inhabers auf der Testinstanz („die Pergament
