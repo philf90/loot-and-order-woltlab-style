@@ -237,6 +237,22 @@ const shot = async (page, name) => { if (process.env.E2E_SHOTS) await page.scree
       : (await body(tabB)).includes('derzeit kein Armory-Profil') ? 'not found' : 'none');
   }
   check('no armory profile: reason by level', reasons.join(' ') === 'level not found', reasons.join(', '));
+  // Porträt neben dem Armory-Titel: Der Text daneben darf seinen Rahmen nicht zusammendrücken (0.8.2)
+  helper('avatar', id);
+  for (const [label, tab, url] of [['guild', tabB, detail], ['applicant', page, `${STATUS}&id=${id}`]]) {
+    const size = tab.viewportSize();
+    await tab.goto(url, { waitUntil: 'load' });
+    const frames = [];
+    for (const width of [320, 390, 768, 1024, 1440]) {
+      await tab.setViewportSize({ width, height: 844 });
+      frames.push(await tab.locator('.lootAndOrderArmory__avatar').evaluate((e) => {
+        const { width: w, height: h } = e.getBoundingClientRect();
+        return `${Math.round(w)}x${Math.round(h)}`;
+      }));
+    }
+    check(`portrait keeps its size (${label})`, frames.every((f) => f === '64x64'), frames.join(' '));
+    await tab.setViewportSize(size);
+  }
   const decide = async (tab, status) => {
     await openAction(tab, status);
     await tab.fill(`#statusMessage_${status}`, `Nachricht ${status}`);

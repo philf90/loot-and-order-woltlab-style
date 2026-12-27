@@ -9,6 +9,7 @@
 //   token <text>                     sucht den Text in beiden Sitzungstabellen (0 = nirgends)
 //   status <id> <status> <alter>     Status und Entscheidung (Sekunden zurück) setzen
 //   armoryNotFound <id> <stufe>      Armory-Abruf ohne Profil, Stufe des Charakters setzen
+//   avatar <id>                      Porträt des Charakters speichern (84 × 84 wie von Blizzard)
 //   row <id>                         Bewerbung
 //   jobs                             offene Hintergrundaufgaben des Pakets
 //   flood <sekunden …>               Zähler neuer Bewerbungen des lokalen Besuchers (Gast) ersetzen, je Eintrag das Alter
@@ -68,6 +69,17 @@ echo json_encode(match ($command) {
              ON DUPLICATE KEY UPDATE data = '', lastFetch = 0, status = 'notFound'",
             [(int)$args[0], TIME_NOW]
         ),
+    'avatar' => (static function () use ($args, $exec): int {
+        $image = imagecreatetruecolor(84, 84);
+        imagefill($image, 0, 0, imagecolorallocate($image, 170, 40, 30));
+        ob_start();
+        imagepng($image);
+
+        return $exec(
+            "INSERT INTO wcf1_lootandorder_application_image (applicationID, imageType, mimeType, data, time) VALUES (?, 'avatar', 'image/png', ?, ?)",
+            [(int)$args[0], ob_get_clean(), TIME_NOW]
+        );
+    })(),
     'icons' => (static function () use ($exec): int {
         $file = tempnam(sys_get_temp_dir(), 'icon');
         $image = imagecreatetruecolor(56, 56);

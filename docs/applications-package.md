@@ -5,7 +5,7 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 2026-12-10: „Ja, Stufe 1 nach diesem Konzept umsetzen.“ Quelle `packages/applications/`, Build
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
-Stand: **0.8.1 (Hinweis auf die Grenze von 3 Bewerbungen in 24 Stunden) gebaut, lokal getestet und auf der Testinstanz
+Stand: **0.8.2 (Porträt neben dem Armory-Titel) gebaut und lokal getestet (2026-12-27).** Davor: **0.8.1 (Hinweis auf die Grenze von 3 Bewerbungen in 24 Stunden) gebaut, lokal getestet und auf der Testinstanz
 installiert (2026-12-27); noch nicht abgenommen.** Davor: **0.8.0 (Bearbeitungsseite: eine Spalte, Aktionen als Knopfzeile) gebaut und lokal getestet (2026-12-27, Abschnitt
 „Versionshinweise 0.8.0“) und auf der Testinstanz installiert; noch nicht abgenommen.** Davor: **0.7.1 (Battle.net-Logo auf dem Anmeldeknopf) gebaut und lokal getestet (2026-12-26).** Davor: **0.7.0 (gemeinsamer Anmeldebaustein, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt
 „Versionshinweise 0.7.0“).** Davor: **0.6.0 (Etappe 8: Bewerbungsliste als Karten auf dem Handy) lokal getestet und auf der Testinstanz installiert
@@ -333,6 +333,20 @@ Eintrag 4, 09:23:16 MEZ, zunächst „Wartend“; beim nächsten Abarbeiten der 
 verschickt, von mir nicht ausgelöst). Stand 08:26 UTC: Eintrag 4 „Versand erfolgt“ („2.0.0 Ok: queued as …“); der
 Inhaber hat die Ankunft bestätigt („Jetzt kam die Mail an“). Die Verzögerung kam daher, dass die Warteschlange erst bei
 einem Seitenaufruf läuft (`BootstrapFrontend`: etwa jeder zehnte Aufruf oder erzwungen in der erzeugenden Sitzung).
+
+## Versionshinweise 0.8.2 (2026-12-27)
+
+Fund des Inhabers am iPhone mit einer echten Bewerbung auf der Testinstanz („Am Armory ist oben links ein Icon. Was soll das sein?“).
+Freigabe am 2026-12-27 („Ja“ auf die Frage nach Korrektur und Installation bei grünem Prüflauf).
+
+- **Porträt neben „Armory“** auf Status- und Bearbeitungsseite: Der Text daneben drückte den Rahmen zusammen. Gemessen 16 px bei 320, 21 px bei
+  390, 44 px bei 768 und 55 px bei 1024 px Breite statt 64 px. Jetzt immer 64 × 64 px (`flex: 0 0 auto`).
+- Der Kopf stammt aus 0.2.0. Lokal fiel der Fehler nicht auf, weil die Testdaten kein Porträt hatten.
+- Paket 59 441 Byte, SHA-256 `4c7b02f1077f4a7585faf28542db702b6e06f844a257d8742ecf1b708e55c44e`.
+- Tests: `e2e-local.cjs` 59 (vorher 57), neu die Größe des Porträts bei fünf Breiten auf beiden Seiten. Gegenprobe mit 0.8.1: 2 Fehler.
+  `application-store` und `privacy` grün, Update 0.8.1 → 0.8.2 ohne Seitenfehler.
+- Bearbeitungsseite aus 0.8.0 mit der echten Bewerbung Nr. 6 geprüft (nur GET, 390, 768 und 1440 px): Angaben, Armory und Aktionen
+  vollständig, keine Überbreite, 0 kaputte Bilder, 0 Skriptfehler.
 
 ## Versionshinweise 0.8.1 (2026-12-27)
 

@@ -130,6 +130,11 @@
 	align-items: center;
 	display: flex;
 	gap: 16px;
+
+	/* sonst drückt der Text daneben den Rahmen des Porträts zusammen (0.8.2) */
+	.lootAndOrderArmory__avatar {
+		flex: 0 0 auto;
+	}
 }
 
 /* Persönlicher Link in der Erfolgsmeldung (ab 0.2.1): Der Core legt woltlab-core-notice als Raster
