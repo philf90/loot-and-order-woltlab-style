@@ -134,4 +134,6 @@ WoltLab führt Cronjobs nur aus, wenn jemand die Seite aufruft. Ein Aufruf durch
   0 Bytes; der erste Aufruf führte den Cronjob aus, die beiden folgenden nichts; Zahl der Sitzungen unverändert (41).
 - Zwei gleichzeitige Aufrufe führen einen Cronjob nicht doppelt aus (`CronjobScheduler::loadCronjobs()`: Sperre, Zustand `PENDING`).
 - Im Wartungsmodus wirkt der Aufruf nicht (`CheckForOfflineMode`, gelesen).
-- Nicht belegt: ob Plesk die leere Antwort 204 als Erfolg wertet. Maßgeblich ist das Cronjob-Protokoll im ACP.
+- Plesk wertet die leere Antwort 204 als Erfolg (Bildschirmfoto des Inhabers, 2026-12-27, „erfolgreich in 0 Sekunden abgeschlossen“).
+- Eingerichtet vom Inhaber am 2026-12-27. Cronjob-Protokoll der Zielseite, nur gelesen: Handstarts 08:34:41 und 08:36:11, erster
+  automatischer Lauf 08:40:01 (7 Aufgaben), 0 Fehler in den letzten 120 Einträgen. Offen: Prüfung der ersten Nacht (28.12., 07:30 Uhr).
