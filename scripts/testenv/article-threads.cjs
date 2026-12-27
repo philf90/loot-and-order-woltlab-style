@@ -1,10 +1,15 @@
 'use strict';
 // Diskussionsthemen für Artikel (WoltLab Suite Forum 6.2.9): Forum je Artikel-Kategorie setzen, Nachhol-Lauf starten.
 //   node scripts/testenv/article-threads.cjs <baseUrl> boards ['{"News":"Ankündigungen","Hilfe":"Guides & Hilfe",…}']
+//   node scripts/testenv/article-threads.cjs <baseUrl> message
 //   node scripts/testenv/article-threads.cjs <baseUrl> rebuild
 // boards:  setzt in „Kategorie bearbeiten“ das Auswahlfeld „Forum“ (nur vorhanden, wenn die Option „Einheitliches Forum
 //          für alle Kategorien verwenden“ auf Nein steht: set-acp-option.cjs <baseUrl> wbb_article_thread_single_board 0),
 //          speichert nur bei Abweichung, lädt neu und liest zurück. LO_DRY_RUN=1: nur lesen, nichts speichern.
+// message: Startbeitrag ohne Zitat des Teasers (die Artikelkarte [wsa] zeigt ihn schon): setzt für jede Sprache in
+//          „Texte verwalten“ zu wbb.thread.articleThread.message „Eigene Version verwenden“ auf Ja, Inhalt = Original ohne
+//          <woltlab-quote>…</woltlab-quote>, und liest zurück. Gilt nur für danach angelegte Themen, also vor rebuild.
+//          Zurück: im selben Dialog „Eigene Version verwenden“ auf Nein. LO_DRY_RUN=1: nur anzeigen.
 // rebuild: startet unter „Anzeigen aktualisieren“ genau einen Lauf, „Diskussions-Themen für Artikel aktualisieren“
 //          (wbb\system\worker\ArticleThreadsRebuildDataWorker), und wartet auf den Abschluss.
 // Beschrieben in docs/article-threads.md. Anmeldung wie acp-login.cjs, LO_POST_GAP_MS wie install-package.cjs.
@@ -14,8 +19,8 @@ const { acpLogin } = require('./acp-login.cjs');
 const { throttlePosts, log } = require('./acp-helpers.cjs');
 
 const [baseArg, mode, mapArg] = process.argv.slice(2);
-if (!baseArg || !['boards', 'rebuild'].includes(mode)) {
-  console.error('usage: article-threads.cjs <baseUrl> boards [json] | rebuild');
+if (!baseArg || !['boards', 'message', 'rebuild'].includes(mode)) {
+  console.error('usage: article-threads.cjs <baseUrl> boards [json] | message | rebuild');
   process.exit(2);
 }
 const BASE = baseArg.replace(/\/$/, '');
@@ -67,6 +72,48 @@ const clean = (s) => s.replace(/\u00a0/g, ' ').trim();
       const after = await read();
       if (after.value !== target[0].value) throw new Error(`${title}: read back ${after.value}`);
       log(`set: ${title} (${id}) ${clean(field.text)} -> ${board} (${after.value})`);
+    }
+  } else if (mode === 'message') {
+    const ITEM = 'wbb.thread.articleThread.message';
+    const PREFIX = 'wcf\\acp\\action\\LanguageItemEditAction_';
+    const list = `${BASE}/acp/index.php?language-item-list/&filters[languageItem]=${ITEM}`;
+    const field = (name) => page.locator(`dialog[open] [name="${`${PREFIX}${name}`.replace(/\\/g, '\\\\')}"]`);
+    const open = async (id) => {
+      await page.goto(list, { waitUntil: 'networkidle' });
+      await page.locator(`tr[data-object-id="${id}"] .gridView__rowLink`).first().click();
+      await field('languageItemValue').waitFor();
+    };
+    const state = async () => ({
+      original: await field('languageItemValue').inputValue(),
+      use: await field('languageUseCustomValue').evaluateAll((r) => r.find((x) => x.checked)?.value),
+      custom: await field('languageCustomItemValue').inputValue(),
+    });
+    await page.goto(list, { waitUntil: 'networkidle' });
+    const rows = await page.$$eval('table tbody tr', (rs) => rs.map((r) => ({ id: r.dataset.objectId, cells: [...r.querySelectorAll('td')].map((c) => c.innerText.trim()) })));
+    const items = rows.filter((r) => r.cells[0] === ITEM);
+    if (!items.length) throw new Error(`${ITEM} not found`);
+    for (const { id, cells } of items) {
+      await open(id);
+      const before = await state();
+      const wanted = before.original.replace(/\s*<woltlab-quote>[\s\S]*<\/woltlab-quote>\s*$/, '');
+      if (wanted === before.original || !wanted.includes('[wsa]')) throw new Error(`${cells[1]}: unexpected original text`);
+      if (before.use === '1') {
+        if (before.custom.trim() !== wanted) throw new Error(`${cells[1]}: another custom text is in use, nothing changed`);
+        log(`unchanged: ${cells[1]} (${id})`);
+        continue;
+      }
+      if (DRY) { log(`dry run: ${cells[1]} (${id}) -> ${wanted}`); continue; }
+      await field('languageUseCustomValue').and(page.locator('[value="1"]')).evaluate((e) => (e.labels[0] || e).click());
+      await field('languageCustomItemValue').fill(wanted);
+      const saved = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes('language-item-edit'));
+      await page.locator('dialog[open] .dialog__control__button--primary, dialog[open] .formSubmit .buttonPrimary').first().click();
+      const response = await saved;
+      if (response.status() !== 200) throw new Error(`${cells[1]}: HTTP ${response.status()}`);
+      await page.waitForTimeout(1000);
+      await open(id);
+      const after = await state();
+      if (after.use !== '1' || after.custom.trim() !== wanted || after.original !== before.original) throw new Error(`${cells[1]}: read back ${JSON.stringify(after)}`);
+      log(`set: ${cells[1]} (${id}) -> ${after.custom}`);
     }
   } else {
     await page.goto(`${BASE}/acp/index.php?rebuild-data/`, { waitUntil: 'networkidle' });
