@@ -5,8 +5,8 @@ Viertes WoltLab-Paket neben Stil, Avatar-Paket und Roster-Paket. Umsetzung von W
 2026-12-10: „Ja, Stufe 1 nach diesem Konzept umsetzen.“ Quelle `packages/applications/`, Build
 `scripts/build-applications.sh`, Ausgabe `dist/applications/`.
 
-Stand: **0.8.3 (Hinweis auf die Grenze von 5 Antworten je Stunde) gebaut und lokal getestet (2026-12-27); noch auf keiner Instanz
-installiert.** Davor: **0.8.2 (Porträt neben dem Armory-Titel) gebaut, lokal getestet und auf der Testinstanz
+Stand: **0.8.3 (Hinweis auf die Grenze von 5 Antworten je Stunde) gebaut, lokal getestet und auf der Testinstanz
+installiert (2026-12-27); noch nicht abgenommen.** Davor: **0.8.2 (Porträt neben dem Armory-Titel) gebaut, lokal getestet und auf der Testinstanz
 installiert, vom Inhaber abgenommen, veröffentlicht (PR #75, Tag `applications-v0.8.2`) und auf der Zielseite installiert
 (2026-12-27).** Davor: **0.8.1 (Hinweis auf die Grenze von 3 Bewerbungen in 24 Stunden) gebaut, lokal getestet und auf der Testinstanz
 installiert (2026-12-27).** Davor: **0.8.0 (Bearbeitungsseite: eine Spalte, Aktionen als Knopfzeile) gebaut und lokal getestet (2026-12-27, Abschnitt
@@ -352,6 +352,19 @@ umsetzen“. Die Grenze bleibt: 5 Antworten je Stunde je Internetanschluss oder 
 - Paket 59 949 Byte, SHA-256 `80a21962fd0e0f9e9419224251d07537799edee160027788fce299f779226f7e`.
 - Tests (lokal, Core 6.2.9): `e2e-local.cjs` 66 (vorher 59), `application-store-test.php` 73 (vorher 70), `privacy` grün. Update 0.8.2 → 0.8.3
   ohne Seitenfehler. Von Hand: deutsche und englische Texte für Gast und Benutzer, Sprungziele bei 768 und 1440 px.
+
+### 0.8.3 auf der Testinstanz (2026-12-27)
+
+Freigabe des Inhabers: „Ja, 0.8.3 auf der Testinstanz installieren“. CI zu Commit `6587446`: 23 von 23 Tests grün, Archiv byte-gleich mit dem
+CI-Build. Konto `claude_test`, `LO_POST_GAP_MS=20000`.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 10:21:11 | Vorher, nur GET | Bewerbungen 0.8.2, keine Bewerbung, Fehlerprotokoll leer |
+| 10:29:55–10:31:54 | Update Paket 19: 0.8.2 → 0.8.3 | `step=success`, 0 Seitenfehler |
+| 10:32:12–10:33:02 | Nachher, nur GET | 31 Seitenaufrufe ohne Befund, neue Stilregeln im CSS, Fehlerprotokoll leer, 0 Skriptfehler |
+
+Offen: Hinweis am echten iPhone nach fünf Antworten.
 
 ## Versionshinweise 0.8.2 (2026-12-27)
 
