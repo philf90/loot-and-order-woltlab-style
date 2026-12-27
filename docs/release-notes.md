@@ -2,7 +2,8 @@
 
 ## 1.1.3 (2026-12-27) – Level als Siegel am Avatar, Abstand der Ungelesen-Kante
 
-Stand: gebaut und geprüft, **noch nicht installiert**. Anlass: Rückmeldung vom 2026-12-27 mit zwei iPhone-Aufnahmen; Variante A von
+Stand: gebaut, geprüft und am 2026-12-27 auf der Testinstanz installiert (Paket 14, 1.1.2 → 1.1.3, Freigabe „Ja“); Abnahme und
+Veröffentlichung offen. Anlass: Rückmeldung vom 2026-12-27 mit zwei iPhone-Aufnahmen; Variante A von
 drei Vorschlägen freigegeben („A“).
 
 - **Beitrag, Level und Name** (Gamification-Paket): Die dunkle Leiste entfällt im Beitragsblatt. Der Name steht in Tinte auf dem
@@ -16,6 +17,8 @@ drei Vorschlägen freigegeben („A“).
 - **Geprüft** (Testinstanz, nur lesend, kompiliertes CSS im Browser eingespielt; Chromium): 48 Prüfungen bei 320, 390, 768, 769, 1024,
   1025, 1440 und 1920 px, 0 Fehler. Je Breite 20 Beitragsköpfe (alle 15 Stufen, Level 150, langer Name, ohne Avatar, ohne Titel): nichts
   überlappt, kein Querscrollen. Sichtprüfung: Tastaturfokus, Kontrastmodus, Systemfarben, PDF in A4. 213 Kontrastpaare, 0 Fehler.
+- **Installation:** 12:21:45–12:23:56 UTC mit `install-package.cjs` als `claude_test`, `LO_POST_GAP_MS=20000`: `step=success`, 0
+  Seitenfehler. Dieselben 48 Prüfungen danach gegen das ausgelieferte CSS: 0 Fehler.
 - **Grenze:** Safari/WebKit nicht geprüft. Forum und Gamification-Paket gibt es auf der lokalen Instanz nicht; dafür kein
   dauerhafter Test. „Ungelesen“, „angepinnt“ und die Level wurden für die Prüfung im Browser gesetzt.
 - **Update-Weg:** aus `1.*` und `0.*` (unverändert).
