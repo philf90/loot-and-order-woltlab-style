@@ -12,7 +12,7 @@ export TZ=Europe/Berlin   # wie die Instanz, sonst weicht „heute“ um Mittern
 [[ $EUID -eq 0 ]] || { echo "run as root" >&2; exit 1; }
 [[ -s "$STATE/integration.sql" && -d "$STATE/integration-files" ]] || { echo "no snapshot, run scripts/ci/integration-setup.sh first" >&2; exit 1; }
 
-TESTS=(api-client armory-lock armory-refresh battlenet-link character-store game-icons guild-member-group incomplete-responses log-secrets recipe-refresh
+TESTS=(api-client armory-lock armory-refresh battlenet-link character-store game-icons guild-member-group incomplete-responses log-secrets recipe-refresh talent-tree-refresh guild-photo talent-photo
 	avatars application-store applications trophies raids raids-leadership raids-store raids-install privacy style-media style-cards winter winter-install slideshow slideshow-install)
 
 restore() {
@@ -68,6 +68,8 @@ run() {
 					'/ /index.php?article-list/ /index.php?members-list/' uninstall dist/slideshow/*.tar.gz uninstall releases/slideshow/0.1.0/*.tar.gz dist/slideshow/*.tar.gz ;;
 		battlenet-link)
 			as_www php tests/roster/battlenet-link-test.php "$DOCROOT" && timeout 120 node tests/roster/battlenet-link-local.cjs "$DOCROOT" ;;
+		talent-photo)
+			as_www php scripts/testenv/seed-character-recipes.php "$DOCROOT" >/dev/null && timeout 300 node tests/roster/talent-photo-local.cjs ;;
 		*) [[ -f "tests/roster/$1-test.php" ]] || { echo "unknown test: $1"; return 2; }
 			as_www php "tests/roster/$1-test.php" "$DOCROOT" ;;
 	esac

@@ -47,5 +47,25 @@
 				<title>Level-ups</title>
 			</content>
 		</box>
+		<!-- Box „Gildenfoto“ (ab 0.27.0, docs/roster-0.27.0-plan.md E1): unter dem Inhalt von Dashboard und Gilden-Roster -->
+		<box identifier="de.pf90.lootandorder.roster.GuildPhoto">
+			<name language="de">Gildenfoto (Loot &amp; Order)</name>
+			<name language="en">Guild photo (Loot &amp; Order)</name>
+			<boxType>system</boxType>
+			<position>contentBottom</position>
+			<objectType>de.pf90.lootandorder.roster.guildPhoto</objectType>
+			<showHeader>1</showHeader>
+			<visibleEverywhere>0</visibleEverywhere>
+			<visibilityExceptions>
+				<page>com.woltlab.wcf.Dashboard</page>
+				<page>de.pf90.lootandorder.roster.Roster</page>
+			</visibilityExceptions>
+			<content language="de">
+				<title>Gildenfoto</title>
+			</content>
+			<content language="en">
+				<title>Guild photo</title>
+			</content>
+		</box>
 	</import>
 </data>

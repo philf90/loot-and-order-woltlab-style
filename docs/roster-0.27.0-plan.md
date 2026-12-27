@@ -1,7 +1,8 @@
 # Roster 0.27.0: Plan (Talentbaum und Gildenfoto)
 
-Stand: **2026-12-27**. Status: **Plan, nicht freigegeben, nichts umgesetzt.** Auftrag des Inhabers vom 2026-12-27: „Mit
-Talentbaum und Gildenfoto anfangen, Plan dafür erstellen“. Offen sind die Entscheidungen E1–E5 (Abschnitt 2).
+Stand: **2026-12-27**. Status: **freigegeben und umgesetzt, lokale Tests noch nicht abgeschlossen, nicht installiert.** Auftrag des Inhabers vom 2026-12-27:
+„Mit Talentbaum und Gildenfoto anfangen, Plan dafür erstellen“; Freigabe am selben Tag: „Plan freigegeben mit deinen
+Empfehlungen.“ Ergebnis und Tests: `docs/roster-package.md` „Versionshinweise 0.27.0“, Abweichungen in Abschnitt 10.
 
 Kennzeichnung: **geprüft** = im Quelltext des Repositorys oder mit lesenden API-Abrufen am 2026-12-27 selbst belegt
 (Region EU, `static-forever-eu`/`profile-forever-eu`, `de_DE`, 7 Gildencharaktere); **offen** = erst bei der Umsetzung
@@ -16,9 +17,9 @@ oder im Test zu klären.
 Nicht enthalten: ein Talentrechner, der Vergleich zweier Verteilungen und der Knopf „Verteilung als Link kopieren“ aus der
 Vorschau. Für einen solchen Link ist kein Zielformat belegt.
 
-## 2. Entscheidungen des Inhabers (offen)
+## 2. Entscheidungen des Inhabers (2026-12-27, alle wie empfohlen)
 
-| Nr. | Frage | Empfehlung |
+| Nr. | Frage | Empfehlung = Entscheidung |
 |---|---|---|
 | E1 | Wo steht das Gildenfoto? | Dashboard und Gilden-Roster, jeweils unter dem Inhalt (`contentBottom`). Beim Roster gilt damit die Regel aus 0.11.0: Boxen unter der Liste. Im ACP änderbar. |
 | E2 | Hintergrund des Fotos | Horde-Kulisse wie in der Vorschau. Sie liegt im Stil, deshalb braucht es zusätzlich **Stil 1.1.6**. Ohne ihn bleibt der Hintergrund schlicht. |
@@ -182,3 +183,14 @@ aus Abschnitt 3 in `docs/blizzard-api-forever.md`.
 | Bis zu 54 Tooltips je Armory-Seite vergrößern das HTML | im Test messen; bei Bedarf Tooltips erst beim Öffnen laden (**offen**) |
 | Breite Waffen verdecken Nachbarn auf dem Foto | Abstand nach Bildbreite, Sichtprüfung mit echten Figuren |
 | Neue Charaktere ohne Figur | fehlen auf dem Foto bis zum nächsten Armory-Abruf |
+
+## 10. Abweichungen bei der Umsetzung
+
+| Plan | Umgesetzt | Grund |
+|---|---|---|
+| 25 Symbole je Lauf | die Symbole von 2 Bäumen je Lauf (höchstens 40) | Eine Wiederholsperre je Baum reicht; für einzelne Symbole wäre eine eigene Tabelle nötig. Im Test nach 14 Läufen fertig (rund 3½ Stunden), die 15 Bäume der heutigen Gildenklassen nach 8 (rund 2 Stunden) |
+| zwei Boxen | eine Box für beide Seiten | Inhalt und Position sind gleich; im ACP je Seite abwählbar |
+| Figuren mit Maßen nach höchstens 24 Stunden | beim nächsten Armory-Abruf | Ein Bild ohne Maße gilt als veraltet, auch wenn es jünger als 24 Stunden ist |
+| Pergament-Regeln der Box aufheben | nicht nötig | Kulisse und Rahmen liegen auf dem Bild, die Namen bleiben auf Pergament |
+| `aria-label` je Talent | ausgeblendeter Text im Knopf | gleicher Name für Screenreader, zum Beispiel „Abwehr, Rang 5 von 5“ |
+| Zustand „voll“ in Gold | Farbe der Hauptknöpfe des Stils, hier Rot | Das Paket nutzt nur Stilvariablen, eine für Gold gibt es im Core nicht |

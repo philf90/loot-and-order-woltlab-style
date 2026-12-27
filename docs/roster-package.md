@@ -5,7 +5,8 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.26.1 (Battle.net-Logo auf dem Knopf unter „Meine Charaktere“) gebaut und lokal getestet (2026-12-26).** Davor:
+Stand: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokale Tests noch nicht abgeschlossen (2026-12-27, Abschnitt „Versionshinweise 0.27.0“);
+nicht installiert, nicht veröffentlicht.** Davor: **0.26.1 (Battle.net-Logo auf dem Knopf unter „Meine Charaktere“) gebaut und lokal getestet (2026-12-26).** Davor:
 **0.26.0 (Code aufgeteilt, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt „Versionshinweise
 0.26.0“).** Davor: **0.25.0 (Berufs-Symbole, Höchststufe hervorgehoben) lokal getestet und auf der Testinstanz installiert (2026-12-26; Abschnitt
 „Versionshinweise 0.25.0“), mit Etappe 8 abgenommen am 2026-12-26 („Ja“) und
@@ -1157,6 +1158,29 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.27.0 (2026-12-27)
+
+Auftrag des Inhabers: „Mit Talentbaum und Gildenfoto anfangen, Plan dafür erstellen“, danach „Plan freigegeben mit deinen Empfehlungen.“
+Plan, Entscheidungen E1–E5 und Abweichungen: `docs/roster-0.27.0-plan.md`. Befunde zur API: `docs/blizzard-api-forever.md` §10.
+
+- **Talentbaum in der Armory**, auch bei Bewerbungen: Der Bereich „Talente“ zeigt je Baum alle Talente mit Symbol, Rang (`3/5`) und den
+  Verbindungen. Mit der Maus erscheinen Beschreibung, nächster Rang und Voraussetzung als Tooltip, beim Tippen und mit der Tastatur als
+  Dialog. Der Baum mit den meisten Punkten steht vorn, Bäume ohne Punkte sind eingeklappt.
+- **Rückfall:** Fehlt der Baum noch, passt er nicht zu den Punkten oder stammt der Armory-Stand von vor 0.27.0, stehen dort wie bisher nur die Punkte.
+- **Box „Gildenfoto“** unter dem Inhalt von Dashboard und Gilden-Roster: höchstens 15 Figuren, zuerst Mains, dann nach Rang und Stufe,
+  ab 9 in zwei Reihen. Darunter die Namen mit Verweis auf die Armory und „und N weitere“. Unter zwei Figuren erscheint sie nicht.
+  Die Horde-Kulisse mit Rahmen kommt aus **Stil 1.1.6**, sonst ist der Hintergrund schlicht.
+- **Recht** für beides: `user.lootandorder.canViewRoster` wie bisher, kein neues.
+- **Neuer Cronjob** alle 15 Minuten: höchstens 9 Talentbäume und die Symbole von 2 Bäumen je Lauf, Klassen der Gilde zuerst. Nach der
+  Installation füllt er sich in 14 Läufen (rund 3½ Stunden). Danach erneuert er alles nach 29 Tagen. Stand in der ACP-Übersicht.
+- **Datenbank:** neue Tabelle `wcf1_lootandorder_talent_tree` (Spieldaten); `wcf1_lootandorder_armory_image` mit `width` und `height`.
+  Figuren von vor 0.27.0 haben keine Maße; der nächste Armory-Abruf lädt sie neu, bis dahin fehlen sie auf dem Foto.
+- **Je Charakter kein zusätzlicher Abruf.** Der Export persönlicher Daten enthält die Ränge, weil er den Armory-Stand vollständig ausgibt.
+- **Offen:** Datenschutzerklärung der Zielseite auf einzelne Talente prüfen, bevor 0.27.0 dort installiert wird. Darstellung bei
+  Charakteren mit zwei Talentgruppen ungeprüft (keiner der 7 hat eine zweite).
+- **Tests: Zwischenstand, noch nicht abgeschlossen.** Die vollständige Integrationssuite, Neuinstallation und Deinstallation stehen aus. Offen ist
+  ein Fehler in `talent-photo` („Core 768 px: Verbindungen treffen die Symbole“), Ursache noch ungeklärt.
 
 ## Versionshinweise 0.26.1 (2026-12-26)
 

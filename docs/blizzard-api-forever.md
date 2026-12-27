@@ -306,3 +306,18 @@ Anlass: Frage des Inhabers, ob die Symbole der Berufe über die API kommen. Name
 - `GET /data/wow/profession/{id}` → HTTP 200 für alle 12, mit Feld `media`.
 - Bildserver: 12 von 12 Bildern HTTP 200, JPEG 56 × 56.
 - Anzahl Abrufe: 1 Token, 24 API- und 12 Bildserver-Abrufe. Das Token lag nur kurz im Scratchpad und ist gelöscht.
+
+## 10. Talentbäume und Talentsymbole (2026-12-27, Roster 0.27.0)
+
+Namespace `static-forever-eu`, `locale=de_DE`. Zahlen und Aufbau im Einzelnen: `docs/roster-0.27.0-plan.md` §3.
+
+- `GET /data/wow/talent-tree/` → HTTP 200, 27 Einträge unter `spec_talent_trees`. Baum- und Spezialisierungs-ID stehen nur in der
+  Adresse.
+- `GET /data/wow/talent-tree/{Baum}/playable-specialization/{Spezialisierung}` → HTTP 200 für alle 27, je 27 bis 35 KB. Zusammen 467
+  Talente mit 1.292 Rängen, jeder Rang mit Beschreibung. `spec_talent_nodes[]`: `id`, `display_row`, `display_col`, `locked_by`,
+  `unlocks`, `ranks[].tooltip.talent` und `.spell_tooltip`.
+- `display_col` beginnt je Baum bei 1, 7 oder 14. Zwei Voraussetzungen stehen in beiden Richtungen.
+- `GET /data/wow/media/spell/{id}` → HTTP 200 mit `key: icon` für alle 467 Zauber, 366 verschiedene Dateien.
+- `/profile/wow/character/{slug}/specializations` nennt je Talent `talent.id` und `talent_rank`. Bei 7 Charakteren mit 12 Bäumen
+  stimmen die Summen mit `spent_points` überein.
+- Aufbau nicht dokumentiert. Passt eine Antwort nicht dazu, verwirft `TalentTreeData::parse()` den ganzen Baum.
