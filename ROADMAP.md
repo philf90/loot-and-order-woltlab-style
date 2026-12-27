@@ -125,6 +125,11 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Test instance (style package 14: 1.0.1 → 1.0.2; approved "Ja, Stil 1.0.2 auf der Testinstanz installieren") — **tested** 2026-12-10: `step=success`, all POST 200, no WAF-403; rule in the delivered CSS; boards 12/32 9.67:1, geometry as normal boards; QA guest 12 pages × 5 widths 60/0
   - [x] Released with PR #8 (merge `decddcb`): bot commit `58d49d0`, `releases/style/1.0.2/`, tag `style-v1.0.2`, checksums = tested archives
 
+- [~] Style 1.1.4: blog articles on parchment, teaser slideshow (owner request 2026-12-27: evaluate the new Blog app and Teaser Slideshow Pro, create a slideshow with the latest articles and news)
+  - [x] Evaluation on the test instance: blog lists, cards, boxes, forms fit; article page, empty lists and navigation width did not; slideshow did not fit (text over the lettering of the teaser images)
+  - [x] Slideshow on the test instance: slider 1 with 4 article slides, box 40 on the dashboard; the plugin has no automatic article source (`docs/guild-forum-structure.md`)
+  - [x] Build, 215 contrast pairs/0, read-only preview with the compiled CSS (12 widths, 387 checks, 0 failures; Chromium only) — **tested** (`docs/release-notes.md` 1.1.4)
+  - [ ] Install on the test instance, acceptance, release, target site; then disable the box "Neue Artikel (Dashboard)"
 - [x] Style 1.1.3: level seal on the avatar, gap for the unread edge (owner feedback 2026-12-27 with two iPhone screenshots; three variants shown, "A" approved)
   - [x] `_gamification.scss`: in posts the name is ink on parchment, the level a seal on the avatar (plate without avatar); `_threads.scss`: 8 px between unread edge and avatar ≤ 768 px; quick reply ≤ 768 px: name next to the avatar again; `_media.scss`: level next to the name in print
   - [x] Build, 213 contrast pairs/0, read-only preview on the test instance with the compiled CSS (8 widths, 48 checks, 0 failures; Chromium only) — **tested** (`docs/release-notes.md` 1.1.3)

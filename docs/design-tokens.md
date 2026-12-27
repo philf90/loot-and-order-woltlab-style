@@ -398,6 +398,8 @@ Elemente sind nach 1.4.3 ausgenommen; die übrigen info-Paare sind unten begrün
 | `$lo-parchment-bg` #DEBE90 | `$lo-parchment-ink` #1E0E0A | Artikelkarte: Plakette auf Bild (Ring : Tinte, Soll √9 = 3) | 10.58 | 9.0 | ok |
 | `#eeffee` #EEFFEE | `$lo-parchment-ink` #1E0E0A | Artikelkarte: Plakette .green auf Bild (Ring : Tinte) | 17.97 | 9.0 | ok |
 | `#ffeeee` #FFEEEE | `$lo-parchment-ink` #1E0E0A | Artikelkarte: Plakette .red auf Bild (Ring : Tinte) | 16.68 | 9.0 | ok |
+| `$lo-parchment-dimmed` #4E3B2C | `$lo-parchment-bg` #DEBE90 | Slideshow: Auswahlbalken | 5.98 | 3.0 | ok |
+| `$lo-red-dark` #7A110D | `$lo-parchment-bg` #DEBE90 | Slideshow: Auswahlbalken aktiv/:hover | 6.21 | 3.0 | ok |
 | `$lo-parchment-ink` #1E0E0A | `$lo-parchment-bg` #DEBE90 | Box auf Pergament: Überschrift/Kartentitel | 10.58 | 4.5 | ok |
 | `$lo-parchment-link` #7A110D | `$lo-parchment-bg` #DEBE90 | Box auf Pergament: Kartentitel :hover | 6.21 | 4.5 | ok |
 | `$lo-parchment-ink` #1E0E0A | `$lo-parchment-bg+$lo-post-sidebar-veil` #CFB085 | Beitrag: Autorenspalte Text | 9.09 | 4.5 | ok |
@@ -480,7 +482,7 @@ Elemente sind nach 1.4.3 ausgenommen; die übrigen info-Paare sind unten begrün
 | `$lo-meter-fill-b` #C51B14 | `$lo-meter-track` #242222 | Gamification: Balkenfüllung (unten) vs. Bahn (Kontur trägt) | 2.67 | – | info |
 | `$lo-meter-track` #242222 | `$lo-parchment-bg` #DEBE90 | Gamification: Bahn vs. Pergament | 8.95 | 3.0 | ok |
 
-213 Paare, 0 unter Soll
+215 Paare, 0 unter Soll
 
 Begründung der info-Paare:
 - Fokusring auf Pergament (Gold, 1,20 : 1): Innerhalb von Pergamentflächen setzt `lo-parchment-surface` die

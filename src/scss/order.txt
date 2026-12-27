@@ -21,6 +21,7 @@ _overlays.scss
 _pages.scss
 _boxes.scss
 _gamification.scss
+_slideshow.scss
 _accessibility.scss
 _cards.scss
 _media.scss
