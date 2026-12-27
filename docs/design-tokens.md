@@ -59,10 +59,14 @@ die Ziffer 18 px und damit fälschlich als groß eingestuft; 7 Ziffernpaare lage
 | 130 | `#8A5A14` | `#F5C463` | `#E6DED2` | `$lo-level-edge` |
 | 140 | `#2A221E` | `#E9A52B` | `#F5C463` | `$lo-level-edge-gold` |
 
+Im Beitragsblatt ab 1.1.3 keine Leiste mehr: Name in `$lo-parchment-ink` (9,09 : 1), Level als Siegel am Avatar mit Grund
+`$lo-level-seal-a` `#1A1512` → `$lo-level-seal-b` `#0E0B0A`, Ziffer `$lo-gold-light` (≥ 11,17 : 1) und dem Stufenverlauf als Ring;
+ohne Avatar als Plakette. Der folgende Absatz gilt seitdem für die Leiste außerhalb des Beitragsblatts.
+
 Name neben der Stufe: `$lo-steel` mit `$lo-gold-light` (9,77 : 1), :hover/:focus-visible `$lo-gold` (7,45 : 1) – das
 Paket färbt ihn mit `--wcfSidebarText`, das im Beitragsblatt Tinte ist (vorher 1,18 : 1). Fortschrittsbalken: Spur
 `$lo-meter-track` `#242222` mit Kante `$lo-meter-track-edge` `#6E665F`, Füllung `$lo-meter-fill-a` `#F43012` →
-`$lo-meter-fill-b` `#C51B14` mit Innenkante `$lo-meter-fill-edge` `#FC895B`. Messwerte in §2 (35 Paare „Gamification“).
+`$lo-meter-fill-b` `#C51B14` mit Innenkante `$lo-meter-fill-edge` `#FC895B`. Messwerte in §2 (37 Paare „Gamification“).
 
 Schriften: Überschriften (`.contentTitle`, `.sectionTitle`, `.boxTitle`) `Cinzel, Georgia, "Times New Roman", serif`,
 Gewicht 600; Fließtext Inter über `wcfFontFamilyGoogle` mit Systemschrift-Fallback. Größen: 15 px Text (Zeilenhöhe
@@ -390,6 +394,12 @@ Elemente sind nach 1.4.3 ausgenommen; die übrigen info-Paare sind unten begrün
 | `ContentText@$lo-signature-opacity` #BDB6AC | `ContentContainerBackground` #1A1716 | Signatur: Text (Deckkraft) | 8.87 | 4.5 | ok |
 | `ContentLink@$lo-signature-opacity` #C08927 | `ContentContainerBackground` #1A1716 | Signatur: Link (Deckkraft) | 5.81 | 4.5 | ok |
 | `$lo-parchment` #D8BC94 | `$lo-steel` #242222 | Box auf Pergament: Rang-Plakette | 8.70 | 4.5 | ok |
+| `$lo-parchment` #D8BC94 | `$lo-steel` #242222 | Artikel: Tabellenkopf | 8.70 | 4.5 | ok |
+| `$lo-parchment-bg` #DEBE90 | `$lo-parchment-ink` #1E0E0A | Artikelkarte: Plakette auf Bild (Ring : Tinte, Soll √9 = 3) | 10.58 | 9.0 | ok |
+| `#eeffee` #EEFFEE | `$lo-parchment-ink` #1E0E0A | Artikelkarte: Plakette .green auf Bild (Ring : Tinte) | 17.97 | 9.0 | ok |
+| `#ffeeee` #FFEEEE | `$lo-parchment-ink` #1E0E0A | Artikelkarte: Plakette .red auf Bild (Ring : Tinte) | 16.68 | 9.0 | ok |
+| `$lo-parchment-ink` #1E0E0A | `$lo-parchment-bg` #DEBE90 | Box auf Pergament: Überschrift/Kartentitel | 10.58 | 4.5 | ok |
+| `$lo-parchment-link` #7A110D | `$lo-parchment-bg` #DEBE90 | Box auf Pergament: Kartentitel :hover | 6.21 | 4.5 | ok |
 | `$lo-parchment-ink` #1E0E0A | `$lo-parchment-bg+$lo-post-sidebar-veil` #CFB085 | Beitrag: Autorenspalte Text | 9.09 | 4.5 | ok |
 | `$lo-parchment-dimmed` #4E3B2C | `$lo-parchment-bg+$lo-post-sidebar-veil` #CFB085 | Beitrag: Autorenspalte gedimmt (Credits) | 5.14 | 4.5 | ok |
 | `$lo-parchment-link` #7A110D | `$lo-parchment-bg+$lo-post-sidebar-veil` #CFB085 | Beitrag: Autorenspalte Benutzername | 5.33 | 4.5 | ok |
@@ -464,10 +474,13 @@ Elemente sind nach 1.4.3 ausgenommen; die übrigen info-Paare sind unten begrün
 | `$lo-level-140-text` #F5C463 | `$lo-level-140-b` #E9A52B | Gamification: Stufe 140 rechtes Ende (Ziffer steht links) | 1.31 | – | info |
 | `$lo-gold-light` #F5C463 | `$lo-steel` #242222 | Gamification: Name im Stahlfeld | 9.77 | 4.5 | ok |
 | `$lo-gold` #E9A52B | `$lo-steel` #242222 | Gamification: Name im Stahlfeld :hover | 7.45 | 4.5 | ok |
+| `$lo-gold-light` #F5C463 | `$lo-level-seal-a` #1A1512 | Gamification: Ziffer im Siegel am Avatar (oben) | 11.17 | 4.5 | ok |
+| `$lo-gold-light` #F5C463 | `$lo-level-seal-b` #0E0B0A | Gamification: Ziffer im Siegel am Avatar (unten) | 12.10 | 4.5 | ok |
 | `$lo-meter-fill-edge` #FC895B | `$lo-meter-track` #242222 | Gamification: Balkenkontur vs. Bahn | 6.68 | 3.0 | ok |
 | `$lo-meter-fill-b` #C51B14 | `$lo-meter-track` #242222 | Gamification: Balkenfüllung (unten) vs. Bahn (Kontur trägt) | 2.67 | – | info |
 | `$lo-meter-track` #242222 | `$lo-parchment-bg` #DEBE90 | Gamification: Bahn vs. Pergament | 8.95 | 3.0 | ok |
-205 Paare, 0 unter Soll
+
+213 Paare, 0 unter Soll
 
 Begründung der info-Paare:
 - Fokusring auf Pergament (Gold, 1,20 : 1): Innerhalb von Pergamentflächen setzt `lo-parchment-surface` die

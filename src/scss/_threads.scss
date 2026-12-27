@@ -67,6 +67,28 @@
 	box-shadow: inset 4px 0 0 $lo-red, inset 8px 0 0 $lo-parchment-dimmed;
 }
 
+// ≤ 768 px entfernt der Core den Innenabstand der Avatarspalte; Kante und Avatar begannen an derselben Stelle (4 px
+// Überlappung, Rückmeldung 2026-12-27). Die Kante rückt in den Zeilenabstand (6 px), der Inhalt aller Zeilen um 8 px nach
+// innen, damit gelesene und ungelesene Themen in einer Flucht stehen: 8 px Abstand, bei zwei Kanten 4 px.
+// Selektor wie im Core (ui/messageGroup.scss, 0-4-0), sonst gewinnt dessen padding: 5px 0.
+@include screen-sm-down {
+	.wbbThreadList .tabularListRow:not(.tabularListRowHead) > .wbbThread {
+		padding-left: 8px;
+
+		&.new {
+			box-shadow: -4px 0 0 $lo-red;
+		}
+
+		&.wbbThreadSticky:not(.new) {
+			box-shadow: -4px 0 0 $lo-parchment-dimmed;
+		}
+
+		&.wbbThreadSticky.new {
+			box-shadow: -4px 0 0 $lo-red, inset 4px 0 0 $lo-parchment-dimmed;
+		}
+	}
+}
+
 .wbbThreadList .wbbThread[data-is-closed="1"] .messageGroupLink {
 	font-style: italic;
 }
