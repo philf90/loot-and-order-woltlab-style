@@ -38,7 +38,7 @@ final class ArmoryView
      *
      * @param array<string, int> $imageTimes Zeitpunkte der gespeicherten Bilder (ArmoryImages::getTimes())
      * Ab 0.20.0 `talentTrees`: die Talentbäume aus `$data['talents']` mit `iconUrl` (Symbol der Spezialisierung oder
-     * null, auch für gespeicherte Stände ohne `id`).
+     * null, auch für gespeicherte Stände ohne `id`), ab 0.27.0 auch `grid` (talentTrees()).
      *
      * @return array{slots: array<string, list<array>>, statGroups: array<string, list<array>>, talentPoints: int|float,
      *         professions: list<array>, talentTrees: list<array>}
@@ -58,13 +58,122 @@ final class ArmoryView
             'statGroups' => self::statGroups($data['stats'] ?? []),
             'talentPoints' => \array_sum(\array_column($data['talents'] ?? [], 'points')),
             'professions' => self::professions($data['professions'] ?? []),
-            'talentTrees' => \array_map(
-                static fn (array $tree) => $tree + [
-                    'iconUrl' => \is_int($tree['id'] ?? null) ? self::specializationIconUrl($tree['id']) : null,
-                ],
-                \array_values(\array_filter($data['talents'] ?? [], 'is_array'))
-            ),
+            'talentTrees' => self::talentTrees(\array_values(\array_filter($data['talents'] ?? [], 'is_array'))),
         ];
+    }
+
+    /**
+     * Talentbäume eines Charakters mit `iconUrl` (Symbol der Spezialisierung oder null) und, ab 0.27.0, `grid` (alle
+     * Talente mit Rang, talentGrid()), sofern die Ränge gespeichert sind und zum gespeicherten Baum passen; sonst zeigt die
+     * Seite wie bisher nur die Punkte. Hat ein Baum ein `grid`, stehen die meisten Punkte vorn, und die Bäume der Klasse
+     * ohne Punkte (`points` 0, die API nennt sie nicht) folgen am Ende.
+     *
+     * @param list<array{name: string, points: int, id?: int, ranks?: array<int, int>}> $talents ArmoryData::talents()
+     * @return list<array>
+     */
+    public static function talentTrees(array $talents): array
+    {
+        $known = \array_column(\array_filter($talents, static fn (array $tree) => \is_int($tree['id'] ?? null)), null, 'id');
+        $withRanks = \array_filter($known, static fn (array $tree) => isset($tree['ranks']));
+        $classID = $withRanks !== [] ? GameData::classOfSpecialization(\array_key_first($withRanks)) : null;
+        $trees = $classID !== null ? TalentTreeRefresh::getTrees(\array_keys(GameData::SPECIALIZATIONS[$classID])) : [];
+
+        $result = [];
+        $hasGrid = false;
+        foreach ($talents as $talent) {
+            $id = \is_int($talent['id'] ?? null) ? $talent['id'] : null;
+            $grid = null;
+            if (isset($talent['ranks'], $trees[$id])) {
+                if (TalentTreeData::matches($trees[$id]['talents'], $talent['ranks'], $talent['points'])) {
+                    $grid = $trees[$id]['talents'];
+                } else {
+                    TalentTreeRefresh::markOutdated($id);
+                }
+            }
+            $hasGrid = $hasGrid || $grid !== null;
+            $result[] = ['grid' => $grid, 'iconUrl' => self::specializationIconUrl($id)] + $talent;
+        }
+        if ($hasGrid) {
+            \usort($result, static fn (array $a, array $b) => $b['points'] <=> $a['points']);
+            foreach (\array_diff_key($trees, $known) as $id => $tree) {
+                $result[] = [
+                    'id' => $id,
+                    'name' => $tree['name'],
+                    'points' => 0,
+                    'grid' => $tree['talents'],
+                    'iconUrl' => self::specializationIconUrl($id),
+                ];
+            }
+        }
+
+        $spellIDs = \array_merge(...\array_map(static fn (array $tree) => \array_column($tree['grid'] ?? [], 'spell'), $result));
+        $iconTimes = ArmoryImages::getTimes(\array_map(static fn (int $id) => "spell-{$id}", $spellIDs));
+        foreach ($result as &$tree) {
+            if ($tree['grid'] !== null) {
+                $tree['grid'] = self::talentGrid($tree['grid'], $tree['ranks'] ?? [], $iconTimes);
+            }
+        }
+        unset($tree);
+
+        return $result;
+    }
+
+    /**
+     * Ein Talentbaum für das Template __lootAndOrderArmoryTalentTree: Talente mit Rang, Zustand (`empty`, `partial`,
+     * `full`), Beschreibung des aktuellen und des nächsten Rangs, Namen der Voraussetzungen und Platz im Raster
+     * (`area`, CSS `grid-area`); `links` sind die Verbindungen von der Voraussetzung zum Talent, `active`, wenn das
+     * Talent Punkte hat. Ab 0.27.0.
+     *
+     * @param list<array{id: int, spell: int, name: string, row: int, col: int, ranks: list<string>, requires: list<int>}> $talents
+     * @param array<int, int> $ranks Talent-ID => Rang
+     * @param array<string, int> $iconTimes Zeitpunkte je Bildschlüssel
+     * @return array{talents: list<array>, links: list<array{area: string, vertical: bool, active: bool}>}
+     */
+    public static function talentGrid(array $talents, array $ranks, array $iconTimes): array
+    {
+        $byID = \array_column($talents, null, 'id');
+        $result = ['talents' => [], 'links' => []];
+        foreach ($talents as $talent) {
+            $rank = $ranks[$talent['id']] ?? 0;
+            $max = \count($talent['ranks']);
+            $required = \array_values(\array_intersect_key($byID, \array_flip($talent['requires'])));
+            $result['talents'][] = [
+                'id' => $talent['id'],
+                'name' => $talent['name'],
+                'rank' => $rank,
+                'max' => $max,
+                'state' => match (true) {
+                    $rank === 0 => 'empty',
+                    $rank < $max => 'partial',
+                    default => 'full',
+                },
+                'area' => "{$talent['row']} / {$talent['col']}",
+                'current' => $rank > 0 ? $talent['ranks'][$rank - 1] : null,
+                'next' => $talent['ranks'][$rank] ?? null,
+                'requires' => \implode(', ', \array_column($required, 'name')),
+                'iconUrl' => self::imageUrl("spell-{$talent['spell']}", $iconTimes),
+            ];
+            foreach ($required as $source) {
+                // Verbindung in derselben Spalte nach unten oder in derselben Reihe zur Seite; andere kommen nicht vor
+                // (geprüft an allen 27 Bäumen) und blieben ohne Linie, die Voraussetzung steht dann nur im Tooltip
+                if ($source['col'] !== $talent['col'] && $source['row'] !== $talent['row']) {
+                    continue;
+                }
+                $result['links'][] = [
+                    'area' => \sprintf(
+                        '%d / %d / %d / %d',
+                        $source['row'],
+                        \min($source['col'], $talent['col']),
+                        $talent['row'] + 1,
+                        \max($source['col'], $talent['col']) + 1
+                    ),
+                    'vertical' => $source['col'] === $talent['col'],
+                    'active' => $rank > 0,
+                ];
+            }
+        }
+
+        return $result;
     }
 
     /**

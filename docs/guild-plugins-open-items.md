@@ -21,6 +21,7 @@ nicht geprüft oder nicht entschieden.
 | O7 | Guides als Artikel | 1 | Kategorien angelegt | Inhalte (Redaktion, kein Code) |
 | O8 | Ungetestete Fälle | – | offen | bei Gelegenheit mit echten Konten |
 | O9 | Betrieb der Zielseite im Wartungsmodus | – | Wartungsmodus seit 2026-12-11 aus; Cronjobs geprüft 2026-12-13: alle erfolgreich, aber nur bei Besuchern (Lücken bis 8½ h) | Cron-Aufruf beim Hoster seit 2026-12-27 eingerichtet; erste Nacht prüfen |
+| O11 | Talentbaum in der Armory und Gildenfoto (Forever-API) | – | Plan freigegeben 2026-12-27 („Plan freigegeben mit deinen Empfehlungen.“), als Roster 0.27.0 und Stil 1.1.6 gebaut, lokal getestet und auf der Testinstanz installiert (`docs/roster-0.27.0-plan.md`) | Abnahme durch den Inhaber; vor der Zielseite Datenschutzerklärung auf einzelne Talente prüfen |
 
 ## O1 Raid-Anmeldung mit Rolle im Kalender
 

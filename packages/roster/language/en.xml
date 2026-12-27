@@ -157,6 +157,10 @@
 			<item name="wcf.acp.lootandorder.recipeRefresh.description"><![CDATA[Every 15 minutes, for recipes known by a guild member, up to {#$batch} names with crafted item and reagents are fetched from Blizzard in the forum language, then up to {#$iconBatch} missing or expiring icons of crafted items and up to {#$tooltipBatch} item tooltips that are missing or older than {#$tooltipMaxAgeDays} days. If Blizzard does not find a recipe, the next attempt follows after {#$notFoundRetryDays} days; after an error sooner, with growing intervals if errors persist.]]></item>
 			<item name="wcf.acp.lootandorder.recipeRefresh.counts"><![CDATA[{#$checked} recipes queried: {#$updated} stored, {#$notFound} not found; {#$icons} {if $icons == 1}icon{else}icons{/if} stored; {#$tooltips} {if $tooltips == 1}tooltip{else}tooltips{/if} stored]]></item>
 			<item name="wcf.acp.lootandorder.recipeRefresh.backlogValue"><![CDATA[{#$loaded} of {#$total} recipes with names in the forum language, {#$pending} still open; {#$iconsMissing} {if $iconsMissing == 1}item{else}items{/if} without a current icon, {#$tooltipsMissing} without a tooltip]]></item>
+			<item name="wcf.acp.lootandorder.talentTreeRefresh"><![CDATA[Talent trees in the background]]></item>
+			<item name="wcf.acp.lootandorder.talentTreeRefresh.description"><![CDATA[Every 15 minutes, up to {#$batch} talent trees that are missing or older than {#$maxAgeDays} days are fetched from Blizzard in the forum language, then the missing or expiring icons of up to {#$iconTrees} trees. The classes of the guild come first. After an error, the next attempt follows with increasing delay.]]></item>
+			<item name="wcf.acp.lootandorder.talentTreeRefresh.counts"><![CDATA[{#$checked} {if $checked == 1}tree{else}trees{/if} queried, {#$updated} stored; {#$icons} {if $icons == 1}icon{else}icons{/if} stored]]></item>
+			<item name="wcf.acp.lootandorder.talentTreeRefresh.backlogValue"><![CDATA[{#$loaded} of {#$total} talent trees in the forum language; {#$iconsMissing} {if $iconsMissing == 1}talent{else}talents{/if} without a current icon]]></item>
 			<item name="wcf.acp.lootandorder.armoryRefresh.backlogValue"><![CDATA[{#$due} {if $due == 1}character{else}characters{/if} without armory data or with data older than {#$refreshMinutes} minutes]]></item>
 		</category>
 		<category name="wcf.user.menu">
@@ -292,6 +296,9 @@
 			<item name="wcf.lootandorder.professions.recipes"><![CDATA[Who can craft what? Go to the recipe search]]></item>
 			<item name="wcf.lootandorder.professions.noData"><![CDATA[No profession data yet. It appears once the armory of the guild members has been fetched (in the background every 15 minutes).]]></item>
 			<item name="wcf.lootandorder.levelUps.item"><![CDATA[Level {#$oldLevel} → {#$newLevel}]]></item>
+			<item name="wcf.lootandorder.guildPhoto.caption"><![CDATA[{#$characters} characters, {#$levels} levels]]></item>
+			<item name="wcf.lootandorder.guildPhoto.names"><![CDATA[In the picture]]></item>
+			<item name="wcf.lootandorder.guildPhoto.more"><![CDATA[and {#$count} more]]></item>
 			<item name="wcf.lootandorder.class.1"><![CDATA[Warrior]]></item>
 			<item name="wcf.lootandorder.class.2"><![CDATA[Paladin]]></item>
 			<item name="wcf.lootandorder.class.3"><![CDATA[Hunter]]></item>
@@ -326,6 +333,11 @@
 			<item name="wcf.lootandorder.armory.statBase"><![CDATA[base {$base}]]></item>
 			<item name="wcf.lootandorder.armory.talents"><![CDATA[Talents]]></item>
 			<item name="wcf.lootandorder.armory.talentTreePoints"><![CDATA[{#$points} {if $points == 1}point{else}points{/if}]]></item>
+			<item name="wcf.lootandorder.armory.talentHint"><![CDATA[Tap or point at a talent to see its description.]]></item>
+			<item name="wcf.lootandorder.armory.talentRank"><![CDATA[Rank {#$rank} of {#$max}]]></item>
+			<item name="wcf.lootandorder.armory.talentRequires"><![CDATA[Requires {$talents}]]></item>
+			<item name="wcf.lootandorder.armory.talentFirstRank"><![CDATA[With the first rank:]]></item>
+			<item name="wcf.lootandorder.armory.talentNextRank"><![CDATA[Next rank:]]></item>
 			<item name="wcf.lootandorder.armory.professions"><![CDATA[Professions]]></item>
 			<item name="wcf.lootandorder.armory.professionSkill"><![CDATA[{#$skill} / {#$max}]]></item>
 			<item name="wcf.lootandorder.armory.professionRecipes"><![CDATA[{if $count == 1}1 recipe{else}{#$count} recipes{/if}]]></item>

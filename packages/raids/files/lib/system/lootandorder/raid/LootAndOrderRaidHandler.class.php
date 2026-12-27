@@ -52,14 +52,17 @@ final class LootAndOrderRaidHandler extends SingletonFactory
      */
     public function renderRoster(mixed $eventDate, mixed $participantList): string
     {
-        if ($this->isExpiredRaid($eventDate)) {
-            return $this->render('__lootAndOrderRaidRosterExpired', 'lootAndOrderRaid', fn (): object => (object)[
+        // Auch die Prüfung auf Ablauf steht in render() (ab 0.4.1): Während der Deinstallation fehlen ihr Klassen oder Tabellen
+        $expired = $this->render(
+            '__lootAndOrderRaidRosterExpired',
+            'lootAndOrderRaid',
+            fn (): ?object => $this->isExpiredRaid($eventDate) ? (object)[
                 'title' => $this->getRaid($eventDate)->getTitle(),
                 'days' => RaidRoster::KEEP_DAYS,
-            ]);
-        }
+            ] : null
+        );
 
-        return $this->render(
+        return $expired !== '' ? $expired : $this->render(
             '__lootAndOrderRaidRoster',
             'lootAndOrderRaidRoster',
             fn (): ?object => $this->getRoster($eventDate, $participantList)

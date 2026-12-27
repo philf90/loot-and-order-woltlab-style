@@ -109,6 +109,8 @@ php -l tests/roster/armory-refresh-test.php > /dev/null
 php -l tests/roster/game-icons-test.php > /dev/null
 php -l tests/roster/recipe-refresh-test.php > /dev/null
 php -l tests/roster/battlenet-link-test.php > /dev/null
+php -l tests/roster/talent-tree-refresh-test.php > /dev/null
+php -l tests/roster/guild-photo-test.php > /dev/null
 php -l tests/roster/armory-lock-test.php > /dev/null
 php tests/sensitive-parameters-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/character-data-test.php "$STAGE/files/lib" | tail -1
@@ -123,6 +125,8 @@ php tests/roster/trophy-condition-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/battlenet-login-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/avatar-suggestion-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/refresh-backoff-test.php "$STAGE/files/lib" | tail -1
+php tests/roster/talent-tree-data-test.php "$STAGE/files/lib" | tail -1
+php tests/roster/guild-photo-layout-test.php "$STAGE/files/lib" | tail -1
 # Stil-Dateien: der StyleCompiler nimmt nur style/<name>.scss aus dem Datei-Log (StyleCompiler::getFiles, 6.2.9)
 for f in "$STAGE"/files/style/*; do
 	[[ "$(basename "$f")" =~ ^[a-zA-Z0-9.-]+\.scss$ ]] || fail "style file not compiled by WoltLab: $f"
@@ -276,6 +280,12 @@ needed |= {"wcf.lootandorder.armory.status." + s for s in ("notConfigured", "err
 # Rezepte nutzen die Ergebnis-Texte der Armory ("…armoryRefresh.result.{$recipeRefresh[result]}")
 recipeResults = re.findall(r"const RESULT_[A-Z_]+ = '([A-Za-z]+)'", (stage / "files/lib/system/lootandorder/RecipeRefresh.class.php").read_text())
 assert sorted(recipeResults) == ["error", "notConfigured", "ok", "throttled"], recipeResults
+# ab 0.27.0: Talentbäume ebenso; Seitenverhältnis des Gildenfotos in PHP und SCSS gleich
+treeResults = re.findall(r"const RESULT_[A-Z_]+ = '([A-Za-z]+)'", (stage / "files/lib/system/lootandorder/TalentTreeRefresh.class.php").read_text())
+assert sorted(treeResults) == ["error", "notConfigured", "ok", "throttled"], treeResults
+ratio = re.search(r"const ASPECT_RATIO = ([\d.]+);", (stage / "files/lib/system/lootandorder/GuildPhotoLayout.class.php").read_text())
+stageRatio = re.search(r"\.lootAndOrderGuildPhoto__stage \{\s*aspect-ratio: ([\d.]+);", (stage / "files/style/lootAndOrderCharacter.scss").read_text())
+assert float(ratio.group(1)) == float(stageRatio.group(1)), (ratio, stageRatio)
 # Benachrichtigungen (ab 0.22.0): Object Type und Klasse im Paket, Texte je Ereignis
 types = {t.find(W + "name").text: t for t in ET.parse(stage / "package/objectType.xml").getroot().iter(W + "type")}
 for ev in ET.parse(stage / "package/userNotificationEvent.xml").getroot().iter(W + "event"):

@@ -34,12 +34,12 @@ final class ArmoryImages
     /**
      * Schlüssel lokal gespeicherter Bilder: „character-<id>-avatar“, „character-<id>-main“, „item-<mediaID>“, ab 0.8.4
      * „class-<Klassen-ID>“ und „race-<Volk-ID>“, ab 0.20.0 „spec-<Spezialisierungs-ID>“, ab 0.25.0
-     * „prof-<Berufs-ID>“ (storeGameIcons()).
+     * „prof-<Berufs-ID>“ (storeGameIcons()), ab 0.27.0 „spell-<Zauber-ID>“ (Talente, storeSpellIcons()).
      */
     public static function isValidKey(string $key): bool
     {
         return (bool)\preg_match(
-            '~^(?:character-[1-9]\d{0,9}-(?:avatar|main)|item-[1-9]\d{0,9}|(?:class|race|spec|prof)-[1-9]\d{0,2})$~',
+            '~^(?:character-[1-9]\d{0,9}-(?:avatar|main)|(?:item|spell)-[1-9]\d{0,9}|(?:class|race|spec|prof)-[1-9]\d{0,2})$~',
             $key
         );
     }
@@ -136,6 +136,33 @@ final class ArmoryImages
         }
 
         return self::markIcons($items, $known);
+    }
+
+    /**
+     * Symbole von Zaubern (Talente, TalentTreeRefresh) abrufen und speichern (ab 0.27.0). Wie storeItemIcons(): Ein
+     * fehlerhaftes Symbol hält die übrigen nicht auf, erst danach wirft die Methode den Fehler. Mehrere Zauber teilen sich
+     * dieselbe Datei; downloadImages() lädt jede Adresse nur einmal.
+     *
+     * @param list<int> $spellIDs
+     */
+    public static function storeSpellIcons(BlizzardApiClient $client, array $spellIDs, int $time): void
+    {
+        $urls = $errors = $imageErrors = [];
+        foreach ($client->getSpellMedia($spellIDs, $errors) as $spellID => $media) {
+            $icon = ArmoryData::itemIcon($media);
+            if ($icon !== null) {
+                $urls[$spellID] = $icon['url'];
+            }
+        }
+        $images = $urls !== [] ? $client->downloadImages(\array_values($urls), $imageErrors) : [];
+        foreach ($urls as $spellID => $url) {
+            if (($image = $images[$url] ?? null) !== null) {
+                self::saveImage("spell-{$spellID}", null, $image, $time);
+            }
+        }
+        if ($errors !== [] || $imageErrors !== []) {
+            throw BlizzardApiClient::getMainError(\array_merge(\array_values($errors), \array_values($imageErrors)));
+        }
     }
 
     /**
@@ -295,13 +322,17 @@ final class ArmoryImages
     }
 
     /**
-     * Avatar und Ganzkörperbild speichern, wenn sie fehlen oder älter als CHARACTER_IMAGE_TTL sind.
+     * Avatar und Ganzkörperbild speichern, wenn sie fehlen oder älter als CHARACTER_IMAGE_TTL sind. Ab 0.27.0 auch, wenn
+     * dem Ganzkörperbild die Maße fehlen (Stand von vor 0.27.0; das Gildenfoto braucht sie).
      *
      * @param array{avatar: ?string, main: ?string} $media
      */
     public static function storeCharacterImages(BlizzardApiClient $client, int $characterID, array $media, int $time): void
     {
         $known = self::getTimes(["character-{$characterID}-avatar", "character-{$characterID}-main"]);
+        if (!self::hasDimensions("character-{$characterID}-main")) {
+            unset($known["character-{$characterID}-main"]);
+        }
         $urls = [];
         foreach (['avatar', 'main'] as $type) {
             $url = $media[$type] ?? null;
@@ -327,19 +358,45 @@ final class ArmoryImages
     }
 
     /**
-     * @param array{data: string, mimeType: string} $image
+     * Sind Breite und Höhe des Bildes gespeichert (ab 0.27.0)?
+     */
+    private static function hasDimensions(string $key): bool
+    {
+        $sql = "SELECT  COUNT(*)
+                FROM    wcf1_lootandorder_armory_image
+                WHERE   imageKey = ?
+                    AND width IS NOT NULL
+                    AND height IS NOT NULL";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute([$key]);
+
+        return (bool)$statement->fetchSingleColumn();
+    }
+
+    /**
+     * @param array{data: string, mimeType: string, width: int, height: int} $image
      */
     private static function saveImage(string $key, ?int $characterID, array $image, int $time): void
     {
         $sql = "INSERT INTO wcf1_lootandorder_armory_image
-                            (imageKey, characterID, mimeType, data, time)
-                VALUES      (?, ?, ?, ?, ?)
+                            (imageKey, characterID, mimeType, data, width, height, time)
+                VALUES      (?, ?, ?, ?, ?, ?, ?)
                 ON DUPLICATE KEY UPDATE
                             characterID = VALUES(characterID),
                             mimeType = VALUES(mimeType),
                             data = VALUES(data),
+                            width = VALUES(width),
+                            height = VALUES(height),
                             time = VALUES(time)";
-        WCF::getDB()->prepare($sql)->execute([$key, $characterID, $image['mimeType'], $image['data'], $time]);
+        WCF::getDB()->prepare($sql)->execute([
+            $key,
+            $characterID,
+            $image['mimeType'],
+            $image['data'],
+            $image['width'],
+            $image['height'],
+            $time,
+        ]);
     }
 
     /**

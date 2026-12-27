@@ -400,6 +400,20 @@ try {
         $check($catch(static fn () => $client->getRecipes([1, 2], 'de_DE'))?->isThrottled() === true, 'recipes: throttling wins over other errors');
         $endThrottle();
 
+        // ab 0.27.0: Talentbäume und Symbole der Zauber
+        $client = $makeClient([$json(200, ['spec_talent_trees' => []]), $json(200, ['id' => 1100]), new Response(500), $json(404, []), $json(200, ['id' => 20060])], $history);
+        $check($client->getTalentTreeIndex() === ['spec_talent_trees' => []], 'talent trees: index');
+        $errors = null;
+        $check($client->getTalentTrees([184 => 1100, 50 => 1091], 'de_DE', $errors) === [184 => ['id' => 1100]] && array_keys($errors) === [50],
+            'talent trees: per specialization, one error');
+        $check($client->getSpellMedia([5, 20060]) === [5 => null, 20060 => ['id' => 20060]], 'spell media: 404 is null');
+        $uris = array_map(static fn (array $entry) => (string)$entry['request']->getUri(), $history);
+        $check(str_contains($uris[0], '/data/wow/talent-tree/?namespace=static-forever-eu')
+            && str_contains($uris[1], '/data/wow/talent-tree/1100/playable-specialization/184?') && str_contains($uris[1], 'locale=de_DE')
+            && str_contains($uris[4], '/data/wow/media/spell/20060?namespace=static-forever-eu'), 'talent trees, spell media: addresses (' . implode(' ', $uris) . ')');
+        $client = $makeClient([new Response(500)], $history);
+        $check($catch(static fn () => $client->getSpellMedia([5])) !== null, 'spell media: error without collecting');
+
         // ab 0.22.0: Bilder schon beim Laden begrenzen (K3)
         $render = static fn (string $name): string => "https://render.worldofwarcraft.com/forever-eu/icons/56/{$name}.png";
         $png = static function (int $width, int $height): string {

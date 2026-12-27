@@ -61,7 +61,15 @@ $check(!isset($t['emptySockets']) && !isset($t['set']) && !isset($t['sockets']),
 $check(isset($a['items']['NECK']['tooltip']) && !isset($a['items']['NECK']['tooltip']['subclass']), 'm01: hidden subclass dropped');
 $check(($a['items']['CHEST']['tooltip']['enchantments'] ?? null) === ['Verzaubert: Zaubermacht +4 und Rüstung +24'], 'm01: enchantment text');
 $check(str_starts_with($a['items']['TRINKET_1']['tooltip']['spells'][0] ?? '', 'Benutzen:'), 'm01: trinket spell');
-$check($a['talents'] === [['name' => 'Heilig', 'points' => 10, 'id' => 594], ['name' => 'Vergeltung', 'points' => 31, 'id' => 184]], 'm01: talents');
+$withoutRanks = static fn (array $talents): array => array_map(static fn (array $tree) => array_diff_key($tree, ['ranks' => 1]), $talents);
+$check($withoutRanks($a['talents']) === [['name' => 'Heilig', 'points' => 10, 'id' => 594], ['name' => 'Vergeltung', 'points' => 31, 'id' => 184]], 'm01: talents');
+// ab 0.27.0: Ränge je Talent
+$check($a['talents'][0]['ranks'] === [145961 => 5, 142623 => 2, 134829 => 3] && count($a['talents'][1]['ranks']) === 13
+    && array_sum($a['talents'][1]['ranks']) === 31, 'm01: talent ranks (0.27.0)');
+$check(json_decode(json_encode($a['talents']), true) === $a['talents'], 'talent ranks survive JSON storage');
+$check(ArmoryData::talents(['specialization_groups' => [['is_active' => true, 'specializations' => [
+    ['specialization' => ['id' => 184, 'name' => 'Vergeltung'], 'spent_points' => 3, 'talents' => [['talent' => ['id' => 'x'], 'talent_rank' => 1], 'y', ['talent' => ['id' => 5]]]],
+]]]]) === [['name' => 'Vergeltung', 'points' => 3, 'id' => 184]], 'talents: unusable entries give no ranks');
 $check(array_map(static fn ($p) => [$p['name'], $p['skill'], $p['max'], $p['primary']], $a['professions']) === [
     ['Mining', 192, 225, true], ['Blacksmithing', 150, 225, true],
     ['Cooking', 30, 75, false], ['Fishing', 20, 75, false], ['First Aid', 50, 150, false],
@@ -87,13 +95,13 @@ $check(count($byKey) === 28, 'm01: 28 stat rows (' . count($byKey) . ')');
 $b = ArmoryData::fromResponses($responses('m03'));
 $check(isset($b['items']['RANGED']) && !isset($b['items']['TRINKET_2']), 'm03: ranged slot, no second trinket');
 $check(ArmoryData::layout($b['items'])['bottom'] === ['MAIN_HAND', 'OFF_HAND', 'RANGED'], 'm03: ranged in weapon row');
-$check($b['talents'] === [['name' => 'Disziplin', 'points' => 27, 'id' => 613]], 'm03: talents');
+$check($withoutRanks($b['talents']) === [['name' => 'Disziplin', 'points' => 27, 'id' => 613]] && array_sum($b['talents'][0]['ranks']) === 27, 'm03: talents');
 $check($b['honorableKills'] === 0 && $b['mounts'] === 2, 'm03: pvp 0, mounts 2');
 
 // m07: Stufe 10, 7 Items, keine Nebenberufe
 $c = ArmoryData::fromResponses($responses('m07'));
 $check(count($c['items']) === 7 && count($c['professions']) === 2, 'm07: 7 items, 2 professions');
-$check($c['talents'] === [['name' => 'Gleichgewicht', 'points' => 5, 'id' => 574]], 'm07: talents');
+$check($c['talents'] === [['name' => 'Gleichgewicht', 'points' => 5, 'id' => 574, 'ranks' => [134384 => 5]]], 'm07: talents');
 
 // Layout: unbekannter Platz hängt an der Waffenreihe, sortiert
 $check(ArmoryData::layout(['HEAD' => [], 'ZZZ' => [], 'AMMO' => []])['bottom'] === ['MAIN_HAND', 'OFF_HAND', 'RANGED', 'AMMO', 'ZZZ'], 'layout: extra slots');

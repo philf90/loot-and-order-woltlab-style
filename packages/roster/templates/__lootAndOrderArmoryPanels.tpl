@@ -1,9 +1,11 @@
 {* Werte, Talente, Berufe, Quellenhinweis und Tooltip-Skript der Armory (seit Roster 0.8.3 eigenes Template, genutzt
    von lootAndOrderCharacter und dem Bewerbungspaket). Erwartet $armory, $statGroups und $professions (ArmoryView); das
-   Skript erwartet genau ein Element .lootAndOrderArmory auf der Seite. Ab 0.19.0 optional je Beruf `recipeUrl` und
+   Skript versorgt alle Elemente mit data-armory-tooltip in der Ausrüstung und in den Bereichen. Ab 0.19.0 optional je Beruf `recipeUrl` und
    `recipeCount` sowie $recipeCountTotal und $recipeListUrl (LootAndOrderCharacterPage): Verweise auf „Rezepte von
    <Charakter>“; ohne diese Werte (Bewerbungspaket) bleibt der Berufe-Block wie bisher. Ab 0.20.0 die Talentbäume aus
-   $talentTrees (ArmoryView::variables(), je Baum `iconUrl`: Symbol der Spezialisierung, Platzhalter ohne Symbol). *}
+   $talentTrees (ArmoryView::variables(), je Baum `iconUrl`: Symbol der Spezialisierung, Platzhalter ohne Symbol). Ab 0.27.0
+   je Baum optional `grid`: der ganze Baum (__lootAndOrderArmoryTalentTree) statt nur der Punkte; Bäume ohne Punkte
+   in der mobilen Ansicht eingeklappt, sonst offen daneben (ab 0.27.2; reines CSS: Der Baum folgt auf das leere <details>). *}
 {if $armory !== null && !$talentTrees|isset}{assign var=talentTrees value=$armory[talents]}{/if}
 {if $armory !== null && ($statGroups|count || $armory[talents]|count || $professions|count)}
 	<div class="lootAndOrderArmory__panels">
@@ -27,8 +29,26 @@
 		{/if}
 
 		{if $armory[talents]|count}
-			<section class="section lootAndOrderArmory__panel">
+			{assign var=hasTalentGrid value=false}
+			{foreach from=$talentTrees item=tree}{if $tree[grid]|isset}{assign var=hasTalentGrid value=true}{/if}{/foreach}
+			<section class="section lootAndOrderArmory__panel{if $hasTalentGrid} lootAndOrderArmory__panel--talents{/if}">
 				<h2 class="sectionTitle">{lang}wcf.lootandorder.armory.talents{/lang}</h2>
+				{if $hasTalentGrid}
+					<p class="lootAndOrderTalentTrees__hint">{lang}wcf.lootandorder.armory.talentHint{/lang}</p>
+					<div class="lootAndOrderTalentTrees">
+						{foreach from=$talentTrees item=tree}
+							<div class="lootAndOrderTalentTrees__tree{if !$tree[points]} lootAndOrderTalentTrees__tree--empty{/if}">
+								<h3 class="lootAndOrderTalentTrees__title">{include file='__lootAndOrderGameIcons' gameIconUrl=$tree[iconUrl] gameIconTitle=$tree[name]}<span>{$tree[name]}</span> <span class="lootAndOrderTalentTrees__points">{lang points=$tree[points]}wcf.lootandorder.armory.talentTreePoints{/lang}</span></h3>
+								{if !$tree[points]}
+									<details class="lootAndOrderTalentTrees__toggle">
+										<summary>{include file='__lootAndOrderGameIcons' gameIconUrl=$tree[iconUrl] gameIconTitle=$tree[name]}<span>{$tree[name]}</span> <span class="lootAndOrderTalentTrees__points">{lang points=$tree[points]}wcf.lootandorder.armory.talentTreePoints{/lang}</span></summary>
+									</details>
+								{/if}
+								{if $tree[grid]|isset}{include file='__lootAndOrderArmoryTalentTree'}{/if}
+							</div>
+						{/foreach}
+					</div>
+				{else}
 				<dl class="plain dataList lootAndOrderArmory__talents">
 					{foreach from=$talentTrees item=tree}
 						{if $tree[iconUrl]|isset}{assign var=talentIconUrl value=$tree[iconUrl]}{else}{assign var=talentIconUrl value=null}{/if}
@@ -36,6 +56,7 @@
 						<dd>{lang points=$tree[points]}wcf.lootandorder.armory.talentTreePoints{/lang}</dd>
 					{/foreach}
 				</dl>
+				{/if}
 			</section>
 		{/if}
 
@@ -67,11 +88,6 @@
 
 <script data-relocate="true">
 	require(["WoltLabSuite/Core/Component/Dialog", "WoltLabSuite/Core/Ui/Alignment"], ({ dialogFactory }, UiAlignment) => {
-		const armory = document.querySelector(".lootAndOrderArmory");
-		if (armory === null) {
-			return;
-		}
-
 		let popover = null;
 		const hide = () => {
 			if (popover !== null) {
@@ -79,7 +95,8 @@
 			}
 		};
 
-		armory.querySelectorAll("[data-armory-tooltip]").forEach((button) => {
+		// Ausrüstung und (ab 0.27.0) Talente
+		document.querySelectorAll(".lootAndOrderArmory [data-armory-tooltip], .lootAndOrderArmory__panels [data-armory-tooltip]").forEach((button) => {
 			const template = document.getElementById(button.dataset.armoryTooltip);
 			if (template === null) {
 				return;
@@ -107,7 +124,7 @@
 			button.addEventListener("pointerleave", hide);
 			button.addEventListener("click", () => {
 				hide();
-				const name = button.querySelector(".lootAndOrderArmory__itemName")?.textContent.trim() || "";
+				const name = button.dataset.armoryTitle || button.querySelector(".lootAndOrderArmory__itemName")?.textContent.trim() || "";
 				dialogFactory().fromElement(template).withoutControls().show(name);
 			});
 		});

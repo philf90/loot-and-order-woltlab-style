@@ -1,5 +1,64 @@
 # Versionshinweise – Loot & Order – Horde Edition
 
+## 1.1.8 (2026-12-27) – Armory: Figur freigestellt auf Pergament
+
+Stand: gebaut, lokal getestet und am 2026-12-27 auf der Testinstanz installiert, nicht veröffentlicht. Anlass: Wunsch des Inhabers nach der Sichtung von 1.1.7
+(„sodass es nur der Charakter auf dem Pargament ist“).
+
+- **Figur in der Armory** (auch in der Bewerbung) steht ohne Kulisse und Rahmen direkt auf dem Pergament, mit weichem Schatten entlang der
+  Kontur. Das Bild von Blizzard ist bereits freigestellt; kein neues Bild, keine Änderung am Roster-Paket.
+- Das Gildenfoto behält seine Kulisse.
+- **Geprüft (lokal, Chromium):** Update 1.1.7 → 1.1.8, `talent-photo-local.cjs` (110), `media-local.cjs` (40), `cards-local.cjs` (44): 0 Fehler. Dazu alle
+  7 echten Figuren der Testinstanz mit dem neuen CSS im eigenen Browser angesehen: keine Farbsäume.
+- **Testinstanz (2026-12-27, Freigabe „ja“):** Paket 14, 1.1.7 → 1.1.8, `claude_test`, `LO_POST_GAP_MS=20000`: 19:33:17–19:35:28 UTC, `step=success`,
+  0 Seitenfehler. Nachkontrolle, nur lesend: 33 Seitenaufrufe (Administrator 1440 und 390 px, Gast 360 px) ohne Befund, Figur auf allen 7
+  Armory-Seiten freigestellt, Fehlerprotokoll leer.
+- **Prüflauf 52156927812** zu `c8b5eea`: im ersten Versuch vor den Tests abgebrochen (503 beim Laden der XSD-Dateien von
+  `raw.githubusercontent.com`), Wiederholung mit demselben Code grün.
+- **Update-Weg:** aus `1.*` und `0.*` (unverändert).
+
+| Datei | Größe | SHA-256 |
+|---|---|---|
+| `de.pf90.lootandorder.style_v1.1.8.tar.gz` (Paket, empfohlen) | 2 164 176 Byte | `d4b7c3d235eaf83efbacb0bed1baa9a047aa3e33f5c2a2d0a46e11a097e6b8f9` |
+| `de.pf90.lootandorder.style_v1.1.8_import.tgz` (nur Stil, ohne Cinzel) | 2 112 168 Byte | `232f6213c29a17b6b82b918e60b21b75f48805c1ea21ac2facaed8fb7fee00e7` |
+
+## 1.1.7 (2026-12-27) – Armory auf Pergament
+
+Stand: gebaut, lokal getestet und am 2026-12-27 auf der Testinstanz installiert (Paket 14, 1.1.6 → 1.1.7, `step=success`), nicht veröffentlicht. Anlass: Sichtung des Inhabers auf der Testinstanz („die Pergament
+Anteile komplett fehlen“).
+
+- **Armory-Seite** (`src/scss/_armory.scss`, neu): Ausrüstung, Werte, Talente und Berufe im Metallrahmen auf Pergament, Überschriften als
+  Stahlleiste wie bei der Themenliste. Die Figur steht vor dem vorhandenen Bild des Seitenhintergrunds (Banner, Festung, Feuerschale). Kein neues Bild.
+- Dieselben Bausteine gelten für den **Armory-Teil einer Bewerbung**; die übrigen Abschnitte dort bleiben dunkel.
+- Tooltip und Dialog bleiben dunkel. Druck und Kontrastmodus: dünner Rahmen wie bei den übrigen Flächen (`_media.scss`).
+- Zusammen mit Roster 0.27.1 gedacht (Talentbäume mittig); ohne Roster wirkungslos.
+- **Geprüft (lokal, Chromium):** Build mit Kontrastprüfung, Update 1.1.6 → 1.1.7, `talent-photo-local.cjs` (110), `media-local.cjs` (40),
+  `cards-local.cjs` (44): 0 Fehler. Dazu das CSS nur im eigenen Browser über eine echte Armory-Seite der Testinstanz gelegt (1440 und 390 px):
+  keine Überbreite, keine defekten Bilder.
+- **Update-Weg:** aus `1.*` und `0.*` (unverändert).
+
+| Datei | Größe | SHA-256 |
+|---|---|---|
+| `de.pf90.lootandorder.style_v1.1.7.tar.gz` (Paket, empfohlen) | 2 164 201 Byte | `94ba7e57290e2d84cbfcb388841524d2476cb401f36f9173621f95d002c368c3` |
+| `de.pf90.lootandorder.style_v1.1.7_import.tgz` (nur Stil, ohne Cinzel) | 2 112 195 Byte | `1f3b020a7c9762c9556b28b07e0b57425a1a0a63e934035ab614fde5afbb72a7` |
+
+## 1.1.6 (2026-12-27) – Kulisse für das Gildenfoto
+
+Stand: gebaut, lokal getestet und am 2026-12-27 auf der Testinstanz installiert (Paket 14, 1.1.5 → 1.1.6, `step=success`), nicht veröffentlicht. Anlass: Box „Gildenfoto“ in Roster 0.27.0, Entscheidung E2 des Inhabers
+(„Plan freigegeben mit deinen Empfehlungen.“, `docs/roster-0.27.0-plan.md`).
+
+- **Gildenfoto:** Metallrahmen wie beim Willkommensbanner, dahinter das vorhandene Bild des Seitenhintergrunds, Unterschrift in Cinzel und
+  Gold. Kein neues Bild. Neue Datei `src/scss/_guild-photo.scss`; ohne Roster 0.27.0 wirkungslos.
+- Sonst unverändert.
+- **Geprüft (lokal, Chromium):** Build mit 215 Kontrastpaaren, Update 1.1.5 → 1.1.6, `talent-photo-local.cjs` bei 390, 768, 1024 und 1440 px mit axe
+  (83 Prüfungen), `media-local.cjs` (40) und `cards-local.cjs` (44): 0 Fehler.
+- **Update-Weg:** aus `1.*` und `0.*` (unverändert).
+
+| Datei | Größe | SHA-256 |
+|---|---|---|
+| `de.pf90.lootandorder.style_v1.1.6.tar.gz` (Paket, empfohlen) | 2 162 826 Byte | `fd0069755faf500c20abc73839008e03d699bfa252d95c0b30933846ecef7e5d` |
+| `de.pf90.lootandorder.style_v1.1.6_import.tgz` (nur Stil, ohne Cinzel) | 2 110 774 Byte | `00c8e328e63e00071ec945af0f1361e78bf62cf2de58efedcd6a86abe498ddcf` |
+
 ## 1.1.5 (2026-12-27) – Slideshow: gleicher Abstand zwischen Text und Knopf
 
 Stand: gebaut, geprüft und am 2026-12-27 auf der Testinstanz installiert (Paket 14, 1.1.4 → 1.1.5, Freigabe „Ja“; `step=success`,

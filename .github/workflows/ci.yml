@@ -38,6 +38,18 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends libxml2-utils python3-pil php-cli php-xml php-mbstring php-gd
           php -v | head -1; xmllint --version 2>&1 | head -1; tar --version | head -1; gzip --version | head -1
+      # Ausfälle von raw.githubusercontent.com (HTTP 503) machten Läufe rot, bevor ein Test lief. Die Build-Skripte laden nur
+      # fehlende Dateien und prüfen auch die aus dem Zwischenspeicher bei jedem Lauf gegen die eingetragene SHA-256.
+      - name: Schlüssel der XSD-Dateien
+        id: xsdkey
+        run: echo "key=$(bash scripts/ci/xsd-key.sh)" >> "$GITHUB_OUTPUT"
+      - name: XSD-Dateien aus dem Zwischenspeicher
+        id: xsd
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        continue-on-error: true
+        with:
+          path: build/xsd
+          key: ${{ steps.xsdkey.outputs.key }}
       - name: WoltLab Suite Core 6.2.9 (scssphp, Mixins; gepinnter Commit)
         run: echo "LO_WCF_DIR=$(bash scripts/ci/setup-wcf.sh)" >> "$GITHUB_ENV"
       - name: Statische Analyse (PHPStan, tests/ci/phpstan/composer.lock)
@@ -60,6 +72,13 @@ jobs:
         run: bash scripts/build-winter.sh
       - name: Slideshow-Paket bauen
         run: bash scripts/build-slideshow.sh
+      - name: XSD-Dateien merken
+        if: steps.xsd.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        continue-on-error: true
+        with:
+          path: build/xsd
+          key: ${{ steps.xsdkey.outputs.key }}
       - name: Prüfsummen (SHA256SUMS)
         run: sha256sum -c --quiet SHA256SUMS
       - name: Release-Regeln
@@ -134,6 +153,18 @@ jobs:
           echo "NODE_PATH=$PWD/tests/ci/node_modules" >> "$GITHUB_ENV"
           echo "PLAYWRIGHT_BROWSERS_PATH=$HOME/pw-browsers" >> "$GITHUB_ENV"
           PLAYWRIGHT_BROWSERS_PATH="$HOME/pw-browsers" tests/ci/node_modules/.bin/playwright install --with-deps --only-shell chromium
+      - name: Schlüssel der XSD-Dateien
+        id: xsdkey
+        if: steps.known.outputs.cache-hit != 'true'
+        run: echo "key=$(bash scripts/ci/xsd-key.sh)" >> "$GITHUB_OUTPUT"
+      - name: XSD-Dateien aus dem Zwischenspeicher
+        id: xsd
+        if: steps.known.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        continue-on-error: true
+        with:
+          path: build/xsd
+          key: ${{ steps.xsdkey.outputs.key }}
       - name: WoltLab Suite Core 6.2.9 (scssphp, Mixins; gepinnter Commit)
         if: steps.known.outputs.cache-hit != 'true'
         run: echo "LO_WCF_DIR=$(bash scripts/ci/setup-wcf.sh)" >> "$GITHUB_ENV"

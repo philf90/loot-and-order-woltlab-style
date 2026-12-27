@@ -44,6 +44,7 @@ Eine Version liegt dort, sobald ihr Stand in `main` ist (Workflow „Release“)
    bleibt der Job grün und zeigt eine Warnung; fehlende Pakete, Builds und Prüfungen machen ihn weiterhin rot.
    Downloads von GitHub (XSD-Dateien, Core-Teile) wiederholen die Skripte bei Fehlern
    (XSD bis zu 6-mal mit wachsendem Abstand, Core bis zu 4 Versuche; am 2026-12-25 reichten 4 Versuche in 6 s nicht).
+   Die XSD-Dateien kommen ab 2026-12-27 aus einem Zwischenspeicher (s. „Zwischenspeicher der XSD-Dateien“).
 3. Pull Request nach `main`, Merge nur bei grüner CI.
 4. Nach dem Merge baut der Workflow „Release“ alle Pakete erneut, legt jede noch nicht veröffentlichte Version unter
    `releases/` ab und committet sie als `github-actions[bot]` direkt nach `main` („Release: … (automatisch, Quelle
@@ -93,7 +94,9 @@ Freigabe des Inhabers: F2 (die CI darf ein vollständiges WoltLab von `assets.wo
 
 | Test | Datei | Prüfungen |
 |---|---|---|
-| `api-client`, `armory-lock`, `armory-refresh`, `character-store`, `game-icons`, `guild-member-group`, `incomplete-responses`, `log-secrets`, `recipe-refresh` | `tests/roster/<name>-test.php` | 126 + 5, 6, 62, 113, 54, 38, 52, 147, 96 |
+| `api-client`, `armory-lock`, `armory-refresh`, `character-store`, `game-icons`, `guild-member-group`, `incomplete-responses`, `log-secrets`, `recipe-refresh` | `tests/roster/<name>-test.php` | 131 + 5, 6, 62, 113, 68, 38, 52, 147, 96 |
+| `talent-tree-refresh`, `guild-photo` | `tests/roster/<name>-test.php` | 54, 19 |
+| `talent-photo` | `tests/roster/talent-photo-local.cjs` | 83 im Browser, mit axe-core |
 | `battlenet-link` | `tests/roster/battlenet-link-test.php`, `battlenet-link-local.cjs` | 15, 15 im Browser |
 | `application-store` | `tests/applications/application-store-test.php`, `application-login-test.php` | 65, 39 |
 | `applications` | `tests/applications/e2e-local.cjs` (mit `e2e-helper.php`) | 42 im Browser |
@@ -170,6 +173,24 @@ von #36 (`202fa5e`, 2026-12-14, Lauf 49305674409): grün, Bot-Commit `ff94723` m
 geprüft (neu, Veröffentlichung, erneuter Lauf ohne Änderung, Prüfung gegen veröffentlichten Stand; Inhalt geändert ohne
 Version, neue Version ohne Versionshinweise, mit Versionshinweisen, niedrigere Version, Änderung an `releases/`,
 Version mit Leerzeichen) – Ergebnis jeweils wie erwartet (`docs/development-environment.md` §5c-30).
+
+## Zwischenspeicher der XSD-Dateien (ab 2026-12-27)
+
+Beauftragt vom Inhaber am 2026-12-27 („Ja, bau den Zwischenspeicher nach der Installation ein“). Anlass: Zwei Läufe an diesem Tag
+(52156927812, 52161482124) wurden beim Bauen rot, weil `raw.githubusercontent.com` mit HTTP 503 antwortete; kein Test war gelaufen.
+
+- Gespeichert wird `build/xsd` (21 Dateien des gepinnten Commits) mit `actions/cache`. `build` und `release` lesen und
+  schreiben, `integration` liest nur. Gespeichert wird erst, wenn alle acht Builds durch sind.
+- Die Build-Skripte sind unverändert: Sie laden nur fehlende Dateien und prüfen jede bei jedem Lauf gegen die eingetragene
+  SHA-256, auch die aus dem Zwischenspeicher. Eine veränderte Datei macht den Build rot.
+- Schlüssel: `scripts/ci/xsd-key.sh` aus `WCF_COMMIT` und allen eingetragenen Prüfsummen, ohne Ersatzschlüssel. Ändert sich
+  etwas davon, werden alle Dateien neu geladen.
+- Fehlt der Speicher (erster Lauf eines Branches ohne Stand auf `main`, von GitHub nach 7 Tagen ohne Zugriff gelöscht), laden
+  die Skripte wie bisher mit Wiederholungen.
+- Nicht gespeichert: die Core-Teile aus `scripts/ci/setup-wcf.sh`. Ein Ausfall von `github.com` kann einen Lauf weiterhin rot
+  machen.
+- Lokal geprüft: vier Builds mit gespeicherten Dateien und gesperrtem `curl` grün, 0 Abrufe; veränderte Datei → „checksum
+  mismatch“; anderer Commit → anderer Schlüssel.
 
 ## Grenzen
 

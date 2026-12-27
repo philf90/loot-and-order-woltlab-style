@@ -66,6 +66,8 @@ Stand (2026-12-14):
   auf der Testinstanz“). **Vom Inhaber abgenommen am 2026-12-26** („Etappe 7 abgenommen, PR öffnen, mergen
   und auf Zielseite installieren“), veröffentlicht (PR #71, Tag `raids-v0.4.0`) und **auf der Zielseite installiert**
   (`docs/roster-package.md` „Etappe 7 auf der Zielseite“).
+- **0.4.1** (2026-12-27): keine Fehlerseite mehr auf Terminseiten während der Deinstallation (s. „Versionshinweise 0.4.1“).
+  Lokal getestet, auf der Testinstanz installiert (s. „0.4.1 auf der Testinstanz“). Nicht veröffentlicht.
 
 ## Was das Paket tut
 
@@ -373,6 +375,36 @@ JS-Fehler.
   Administratorrechte: Auf der Zielseite gibt es dafür keine Testkonten.
 - Ob ein Gildenmitglied sich an einem Raid-Termin anmelden kann: Das Recht „Termine sehen“ hat die Gruppe; die
   Anmeldung selbst ist nicht ausprobiert.
+
+## Versionshinweise 0.4.1 (2026-12-27)
+
+Beauftragt vom Inhaber am 2026-12-27 („Ja, behebe den Fehler als Raid-Anmeldung 0.4.1“).
+
+- **Terminseite während der Deinstallation (K18).** Die Prüfung, ob ein Raid seit mehr als 90 Tagen beendet ist (F7, neu in
+  0.4.0), lief in `renderRoster()` außerhalb der Absicherung aus 0.3.0. Traf ein Abruf genau den Moment, in dem Klassen oder
+  Tabellen schon gelöscht waren, endete er mit HTTP 500. Jetzt läuft sie innerhalb: Die Seite erscheint ohne Raid-Angaben,
+  der Fehler steht im Protokoll. Im normalen Betrieb ändert sich nichts.
+- Gefunden im Prüflauf 52161482124 (Gruppe `raids-install`: 1 von 540 Abrufen, „Class RaidRoster not found“). In neun
+  ausgewerteten früheren Läufen derselben Gruppe trat es nicht auf.
+- Paket 53 023 Byte, SHA-256 `4f68b32bce73463bab2e1ae1017d91395919cf87dc98c06842ca44f90a17e115`.
+- Tests: `tests/raids/signup-store-test.php` prüft jetzt in einem eigenen Prozess, dass bei fehlender Klasse und bei fehlender
+  Tabelle nichts ausgegeben wird, sowie den Hinweis für abgelaufene Raids (26 Prüfungen, vorher 22). Gegenprobe mit dem
+  Handler aus 0.4.0: genau die zwei neuen Fehlerfälle rot.
+- Lokale Gruppen mit 0.4.1 (Update von 0.4.0, `step=success`, 0 Seitenfehler), alle grün: `raids`, `raids-leadership` (47),
+  `raids-store` (26), `raids-install` (Fehlerseiten: 0), `privacy` (31).
+- Prüflauf 52166433015 zu `76bf59b` grün: 28 von 28 Gruppen, Prüfsumme gleich.
+
+### 0.4.1 auf der Testinstanz (2026-12-27)
+
+Freigabe des Inhabers: „Ja, installiere Raid-Anmeldung 0.4.1 auf der Testinstanz.“ Konto `claude_test`, `LO_POST_GAP_MS=20000`, Zeiten in UTC.
+
+| Zeit | Schritt | Ergebnis |
+|---|---|---|
+| 20:43:39–20:44:00 | vorher, nur lesend | Raids 0.4.0 (Paket 21), 3 Vorlagen, Fehlerprotokoll leer |
+| 20:44:06–20:46:15 | Raids 0.4.0 → 0.4.1 | `step=success`, 0 Seitenfehler |
+| bis 20:46:40 | Nachkontrolle, nur lesend | 3 Vorlagen; je 5 Seiten (Start, Mitglieder, 3 Kalenderseiten) als Administrator 1440 und 390 px und Gast 360 px ohne Überbreite und Skriptfehler, gleiche Antworten wie vorher (Gast 403 auf „Termin-Teilnahme“); Fehlerprotokoll leer |
+
+**Nicht geprüft am echten Kalender:** die Terminseite mit Raid-Roster, denn dort gibt es derzeit keinen Termin. Lokal mit dem Kalender-Stub geprüft.
 
 ## Versionshinweise 0.4.0 (2026-12-26)
 

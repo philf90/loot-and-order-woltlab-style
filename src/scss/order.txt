@@ -22,6 +22,8 @@ _pages.scss
 _boxes.scss
 _gamification.scss
 _slideshow.scss
+_guild-photo.scss
+_armory.scss
 _accessibility.scss
 _cards.scss
 _media.scss
