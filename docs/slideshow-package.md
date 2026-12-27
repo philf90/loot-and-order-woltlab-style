@@ -5,7 +5,7 @@ soll „die neuesten Artikel und News beinhalten“ und die Box „Neu bei Loot 
 Artikel und News automatisch übernimmt: „ja“. Grund: „Teaser Slideshow Pro“ (Darkwood.Design, 6.2.2) kennt nur von Hand angelegte
 Slides. Quelle `packages/slideshow/`, Build `scripts/build-slideshow.sh`, Ausgabe `dist/slideshow/`.
 
-Stand: **0.1.0 gebaut und lokal getestet (2026-12-27), noch auf keiner Website installiert.**
+Stand: **0.1.0 gebaut, lokal getestet und am 2026-12-27 auf der Testinstanz installiert.** Abnahme, Veröffentlichung und Zielseite offen.
 
 ## Was das Paket tut
 
@@ -50,8 +50,19 @@ Stand: **0.1.0 gebaut und lokal getestet (2026-12-27), noch auf keiner Website i
 | `install-window.sh` (CI `slideshow-install`): Abrufe während Deinstallation und Installation | zweimal ohne Fehler |
 | PHPStan | 0 Fehler |
 
-Die CI nutzt den Ersatz `tests/slideshow/stub-slideshow/`, weil das Plugin kommerziell ist. **Offen:** Anzeige mit echtem Plugin
-(Skript, Stylesheet) auf der Testinstanz. Vom Plugin bleiben: kein Pausenknopf, Auswahlbalken ohne Beschriftung für Screenreader.
+Die CI nutzt den Ersatz `tests/slideshow/stub-slideshow/`, weil das Plugin kommerziell ist. Vom Plugin bleiben: kein Pausenknopf, Auswahlbalken ohne Beschriftung für Screenreader.
+
+## 0.1.0 auf der Testinstanz (2026-12-27)
+
+Freigabe des Inhabers: „Ja“ auf die Frage nach Installation und Abschalten der Box „Teaser Slideshow Pro“.
+
+- **Installation (13:50:49–13:53 UTC):** Konto `claude_test`, POST-Abstand 20 s, `step=success`, Paket 25, keine Seitenfehler.
+- **Umstieg:** neue Box als Gast und als `claude_test` mit fünf Slides gesehen, danach Box 40 „Teaser Slideshow Pro“ deaktiviert
+  (13:53:48). Slider 1 mit den vier Slides ist noch vorhanden, wird aber nicht angezeigt.
+- **Anzeige mit echtem Plugin:** Schlafsack, Hyjalgipfel, Tiefengrabhügel, Onyxias Hort und „Willkommen …“ (ohne Artikelbild, mit
+  Titelbild des Stils). `check-slideshow-blog.cjs`: 12 Breiten, 471 Prüfungen, 0 Fehler. Selbsttätiger Wechsel bei 390 und 1440 px
+  läuft. Nur Chromium.
+- **Nicht auf der Testinstanz geprüft:** ein neu angelegter Artikel (nur lokal, `articles-test.php`).
 
 ## Versionshinweise 0.1.0 (2026-12-27)
 
