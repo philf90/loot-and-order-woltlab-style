@@ -5,7 +5,7 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.27.1 (Talentbäume mittig) gebaut und lokal getestet (2026-12-27), nicht installiert, nicht veröffentlicht.** Davor: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
+Stand: **0.27.1 (Talentbäume mittig) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
 und auf der Testinstanz installiert (Abschnitt „0.27.0 auf der Testinstanz“); nicht veröffentlicht.** Davor: **0.26.1 (Battle.net-Logo auf dem Knopf unter „Meine Charaktere“) gebaut und lokal getestet (2026-12-26).** Davor:
 **0.26.0 (Code aufgeteilt, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt „Versionshinweise
 0.26.0“).** Davor: **0.25.0 (Berufs-Symbole, Höchststufe hervorgehoben) lokal getestet und auf der Testinstanz installiert (2026-12-26; Abschnitt
@@ -171,6 +171,20 @@ ihre Bäume, das Gildenfoto zeigt 7 Figuren. 24 Seitenaufrufe ohne Befund, Fehle
 
 **Sichtung durch den Inhaber (iPhone, Safari):** Gildenfoto und Talente sind da; zwei Punkte: Der Talentbaum steht links statt mittig, und
 der Armory-Seite fehlt das Pergament. Behoben in Roster 0.27.1 und Stil 1.1.7.
+
+### 0.27.1 und Stil 1.1.7 auf der Testinstanz (2026-12-27)
+
+Freigabe des Inhabers: „Ja“ (Roster 0.27.1, danach Stil 1.1.7, sobald der Prüflauf grün ist). Prüflauf 52152663233 zu `8d74869` grün,
+Prüfsummen gleich. Konto `claude_test`, POST-Abstand 20 s, Zeiten in UTC.
+
+| Zeit | Schritt | Ergebnis |
+|---|---|---|
+| 18:52:29–18:54:42 | Roster 0.27.0 → 0.27.1 (Paket 18) | `step=success`, 0 Seitenfehler |
+| 18:54:42–18:56:52 | Stil 1.1.6 → 1.1.7 (Paket 14) | `step=success`, 0 Seitenfehler |
+| 18:57 | Nachkontrolle, nur lesend | 33 Seitenaufrufe (Administrator 1440 und 390 px, Gast 360 px): 200, keine Überbreite, keine defekten Bilder, keine Skriptfehler; auf allen 7 Armory-Seiten 4 von 4 Flächen auf Pergament, Bäume mittig (0 px Versatz); Fehlerprotokoll leer |
+
+Talentsymbole um 18:57: noch 331 offen, bei 2 von 7 Charakteren alle da. Zwischen den Läufen um 18:17 und 18:45 UTC lagen 28 statt 15 Minuten; die
+14 Läufe dauern dort also länger als die gerechneten 3½ Stunden.
 
 ## Etappe 9 auf der Zielseite (2026-12-26)
 

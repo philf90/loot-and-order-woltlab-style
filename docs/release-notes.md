@@ -2,7 +2,7 @@
 
 ## 1.1.7 (2026-12-27) – Armory auf Pergament
 
-Stand: gebaut und lokal getestet, nicht installiert, nicht veröffentlicht. Anlass: Sichtung des Inhabers auf der Testinstanz („die Pergament
+Stand: gebaut, lokal getestet und am 2026-12-27 auf der Testinstanz installiert (Paket 14, 1.1.6 → 1.1.7, `step=success`), nicht veröffentlicht. Anlass: Sichtung des Inhabers auf der Testinstanz („die Pergament
 Anteile komplett fehlen“).
 
 - **Armory-Seite** (`src/scss/_armory.scss`, neu): Ausrüstung, Werte, Talente und Berufe im Metallrahmen auf Pergament, Überschriften als
