@@ -136,6 +136,7 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Release: style 1.1.8, roster 0.27.2, raids 0.4.1 — 2026-12-27, PR #84 (approved "Ja, PR öffnen und bei grüner CI mergen"), archives identical to the test instance
   - [x] Target site (approved "Ja, Satz ändern und danach alle drei Pakete installieren"): privacy policy sentence updated (de/en), roster 0.27.2, style 1.1.8, raids 0.4.1 installed 2026-12-27, 42 page views without findings
   - [ ] Target site: guild photo and talent trees visible after the next armory refresh (0 at 21:05 UTC)
+- [ ] Roster 0.28.0: guild-internal page "Gildenhalle" with shared quests, storing of dungeon boss kills — plan drafted 2026-12-27 (`docs/roster-0.28.0-plan.md`), **awaiting approval**, nothing built
 
 - [x] Style 1.1.5: slideshow button always 12 px below the text up to 768 px (owner feedback 2026-12-27 with two iPhone screenshots)
   - [x] Build, 215 contrast pairs/0, read-only preview with the compiled CSS (12 widths, 470 checks, 0 failures; Chromium only) — **tested** (`docs/release-notes.md` 1.1.5)
