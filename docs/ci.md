@@ -100,7 +100,7 @@ Freigabe des Inhabers: F2 (die CI darf ein vollständiges WoltLab von `assets.wo
 | `guild-hall` | `tests/roster/guild-hall-test.php` | 90 |
 | `guild-hall-browser` | `tests/roster/guild-hall-local.cjs` | 538 im Browser, mit axe-core und Kontrastmessung |
 | `market-refresh` | `tests/roster/market-refresh-test.php` | 68 |
-| `workbench-browser` | `tests/roster/workbench-local.cjs` | 246 im Browser, mit axe-core und Kontrastmessung |
+| `workbench-browser` | `tests/roster/workbench-local.cjs` | 358 im Browser, mit axe-core und Kontrastmessung |
 | `battlenet-link` | `tests/roster/battlenet-link-test.php`, `battlenet-link-local.cjs` | 15, 15 im Browser |
 | `application-store` | `tests/applications/application-store-test.php`, `application-login-test.php` | 65, 39 |
 | `applications` | `tests/applications/e2e-local.cjs` (mit `e2e-helper.php`) | 42 im Browser |
