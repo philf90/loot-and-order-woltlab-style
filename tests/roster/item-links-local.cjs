@@ -227,6 +227,13 @@ const DIALOG = 'dialog[open]';
   await page.keyboard.press('Escape');
   await page.waitForSelector(DIALOG, { state: 'detached' });
   check('gemerkt für den Hintergrundabruf', sql("SELECT COUNT(*) FROM wcf1_message_embedded_object o JOIN wcf1_object_type t ON t.objectTypeID = o.messageObjectTypeID WHERE t.objectType = 'com.woltlab.wcf.comment' AND o.embeddedObjectID = 901") !== '0');
+  // Nach dem Absenden rollt der Core zum neuen Kommentar, und beim Scrollen schließt er offene Menüs (Ui/Dropdown/Simple). Auf langsamen
+  // Rechnern überschneidet sich das; deshalb erst warten, bis die Seite 300 ms ruht.
+  await comment.locator('.dropdownToggle').first().evaluate((e) => new Promise((resolve) => {
+    let timer = setTimeout(resolve, 300);
+    addEventListener('scroll', () => { clearTimeout(timer); timer = setTimeout(resolve, 300); });
+    e.scrollIntoView({ block: 'center' });
+  }));
   await comment.locator('.dropdownToggle').first().click();
   await page.locator('.comment__option--edit:visible').click();
   await page.waitForSelector('.comment .ck-editor__editable, woltlab-core-comment .ck-editor__editable');
