@@ -41,6 +41,7 @@ dieses Dokument hält Entscheidungen, Befunde und Abweichungen fest.
   `…/items/icons` und `…/items/{id}/prepare`.
 - **Tooltip:** `js/lootandorder/itemTooltip.js` ersetzt das Skript in `__lootAndOrderRecipeTooltipScript` (Werkbank, Rezepte). Maus: Einblendung. Tippen, Klick und Tastatur: Dialog.
   Es lädt erst, wenn ein Gegenstand auf der Seite steht.
+- **Deinstallation:** `ItemUninstallGuard` meldet BBCode, eingebettete Objekte und Einbindungen ab, bevor der Core etwas löscht. In Beiträgen bleibt das Kürzel mit dem Namen.
 - **Farben:** Die Farben des Spiels sind auf Pergament teils unlesbar. Der Name mischt sie deshalb mit der Schriftfarbe (20 bis 45 % Spielfarbe).
 
 ## 4. Abweichungen vom Entwurf und Hinweise

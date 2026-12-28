@@ -1434,7 +1434,16 @@ Auftrag des Inhabers: „Plan freigegeben mit deinen Empfehlungen, baue Roster 0
 - **Datenbank:** neue Tabelle `wcf1_lootandorder_item`. Keine personenbezogenen Daten.
 - **Farbanteile der Namen** (Spielfarbe in der Schriftfarbe): schlecht 25, ungewöhnlich 30, selten 45, episch 45, legendär 30, Artefakt 20, Erbstück 30 %. Kleinster gemessener Kontrast im
   Beitrag 4,61 (Stil „Loot & Order“) und 5,65 (Core-Stil).
-- **Testlauf auf einer Neuinstallation läuft noch.**
+- **Geprüft (lokal, WoltLab 6.2.9):** alle 35 Integrationsgruppen grün auf einer Neuinstallation mit genau diesem Archiv, PHPStan und Lint ohne Befund. Neu: `item-refresh-test.php` 46
+  Prüfungen, `item-links-local.cjs` 99 (beide Stile, 390, 768, 1024, 1440 und 1920 px, Tastatur, axe, Kontrast, Vorschau, Kommentar absenden und bearbeiten, Rechte, falsche
+  Eingaben, eingeschleustes HTML) und `uninstall-local.sh`.
+- **Echte Daten** auf der lokalen Instanz (28.12.): Verzeichnis nach 38 Abrufen in drei Läufen. 69 Gegenstände aus echter Ausrüstung in einem Artikel: 46 mit Werten aus Forever, 22 aus der
+  Armory, einer ohne Werte. Werte aus Forever gegen die Rohdaten der getragenen Stücke: 45 von 45 gleich.
+- **Update 0.31.0 → 0.31.1 → 0.32.0** (808 Abrufe während der beiden Updates): keine Fehlerseite.
+- **Beim Testen gefunden und behoben:** Während der Deinstallation antwortete kurz jede Seite mit 500, weil der Core Tabelle, Vorlagen und Klassen vor den Einbindungen löscht
+  (`ItemUninstallGuard`). In der Vorschau lag die Einblendung hinter dem Dialog. Bei wenig Platz ragte sie oben aus dem Fenster.
+- **Nicht geprüft:** Forum und Konversationen (lokal nicht installiert), Safari und Firefox.
+- Paket 379 119 Byte, SHA-256 `78057c18238ccf4f98708d476b5cb3387d4fe7f28573c3fe163d4e55caa3f6c1`.
 
 ## Versionshinweise 0.31.1 (2026-12-28)
 
