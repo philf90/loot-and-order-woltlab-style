@@ -216,6 +216,11 @@ Eingefügt vor „Charakterdaten, die wir 30 Tage lang …“: „Offene Quests 
 Die Anzeige der Quests können Sie unter „Meine Charaktere“ abschalten. Öffentlich nennen wir nur die Anzahl gemeinsamer Quests.“ Englisch sinngemäß.
 
 Erste Daten um 08:18: 28 offene Quests, 2 gemeinsam, 2 unter „Mitstreiter gesucht“, 1 Sieg; noch nicht alle Charaktere abgerufen, noch keine deutschen Titel.
+
+Nachkontrolle um 10:20, nur lesend: 112 von 112 offenen Quests mit Angaben in der Forensprache, 10 gemeinsame Quests in 5 Gebieten, 11 unter „Mitstreiter
+gesucht“, 18 Einträge in der Box „Dungeon-Siege“, „Mehr anzeigen“ und Einklappen bei 1440 und 390 px in Ordnung, Gildenhalle als Gast 403, Rechte
+unverändert, Fehlerprotokoll nur der bekannte Eintrag vom 24.12. Hintergrundabrufe laufen nur bei Besuch der Seite (Core); ohne Besucher altern die Daten
+über 45 Minuten hinaus, bis der nächste Aufruf sie anstößt.
 Mit einem Konto aus „Gildenmitglied“ ist die Seite dort nicht aufgerufen worden.
 
 ### 0.28.1 auf der Testinstanz (2026-12-28)
