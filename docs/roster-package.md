@@ -196,7 +196,8 @@ Freigabe des Inhabers: „Datenschutztext einfügen und Roster 0.29.1 auf lootan
 | 12:02:12 | Datenschutzerklärung (Seite 51), Battle.net-Abschnitt, deutsch und englisch | gespeichert; als Gast je einmal sichtbar; übriger Text, 23 Links, 45 Überschriften und 19 andere Felder unverändert |
 | 12:02:29–12:06:00 | Roster 0.28.1 → 0.29.1 (Paket 13) | `step=success`, 0 Seitenfehler |
 | 12:07 | Nachkontrolle, nur lesend | alle Seiten 200 bei 1440 und 390 px, Gast 403 auf allen vier Reitern, keine Skriptfehler, keine Überbreite; Chronik 14 Endgegner; Rechte unverändert (7, 6, 5, 4 Ja; 1, 2, 3 Nein); Fehlerprotokoll nur der bekannte Eintrag vom 24.12. |
-| 12:16 | erster Armory-Lauf nach dem Update | 3 von 8 Charakteren fällig und aktualisiert, die Ruhmeshalle zeigt ihre Werte; die übrigen 5 (Stand 11:50) sind ab dem Lauf um 12:45 fällig |
+| 12:16 | erster Armory-Lauf nach dem Update | 3 von 8 Charakteren fällig und aktualisiert, die Ruhmeshalle zeigt ihre Werte; die übrigen 5 (Stand 11:50) waren noch nicht 45 Minuten alt |
+| 12:47 | Kontrolle nach dem nächsten Lauf | alle acht Summen und sieben Bestwerte gleich denen der Testinstanz (15.454 Kreaturen, 1.395 Quests, 25 Dungeons, 276 Flugrouten, 105 Fische, 148 Getränke, 91 Heiltränke, 86 Tode), Fehlerprotokoll unverändert |
 
 Eingefügt nach „Öffentlich nennen wir nur die Anzahl gemeinsamer Quests.“: der Vorschlag aus `docs/roster-0.29.0-plan.md` §6, wörtlich; englisch sinngemäß.
 
