@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Box „Main-Charakter“ in der Profil-Sidebar; Daten aus LootAndOrderUserPageMainCharacterListener (0.4.0). Knopf „Mit Battle.net anmelden“ auf Anmelde- und Registrierungsseite (0.16.0) -->
+<!-- Box „Main-Charakter“ in der Profil-Sidebar; Daten aus LootAndOrderUserPageMainCharacterListener (0.4.0). Knopf „Mit Battle.net anmelden“ auf Anmelde- und Registrierungsseite (0.16.0). Gegenstandslinks (0.32.0) -->
 <data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/templateListener.xsd">
 	<import>
 		<templatelistener name="lootAndOrderUserSidebarMainCharacter">
@@ -19,6 +19,25 @@
 			<templatename>register</templatename>
 			<eventname>generalFields</eventname>
 			<templatecode><![CDATA[{include file='__lootAndOrderBattleNetRegisterPasswordStub'}]]></templatecode>
+		</templatelistener>
+		<!-- Gegenstände in Beiträgen und ihr Knopf im Editor (ab 0.32.0) -->
+		<templatelistener name="lootAndOrderItemTooltip">
+			<environment>user</environment>
+			<templatename>headIncludeJavaScript</templatename>
+			<eventname>javascriptInclude</eventname>
+			<templatecode><![CDATA[{include file='__lootAndOrderItemTooltipScript'}]]></templatecode>
+		</templatelistener>
+		<templatelistener name="lootAndOrderItemPicker">
+			<environment>user</environment>
+			<templatename>shared_wysiwyg</templatename>
+			<eventname>wysiwyg</eventname>
+			<templatecode><![CDATA[{include file='shared_lootAndOrderItemPickerScript'}]]></templatecode>
+		</templatelistener>
+		<templatelistener name="lootAndOrderItemPickerAcp">
+			<environment>admin</environment>
+			<templatename>shared_wysiwyg</templatename>
+			<eventname>wysiwyg</eventname>
+			<templatecode><![CDATA[{include file='shared_lootAndOrderItemPickerScript'}]]></templatecode>
 		</templatelistener>
 	</import>
 </data>

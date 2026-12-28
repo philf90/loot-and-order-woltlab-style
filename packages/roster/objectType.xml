@@ -10,6 +10,16 @@
 			<classname>wcf\system\user\notification\object\type\LootAndOrderBattleNetAccountUserNotificationObjectType</classname>
 			<category>de.pf90.lootandorder.roster</category>
 		</type>
+		<!-- Gegenstände in Beiträgen (ab 0.32.0, bbcode.xml) und Grenze für das Laden ihrer Werte aus dem Editor -->
+		<type>
+			<name>de.pf90.lootandorder.roster.item</name>
+			<definitionname>com.woltlab.wcf.message.embeddedObject</definitionname>
+			<classname>wcf\system\message\embedded\object\LootAndOrderItemMessageEmbeddedObjectHandler</classname>
+		</type>
+		<type>
+			<name>de.pf90.lootandorder.roster.itemDetails</name>
+			<definitionname>com.woltlab.wcf.floodControl</definitionname>
+		</type>
 		<type>
 			<name>de.pf90.lootandorder.roster.levelUps</name>
 			<definitionname>com.woltlab.wcf.boxController</definitionname>

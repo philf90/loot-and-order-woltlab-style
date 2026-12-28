@@ -38,6 +38,8 @@
  *   „Marktpreise“, ab 0.31.0 für alle angebotenen Gegenstände (MarketRefresh, MarketItemNames), nur der letzte Stand, keine
  *   Personendaten.
  * - lootandorder_recipe_value (ab 0.30.0): daraus berechnete Werte je Rezept für die Werkbank.
+ * - lootandorder_item (ab 0.32.0): Verzeichnis der Gegenstände (Spieldaten, keine Personendaten) für die Links in Beiträgen, mit den Werten
+ *   der verlinkten (ItemDirectory, ItemDetails, ItemRefresh); bleibt bestehen.
  *
  * Wird bei Installation und Update ausgeführt (idempotent, DatabaseTableChangeProcessor); die Tabellen entfernt der
  * Core bei der Deinstallation über das SQL-Log des Pakets.
@@ -702,6 +704,45 @@ return [
             NotNullInt10DatabaseTableColumn::create('lastSeen')
                 ->defaultValue(0),
             NotNullInt10DatabaseTableColumn::create('lastNameFetch')
+                ->defaultValue(0),
+            NotNullInt10DatabaseTableColumn::create('lastIconAttempt')
+                ->defaultValue(0),
+        ])
+        ->indices([
+            DatabaseTablePrimaryIndex::create()
+                ->columns(['itemID']),
+        ]),
+
+    DatabaseTable::create('wcf1_lootandorder_item')
+        ->columns([
+            NotNullInt10DatabaseTableColumn::create('itemID'),
+            // Sprache wie die Rezepte
+            NotNullVarchar191DatabaseTableColumn::create('name')
+                ->defaultValue(''),
+            // ArmoryData::QUALITIES; leer = unbekannt
+            VarcharDatabaseTableColumn::create('quality')
+                ->length(20)
+                ->notNull()
+                ->defaultValue(''),
+            // ItemDirectory::SOURCE_*
+            VarcharDatabaseTableColumn::create('source')
+                ->length(10)
+                ->notNull()
+                ->defaultValue(''),
+            // ArmoryData::tooltip() als JSON; NULL = Werte (noch) nicht bekannt
+            MediumtextDatabaseTableColumn::create('tooltip'),
+            // Herkunft des Tooltips: SOURCE_FOREVER, SOURCE_ARMORY oder leer
+            VarcharDatabaseTableColumn::create('tooltipSource')
+                ->length(10)
+                ->notNull()
+                ->defaultValue(''),
+            // Stand des Verzeichnisses, in dem der Gegenstand zuletzt vorkam
+            NotNullInt10DatabaseTableColumn::create('lastSeen')
+                ->defaultValue(0),
+            // Werte zuletzt mit Ergebnis (auch „unbekannt“) bzw. überhaupt abgefragt
+            NotNullInt10DatabaseTableColumn::create('lastFetch')
+                ->defaultValue(0),
+            NotNullInt10DatabaseTableColumn::create('lastAttempt')
                 ->defaultValue(0),
             NotNullInt10DatabaseTableColumn::create('lastIconAttempt')
                 ->defaultValue(0),

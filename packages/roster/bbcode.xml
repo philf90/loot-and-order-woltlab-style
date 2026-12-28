@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Gegenstandslinks (ab 0.32.0, docs/roster-0.32.0-plan.md): [item=2840]Kupferbarren[/item], Klasse LootAndOrderItemBBCode. Den Knopf
+     fängt shared_lootAndOrderItemPickerScript ab und öffnet die Suche. -->
+<data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/bbcode.xsd">
+	<import>
+		<bbcode name="item">
+			<classname>wcf\system\bbcode\LootAndOrderItemBBCode</classname>
+			<wysiwygicon>shield-halved</wysiwygicon>
+			<buttonlabel>wcf.lootandorder.item.insert</buttonlabel>
+			<attributes>
+				<attribute name="0">
+					<required>1</required>
+					<validationpattern>^[1-9]\d{0,8}$</validationpattern>
+				</attribute>
+			</attributes>
+		</bbcode>
+	</import>
+</data>

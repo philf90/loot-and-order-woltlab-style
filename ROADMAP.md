@@ -155,19 +155,24 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Accepted by the owner 2026-12-28 ("Abgenommen, PR öffnen und bei grüner CI mergen")
   - [x] Released 2026-12-28 (PR #89, tag `roster-v0.29.2`)
   - [x] Target site 2026-12-28
-- [ ] Roster 0.30.0 with style 1.1.9: workbench with auction prices, boxes for market prices and game status — plan (`docs/roster-0.30.0-plan.md`) approved 2026-12-28 ("Plan freigegeben mit deinen Empfehlungen, Auktionshaus 114 stimmt")
+- [x] Roster 0.30.0 with style 1.1.9: workbench with auction prices, boxes for market prices and game status — plan (`docs/roster-0.30.0-plan.md`) approved 2026-12-28 ("Plan freigegeben mit deinen Empfehlungen, Auktionshaus 114 stimmt")
   - [x] Built and tested locally 2026-12-28 (`docs/roster-package.md` "Versionshinweise 0.30.0", `docs/release-notes.md` 1.1.9)
   - [x] Installed on the test instance 2026-12-28 (approved "Ja"), first price refresh and values verified
   - [x] Accepted by the owner 2026-12-28 ("Abgenommen, PR öffnen und bei grüner CI mergen")
   - [x] Released 2026-12-28 (PR #92, tags `roster-v0.30.0` and `style-v1.1.9`), archives identical to the test instance
   - [x] Installed on the target site 2026-12-28 (approved "Ja"), first price refresh and values verified
-- [ ] Roster 0.31.0: search the whole auction house on the workbench, price notice above the list (`docs/roster-0.31.0-plan.md`, approved 2026-12-28 "Ja")
+- [x] Roster 0.31.0: search the whole auction house on the workbench, price notice above the list (`docs/roster-0.31.0-plan.md`, approved 2026-12-28 "Ja")
   - [x] Built and tested locally 2026-12-28 (`docs/roster-package.md` "Versionshinweise 0.31.0")
   - [x] Installed on the test instance 2026-12-28 (approved "Ja, installiere Roster 0.31.0 auf der Testinstanz"), first price refresh verified
   - [x] 0.31.1: wording fix found there, built and tested locally 2026-12-28
   - [x] Accepted by the owner 2026-12-28 ("Abgenommen, PR öffnen und bei grüner CI mergen"), PR #94 with 0.31.1
   - [x] Released 2026-12-28 (PR #94, tag `roster-v0.31.1`), archive identical to the tested one
   - [x] 0.31.1 installed on the target site 2026-12-28 (approved "Ja"), first price refresh verified
+- [ ] Roster 0.32.0: item links in posts with tooltip, editor button with search (`docs/roster-0.32.0-plan.md`, approved 2026-12-28 "Plan freigegeben mit deinen Empfehlungen, baue Roster 0.32.0")
+  - [x] Built and tested locally 2026-12-28 (`docs/roster-package.md` "Versionshinweise 0.32.0")
+  - [ ] Test instance, including forum and conversations
+  - [ ] Acceptance by the owner
+  - [ ] Existing four guides (own step, own approval)
 
 - [x] Style 1.1.5: slideshow button always 12 px below the text up to 768 px (owner feedback 2026-12-27 with two iPhone screenshots)
   - [x] Build, 215 contrast pairs/0, read-only preview with the compiled CSS (12 widths, 470 checks, 0 failures; Chromium only) — **tested** (`docs/release-notes.md` 1.1.5)

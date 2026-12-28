@@ -99,8 +99,9 @@ final class ArmoryImages
      * für alle in der Roster-Tabelle). Ab 0.22.0 hält ein fehlerhaftes Symbol die übrigen nicht auf: Alle gelieferten
      * werden gespeichert, erst danach wirft die Methode den Fehler.
      *
-     * @param array<string, array> $items
-     * @return array<string, array>
+     * @template TKey of array-key
+     * @param array<TKey, array> $items
+     * @return array<TKey, array>
      */
     public static function storeItemIcons(BlizzardApiClient $client, array $items, int $time): array
     {

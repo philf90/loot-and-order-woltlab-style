@@ -197,6 +197,28 @@
 
 <section class="section">
 	<header class="sectionHeader">
+		<h2 class="sectionTitle">{lang}wcf.acp.lootandorder.itemRefresh{/lang}</h2>
+		<p class="sectionDescription">{lang iconBatch=$itemBatch}wcf.acp.lootandorder.itemRefresh.description{/lang}</p>
+	</header>
+
+	<dl>
+		<dt>{lang}wcf.acp.lootandorder.guildSync.lastRun{/lang}</dt>
+		<dd>{if $itemRefresh === null}{lang}wcf.acp.lootandorder.guildSync.never{/lang}{else}{time time=$itemRefresh[time]} – {lang}wcf.acp.lootandorder.armoryRefresh.result.{$itemRefresh[result]}{/lang}{if $itemRefresh[message] !== ''} <small>({$itemRefresh[message]})</small>{/if}{/if}</dd>
+	</dl>
+	<dl>
+		<dt>{lang}wcf.acp.lootandorder.itemRefresh.directory{/lang}</dt>
+		<dd>
+			{lang itemCounts=$itemCounts}wcf.acp.lootandorder.itemRefresh.directory.value{/lang}{if $itemRefresh !== null && $itemRefresh[dataTime]}. {lang}wcf.acp.lootandorder.itemRefresh.directory.time{/lang} {time time=$itemRefresh[dataTime]}{/if}{if $itemRefresh !== null && $itemRefresh[walk] !== null} ({lang}wcf.acp.lootandorder.itemRefresh.directory.running{/lang}){/if}
+		</dd>
+	</dl>
+	<dl>
+		<dt>{lang}wcf.acp.lootandorder.itemRefresh.used{/lang}</dt>
+		<dd>{lang itemCounts=$itemCounts}wcf.acp.lootandorder.itemRefresh.used.value{/lang}</dd>
+	</dl>
+</section>
+
+<section class="section">
+	<header class="sectionHeader">
 		<h2 class="sectionTitle">{lang}wcf.acp.lootandorder.profileReport{/lang}</h2>
 		<p class="sectionDescription">{lang}wcf.acp.lootandorder.profileReport.description{/lang}</p>
 	</header>

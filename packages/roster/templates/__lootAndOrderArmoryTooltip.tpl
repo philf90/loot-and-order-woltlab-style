@@ -1,4 +1,5 @@
-{* Item-Tooltip wie im Spiel (Roster 0.8.0, nach HA-WOW `_tooltip()`); erwartet $slot aus LootAndOrderCharacterPage *}
+{* Item-Tooltip wie im Spiel (Roster 0.8.0, nach HA-WOW `_tooltip()`); erwartet $slot aus LootAndOrderCharacterPage; ab 0.32.0
+   mit `note`, einem Hinweis statt der Werte (Item::getTooltipSlot()) *}
 {assign var=tip value=$slot[item][tooltip]}
 <div class="lootAndOrderArmoryTooltip">
 	<div class="lootAndOrderArmoryTooltip__head">
@@ -38,6 +39,8 @@
 			{foreach from=$tip[set][effects] item=effect}<li class="{if $effect[active]}lootAndOrderArmoryTooltip__bonus{else}lootAndOrderArmoryTooltip__dimmed{/if}">{$effect[text]}</li>{/foreach}
 		</ul>
 	{/if}
+
+	{if $slot[note]|isset}<p class="lootAndOrderArmoryTooltip__note">{$slot[note]}</p>{/if}
 
 	{if $tip[description]|isset}<p class="lootAndOrderArmoryTooltip__description">„{$tip[description]}“</p>{/if}
 

@@ -375,3 +375,15 @@ Namespace `dynamic-forever-eu`, `locale=de_DE`. Zahlen und Folgerungen: `docs/ro
 - **`static-forever-eu` kennt nicht alle Gegenstände:** 3.125 von 7.459 angebotenen fehlen (Einzelabruf 404), vor allem Rüstungen und Waffen. `static-classic1x-eu` nennt
   2.859 davon, 266 keiner. `media/item/{id}` in `static-forever-eu` liefert trotzdem das Symbol (20 von 20).
 - **Die API nennt keine Händler.** `purchase_price` am Gegenstand steht auch bei Waren, die kein Händler führt.
+
+## 14. Verzeichnis aller Gegenstände (2026-12-28, Roster 0.32.0)
+
+- **Alle Gegenstände der Reihe nach:** `GET /data/wow/search/item?namespace=…&orderby=id&_pageSize=1000&id=(NACH,]` (Klammern und Komma kodiert), mit `NACH` = letzte gelesene Nummer. Eine leere
+  Liste ist das Ende. Eine obere Grenze geht als `(NACH,VOR)`. Eine Seite hat ausgepackt rund 1,9 MB.
+- **Umfang ohne namenlose Einträge und „Monster -“:** `static-forever-eu` 16.688, dazu 4.884 nur in `static-classic1x-eu` unter 190000. 38 Abrufe, drei Läufe mit rund 20, 22 und 6 Sekunden.
+- Ab Nummer 190000 kennt Classic nur Gegenstände der Saison (5.124).
+- **Namenssuche:** `name.de_DE=…` findet nur ganze Wörter.
+- **Werte:** `/data/wow/item/{id}` in Forever stimmt mit der getragenen Ausrüstung überein (45 von 45 Stücken), in Classic nur bei 11 von 28. Für viele getragene Stücke antwortet Forever mit
+  404; die Ausrüstung des Charakters enthält deren Werte trotzdem.
+- **Zufallszusatz:** Stücke wie „… des Adlers“ haben in der Ausrüstung eine `bonus_list`; Nummer und Name im Verzeichnis sind die des Grundgegenstands.
+- **Symbole:** `media/item/{id}` in Forever für alle 77 geprüften Stücke.

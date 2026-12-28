@@ -1,0 +1,130 @@
+/* Dialog „Gegenstand einfügen“ (ab Roster 0.32.0), geladen von itemPicker.js. Kein Teil des Stils, weil das ACP keine style/*.scss von
+   Paketen kompiliert. Farben wie in lootAndOrderArmory.scss: Qualität als Rand des Symbols, Name gemischt mit der Textfarbe. Gedämpfter
+   Text kräftiger als im Core, dessen Farbe im ACP nur 4,44:1 erreicht. */
+.lootAndOrderItemPicker {
+	display: grid;
+	gap: 10px;
+	width: min(620px, 100%);
+}
+
+.lootAndOrderItemPicker__label {
+	font-weight: 600;
+}
+
+.lootAndOrderItemPicker__input {
+	width: 100%;
+}
+
+.lootAndOrderItemPicker__status {
+	color: color-mix(in srgb, var(--wcfContentDimmedText) 70%, var(--wcfContentText));
+	font-size: 14px;
+}
+
+.lootAndOrderItemPicker__list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+
+	/* Platz für den Fokusrahmen der äußeren Einträge */
+	li + li {
+		border-top: 1px solid var(--wcfContentBorderInner);
+	}
+}
+
+.lootAndOrderItemPicker__item {
+	align-items: center;
+	background: none;
+	border: 0;
+	border-radius: 0;
+	color: var(--wcfContentText);
+	cursor: pointer;
+	display: flex;
+	font: inherit;
+	gap: 12px;
+	margin: 0;
+	padding: 9px 10px;
+	text-align: left;
+	width: 100%;
+
+	&:hover {
+		background-color: var(--wcfTabularBoxBackgroundActive);
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--wcfContentLinkActive);
+		outline-offset: -2px;
+	}
+}
+
+.lootAndOrderItemPicker__icon {
+	border: 2px solid var(--quality, var(--wcfContentBorder));
+	border-radius: 4px;
+	box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
+	flex: 0 0 auto;
+	height: 40px;
+	overflow: hidden;
+	width: 40px;
+
+	img {
+		display: block;
+		height: 36px;
+		width: 36px;
+	}
+}
+
+.lootAndOrderItemPicker__text {
+	display: grid;
+	gap: 1px;
+	min-width: 0;
+	overflow-wrap: anywhere;
+
+	small {
+		color: color-mix(in srgb, var(--wcfContentDimmedText) 70%, var(--wcfContentText));
+		font-size: 13px;
+	}
+}
+
+.lootAndOrderItemPicker__name {
+	color: color-mix(in srgb, var(--quality, currentColor) var(--share, 0%), currentColor);
+	font-weight: 600;
+}
+
+/* Farbe der Qualität und ihr Anteil am Namen, wie $lootAndOrderItemShares in lootAndOrderArmory.scss */
+.lootAndOrderItemPicker__item--poor {
+	--quality: #9d9d9d;
+	--share: 25%;
+}
+
+.lootAndOrderItemPicker__item--common {
+	--quality: #f2f5f8;
+}
+
+.lootAndOrderItemPicker__item--uncommon {
+	--quality: #1eff00;
+	--share: 30%;
+}
+
+.lootAndOrderItemPicker__item--rare {
+	--quality: #0070dd;
+	--share: 45%;
+}
+
+.lootAndOrderItemPicker__item--epic {
+	--quality: #a335ee;
+	--share: 45%;
+}
+
+.lootAndOrderItemPicker__item--legendary {
+	--quality: #ff8000;
+	--share: 30%;
+}
+
+.lootAndOrderItemPicker__item--artifact {
+	--quality: #e6cc80;
+	--share: 20%;
+}
+
+.lootAndOrderItemPicker__item--heirloom {
+	--quality: #00ccff;
+	--share: 30%;
+}

@@ -43,6 +43,12 @@
 			<description language="de">Lädt die Preise des Auktionshauses für die Rezepte der Gilde, nur wenn Blizzard neue Daten hat</description>
 			<expression>*/15 * * * *</expression>
 		</cronjob>
+		<cronjob name="de.pf90.lootandorder.roster.itemRefresh">
+			<classname>wcf\system\cronjob\LootAndOrderItemRefreshCronjob</classname>
+			<description>Refreshes the item directory once a week and loads values and icons of items linked in messages (at most 25 per run)</description>
+			<description language="de">Frischt einmal pro Woche das Verzeichnis der Gegenstände auf und lädt Werte und Symbole der in Beiträgen verlinkten Gegenstände (höchstens 25 je Lauf)</description>
+			<expression>*/15 * * * *</expression>
+		</cronjob>
 		<cronjob name="de.pf90.lootandorder.roster.rulesetStatus">
 			<classname>wcf\system\cronjob\LootAndOrderRulesetStatusCronjob</classname>
 			<description>Loads the game status of World of Warcraft: Forever</description>
