@@ -139,7 +139,7 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
 - [ ] Roster 0.28.0: guild-internal page "Gildenhalle" with shared quests, storing of dungeon boss kills — plan approved 2026-12-27 ("Plan freigegeben mit deinen Empfehlungen, baue Roster 0.28.0", `docs/roster-0.28.0-plan.md`)
   - [x] Built and tested locally 2026-12-27 (`docs/roster-package.md` "Versionshinweise 0.28.0")
   - [x] Installed on the test instance 2026-12-28, permission set for Gildenmitglied, Offizier, Moderatoren; 0.28.1 ("show more" buttons, own areas first) installed the same day
-  - [ ] Acceptance by the owner
+  - [x] 0.28.1 accepted by the owner 2026-12-28 ("Abgenommen, PR öffnen und bei grüner CI mergen")
   - [ ] Release, privacy policy sentence, target site, group permission `canViewGuildHall` (each needs its own approval)
 
 - [x] Style 1.1.5: slideshow button always 12 px below the text up to 768 px (owner feedback 2026-12-27 with two iPhone screenshots)
