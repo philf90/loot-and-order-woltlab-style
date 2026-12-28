@@ -385,7 +385,7 @@
 			<item name="wcf.lootandorder.workbench.priceFrom"><![CDATA[ab {unsafe:$price}]]></item>
 			<item name="wcf.lootandorder.workbench.variants"><![CDATA[Varianten ab {unsafe:$price} ({#$quantity} Stück)]]></item>
 			<item name="wcf.lootandorder.workbench.hits"><![CDATA[{if $count == 0}Kein Gegenstand mit „{$itemSearch}“ wird gerade angeboten.{else}{#$count} Treffer für „{$itemSearch}“.{/if}]]></item>
-			<item name="wcf.lootandorder.workbench.pending"><![CDATA[Die Suche ist noch unvollständig: Für {#$itemCounts[pending]} {if $itemCounts[pending] == 1}angebotenen Gegenstand fehlt{else}angebotene Gegenstände fehlen{/if} noch der Name. Er wird im Hintergrund geladen.]]></item>
+			<item name="wcf.lootandorder.workbench.pending"><![CDATA[Die Suche ist noch unvollständig: Für {#$itemCounts[pending]} {if $itemCounts[pending] == 1}angebotenen Gegenstand{else}angebotene Gegenstände{/if} fehlt noch der Name. Er wird im Hintergrund geladen.]]></item>
 			<item name="wcf.lootandorder.workbench.hint.worthwhile"><![CDATA[Rezepte, deren günstigstes Angebot über dem Material liegt, ab {#$minOffers} angebotenen Stücken. Preise ohne Gebühren.]]></item>
 			<item name="wcf.lootandorder.workbench.hint.all"><![CDATA[Günstigstes Angebot und Material für alle Rezepte der Gilde. Preise ohne Gebühren.]]></item>
 			<item name="wcf.lootandorder.workbench.hint.material"><![CDATA[Was die Rezepte der Gilde brauchen: günstigstes Angebot je Stück, ohne Gebühren.]]></item>

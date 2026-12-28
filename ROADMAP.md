@@ -163,7 +163,9 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Installed on the target site 2026-12-28 (approved "Ja"), first price refresh and values verified
 - [ ] Roster 0.31.0: search the whole auction house on the workbench, price notice above the list (`docs/roster-0.31.0-plan.md`, approved 2026-12-28 "Ja")
   - [x] Built and tested locally 2026-12-28 (`docs/roster-package.md` "Versionshinweise 0.31.0")
-  - [ ] Test instance, acceptance, release, target site
+  - [x] Installed on the test instance 2026-12-28 (approved "Ja, installiere Roster 0.31.0 auf der Testinstanz"), first price refresh verified
+  - [x] 0.31.1: wording fix found there, built and tested locally 2026-12-28
+  - [ ] Acceptance, release, target site
 
 - [x] Style 1.1.5: slideshow button always 12 px below the text up to 768 px (owner feedback 2026-12-27 with two iPhone screenshots)
   - [x] Build, 215 contrast pairs/0, read-only preview with the compiled CSS (12 widths, 470 checks, 0 failures; Chromium only) — **tested** (`docs/release-notes.md` 1.1.5)
