@@ -2,7 +2,7 @@
 
 ## 1.1.9 (2026-12-28) – Werkbank auf Pergament
 
-Stand: gebaut, lokal getestet und am 2026-12-28 auf der Testinstanz installiert (Paket 14, 15:22:23–15:24:37 UTC, `step=success`) und am selben Tag abgenommen. Gehört zu Roster 0.30.0 (`docs/roster-0.30.0-plan.md` §9); ohne dieses Paket wirkungslos.
+Stand: gebaut, lokal getestet und am 2026-12-28 auf der Testinstanz installiert (Paket 14, 15:22:23–15:24:37 UTC, `step=success`), am selben Tag abgenommen, veröffentlicht (PR #92, Tag `style-v1.1.9`) und auf der Zielseite installiert (Paket 9, 15:52:08–15:54:12 UTC, `step=success`). Gehört zu Roster 0.30.0 (`docs/roster-0.30.0-plan.md` §9); ohne dieses Paket wirkungslos.
 
 - **Werkbank der Gildenhalle** (`src/scss/_workbench.scss`, neu): jede Zeile ein Blatt Pergament mit roter Kante, bis 768 px als Karte. Kein neues Bild.
 - **Farben auf Pergament:** Gold, Silber, Kupfer, positive Differenz und Qualität der Gegenstände. Münzen und Grün sind dunkler als im Entwurf, weil sie
