@@ -189,7 +189,7 @@ Talentsymbole um 18:57: noch 331 offen, bei 2 von 7 Charakteren alle da. Zwische
 ### 0.31.1 auf der Zielseite (2026-12-28)
 
 Freigabe des Inhabers: „Ja“ auf „Soll ich Roster 0.31.1 auf der Zielseite lootandorder.de installieren?“. Installiert wurde das veröffentlichte Archiv `6bd512bc…` aus
-`releases/roster/0.31.1/`. Die Testinstanz blieb auf 0.31.0; der Unterschied ist ein Hinweistext.
+`releases/roster/0.31.1/`. Die Testinstanz hatte zu diesem Zeitpunkt 0.31.0; der Unterschied ist ein Hinweistext.
 
 | Zeit (UTC) | Schritt | Ergebnis |
 |---|---|---|
@@ -206,6 +206,8 @@ Freigabe des Inhabers: „Ja, installiere Roster 0.31.0 auf der Testinstanz“. 
 | 17:05:39–17:07:40 | Roster 0.30.0 → 0.31.0 (Paket 18) | `step=success`, 0 Seitenfehler |
 | 17:08 | Nachkontrolle, nur lesend: 36 Seitenaufrufe (Administrator und Gast, 1440 und 390 px) | keine Überbreite, keine defekten Bilder, keine Skriptfehler, Fehlerprotokoll leer; Gast: Werkbank mit allen Ansichten 403 |
 | 17:15:39 | erster Abruf über den Cronjob | erfolgreich, 7.483 Gegenstände in den Rohdaten, 5.983 noch ohne Namen; 62 von 62 angezeigten Zeilen gleich den Rohdaten |
+| 18:15:24 | fünfter Abruf | alle Namen geladen, 39 Treffer für „kupfer“; 89 von 89 angezeigten Zeilen passen zu den Rohdaten (ab einem Gold auf Silber gerundet) |
+| 18:23:53–18:25:34 | Roster 0.31.0 → 0.31.1, veröffentlichtes Archiv `6bd512bc…` („Installiere Roster 0.31.1 auch auf der Testinstanz“) | `step=success`, 0 Seitenfehler; Nachkontrolle mit 36 Seitenaufrufen ohne Befund |
 
 Bis zum ersten Abruf kennt die Suche nur die Gegenstände der Vorversion (hier 112), ohne darauf hinzuweisen; das dauert höchstens 15 Minuten, sofern die Cronjobs laufen.
 
