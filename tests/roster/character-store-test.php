@@ -262,8 +262,25 @@ try {
     $check(count($rows) === 1 && (int)$rows[0]['blizzardCharacterID'] === $c8['id'] && (int)$rows[0]['oldLevel'] === $c8['level'] && (int)$rows[0]['newLevel'] === $c8['level'] + 2 && (int)$rows[0]['time'] === 5500, 'level-ups: guild sync, two levels at once = one entry');
     GuildRosterSync::applyResponse($bumped, 'eu', 5600);
     $check(count($levelUps()) === 1, 'level-ups: same level again, no new entry');
-    GuildRosterSync::applyResponse($rosterResponse, 'eu', 5700);
-    $check(count($levelUps()) === 1 && (int)$col0($c8['id']) === $c8['level'], 'level-ups: lower level stored, no entry');
+    // ab 0.29.2: Eine ältere Gildenliste senkt die Stufe nicht (Blizzard erneuert sie nur in größeren Abständen); Rang und
+    // übrige Daten gelten weiter. Der nächste Aufstieg beginnt bei der wirklichen Stufe.
+    $status = GuildRosterSync::applyResponse($rosterResponse, 'eu', 5700, dataTime: 4000);
+    $check(count($levelUps()) === 1 && (int)$col0($c8['id']) === $c8['level'] + 2, 'level-ups: older guild list keeps the higher level, no entry');
+    $check($status['dataTime'] === 4000 && GuildRosterSync::getStatus()['dataTime'] === 4000, 'data time: stored with the status');
+    $next = $bumped;
+    foreach ($next['members'] as &$member) {
+        if ($member['character']['id'] === $c8['id']) {
+            $member['character']['level']++;
+            $member['rank'] = 5;
+        }
+    }
+    unset($member);
+    GuildRosterSync::applyResponse($next, 'eu', 5800, dataTime: 5750);
+    $rows = $levelUps();
+    $check(count($rows) === 2 && (int)$rows[1]['oldLevel'] === $c8['level'] + 2 && (int)$rows[1]['newLevel'] === $c8['level'] + 3, 'level-ups: next one starts at the real level');
+    $check($guildRank($c8['id']) === 5, 'sync: new rank taken over');
+    GuildRosterSync::applyResponse($rosterResponse, 'eu', 5900, dataTime: 5850);
+    $check($guildRank($c8['id']) === 3 && (int)$col0($c8['id']) === $c8['level'] + 3, 'sync: rank goes both ways, level only up');
 
     // c1 (ohne Besitzer) und c2 (Besitzer A) verlassen die Gilde: erstes Fehlen zählt nur
     $reduced = $rosterResponse;
@@ -271,13 +288,14 @@ try {
         $rosterResponse['members'],
         static fn (array $m): bool => !in_array($m['character']['id'], [$c1['id'], $c2['id']], true)
     ));
-    $status = GuildRosterSync::applyResponse($reduced, 'eu', 6000);
+    $status = GuildRosterSync::applyResponse($reduced, 'eu', 6000, dataTime: 5950);
     $check($status['members'] === 6 && $status['removed'] === 0, 'sync 2: 6 members, nobody removed yet');
     $check($guildRank($c1['id']) === 0 && $missing($c1['id']) === 1, 'sync 2: c1 still in guild, missing 1');
 
     // ein kaputter Abruf ändert nichts (zählt nicht als Fehlen)
     $status = GuildRosterSync::applyResponse(['members' => []], 'eu', 6500);
     $check($status['result'] === 'invalidResponse' && $status['lastSuccess'] === 6000, 'invalid response: status, lastSuccess kept');
+    $check($status['dataTime'] === 5950, 'invalid response: data time kept');
     $status = GuildRosterSync::applyResponse(['members' => [['character' => ['name' => 'x']]]], 'eu', 6600);
     $check($status['result'] === 'invalidResponse' && $missing($c1['id']) === 1, 'unreadable members: nothing counted');
 
@@ -290,7 +308,8 @@ try {
     $check($exists($c2['id']) && $guildRank($c2['id']) === null && (int)$owner($c2['id']) === $userA, 'sync 3: linked c2 kept, no rank');
 
     // Rückkehr: Rang wieder da, Fehlzähler zurückgesetzt
-    GuildRosterSync::applyResponse($rosterResponse, 'eu', 8000);
+    $status = GuildRosterSync::applyResponse($rosterResponse, 'eu', 8000);
+    $check($status['dataTime'] === 0, 'sync 4: no data time given = unknown');
     $check($guildRank($c2['id']) === 3 && $missing($c2['id']) === 0 && $exists($c1['id']), 'sync 4: members back, counters reset');
 
     // ACP-Zuordnung durch Offiziere (0.5.0): nur Gildenmitglieder ohne Battle.net-Nachweis

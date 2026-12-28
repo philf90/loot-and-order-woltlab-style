@@ -289,6 +289,24 @@ try {
         $storeToken(['token' => 'tok-valid', 'expires' => TIME_NOW + 3600, 'clientId' => $clientHash]);
         $profileUrl = 'https://us.api.blizzard.com/profile/wow/character/m01';
 
+        // Stand der Gildenliste bei Blizzard (ab 0.29.2): Header `Last-Modified`, unlesbar oder fehlend = null
+        $roster = static fn (array $headers): Response => new Response(200, $headers, '{"members":[]}');
+        $client = $makeClient([
+            $roster(['Last-Modified' => 'Sun, 27 Dec 2026 12:00:22 GMT']),
+            $roster([]),
+            $roster(['Last-Modified' => 'yesterday']),
+            $json(404, ['code' => 404]),
+        ], $history);
+        $times = [];
+        foreach ([1, 2, 3, 4] as $i) {
+            $lastModified = 99;
+            $body = $client->getGuildRoster('loot-and-order', $lastModified);
+            $times[] = [$body, $lastModified];
+        }
+        $check($times[0] === [['members' => []], 1798372822], 'last-modified: read as UTC timestamp');
+        $check($times[1] === [['members' => []], null] && $times[2] === [['members' => []], null], 'last-modified: missing or unreadable → null');
+        $check($times[3] === [null, null], 'last-modified: 404 → null');
+
         // 404 → null (unter Stufe 10, „Spieldaten teilen“ aus …), alle öffentlichen Abrufe
         $client = $makeClient(array_fill(0, 5, $json(404, ['code' => 404])), $history);
         $check($client->getCharacterProfile('m01') === null, '404: profile → null');

@@ -66,6 +66,9 @@
 			<item name="wcf.acp.lootandorder.guildSync.description"><![CDATA[Gleicht die Gildenzugehörigkeit stündlich mit dem Gilden-Roster der Blizzard-API ab, außerdem nach jeder Battle.net-Verknüpfung. Ein Charakter verliert die Zugehörigkeit erst, wenn er in zwei Abrufen mit mindestens sechs Stunden Abstand fehlt. Fehlt mehr als die Hälfte der Gilde, wird niemand entfernt.]]></item>
 			<item name="wcf.acp.lootandorder.guildSync.lastRun"><![CDATA[Letzter Abruf]]></item>
 			<item name="wcf.acp.lootandorder.guildSync.lastSuccess"><![CDATA[Letzter erfolgreicher Abgleich]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.dataTime"><![CDATA[Datenstand bei Blizzard]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.dataTime.unknown"><![CDATA[unbekannt]]></item>
+			<item name="wcf.acp.lootandorder.guildSync.dataTime.description"><![CDATA[Blizzard erneuert die Gildenliste nur in größeren Abständen (beobachtet: knapp 24 Stunden). Änderungen an Rang und Mitgliedschaft erscheinen erst danach, auch wenn du die Gilde von Hand abgleichst.]]></item>
 			<item name="wcf.acp.lootandorder.guildSync.never"><![CDATA[noch nie]]></item>
 			<item name="wcf.acp.lootandorder.guildRanks"><![CDATA[Ränge im Roster]]></item>
 			<item name="wcf.acp.lootandorder.guildRanks.item"><![CDATA[Rang {#$rank}: {$label} – {#$members} {if $members == 1}Mitglied{else}Mitglieder{/if}{if !$named} <small>(kein Name hinterlegt)</small>{/if}]]></item>
@@ -209,7 +212,8 @@
 			<item name="wcf.lootandorder.character.setMain.label"><![CDATA[{$name} als Main festlegen]]></item>
 			<item name="wcf.lootandorder.character.unsetMain"><![CDATA[Main entfernen]]></item>
 			<item name="wcf.lootandorder.character.unsetMain.label"><![CDATA[{$name} nicht mehr als Main führen]]></item>
-			<item name="wcf.lootandorder.roster.lastSync"><![CDATA[Stand: letzter Gildenabgleich]]></item>
+			<item name="wcf.lootandorder.roster.lastSync"><![CDATA[Letzter Gildenabgleich:]]></item>
+			<item name="wcf.lootandorder.roster.dataTime"><![CDATA[Datenstand bei Blizzard:]]></item>
 			<item name="wcf.lootandorder.roster.neverSynced"><![CDATA[Die Gilde wurde noch nicht abgeglichen.]]></item>
 			<item name="wcf.lootandorder.roster.description"><![CDATA[Alle Mitglieder der Gilde laut Battle.net. Ein Spieler steht nur bei Charakteren, die ein Mitglied hier im Forum mit seinem Battle.net-Konto verknüpft hat.]]></item>
 			<item name="wcf.lootandorder.roster.lastLogin.description"><![CDATA[„Zuletzt online“ ist der Zeitpunkt, zu dem Blizzard den Charakter zuletzt gespeichert hat (in der Regel beim Ausloggen), und wird bis zu etwa eine Stunde verzögert übernommen. Ob ein Charakter gerade spielt, gibt die Blizzard-API nicht preis.]]></item>

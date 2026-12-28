@@ -25,7 +25,10 @@ use wcf\system\WCF;
  *
  * `missing`, `pending` und `guild` im Status gibt es ab 0.21.0; ein älterer gespeicherter Status hat sie nicht.
  *
- * @method static array{time: int, result: string, members: int, removed: int, missing?: int, pending?: int, guild?: string, lastSuccess: int, message: string}|null getStatus()
+ * `dataTime` (ab 0.29.2): Stand der Daten bei Blizzard zum letzten erfolgreichen Abgleich, 0 = unbekannt. Blizzard erneuert die
+ * Gildenliste nur in größeren Abständen (beobachtet: knapp 24 Stunden); ein Abgleich vor einer Minute kann also Daten von gestern enthalten.
+ *
+ * @method static array{time: int, result: string, members: int, removed: int, missing?: int, pending?: int, guild?: string, lastSuccess: int, dataTime: int, message: string}|null getStatus()
  *
  * @license MIT
  */
@@ -55,7 +58,7 @@ final class GuildRosterSync
      *
      * @param bool $confirmShrink Administrator bestätigt, dass mehr als die Hälfte der Gilde ausgetreten ist
      * @return array{time: int, result: string, members: int, removed: int, missing: int, pending: int, guild: string,
-     *         lastSuccess: int, message: string}
+     *         lastSuccess: int, dataTime: int, message: string}
      */
     public static function run(?BlizzardApiClient $client = null, bool $confirmShrink = false): array
     {
@@ -69,7 +72,7 @@ final class GuildRosterSync
 
         $client ??= new BlizzardApiClient();
         try {
-            $roster = $client->getGuildRoster($slug);
+            $roster = $client->getGuildRoster($slug, $dataTime);
         } catch (BlizzardApiException $e) {
             return self::saveStatus(self::RESULT_ERROR, message: $e->getMessage());
         }
@@ -77,7 +80,7 @@ final class GuildRosterSync
             return self::saveStatus(self::RESULT_NOT_FOUND);
         }
 
-        $status = self::applyResponse($roster, BlizzardApiClient::getRegion(), \TIME_NOW, $slug, $confirmShrink);
+        $status = self::applyResponse($roster, BlizzardApiClient::getRegion(), \TIME_NOW, $slug, $confirmShrink, $dataTime);
         if ($status['result'] === self::RESULT_OK) {
             self::storeGameIcons($client, BlizzardApiClient::getRegion(), \TIME_NOW);
         }
@@ -124,13 +127,15 @@ final class GuildRosterSync
      *
      * @param ?string $guildSlug eingestellte Gilde; weicht sie von der des letzten erfolgreichen Abgleichs ab, hat ein
      *        Administrator die Gilde gewechselt, und die bisherigen Mitglieder zählen nicht als Schwund
+     * @param ?int $dataTime Stand der Daten bei Blizzard, null = unbekannt
      */
     public static function applyResponse(
         array $roster,
         string $region,
         int $time,
         ?string $guildSlug = null,
-        bool $confirmShrink = false
+        bool $confirmShrink = false,
+        ?int $dataTime = null
     ): array {
         $raw = $roster['members'] ?? null;
         $members = \is_array($raw) ? CharacterData::fromRoster($roster) : [];
@@ -155,7 +160,8 @@ final class GuildRosterSync
             $result['removed'],
             missing: $result['missing'],
             pending: $result['pending'],
-            guild: $guildSlug
+            guild: $guildSlug,
+            dataTime: $dataTime
         );
     }
 
@@ -167,6 +173,14 @@ final class GuildRosterSync
         return (self::getStatus()['lastSuccess'] ?? 0) > 0;
     }
 
+    /**
+     * Vor 0.29.2 gespeicherte Einträge kennen den Stand bei Blizzard nicht.
+     */
+    private static function getStatusDefaults(): array
+    {
+        return ['dataTime' => 0];
+    }
+
     private static function saveStatus(
         string $result,
         ?int $time = null,
@@ -175,7 +189,8 @@ final class GuildRosterSync
         string $message = '',
         int $missing = 0,
         int $pending = 0,
-        ?string $guild = null
+        ?string $guild = null,
+        ?int $dataTime = null
     ): array {
         $time ??= \TIME_NOW;
         $previous = self::getStatus();
@@ -188,6 +203,7 @@ final class GuildRosterSync
             'pending' => $pending,
             'guild' => $result === self::RESULT_OK && $guild !== null ? $guild : (string)($previous['guild'] ?? ''),
             'lastSuccess' => $result === self::RESULT_OK ? $time : (int)($previous['lastSuccess'] ?? 0),
+            'dataTime' => $result === self::RESULT_OK ? (int)$dataTime : (int)($previous['dataTime'] ?? 0),
             // Ausnahmetext enthält nur Methode, URL ohne Query und HTTP-Status (BlizzardApiClient::request())
             'message' => \mb_substr($message, 0, 300),
         ];

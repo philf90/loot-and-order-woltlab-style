@@ -5,7 +5,7 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.29.1 (Gildenhalle im Aussehen der ersten Entwürfe) gebaut, lokal getestet auf der Testinstanz installiert und abgenommen (2026-12-28, „Abgenommen, PR öffnen und bei grüner CI mergen“; Abschnitte „Versionshinweise 0.29.1“ und „0.29.1 auf der Testinstanz“), veröffentlicht am selben Tag (PR #88, Release-Commit `5d89dd4`, Tag `roster-v0.29.1`, Prüfsumme = getestetes Archiv) und auf der Zielseite installiert (Abschnitt „0.29.1 auf der Zielseite“).** Davor: **0.29.0 (Gildenhalle mit Reitern, Überblick, Dungeon-Chronik, Ruhmeshalle) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-28, Abschnitte „Versionshinweise 0.29.0“ und „0.29.0 auf der Testinstanz“); nicht abgenommen, nicht veröffentlicht.** Davor: **0.28.1 („Mehr anzeigen“) gebaut, lokal getestet und auf der Testinstanz installiert und abgenommen (2026-12-28), veröffentlicht am selben Tag (PR #86, Release-Commit `e21fd66`, Tag `roster-v0.28.1`, Prüfsumme = getestetes Archiv) und auf der Zielseite installiert (Abschnitt „0.28.1 auf der Zielseite“).** Davor: **0.28.0 (Gildenhalle, Quest-Gefährten, Dungeon-Siege) gebaut und lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.28.0“) und auf der Testinstanz installiert (2026-12-28, Abschnitt „0.28.0 auf der Testinstanz“); nicht abgenommen, nicht veröffentlicht.** Davor: **0.27.2 (am PC alle drei Talentbäume offen) gebaut, lokal getestet, auf der Testinstanz installiert und abgenommen (2026-12-27), veröffentlicht am 2026-12-27 (PR #84, Release-Commit `b7aa509`, Tag `roster-v0.27.2`) und auf der Zielseite installiert (Abschnitt „0.27.2, Stil 1.1.8 und Raids 0.4.1 auf der Zielseite“).** Davor: **0.27.1 (Talentbäume mittig) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
+Stand: **0.29.2 (Stufe springt nicht mehr zurück, Datenstand bei Blizzard) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-28, Abschnitte „Versionshinweise 0.29.2“ und „0.29.2 auf der Testinstanz“) und abgenommen (2026-12-28), veröffentlicht am selben Tag (PR #89, Release-Commit `acfa11b`, Tag `roster-v0.29.2`, Prüfsumme = getestetes Archiv) und auf der Zielseite installiert (Abschnitt „0.29.2 auf der Zielseite“).** Davor: **0.29.1 (Gildenhalle im Aussehen der ersten Entwürfe) gebaut, lokal getestet auf der Testinstanz installiert und abgenommen (2026-12-28, „Abgenommen, PR öffnen und bei grüner CI mergen“; Abschnitte „Versionshinweise 0.29.1“ und „0.29.1 auf der Testinstanz“), veröffentlicht am selben Tag (PR #88, Release-Commit `5d89dd4`, Tag `roster-v0.29.1`, Prüfsumme = getestetes Archiv) und auf der Zielseite installiert (Abschnitt „0.29.1 auf der Zielseite“).** Davor: **0.29.0 (Gildenhalle mit Reitern, Überblick, Dungeon-Chronik, Ruhmeshalle) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-28, Abschnitte „Versionshinweise 0.29.0“ und „0.29.0 auf der Testinstanz“); nicht abgenommen, nicht veröffentlicht.** Davor: **0.28.1 („Mehr anzeigen“) gebaut, lokal getestet und auf der Testinstanz installiert und abgenommen (2026-12-28), veröffentlicht am selben Tag (PR #86, Release-Commit `e21fd66`, Tag `roster-v0.28.1`, Prüfsumme = getestetes Archiv) und auf der Zielseite installiert (Abschnitt „0.28.1 auf der Zielseite“).** Davor: **0.28.0 (Gildenhalle, Quest-Gefährten, Dungeon-Siege) gebaut und lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.28.0“) und auf der Testinstanz installiert (2026-12-28, Abschnitt „0.28.0 auf der Testinstanz“); nicht abgenommen, nicht veröffentlicht.** Davor: **0.27.2 (am PC alle drei Talentbäume offen) gebaut, lokal getestet, auf der Testinstanz installiert und abgenommen (2026-12-27), veröffentlicht am 2026-12-27 (PR #84, Release-Commit `b7aa509`, Tag `roster-v0.27.2`) und auf der Zielseite installiert (Abschnitt „0.27.2, Stil 1.1.8 und Raids 0.4.1 auf der Zielseite“).** Davor: **0.27.1 (Talentbäume mittig) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
 und auf der Testinstanz installiert (Abschnitt „0.27.0 auf der Testinstanz“); nicht veröffentlicht.** Davor: **0.26.1 (Battle.net-Logo auf dem Knopf unter „Meine Charaktere“) gebaut und lokal getestet (2026-12-26).** Davor:
 **0.26.0 (Code aufgeteilt, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt „Versionshinweise
 0.26.0“).** Davor: **0.25.0 (Berufs-Symbole, Höchststufe hervorgehoben) lokal getestet und auf der Testinstanz installiert (2026-12-26; Abschnitt
@@ -185,6 +185,30 @@ Prüfsummen gleich. Konto `claude_test`, POST-Abstand 20 s, Zeiten in UTC.
 
 Talentsymbole um 18:57: noch 331 offen, bei 2 von 7 Charakteren alle da. Zwischen den Läufen um 18:17 und 18:45 UTC lagen 28 statt 15 Minuten; die
 14 Läufe dauern dort also länger als die gerechneten 3½ Stunden.
+
+### 0.29.2 auf der Zielseite (2026-12-28)
+
+Auftrag des Inhabers: „Installiere 0.29.2 auf lootandorder.de, sobald das Release durch ist“. Archiv aus `releases/roster/0.29.2/` (Release-Commit `acfa11b`),
+SHA-256 `cad5cf3d…`. Konto `lao_bot`, `LO_POST_GAP_MS=20000`, Zeiten in UTC.
+
+| Zeit | Schritt | Ergebnis |
+|---|---|---|
+| 13:13:32–13:15:39 | Roster 0.29.1 → 0.29.2 (Paket 13) | `step=success`, 0 Seitenfehler |
+| 13:15–13:17 | Nachkontrolle, nur lesend | 14 Seitenaufrufe (Administrator, 1440 und 390 px) 200 ohne Überbreite, Gast: Roster und Startseite 200, Gildenhalle 403; Roster-Zeilen wie vor dem Update; Fehlerprotokoll nur der bekannte Eintrag vom 24.12. |
+| 13:16 | „Datenstand bei Blizzard“ | ACP „unbekannt“, im Roster noch keine Angabe: wie erwartet vor dem ersten Abgleich mit 0.29.2 (letzter um 13:12:11) |
+
+### 0.29.2 auf der Testinstanz (2026-12-28)
+
+Auftrag des Inhabers: „Installiere 0.29.2 auf der Testinstanz, sobald die Tests grün sind“. CI zu `7d9b153` vollständig grün (Run 52298175854), Archiv der CI
+identisch. Konto `claude_test`, `LO_POST_GAP_MS=20000`, Zeiten in UTC.
+
+| Zeit | Schritt | Ergebnis |
+|---|---|---|
+| 13:05:22–13:07:35 | Roster 0.29.1 → 0.29.2 (Paket 18) | `step=success`, 0 Seitenfehler |
+| 13:07–13:09 | Nachkontrolle, nur lesend | 14 Seitenaufrufe (Administrator, 1440 und 390 px) 200 ohne Überbreite, Gast: Roster und Startseite 200, Gildenhalle 403; Fehlerprotokoll leer; Roster-Zeilen wie vor dem Update |
+| 13:07 | „Datenstand bei Blizzard“ | ACP „unbekannt“, im Roster noch keine Angabe: wie erwartet vor dem ersten Abgleich mit 0.29.2 (letzter um 12:34:11) |
+
+**Abgenommen vom Inhaber am 2026-12-28:** „Abgenommen, PR öffnen und bei grüner CI mergen“.
 
 ### 0.29.1 auf der Zielseite (2026-12-28)
 
@@ -1336,6 +1360,27 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.29.2 (2026-12-28)
+
+Anlass: Frage des Inhabers, warum ein im Spiel geänderter Rang am nächsten Tag noch nicht im Roster steht. Beide Korrekturen freigegeben mit „Ja, setze
+beides als neue Roster-Version um“. Befund: `docs/blizzard-api-forever.md` §12.
+
+- **Behoben: Die Stufe sprang zurück.** Der stündliche Gildenabgleich überschrieb eine neuere Stufe aus dem Charakterprofil mit der älteren aus der
+  Gildenliste, bis der nächste Armory-Abruf sie wieder richtigstellte. Ab jetzt hebt der Abgleich die Stufe nur noch an. Rang, Name, Klasse
+  und Volk übernimmt er wie bisher.
+- **Folgefehler behoben:** Unter „Aufstiege“ konnte ein Eintrag bei der alten Stufe beginnen („25 → 27“ nach „25 → 26“). Vorhandene Einträge bleiben und
+  entfallen nach 30 Tagen.
+- **Neu: „Datenstand bei Blizzard“** im Gilden-Roster neben „Letzter Gildenabgleich“ und im ACP unter „Charaktere (Loot & Order)“, dort mit
+  Erklärung. Quelle ist der Header `Last-Modified` der Gildenliste. Fehlt er oder ist er unlesbar, entfällt die Angabe (im ACP „unbekannt“). Nach dem Update
+  erscheint sie mit dem ersten erfolgreichen Abgleich.
+- **Unverändert:** Ein neuer Rang erscheint erst, wenn Blizzard die Gildenliste erneuert hat, plus höchstens etwa eine Stunde bis zum nächsten Abgleich.
+  Keine zusätzliche Anfrage, keine Änderung an Datenbank, Rechten oder Stil.
+- **Geprüft (lokal):** alle 30 Integrationsgruppen grün, PHPStan und Lint ohne Befund. Neu bzw. erweitert: `character-store-test.php` 119 Prüfungen
+  (Gegenprobe mit dem alten SQL: 3 schlagen fehl), `api-client-test.php` 134, `game-icons-test.php` 69. Update 0.29.1 → 0.29.2 mit dem veröffentlichten Archiv
+  `step=success`; Roster und ACP mit altem und neuem Status geprüft, 390 und 768 px ohne Überbreite, keine Seitenfehler. Neuinstallation und
+  Deinstallation nicht eigens geprüft (keine Änderung an Installationsschritten oder Datenbank).
+- Paket 333 640 Byte, SHA-256 `cad5cf3df857798e11b789ef7b94d2b43684ca0de1495ee1409d60e904dc4b6a`.
 
 ## Versionshinweise 0.29.1 (2026-12-28)
 
