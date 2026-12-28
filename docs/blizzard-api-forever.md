@@ -335,3 +335,23 @@ Namespace `profile-forever-eu` und `static-forever-eu`, `locale=de_DE`, 7 Gilden
   `quantity`, `last_updated_timestamp` (Millisekunden). Ohne Siege fehlt die Kategorie. Namen: de „Siege über X (Y)“, en „X kills (Y)“.
 - `last_updated_timestamp` taugt nur als Tag. **Ungeklärt:** ob ein weiterer Sieg ihn überschreibt und ob Raidbosse hier erscheinen.
 - Beides ändert sich nur mit einem neuen `last_login_timestamp` (5 von 5 geprüften Charakteren).
+
+## 12. Alter der Gildenliste (2026-12-28, Roster 0.28.2)
+
+Anlass: Der Inhaber hatte den Rang eines Charakters am 27.12. im Spiel geändert, das Roster zeigte am 28.12. um 10:41 Uhr noch den alten.
+Namespace `profile-forever-eu`, Zeiten in UTC.
+
+| Abruf | `Last-Modified` | Stufe | `rank` |
+|---|---|---|---|
+| 28.12. 09:43:58, `/data/wow/guild/loot-and-order/roster` | 27.12. 12:00:22 | 16 | 6 |
+| 28.12. 09:44:00, `/profile/wow/character/{slug}` | 27.12. 21:27:27 (= `last_login_timestamp`) | 17 | – |
+| 28.12. 12:32:45, Roster | 28.12. 11:50:29 | 17 | 5 |
+
+- **Die Gildenliste kann fast einen Tag alt sein**, das Profil ist nach dem Ausloggen aktuell. Gildenobjekt und Gilden-Aktivität
+  hatten um 09:44 denselben `Last-Modified` wie das Roster.
+- Zwischen den zwei gesehenen Ständen liegen 23 Stunden 50 Minuten. **Ein fester Takt ist damit nicht belegt** (ein einziger Abstand), eine Angabe
+  von Blizzard dazu nicht gefunden. Im Forum nennt ein Nutzer (nicht als Blizzard gekennzeichnet) „fixed time windows“
+  ([2021](https://us.forums.blizzard.com/en/blizzard/t/guild-roster-information-long-time-update/19717)) und 4 Stunden
+  ([2025](https://us.forums.blizzard.com/en/blizzard/t/guild-api-broke/56547)); die 4 Stunden passen nicht zu dieser Messung.
+- `Cache-Control: public, max-age=10800` an Roster, Gilde und Aktivität; ein anderer `locale` lieferte denselben Stand.
+- Der Rang steht nur in der Gildenliste, das Profil enthält ihn nicht. Schneller geht es über die API also nicht.

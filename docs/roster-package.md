@@ -5,7 +5,7 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.28.1 („Mehr anzeigen“) gebaut, lokal getestet und auf der Testinstanz installiert und abgenommen (2026-12-28), veröffentlicht am selben Tag (PR #86, Release-Commit `e21fd66`, Tag `roster-v0.28.1`, Prüfsumme = getestetes Archiv) und auf der Zielseite installiert (Abschnitt „0.28.1 auf der Zielseite“).** Davor: **0.28.0 (Gildenhalle, Quest-Gefährten, Dungeon-Siege) gebaut und lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.28.0“) und auf der Testinstanz installiert (2026-12-28, Abschnitt „0.28.0 auf der Testinstanz“); nicht abgenommen, nicht veröffentlicht.** Davor: **0.27.2 (am PC alle drei Talentbäume offen) gebaut, lokal getestet, auf der Testinstanz installiert und abgenommen (2026-12-27), veröffentlicht am 2026-12-27 (PR #84, Release-Commit `b7aa509`, Tag `roster-v0.27.2`) und auf der Zielseite installiert (Abschnitt „0.27.2, Stil 1.1.8 und Raids 0.4.1 auf der Zielseite“).** Davor: **0.27.1 (Talentbäume mittig) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
+Stand: **0.28.2 (Stufe springt nicht mehr zurück, Datenstand bei Blizzard) gebaut, lokale Tests laufen (2026-12-28, Abschnitt „Versionshinweise 0.28.2“); nicht installiert, nicht veröffentlicht.** Davor: **0.28.1 („Mehr anzeigen“) gebaut, lokal getestet und auf der Testinstanz installiert und abgenommen (2026-12-28), veröffentlicht am selben Tag (PR #86, Release-Commit `e21fd66`, Tag `roster-v0.28.1`, Prüfsumme = getestetes Archiv) und auf der Zielseite installiert (Abschnitt „0.28.1 auf der Zielseite“).** Davor: **0.28.0 (Gildenhalle, Quest-Gefährten, Dungeon-Siege) gebaut und lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.28.0“) und auf der Testinstanz installiert (2026-12-28, Abschnitt „0.28.0 auf der Testinstanz“); nicht abgenommen, nicht veröffentlicht.** Davor: **0.27.2 (am PC alle drei Talentbäume offen) gebaut, lokal getestet, auf der Testinstanz installiert und abgenommen (2026-12-27), veröffentlicht am 2026-12-27 (PR #84, Release-Commit `b7aa509`, Tag `roster-v0.27.2`) und auf der Zielseite installiert (Abschnitt „0.27.2, Stil 1.1.8 und Raids 0.4.1 auf der Zielseite“).** Davor: **0.27.1 (Talentbäume mittig) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
 und auf der Testinstanz installiert (Abschnitt „0.27.0 auf der Testinstanz“); nicht veröffentlicht.** Davor: **0.26.1 (Battle.net-Logo auf dem Knopf unter „Meine Charaktere“) gebaut und lokal getestet (2026-12-26).** Davor:
 **0.26.0 (Code aufgeteilt, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt „Versionshinweise
 0.26.0“).** Davor: **0.25.0 (Berufs-Symbole, Höchststufe hervorgehoben) lokal getestet und auf der Testinstanz installiert (2026-12-26; Abschnitt
@@ -1283,6 +1283,24 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.28.2 (2026-12-28)
+
+Anlass: Frage des Inhabers, warum ein im Spiel geänderter Rang am nächsten Tag noch nicht im Roster steht. Beide Korrekturen freigegeben mit „Ja, setze
+beides als neue Roster-Version um“. Befund: `docs/blizzard-api-forever.md` §12.
+
+- **Behoben: Die Stufe sprang zurück.** Der stündliche Gildenabgleich überschrieb eine neuere Stufe aus dem Charakterprofil mit der älteren aus der
+  Gildenliste, bis der nächste Armory-Abruf sie wieder richtigstellte. Ab jetzt hebt der Abgleich die Stufe nur noch an. Rang, Name, Klasse
+  und Volk übernimmt er wie bisher.
+- **Folgefehler behoben:** Unter „Aufstiege“ konnte ein Eintrag bei der alten Stufe beginnen („25 → 27“ nach „25 → 26“). Vorhandene Einträge bleiben und
+  entfallen nach 30 Tagen.
+- **Neu: „Datenstand bei Blizzard“** im Gilden-Roster neben „Letzter Gildenabgleich“ und im ACP unter „Charaktere (Loot & Order)“, dort mit
+  Erklärung. Quelle ist der Header `Last-Modified` der Gildenliste. Fehlt er oder ist er unlesbar, entfällt die Angabe (im ACP „unbekannt“). Nach dem Update
+  erscheint sie mit dem ersten erfolgreichen Abgleich.
+- **Unverändert:** Ein neuer Rang erscheint erst, wenn Blizzard die Gildenliste erneuert hat, plus höchstens etwa eine Stunde bis zum nächsten Abgleich.
+  Keine zusätzliche Anfrage, keine Änderung an Datenbank, Rechten oder Stil.
+- **Geprüft (lokal):** Build mit allen Logiktests, PHPStan und Lint ohne Befund; Update 0.28.1 → 0.28.2 `step=success`; `character-store-test.php` 119
+  Prüfungen (Gegenprobe mit dem alten SQL: 3 schlagen fehl), `api-client-test.php` 134. Oberfläche und übrige Integrationsgruppen: noch offen.
 
 ## Versionshinweise 0.28.1 (2026-12-28)
 
