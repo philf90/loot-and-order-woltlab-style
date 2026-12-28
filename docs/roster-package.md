@@ -5,7 +5,7 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.28.1 („Mehr anzeigen“) gebaut, lokal getestet und auf der Testinstanz installiert und abgenommen (2026-12-28); Pull Request nach `main` freigegeben.** Davor: **0.28.0 (Gildenhalle, Quest-Gefährten, Dungeon-Siege) gebaut und lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.28.0“) und auf der Testinstanz installiert (2026-12-28, Abschnitt „0.28.0 auf der Testinstanz“); nicht abgenommen, nicht veröffentlicht.** Davor: **0.27.2 (am PC alle drei Talentbäume offen) gebaut, lokal getestet, auf der Testinstanz installiert und abgenommen (2026-12-27), veröffentlicht am 2026-12-27 (PR #84, Release-Commit `b7aa509`, Tag `roster-v0.27.2`) und auf der Zielseite installiert (Abschnitt „0.27.2, Stil 1.1.8 und Raids 0.4.1 auf der Zielseite“).** Davor: **0.27.1 (Talentbäume mittig) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
+Stand: **0.28.1 („Mehr anzeigen“) gebaut, lokal getestet und auf der Testinstanz installiert und abgenommen (2026-12-28), veröffentlicht am selben Tag (PR #86, Release-Commit `e21fd66`, Tag `roster-v0.28.1`, Prüfsumme = getestetes Archiv) und auf der Zielseite installiert (Abschnitt „0.28.1 auf der Zielseite“).** Davor: **0.28.0 (Gildenhalle, Quest-Gefährten, Dungeon-Siege) gebaut und lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.28.0“) und auf der Testinstanz installiert (2026-12-28, Abschnitt „0.28.0 auf der Testinstanz“); nicht abgenommen, nicht veröffentlicht.** Davor: **0.27.2 (am PC alle drei Talentbäume offen) gebaut, lokal getestet, auf der Testinstanz installiert und abgenommen (2026-12-27), veröffentlicht am 2026-12-27 (PR #84, Release-Commit `b7aa509`, Tag `roster-v0.27.2`) und auf der Zielseite installiert (Abschnitt „0.27.2, Stil 1.1.8 und Raids 0.4.1 auf der Zielseite“).** Davor: **0.27.1 (Talentbäume mittig) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
 und auf der Testinstanz installiert (Abschnitt „0.27.0 auf der Testinstanz“); nicht veröffentlicht.** Davor: **0.26.1 (Battle.net-Logo auf dem Knopf unter „Meine Charaktere“) gebaut und lokal getestet (2026-12-26).** Davor:
 **0.26.0 (Code aufgeteilt, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt „Versionshinweise
 0.26.0“).** Davor: **0.25.0 (Berufs-Symbole, Höchststufe hervorgehoben) lokal getestet und auf der Testinstanz installiert (2026-12-26; Abschnitt
@@ -185,6 +185,25 @@ Prüfsummen gleich. Konto `claude_test`, POST-Abstand 20 s, Zeiten in UTC.
 
 Talentsymbole um 18:57: noch 331 offen, bei 2 von 7 Charakteren alle da. Zwischen den Läufen um 18:17 und 18:45 UTC lagen 28 statt 15 Minuten; die
 14 Läufe dauern dort also länger als die gerechneten 3½ Stunden.
+
+### 0.28.1 auf der Zielseite (2026-12-28)
+
+Freigabe des Inhabers: „Ja“ auf die Frage „Soll ich auf lootandorder.de den Datenschutztext wie oben ergänzen, danach Roster 0.28.1 installieren und
+das Recht für die Gruppen Gildenmitglied, Offizier und Moderatoren einschalten?“. Archiv aus `releases/roster/0.28.1/` (Release-Commit `e21fd66`), SHA-256
+`f7ebf057…`. Konto `lao_bot`, `LO_POST_GAP_MS=20000`, Zeiten in UTC.
+
+| Zeit | Schritt | Ergebnis |
+|---|---|---|
+| 08:11:06 | Datenschutzerklärung (Seite 51), Battle.net-Abschnitt, deutsch und englisch | gespeichert; als Gast je einmal sichtbar; übriger Text, 23 Links, 45 Überschriften und 19 andere Felder unverändert |
+| 08:11:32–08:15:15 | Roster 0.27.2 → 0.28.1 (Paket 13) | `step=success`, 0 Seitenfehler |
+| 08:16:07, 08:16:55, 08:17:43 | `canViewGuildHall` = Ja für Gildenmitglied (7), Offizier (6), Moderatoren (5) | nachgelesen, keine anderen Felder geändert |
+| 08:18 | Nachkontrolle, nur lesend | Rechte: Administratoren (4) Ja, Gäste (2), Jeder (1), Registrierte Benutzer (3) Nein; 12 Seitenaufrufe (Administrator 1440 und 390 px, Gast 1440 px) ohne Befund; Gildenhalle als Gast 403; Fehlerprotokoll nur der bekannte Eintrag vom 24.12. |
+
+Eingefügt vor „Charakterdaten, die wir 30 Tage lang …“: „Offene Quests und besiegte Dungeon-Endgegner Ihrer Charaktere zeigen wir nur Mitgliedern der Gilde.
+Die Anzeige der Quests können Sie unter „Meine Charaktere“ abschalten. Öffentlich nennen wir nur die Anzahl gemeinsamer Quests.“ Englisch sinngemäß.
+
+Erste Daten um 08:18: 28 offene Quests, 2 gemeinsam, 2 unter „Mitstreiter gesucht“, 1 Sieg; noch nicht alle Charaktere abgerufen, noch keine deutschen Titel.
+Mit einem Konto aus „Gildenmitglied“ ist die Seite dort nicht aufgerufen worden.
 
 ### 0.28.1 auf der Testinstanz (2026-12-28)
 
