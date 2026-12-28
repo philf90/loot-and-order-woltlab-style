@@ -1,5 +1,5 @@
 <?php
-// Integrationstest für Quests und Dungeon-Siege (Roster 0.28.0): CharacterActivity über den Armory-Abruf, QuestRefresh,
+// Integrationstest für Quests, Dungeon-Siege (Roster 0.28.0), Statistikwerte, Chronik und Ruhmeshalle (0.29.0): CharacterActivity über den Armory-Abruf, QuestRefresh,
 // QuestCompanions, Schalter, Löschfristen und Datenexport, gegen eine lokale Testinstanz mit installiertem Roster-Paket und
 // gesetzten API-Optionen. Aufruf (als Webserver-Benutzer, z. B. www-data):
 //   php tests/roster/guild-hall-test.php /var/www/wsc
@@ -19,7 +19,10 @@ use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterArmory;
 use wcf\system\lootandorder\CharacterExport;
 use wcf\system\lootandorder\CharacterSelection;
+use wcf\system\lootandorder\CharacterStatistics;
 use wcf\system\lootandorder\CharacterStore;
+use wcf\system\lootandorder\DungeonChronicle;
+use wcf\system\lootandorder\HallOfFame;
 use wcf\system\lootandorder\ProfileRefresh;
 use wcf\system\lootandorder\QuestCompanions;
 use wcf\system\lootandorder\QuestRefresh;
@@ -107,7 +110,7 @@ $activityRequests = static function () use (&$requests): array {
 
 $registry = RegistryHandler::getInstance();
 $savedRegistry = [];
-foreach (['appToken', 'armoryRefresh', 'questRefresh', 'throttledUntil'] as $field) {
+foreach (['appToken', 'armoryRefresh', 'questRefresh', 'throttledUntil', 'statisticsSince'] as $field) {
     $savedRegistry[$field] = $registry->get('de.pf90.lootandorder.roster', $field);
 }
 
@@ -301,7 +304,105 @@ try {
         && $scalar("SELECT COUNT(*) FROM wcf1_lootandorder_quest WHERE questID = 1446") == 1, 'expired: catalog without the quest nobody ever had, recent entries kept');
     $mode['respond'] = $mode['quest'] = [];
     $check($refresh('m01', $now + 14000) === 'ok' && $activityRequests() === ['m01/quests'] && $questCount('m01') === 24, 'expired: fetched again with the same login');
+
+    // 10) Statistikwerte (ab 0.29.0): Bestand, Zuwachs je Monat, Monatswechsel
+    $values = static fn (string $n): array => array_map('intval', array_column($rows("SELECT statisticID, value FROM wcf1_lootandorder_character_statistic WHERE characterID = ? ORDER BY statisticID", [$ids[$n]]), 1, 0));
+    $gains = static fn (string $n): array => array_map(static fn (array $r) => array_map('intval', $r), $rows("SELECT month, statisticID, gain FROM wcf1_lootandorder_character_statistic_gain WHERE characterID = ? ORDER BY month, statisticID", [$ids[$n]]));
+    $statisticLogin = static fn (string $n): int => (int)$scalar("SELECT statisticLogin FROM wcf1_lootandorder_character_activity WHERE characterID = ?", [$ids[$n]]);
+    $check($values('m01') === [932 => 19] && $values('m03') === [932 => 1] && $gains('m01') === [] && CharacterStatistics::getSince() === $now, 'statistics: stored with the first run, no gain from the first value');
+    // Antwort mit eigenen Werten; [Statistik-ID => Wert]
+    $withValues = static function (array $list) use ($load): array {
+        $stats = $load('armory-achievements_statistics-m01.json');
+        array_unshift($stats['categories'], ['id' => 1, 'sub_categories' => [['id' => 2, 'statistics' => array_map(static fn (int $id, int $v) => ['id' => $id, 'name' => 'x', 'quantity' => (float)$v], array_keys($list), $list)]]]);
+
+        return $stats;
+    };
+    $noon = static fn (string $day): int => (new DateTimeImmutable("{$day} 12:00", new DateTimeZone(TIMEZONE)))->getTimestamp();
+    $play = static function (string $day, array|int $answer) use ($refresh, &$mode, $noon, $withValues, $ids, $exec): string {
+        $mode['login']['m01'] = $noon($day) - 3600;
+        $mode['respond'] = ['achievements/statistics' => is_int($answer) ? $answer : $withValues($answer)];
+
+        return $refresh('m01', $noon($day));
+    };
+    // Update von 0.28.1: Siege und Quests bekannt, Statistik noch nie abgerufen
+    $exec("DELETE FROM wcf1_lootandorder_character_statistic WHERE characterID = ?", [$ids['m01']]);
+    $exec("UPDATE wcf1_lootandorder_character_activity SET statisticLogin = 0, statisticTime = 0 WHERE characterID = ?", [$ids['m01']]);
+    $login = $mode['login']['m01'];
+    $mode['respond'] = ['achievements/statistics' => $withValues([107 => 9000, 60 => 16])];
+    $before = $kills('m01');
+    $check($refresh('m01', $now + 14100) === 'ok' && $activityRequests() === ['m01/achievements/statistics'] && $statisticLogin('m01') === $login, 'update from 0.28.1: one request without a new login');
+    $check($values('m01') === [60 => 16, 107 => 9000, 932 => 19] && $gains('m01') === [] && $kills('m01') === $before, 'update from 0.28.1: values without gain, kills unchanged');
+    $check($refresh('m01', $now + 14200) === 'ok' && $activityRequests() === [], 'statistics: same login, no request');
+    // zwei Abrufe im Dezember, einer im Januar
+    $play('2027-12-10', [107 => 9100, 98 => 5, 60 => 16]);
+    $check($activityRequests() === ['m01/quests', 'm01/achievements/statistics'], 'statistics: no additional request to the boss kills');
+    $play('2027-12-31', [107 => 9150, 98 => 5, 60 => 17]);
+    $check($gains('m01') === [[202712, 60, 1], [202712, 98, 5], [202712, 107, 150]], 'gain: added up within the month, first value of a new statistic included (' . json_encode($gains('m01')) . ')');
+    $play('2028-01-01', [107 => 9151]);
+    $check(array_slice($gains('m01'), 3) === [[202801, 107, 1]] && $values('m01')[60] === 17, 'gain: turn of the year, missing value changes nothing');
+    $play('2028-01-02', [107 => 100, 98 => 6]);
+    $play('2028-01-03', [107 => 9160, 98 => 6]);
+    $check(array_slice($gains('m01'), 3) === [[202801, 98, 1], [202801, 107, 10]] && $values('m01')[107] === 9160, 'gain: a lower value in between counts nothing twice');
+    $play('2028-01-04', 500);
+    $check($statisticLogin('m01') === $noon('2028-01-03') - 3600 && $values('m01')[107] === 9160 && str_contains((string)$armory->activityError, 'HTTP 500'), 'statistics 500: values kept, tried again');
+
+    // Ruhmeshalle aus der Datenbank; m03 (Benutzer $other) und m07 sind in der Gilde
+    $exec("UPDATE wcf1_lootandorder_character SET guildRank = 3");
+    $fame = static fn (string $day, bool $previous = false): array => HallOfFame::get($previous, $noon($day));
+    $row = static fn (array $fame, string $key): array => array_column($fame['rows'], null, 'key')[$key];
+    $f = $fame('2028-01-15');
+    $check($f['hasData'] && $f['month'] === 202801 && !$f['isPrevious'] && $f['otherMonth'] === 202712, 'fame: current month, the previous one available');
+    $check($row($f, 'creatures')['sum'] === 9160 && $row($f, 'creatures')['gain'] === 10 && $row($f, 'dungeons')['sum'] === 20 && $row($f, 'creatures')['monthBest']['characters'][0]->characterID === $ids['m01'], 'fame: sums over the guild, best of the month');
+    $check($row($f, 'deaths')['sum'] === 17 && $row($f, 'deaths')['totalBest'] === null, 'fame: deaths without a name');
+    $p = $fame('2028-01-15', true);
+    $check($p['month'] === 202712 && $p['isPrevious'] && $p['otherMonth'] === 202801 && $row($p, 'creatures')['gain'] === 150 && $row($p, 'creatures')['sum'] === 9160, 'fame: previous month');
+    $n = $fame('2028-02-01');
+    $check($n['month'] === 202801 && $n['isPrevious'] && $n['otherMonth'] === null, 'fame: a new month without values shows the last one');
+    $n = $fame('2028-03-01');
+    $check($n['month'] === 202803 && !$n['isPrevious'] && $n['otherMonth'] === null && $row($n, 'creatures')['gain'] === 0, 'fame: no values in both months');
+    // Schalter: Name weg, Summe bleibt; gilt nur für den Besitzer
+    $exec("INSERT INTO wcf1_lootandorder_character_to_user (characterID, userID, verification, time) VALUES (?, 1, 'battlenet', ?)", [$ids['m01'], $now]);
+    CharacterSelection::setStatisticVisibility(2, $ids['m01'], false);
+    $check($row($fame('2028-01-15'), 'creatures')['totalBest'] !== null, 'switch: other users cannot change it');
+    CharacterSelection::setStatisticVisibility(1, $ids['m01'], false);
+    $f = $fame('2028-01-15');
+    $check($row($f, 'creatures')['totalBest'] === null && $row($f, 'creatures')['monthBest'] === null && $row($f, 'creatures')['sum'] === 9160 && $row($f, 'dungeons')['totalBest']['characters'][0]->characterID === $ids['m03'], 'switch: not named, still in the sum');
+    $export = array_column(CharacterExport::export(1)['characters'], null, 'name')['M01'];
+    $check($export['assignment']['hideStatistics'] === true && $export['assignment']['hideQuests'] === false && array_column($export['statistics'], 'value', 'statisticID')[107] == 9160
+        && count($export['statisticGains']) === 5 && $export['statistics'][0]['name'] !== '' && !str_contains($export['statistics'][0]['name'], 'wcf.'), 'export: values, gain and switch');
+    CharacterStore::linkBattleNetAccount(1, 'eu', 'account-3', [$character('m01')], $now);
+    $shown = static fn (): int => (int)$scalar("SELECT hideStatistics FROM wcf1_lootandorder_character_to_user WHERE characterID = ?", [$ids['m01']]);
+    $check($shown() === 1, 'switch: kept when the same user links again');
+    $exec("DELETE FROM wcf1_lootandorder_battlenet_account");
+    CharacterStore::linkBattleNetAccount($other, 'eu', 'account-4', [$character('m01')], $now);
+    $check($shown() === 0, 'switch: default for another user');
+    $exec("UPDATE wcf1_lootandorder_character SET guildRank = NULL WHERE characterID = ?", [$ids['m01']]);
+    $f = $fame('2028-01-15');
+    $check($row($f, 'creatures')['sum'] === 0 && $row($f, 'creatures')['gain'] === 0 && $f['otherMonth'] === null, 'fame: former members do not count');
+    $check(count(DungeonChronicle::get()) === 1, 'chronicle: former members do not count');
+    $exec("UPDATE wcf1_lootandorder_character SET guildRank = 3 WHERE characterID = ?", [$ids['m01']]);
+
+    // Chronik aus der Datenbank: 1093 hat zwei Einträge (1 und 3 Siege), 1094 nur einen mit 4 Siegen
+    $chronicle = array_column(DungeonChronicle::get(), null, 'statisticID');
+    $first = (int)min(array_column($byBoss(1093), 1));
+    $check(count($chronicle) === 14 && $chronicle[1093]['exact'] && $chronicle[1093]['time'] === $first && $chronicle[1093]['kills'] === 3, 'chronicle: 14 bosses, the oldest entry is the first kill');
+    $check(!$chronicle[1094]['exact'] && $chronicle[1094]['kills'] === 4 && $chronicle[1094]['first'][0]->characterID === $ids['m01'], 'chronicle: four kills in one entry, first day unknown');
+
+    // Löschfristen
+    CharacterStatistics::deleteExpired($noon('2028-01-31'));
+    $check(count($gains('m01')) === 5, 'gain: previous month kept');
+    CharacterStatistics::deleteExpired($noon('2028-02-01'));
+    $check(array_unique(array_column($gains('m01'), 0)) === [202801], 'gain: deleted after the following month');
+    $exec("UPDATE wcf1_lootandorder_character_activity SET statisticTime = ? WHERE characterID = ?", [$now - 100, $ids['m01']]);
+    CharacterArmory::deleteExpired($now);
+    $check($values('m01') === [] && $gains('m01') === [] && $statisticLogin('m01') === 0 && $values('m03') !== [], 'expired: values and gain of m01 deleted');
+    $play('2028-02-10', [107 => 9999]);
+    $check($values('m01')[107] === 9999 && $gains('m01') === [], 'expired: fetched again as a new start without gain');
+    $play('2028-02-11', [107 => 10000]);
+    $check($gains('m01') === [[202802, 107, 1]], 'expired: gain counts again');
+
     $exec("DELETE FROM wcf1_lootandorder_character WHERE characterID = ?", [$ids['m01']]);
+    $check($values('m01') === [] && $gains('m01') === [], 'character deleted: values and gain gone');
     $check($questCount('m01') === 0 && $kills('m01') === [] && $activity('m01') === [], 'character deleted: everything gone');
     $check(ProfileRefresh::EXPIRE_AGE > QuestRefresh::MAX_AGE, 'limits: catalog is refreshed before 30 days');
 } finally {

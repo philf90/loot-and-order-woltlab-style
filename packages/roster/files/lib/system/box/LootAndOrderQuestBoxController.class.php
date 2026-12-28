@@ -2,14 +2,14 @@
 
 namespace wcf\system\box;
 
-use wcf\page\LootAndOrderGuildHallPage;
+use wcf\page\LootAndOrderGuildHallQuestsPage;
 use wcf\system\lootandorder\QuestCompanions;
 use wcf\system\request\LinkHandler;
 use wcf\system\WCF;
 
 /**
  * Box „Quest-Gefährten“ (ab Roster 0.28.0, docs/roster-0.28.0-plan.md §5): die Gebiete mit den meisten gemeinsamen Quests und
- * der Weg zur Gildenhalle, Dungeons zuerst. Ohne das Recht der Gildenhalle steht nur die Anzahl da, ohne Namen, Titel und
+ * der Weg zu ihrem Reiter in der Gildenhalle, Dungeons zuerst. Ohne das Recht der Gildenhalle steht nur die Anzahl da, ohne Namen, Titel und
  * Gebiete (Entscheidung des Inhabers 2026-12-27, E5). Ohne gemeinsame Quests erscheint die Box nicht.
  *
  * @license MIT
@@ -26,8 +26,8 @@ class LootAndOrderQuestBoxController extends AbstractBoxController
     #[\Override]
     public function getLink(): string
     {
-        return WCF::getSession()->getPermission(LootAndOrderGuildHallPage::PERMISSION)
-            ? LinkHandler::getInstance()->getControllerLink(LootAndOrderGuildHallPage::class)
+        return WCF::getSession()->getPermission(LootAndOrderGuildHallQuestsPage::PERMISSION)
+            ? LinkHandler::getInstance()->getControllerLink(LootAndOrderGuildHallQuestsPage::class)
             : '';
     }
 

@@ -6,7 +6,7 @@ use wcf\data\lootandorder\character\Character;
 use wcf\system\WCF;
 
 /**
- * Offene Quests und Dungeon-Siege der Charaktere (ab Roster 0.28.0, docs/roster-0.28.0-plan.md §6). CharacterArmory ruft
+ * Offene Quests, Dungeon-Siege und Statistikwerte der Charaktere (ab Roster 0.28.0, docs/roster-0.28.0-plan.md §6). CharacterArmory ruft
  * refresh() nach jedem erfolgreichen Armory-Abruf auf.
  *
  * - Neu abgerufen wird nur nach einem neuen Login: Bei unverändertem `last_login_timestamp` waren beide Antworten bei 5 von 5
@@ -15,12 +15,17 @@ use wcf\system\WCF;
  *   HTTP 404 oder einer unbrauchbaren Antwort bleibt der gespeicherte Stand, der nächste Armory-Abruf versucht es erneut.
  * - Siege: je gestiegener Anzahl ein neuer Eintrag, damit frühere Zeitpunkte erhalten bleiben. Der erste Abruf legt den
  *   vorhandenen Stand an. Sinkt eine Anzahl, geschieht nichts.
+ * - Statistikwerte (ab 0.29.0, CharacterStatistics) stehen in derselben Antwort wie die Siege, haben aber einen eigenen Login:
+ *   Nach dem Update auf 0.29.0 werden sie dadurch einmal geholt, auch ohne neuen Login.
  *
  * @license MIT
  */
 final class CharacterActivity
 {
-    private const COLUMNS = ['quests' => 'quest', 'bossKills' => 'bossKill'];
+    private const COLUMNS = ['quests' => 'quest', 'bossKills' => 'bossKill', 'statistics' => 'statistic'];
+
+    /** Antwort (BlizzardApiClient::ACTIVITY_RESOURCES), in der die Daten stehen */
+    private const RESPONSES = ['quests' => 'quests', 'bossKills' => 'bossKills', 'statistics' => 'bossKills'];
 
     private function __construct()
     {
@@ -48,27 +53,34 @@ final class CharacterActivity
             return null;
         }
 
-        $responses = $client->getCharacterActivity($character->slug, $due, $locale, $errors);
+        $responses = $client->getCharacterActivity(
+            $character->slug,
+            \array_values(\array_unique(\array_map(static fn (string $key) => self::RESPONSES[$key], $due))),
+            $locale,
+            $errors
+        );
         $message = $errors !== [] ? BlizzardApiClient::getMainError($errors)->getMessage() : null;
         foreach ($due as $key) {
-            if (isset($errors[$key])) {
+            if (isset($errors[self::RESPONSES[$key]])) {
                 continue;
             }
-            $response = $responses[$key] ?? null;
-            $data = $key === 'quests'
-                ? ActivityData::openQuests($response, $character->blizzardCharacterID)
-                : ActivityData::bossKills($response, $character->blizzardCharacterID);
+            $response = $responses[self::RESPONSES[$key]] ?? null;
+            $data = match ($key) {
+                'quests' => ActivityData::openQuests($response, $character->blizzardCharacterID),
+                'bossKills' => ActivityData::bossKills($response, $character->blizzardCharacterID),
+                'statistics' => ActivityData::statistics($response, $character->blizzardCharacterID),
+            };
             if ($data === null) {
                 $message ??= "Character {$characterID}, {$key}: " . ($response === null ? 'HTTP 404' : 'unexpected response');
                 continue;
             }
             WCF::getDB()->beginTransaction();
             try {
-                if ($key === 'quests') {
-                    self::storeQuests($characterID, $data);
-                } else {
-                    self::storeBossKills($characterID, $data, $time);
-                }
+                match ($key) {
+                    'quests' => self::storeQuests($characterID, $data),
+                    'bossKills' => self::storeBossKills($characterID, $data, $time),
+                    'statistics' => CharacterStatistics::store($characterID, $data, $row['statisticLogin'] !== 0, $time),
+                };
                 self::confirm($characterID, self::COLUMNS[$key], $login, $time);
                 WCF::getDB()->commitTransaction();
             } catch (\Throwable $e) {
@@ -147,11 +159,11 @@ final class CharacterActivity
     }
 
     /**
-     * @return array{lastLogin: int, questLogin: int, bossKillLogin: int}
+     * @return array{lastLogin: int, questLogin: int, bossKillLogin: int, statisticLogin: int}
      */
     private static function read(int $characterID): array
     {
-        $sql = "SELECT      c.lastLogin, a.questLogin, a.bossKillLogin
+        $sql = "SELECT      c.lastLogin, a.questLogin, a.bossKillLogin, a.statisticLogin
                 FROM        wcf1_lootandorder_character c
                 LEFT JOIN   wcf1_lootandorder_character_activity a
                 ON          a.characterID = c.characterID
@@ -164,22 +176,25 @@ final class CharacterActivity
             'lastLogin' => (int)($row['lastLogin'] ?? 0),
             'questLogin' => (int)($row['questLogin'] ?? 0),
             'bossKillLogin' => (int)($row['bossKillLogin'] ?? 0),
+            'statisticLogin' => (int)($row['statisticLogin'] ?? 0),
         ];
     }
 
     /**
-     * Löscht Quests und Siege, die Blizzard seit `$before` nicht bestätigt hat (30-Tage-Regel wie
+     * Löscht Quests, Siege und Statistikwerte, die Blizzard seit `$before` nicht bestätigt hat (30-Tage-Regel wie
      * CharacterArmory::deleteExpired()), und Katalogeinträge, die so lange niemand mehr offen hat.
      */
     public static function deleteExpired(int $before): void
     {
-        foreach (['quest' => 'quest', 'bossKill' => 'boss_kill'] as $column => $table) {
-            $sql = "DELETE      data
-                    FROM        wcf1_lootandorder_character_{$table} data
-                    INNER JOIN  wcf1_lootandorder_character_activity a
-                    ON          a.characterID = data.characterID
-                    WHERE       a.{$column}Time < ?";
-            WCF::getDB()->prepare($sql)->execute([$before]);
+        foreach (['quest' => ['quest'], 'bossKill' => ['boss_kill'], 'statistic' => ['statistic', 'statistic_gain']] as $column => $tables) {
+            foreach ($tables as $table) {
+                $sql = "DELETE      data
+                        FROM        wcf1_lootandorder_character_{$table} data
+                        INNER JOIN  wcf1_lootandorder_character_activity a
+                        ON          a.characterID = data.characterID
+                        WHERE       a.{$column}Time < ?";
+                WCF::getDB()->prepare($sql)->execute([$before]);
+            }
             // Login vergessen: Antwortet Blizzard wieder, wird neu abgerufen
             $sql = "UPDATE  wcf1_lootandorder_character_activity
                     SET     {$column}Login = 0
