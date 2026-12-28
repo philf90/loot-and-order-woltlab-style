@@ -135,13 +135,18 @@ final class BlizzardApiClient
 
     /**
      * Roster `/data/wow/guild/{slug}/roster`; null bei 404.
+     *
+     * @param ?int $lastModified ab 0.29.2: Stand der Daten bei Blizzard (Header `Last-Modified`), null ohne lesbare Angabe.
+     *        Blizzard erneuert die Liste nur in größeren Abständen (docs/blizzard-api-forever.md §12)
+     * @param-out ?int $lastModified
      */
-    public function getGuildRoster(string $guildSlug): ?array
+    public function getGuildRoster(string $guildSlug, ?int &$lastModified = null): ?array
     {
-        return $this->getWithAppToken(
+        return $this->request($this->buildGet(
             '/data/wow/guild/' . \rawurlencode($guildSlug) . '/roster',
-            self::getProfileNamespace()
-        );
+            self::getProfileNamespace(),
+            $this->getAppToken()
+        ), lastModified: $lastModified);
     }
 
     /**
@@ -666,9 +671,12 @@ final class BlizzardApiClient
      * (4xx und 5xx) nur Status, Methode und URL ohne Query, nicht die Antwort des Servers.
      *
      * @param bool $throttled ob die Anfrage eine laufende Drosselung beachtet
+     * @param ?int $lastModified Header `Last-Modified` der Antwort als Zeitstempel, null ohne lesbare Angabe
+     * @param-out ?int $lastModified
      */
-    private function request(Request $request, bool $throttled = true): ?array
+    private function request(Request $request, bool $throttled = true, ?int &$lastModified = null): ?array
     {
+        $lastModified = null;
         if ($throttled) {
             ApiThrottle::assertInactive();
         }
@@ -684,7 +692,20 @@ final class BlizzardApiClient
             throw $this->wrapException($e, $request);
         }
 
-        return $this->decode($response, $request);
+        $data = $this->decode($response, $request);
+        $lastModified = self::parseHttpDate($response->getHeaderLine('Last-Modified'));
+
+        return $data;
+    }
+
+    /**
+     * Zeitangabe eines HTTP-Headers (`Sun, 27 Dec 2026 12:00:22 GMT`) als Zeitstempel; null bei jeder anderen Form.
+     */
+    private static function parseHttpDate(string $value): ?int
+    {
+        $date = \DateTimeImmutable::createFromFormat('!D, d M Y H:i:s \G\M\T', $value, new \DateTimeZone('UTC'));
+
+        return $date !== false && $date->getTimestamp() > 0 ? $date->getTimestamp() : null;
     }
 
     /**

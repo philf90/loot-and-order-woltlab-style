@@ -111,7 +111,7 @@ $handler = static function (RequestInterface $request) use (&$requests, &$mode, 
         return Create::promiseFor(new Response(200, ['Content-Type' => 'image/jpeg'], $jpeg));
     }
     if ($path === '/data/wow/guild/test-guild/roster') {
-        return Create::promiseFor($json(200, $guildRoster));
+        return Create::promiseFor($json(200, $guildRoster)->withHeader('Last-Modified', 'Sun, 27 Dec 2026 12:00:22 GMT'));
     }
     if (preg_match('~^/data/wow/media/playable-class/(\d+)$~', $path, $m)) {
         if ($mode['mediaError']) {
@@ -221,6 +221,7 @@ try {
     $media = array_values(array_filter($requests, static fn (string $r) => str_contains($r, 'media/playable-class')));
     sort($media);
     $check($status['result'] === GuildRosterSync::RESULT_OK && $status['members'] === 8, 'sync: ok, 8 members');
+    $check($status['dataTime'] === 1798372822, 'sync: data time from the Last-Modified header');
     $check($media === array_map(static fn (int $id) => "eu.api.blizzard.com/data/wow/media/playable-class/{$id}", [11, 2, 3, 5, 8]), 'sync: class media for the 5 member classes');
     $check(array_column($rows(), 'imageKey') === ['class-11', 'class-2', 'class-3', 'class-5', 'class-8', 'race-5', 'race-6', 'race-8'], 'sync: 5 class and 3 race icons stored');
 
