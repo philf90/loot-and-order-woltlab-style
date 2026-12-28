@@ -5,7 +5,7 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.29.0 (Gildenhalle mit Reitern, Überblick, Dungeon-Chronik, Ruhmeshalle) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-28, Abschnitte „Versionshinweise 0.29.0“ und „0.29.0 auf der Testinstanz“); nicht abgenommen, nicht veröffentlicht.** Davor: **0.28.1 („Mehr anzeigen“) gebaut, lokal getestet und auf der Testinstanz installiert und abgenommen (2026-12-28), veröffentlicht am selben Tag (PR #86, Release-Commit `e21fd66`, Tag `roster-v0.28.1`, Prüfsumme = getestetes Archiv) und auf der Zielseite installiert (Abschnitt „0.28.1 auf der Zielseite“).** Davor: **0.28.0 (Gildenhalle, Quest-Gefährten, Dungeon-Siege) gebaut und lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.28.0“) und auf der Testinstanz installiert (2026-12-28, Abschnitt „0.28.0 auf der Testinstanz“); nicht abgenommen, nicht veröffentlicht.** Davor: **0.27.2 (am PC alle drei Talentbäume offen) gebaut, lokal getestet, auf der Testinstanz installiert und abgenommen (2026-12-27), veröffentlicht am 2026-12-27 (PR #84, Release-Commit `b7aa509`, Tag `roster-v0.27.2`) und auf der Zielseite installiert (Abschnitt „0.27.2, Stil 1.1.8 und Raids 0.4.1 auf der Zielseite“).** Davor: **0.27.1 (Talentbäume mittig) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
+Stand: **0.29.1 (Gildenhalle im Aussehen der ersten Entwürfe) gebaut und lokal getestet (2026-12-28, Abschnitt „Versionshinweise 0.29.1“); nicht abgenommen, nicht veröffentlicht.** Davor: **0.29.0 (Gildenhalle mit Reitern, Überblick, Dungeon-Chronik, Ruhmeshalle) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-28, Abschnitte „Versionshinweise 0.29.0“ und „0.29.0 auf der Testinstanz“); nicht abgenommen, nicht veröffentlicht.** Davor: **0.28.1 („Mehr anzeigen“) gebaut, lokal getestet und auf der Testinstanz installiert und abgenommen (2026-12-28), veröffentlicht am selben Tag (PR #86, Release-Commit `e21fd66`, Tag `roster-v0.28.1`, Prüfsumme = getestetes Archiv) und auf der Zielseite installiert (Abschnitt „0.28.1 auf der Zielseite“).** Davor: **0.28.0 (Gildenhalle, Quest-Gefährten, Dungeon-Siege) gebaut und lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.28.0“) und auf der Testinstanz installiert (2026-12-28, Abschnitt „0.28.0 auf der Testinstanz“); nicht abgenommen, nicht veröffentlicht.** Davor: **0.27.2 (am PC alle drei Talentbäume offen) gebaut, lokal getestet, auf der Testinstanz installiert und abgenommen (2026-12-27), veröffentlicht am 2026-12-27 (PR #84, Release-Commit `b7aa509`, Tag `roster-v0.27.2`) und auf der Zielseite installiert (Abschnitt „0.27.2, Stil 1.1.8 und Raids 0.4.1 auf der Zielseite“).** Davor: **0.27.1 (Talentbäume mittig) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
 und auf der Testinstanz installiert (Abschnitt „0.27.0 auf der Testinstanz“); nicht veröffentlicht.** Davor: **0.26.1 (Battle.net-Logo auf dem Knopf unter „Meine Charaktere“) gebaut und lokal getestet (2026-12-26).** Davor:
 **0.26.0 (Code aufgeteilt, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt „Versionshinweise
 0.26.0“).** Davor: **0.25.0 (Berufs-Symbole, Höchststufe hervorgehoben) lokal getestet und auf der Testinstanz installiert (2026-12-26; Abschnitt
@@ -1306,6 +1306,26 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.29.1 (2026-12-28)
+
+Anlass: Frage des Inhabers „Im ursprünglichen Artefakt mit den Ideen sehen die dungeon Chronik und die Ruhmeshalle aber etwas anders aus. Woher kommt der
+Unterschied?“. Ursache: Der Plan 0.29.0 zeichnete beide Seiten neu, ohne darauf hinzuweisen, und die roten Zahlen in der Zierschrift aus den Planbildern
+fehlten beim Bau (`docs/roster-0.29.0-plan.md` §10). Freigabe: „Ja“ auf „Soll ich das so als Roster 0.29.1 bauen, lokal testen und danach auf der
+Testinstanz woltlab.pf90.de installieren?“.
+
+- **Ruhmeshalle:** eine Karte je Wert mit Trophäenbild, großer roter Zahl in der Schrift der Überschriften und Zuwachs, darunter der beste Charakter im
+  Monat und insgesamt. Tode weiterhin nur als Summe. Die getrennten Blöcke „Gemeinsam geschafft“ und „Bestwerte“ entfallen.
+- **Dungeon-Chronik:** Banner mit dem neuesten Erstsieg, darunter Karten nach Monat mit Dungeon, Endgegner, Siegen, Tag und Charakteren. Die Anzahl der
+  Endgegner und Siege steht unter der Überschrift.
+- **Überblick:** Zahlen rot in derselben Schrift.
+- **Bilder:** acht verkleinerte Trophäenbilder (144 px, WebP, zusammen rund 82 kB), Zuordnung in `docs/asset-manifest.md`.
+- Daten, Rechte, Abrufe und Datenbank unverändert. **Kein neuer Stil nötig:** Das Pergament kommt über die vorhandenen Regeln der Armory-Tafeln.
+- **Geprüft (lokal):** `guild-hall-local.cjs` 530 Prüfungen (390, 768, 1024, 1440 px; beide Stile; axe; Kontrast; Schrift, Bilder, Spalten), alle
+  30 Integrationsgruppen grün, PHPStan und Lint ohne Befund.
+- **Neuinstallation (1120 Abrufe), Updates von 0.29.0 (218, dazu 109-mal die für Gäste gesperrte Roster-Seite mit 403), 0.28.1 (578) und 0.27.2 (672)
+  sowie Deinstallation (372 und 368):** keine Fehlerseite, keine Reste, eigene Anordnung der Boxen bleibt erhalten.
+- Paket 332 473 Byte, SHA-256 `7c8fc3f884035ce5f1d7d86fbbd126190feeee30ed765f70314429fe64727c70`.
 
 ## Versionshinweise 0.29.0 (2026-12-28)
 
