@@ -170,7 +170,8 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] 0.31.1 installed on the target site 2026-12-28 (approved "Ja"), first price refresh verified
 - [ ] Roster 0.32.0: item links in posts with tooltip, editor button with search (`docs/roster-0.32.0-plan.md`, approved 2026-12-28 "Plan freigegeben mit deinen Empfehlungen, baue Roster 0.32.0")
   - [x] Built and tested locally 2026-12-28 (`docs/roster-package.md` "Versionshinweise 0.32.0")
-  - [ ] Test instance, including forum and conversations
+  - [x] Installed on the test instance 2026-12-28 (approved "Installiere Roster 0.32.0 nach grünem Testlauf auf der Testinstanz")
+  - [ ] Forum and conversations checked there
   - [ ] Acceptance by the owner
   - [ ] Existing four guides (own step, own approval)
 
