@@ -157,7 +157,7 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Target site 2026-12-28
 - [ ] Roster 0.30.0 with style 1.1.9: workbench with auction prices, boxes for market prices and game status — plan (`docs/roster-0.30.0-plan.md`) approved 2026-12-28 ("Plan freigegeben mit deinen Empfehlungen, Auktionshaus 114 stimmt")
   - [x] Built and tested locally 2026-12-28 (`docs/roster-package.md` "Versionshinweise 0.30.0", `docs/release-notes.md` 1.1.9)
-  - [ ] Test instance (needs approval)
+  - [x] Installed on the test instance 2026-12-28 (approved "Ja"), first price refresh and values verified
   - [ ] Accepted by the owner, released, target site
 
 - [x] Style 1.1.5: slideshow button always 12 px below the text up to 768 px (owner feedback 2026-12-27 with two iPhone screenshots)
