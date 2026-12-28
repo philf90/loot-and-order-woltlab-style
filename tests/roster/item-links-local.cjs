@@ -110,6 +110,8 @@ const DIALOG = 'dialog[open]';
   for (const [style, styleID] of Object.entries(styles)) {
     sql(`UPDATE wcf1_style SET isDefault = (styleID = ${Number(styleID)})`);
     execFileSync('bash', ['-c', `rm -f ${WSC}/cache/cache.wcf_StyleCacheBuilder*`]);
+    // Der erste Aufruf mit einem Stil erzeugt dessen CSS (StyleHandler); fünf gleichzeitig dauerten auf GitHub über 10 Sekunden
+    execFileSync('curl', ['-fsS', '-m', '60', '-o', '/dev/null', url]);
     await Promise.all([390, 768, 1024, 1440, 1920].map(async (width) => {
       const label = `${style} ${width} px`;
       const view = await open(width, width <= 768);

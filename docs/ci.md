@@ -103,6 +103,7 @@ Freigabe des Inhabers: F2 (die CI darf ein vollständiges WoltLab von `assets.wo
 | `workbench-browser` | `tests/roster/workbench-local.cjs` | 359 im Browser, mit axe-core und Kontrastmessung |
 | `item-refresh` | `tests/roster/item-refresh-test.php` | 46 |
 | `item-links-browser` | `tests/roster/item-links-local.cjs` (mit `scripts/testenv/seed-items.php`) | 99 im Browser, mit axe-core und Kontrastmessung |
+| `roster-uninstall` | `tests/roster/uninstall-local.sh` (mit `tests/install-window.sh`) | Abrufe während der Deinstallation mit Gegenständen in einem Artikel, danach keine Reste |
 | `battlenet-link` | `tests/roster/battlenet-link-test.php`, `battlenet-link-local.cjs` | 15, 15 im Browser |
 | `application-store` | `tests/applications/application-store-test.php`, `application-login-test.php` | 65, 39 |
 | `applications` | `tests/applications/e2e-local.cjs` (mit `e2e-helper.php`) | 42 im Browser |
@@ -121,7 +122,7 @@ Freigabe des Inhabers: F2 (die CI darf ein vollständiges WoltLab von `assets.wo
 **Keine Anfragen an Blizzard:** Die Zugangsdaten sind erfunden, der Proxy der Instanz zeigt auf einen geschlossenen Port.
 Die Tests nutzen Attrappen und die bereinigten Fixtures.
 
-**Kosten:** Der Job dauert auf GitHub 8 bis 15 Minuten (fünf Läufe: 8:05, 10:14, 11:08, 11:47 und mit 23 Gruppen 15:13; je nach Runner; Abbruch nach 25). Vom 1. bis 25. Dezember 2026 gab es 309 CI-Läufe durch Pushes; bei
+**Kosten:** Der Job dauert auf GitHub 8 bis 15 Minuten (fünf Läufe: 8:05, 10:14, 11:08, 11:47 und mit 23 Gruppen 15:13; je nach Runner), mit 34 Gruppen 22:12 (28.12.2026). Abbruch nach 35 (bis dahin 25). Vom 1. bis 25. Dezember 2026 gab es 309 CI-Läufe durch Pushes; bei
 170 von 265 auswertbaren war der Stand ohne Doku auf demselben Branch schon geprüft. Solche Pushes überspringen die Tests
 (Hinweis am Lauf). Verglichen wird alles außer Markdown in `docs/` und im Hauptverzeichnis, `releases/` und
 `tests/screenshots/`. Gemerkt wird nur ein grüner Lauf.
