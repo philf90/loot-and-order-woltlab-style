@@ -138,7 +138,8 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Target site: guild photo (7 figures) and talent trees (3 for each of 7 characters) visible, checked read-only 2026-12-27 22:12 UTC
 - [ ] Roster 0.28.0: guild-internal page "Gildenhalle" with shared quests, storing of dungeon boss kills — plan approved 2026-12-27 ("Plan freigegeben mit deinen Empfehlungen, baue Roster 0.28.0", `docs/roster-0.28.0-plan.md`)
   - [x] Built and tested locally 2026-12-27 (`docs/roster-package.md` "Versionshinweise 0.28.0")
-  - [ ] Test instance and acceptance by the owner (needs its own approval)
+  - [x] Installed on the test instance 2026-12-28, permission set for Gildenmitglied, Offizier, Moderatoren
+  - [ ] Acceptance by the owner
   - [ ] Release, privacy policy sentence, target site, group permission `canViewGuildHall` (each needs its own approval)
 
 - [x] Style 1.1.5: slideshow button always 12 px below the text up to 768 px (owner feedback 2026-12-27 with two iPhone screenshots)

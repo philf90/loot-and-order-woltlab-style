@@ -5,7 +5,7 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.28.0 (Gildenhalle, Quest-Gefährten, Dungeon-Siege) gebaut und lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.28.0“); nicht auf der Testinstanz, nicht veröffentlicht.** Davor: **0.27.2 (am PC alle drei Talentbäume offen) gebaut, lokal getestet, auf der Testinstanz installiert und abgenommen (2026-12-27), veröffentlicht am 2026-12-27 (PR #84, Release-Commit `b7aa509`, Tag `roster-v0.27.2`) und auf der Zielseite installiert (Abschnitt „0.27.2, Stil 1.1.8 und Raids 0.4.1 auf der Zielseite“).** Davor: **0.27.1 (Talentbäume mittig) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
+Stand: **0.28.0 (Gildenhalle, Quest-Gefährten, Dungeon-Siege) gebaut und lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.28.0“) und auf der Testinstanz installiert (2026-12-28, Abschnitt „0.28.0 auf der Testinstanz“); nicht abgenommen, nicht veröffentlicht.** Davor: **0.27.2 (am PC alle drei Talentbäume offen) gebaut, lokal getestet, auf der Testinstanz installiert und abgenommen (2026-12-27), veröffentlicht am 2026-12-27 (PR #84, Release-Commit `b7aa509`, Tag `roster-v0.27.2`) und auf der Zielseite installiert (Abschnitt „0.27.2, Stil 1.1.8 und Raids 0.4.1 auf der Zielseite“).** Davor: **0.27.1 (Talentbäume mittig) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
 und auf der Testinstanz installiert (Abschnitt „0.27.0 auf der Testinstanz“); nicht veröffentlicht.** Davor: **0.26.1 (Battle.net-Logo auf dem Knopf unter „Meine Charaktere“) gebaut und lokal getestet (2026-12-26).** Davor:
 **0.26.0 (Code aufgeteilt, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt „Versionshinweise
 0.26.0“).** Davor: **0.25.0 (Berufs-Symbole, Höchststufe hervorgehoben) lokal getestet und auf der Testinstanz installiert (2026-12-26; Abschnitt
@@ -185,6 +185,21 @@ Prüfsummen gleich. Konto `claude_test`, POST-Abstand 20 s, Zeiten in UTC.
 
 Talentsymbole um 18:57: noch 331 offen, bei 2 von 7 Charakteren alle da. Zwischen den Läufen um 18:17 und 18:45 UTC lagen 28 statt 15 Minuten; die
 14 Läufe dauern dort also länger als die gerechneten 3½ Stunden.
+
+### 0.28.0 auf der Testinstanz (2026-12-28)
+
+Freigabe des Inhabers: „Ja. Setze dort dann auch die erforderlichen Rechte für die richtigen Gruppen.“ CI zu `1982f4b` grün (Run 52179527507). Archiv
+SHA-256 `89d454d7…`. Konto `claude_test`, `LO_POST_GAP_MS=20000`, Zeiten in UTC.
+
+| Zeit | Schritt | Ergebnis |
+|---|---|---|
+| 02:06:48–02:10:32 | Roster 0.27.2 → 0.28.0 (Paket 18) | `step=success`, 0 Seitenfehler |
+| 02:11:23, 02:12:11, 02:12:59 | `canViewGuildHall` = Ja für Gildenmitglied (8), Offizier (7), Moderatoren (5), wie im Plan E2 | nachgelesen, keine anderen Felder geändert |
+| 02:13 | Rechte aller 7 Gruppen, nur lesend | Administratoren (4) seit der Installation Ja; Gäste (2), Jeder (1), Registrierte Benutzer (3) Nein |
+| 02:13 | 12 Seitenaufrufe (Administrator 1440 und 390 px, Gast 1440 px) | ohne Befund; Gildenhalle als Gast 403; Box als Gast nur mit der Anzahl; Fehlerprotokoll leer |
+
+Erste echte Daten um 02:13: 90 offene Quests, 2 davon gemeinsam (beide noch mit englischem Titel, 0 von 90 im Katalog), 10 Siege in der Box. Der
+Armory-Abruf hatte noch nicht alle Charaktere erreicht. Mit einem Konto aus „Gildenmitglied“ ist die Seite dort nicht aufgerufen worden.
 
 ### 0.27.2 auf der Testinstanz (2026-12-27)
 
