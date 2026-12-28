@@ -5,7 +5,7 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.28.2 (Stufe springt nicht mehr zurück, Datenstand bei Blizzard) gebaut, lokale Tests laufen (2026-12-28, Abschnitt „Versionshinweise 0.28.2“); nicht installiert, nicht veröffentlicht.** Davor: **0.28.1 („Mehr anzeigen“) gebaut, lokal getestet und auf der Testinstanz installiert und abgenommen (2026-12-28), veröffentlicht am selben Tag (PR #86, Release-Commit `e21fd66`, Tag `roster-v0.28.1`, Prüfsumme = getestetes Archiv) und auf der Zielseite installiert (Abschnitt „0.28.1 auf der Zielseite“).** Davor: **0.28.0 (Gildenhalle, Quest-Gefährten, Dungeon-Siege) gebaut und lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.28.0“) und auf der Testinstanz installiert (2026-12-28, Abschnitt „0.28.0 auf der Testinstanz“); nicht abgenommen, nicht veröffentlicht.** Davor: **0.27.2 (am PC alle drei Talentbäume offen) gebaut, lokal getestet, auf der Testinstanz installiert und abgenommen (2026-12-27), veröffentlicht am 2026-12-27 (PR #84, Release-Commit `b7aa509`, Tag `roster-v0.27.2`) und auf der Zielseite installiert (Abschnitt „0.27.2, Stil 1.1.8 und Raids 0.4.1 auf der Zielseite“).** Davor: **0.27.1 (Talentbäume mittig) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
+Stand: **0.29.2 (Stufe springt nicht mehr zurück, Datenstand bei Blizzard) gebaut, lokale Tests laufen (2026-12-28, Abschnitt „Versionshinweise 0.29.2“); nicht installiert, nicht veröffentlicht.** Davor: **0.29.1 (Gildenhalle im Aussehen der ersten Entwürfe) gebaut, lokal getestet auf der Testinstanz installiert und abgenommen (2026-12-28, „Abgenommen, PR öffnen und bei grüner CI mergen“; Abschnitte „Versionshinweise 0.29.1“ und „0.29.1 auf der Testinstanz“).** Davor: **0.29.0 (Gildenhalle mit Reitern, Überblick, Dungeon-Chronik, Ruhmeshalle) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-28, Abschnitte „Versionshinweise 0.29.0“ und „0.29.0 auf der Testinstanz“); nicht abgenommen, nicht veröffentlicht.** Davor: **0.28.1 („Mehr anzeigen“) gebaut, lokal getestet und auf der Testinstanz installiert und abgenommen (2026-12-28), veröffentlicht am selben Tag (PR #86, Release-Commit `e21fd66`, Tag `roster-v0.28.1`, Prüfsumme = getestetes Archiv) und auf der Zielseite installiert (Abschnitt „0.28.1 auf der Zielseite“).** Davor: **0.28.0 (Gildenhalle, Quest-Gefährten, Dungeon-Siege) gebaut und lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.28.0“) und auf der Testinstanz installiert (2026-12-28, Abschnitt „0.28.0 auf der Testinstanz“); nicht abgenommen, nicht veröffentlicht.** Davor: **0.27.2 (am PC alle drei Talentbäume offen) gebaut, lokal getestet, auf der Testinstanz installiert und abgenommen (2026-12-27), veröffentlicht am 2026-12-27 (PR #84, Release-Commit `b7aa509`, Tag `roster-v0.27.2`) und auf der Zielseite installiert (Abschnitt „0.27.2, Stil 1.1.8 und Raids 0.4.1 auf der Zielseite“).** Davor: **0.27.1 (Talentbäume mittig) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
 und auf der Testinstanz installiert (Abschnitt „0.27.0 auf der Testinstanz“); nicht veröffentlicht.** Davor: **0.26.1 (Battle.net-Logo auf dem Knopf unter „Meine Charaktere“) gebaut und lokal getestet (2026-12-26).** Davor:
 **0.26.0 (Code aufgeteilt, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt „Versionshinweise
 0.26.0“).** Davor: **0.25.0 (Berufs-Symbole, Höchststufe hervorgehoben) lokal getestet und auf der Testinstanz installiert (2026-12-26; Abschnitt
@@ -186,6 +186,39 @@ Prüfsummen gleich. Konto `claude_test`, POST-Abstand 20 s, Zeiten in UTC.
 Talentsymbole um 18:57: noch 331 offen, bei 2 von 7 Charakteren alle da. Zwischen den Läufen um 18:17 und 18:45 UTC lagen 28 statt 15 Minuten; die
 14 Läufe dauern dort also länger als die gerechneten 3½ Stunden.
 
+### 0.29.1 auf der Testinstanz (2026-12-28)
+
+Freigabe des Inhabers: „Ja“ auf „Soll ich das so als Roster 0.29.1 bauen, lokal testen und danach auf der Testinstanz woltlab.pf90.de installieren?“.
+Konto `claude_test`, `LO_POST_GAP_MS=20000`, Zeiten in UTC. Archiv der CI identisch (Run 52280158714).
+
+| Zeit | Schritt | Ergebnis |
+|---|---|---|
+| 11:20:56–11:23:09 | Roster 0.29.0 → 0.29.1 (Paket 18) | `step=success`, 0 Seitenfehler |
+| 11:24 | Nachkontrolle, nur lesend | alle Seiten 200 bei 1440 und 390 px, Gast 403 auf allen vier Reitern, keine Skriptfehler, keine Überbreite, alle Bilder geladen, Fehlerprotokoll leer |
+| 11:24 | Inhalt | Chronik 14 Endgegner und 21 Siege, Ruhmeshalle gleiche acht Summen wie um 10:31 |
+
+**Offen, CI:** Für keinen der Commits von 0.29.1 liegt ein vollständig grüner Lauf vor. `0b46ef9`: Prüfsumme von `docs/asset-manifest.md` fehlte; `9195402`:
+Versionshinweise fehlten, die Integration wurde vom nächsten Push abgebrochen. Beides ist behoben. Seit `048d993` startet GitHub keine Jobs mehr („recent account
+payments have failed or your spending limit needs to be increased“). Lokal sind Lint, PHPStan, Build und alle 30 Gruppen grün.
+
+### 0.29.0 auf der Testinstanz (2026-12-28)
+
+Freigabe des Inhabers: „Ja“ auf die Frage „Soll ich Roster 0.29.0 auf der Testinstanz woltlab.pf90.de installieren, damit du es dort abnehmen kannst?“.
+CI zu `84f06fa` grün (Run 52267897426), Archiv der CI identisch (SHA-256 `991c8c06…`). Konto `claude_test`, `LO_POST_GAP_MS=20000`, Zeiten in UTC.
+
+| Zeit | Schritt | Ergebnis |
+|---|---|---|
+| 10:01:46–10:05:19 | Roster 0.28.1 → 0.29.0 (Paket 18) | `step=success`, 0 Seitenfehler |
+| 10:05 | Nachkontrolle, nur lesend: 7 Seiten als Administrator (1440 und 390 px) und Gast (1440 px) | ohne Befund; alle vier Reiter als Gast 403, ohne Boxen auf Chronik und Ruhmeshalle; alte Adresse mit `onlyMine=1` führt zu den Quest-Gefährten; Fehlerprotokoll leer |
+| 10:05 | Dungeon-Chronik mit echten Daten | 14 Endgegner, 21 Siege, Ukorz Sandskalp „bis 11. Dez.“, wie im Plan §3.1; alle 14 Namen richtig gebeugt |
+
+Ruhmeshalle um 10:05 noch leer (Hinweis statt Werten): Die Statistik kommt erst mit dem nächsten Armory-Abruf je Charakter, und der braucht einen
+Seitenaufruf und mindestens 45 Minuten alte Daten.
+
+Nachkontrolle um 10:31, nur lesend: alle acht Summen und alle sieben Bestwerte gleich den Rohdaten im Plan §3.2 (15.454 Kreaturen, 1.395 Quests, 25 Dungeons,
+276 Flugrouten, 105 Fische, 148 Getränke, 91 Heiltränke, 86 Tode), Gleichstand bei den Heiltränken mit beiden Namen, Tode ohne Namen, Zuwachs „+0 seit
+28. Dezember“, Fehlerprotokoll leer. **Offen:** ein Zuwachs mit echten Daten (nach dem nächsten Login eines Charakters).
+
 ### 0.28.1 auf der Zielseite (2026-12-28)
 
 Freigabe des Inhabers: „Ja“ auf die Frage „Soll ich auf lootandorder.de den Datenschutztext wie oben ergänzen, danach Roster 0.28.1 installieren und
@@ -203,6 +236,11 @@ Eingefügt vor „Charakterdaten, die wir 30 Tage lang …“: „Offene Quests 
 Die Anzeige der Quests können Sie unter „Meine Charaktere“ abschalten. Öffentlich nennen wir nur die Anzahl gemeinsamer Quests.“ Englisch sinngemäß.
 
 Erste Daten um 08:18: 28 offene Quests, 2 gemeinsam, 2 unter „Mitstreiter gesucht“, 1 Sieg; noch nicht alle Charaktere abgerufen, noch keine deutschen Titel.
+
+Nachkontrolle um 10:20, nur lesend: 112 von 112 offenen Quests mit Angaben in der Forensprache, 10 gemeinsame Quests in 5 Gebieten, 11 unter „Mitstreiter
+gesucht“, 18 Einträge in der Box „Dungeon-Siege“, „Mehr anzeigen“ und Einklappen bei 1440 und 390 px in Ordnung, Gildenhalle als Gast 403, Rechte
+unverändert, Fehlerprotokoll nur der bekannte Eintrag vom 24.12. Hintergrundabrufe laufen nur bei Besuch der Seite (Core); ohne Besucher altern die Daten
+über 45 Minuten hinaus, bis der nächste Aufruf sie anstößt.
 Mit einem Konto aus „Gildenmitglied“ ist die Seite dort nicht aufgerufen worden.
 
 ### 0.28.1 auf der Testinstanz (2026-12-28)
@@ -1284,7 +1322,7 @@ Danach nur lesend geprüft:
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
 
-## Versionshinweise 0.28.2 (2026-12-28)
+## Versionshinweise 0.29.2 (2026-12-28)
 
 Anlass: Frage des Inhabers, warum ein im Spiel geänderter Rang am nächsten Tag noch nicht im Roster steht. Beide Korrekturen freigegeben mit „Ja, setze
 beides als neue Roster-Version um“. Befund: `docs/blizzard-api-forever.md` §12.
@@ -1299,8 +1337,60 @@ beides als neue Roster-Version um“. Befund: `docs/blizzard-api-forever.md` §1
   erscheint sie mit dem ersten erfolgreichen Abgleich.
 - **Unverändert:** Ein neuer Rang erscheint erst, wenn Blizzard die Gildenliste erneuert hat, plus höchstens etwa eine Stunde bis zum nächsten Abgleich.
   Keine zusätzliche Anfrage, keine Änderung an Datenbank, Rechten oder Stil.
-- **Geprüft (lokal):** Build mit allen Logiktests, PHPStan und Lint ohne Befund; Update 0.28.1 → 0.28.2 `step=success`; `character-store-test.php` 119
-  Prüfungen (Gegenprobe mit dem alten SQL: 3 schlagen fehl), `api-client-test.php` 134. Oberfläche und übrige Integrationsgruppen: noch offen.
+- **Geprüft (lokal):** Build mit allen Logiktests, PHPStan und Lint ohne Befund. Update, Oberfläche und Integrationsgruppen: Prüfung läuft.
+
+## Versionshinweise 0.29.1 (2026-12-28)
+
+Anlass: Frage des Inhabers „Im ursprünglichen Artefakt mit den Ideen sehen die dungeon Chronik und die Ruhmeshalle aber etwas anders aus. Woher kommt der
+Unterschied?“. Ursache: Der Plan 0.29.0 zeichnete beide Seiten neu, ohne darauf hinzuweisen, und die roten Zahlen in der Zierschrift aus den Planbildern
+fehlten beim Bau (`docs/roster-0.29.0-plan.md` §10). Freigabe: „Ja“ auf „Soll ich das so als Roster 0.29.1 bauen, lokal testen und danach auf der
+Testinstanz woltlab.pf90.de installieren?“.
+
+- **Ruhmeshalle:** eine Karte je Wert mit Trophäenbild, großer roter Zahl in der Schrift der Überschriften und Zuwachs, darunter der beste Charakter im
+  Monat und insgesamt. Tode weiterhin nur als Summe. Die getrennten Blöcke „Gemeinsam geschafft“ und „Bestwerte“ entfallen.
+- **Dungeon-Chronik:** Banner mit dem neuesten Erstsieg, darunter Karten nach Monat mit Dungeon, Endgegner, Siegen, Tag und Charakteren. Die Anzahl der
+  Endgegner und Siege steht unter der Überschrift.
+- **Überblick:** Zahlen rot in derselben Schrift.
+- **Bilder:** acht verkleinerte Trophäenbilder (144 px, WebP, zusammen rund 82 kB), Zuordnung in `docs/asset-manifest.md`.
+- Daten, Rechte, Abrufe und Datenbank unverändert. **Kein neuer Stil nötig:** Das Pergament kommt über die vorhandenen Regeln der Armory-Tafeln.
+- **Geprüft (lokal):** `guild-hall-local.cjs` 530 Prüfungen (390, 768, 1024, 1440 px; beide Stile; axe; Kontrast; Schrift, Bilder, Spalten), alle
+  30 Integrationsgruppen grün, PHPStan und Lint ohne Befund.
+- **Neuinstallation (1120 Abrufe), Updates von 0.29.0 (218, dazu 109-mal die für Gäste gesperrte Roster-Seite mit 403), 0.28.1 (578) und 0.27.2 (672)
+  sowie Deinstallation (372 und 368):** keine Fehlerseite, keine Reste, eigene Anordnung der Boxen bleibt erhalten.
+- Paket 332 473 Byte, SHA-256 `7c8fc3f884035ce5f1d7d86fbbd126190feeee30ed765f70314429fe64727c70`.
+
+## Versionshinweise 0.29.0 (2026-12-28)
+
+Auftrag des Inhabers: „Plan freigegeben mit deinen Empfehlungen, baue Roster 0.29.0“. Plan, Befunde und Abweichungen: `docs/roster-0.29.0-plan.md`.
+
+- **Gildenhalle mit vier Reitern**, jeder mit eigener Adresse: Überblick (bisherige Adresse), Quest-Gefährten (bisheriger Inhalt), Dungeon-Chronik,
+  Ruhmeshalle. Im Menü bleibt ein Eintrag. Es gilt das vorhandene Recht `canViewGuildHall`, Gruppenrechte sind nicht anzupassen. Die alte
+  Adresse mit `onlyMine=1` leitet auf „Quest-Gefährten“ weiter.
+- **Überblick:** eine Kachel je Thema, mit Hinweis statt leerer Kachel.
+- **Dungeon-Chronik:** Tag des ersten Siegs je Endgegner, nach Monat, mit Charakteren und Anzahl der Siege. Ist der erste Tag nicht belegt,
+  steht „bis“ davor. Gezählt werden Charaktere, die heute in der Gilde sind.
+- **Ruhmeshalle:** acht Summen der Gilde mit Zuwachs im Monat, dazu die besten Einzelwerte im Monat und insgesamt. Tode nur als Summe, nie mit
+  Namen. Der vorige Monat ist über einen Knopf erreichbar.
+- **Schalter je Charakter** unter „Meine Charaktere“ → Bearbeiten: „In den Bestwerten der Ruhmeshalle nennen“, Vorgabe an. Ausgeschaltet zählt der
+  Charakter nur in den Summen. Wechselt er den Benutzer, gilt wieder die Vorgabe.
+- **Daten:** acht Werte je Charakter aus derselben Antwort wie die Dungeon-Siege, kein zusätzlicher laufender Abruf; nach dem Update einmalig einer
+  je Charakter. Monatszuwachs gibt es erst ab dem zweiten Stand; bis zum ersten vollen Monat steht „seit <Tag>“. Ein Abend über Mitternacht am
+  Monatsende zählt in den neuen Monat.
+- **Löschung:** mit dem Charakter, nach 30 Tagen ohne Bestätigung durch Blizzard, Monatswerte nach Ablauf des Folgemonats. **Datenexport:** Werte,
+  Monatswerte und Schalter.
+- **Boxen:** „Quest-Gefährten“ übernimmt einmalig die Boxen der Gildenhalle, auch eigene Anordnungen; Chronik und Ruhmeshalle nutzen die volle Breite.
+- **Kein neuer Stil nötig:** getestet mit Stil 1.1.8 und im Core-Stil.
+- **Geprüft (lokal):** `dungeon-chronicle-test.php` 12, `hall-of-fame-test.php` 17, `activity-data-test.php` 54, `guild-hall-test.php` 90,
+  `guild-hall-local.cjs` 457 Prüfungen (Gast, Benutzer, Mitglied, Administrator; 390, 768, 1024, 1440 px; beide Stile; axe; Kontrast).
+  PHPStan und Lint ohne Befund. Alle 30 Integrationsgruppen grün mit dem Paket unten.
+- **Neuinstallation, Update 0.28.1 → 0.29.0 und 0.27.2 → 0.29.0 sowie Deinstallation** mit Seitenaufrufen währenddessen laufen durch. Update von
+  0.28.1: 0 Fehlerseiten bei 530 Abrufen. Neuinstallation (1 von 1076) und Update von 0.27.2 (1 von 702): je 1 Fehlerseite, die bekannte
+  Einschränkung aus 0.28.0 (`MenuItem.class.php:103` im Core); `tests/install-window.sh` meldet deshalb dort „FAILED“. Eine eigene Anordnung der Boxen wird
+  übernommen und von einem späteren Update nicht überschrieben. Die Deinstallation hinterlässt keine Tabellen, Seiten, Boxen, Rechte oder Texte.
+- **Beim Testen gefunden und behoben:** Summen standen untereinander (der Core setzt `dl` ohne `plain` auf `display: block`); bei Gleichstand brach die
+  Zahl auf dem Handy um.
+- Paket 249 643 Byte, SHA-256 `991c8c06ff45730a436514259590a20f7a4d74efbae23c2ea383af85e2ab7610`.
+- **Offen:** Datenschutztext (Vorschlag im Plan §6) vor der Installation auf der Zielseite; ob Raidbosse erscheinen.
 
 ## Versionshinweise 0.28.1 (2026-12-28)
 

@@ -142,8 +142,14 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] 0.28.1 accepted by the owner 2026-12-28 ("Abgenommen, PR öffnen und bei grüner CI mergen")
   - [x] 0.28.1 released 2026-12-28 (PR #86, tag `roster-v0.28.1`)
   - [x] Target site 2026-12-28: privacy policy sentence, 0.28.1 installed, permission set for Gildenmitglied, Offizier, Moderatoren
-- [ ] Roster 0.28.2: guild sync no longer lowers a newer level, roster page shows the age of Blizzard's guild list (approved 2026-12-28, "Ja, setze beides als neue Roster-Version um")
-  - [ ] Built 2026-12-28, local tests in progress (`docs/roster-package.md` "Versionshinweise 0.28.2")
+- [ ] Roster 0.29.0: Gildenhalle with tabs and overview, dungeon chronicle, hall of fame — plan approved 2026-12-28 ("Plan freigegeben mit deinen Empfehlungen, baue Roster 0.29.0", `docs/roster-0.29.0-plan.md`)
+  - [x] Built and tested locally 2026-12-28 (`docs/roster-package.md` "Versionshinweise 0.29.0")
+  - [x] Installed on the test instance 2026-12-28
+  - [x] 0.29.1 built and tested locally 2026-12-28: look of the first drafts (cards, trophy images, banner), after the owner asked about the difference; installed on the test instance the same day
+  - [x] 0.29.1 accepted by the owner 2026-12-28 ("Abgenommen, PR öffnen und bei grüner CI mergen")
+  - [ ] Privacy policy sentence, target site: each with its own approval
+- [ ] Roster 0.29.2: guild sync no longer lowers a newer level, roster page shows the age of Blizzard's guild list (approved 2026-12-28, "Ja, setze beides als neue Roster-Version um")
+  - [ ] Built 2026-12-28, local tests in progress (`docs/roster-package.md` "Versionshinweise 0.29.2")
   - [ ] Test instance, acceptance, release, target site
 
 - [x] Style 1.1.5: slideshow button always 12 px below the text up to 768 px (owner feedback 2026-12-27 with two iPhone screenshots)

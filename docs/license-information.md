@@ -53,6 +53,9 @@ liegen byte-gleich im Roster-Paket (`images/lootandorder/roles/`, `dps` als `dam
 Klassen- und Volks-Symbole (ab Roster 0.8.4) sind Spieldateien von Blizzard; das Paket enthält sie nicht, sondern holt
 sie zur Laufzeit von Blizzard und liefert sie aus dem eigenen Forum aus (`docs/blizzard-api-forever.md` Abschnitt 6).
 
+**Bilder der Ruhmeshalle (Roster 0.29.1, 2026-12-28):** acht verkleinerte Trophäenbilder des Inhabers (`assets/trophies/`) liegen im Roster-Paket
+(`images/lootandorder/statistics/`, Zuordnung in `docs/asset-manifest.md`) und gelten nach LICENSE Teil 2; der `<license>`-Text des Pakets nennt sie.
+
 ## Übernommene Farbwerte
 
 Die Farben der Syntaxhervorhebung in Codeblöcken (`src/scss/_messages.scss`, 8 Hex-Werte) entsprechen den Werten,

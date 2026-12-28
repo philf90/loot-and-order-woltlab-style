@@ -146,6 +146,7 @@ final class ProfileRefresh
         $armoryExpired = CharacterArmory::deleteExpired($time - self::EXPIRE_AGE);
         // Aufstiege (ab 0.10.0) nach CharacterLevelUps::MAX_AGE; nicht im Status, keine Personendaten außer der ID
         CharacterLevelUps::deleteExpired($time - CharacterLevelUps::MAX_AGE);
+        CharacterStatistics::deleteExpired($time);
 
         return self::storeStatus([
             'time' => $time,

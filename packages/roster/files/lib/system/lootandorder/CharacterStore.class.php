@@ -155,8 +155,8 @@ final class CharacterStore
 
     /**
      * Übernimmt ein erfolgreich gelesenes Gilden-Roster (GuildRosterSync):
-     * - Mitglieder anlegen bzw. aktualisieren, Rang setzen, Fehlzähler zurücksetzen. Die Stufe steigt dabei nur (ab 0.28.2):
-     *   Blizzard erneuert die Gildenliste nur in größeren Abständen, das Profil nach jedem Ausloggen. Bis 0.28.1 setzte jeder Abgleich
+     * - Mitglieder anlegen bzw. aktualisieren, Rang setzen, Fehlzähler zurücksetzen. Die Stufe steigt dabei nur (ab 0.29.2):
+     *   Blizzard erneuert die Gildenliste nur in größeren Abständen, das Profil nach jedem Ausloggen. Bis 0.29.1 setzte jeder Abgleich
      *   eine neuere Stufe aus dem Profil zurück, und der nächste Aufstieg begann bei der alten Stufe.
      * - Bisherige Mitglieder, die fehlen: Fehlzähler + 1; der Rang endet, wenn sie in zwei Abgleichen mit mindestens
      *   LEAVE_AFTER Abstand fehlen (bis 0.20.1 beim zweiten Fehlen, auch nach Sekunden).
@@ -467,6 +467,7 @@ final class CharacterStore
                                 specializationID = IF(userID = VALUES(userID), specializationID, NULL),
                                 role = IF(userID = VALUES(userID), role, NULL),
                                 hideQuests = IF(userID = VALUES(userID), hideQuests, 0),
+                                hideStatistics = IF(userID = VALUES(userID), hideStatistics, 0),
                                 time = IF(userID = VALUES(userID), time, VALUES(time)),
                                 userID = VALUES(userID),
                                 verification = VALUES(verification),

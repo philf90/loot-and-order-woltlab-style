@@ -7,7 +7,7 @@ use wcf\system\WCF;
 
 /**
  * Quest-Gefährten (ab Roster 0.28.0, docs/roster-0.28.0-plan.md §6): Welche offenen Quests haben mehrere Charaktere der Gilde
- * gleichzeitig? Nur Auswertung, die Ausgabe liegt bei LootAndOrderGuildHallPage und LootAndOrderQuestBoxController.
+ * gleichzeitig? Nur Auswertung, die Ausgabe liegt bei LootAndOrderGuildHallQuestsPage und LootAndOrderQuestBoxController.
  *
  * Gezählt werden Charaktere der eingestellten Region, die in der Gilde sind, deren Questlog aus einem Login der letzten
  * MAX_LOGIN_AGE stammt und deren Besitzer die Quests nicht ausgeblendet hat. Verglichen wird die Quest-ID, nicht der Titel

@@ -262,7 +262,7 @@ try {
     $check(count($rows) === 1 && (int)$rows[0]['blizzardCharacterID'] === $c8['id'] && (int)$rows[0]['oldLevel'] === $c8['level'] && (int)$rows[0]['newLevel'] === $c8['level'] + 2 && (int)$rows[0]['time'] === 5500, 'level-ups: guild sync, two levels at once = one entry');
     GuildRosterSync::applyResponse($bumped, 'eu', 5600);
     $check(count($levelUps()) === 1, 'level-ups: same level again, no new entry');
-    // ab 0.28.2: Eine ältere Gildenliste senkt die Stufe nicht (Blizzard erneuert sie nur in größeren Abständen); Rang und
+    // ab 0.29.2: Eine ältere Gildenliste senkt die Stufe nicht (Blizzard erneuert sie nur in größeren Abständen); Rang und
     // übrige Daten gelten weiter. Der nächste Aufstieg beginnt bei der wirklichen Stufe.
     $status = GuildRosterSync::applyResponse($rosterResponse, 'eu', 5700, dataTime: 4000);
     $check(count($levelUps()) === 1 && (int)$col0($c8['id']) === $c8['level'] + 2, 'level-ups: older guild list keeps the higher level, no entry');

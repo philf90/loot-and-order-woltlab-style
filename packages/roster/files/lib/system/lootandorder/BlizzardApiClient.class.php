@@ -136,7 +136,7 @@ final class BlizzardApiClient
     /**
      * Roster `/data/wow/guild/{slug}/roster`; null bei 404.
      *
-     * @param ?int $lastModified ab 0.28.2: Stand der Daten bei Blizzard (Header `Last-Modified`), null ohne lesbare Angabe.
+     * @param ?int $lastModified ab 0.29.2: Stand der Daten bei Blizzard (Header `Last-Modified`), null ohne lesbare Angabe.
      *        Blizzard erneuert die Liste nur in größeren Abständen (docs/blizzard-api-forever.md §12)
      * @param-out ?int $lastModified
      */

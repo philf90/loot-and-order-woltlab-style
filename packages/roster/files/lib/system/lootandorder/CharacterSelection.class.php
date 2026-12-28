@@ -123,6 +123,18 @@ final class CharacterSelection
     }
 
     /**
+     * Nennt einen eigenen Charakter in den Bestwerten der Ruhmeshalle oder nicht (ab 0.29.0), sonst wie setQuestVisibility().
+     */
+    public static function setStatisticVisibility(int $userID, int $characterID, bool $isVisible): void
+    {
+        $sql = "UPDATE  wcf1_lootandorder_character_to_user
+                SET     hideStatistics = ?
+                WHERE   userID = ?
+                    AND characterID = ?";
+        WCF::getDB()->prepare($sql)->execute([$isVisible ? 0 : 1, $userID, $characterID]);
+    }
+
+    /**
      * Spezialisierung und Rolle eines Charakters (ab 0.9.0); null ohne wirksame Zuordnung.
      *
      * @return array{userID: int, specializationID: ?int, role: ?string}|null

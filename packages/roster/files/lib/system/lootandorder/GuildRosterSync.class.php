@@ -25,7 +25,7 @@ use wcf\system\WCF;
  *
  * `missing`, `pending` und `guild` im Status gibt es ab 0.21.0; ein älterer gespeicherter Status hat sie nicht.
  *
- * `dataTime` (ab 0.28.2): Stand der Daten bei Blizzard zum letzten erfolgreichen Abgleich, 0 = unbekannt. Blizzard erneuert die
+ * `dataTime` (ab 0.29.2): Stand der Daten bei Blizzard zum letzten erfolgreichen Abgleich, 0 = unbekannt. Blizzard erneuert die
  * Gildenliste nur in größeren Abständen (beobachtet: knapp 24 Stunden); ein Abgleich vor einer Minute kann also Daten von gestern enthalten.
  *
  * @method static array{time: int, result: string, members: int, removed: int, missing?: int, pending?: int, guild?: string, lastSuccess: int, dataTime: int, message: string}|null getStatus()
@@ -174,7 +174,7 @@ final class GuildRosterSync
     }
 
     /**
-     * Vor 0.28.2 gespeicherte Einträge kennen den Stand bei Blizzard nicht.
+     * Vor 0.29.2 gespeicherte Einträge kennen den Stand bei Blizzard nicht.
      */
     private static function getStatusDefaults(): array
     {

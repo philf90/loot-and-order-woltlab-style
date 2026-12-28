@@ -156,12 +156,17 @@ class LootAndOrderCharacterEditForm extends AbstractFormBuilderForm
         $this->form->appendChild(
             FormContainer::create('guildHallSection')
                 ->label('wcf.lootandorder.character.edit.guildHall')
-                ->appendChild(
+                ->appendChildren([
                     BooleanFormField::create('showQuests')
                         ->label('wcf.lootandorder.character.showQuests')
                         ->description('wcf.lootandorder.character.showQuests.description')
-                        ->value(!$this->character->hideQuests)
-                )
+                        ->value(!$this->character->hideQuests),
+                    // ab 0.29.0 (Entscheidung des Inhabers 2026-12-28, E8)
+                    BooleanFormField::create('showStatistics')
+                        ->label('wcf.lootandorder.character.showStatistics')
+                        ->description('wcf.lootandorder.character.showStatistics.description')
+                        ->value(!$this->character->hideStatistics),
+                ])
         );
     }
 
@@ -199,6 +204,11 @@ class LootAndOrderCharacterEditForm extends AbstractFormBuilderForm
             (int)WCF::getUser()->userID,
             $this->character->characterID,
             (bool)($data['showQuests'] ?? true)
+        );
+        CharacterSelection::setStatisticVisibility(
+            (int)WCF::getUser()->userID,
+            $this->character->characterID,
+            (bool)($data['showStatistics'] ?? true)
         );
 
         $this->saved();

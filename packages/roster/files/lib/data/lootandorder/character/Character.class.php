@@ -39,6 +39,7 @@ use wcf\util\StringUtil;
  * @property-read int|null $specializationID ab 0.9.0, nur in UserCharacterList und RosterCharacterList
  * @property-read string|null $role ab 0.9.0, nur in UserCharacterList und RosterCharacterList
  * @property-read int|null $hideQuests ab 0.28.0, nur in UserCharacterList: offene Quests in der Gildenhalle ausgeblendet
+ * @property-read int|null $hideStatistics ab 0.29.0, nur in UserCharacterList: nicht in den Bestwerten der Ruhmeshalle genannt
  *
  * Ab 0.19.0 ITitledLinkObject statt ILinkableObject (gleiche Methoden), damit die Armory als Brotkrume der Seite
  * „Rezepte von <Charakter>“ dienen kann (PageLocationManager::addParentLocation()).

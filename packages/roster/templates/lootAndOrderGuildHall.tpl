@@ -1,47 +1,84 @@
-{* Gildenhalle (ab Roster 0.28.0, LootAndOrderGuildHallPage). Die Abschnitte nutzen die Bausteine der Armory
-   (lootAndOrderArmory__panel), damit der Stil „Loot & Order“ sie ohne eigene Regeln auf Pergament setzt. *}
-{capture assign='contentDescription'}{if $lastQuestUpdate}{lang}wcf.lootandorder.guildHall.lastUpdate{/lang} {time time=$lastQuestUpdate}{/if}{/capture}
+{* Überblick der Gildenhalle (ab Roster 0.29.0, LootAndOrderGuildHallPage): eine Kachel je Reiter. Die Kacheln nutzen die Bausteine der
+   Armory (lootAndOrderArmory__panel), damit der Stil „Loot & Order“ sie ohne eigene Regeln auf Pergament setzt. *}
+{capture assign='contentDescription'}{lang}wcf.lootandorder.guildHall.membersOnly{/lang}{/capture}
 
-{include file='header'}
+{include file='__lootAndOrderGuildHallHeader'}
 
-<div class="section lootAndOrderGuildHall__intro">
-	<p>{lang maxLoginDays=$maxLoginDays}wcf.lootandorder.guildHall.description{/lang}</p>
-	{if $onlyMine}
-		<a href="{link controller='LootAndOrderGuildHall'}{/link}" class="button">{lang}wcf.lootandorder.guildHall.showAll{/lang}</a>
-	{elseif $companions[hasOwn]}
-		<a href="{link controller='LootAndOrderGuildHall'}onlyMine=1{/link}" class="button">{lang}wcf.lootandorder.guildHall.onlyMine{/lang}</a>
-	{/if}
+<div class="lootAndOrderArmory__panels lootAndOrderGuildHall lootAndOrderGuildHall--overview">
+	<section class="section lootAndOrderArmory__panel lootAndOrderHallTile lootAndOrderHallTile--wide">
+		<h2 class="sectionTitle">{lang}wcf.lootandorder.guildHall.tab.quests{/lang}</h2>
+		{if $questDungeons|count || $questShared[quests] || $questWanted[quests]}
+			<ul class="lootAndOrderHallTile__rows">
+				{foreach from=$questDungeons item=questDungeon}
+					<li>
+						<span class="lootAndOrderHallTile__text">
+							<strong>{if $questDungeon[names][0] !== ''}{$questDungeon[names][0]}{else}{lang}wcf.lootandorder.quests.noArea{/lang}{/if}</strong>
+							<small>{lang quests=$questDungeon[quests] isDungeon=true mine=0}wcf.lootandorder.questBox.area{/lang}</small>
+						</span>
+						<ul class="lootAndOrderHallCharacters">{include file='__lootAndOrderGuildHallCharacters' hallCharacters=$questDungeon[characters] hallLimit=3 hallListID=''}</ul>
+					</li>
+				{/foreach}
+				{if $questShared[quests]}
+					{assign var=sharedAreas value=$questShared[names]|count}
+					<li>
+						<span class="lootAndOrderHallTile__text">
+							<strong>{if $questShared[names][0] !== ''}{$questShared[names][0]}{else}{lang}wcf.lootandorder.quests.noArea{/lang}{/if}{if $sharedAreas > 1}{lang count=$sharedAreas-1}wcf.lootandorder.guildHall.overview.moreAreas{/lang}{/if}</strong>
+							<small>{lang quests=$questShared[quests] isDungeon=false mine=0}wcf.lootandorder.questBox.area{/lang}</small>
+						</span>
+						<span>{lang count=$questShared[characters]|count}wcf.lootandorder.guildHall.overview.characters{/lang}</span>
+					</li>
+				{/if}
+				{if $questWanted[quests]}
+					<li>
+						<span class="lootAndOrderHallTile__text">
+							<strong>{lang}wcf.lootandorder.guildHall.wanted{/lang}</strong>
+							<small>{lang quests=$questWanted[quests]}wcf.lootandorder.guildHall.overview.wanted{/lang}</small>
+						</span>
+						<span>{lang count=$questWanted[characters]|count}wcf.lootandorder.guildHall.overview.characters{/lang}</span>
+					</li>
+				{/if}
+			</ul>
+		{else}
+			<p>{lang}wcf.lootandorder.guildHall.empty{/lang}</p>
+		{/if}
+		<p class="lootAndOrderHallTile__link"><a href="{$guildHallTabs[quests][link]}" class="button small">{lang}wcf.lootandorder.guildHall.overview.quests{/lang}</a></p>
+	</section>
+
+	<section class="section lootAndOrderArmory__panel lootAndOrderHallTile">
+		<h2 class="sectionTitle">{lang}wcf.lootandorder.guildHall.tab.chronicle{/lang}</h2>
+		{if $newestBoss !== null}
+			<p><span class="lootAndOrderHallNumber">{#$bossCount}</span> {lang count=$bossCount}wcf.lootandorder.guildHall.overview.bosses{/lang}</p>
+			<ul class="lootAndOrderHallTile__rows">
+				<li>
+					<span class="lootAndOrderHallTile__text">
+						<strong>{lang boss=$newestBoss[name]}wcf.lootandorder.guildHall.overview.newest{/lang}</strong>
+						<small>{if $newestBoss[dungeon] !== ''}{$newestBoss[dungeon]}, {/if}{if !$newestBoss[exact]}{lang}wcf.lootandorder.chronicle.until{/lang} {/if}<time datetime="{$newestBoss[isoDate]}">{$newestBoss[date]}</time></small>
+					</span>
+					<ul class="lootAndOrderHallCharacters">{include file='__lootAndOrderGuildHallCharacters' hallCharacters=$newestBoss[first] hallLimit=3 hallListID=''}</ul>
+				</li>
+			</ul>
+		{else}
+			<p>{lang}wcf.lootandorder.chronicle.empty{/lang}</p>
+		{/if}
+		<p class="lootAndOrderHallTile__link"><a href="{$guildHallTabs[chronicle][link]}" class="button small">{lang}wcf.lootandorder.guildHall.overview.chronicle{/lang}</a></p>
+	</section>
+
+	<section class="section lootAndOrderArmory__panel lootAndOrderHallTile">
+		<h2 class="sectionTitle">{lang}wcf.lootandorder.guildHall.tab.fame{/lang}</h2>
+		{if $fameRows|count}
+			<dl class="plain lootAndOrderHallSums lootAndOrderHallSums--small">
+				{foreach from=$fameRows item=fameRow}
+					<div>
+						<dt>{lang}wcf.lootandorder.statistic.{$fameRow[key]}{/lang}</dt>
+						<dd class="lootAndOrderHallNumber">{#$fameRow[sum]}</dd>
+					</div>
+				{/foreach}
+			</dl>
+		{else}
+			<p>{lang}wcf.lootandorder.fame.empty{/lang}</p>
+		{/if}
+		<p class="lootAndOrderHallTile__link"><a href="{$guildHallTabs[fame][link]}" class="button small">{lang}wcf.lootandorder.guildHall.overview.fame{/lang}</a></p>
+	</section>
 </div>
-
-{if !$lastQuestUpdate}
-	<woltlab-core-notice type="info">{lang}wcf.lootandorder.guildHall.noData{/lang}</woltlab-core-notice>
-{elseif !$companions[sharedQuests] && !$companions[wanted]|count}
-	<woltlab-core-notice type="info">{if $onlyMine}{lang}wcf.lootandorder.guildHall.emptyMine{/lang}{else}{lang}wcf.lootandorder.guildHall.empty{/lang}{/if}</woltlab-core-notice>
-{else}
-	<div class="lootAndOrderArmory__panels lootAndOrderGuildHall">
-		{if $companions[dungeons]|count}
-			<section class="section lootAndOrderArmory__panel">
-				<h2 class="sectionTitle">{lang}wcf.lootandorder.guildHall.dungeons{/lang}</h2>
-				<p>{lang}wcf.lootandorder.guildHall.dungeons.description{/lang}</p>
-				{include file='__lootAndOrderQuestAreas' questAreas=$companions[dungeons] questListID='dungeons'}
-			</section>
-		{/if}
-		{if $companions[shared]|count}
-			<section class="section lootAndOrderArmory__panel">
-				<h2 class="sectionTitle">{lang}wcf.lootandorder.guildHall.shared{/lang}</h2>
-				{include file='__lootAndOrderQuestAreas' questAreas=$companions[shared] questListID='shared'}
-			</section>
-		{/if}
-		{if $companions[wanted]|count}
-			<section class="section lootAndOrderArmory__panel">
-				<h2 class="sectionTitle">{lang}wcf.lootandorder.guildHall.wanted{/lang}</h2>
-				<p>{lang}wcf.lootandorder.guildHall.wanted.description{/lang}</p>
-				{include file='__lootAndOrderQuestAreas' questAreas=$companions[wanted] questListID='wanted'}
-			</section>
-		{/if}
-	</div>
-{/if}
-
-{include file='__lootAndOrderMoreScript'}
 
 {include file='footer'}

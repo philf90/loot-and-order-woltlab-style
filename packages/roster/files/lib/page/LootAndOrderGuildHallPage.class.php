@@ -2,51 +2,43 @@
 
 namespace wcf\page;
 
-use wcf\system\lootandorder\ArmoryImages;
-use wcf\system\lootandorder\ArmoryView;
-use wcf\system\lootandorder\GameData;
+use wcf\system\lootandorder\DungeonChronicle;
+use wcf\system\lootandorder\HallOfFame;
 use wcf\system\lootandorder\QuestCompanions;
+use wcf\system\request\LinkHandler;
 use wcf\system\WCF;
+use wcf\util\HeaderUtil;
 
 /**
- * „Gildenhalle“ (ab Roster 0.28.0, docs/roster-0.28.0-plan.md): interne Seite der Gilde. Erster Inhalt sind die
- * Quest-Gefährten (QuestCompanions); mit `onlyMine=1` nur Quests, die ein eigener Charakter offen hat.
+ * „Gildenhalle“ (ab Roster 0.28.0): interne Seite der Gilde. Ab 0.29.0 der Überblick mit einer Kachel je Reiter
+ * (docs/roster-0.29.0-plan.md); die Quest-Gefährten haben seitdem eine eigene Seite.
+ *
+ * @phpstan-import-type Area from QuestCompanions
  *
  * @license MIT
  */
-class LootAndOrderGuildHallPage extends AbstractPage
+class LootAndOrderGuildHallPage extends AbstractLootAndOrderGuildHallPage
 {
-    /** Eigenes Gruppenrecht, Vorgabe nur Administratoren (Entscheidung des Inhabers 2026-12-27, E2) */
-    public const PERMISSION = 'user.lootandorder.canViewGuildHall';
+    /** Dungeons mit Namen der Charaktere in der Kachel „Quest-Gefährten“ */
+    private const MAX_DUNGEONS = 2;
 
-    /** Sichtbare Gebiete je Abschnitt und Charaktere je Quest, der Rest hinter „Mehr anzeigen“ (ab 0.28.1) */
-    private const MAX_AREAS = 5;
-
-    private const MAX_CHARACTERS = 6;
-
-    /**
-     * @inheritDoc
-     */
-    public $neededPermissions = [self::PERMISSION];
-
-    public bool $onlyMine = false;
-
-    private array $companions;
+    /** Werte in der Kachel „Ruhmeshalle“ */
+    private const FAME_KEYS = ['creatures', 'quests', 'flights', 'dungeons'];
 
     #[\Override]
     public function readParameters()
     {
         parent::readParameters();
 
-        $this->onlyMine = !empty($_GET['onlyMine']) && WCF::getUser()->userID;
-    }
+        // bis 0.28.1 lag der Filter der Quest-Gefährten unter dieser Adresse
+        if (!empty($_GET['onlyMine'])) {
+            HeaderUtil::redirect(LinkHandler::getInstance()->getControllerLink(
+                LootAndOrderGuildHallQuestsPage::class,
+                ['onlyMine' => 1]
+            ));
 
-    #[\Override]
-    public function readData()
-    {
-        parent::readData();
-
-        $this->companions = QuestCompanions::get((int)WCF::getUser()->userID, $this->onlyMine);
+            exit;
+        }
     }
 
     #[\Override]
@@ -54,20 +46,53 @@ class LootAndOrderGuildHallPage extends AbstractPage
     {
         parent::assignVariables();
 
-        $iconTimes = ArmoryImages::getTimes(ArmoryImages::gameIconKeys(\array_keys(GameData::SPECIALIZATIONS), []));
-        $classIconUrls = [];
-        foreach (\array_keys(GameData::SPECIALIZATIONS) as $classID) {
-            $classIconUrls[$classID] = ArmoryView::imageUrl("class-{$classID}", $iconTimes);
-        }
+        $companions = QuestCompanions::get((int)WCF::getUser()->userID);
+        $chronicle = DungeonChronicle::get();
+        $fame = HallOfFame::get();
 
         WCF::getTPL()->assign([
-            'companions' => $this->companions,
-            'classIconUrls' => $classIconUrls,
-            'lastQuestUpdate' => QuestCompanions::getLastUpdate(),
-            'maxAreas' => self::MAX_AREAS,
-            'maxCharacters' => self::MAX_CHARACTERS,
-            'maxLoginDays' => \intdiv(QuestCompanions::MAX_LOGIN_AGE, 86400),
-            'onlyMine' => $this->onlyMine,
+            'questDungeons' => \array_map(
+                static fn (array $area) => self::summarize([$area]),
+                \array_slice($companions['dungeons'], 0, self::MAX_DUNGEONS)
+            ),
+            'questShared' => self::summarize([
+                ...\array_slice($companions['dungeons'], self::MAX_DUNGEONS),
+                ...$companions['shared'],
+            ]),
+            'questWanted' => self::summarize($companions['wanted']),
+            'bossCount' => \count($chronicle),
+            'newestBoss' => $chronicle !== [] ? self::addDates($chronicle[0]) : null,
+            'fameRows' => $fame['hasData']
+                ? \array_values(\array_filter($fame['rows'], static fn (array $row) => \in_array($row['key'], self::FAME_KEYS, true)))
+                : [],
         ]);
+    }
+
+    /**
+     * Fasst Gebiete zusammen: Namen, Anzahl der Quests und die verschiedenen Charaktere, eigene zuerst.
+     *
+     * @param list<Area> $areas
+     * @return array{names: list<string>, quests: int, characters: list<object>}
+     */
+    private static function summarize(array $areas): array
+    {
+        $characters = $mine = [];
+        foreach ($areas as $area) {
+            foreach ($area['quests'] as $quest) {
+                foreach ($quest['characters'] as $entry) {
+                    if ($entry['mine']) {
+                        $mine[$entry['character']->characterID] = $entry['character'];
+                    } else {
+                        $characters[$entry['character']->characterID] = $entry['character'];
+                    }
+                }
+            }
+        }
+
+        return [
+            'names' => \array_column($areas, 'name'),
+            'quests' => \array_sum(\array_map(static fn (array $area) => \count($area['quests']), $areas)),
+            'characters' => [...\array_values($mine), ...\array_values($characters)],
+        ];
     }
 }

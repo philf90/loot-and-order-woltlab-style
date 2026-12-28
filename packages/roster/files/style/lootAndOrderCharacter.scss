@@ -326,6 +326,272 @@
 	}
 }
 
+/* Reiter, Überblick, Chronik und Ruhmeshalle (ab 0.29.0). Die Reiter selbst gestaltet der Core bzw. der Stil (.tabMenu). */
+.lootAndOrderGuildHall__tabs {
+	margin-top: 20px;
+}
+
+@include screen-md-up {
+	.lootAndOrderGuildHall--overview {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.lootAndOrderHallTile--wide {
+		grid-column: 1 / -1;
+	}
+}
+
+.lootAndOrderHallTile {
+	display: flex;
+	flex-direction: column;
+}
+
+.lootAndOrderHallTile__rows > li {
+	align-items: center;
+	border-top: 1px solid var(--wcfContentBorderInner);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 20px;
+	justify-content: space-between;
+	padding: 9px 0;
+
+	&:first-child {
+		border-top-width: 0;
+	}
+}
+
+.lootAndOrderHallTile__text > small {
+	display: block;
+}
+
+.lootAndOrderHallTile__link {
+	margin-top: auto;
+	padding-top: 14px;
+}
+
+/* Ab 0.29.1 wie im Entwurf vom 2026-12-27: Zahlen und Titel in der Schrift der Überschriften, Zahlen im Rot der Links.
+   Cinzel liefert der Stil „Loot & Order“; in anderen Stilen greift deren Grundschrift. */
+.lootAndOrderHallNumber,
+.lootAndOrderHallBanner__title,
+.lootAndOrderChronicle__dungeon {
+	font-family: Cinzel, var(--wcfFontFamily);
+}
+
+.lootAndOrderHallNumber {
+	color: var(--wcfContentLink);
+	font-size: 32px;
+	font-weight: 700;
+	line-height: 1.1;
+}
+
+.lootAndOrderHallCharacters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 18px;
+
+	> li {
+		align-items: center;
+		display: inline-flex;
+		gap: 6px;
+		min-height: 24px;
+		min-width: 0;
+
+		&[hidden] {
+			display: none;
+		}
+	}
+
+	a {
+		line-height: 24px;
+		overflow-wrap: anywhere;
+	}
+}
+
+.lootAndOrderHallSums {
+	display: grid;
+	gap: 20px 24px;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+
+	/* Zahl über der Bezeichnung, im Quelltext steht die Bezeichnung zuerst */
+	> div {
+		display: flex;
+		flex-direction: column;
+	}
+
+	> div > .lootAndOrderHallNumber {
+		order: -1;
+	}
+
+	&--small {
+		gap: 14px 24px;
+	}
+}
+
+/* Karten der Chronik und der Ruhmeshalle (ab 0.29.1): Pergament und Farben setzt der Stil über lootAndOrderArmory__panel,
+   hier statt des Metallrahmens eine schlichte Kante. */
+.lootAndOrderHall {
+	margin-top: 30px;
+}
+
+.lootAndOrderArmory__panels.lootAndOrderHallCards {
+	gap: 14px;
+	grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
+}
+
+.lootAndOrderArmory__panels.lootAndOrderHallCards--bosses {
+	grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+}
+
+.lootAndOrderHallCards > .section.lootAndOrderArmory__panel.lootAndOrderHallCard {
+	border: 1px solid var(--wcfContentBorderInner);
+	border-image: none;
+	margin: 0;
+	padding: 16px;
+}
+
+.lootAndOrderHallCards > .section.lootAndOrderArmory__panel.lootAndOrderChronicle__entry {
+	border-bottom: 3px solid var(--wcfContentLink);
+}
+
+/* Banner mit eigenen Farben, in jedem Stil dunkel: auf der hellsten Stelle Gold 9,26 : 1, Text 12,88 : 1 */
+.lootAndOrderHallBanner {
+	align-items: center;
+	background: #1a1716 linear-gradient(90deg, #4a1410, #1a1716);
+	border: 1px solid #e9a52b;
+	color: #f2ede4;
+	display: flex;
+	gap: 16px;
+	padding: 14px 16px;
+
+	> img {
+		flex: 0 0 auto;
+	}
+
+	> div {
+		min-width: 0;
+	}
+
+	a {
+		color: inherit;
+		text-decoration: underline;
+	}
+
+	.lootAndOrderHallCharacters {
+		margin-top: 4px;
+	}
+}
+
+.lootAndOrderHallBanner__title {
+	color: #f5c463;
+	font-size: 20px;
+	font-weight: 600;
+	line-height: 1.25;
+	margin-bottom: 4px;
+	overflow-wrap: anywhere;
+}
+
+.lootAndOrderChronicle {
+	margin-top: 26px;
+}
+
+.lootAndOrderChronicle__month {
+	margin-bottom: 12px;
+}
+
+.lootAndOrderChronicle__dungeon {
+	font-size: 17px;
+	font-weight: 600;
+	line-height: 1.25;
+	overflow-wrap: break-word;
+}
+
+.lootAndOrderChronicle__boss {
+	overflow-wrap: anywhere;
+}
+
+.lootAndOrderChronicle__facts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 12px;
+	margin-bottom: 6px;
+}
+
+.lootAndOrderChronicle__kills {
+	color: var(--wcfContentLink);
+}
+
+.lootAndOrderChronicle__others {
+	font-size: var(--wcfFontSizeSmall);
+	margin-top: 6px;
+}
+
+.lootAndOrderFame__header {
+	align-items: center;
+	display: flex;
+	gap: 14px;
+
+	> img {
+		flex: 0 0 auto;
+	}
+}
+
+/* Zahl über der Bezeichnung, im Quelltext steht die Bezeichnung zuerst */
+.lootAndOrderFame__sum {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+
+	> .lootAndOrderHallNumber {
+		order: -1;
+	}
+}
+
+.lootAndOrderFame__gain,
+.lootAndOrderFame__best dt {
+	font-size: var(--wcfFontSizeSmall);
+}
+
+.lootAndOrderFame__best {
+	margin-top: 12px;
+
+	> div {
+		border-top: 1px solid var(--wcfContentBorderInner);
+		padding: 8px 0;
+
+		&:last-child {
+			padding-bottom: 0;
+		}
+	}
+
+	dd {
+		align-items: center;
+		display: flex;
+		gap: 12px;
+		justify-content: space-between;
+		min-height: 24px;
+	}
+}
+
+.lootAndOrderFame__value {
+	flex: 0 0 auto;
+}
+
+@include screen-xs {
+	/* zwei Karten nebeneinander wie im Entwurf; unter rund 330 px Fensterbreite eine */
+	.lootAndOrderArmory__panels.lootAndOrderHallCards--bosses {
+		gap: 10px;
+		grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+	}
+
+	.lootAndOrderHallCards > .section.lootAndOrderArmory__panel.lootAndOrderChronicle__entry {
+		padding: 12px;
+	}
+
+	.lootAndOrderChronicle__dungeon {
+		font-size: 15px;
+	}
+}
+
 .lootAndOrderQuests {
 	margin-top: 20px;
 

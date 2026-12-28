@@ -75,7 +75,7 @@
 				<tbody>
 					{foreach from=$characterList item=character}
 						<tr>
-							<td><a href="{$character->getLink()}">{$character->getTitle()}</a>{unsafe:$character->getRankBadgeHtml()}{if $character->isMain} <span class="badge">{lang}wcf.lootandorder.character.main{/lang}</span>{/if}{if $character->hideQuests} <span class="badge">{lang}wcf.lootandorder.character.questsHidden{/lang}</span>{/if}</td>
+							<td><a href="{$character->getLink()}">{$character->getTitle()}</a>{unsafe:$character->getRankBadgeHtml()}{if $character->isMain} <span class="badge">{lang}wcf.lootandorder.character.main{/lang}</span>{/if}{if $character->hideQuests} <span class="badge">{lang}wcf.lootandorder.character.questsHidden{/lang}</span>{/if}{if $character->hideStatistics} <span class="badge">{lang}wcf.lootandorder.character.statisticsHidden{/lang}</span>{/if}</td>
 							<td class="columnDigits"><span{if $character->isMaxLevel()} class="lootAndOrderMaxLevel" title="{lang}wcf.lootandorder.character.maxLevel{/lang}"{/if}>{#$character->level}</span></td>
 							<td>{$character->getClassName()}</td>
 							<td>{$character->getRaceName()}</td>

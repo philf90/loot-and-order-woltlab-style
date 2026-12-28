@@ -333,10 +333,13 @@ Namespace `profile-forever-eu` und `static-forever-eu`, `locale=de_DE`, 7 Gilden
   21 (81 „Dungeon“, 1 „Elite“, 41 „PvP“). Quest 99187 ist eine Dungeon-Quest ohne Gebiet, ihre Kategorie ist eine Klasse.
 - `GET /profile/wow/character/{slug}/achievements/statistics` → Kategorie 14807, Unterkategorie 14821 „Boss-Kills“ mit `id`, `name`,
   `quantity`, `last_updated_timestamp` (Millisekunden). Ohne Siege fehlt die Kategorie. Namen: de „Siege über X (Y)“, en „X kills (Y)“.
-- `last_updated_timestamp` taugt nur als Tag. **Ungeklärt:** ob ein weiterer Sieg ihn überschreibt und ob Raidbosse hier erscheinen.
+- `last_updated_timestamp` taugt nur als Tag. **Ungeklärt:** ob Raidbosse hier erscheinen.
+- **Ein höherer Wert bringt einen neuen Zeitpunkt** (Vergleich 2026-12-27 abends mit 2026-12-28, 7 Charaktere): Bei 8 von 8 gestiegenen Werten war auch der
+  Zeitpunkt neu, bei 35 weiteren änderte er sich ohne neuen Wert. An einem Endgegner war es noch nicht zu beobachten (kein neuer Sieg); der Zeitpunkt
+  eines unveränderten Siegs blieb trotz neuem Login gleich. Folgerung: Bei Anzahl 1 ist es der Tag des Siegs, bei mehr der des letzten.
 - Beides ändert sich nur mit einem neuen `last_login_timestamp` (5 von 5 geprüften Charakteren).
 
-## 12. Alter der Gildenliste (2026-12-28, Roster 0.28.2)
+## 12. Alter der Gildenliste (2026-12-28, Roster 0.29.2)
 
 Anlass: Der Inhaber hatte den Rang eines Charakters am 27.12. im Spiel geändert, das Roster zeigte am 28.12. um 10:41 Uhr noch den alten.
 Namespace `profile-forever-eu`, Zeiten in UTC.

@@ -10,7 +10,7 @@ use wcf\util\JSON;
  * Daten eines Benutzers für den Export persönlicher Daten (UserExportGdprAction, Q1, ab 0.23.0).
  *
  * Enthält die Battle.net-Verknüpfung und alle zugeordneten Charaktere, auch ruhende Zuordnungen, mit Berufen, Rezepten,
- * Aufstiegen, offenen Quests, Dungeon-Siegen (ab 0.28.0) und dem gespeicherten Armory-Stand. Zeiten sind Unix-Zeitstempel wie im Export des Core.
+ * Aufstiegen, offenen Quests, Dungeon-Siegen (ab 0.28.0), Statistikwerten mit Zuwachs je Monat (ab 0.29.0) und dem gespeicherten Armory-Stand. Zeiten sind Unix-Zeitstempel wie im Export des Core.
  * Nicht enthalten: Bilder (Darstellungen von Blizzard, nur zwischengespeichert), wer einen Charakter zugeordnet hat
  * (Daten eines anderen Benutzers) und interne Zähler der Abrufe.
  *
@@ -33,7 +33,8 @@ final class CharacterExport
         )[0] ?? null;
 
         $sql = "SELECT      c.*, character_to_user.verification, character_to_user.isMain, character_to_user.specializationID,
-                            character_to_user.role, character_to_user.hideQuests, character_to_user.time AS assignmentTime,
+                            character_to_user.role, character_to_user.hideQuests, character_to_user.hideStatistics,
+                            character_to_user.time AS assignmentTime,
                             armory.data AS armoryData, armory.lastFetch AS armoryTime
                 FROM        wcf1_lootandorder_character_to_user character_to_user
                 INNER JOIN  wcf1_lootandorder_character c
@@ -79,6 +80,7 @@ final class CharacterExport
                 'specialization' => $character->getSpecializationName(),
                 'role' => $row['role'],
                 'hideQuests' => (bool)$row['hideQuests'],
+                'hideStatistics' => (bool)$row['hideStatistics'],
             ],
             'professions' => self::fetch(
                 "SELECT     name, skill, maxSkill, isPrimary, time
@@ -119,9 +121,38 @@ final class CharacterExport
                 ORDER BY    time, statisticID",
                 $characterID
             ),
+            'statistics' => self::nameStatistics(self::fetch(
+                "SELECT     statisticID, value
+                FROM        wcf1_lootandorder_character_statistic
+                WHERE       characterID = ?
+                ORDER BY    statisticID",
+                $characterID
+            )),
+            'statisticGains' => self::nameStatistics(self::fetch(
+                "SELECT     month, statisticID, gain
+                FROM        wcf1_lootandorder_character_statistic_gain
+                WHERE       characterID = ?
+                ORDER BY    month, statisticID",
+                $characterID
+            )),
             'armory' => self::decodeArmory($row['armoryData']),
             'armoryTime' => (int)$row['armoryTime'],
         ];
+    }
+
+    /**
+     * Ergänzt die Bezeichnung in der Sprache des Benutzers.
+     *
+     * @param list<array<string, mixed>> $rows
+     * @return list<array<string, mixed>>
+     */
+    private static function nameStatistics(array $rows): array
+    {
+        $keys = \array_flip(ActivityData::STATISTICS);
+
+        return \array_map(static fn (array $row) => $row + [
+            'name' => WCF::getLanguage()->get('wcf.lootandorder.statistic.' . $keys[$row['statisticID']]),
+        ], $rows);
     }
 
     /**

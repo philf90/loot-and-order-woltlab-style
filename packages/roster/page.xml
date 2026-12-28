@@ -41,6 +41,49 @@
 				<title>Guild Hall</title>
 			</content>
 		</page>
+		<!-- Reiter der Gildenhalle (ab 0.29.0): Elternseite Gildenhalle, damit Menü und Brotkrumen stimmen -->
+		<page identifier="de.pf90.lootandorder.roster.GuildHallQuests">
+			<pageType>system</pageType>
+			<controller>wcf\page\LootAndOrderGuildHallQuestsPage</controller>
+			<name language="de">Quest-Gefährten</name>
+			<name language="en">Quest Companions</name>
+			<parent>de.pf90.lootandorder.roster.GuildHall</parent>
+			<permissions>user.lootandorder.canViewGuildHall</permissions>
+			<content language="de">
+				<title>Quest-Gefährten</title>
+			</content>
+			<content language="en">
+				<title>Quest Companions</title>
+			</content>
+		</page>
+		<page identifier="de.pf90.lootandorder.roster.GuildHallChronicle">
+			<pageType>system</pageType>
+			<controller>wcf\page\LootAndOrderGuildHallChroniclePage</controller>
+			<name language="de">Dungeon-Chronik</name>
+			<name language="en">Dungeon Chronicle</name>
+			<parent>de.pf90.lootandorder.roster.GuildHall</parent>
+			<permissions>user.lootandorder.canViewGuildHall</permissions>
+			<content language="de">
+				<title>Dungeon-Chronik</title>
+			</content>
+			<content language="en">
+				<title>Dungeon Chronicle</title>
+			</content>
+		</page>
+		<page identifier="de.pf90.lootandorder.roster.GuildHallFame">
+			<pageType>system</pageType>
+			<controller>wcf\page\LootAndOrderGuildHallFamePage</controller>
+			<name language="de">Ruhmeshalle</name>
+			<name language="en">Hall of Fame</name>
+			<parent>de.pf90.lootandorder.roster.GuildHall</parent>
+			<permissions>user.lootandorder.canViewGuildHall</permissions>
+			<content language="de">
+				<title>Ruhmeshalle</title>
+			</content>
+			<content language="en">
+				<title>Hall of Fame</title>
+			</content>
+		</page>
 		<!-- Berufe-Verzeichnis (ab 0.10.0): Berufe der Gildenmitglieder aus dem Armory-Abruf; Recht wie das Roster -->
 		<page identifier="de.pf90.lootandorder.roster.ProfessionList">
 			<pageType>system</pageType>

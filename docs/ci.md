@@ -97,8 +97,8 @@ Freigabe des Inhabers: F2 (die CI darf ein vollständiges WoltLab von `assets.wo
 | `api-client`, `armory-lock`, `armory-refresh`, `character-store`, `game-icons`, `guild-member-group`, `incomplete-responses`, `log-secrets`, `recipe-refresh` | `tests/roster/<name>-test.php` | 131 + 5, 6, 62, 113, 68, 38, 52, 147, 96 |
 | `talent-tree-refresh`, `guild-photo` | `tests/roster/<name>-test.php` | 54, 19 |
 | `talent-photo` | `tests/roster/talent-photo-local.cjs` | 83 im Browser, mit axe-core |
-| `guild-hall` | `tests/roster/guild-hall-test.php` | 60 |
-| `guild-hall-browser` | `tests/roster/guild-hall-local.cjs` | 137 im Browser, mit axe-core und Kontrastmessung |
+| `guild-hall` | `tests/roster/guild-hall-test.php` | 90 |
+| `guild-hall-browser` | `tests/roster/guild-hall-local.cjs` | 457 im Browser, mit axe-core und Kontrastmessung |
 | `battlenet-link` | `tests/roster/battlenet-link-test.php`, `battlenet-link-local.cjs` | 15, 15 im Browser |
 | `application-store` | `tests/applications/application-store-test.php`, `application-login-test.php` | 65, 39 |
 | `applications` | `tests/applications/e2e-local.cjs` (mit `e2e-helper.php`) | 42 im Browser |

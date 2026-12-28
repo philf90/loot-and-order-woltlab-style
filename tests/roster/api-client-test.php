@@ -289,7 +289,7 @@ try {
         $storeToken(['token' => 'tok-valid', 'expires' => TIME_NOW + 3600, 'clientId' => $clientHash]);
         $profileUrl = 'https://us.api.blizzard.com/profile/wow/character/m01';
 
-        // Stand der Gildenliste bei Blizzard (ab 0.28.2): Header `Last-Modified`, unlesbar oder fehlend = null
+        // Stand der Gildenliste bei Blizzard (ab 0.29.2): Header `Last-Modified`, unlesbar oder fehlend = null
         $roster = static fn (array $headers): Response => new Response(200, $headers, '{"members":[]}');
         $client = $makeClient([
             $roster(['Last-Modified' => 'Sun, 27 Dec 2026 12:00:22 GMT']),

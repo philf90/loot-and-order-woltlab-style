@@ -170,3 +170,20 @@ Roster-Paket kopiert, byte-gleich (SHA-256 geprüft), nur umbenannt (`dps` → `
 | `healer-64.png` | `assets/icons/roles/healer-64x64.png` | 64 × 64 px, 7454 B | `cc16cc80b4bae8684a68ddc2e270f122dc38435e62947f2d5f73e1b4831de73a` |
 | `damage-32.png` | `assets/icons/roles/dps-32x32.png` | 32 × 32 px, 2399 B | `c9ca90d7b1fd4315a39ad6d7b08764c9edcaa9af6b23bf997589de3f7e9d9d91` |
 | `damage-64.png` | `assets/icons/roles/dps-64x64.png` | 64 × 64 px, 7413 B | `98de2f3d4b80ba3fdec5e6666cbe99d63673c2d35279807469e6aa513f513640` |
+
+## Bilder der Ruhmeshalle im Roster-Paket (Roster 0.29.1, 2026-12-28)
+
+Quelle: `assets/trophies/512/<Trophäe>.png` (Trophäen-Grafikpaket des Inhabers, `docs/trophy-asset-manifest.md`). Mit Pillow 13.0.0 auf 144 × 144 px
+verkleinert (Lanczos) und als WebP gespeichert (Qualität 86, Methode 6), Inhalt unverändert. Anzeige mit 72 px. `dungeons.webp` steht auch im Banner der
+Dungeon-Chronik. Lizenz wie die Trophäen (LICENSE Teil 2).
+
+| Paketdatei (`packages/roster/files/images/lootandorder/statistics/`) | Trophäe | Größe | SHA-256 |
+|---|---|---|---|
+| `creatures.webp` | `kampferprobt` | 10256 B | `6b7cfd521cf6ddb103c3d497c22f074b0169f7bbc58469e454bccac50cd21b3d` |
+| `quests.webp` | `erste-narben` | 9106 B | `eecdb21292ae1508895ec68a4f7dece2195a89319871deace151f9e258485abd` |
+| `dungeons.webp` | `bezwinger` | 11476 B | `439589b6417bc64c63fcafdf3bd6a83b9cf1390bebdfb167f70f4fbb892762a7` |
+| `flights.webp` | `unter-dem-banner` | 9720 B | `cc5fd0c34387e7edde1c4c3c97fb978cbcb79e5ca8c3edb1b4f0571cbea66b85` |
+| `fish.webp` | `geduld-des-anglers` | 10784 B | `2bb26b962ccae37d6b4a8198a9174796c3b2b27bffda9d0bc33856a5b35503a7` |
+| `drinks.webp` | `feldkoch` | 11058 B | `4b9404c9e83049d05c97b8ed12c5888d9b3550dc7441ae8449152d0b2d29697d` |
+| `potions.webp` | `feldscher` | 11120 B | `673960aa0f0589d56210234e78ec5cc61cdef8d3510d5c56992aaba30cc98d87` |
+| `deaths.webp` | `blut-und-ehre` | 8826 B | `ecd792be0c09f7f73d698f6105236b335b7b9ae2ab929995b5805944b6e82312` |

@@ -30,7 +30,7 @@ class LootAndOrderRosterPage extends AbstractGridViewPage
     {
         parent::assignVariables();
 
-        // letzter erfolgreicher Abgleich (0: noch nie) und Stand der Daten bei Blizzard (0: unbekannt), ab 0.28.2
+        // letzter erfolgreicher Abgleich (0: noch nie) und Stand der Daten bei Blizzard (0: unbekannt), ab 0.29.2
         $status = GuildRosterSync::getStatus();
         WCF::getTPL()->assign([
             'lastSuccess' => (int)($status['lastSuccess'] ?? 0),
