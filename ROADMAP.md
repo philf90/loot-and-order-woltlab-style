@@ -174,7 +174,7 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Forum and conversations: search, insert and preview checked there (nothing posted)
   - [x] Forum and conversations: edit and quote a saved post checked there (2026-12-28)
   - [x] Roster 0.32.1 built: tooltip was lost when the pointer already rested on the first item while the script loaded
-  - [ ] Roster 0.32.1 on the test instance (approved "Ja")
+  - [x] Roster 0.32.1 on the test instance 2026-12-28 (approved "Ja")
   - [ ] Acceptance by the owner
   - [ ] Existing four guides (own step, own approval)
 
