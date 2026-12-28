@@ -133,6 +133,9 @@ final class ActivityData
         return $kills;
     }
 
+    /** Größter Wert der Datenbankspalte; darüber kann es kein echter Zählerstand sein, der Wert gilt als nicht genannt */
+    private const MAX_STATISTIC = 2147483647;
+
     /**
      * Werte aus STATISTICS aus derselben Antwort wie bossKills(): Statistik-ID => Wert. Werte, die Blizzard nicht nennt, fehlen im
      * Ergebnis: Ein Charakter ohne Angelausflug hat dort keinen Eintrag statt 0.
@@ -152,8 +155,10 @@ final class ActivityData
             foreach (\is_array($category['statistics'] ?? null) ? $category['statistics'] : [] as $statistic) {
                 $id = $statistic['id'] ?? null;
                 $quantity = $statistic['quantity'] ?? null;
-                if (\in_array($id, self::STATISTICS, true) && (\is_int($quantity) || \is_float($quantity)) && $quantity >= 0) {
-                    $values[$id] = (int)\min($quantity, 4294967295);
+                if (\in_array($id, self::STATISTICS, true) && (\is_int($quantity) || \is_float($quantity))
+                    && $quantity >= 0 && $quantity <= self::MAX_STATISTIC
+                ) {
+                    $values[$id] = (int)$quantity;
                 }
             }
             if (\is_array($category['sub_categories'] ?? null)) {

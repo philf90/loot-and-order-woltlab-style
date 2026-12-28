@@ -96,11 +96,11 @@ $check(ActivityData::statistics($stats, 900007) === null && ActivityData::statis
     && ActivityData::statistics(['character' => ['id' => 2], 'categories' => []], 1) === null, 'statistics: missing categories, 404 and other character unusable');
 $check(ActivityData::statistics(['character' => ['id' => 1], 'categories' => [
     ['id' => 1, 'statistics' => [['id' => 60, 'quantity' => 3.0], ['id' => 61, 'quantity' => 9]], 'sub_categories' => [
-        ['id' => 2, 'statistics' => [['id' => 107, 'quantity' => 12], ['id' => 98, 'quantity' => 'x'], ['id' => 349, 'quantity' => -1], 'x']],
+        ['id' => 2, 'statistics' => [['id' => 107, 'quantity' => 12], ['id' => 98, 'quantity' => 'x'], ['id' => 349, 'quantity' => -1], ['id' => 346, 'quantity' => 4294967295], ['id' => 345, 'quantity' => 2147483647], 'x']],
         ['id' => 3, 'sub_categories' => [['id' => 4, 'statistics' => [['id' => 1518, 'quantity' => 0]]]]],
     ]],
     'x',
-]], 1) === [60 => 3, 107 => 12, 1518 => 0], 'statistics: nested, unusable values skipped');
+]], 1) === [60 => 3, 107 => 12, 345 => 2147483647, 1518 => 0], 'statistics: nested, unusable values skipped');
 
 echo "activity-data-test: " . ($checks - $failed) . " of {$checks} checks passed\n";
 exit($failed === 0 ? 0 : 1);
