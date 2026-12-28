@@ -63,25 +63,14 @@ final class LootAndOrderRecipeGridView extends AbstractGridView
     public function __construct(int|string|null $characterID = null)
     {
         $this->characterID = $characterID !== null && $characterID !== '' ? (int)$characterID : null;
-        $professions = $this->getProfessionOptions();
+        $professions = self::getProfessionOptions($this->createObjectList());
 
         $this->addColumns([
             GridViewColumn::for('name')
                 ->label('wcf.lootandorder.recipe')
                 ->titleColumn()
                 ->sortable()
-                ->filter(new class('search', 'wcf.lootandorder.recipe.search') extends TextFilter {
-                    #[\Override]
-                    public function applyFilter(DatabaseObjectList $list, string $value): void
-                    {
-                        $alias = $list->getDatabaseTableAlias();
-                        $like = '%' . WCF::getDB()->escapeLikeValue($value) . '%';
-                        $list->getConditionBuilder()->add(
-                            "({$alias}.name LIKE ? OR {$alias}.craftedItemName LIKE ?)",
-                            [$like, $like]
-                        );
-                    }
-                }),
+                ->filter(self::getSearchFilter()),
             GridViewColumn::for('craftedItemName')
                 ->label('wcf.lootandorder.recipe.item')
                 ->renderer(new class extends DefaultColumnRenderer {
@@ -142,28 +131,8 @@ final class LootAndOrderRecipeGridView extends AbstractGridView
                     public function render(mixed $value, DatabaseObject $row): string
                     {
                         \assert($row instanceof Recipe);
-                        // nur der Charaktername mit Verweis auf die Armory (ab 0.11.1, Wunsch des Inhabers 2026-12-11:
-                        // Spieler und Main-Kennzeichen daneben wirkten unruhig)
-                        $entries = [];
-                        foreach ($row->getKnownBy() as $character) {
-                            $entries[] = '<li><a href="' . StringUtil::encodeHTML($character->getLink()) . '">'
-                                . StringUtil::encodeHTML($character->getTitle()) . '</a>'
-                                // ab 0.12.0: Rang-Badge GL/Offi
-                                . $character->getRankBadgeHtml() . '</li>';
-                        }
-                        // ab 0.11.2: höchstens KNOWN_BY_VISIBLE Namen, der Rest in einem aufklappbaren <details> (ohne
-                        // JavaScript, funktioniert auch nach dem Nachladen der Zeilen durch den Core)
-                        $more = \array_splice($entries, LootAndOrderRecipeGridView::KNOWN_BY_VISIBLE);
-                        if ($more !== []) {
-                            $entries[] = '<li><details class="lootAndOrderRecipe__knownByMore"><summary>'
-                                . WCF::getLanguage()->getDynamicVariable(
-                                    'wcf.lootandorder.recipe.knownBy.more',
-                                    ['count' => \count($more)]
-                                )
-                                . '</summary><ul class="lootAndOrderRecipe__knownBy">' . \implode('', $more) . '</ul></details></li>';
-                        }
 
-                        return '<ul class="lootAndOrderRecipe__knownBy">' . \implode('', $entries) . '</ul>';
+                        return LootAndOrderRecipeGridView::renderKnownBy($row);
                     }
                 }),
             GridViewColumn::for('knownCount')
@@ -171,6 +140,56 @@ final class LootAndOrderRecipeGridView extends AbstractGridView
                 ->sortable(sortByDatabaseColumn: 'known.knownCount')
                 ->renderer(new NumberColumnRenderer()),
         ];
+    }
+
+    /**
+     * Suche in Rezept- und Gegenstandsnamen, seit 0.30.0 auch für die Werkbank.
+     */
+    public static function getSearchFilter(): TextFilter
+    {
+        return new class('search', 'wcf.lootandorder.recipe.search') extends TextFilter {
+            #[\Override]
+            public function applyFilter(DatabaseObjectList $list, string $value): void
+            {
+                $alias = $list->getDatabaseTableAlias();
+                $like = '%' . WCF::getDB()->escapeLikeValue($value) . '%';
+                $list->getConditionBuilder()->add(
+                    "({$alias}.name LIKE ? OR {$alias}.craftedItemName LIKE ?)",
+                    [$like, $like]
+                );
+            }
+        };
+    }
+
+    /**
+     * Charaktere, die das Rezept kennen, seit 0.30.0 auch für die Werkbank: nur der Name mit Verweis auf die Armory (ab 0.11.1, Wunsch des
+     * Inhabers 2026-12-11: Spieler und Main-Kennzeichen daneben wirkten unruhig) und das Rang-Badge (ab 0.12.0).
+     *
+     * @param bool $withIcons mit Klassensymbol
+     */
+    public static function renderKnownBy(Recipe $recipe, bool $withIcons = false): string
+    {
+        $entries = [];
+        foreach ($recipe->getKnownBy() as $character) {
+            $entries[] = '<li>'
+                . ($withIcons ? WCF::getTPL()->render('wcf', '__lootAndOrderGameIcons', [
+                    'gameIconUrl' => ArmoryView::classIconUrl($character->classID),
+                    'gameIconTitle' => $character->getClassName(),
+                ]) : '')
+                . '<a href="' . StringUtil::encodeHTML($character->getLink()) . '">'
+                . StringUtil::encodeHTML($character->getTitle()) . '</a>'
+                . $character->getRankBadgeHtml() . '</li>';
+        }
+        // ab 0.11.2: höchstens KNOWN_BY_VISIBLE Namen, der Rest in einem aufklappbaren <details> (ohne JavaScript, funktioniert
+        // auch nach dem Nachladen der Zeilen durch den Core)
+        $more = \array_splice($entries, self::KNOWN_BY_VISIBLE);
+        if ($more !== []) {
+            $entries[] = '<li><details class="lootAndOrderRecipe__knownByMore"><summary>'
+                . WCF::getLanguage()->getDynamicVariable('wcf.lootandorder.recipe.knownBy.more', ['count' => \count($more)])
+                . '</summary><ul class="lootAndOrderRecipe__knownBy">' . \implode('', $more) . '</ul></details></li>';
+        }
+
+        return '<ul class="lootAndOrderRecipe__knownBy">' . \implode('', $entries) . '</ul>';
     }
 
     #[\Override]
@@ -220,14 +239,13 @@ final class LootAndOrderRecipeGridView extends AbstractGridView
     }
 
     /**
-     * Auswahlwerte des Filters „Beruf“: die Berufe der Rezepte in der Liste (ab 0.19.0 ggf. nur die des Charakters),
-     * beschriftet wie in der Tabelle und alphabetisch sortiert.
+     * Auswahlwerte des Filters „Beruf“: die Berufe der Rezepte in der Liste (ab 0.19.0 ggf. nur die des Charakters, ab 0.30.0 auch
+     * für die Werkbank), beschriftet wie in der Tabelle und alphabetisch sortiert.
      *
      * @return array<int, string>
      */
-    private function getProfessionOptions(): array
+    public static function getProfessionOptions(GuildRecipeList|CharacterRecipeList $list): array
     {
-        $list = $this->createObjectList();
         $sql = "SELECT      lootandorder_recipe.professionID, (
                                 SELECT  MIN(p.name)
                                 FROM    wcf1_lootandorder_character_profession p

@@ -84,6 +84,21 @@
 				<title>Hall of Fame</title>
 			</content>
 		</page>
+		<!-- Reiter „Werkbank“ (ab 0.30.0) -->
+		<page identifier="de.pf90.lootandorder.roster.GuildHallWorkbench">
+			<pageType>system</pageType>
+			<controller>wcf\page\LootAndOrderGuildHallWorkbenchPage</controller>
+			<name language="de">Werkbank</name>
+			<name language="en">Workbench</name>
+			<parent>de.pf90.lootandorder.roster.GuildHall</parent>
+			<permissions>user.lootandorder.canViewGuildHall</permissions>
+			<content language="de">
+				<title>Werkbank</title>
+			</content>
+			<content language="en">
+				<title>Workbench</title>
+			</content>
+		</page>
 		<!-- Berufe-Verzeichnis (ab 0.10.0): Berufe der Gildenmitglieder aus dem Armory-Abruf; Recht wie das Roster -->
 		<page identifier="de.pf90.lootandorder.roster.ProfessionList">
 			<pageType>system</pageType>

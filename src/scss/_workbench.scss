@@ -1,0 +1,100 @@
+// ---------------------------------------------------------------------------
+// Werkbank der Gildenhalle und Preise (Paket de.pf90.lootandorder.roster ab 0.30.0, docs/roster-0.30.0-plan.md). Ab 1.1.9.
+// Jede Zeile der Tabelle ist ein Blatt Pergament mit roter Kante und Abstand zur nächsten; bis 768 px sind es die Karten aus
+// _cards.scss (diese Datei steht in order.txt danach). Aufbau und Abstände setzt das Paket, ohne Paket wirkungslos.
+// ---------------------------------------------------------------------------
+
+$lo-item-qualities: (
+	"uncommon": $lo-gain,
+	"rare": $lo-item-rare,
+	"epic": $lo-item-epic,
+	"legendary": $lo-item-legendary,
+);
+
+.lootAndOrderCoins__coin--gold {
+	color: $lo-coin-gold;
+}
+
+.lootAndOrderCoins__coin--silver {
+	color: $lo-coin-silver;
+}
+
+.lootAndOrderCoins__coin--copper {
+	color: $lo-coin-copper;
+}
+
+.lootAndOrderDifference--positive {
+	color: $lo-gain;
+}
+
+.lootAndOrderWorkbench {
+	.gridView__table {
+		border-bottom-width: 0;
+		border-spacing: 0 6px;
+	}
+
+	.gridView__headerColumn {
+		background-color: transparent;
+		padding: 8px 14px;
+	}
+
+	.gridView__row {
+		@include lo-parchment-surface;
+	}
+
+	.gridView__row .gridView__column {
+		background-color: transparent;
+		box-shadow: none;
+		padding: 12px 14px;
+
+		&:first-child {
+			border-left: 4px solid $lo-red-dark;
+		}
+	}
+
+	.gridView__row:hover .gridView__column {
+		background-color: $lo-parchment-hover;
+	}
+
+	.lootAndOrderRecipe__itemName {
+		font-weight: 700;
+
+		@each $quality, $color in $lo-item-qualities {
+			&--#{$quality} {
+				color: $color;
+			}
+		}
+	}
+
+	.lootAndOrderArmory__icon--empty {
+		border-color: $lo-parchment-dimmed;
+	}
+}
+
+@include screen-sm-down {
+	.lootAndOrderWorkbench .gridView__tableContainer:has(.lootAndOrderCard__column) {
+		.gridView__row {
+			background-color: $lo-parchment-bg;
+			border-color: $lo-parchment-rule;
+			border-left: 4px solid $lo-red-dark;
+			border-radius: 0;
+			padding: 12px;
+		}
+
+		// Platz für „Günstigstes Angebot“; die Vorgabe aus _cards.scss sind 122 px
+		td.lootAndOrderCard__column--field {
+			padding-left: 134px;
+		}
+
+		td.gridView__column {
+			padding-bottom: 0;
+			padding-right: 0;
+			padding-top: 0;
+
+			&:first-child {
+				border-left-width: 0;
+				padding-left: 0;
+			}
+		}
+	}
+}

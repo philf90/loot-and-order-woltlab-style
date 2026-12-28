@@ -79,6 +79,33 @@
 		{/if}
 		<p class="lootAndOrderHallTile__link"><a href="{$guildHallTabs[fame][link]}" class="button small">{lang}wcf.lootandorder.guildHall.overview.fame{/lang}</a></p>
 	</section>
+
+	<section class="section lootAndOrderArmory__panel lootAndOrderHallTile lootAndOrderHallTile--wide">
+		<h2 class="sectionTitle">{lang}wcf.lootandorder.guildHall.tab.workbench{/lang}</h2>
+		{if $marketState === null}
+			<p>{lang}wcf.lootandorder.workbench.noData{/lang}</p>
+		{else}
+			<p><span class="lootAndOrderHallNumber">{#$workbenchCount}</span> {lang count=$workbenchCount minOffers=$workbenchMinOffers}wcf.lootandorder.guildHall.overview.worthwhile{/lang}</p>
+			{if $workbenchRecipes|count}
+				<ul class="lootAndOrderHallTile__rows">
+					{foreach from=$workbenchRecipes item=workbenchEntry}
+						<li>
+							<span class="lootAndOrderMarketItem">
+								<span class="lootAndOrderArmory__icon{if $workbenchEntry[recipe]->getIconUrl() === null} lootAndOrderArmory__icon--empty{elseif $workbenchEntry[recipe]->getQuality()} lootAndOrderArmory__icon--{$workbenchEntry[recipe]->getQuality()}{/if}" aria-hidden="true">{if $workbenchEntry[recipe]->getIconUrl() !== null}<img src="{$workbenchEntry[recipe]->getIconUrl()}" alt="" width="40" height="40" loading="lazy">{/if}</span>
+								<span class="lootAndOrderHallTile__text">
+									<strong>{$workbenchEntry[recipe]->craftedItemName}</strong>
+									<small>{lang}wcf.lootandorder.workbench.material{/lang} {unsafe:$workbenchEntry[materialCost]}, {lang}wcf.lootandorder.guildHall.overview.offeredFrom{/lang} {unsafe:$workbenchEntry[marketPrice]}</small>
+								</span>
+							</span>
+							{unsafe:$workbenchEntry[difference]}
+						</li>
+					{/foreach}
+				</ul>
+			{/if}
+			{include file='__lootAndOrderMarketState'}
+		{/if}
+		<p class="lootAndOrderHallTile__link"><a href="{$guildHallTabs[workbench][link]}" class="button small">{lang}wcf.lootandorder.workbench.link{/lang}</a></p>
+	</section>
 </div>
 
 {include file='footer'}

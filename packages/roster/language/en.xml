@@ -5,6 +5,7 @@
 			<item name="wcf.acp.option.category.lootandorder"><![CDATA[Loot & Order]]></item>
 			<item name="wcf.acp.option.category.lootandorder.api"><![CDATA[Blizzard API]]></item>
 			<item name="wcf.acp.option.category.lootandorder.guild"><![CDATA[Guild]]></item>
+			<item name="wcf.acp.option.category.lootandorder.market"><![CDATA[Game status and auction house]]></item>
 			<item name="wcf.acp.option.lootandorder_client_id"><![CDATA[Client ID]]></item>
 			<item name="wcf.acp.option.lootandorder_client_id.description"><![CDATA[From the API client in the Blizzard Developer Portal. Register these redirect URLs there: <kbd>{link controller='LootAndOrderBattleNet' forceFrontend=true}{/link}</kbd> (linking on “My Characters”) and <kbd>{link controller='LootAndOrderBattleNetAuth' forceFrontend=true}{/link}</kbd> (login with Battle.net).]]></item>
 			<item name="wcf.acp.option.lootandorder_battlenet_login"><![CDATA[Allow login with Battle.net]]></item>
@@ -20,6 +21,14 @@
 			<item name="wcf.acp.option.lootandorder_namespace_profile.description"><![CDATA[For World of Warcraft: Forever (EU): <kbd>profile-forever-eu</kbd>.]]></item>
 			<item name="wcf.acp.option.lootandorder_namespace_static"><![CDATA[Static data namespace]]></item>
 			<item name="wcf.acp.option.lootandorder_namespace_static.description"><![CDATA[For World of Warcraft: Forever (EU): <kbd>static-forever-eu</kbd>.]]></item>
+			<item name="wcf.acp.option.lootandorder_namespace_dynamic"><![CDATA[Dynamic data namespace]]></item>
+			<item name="wcf.acp.option.lootandorder_namespace_dynamic.description"><![CDATA[For the game status and the auction house. World of Warcraft: Forever (EU): <kbd>dynamic-forever-eu</kbd>.]]></item>
+			<item name="wcf.acp.option.lootandorder_ruleset"><![CDATA[Ruleset]]></item>
+			<item name="wcf.acp.option.lootandorder_ruleset.description"><![CDATA[Number at Blizzard: 1 = PvP, 2 = Normal, 3 = Roleplaying. Used by the box “Game status” and the auction house.]]></item>
+			<item name="wcf.acp.option.lootandorder_auction_house"><![CDATA[Auction house]]></item>
+			<item name="wcf.acp.option.lootandorder_auction_house.description"><![CDATA[Number at Blizzard. 114 is the Horde auction house on “Normal”. A new number applies from the next fetch (every 15 minutes).]]></item>
+			<item name="wcf.acp.option.lootandorder_market_items"><![CDATA[Goods in the box “Market prices”]]></item>
+			<item name="wcf.acp.option.lootandorder_market_items.description"><![CDATA[Up to 10 item numbers, separated by commas, in display order. Default: Silver Bar, Gold Bar, Steel Bar, Silk Cloth, Briarthorn.]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_slug"><![CDATA[Guild slug]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_rank_names"><![CDATA[Rank names]]></item>
 			<item name="wcf.acp.option.lootandorder_guild_rank_names.description"><![CDATA[The Blizzard API only returns the guild rank as a number and only for ranks with members; it has no list of all ranks. There is therefore one field for each of the 10 rank slots in the game. The numbers match the rank dialog in the game (rank 1 = guild master); behind each field is the number of members from the last guild sync. An empty field shows “Rank n” in the roster (rank 1: “Guild Master”); simply leave unused rank slots empty. With “Badge”, the characters of a rank get a short label next to their name everywhere: “GL” for guild leadership, “Offi” for officers (default: rank 1 = guild leadership, all others none). The labels can be changed under “Languages”.]]></item>
@@ -55,7 +64,7 @@
 			<item name="wcf.acp.group.option.user.lootandorder.canViewLastLogin"><![CDATA[Can see “Last online” in the guild roster]]></item>
 			<item name="wcf.acp.group.option.user.lootandorder.canViewLastLogin.description"><![CDATA[Additional column “Last online” on the page “Guild Roster” (from 0.14.0): when a character was last in the game according to Blizzard, delayed by up to about one hour. An online status (“playing now”) is not available from the Blizzard API. Requires “Can view the guild roster”.]]></item>
 			<item name="wcf.acp.group.option.user.lootandorder.canViewGuildHall"><![CDATA[Can view the guild hall]]></item>
-			<item name="wcf.acp.group.option.user.lootandorder.canViewGuildHall.description"><![CDATA[Internal page “Guild Hall” (from 0.28.0): which open quests several characters of the guild have at the same time, and the box “Dungeon Victories”. Also shows characters without a user account. Without this permission, the box “Quest Companions” only shows the number of shared quests. Default for administrators only; enable it for the guild’s groups.]]></item>
+			<item name="wcf.acp.group.option.user.lootandorder.canViewGuildHall.description"><![CDATA[Internal page “Guild Hall” (from 0.28.0): which open quests several characters of the guild have at the same time, and the box “Dungeon Victories”. From 0.30.0 also the workbench and the box “Market prices” with prices from the auction house. Also shows characters without a user account. Without this permission, the box “Quest Companions” only shows the number of shared quests. Default for administrators only; enable it for the guild’s groups.]]></item>
 			<item name="wcf.acp.group.option.category.admin.user.lootandorder"><![CDATA[Loot & Order]]></item>
 			<item name="wcf.acp.group.option.admin.lootandorder.canAssignCharacters"><![CDATA[Can assign characters to users]]></item>
 			<item name="wcf.acp.group.option.admin.lootandorder.canAssignCharacters.description"><![CDATA[Fallback for members without a Battle.net link: ACP page “Assign characters (Loot & Order)”. Requires access to the administration panel.]]></item>
@@ -170,6 +179,11 @@
 			<item name="wcf.acp.lootandorder.questRefresh.description"><![CDATA[Open quests and dungeon victories are fetched together with the armory, but only after the character has logged in again. Every 15 minutes, title, zone and type in the forum language are then loaded for up to {#$batch} quests that are new or older than {#$maxAgeDays} days. Until then, the guild hall shows the English title from the quest log.]]></item>
 			<item name="wcf.acp.lootandorder.questRefresh.counts"><![CDATA[{#$checked} {if $checked == 1}quest{else}quests{/if} queried: {#$updated} stored, {#$notFound} not found]]></item>
 			<item name="wcf.acp.lootandorder.questRefresh.backlogValue"><![CDATA[{#$loaded} of {#$total} open quests with details in the forum language]]></item>
+			<item name="wcf.acp.lootandorder.marketRefresh"><![CDATA[Auction house and game status]]></item>
+			<item name="wcf.acp.lootandorder.marketRefresh.description"><![CDATA[Every 15 minutes, Blizzard is asked for new offers; Blizzard refreshes them about once an hour. Only then are they loaded and the prices for the workbench and the box “Market prices” recalculated. Up to {#$iconBatch} missing or expiring icons follow. After an error, the last complete data stays.]]></item>
+			<item name="wcf.acp.lootandorder.marketRefresh.house"><![CDATA[Auction house]]></item>
+			<item name="wcf.acp.lootandorder.marketRefresh.auctions"><![CDATA[{#$auctions} {if $auctions == 1}offer{else}offers{/if} read]]></item>
+			<item name="wcf.acp.lootandorder.rulesetStatus"><![CDATA[Game status]]></item>
 			<item name="wcf.acp.lootandorder.armoryRefresh.backlogValue"><![CDATA[{#$due} {if $due == 1}character{else}characters{/if} without armory data or with data older than {#$refreshMinutes} minutes]]></item>
 		</category>
 		<category name="wcf.user.menu">
@@ -306,6 +320,7 @@
 			<item name="wcf.lootandorder.recipes.description"><![CDATA[Recipes known by guild members according to Battle.net, with the crafted item and the reagents. The search finds recipes and items. The data comes from the armory; new recipes first appear with their English name, the name in the forum language is loaded in the background. With many characters the first three are shown; “more” shows the rest. The icon shows the item’s stats as in the armory (hover or tap).]]></item>
 			<item name="wcf.lootandorder.recipes.progress"><![CDATA[Names in the forum language: {#$loaded} of {#$total} loaded]]></item>
 			<item name="wcf.lootandorder.recipes.noData"><![CDATA[No recipe data yet. It appears once the armory of the guild members has been fetched (in the background every 15 minutes).]]></item>
+			<item name="wcf.lootandorder.recipes.workbench"><![CDATA[What is worth crafting: to the workbench]]></item>
 			<item name="wcf.lootandorder.characterRecipes.title"><![CDATA[Recipes of {$name}]]></item>
 			<item name="wcf.lootandorder.characterRecipes.armory"><![CDATA[Back to the armory]]></item>
 			<item name="wcf.lootandorder.characterRecipes.description"><![CDATA[Recipes this character knows according to Battle.net, with the crafted item and the reagents. The search finds recipes and items, the filter “Profession” shows a single profession. Recipes with reagents are listed; profession spells such as “Fishing” itself are not. New recipes first appear with their English name, the name in the forum language is loaded in the background. The icon shows the item’s stats as in the armory (hover or tap).]]></item>
@@ -331,6 +346,7 @@
 			<item name="wcf.lootandorder.guildHall.tab.quests"><![CDATA[Quest companions]]></item>
 			<item name="wcf.lootandorder.guildHall.tab.chronicle"><![CDATA[Dungeon chronicle]]></item>
 			<item name="wcf.lootandorder.guildHall.tab.fame"><![CDATA[Hall of fame]]></item>
+			<item name="wcf.lootandorder.guildHall.tab.workbench"><![CDATA[Workbench]]></item>
 			<item name="wcf.lootandorder.guildHall.overview.quests"><![CDATA[Go to the quest companions]]></item>
 			<item name="wcf.lootandorder.guildHall.overview.chronicle"><![CDATA[Go to the chronicle]]></item>
 			<item name="wcf.lootandorder.guildHall.overview.fame"><![CDATA[Go to the hall of fame]]></item>
@@ -339,6 +355,35 @@
 			<item name="wcf.lootandorder.guildHall.overview.wanted"><![CDATA[{#$quests} dungeon {if $quests == 1}quest{else}quests{/if} only one member has open so far]]></item>
 			<item name="wcf.lootandorder.guildHall.overview.bosses"><![CDATA[{if $count == 1}boss defeated{else}different bosses defeated{/if}]]></item>
 			<item name="wcf.lootandorder.guildHall.overview.newest"><![CDATA[Latest first kill: {$boss}]]></item>
+			<item name="wcf.lootandorder.guildHall.overview.worthwhile"><![CDATA[{if $count == 1}recipe{else}recipes{/if} with an asking price above the material cost (from {#$minOffers} pieces on offer)]]></item>
+			<item name="wcf.lootandorder.guildHall.overview.offeredFrom"><![CDATA[offered from]]></item>
+			<item name="wcf.lootandorder.workbench.views"><![CDATA[View]]></item>
+			<item name="wcf.lootandorder.workbench.view.worthwhile"><![CDATA[Worthwhile]]></item>
+			<item name="wcf.lootandorder.workbench.view.all"><![CDATA[All recipes]]></item>
+			<item name="wcf.lootandorder.workbench.view.material"><![CDATA[Material]]></item>
+			<item name="wcf.lootandorder.workbench.material"><![CDATA[Material]]></item>
+			<item name="wcf.lootandorder.workbench.marketPrice"><![CDATA[Market price]]></item>
+			<item name="wcf.lootandorder.workbench.difference"><![CDATA[Difference]]></item>
+			<item name="wcf.lootandorder.workbench.offers"><![CDATA[On offer]]></item>
+			<item name="wcf.lootandorder.workbench.knownBy"><![CDATA[Can craft]]></item>
+			<item name="wcf.lootandorder.workbench.price"><![CDATA[Lowest offer]]></item>
+			<item name="wcf.lootandorder.workbench.quantity"><![CDATA[Pieces on offer]]></item>
+			<item name="wcf.lootandorder.workbench.recipeCount"><![CDATA[Used for]]></item>
+			<item name="wcf.lootandorder.workbench.recipeCount.value"><![CDATA[{#$count} guild {if $count == 1}recipe{else}recipes{/if}]]></item>
+			<item name="wcf.lootandorder.workbench.dataTime"><![CDATA[As of:]]></item>
+			<item name="wcf.lootandorder.workbench.stale"><![CDATA[Blizzard has not delivered new prices since then.]]></item>
+			<item name="wcf.lootandorder.workbench.link"><![CDATA[Go to the workbench]]></item>
+			<item name="wcf.lootandorder.workbench.recipes"><![CDATA[Recipe directory]]></item>
+			<item name="wcf.lootandorder.workbench.noData"><![CDATA[No prices yet. They appear after the first fetch of the auction house (in the background, every 15 minutes).]]></item>
+			<item name="wcf.lootandorder.workbench.notes.worthwhile"><![CDATA[Shows recipes whose lowest offer is above the material cost and of which at least {#$minOffers} pieces are on offer. Material counts with the cheapest pieces in the required quantity. Asking prices without fees; an offer is not a sale.]]></item>
+			<item name="wcf.lootandorder.workbench.notes.all"><![CDATA[Material counts with the cheapest pieces in the required quantity. A dash means: not enough material or no offer in the auction house. Enchantments only have material costs. Asking prices without fees; an offer is not a sale.]]></item>
+			<item name="wcf.lootandorder.workbench.notes.material"><![CDATA[What the guild’s recipes need. Prices per piece, without fees. Some of it is also sold by vendors in the game; Blizzard does not provide those prices.]]></item>
+			<item name="wcf.lootandorder.coin.gold"><![CDATA[g]]></item>
+			<item name="wcf.lootandorder.coin.silver"><![CDATA[s]]></item>
+			<item name="wcf.lootandorder.coin.copper"><![CDATA[c]]></item>
+			<item name="wcf.lootandorder.rulesetStatus.game"><![CDATA[WoW Forever]]></item>
+			<item name="wcf.lootandorder.rulesetStatus.up"><![CDATA[Available]]></item>
+			<item name="wcf.lootandorder.rulesetStatus.unknown"><![CDATA[Status unknown]]></item>
 			<item name="wcf.lootandorder.chronicle.description"><![CDATA[When the guild first defeated which boss. Characters that are in the guild today are counted; a kill may date from before they joined.]]></item>
 			<item name="wcf.lootandorder.chronicle.description.until"><![CDATA[“by” means: the first kill was on this day at the latest, because Blizzard only provides the day of the last one.]]></item>
 			<item name="wcf.lootandorder.chronicle.until"><![CDATA[by]]></item>

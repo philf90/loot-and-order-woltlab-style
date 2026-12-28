@@ -12,7 +12,7 @@ export TZ=Europe/Berlin   # wie die Instanz, sonst weicht „heute“ um Mittern
 [[ $EUID -eq 0 ]] || { echo "run as root" >&2; exit 1; }
 [[ -s "$STATE/integration.sql" && -d "$STATE/integration-files" ]] || { echo "no snapshot, run scripts/ci/integration-setup.sh first" >&2; exit 1; }
 
-TESTS=(api-client armory-lock armory-refresh battlenet-link character-store game-icons guild-member-group incomplete-responses log-secrets recipe-refresh talent-tree-refresh guild-photo talent-photo guild-hall guild-hall-browser
+TESTS=(api-client armory-lock armory-refresh battlenet-link character-store game-icons guild-member-group incomplete-responses log-secrets recipe-refresh talent-tree-refresh guild-photo talent-photo guild-hall market-refresh guild-hall-browser workbench-browser
 	avatars application-store applications trophies raids raids-leadership raids-store raids-install privacy style-media style-cards winter winter-install slideshow slideshow-install)
 
 restore() {
@@ -71,6 +71,7 @@ run() {
 		talent-photo)
 			as_www php scripts/testenv/seed-character-recipes.php "$DOCROOT" >/dev/null && timeout 300 node tests/roster/talent-photo-local.cjs ;;
 		guild-hall-browser) timeout 300 node tests/roster/guild-hall-local.cjs "$DOCROOT" ;;
+		workbench-browser) timeout 300 node tests/roster/workbench-local.cjs "$DOCROOT" ;;
 		*) [[ -f "tests/roster/$1-test.php" ]] || { echo "unknown test: $1"; return 2; }
 			as_www php "tests/roster/$1-test.php" "$DOCROOT" ;;
 	esac
@@ -90,6 +91,8 @@ for name in "${TESTS[@]}"; do
 		failed+=("$name")
 		summary+="| $name | **FEHLER** | $((SECONDS - t)) s | ${last//|/ } |"$'\n'
 		echo "FAIL $name ($((SECONDS - t)) s, exit $rc)"
+		# alle fehlgeschlagenen Prüfungen, dann das Ende der Ausgabe: lange Tests haben sie weit vor den letzten 60 Zeilen
+		grep -a '^FAIL' "$out" | head -40 | cut -c1-1000 | sed 's/^/     /'
 		sed 's/^/     /' "$out" | tail -60
 		# Kopfzeilen der letzten Einträge im Fehlerprotokoll; manche Tests schreiben absichtlich welche
 		grep -hE '^(Message|File|Request URI):' "$DOCROOT"/log/*.txt 2>/dev/null | tail -9 | cut -c1-300 | sed 's/^/     log: /'

@@ -34,6 +34,9 @@
  *   Zuwachs je Monat (CharacterStatistics); Löschung wie bei den Quests, der Zuwachs außerdem nach dem Folgemonat.
  * - lootandorder_quest (ab 0.28.0): Quest-Katalog (Spieldaten, keine Personendaten) mit Titel, Gebiet und Typ in der
  *   Forensprache aus /data/wow/quest/{id} (QuestRefresh); Quests, die niemand mehr offen hat, entfallen nach 30 Tagen.
+ * - lootandorder_market_item (ab 0.30.0): Preise des Auktionshauses für das Material der Rezepte und die Waren der Box
+ *   „Marktpreise“ (MarketRefresh), nur der letzte Stand, keine Personendaten.
+ * - lootandorder_recipe_value (ab 0.30.0): daraus berechnete Werte je Rezept für die Werkbank.
  *
  * Wird bei Installation und Update ausgeführt (idempotent, DatabaseTableChangeProcessor); die Tabellen entfernt der
  * Core bei der Deinstallation über das SQL-Log des Pakets.
@@ -41,6 +44,7 @@
  * @license MIT
  */
 
+use wcf\system\database\table\column\BigintDatabaseTableColumn;
 use wcf\system\database\table\column\DefaultFalseBooleanDatabaseTableColumn;
 use wcf\system\database\table\column\IntDatabaseTableColumn;
 use wcf\system\database\table\column\MediumblobDatabaseTableColumn;
@@ -667,5 +671,52 @@ return [
         ->indices([
             DatabaseTablePrimaryIndex::create()
                 ->columns(['questID']),
+        ]),
+
+    DatabaseTable::create('wcf1_lootandorder_market_item')
+        ->columns([
+            NotNullInt10DatabaseTableColumn::create('itemID'),
+            // Sprache wie die Rezepte; leer = Name noch nicht abgerufen
+            NotNullVarchar191DatabaseTableColumn::create('name')
+                ->defaultValue(''),
+            // Rezepte der Gilde, die den Gegenstand als Material brauchen; 0 = nur für die Box
+            NotNullInt10DatabaseTableColumn::create('recipeCount')
+                ->defaultValue(0),
+            // günstigster Stückpreis in Kupfer; NULL = kein Angebot. Bis 9.999.999 Gold, das sind fast 10^11 Kupfer
+            BigintDatabaseTableColumn::create('price')
+                ->length(20),
+            NotNullInt10DatabaseTableColumn::create('quantity')
+                ->defaultValue(0),
+            NotNullInt10DatabaseTableColumn::create('lastIconAttempt')
+                ->defaultValue(0),
+        ])
+        ->indices([
+            DatabaseTablePrimaryIndex::create()
+                ->columns(['itemID']),
+        ]),
+
+    DatabaseTable::create('wcf1_lootandorder_recipe_value')
+        ->columns([
+            NotNullInt10DatabaseTableColumn::create('recipeID'),
+            // Beträge in Kupfer; NULL = nicht genug Material bzw. kein Angebot
+            BigintDatabaseTableColumn::create('materialCost')
+                ->length(20),
+            BigintDatabaseTableColumn::create('marketPrice')
+                ->length(20),
+            BigintDatabaseTableColumn::create('difference')
+                ->length(20),
+            NotNullInt10DatabaseTableColumn::create('offers')
+                ->defaultValue(0),
+        ])
+        ->indices([
+            DatabaseTablePrimaryIndex::create()
+                ->columns(['recipeID']),
+        ])
+        ->foreignKeys([
+            DatabaseTableForeignKey::create()
+                ->columns(['recipeID'])
+                ->referencedTable('wcf1_lootandorder_recipe')
+                ->referencedColumns(['recipeID'])
+                ->onDelete('CASCADE'),
         ]),
 ];

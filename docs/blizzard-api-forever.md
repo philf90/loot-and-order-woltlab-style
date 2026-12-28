@@ -358,3 +358,16 @@ Namespace `profile-forever-eu`, Zeiten in UTC.
   ([2025](https://us.forums.blizzard.com/en/blizzard/t/guild-api-broke/56547)); die 4 Stunden passen nicht zu dieser Messung.
 - `Cache-Control: public, max-age=10800` an Roster, Gilde und Aktivität; ein anderer `locale` lieferte denselben Stand.
 - Der Rang steht nur in der Gildenliste, das Profil enthält ihn nicht. Schneller geht es über die API also nicht.
+
+## 13. Auktionshaus und Regelwerk (2026-12-27 und 28, Roster 0.30.0)
+
+Namespace `dynamic-forever-eu`, `locale=de_DE`. Zahlen und Folgerungen: `docs/roster-0.30.0-plan.md` §3 und §4.
+
+- `GET /data/wow/ruleset/{id}` → `name` und `status` mit `type` und `name`. Regelwerk 2 ist „Normal“, beobachtet ist nur `UP` / „Verfügbar“.
+- `GET /data/wow/ruleset/{id}/auctions/` → Regelwerke 1 (PvP), 2 (Normal) und 3 (Rollenspiel) nennen dieselben 15 Häuser. **Haus 114** gehört zur Horde auf
+  „Normal“, vom Inhaber im Spiel an vier Preisen bestätigt (2026-12-28).
+- `GET /data/wow/ruleset/{id}/auctions/{haus}` und `…/{haus}/commodities` → `auctions[]`. Ein Gegenstand steht nur in einer der beiden Listen, beide sind nötig.
+  Ausgepackt 17,6 und 10,2 MB, mit gzip 1,87 und 1,16 MB.
+- Angebote mit `bonus_lists`, `modifiers` oder `context` sind Varianten mit anderen Werten; das Roster lässt sie aus, ebenso reine Gebote.
+- `If-Modified-Since` mit dem Wert aus `Last-Modified` → 304 ohne Inhalt, solange Blizzard keine neuen Daten hat.
+- **Die API nennt keine Händler.** `purchase_price` am Gegenstand steht auch bei Waren, die kein Händler führt.

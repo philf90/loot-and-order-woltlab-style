@@ -113,6 +113,7 @@ php -l tests/roster/talent-tree-refresh-test.php > /dev/null
 php -l tests/roster/guild-photo-test.php > /dev/null
 php -l tests/roster/armory-lock-test.php > /dev/null
 php -l tests/roster/guild-hall-test.php > /dev/null
+php -l tests/roster/market-refresh-test.php > /dev/null
 php tests/sensitive-parameters-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/character-data-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/response-shape-test.php "$STAGE/files/lib" | tail -1
@@ -132,6 +133,7 @@ php tests/roster/activity-data-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/quest-companions-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/dungeon-chronicle-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/hall-of-fame-test.php "$STAGE/files/lib" | tail -1
+php tests/roster/market-prices-test.php "$STAGE/files/lib" | tail -1
 # Stil-Dateien: der StyleCompiler nimmt nur style/<name>.scss aus dem Datei-Log (StyleCompiler::getFiles, 6.2.9)
 for f in "$STAGE"/files/style/*; do
 	[[ "$(basename "$f")" =~ ^[a-zA-Z0-9.-]+\.scss$ ]] || fail "style file not compiled by WoltLab: $f"
@@ -291,10 +293,20 @@ assert sorted(treeResults) == ["error", "notConfigured", "ok", "throttled"], tre
 # ab 0.28.0: Quests ebenso
 questResults = re.findall(r"const RESULT_[A-Z_]+ = '([A-Za-z]+)'", (stage / "files/lib/system/lootandorder/QuestRefresh.class.php").read_text())
 assert sorted(questResults) == ["error", "notConfigured", "ok", "throttled"], questResults
+# ab 0.30.0: Auktionshaus und Spielstatus ebenso; Ansichten der Werkbank und Münzen ("wcf.lootandorder.workbench.view.{$…}" usw.)
+for name in ("MarketRefresh", "RulesetStatus"):
+    marketResults = re.findall(r"const RESULT_[A-Z_]+ = '([A-Za-z]+)'", (stage / f"files/lib/system/lootandorder/{name}.class.php").read_text())
+    assert sorted(marketResults) == ["error", "notConfigured", "ok", "throttled"], (name, marketResults)
+workbench = (stage / "files/lib/page/LootAndOrderGuildHallWorkbenchPage.class.php").read_text()
+views = re.findall(r"'(\w+)'", re.search(r"const VIEWS = \[(.*?)\];", workbench).group(1))
+assert views == ["worthwhile", "all", "material"], views
+needed -= {"wcf.lootandorder.workbench.view", "wcf.lootandorder.workbench.notes", "wcf.lootandorder.coin"}
+needed |= {f"wcf.lootandorder.workbench.{k}.{v}" for k in ("view", "notes") for v in views}
+needed |= {f"wcf.lootandorder.coin.{c}" for c in ("gold", "silver", "copper")}
 # ab 0.29.0: Reiter der Gildenhalle ("wcf.lootandorder.guildHall.tab.{$…}") und Werte der Ruhmeshalle ("wcf.lootandorder.statistic.{$…}")
 hallPage = (stage / "files/lib/page/AbstractLootAndOrderGuildHallPage.class.php").read_text()
 hallTabs = re.findall(r"^        '(\w+)' => LootAndOrderGuildHall\w*Page::class,$", hallPage, re.M)
-assert hallTabs == ["overview", "quests", "chronicle", "fame"], hallTabs
+assert hallTabs == ["overview", "quests", "chronicle", "fame", "workbench"], hallTabs
 activity = (stage / "files/lib/system/lootandorder/ActivityData.class.php").read_text()
 statistics = re.findall(r"^        '(\w+)' => \d+,$", activity[activity.index("const STATISTICS = ["):], re.M)
 assert len(statistics) == 8, statistics

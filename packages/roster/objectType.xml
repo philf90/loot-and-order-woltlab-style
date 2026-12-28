@@ -33,6 +33,16 @@
 			<classname>wcf\system\box\LootAndOrderBossKillBoxController</classname>
 		</type>
 		<type>
+			<name>de.pf90.lootandorder.roster.rulesetStatus</name>
+			<definitionname>com.woltlab.wcf.boxController</definitionname>
+			<classname>wcf\system\box\LootAndOrderRulesetStatusBoxController</classname>
+		</type>
+		<type>
+			<name>de.pf90.lootandorder.roster.marketPrices</name>
+			<definitionname>com.woltlab.wcf.boxController</definitionname>
+			<classname>wcf\system\box\LootAndOrderMarketPriceBoxController</classname>
+		</type>
+		<type>
 			<name>de.pf90.lootandorder.roster.trophy.battleNet</name>
 			<definitionname>com.woltlab.wcf.condition.trophy</definitionname>
 			<classname>wcf\system\condition\LootAndOrderTrophyBattleNetCondition</classname>

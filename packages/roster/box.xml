@@ -105,5 +105,43 @@
 				<title>Dungeon Victories</title>
 			</content>
 		</box>
+		<!-- Dashboard-Boxen (ab 0.30.0, docs/roster-0.30.0-plan.md); den Platz setzt einmalig
+		     acp/update_de.pf90.lootandorder.roster_workbench.php -->
+		<box identifier="de.pf90.lootandorder.roster.RulesetStatus">
+			<name language="de">Spielstatus (Loot &amp; Order)</name>
+			<name language="en">Game status (Loot &amp; Order)</name>
+			<boxType>system</boxType>
+			<position>sidebarRight</position>
+			<objectType>de.pf90.lootandorder.roster.rulesetStatus</objectType>
+			<showHeader>1</showHeader>
+			<visibleEverywhere>0</visibleEverywhere>
+			<visibilityExceptions>
+				<page>com.woltlab.wcf.Dashboard</page>
+			</visibilityExceptions>
+			<content language="de">
+				<title>Spielstatus</title>
+			</content>
+			<content language="en">
+				<title>Game status</title>
+			</content>
+		</box>
+		<box identifier="de.pf90.lootandorder.roster.MarketPrices">
+			<name language="de">Marktpreise (Loot &amp; Order)</name>
+			<name language="en">Market prices (Loot &amp; Order)</name>
+			<boxType>system</boxType>
+			<position>sidebarRight</position>
+			<objectType>de.pf90.lootandorder.roster.marketPrices</objectType>
+			<showHeader>1</showHeader>
+			<visibleEverywhere>0</visibleEverywhere>
+			<visibilityExceptions>
+				<page>com.woltlab.wcf.Dashboard</page>
+			</visibilityExceptions>
+			<content language="de">
+				<title>Marktpreise</title>
+			</content>
+			<content language="en">
+				<title>Market prices</title>
+			</content>
+		</box>
 	</import>
 </data>

@@ -9,13 +9,11 @@ const { execFileSync } = require('child_process');
 const path = require('path');
 const { chromium } = require('playwright');
 const { acpLogin } = require('../../scripts/testenv/acp-login.cjs');
+const { accessibility } = require('./accessibility.cjs');
 
 const BASE = 'http://localhost';
 const WSC = process.argv[2];
 if (!WSC) throw new Error('usage: guild-hall-local.cjs <wsc-dir>');
-const AXE = [() => require.resolve('axe-core/axe.min.js'), () => require.resolve('../qa/node_modules/axe-core/axe.min.js')]
-  .map((f) => { try { return f(); } catch { return null; } }).find(Boolean);
-if (!AXE) throw new Error('axe-core missing (npm ci --prefix tests/qa)');
 const PASSWORD = 'e2e-Kennwort-1';
 const SHOTS = process.env.E2E_SHOTS;
 const sql = (query) => execFileSync('mysql', ['wsc', '-N', '-B', '--default-character-set=utf8mb4', '-e', query], { encoding: 'utf8' }).trim();
@@ -25,44 +23,7 @@ function check(name, ok, detail = '') {
   ok ? passed++ : failed++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : ` ${JSON.stringify(detail)}`}`);
 }
-async function axe(page, label, selector) {
-  if (!(await page.evaluate(() => 'axe' in window))) await page.addScriptTag({ path: AXE });
-  const result = await page.evaluate(async (include) => window.axe.run({ include: [include] }, {
-    runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'],
-  }), selector);
-  // „incomplete“ zählt als geprüftes Element: Auf dem Pergament kann axe den Kontrast nicht bestimmen, siehe contrast()
-  check(`axe: ${label}`, result.violations.length === 0 && result.passes.length + result.incomplete.length > 0,
-    result.violations.map((v) => [v.id, v.nodes.length, v.nodes[0].target, v.nodes[0].failureSummary]));
-}
-// Kleinster Kontrast der Texte gegen die hellste und dunkelste Stelle des Pergaments, gemessen im Bildschirmfoto ohne Text
-// und ohne Trennlinien (auf ihnen steht kein Text)
-async function contrast(page, label, selector) {
-  const element = page.locator(selector).first();
-  const colors = await element.evaluate((root) => [...root.querySelectorAll('p, a:not(.button), small, strong, span:not(.badge), h2:not(.sectionTitle), h3, dt, dd, time')]
-    .filter((el) => el.checkVisibility() && !el.closest('.boxTitle, .button, .badge') && [...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim()))
-    .map((el) => getComputedStyle(el).color));
-  const style = await page.addStyleTag({ content: `${selector} * { border-color: transparent !important; color: transparent !important; } ${selector} :is(img, .button, .badge, .boxTitle) { visibility: hidden !important; }` });
-  const png = (await element.screenshot()).toString('base64');
-  await style.evaluate((el) => el.remove());
-  const ratio = await page.evaluate(async ([data, list]) => {
-    const image = new Image();
-    image.src = `data:image/png;base64,${data}`;
-    await image.decode();
-    const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height });
-    const context = canvas.getContext('2d', { willReadFrequently: true });
-    context.drawImage(image, 0, 0);
-    const lum = ([r, g, b]) => [r, g, b].map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
-    // Mitte der Tafel ohne Rahmen; 1. und 99. Perzentil gegen einzelne Ausreißer
-    const [x, y] = [Math.round(image.width * 0.12), Math.round(image.height * 0.35)];
-    const pixels = context.getImageData(x, y, image.width - 2 * x, Math.round(image.height * 0.4)).data;
-    const lums = [];
-    for (let i = 0; i < pixels.length; i += 4) lums.push(lum(pixels.slice(i, i + 3)));
-    lums.sort((a, b) => a - b);
-    const backgrounds = [lums[Math.floor(lums.length * 0.01)], lums[Math.floor(lums.length * 0.99)]];
-    return Math.min(...list.map((c) => lum(c.match(/[\d.]+/g).map(Number))).flatMap((t) => backgrounds.map((b) => (Math.max(t, b) + 0.05) / (Math.min(t, b) + 0.05))));
-  }, [png, colors]);
-  check(`Kontrast ≥ 4,5: ${label} (${ratio.toFixed(2)} bei ${colors.length} Texten)`, colors.length > 0 && ratio >= 4.5);
-}
+const { axe, contrast } = accessibility(check);
 // Inhalt der Halle: Abschnitt => Gebiet => Quests mit ihren Charakteren
 const inspectHall = () => {
   const text = (el) => el.innerText.replace(/\s+/g, ' ').trim();
@@ -87,6 +48,7 @@ const HALL = 'loot-and-order-guild-hall/';
 const QUESTPAGE = 'loot-and-order-guild-hall-quests/';
 const CHRONICLE = 'loot-and-order-guild-hall-chronicle/';
 const FAME = 'loot-and-order-guild-hall-fame/';
+const WORKBENCH = 'loot-and-order-guild-hall-workbench/'; // Inhalt in workbench-local.cjs
 const QUESTS = '[data-box-identifier="de.pf90.lootandorder.roster.Quests"]';
 const KILLS = '[data-box-identifier="de.pf90.lootandorder.roster.BossKills"]';
 const LEVELS = '[data-box-identifier="de.pf90.lootandorder.roster.LevelUps"]';
@@ -250,7 +212,7 @@ const LEVELS = '[data-box-identifier="de.pf90.lootandorder.roster.LevelUps"]';
   sql(`UPDATE wcf1_user SET styleID = 0 WHERE userID = ${Number(seed.users.HallMember)}`);
 
   // 4a) Reiter, Überblick, Chronik und Ruhmeshalle (ab 0.29.0)
-  const PAGES = { Überblick: HALL, 'Quest-Gefährten': QUESTPAGE, 'Dungeon-Chronik': CHRONICLE, Ruhmeshalle: FAME };
+  const PAGES = { Überblick: HALL, 'Quest-Gefährten': QUESTPAGE, 'Dungeon-Chronik': CHRONICLE, Ruhmeshalle: FAME, Werkbank: WORKBENCH };
   const flat = async (locator) => (await locator.innerText()).replace(/\s+/g, ' ').trim();
   const zone = sql("SELECT optionValue FROM wcf1_option WHERE optionName = 'timezone'") || 'Europe/Berlin';
   const now = Number(sql("SELECT MAX(time) FROM wcf1_lootandorder_character_boss_kill WHERE statisticID = 1093"));
@@ -326,12 +288,12 @@ const LEVELS = '[data-box-identifier="de.pf90.lootandorder.roster.LevelUps"]';
 
   for (const [style, styleID] of Object.entries(styles)) {
     sql(`UPDATE wcf1_user SET styleID = ${Number(styleID)} WHERE userID = ${Number(seed.users.HallMember)}`);
-    await Promise.all([390, 768, 1024, 1440].flatMap((width) => Object.entries(PAGES).filter(([, url]) => url !== QUESTPAGE).map(async ([name, url]) => {
+    await Promise.all([390, 768, 1024, 1440].flatMap((width) => Object.entries(PAGES).filter(([, url]) => url !== QUESTPAGE && url !== WORKBENCH).map(async ([name, url]) => {
       const label = `${name}, ${style} ${width} px`;
       const tab = await open('member', url, width);
       const r = await tab.evaluate(inspectHall);
       check(`${label}: passt`, !r.scroll && r.outside.length === 0, [r.scroll, r.outside]);
-      check(`${label}: Pergament nur im Stil „Loot & Order“`, r.parchment === (style === 'Core' ? 0 : { Überblick: 3, 'Dungeon-Chronik': 3, Ruhmeshalle: 8 }[name]), r.parchment);
+      check(`${label}: Pergament nur im Stil „Loot & Order“`, r.parchment === (style === 'Core' ? 0 : { Überblick: 4, 'Dungeon-Chronik': 3, Ruhmeshalle: 8 }[name]), r.parchment);
       check(`${label}: aktiver Reiter sichtbar, Links ≥ 24 px`, await tab.evaluate(() => {
         const a = document.querySelector('.lootAndOrderGuildHall__tabs .active').getBoundingClientRect();
         return a.left >= 0 && a.right <= innerWidth + 0.5 && [...document.querySelectorAll('.lootAndOrderHallCharacters a')].every((el) => el.closest('li').getBoundingClientRect().height >= 24);

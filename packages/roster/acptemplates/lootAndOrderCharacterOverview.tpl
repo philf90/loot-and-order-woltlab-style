@@ -167,6 +167,30 @@
 
 <section class="section">
 	<header class="sectionHeader">
+		<h2 class="sectionTitle">{lang}wcf.acp.lootandorder.marketRefresh{/lang}</h2>
+		<p class="sectionDescription">{lang iconBatch=$marketIconBatch}wcf.acp.lootandorder.marketRefresh.description{/lang}</p>
+	</header>
+
+	<dl>
+		<dt>{lang}wcf.acp.lootandorder.guildSync.lastRun{/lang}</dt>
+		<dd>{if $marketRefresh === null}{lang}wcf.acp.lootandorder.guildSync.never{/lang}{else}{time time=$marketRefresh[time]} – {lang}wcf.acp.lootandorder.armoryRefresh.result.{$marketRefresh[result]}{/lang}{if $marketRefresh[message] !== ''} <small>({$marketRefresh[message]})</small>{/if}{/if}</dd>
+	</dl>
+	<dl>
+		<dt>{lang}wcf.acp.lootandorder.marketRefresh.house{/lang}</dt>
+		<dd>{if $marketRefresh !== null && $marketRefresh[houseID] === $marketHouseID && $marketRefresh[houseName] !== ''}{$marketRefresh[houseName]} ({$marketHouseID}){else}{$marketHouseID}{/if}</dd>
+	</dl>
+	<dl>
+		<dt>{lang}wcf.acp.lootandorder.guildSync.dataTime{/lang}</dt>
+		<dd>{if $marketRefresh === null || !$marketRefresh[dataTime]}{lang}wcf.acp.lootandorder.guildSync.never{/lang}{else}{time time=$marketRefresh[dataTime]}, {lang auctions=$marketRefresh[auctions]}wcf.acp.lootandorder.marketRefresh.auctions{/lang}{/if}</dd>
+	</dl>
+	<dl>
+		<dt>{lang}wcf.acp.lootandorder.rulesetStatus{/lang}</dt>
+		<dd>{if $rulesetStatus === null}{lang}wcf.acp.lootandorder.guildSync.never{/lang}{else}{if $rulesetStatus[dataTime] && $rulesetStatus[rulesetID] === $rulesetID}{$rulesetStatus[name]} ({$rulesetID}): {$rulesetStatus[label]} <kbd>{$rulesetStatus[type]}</kbd>, {time time=$rulesetStatus[dataTime]}<br>{/if}{lang}wcf.acp.lootandorder.guildSync.lastRun{/lang}: {time time=$rulesetStatus[time]} – {lang}wcf.acp.lootandorder.armoryRefresh.result.{$rulesetStatus[result]}{/lang}{if $rulesetStatus[message] !== ''} <small>({$rulesetStatus[message]})</small>{/if}{/if}</dd>
+	</dl>
+</section>
+
+<section class="section">
+	<header class="sectionHeader">
 		<h2 class="sectionTitle">{lang}wcf.acp.lootandorder.profileReport{/lang}</h2>
 		<p class="sectionDescription">{lang}wcf.acp.lootandorder.profileReport.description{/lang}</p>
 	</header>

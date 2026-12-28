@@ -5,7 +5,7 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.29.2 (Stufe springt nicht mehr zurück, Datenstand bei Blizzard) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-28, Abschnitte „Versionshinweise 0.29.2“ und „0.29.2 auf der Testinstanz“) und abgenommen (2026-12-28), veröffentlicht am selben Tag (PR #89, Release-Commit `acfa11b`, Tag `roster-v0.29.2`, Prüfsumme = getestetes Archiv) und auf der Zielseite installiert (Abschnitt „0.29.2 auf der Zielseite“).** Davor: **0.29.1 (Gildenhalle im Aussehen der ersten Entwürfe) gebaut, lokal getestet auf der Testinstanz installiert und abgenommen (2026-12-28, „Abgenommen, PR öffnen und bei grüner CI mergen“; Abschnitte „Versionshinweise 0.29.1“ und „0.29.1 auf der Testinstanz“), veröffentlicht am selben Tag (PR #88, Release-Commit `5d89dd4`, Tag `roster-v0.29.1`, Prüfsumme = getestetes Archiv) und auf der Zielseite installiert (Abschnitt „0.29.1 auf der Zielseite“).** Davor: **0.29.0 (Gildenhalle mit Reitern, Überblick, Dungeon-Chronik, Ruhmeshalle) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-28, Abschnitte „Versionshinweise 0.29.0“ und „0.29.0 auf der Testinstanz“); nicht abgenommen, nicht veröffentlicht.** Davor: **0.28.1 („Mehr anzeigen“) gebaut, lokal getestet und auf der Testinstanz installiert und abgenommen (2026-12-28), veröffentlicht am selben Tag (PR #86, Release-Commit `e21fd66`, Tag `roster-v0.28.1`, Prüfsumme = getestetes Archiv) und auf der Zielseite installiert (Abschnitt „0.28.1 auf der Zielseite“).** Davor: **0.28.0 (Gildenhalle, Quest-Gefährten, Dungeon-Siege) gebaut und lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.28.0“) und auf der Testinstanz installiert (2026-12-28, Abschnitt „0.28.0 auf der Testinstanz“); nicht abgenommen, nicht veröffentlicht.** Davor: **0.27.2 (am PC alle drei Talentbäume offen) gebaut, lokal getestet, auf der Testinstanz installiert und abgenommen (2026-12-27), veröffentlicht am 2026-12-27 (PR #84, Release-Commit `b7aa509`, Tag `roster-v0.27.2`) und auf der Zielseite installiert (Abschnitt „0.27.2, Stil 1.1.8 und Raids 0.4.1 auf der Zielseite“).** Davor: **0.27.1 (Talentbäume mittig) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
+Stand: **0.30.0 (Werkbank, Marktpreise, Spielstatus) gebaut, lokal getestet und mit Stil 1.1.9 auf der Testinstanz installiert (2026-12-28, Abschnitte „Versionshinweise 0.30.0“ und „0.30.0 und Stil 1.1.9 auf der Testinstanz“) und abgenommen (2026-12-28, „Abgenommen, PR öffnen und bei grüner CI mergen“).** Davor: **0.29.2 (Stufe springt nicht mehr zurück, Datenstand bei Blizzard) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-28, Abschnitte „Versionshinweise 0.29.2“ und „0.29.2 auf der Testinstanz“) und abgenommen (2026-12-28), veröffentlicht am selben Tag (PR #89, Release-Commit `acfa11b`, Tag `roster-v0.29.2`, Prüfsumme = getestetes Archiv) und auf der Zielseite installiert (Abschnitt „0.29.2 auf der Zielseite“).** Davor: **0.29.1 (Gildenhalle im Aussehen der ersten Entwürfe) gebaut, lokal getestet auf der Testinstanz installiert und abgenommen (2026-12-28, „Abgenommen, PR öffnen und bei grüner CI mergen“; Abschnitte „Versionshinweise 0.29.1“ und „0.29.1 auf der Testinstanz“), veröffentlicht am selben Tag (PR #88, Release-Commit `5d89dd4`, Tag `roster-v0.29.1`, Prüfsumme = getestetes Archiv) und auf der Zielseite installiert (Abschnitt „0.29.1 auf der Zielseite“).** Davor: **0.29.0 (Gildenhalle mit Reitern, Überblick, Dungeon-Chronik, Ruhmeshalle) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-28, Abschnitte „Versionshinweise 0.29.0“ und „0.29.0 auf der Testinstanz“); nicht abgenommen, nicht veröffentlicht.** Davor: **0.28.1 („Mehr anzeigen“) gebaut, lokal getestet und auf der Testinstanz installiert und abgenommen (2026-12-28), veröffentlicht am selben Tag (PR #86, Release-Commit `e21fd66`, Tag `roster-v0.28.1`, Prüfsumme = getestetes Archiv) und auf der Zielseite installiert (Abschnitt „0.28.1 auf der Zielseite“).** Davor: **0.28.0 (Gildenhalle, Quest-Gefährten, Dungeon-Siege) gebaut und lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.28.0“) und auf der Testinstanz installiert (2026-12-28, Abschnitt „0.28.0 auf der Testinstanz“); nicht abgenommen, nicht veröffentlicht.** Davor: **0.27.2 (am PC alle drei Talentbäume offen) gebaut, lokal getestet, auf der Testinstanz installiert und abgenommen (2026-12-27), veröffentlicht am 2026-12-27 (PR #84, Release-Commit `b7aa509`, Tag `roster-v0.27.2`) und auf der Zielseite installiert (Abschnitt „0.27.2, Stil 1.1.8 und Raids 0.4.1 auf der Zielseite“).** Davor: **0.27.1 (Talentbäume mittig) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
 und auf der Testinstanz installiert (Abschnitt „0.27.0 auf der Testinstanz“); nicht veröffentlicht.** Davor: **0.26.1 (Battle.net-Logo auf dem Knopf unter „Meine Charaktere“) gebaut und lokal getestet (2026-12-26).** Davor:
 **0.26.0 (Code aufgeteilt, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt „Versionshinweise
 0.26.0“).** Davor: **0.25.0 (Berufs-Symbole, Höchststufe hervorgehoben) lokal getestet und auf der Testinstanz installiert (2026-12-26; Abschnitt
@@ -185,6 +185,22 @@ Prüfsummen gleich. Konto `claude_test`, POST-Abstand 20 s, Zeiten in UTC.
 
 Talentsymbole um 18:57: noch 331 offen, bei 2 von 7 Charakteren alle da. Zwischen den Läufen um 18:17 und 18:45 UTC lagen 28 statt 15 Minuten; die
 14 Läufe dauern dort also länger als die gerechneten 3½ Stunden.
+
+### 0.30.0 und Stil 1.1.9 auf der Testinstanz (2026-12-28)
+
+Freigabe des Inhabers: „Ja“ auf „Soll ich Roster 0.30.0 und Stil 1.1.9 auf der Testinstanz woltlab.pf90.de installieren, sobald die CI grün ist?“. CI zu `34f8161`
+vollständig grün (Run 52321329267), installiert wurden deren Archive (bytegleich mit den lokal getesteten). Konto `claude_test`, `LO_POST_GAP_MS=20000`, Zeiten in UTC.
+
+| Zeit | Schritt | Ergebnis |
+|---|---|---|
+| 15:22:23–15:24:37 | Stil 1.1.8 → 1.1.9 (Paket 14) | `step=success`, 0 Seitenfehler |
+| 15:25:01–15:27:52 | Roster 0.29.2 → 0.30.0 (Paket 18) | `step=success`, 0 Seitenfehler |
+| 15:28 | vor dem ersten Abruf, nur lesend | Werkbank mit Hinweis „Noch keine Preise“, keine leeren Boxen |
+| 15:30:13 | erster Lauf der neuen Cronjobs | beide „Erfolgreich“, 321.689 Angebote, Haus „Auktionshaus der Horde“, Status „Verfügbar“ |
+| 15:31 | Nachkontrolle, nur lesend: 28 Seitenaufrufe (Administrator und Gast, 1440 und 390 px) | keine Überbreite, keine defekten Bilder, keine Skriptfehler, Fehlerprotokoll leer; Gast: Gildenhalle und Werkbank 403, Spielstatus ja, Marktpreise nein |
+| 15:35 | Gegenprobe aus den Rohdaten mit demselben Datenstand (15:14:47) | gleiche Zahl der Angebote; sechs Warenpreise, eine Stückzahl und die Materialkosten zweier Rezepte stimmen genau |
+
+74 Rezepte stehen unter „Lohnt sich“. Fehlende Symbole folgen in Läufen zu 25; um 15:31 fehlte in der Box noch das von „Seidenstoff“.
 
 ### 0.29.2 auf der Zielseite (2026-12-28)
 
@@ -1360,6 +1376,36 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.30.0 (2026-12-28)
+
+Auftrag des Inhabers: „Plan freigegeben mit deinen Empfehlungen, Auktionshaus 114 stimmt“. Plan, Befunde und Abweichungen: `docs/roster-0.30.0-plan.md`,
+API: `docs/blizzard-api-forever.md` §13. **Gehört zusammen mit Stil 1.1.9** (Pergamentzeilen, Farben); ohne ihn sieht die Werkbank aus wie das
+Rezept-Verzeichnis.
+
+- **Werkbank**, fünfter Reiter der Gildenhalle: je Rezept der Gilde Materialkosten, günstigstes Angebot, Differenz, angebotene Stücke und wer es herstellen
+  kann. Ansichten „Lohnt sich“ (Angebot über dem Material, ab 10 angebotenen Stücken), „Alle Rezepte“ und „Material“, dazu Suche, Beruf und Sortierung.
+- **Preisregel:** günstigstes Angebot; Material mit den günstigsten Stücken in der benötigten Menge. Ohne Gebühren. Reicht das Angebot nicht, steht ein Strich.
+- **Überblick:** Kachel „Werkbank“ mit den drei größten Differenzen. **Rezepte:** Verweis zur Werkbank für Mitglieder.
+- **Box „Marktpreise“** auf dem Dashboard: fünf Waren, im ACP wählbar (bis zu 10). **Box „Spielstatus“**: Status des Regelwerks „Normal“, nach einer Stunde
+  ohne neue Antwort „unbekannt“.
+- **Rechte:** Werkbank, Kachel und Marktpreise mit dem vorhandenen Recht `canViewGuildHall`, Spielstatus für alle. Gruppenrechte sind nicht anzupassen.
+- **Abruf:** zwei neue Cronjobs alle 15 Minuten. Preise werden nur übertragen, wenn Blizzard neue hat; ersetzt wird erst, wenn beide Listen vollständig gelesen
+  sind. Ab drei Stunden Alter weisen Werkbank und Box darauf hin. Kein Preisverlauf. Nach 30 Tagen ohne neuen Stand werden die Preise gelöscht.
+- **ACP:** Einstellungen unter „Spielstatus und Auktionshaus“ (Regelwerk 2, Auktionshaus 114, Waren, Namespace), Stand der Abrufe unter „Charaktere“.
+- **Datenbank:** zwei neue Tabellen für Preise und Ergebnisse je Rezept. Keine neuen personenbezogenen Daten.
+- **Boxen:** Spielstatus und Marktpreise erscheinen auf dem Dashboard vor „Quest-Gefährten“; beim Update einmalig einsortiert, danach frei verschiebbar.
+- **Geprüft (lokal, WoltLab 6.2.9):** alle 32 Integrationsgruppen grün auf einer Neuinstallation mit genau diesem Archiv, PHPStan und Lint ohne Befund. Neu:
+  `market-prices-test.php` 31 Prüfungen, `market-refresh-test.php` 46, `workbench-local.cjs` 246 (Gast, Benutzer, Mitglied, Administrator, auch über die
+  Schnittstelle zum Nachladen; 390, 768, 1024, 1440 px; beide Stile; axe; Kontrast im Stil „Loot & Order“); `guild-hall-local.cjs` 538. 1920 px angesehen.
+- **Echter Abruf** auf der lokalen Instanz (28.12., 14:22 UTC): 307.490 Angebote, 4,3 Sekunden, Speicherspitze +2,8 MB, zweiter Lauf unverändert (304). 191 Rezepte
+  gegen eine getrennte Berechnung aus den Rohdaten: 0 Abweichungen.
+- **Update 0.29.2 → 0.30.0** (380 Abrufe währenddessen) und **Deinstallation mit Daten** (272): keine Fehlerseite, keine Tabellen, Optionen, Cronjobs, Boxen,
+  Seiten oder Texte übrig.
+- **Beim Testen gefunden und behoben:** Der zweite Lauf ohne neue Preise setzte die Zahl der gelesenen Angebote im ACP auf 0; der Stand in der Kachel lag im
+  Core-Stil bei 4,44 : 1; der im Plan zugesagte Verweis auf der Seite „Rezepte“ fehlte.
+- **Nicht geprüft:** Spielstatus bei einer Wartung, Safari und Firefox. Echte Symbole: siehe „0.30.0 und Stil 1.1.9 auf der Testinstanz“.
+- Paket 352 610 Byte, SHA-256 `21d02f4fb5cc440b79621e6e7fbb20f8809e5fce52b5be56f7f92c80f907e6db`.
 
 ## Versionshinweise 0.29.2 (2026-12-28)
 

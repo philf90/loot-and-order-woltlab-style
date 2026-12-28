@@ -13,10 +13,12 @@ use wcf\system\lootandorder\CharacterArmory;
 use wcf\system\lootandorder\CharacterStore;
 use wcf\system\lootandorder\QuestRefresh;
 use wcf\system\lootandorder\RecipeRefresh;
+use wcf\system\lootandorder\RulesetStatus;
 use wcf\system\lootandorder\GuildMemberGroupSync;
 use wcf\system\lootandorder\GuildRankNames;
 use wcf\system\lootandorder\GuildRosterSync;
 use wcf\system\lootandorder\login\LoginResponseReport;
+use wcf\system\lootandorder\MarketRefresh;
 use wcf\system\lootandorder\ProfileRefresh;
 use wcf\system\lootandorder\ResponseShape;
 use wcf\system\lootandorder\TalentTreeRefresh;
@@ -229,6 +231,12 @@ final class LootAndOrderCharacterOverviewPage extends AbstractPage
                 'batch' => QuestRefresh::BATCH_SIZE,
                 'maxAgeDays' => intdiv(QuestRefresh::MAX_AGE, 86400),
             ],
+            // ab 0.30.0
+            'marketRefresh' => MarketRefresh::getStatus(),
+            'marketHouseID' => MarketRefresh::getHouseID(),
+            'marketIconBatch' => MarketRefresh::ICON_BATCH_SIZE,
+            'rulesetStatus' => RulesetStatus::getStatus(),
+            'rulesetID' => RulesetStatus::getRulesetID(),
             'armoryRefresh' => ArmoryRefresh::getStatus(),
             'armoryBacklog' => ArmoryRefresh::getBacklog(BlizzardApiClient::getRegion(), \TIME_NOW),
             'armoryRefreshRules' => [

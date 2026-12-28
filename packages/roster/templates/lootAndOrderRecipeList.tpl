@@ -6,6 +6,10 @@
 
 <div class="section">
 	<p class="lootAndOrderRoster__hint">{lang}wcf.lootandorder.recipes.description{/lang}</p>
+	{* ab 0.30.0; lootAndOrderRoster__link setzt den Abstand zur Filterleiste *}
+	{if $__wcf->session->getPermission('user.lootandorder.canViewGuildHall')}
+		<p class="lootAndOrderRoster__link"><a href="{link controller='LootAndOrderGuildHallWorkbench'}{/link}">{lang}wcf.lootandorder.recipes.workbench{/lang}</a></p>
+	{/if}
 	{if !$recipeProgress[total]}
 		<woltlab-core-notice type="info">{lang}wcf.lootandorder.recipes.noData{/lang}</woltlab-core-notice>
 	{else}
