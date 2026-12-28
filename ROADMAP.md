@@ -151,7 +151,8 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
 - [ ] Roster 0.29.2: guild sync no longer lowers a newer level, roster page shows the age of Blizzard's guild list (approved 2026-12-28, "Ja, setze beides als neue Roster-Version um")
   - [x] Built and tested locally 2026-12-28 (`docs/roster-package.md` "Versionshinweise 0.29.2")
   - [x] Installed on the test instance 2026-12-28
-  - [ ] Acceptance, release, target site
+  - [x] Accepted by the owner 2026-12-28 ("Abgenommen, PR öffnen und bei grüner CI mergen")
+  - [ ] Release, target site
 
 - [x] Style 1.1.5: slideshow button always 12 px below the text up to 768 px (owner feedback 2026-12-27 with two iPhone screenshots)
   - [x] Build, 215 contrast pairs/0, read-only preview with the compiled CSS (12 widths, 470 checks, 0 failures; Chromium only) — **tested** (`docs/release-notes.md` 1.1.5)
