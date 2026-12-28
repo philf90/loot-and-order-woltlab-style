@@ -16,6 +16,10 @@
 				<parent>lootandorder</parent>
 				<showorder>2</showorder>
 			</category>
+			<category name="lootandorder.market">
+				<parent>lootandorder</parent>
+				<showorder>3</showorder>
+			</category>
 		</categories>
 		<options>
 			<option name="lootandorder_client_id">
@@ -49,6 +53,14 @@ tw:wcf.acp.option.lootandorder_region.tw]]></selectoptions>
 				<categoryname>lootandorder.api</categoryname>
 				<optiontype>text</optiontype>
 				<defaultvalue>static-forever-eu</defaultvalue>
+				<validationpattern>^[a-z0-9._-]+$</validationpattern>
+				<showorder>5</showorder>
+			</option>
+			<!-- ab 0.30.0: Spielstatus und Auktionshaus (docs/roster-0.30.0-plan.md) -->
+			<option name="lootandorder_namespace_dynamic">
+				<categoryname>lootandorder.api</categoryname>
+				<optiontype>text</optiontype>
+				<defaultvalue>dynamic-forever-eu</defaultvalue>
 				<validationpattern>^[a-z0-9._-]+$</validationpattern>
 				<showorder>5</showorder>
 			</option>
@@ -93,6 +105,29 @@ tw:wcf.acp.option.lootandorder_region.tw]]></selectoptions>
 				<optiontype>lootAndOrderGuildMemberGroup</optiontype>
 				<defaultvalue>0</defaultvalue>
 				<showorder>4</showorder>
+			</option>
+			<!-- ab 0.30.0: Regelwerk 2 = Normal; Haus 114 = Horde auf „Normal“. Die API ordnet Häuser keinem Regelwerk zu, der Inhaber hat
+			     114 am 2026-12-28 im Spiel bestätigt -->
+			<option name="lootandorder_ruleset">
+				<categoryname>lootandorder.market</categoryname>
+				<optiontype>integer</optiontype>
+				<defaultvalue>2</defaultvalue>
+				<minvalue>1</minvalue>
+				<showorder>1</showorder>
+			</option>
+			<option name="lootandorder_auction_house">
+				<categoryname>lootandorder.market</categoryname>
+				<optiontype>integer</optiontype>
+				<defaultvalue>114</defaultvalue>
+				<minvalue>1</minvalue>
+				<showorder>2</showorder>
+			</option>
+			<option name="lootandorder_market_items">
+				<categoryname>lootandorder.market</categoryname>
+				<optiontype>text</optiontype>
+				<defaultvalue>2842, 3577, 3859, 4306, 2450</defaultvalue>
+				<validationpattern>^[0-9, ]*$</validationpattern>
+				<showorder>3</showorder>
 			</option>
 		</options>
 	</import>

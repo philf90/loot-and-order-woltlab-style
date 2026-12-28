@@ -691,6 +691,152 @@
 	margin-top: 0;
 }
 
+/* Preise (ab 0.30.0). Die Farben der Münzen setzt der Stil „Loot & Order“, weil sie nur zu seinem Pergament passen. */
+.lootAndOrderCoins {
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.lootAndOrderCoins__coin {
+	font-size: 11px;
+	font-weight: 700;
+	margin-left: 1px;
+}
+
+.lootAndOrderDifference {
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+/* Symbol und Name nebeneinander: Material, Box „Marktpreise“ und Kachel „Werkbank“ */
+.lootAndOrderMarketItem {
+	align-items: center;
+	display: flex;
+	gap: 12px;
+	min-width: 0;
+}
+
+.lootAndOrderMarketState {
+	color: var(--wcfContentDimmedText);
+	font-size: var(--wcfFontSizeSmall);
+}
+
+/* gedämpfte Schrift hätte auf der Kachel im Core-Stil nur 4,44 : 1 */
+.lootAndOrderHallTile .lootAndOrderMarketState {
+	color: inherit;
+}
+
+.lootAndOrderHallTile__rows + .lootAndOrderMarketState {
+	margin-top: 10px;
+}
+
+.lootAndOrderWorkbench__views {
+	margin-bottom: 18px;
+
+	> ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+	}
+}
+
+/* Ab 769 px steht der Filterknopf des Core in der Zeile der Ansichten. Gesetzte Filter umbrechen neben ihnen. */
+@include screen-md-up {
+	.lootAndOrderWorkbench__views {
+		float: left;
+		margin-right: 20px;
+	}
+
+	.lootAndOrderWorkbench .gridView__filterBar {
+		align-items: center;
+		border-bottom-width: 0;
+		min-height: 38px;
+		padding-bottom: 0;
+	}
+
+	.lootAndOrderWorkbench .gridView__filterBar ~ * {
+		clear: left;
+	}
+}
+
+.lootAndOrderWorkbench__notes {
+	color: var(--wcfContentDimmedText);
+	font-size: var(--wcfFontSizeSmall);
+	margin-top: 14px;
+
+	> p + p {
+		margin-top: 6px;
+	}
+}
+
+.lootAndOrderWorkbench .lootAndOrderRecipe__knownBy > li {
+	align-items: center;
+	display: flex;
+	gap: 6px;
+}
+
+.lootAndOrderMarketBox__items {
+	margin-bottom: 10px;
+
+	> li {
+		align-items: center;
+		border-top: 1px solid var(--wcfContentBorderInner);
+		display: flex;
+		gap: 10px;
+		justify-content: space-between;
+		padding: 7px 0;
+
+		&:first-child {
+			border-top-width: 0;
+			padding-top: 0;
+		}
+	}
+
+	.lootAndOrderArmory__icon,
+	.lootAndOrderArmory__icon img {
+		height: 28px;
+		width: 28px;
+	}
+
+	.lootAndOrderRecipe__itemName {
+		font-weight: 600;
+	}
+}
+
+.lootAndOrderMarketBox .button {
+	margin-top: 10px;
+}
+
+/* Spielstatus (ab 0.30.0): grüner Punkt nur bei „Verfügbar“, sonst gefüllt bzw. bei unbekanntem Stand hohl */
+.lootAndOrderRulesetStatus {
+	align-items: center;
+	display: flex;
+	gap: 12px;
+
+	small {
+		display: block;
+	}
+}
+
+.lootAndOrderRulesetStatus__dot {
+	background-color: currentColor;
+	border: 2px solid currentColor;
+	border-radius: 50%;
+	box-sizing: border-box;
+	flex: 0 0 auto;
+	height: 16px;
+	width: 16px;
+
+	.lootAndOrderRulesetStatus--up & {
+		background-color: #2e8b1f;
+	}
+
+	.lootAndOrderRulesetStatus--unknown & {
+		background-color: transparent;
+	}
+}
+
 /* „Mehr anzeigen“ (ab 0.28.1). hidden ausdrücklich, weil die Klassen darunter display setzen. */
 .lootAndOrderQuests[hidden],
 .lootAndOrderQuests__characters > li[hidden],

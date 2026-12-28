@@ -26,4 +26,5 @@ _guild-photo.scss
 _armory.scss
 _accessibility.scss
 _cards.scss
+_workbench.scss
 _media.scss

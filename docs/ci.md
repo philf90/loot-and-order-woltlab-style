@@ -90,7 +90,7 @@ Freigabe des Inhabers: F2 (die CI darf ein vollständiges WoltLab von `assets.wo
    Stil, Avatare, Roster, Bewerbungen, Trophäen, den Kalender-Ersatz `tests/raids/stub-calendar/`, Raids, Winter,
    den Slideshow-Ersatz `tests/slideshow/stub-slideshow/` und Slideshow, jeweils den frischen Build des Commits. Danach legt es einen Schnappschuss von Datenbank und Dateien an.
 2. `scripts/ci/integration-test.sh [test …]` setzt vor **jedem** Test auf den Schnappschuss zurück und führt alle Tests aus,
-   auch wenn einer fehlschlägt. Bei einem Fehler zeigt es dessen Ausgabe und die letzten Einträge im Fehlerprotokoll.
+   auch wenn einer fehlschlägt. Bei einem Fehler zeigt es alle fehlgeschlagenen Prüfungen, das Ende der Ausgabe und die letzten Einträge im Fehlerprotokoll.
 
 | Test | Datei | Prüfungen |
 |---|---|---|
@@ -98,7 +98,9 @@ Freigabe des Inhabers: F2 (die CI darf ein vollständiges WoltLab von `assets.wo
 | `talent-tree-refresh`, `guild-photo` | `tests/roster/<name>-test.php` | 54, 19 |
 | `talent-photo` | `tests/roster/talent-photo-local.cjs` | 83 im Browser, mit axe-core |
 | `guild-hall` | `tests/roster/guild-hall-test.php` | 90 |
-| `guild-hall-browser` | `tests/roster/guild-hall-local.cjs` | 457 im Browser, mit axe-core und Kontrastmessung |
+| `guild-hall-browser` | `tests/roster/guild-hall-local.cjs` | 538 im Browser, mit axe-core und Kontrastmessung |
+| `market-refresh` | `tests/roster/market-refresh-test.php` | 46 |
+| `workbench-browser` | `tests/roster/workbench-local.cjs` | 246 im Browser, mit axe-core und Kontrastmessung |
 | `battlenet-link` | `tests/roster/battlenet-link-test.php`, `battlenet-link-local.cjs` | 15, 15 im Browser |
 | `application-store` | `tests/applications/application-store-test.php`, `application-login-test.php` | 65, 39 |
 | `applications` | `tests/applications/e2e-local.cjs` (mit `e2e-helper.php`) | 42 im Browser |

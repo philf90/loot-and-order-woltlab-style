@@ -41,6 +41,8 @@
 		<instruction type="script">acp/update_de.pf90.lootandorder.roster_guildHall.php</instruction>
 		<!-- ab 0.29.0: Boxen der Gildenhalle auch auf ihren neuen Reitern, einmalig -->
 		<instruction type="script">acp/update_de.pf90.lootandorder.roster_guildHallTabs.php</instruction>
+		<!-- ab 0.30.0: Boxen auf dem Reiter „Werkbank“ und Plätze der neuen Dashboard-Boxen, einmalig -->
+		<instruction type="script">acp/update_de.pf90.lootandorder.roster_workbench.php</instruction>
 		<instruction type="userMenu">userMenu.xml</instruction>
 		<instruction type="eventListener">eventListener.xml</instruction>
 		<instruction type="templateListener">templateListener.xml</instruction>
@@ -65,6 +67,8 @@
 		<instruction type="script">acp/update_de.pf90.lootandorder.roster_guildHall.php</instruction>
 		<!-- ab 0.29.0: Boxen der Gildenhalle auch auf ihren neuen Reitern, einmalig -->
 		<instruction type="script">acp/update_de.pf90.lootandorder.roster_guildHallTabs.php</instruction>
+		<!-- ab 0.30.0: Boxen auf dem Reiter „Werkbank“ und Plätze der neuen Dashboard-Boxen, einmalig -->
+		<instruction type="script">acp/update_de.pf90.lootandorder.roster_workbench.php</instruction>
 		<instruction type="userMenu">userMenu.xml</instruction>
 		<instruction type="eventListener">eventListener.xml</instruction>
 		<instruction type="templateListener">templateListener.xml</instruction>

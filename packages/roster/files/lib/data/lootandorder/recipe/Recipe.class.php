@@ -37,6 +37,10 @@ use wcf\util\JSON;
  * @property-read int|null $knownCount nur in GuildRecipeList
  * @property-read string|null $professionApiName nur in GuildRecipeList und CharacterRecipeList (englischer Berufsname aus
  *     der API)
+ * @property-read int|null $materialCost ab 0.30.0, nur in WorkbenchRecipeList wie die drei folgenden: Kupfer, null = nicht genug angeboten
+ * @property-read int|null $marketPrice günstigstes Angebot für alle hergestellten Stücke
+ * @property-read int|null $difference
+ * @property-read int $offers angebotene Stücke
  *
  * @license MIT
  */

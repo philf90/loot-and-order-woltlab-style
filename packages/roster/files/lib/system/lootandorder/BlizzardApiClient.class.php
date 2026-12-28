@@ -5,7 +5,10 @@ namespace wcf\system\lootandorder;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\BadResponseException;
 use GuzzleHttp\Promise\Utils;
+use GuzzleHttp\Psr7\FnStream;
 use GuzzleHttp\Psr7\Request;
+use GuzzleHttp\Psr7\Utils as Psr7Utils;
+use GuzzleHttp\RequestOptions;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Client\ClientExceptionInterface;
 use wcf\system\io\HttpFactory;
@@ -41,6 +44,9 @@ final class BlizzardApiClient
     private const OAUTH_HOST = 'https://oauth.battle.net';
 
     private const TIMEOUT = 10;
+
+    /** je Liste eines Auktionshauses; übertragen rund 2 MB, gemessen 1 Sekunde */
+    private const AUCTION_TIMEOUT = 60;
 
     /**
      * Unterseiten eines Charakterprofils, die die Armory abruft (alle in Forever mit HTTP 200 geprüft, 2026-12-10).
@@ -103,6 +109,14 @@ final class BlizzardApiClient
     public static function getStaticNamespace(): string
     {
         return StringUtil::trim(\LOOTANDORDER_NAMESPACE_STATIC);
+    }
+
+    /**
+     * Namespace für Spielstatus und Auktionshaus. Seit 0.30.0.
+     */
+    public static function getDynamicNamespace(): string
+    {
+        return \defined('LOOTANDORDER_NAMESPACE_DYNAMIC') ? StringUtil::trim((string)\LOOTANDORDER_NAMESPACE_DYNAMIC) : 'dynamic-forever-eu';
     }
 
     public static function getGuildSlug(): string
@@ -516,6 +530,75 @@ final class BlizzardApiClient
         }
 
         return $data;
+    }
+
+    /**
+     * Regelwerk mit seinem Status `/data/wow/ruleset/{id}` (geprüft 2026-12-28 für 1 bis 3); null bei 404. Seit 0.30.0.
+     */
+    public function getRuleset(int $rulesetID, string $locale): ?array
+    {
+        return $this->request($this->buildGet(
+            '/data/wow/ruleset/' . $rulesetID,
+            self::getDynamicNamespace(),
+            $this->getAppToken(),
+            $locale
+        ));
+    }
+
+    /**
+     * Liest eine der beiden Listen eines Auktionshauses `/data/wow/ruleset/{Regelwerk}/auctions/{Haus}[/commodities]`, ohne die
+     * ganze Antwort im Speicher zu halten (AuctionReader). Seit 0.30.0.
+     *
+     * @param bool $commodities Handelswaren statt Einzelstücke
+     * @param list<int> $itemIDs gesuchte Gegenstände
+     * @param ?int $modifiedSince `lastModified` des letzten Abrufs
+     * @return array{reader: AuctionReader, lastModified: ?int}|null null, wenn sich seit $modifiedSince nichts geändert hat
+     */
+    public function readAuctions(
+        int $rulesetID,
+        int $houseID,
+        bool $commodities,
+        array $itemIDs,
+        string $locale,
+        ?int $modifiedSince = null
+    ): ?array {
+        ApiThrottle::assertInactive();
+        $request = $this->buildGet(
+            "/data/wow/ruleset/{$rulesetID}/auctions/{$houseID}" . ($commodities ? '/commodities' : ''),
+            self::getDynamicNamespace(),
+            $this->getAppToken(),
+            $locale
+        )->withHeader('Accept-Encoding', 'gzip');
+        if ($modifiedSince !== null) {
+            $request = $request->withHeader('If-Modified-Since', \gmdate('D, d M Y H:i:s \G\M\T', $modifiedSince));
+        }
+
+        $reader = new AuctionReader($itemIDs);
+        try {
+            $response = $this->getHttpClient()->send($request, [
+                RequestOptions::TIMEOUT => self::AUCTION_TIMEOUT,
+                RequestOptions::SINK => FnStream::decorate(Psr7Utils::streamFor(''), [
+                    'write' => $reader->write(...),
+                    'isSeekable' => static fn () => false,
+                ]),
+            ]);
+        } catch (ClientExceptionInterface $e) {
+            throw $this->wrapException($e, $request);
+        }
+        if ($response->getStatusCode() === 304) {
+            return null;
+        }
+
+        try {
+            $reader->finish();
+        } catch (\UnexpectedValueException $e) {
+            throw new BlizzardApiException('Unusable response from ' . $request->getUri()->withQuery('') . ': ' . $e->getMessage());
+        }
+
+        return [
+            'reader' => $reader,
+            'lastModified' => self::parseHttpDate($response->getHeaderLine('Last-Modified')),
+        ];
     }
 
     private function getWithAppToken(string $path, string $namespace): ?array

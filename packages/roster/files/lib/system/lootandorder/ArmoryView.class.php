@@ -33,6 +33,13 @@ final class ArmoryView
     private static ?array $professionIconTimes = null;
 
     /**
+     * Wie $specializationIconTimes für die Klassensymbole (`class-<id>`, classIconUrl()); ab 0.30.0.
+     *
+     * @var ?array<string, int>
+     */
+    private static ?array $classIconTimes = null;
+
+    /**
      * Template-Variablen für __lootAndOrderArmoryDoll und __lootAndOrderArmoryPanels (ohne Avatar und Ganzkörperbild,
      * deren Adressen je nach Speicherort der Aufrufer setzt).
      *
@@ -193,6 +200,18 @@ final class ArmoryView
     }
 
     /**
+     * Adresse des gespeicherten Symbols einer Klasse oder null; ab 0.30.0.
+     */
+    public static function classIconUrl(int $classID): ?string
+    {
+        self::$classIconTimes ??= ArmoryImages::getTimes(
+            ArmoryImages::gameIconKeys(\array_keys(GameData::SPECIALIZATIONS), [])
+        );
+
+        return self::imageUrl('class-' . $classID, self::$classIconTimes);
+    }
+
+    /**
      * Adresse des gespeicherten Symbols eines Berufs oder null (unbekannter Beruf, Symbol noch nicht abgerufen); ab 0.25.0.
      */
     public static function professionIconUrl(int $professionID): ?string
@@ -219,13 +238,14 @@ final class ArmoryView
     }
 
     /**
-     * Verwirft die in specializationIconUrl() und professionIconUrl() gelesenen Zeitpunkte (für Tests, die Symbole in derselben Anfrage
+     * Verwirft die in specializationIconUrl(), professionIconUrl() und classIconUrl() gelesenen Zeitpunkte (für Tests, die Symbole in derselben Anfrage
      * speichern und danach anzeigen).
      */
     public static function resetSpecializationIconTimes(): void
     {
         self::$specializationIconTimes = null;
         self::$professionIconTimes = null;
+        self::$classIconTimes = null;
     }
 
     /**

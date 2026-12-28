@@ -37,5 +37,17 @@
 			<description language="de">Lädt Titel, Gebiet und Typ der offenen Quests der Charaktere in der Forensprache (höchstens 25 Quests je Lauf)</description>
 			<expression>*/15 * * * *</expression>
 		</cronjob>
+		<cronjob name="de.pf90.lootandorder.roster.marketRefresh">
+			<classname>wcf\system\cronjob\LootAndOrderMarketRefreshCronjob</classname>
+			<description>Loads the auction house prices for the guild’s recipes, only if Blizzard has new data</description>
+			<description language="de">Lädt die Preise des Auktionshauses für die Rezepte der Gilde, nur wenn Blizzard neue Daten hat</description>
+			<expression>*/15 * * * *</expression>
+		</cronjob>
+		<cronjob name="de.pf90.lootandorder.roster.rulesetStatus">
+			<classname>wcf\system\cronjob\LootAndOrderRulesetStatusCronjob</classname>
+			<description>Loads the game status of World of Warcraft: Forever</description>
+			<description language="de">Lädt den Spielstatus von World of Warcraft: Forever</description>
+			<expression>*/15 * * * *</expression>
+		</cronjob>
 	</import>
 </data>

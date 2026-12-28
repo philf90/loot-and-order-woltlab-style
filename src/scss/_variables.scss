@@ -197,6 +197,14 @@ $lo-parchment-dimmed: #4e3b2c;
 $lo-parchment-link: #7a110d;
 $lo-parchment-hover: rgba(30, 14, 10, 0.07); // Overlay über der Textur
 $lo-parchment-rule: rgba(78, 59, 44, 0.35); // Trennlinie zwischen Zeilen (dekorativ)
+// Preise und Gegenstände der Gildenhalle auf Pergament (_workbench.scss, ab 1.1.9)
+$lo-coin-gold: #5f3d00;
+$lo-coin-silver: #45413d;
+$lo-coin-copper: #6b2a08;
+$lo-gain: #114608; // Differenz über null und Qualität „außergewöhnlich“
+$lo-item-rare: #0b3f7a;
+$lo-item-epic: #5a1a8a;
+$lo-item-legendary: #6b3400;
 
 // Forensymbole: rote Plakette (ungelesen) / dunkelbraune Plakette (gelesen), Symbol weiß
 $lo-node-icon-unread: #c51b14;

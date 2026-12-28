@@ -1,5 +1,21 @@
 # Versionshinweise – Loot & Order – Horde Edition
 
+## 1.1.9 (2026-12-28) – Werkbank auf Pergament
+
+Stand: gebaut und lokal getestet, nicht installiert, nicht veröffentlicht. Gehört zu Roster 0.30.0 (`docs/roster-0.30.0-plan.md` §9); ohne dieses Paket wirkungslos.
+
+- **Werkbank der Gildenhalle** (`src/scss/_workbench.scss`, neu): jede Zeile ein Blatt Pergament mit roter Kante, bis 768 px als Karte. Kein neues Bild.
+- **Farben auf Pergament:** Gold, Silber, Kupfer, positive Differenz und Qualität der Gegenstände. Münzen und Grün sind dunkler als im Entwurf, weil sie
+  dort unter 4,5 : 1 lagen.
+- **Geprüft (lokal, Chromium):** Kontrastprüfung 222 Paare, 0 Fehler (7 neu); Update 1.1.8 → 1.1.9 `step=success`; `workbench-local.cjs`, `media-local.cjs`,
+  `cards-local.cjs`: 246, 40 und 44 Prüfungen, 0 Fehler.
+- **Update-Weg:** aus `1.*` und `0.*` (unverändert).
+
+| Datei | Größe | SHA-256 |
+|---|---|---|
+| `de.pf90.lootandorder.style_v1.1.9.tar.gz` (Paket, empfohlen) | 2 164 882 Byte | `4c73a46d8183b890a4b73bbdf7eb2e23fa63b043c448c0c673477480ff7a4418` |
+| `de.pf90.lootandorder.style_v1.1.9_import.tgz` (nur Stil, ohne Cinzel) | 2 112 855 Byte | `f5c0587d402284d2b2651832de5ef771ce9aea8c76ec8843acb6098ee4fb0365` |
+
 ## 1.1.8 (2026-12-27) – Armory: Figur freigestellt auf Pergament
 
 Stand: gebaut, lokal getestet und am 2026-12-27 auf der Testinstanz installiert, nicht veröffentlicht. Anlass: Wunsch des Inhabers nach der Sichtung von 1.1.7

@@ -2,8 +2,13 @@
 
 namespace wcf\page;
 
+use wcf\data\lootandorder\recipe\Recipe;
+use wcf\data\lootandorder\recipe\WorkbenchRecipeList;
+use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\DungeonChronicle;
 use wcf\system\lootandorder\HallOfFame;
+use wcf\system\lootandorder\MarketRefresh;
+use wcf\system\lootandorder\MarketView;
 use wcf\system\lootandorder\QuestCompanions;
 use wcf\system\request\LinkHandler;
 use wcf\system\WCF;
@@ -24,6 +29,9 @@ class LootAndOrderGuildHallPage extends AbstractLootAndOrderGuildHallPage
 
     /** Werte in der Kachel „Ruhmeshalle“ */
     private const FAME_KEYS = ['creatures', 'quests', 'flights', 'dungeons'];
+
+    /** Rezepte in der Kachel „Werkbank“ (ab 0.30.0) */
+    private const MAX_RECIPES = 3;
 
     #[\Override]
     public function readParameters()
@@ -49,6 +57,13 @@ class LootAndOrderGuildHallPage extends AbstractLootAndOrderGuildHallPage
         $companions = QuestCompanions::get((int)WCF::getUser()->userID);
         $chronicle = DungeonChronicle::get();
         $fame = HallOfFame::get();
+        $marketState = MarketRefresh::getDataState(\TIME_NOW);
+        $recipeList = new WorkbenchRecipeList(BlizzardApiClient::getRegion(), true);
+        $recipeList->sqlOrderBy = 'value.difference DESC, value.recipeID';
+        $recipeList->sqlLimit = self::MAX_RECIPES;
+        if ($marketState !== null) {
+            $recipeList->readObjects();
+        }
 
         WCF::getTPL()->assign([
             'questDungeons' => \array_map(
@@ -65,6 +80,15 @@ class LootAndOrderGuildHallPage extends AbstractLootAndOrderGuildHallPage
             'fameRows' => $fame['hasData']
                 ? \array_values(\array_filter($fame['rows'], static fn (array $row) => \in_array($row['key'], self::FAME_KEYS, true)))
                 : [],
+            'marketState' => $marketState,
+            'workbenchCount' => $marketState !== null ? $recipeList->countObjects() : 0,
+            'workbenchMinOffers' => WorkbenchRecipeList::MIN_OFFERS,
+            'workbenchRecipes' => \array_map(static fn (Recipe $recipe) => [
+                'recipe' => $recipe,
+                'materialCost' => MarketView::coins((int)$recipe->materialCost),
+                'marketPrice' => MarketView::coins((int)$recipe->marketPrice),
+                'difference' => MarketView::difference((int)$recipe->difference),
+            ], \array_values($recipeList->getObjects())),
         ]);
     }
 
