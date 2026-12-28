@@ -201,9 +201,19 @@ derselben Prüfsumme gebaut.
 
 **Befund, noch offen:** `itemTooltip.js` wird erst mit dem ersten Gegenstand der Seite geladen (dort gemessen rund 150 ms). Steht die Maus schon vorher auf dem Gegenstand, geht
 `pointerover` verloren und der Tooltip erscheint erst beim nächsten Überfahren. Nachgestellt mit einer um 0,8 s verzögerten Auslieferung in Forum und Konversation; eine
-Prüfung auf `:hover` am Ende von `setup()` behebt es (nur im Browser erprobt, noch nicht im Paket).
+Prüfung auf `:hover` am Ende von `setup()` behebt es, im Paket ab 0.32.1.
 
-Nicht geprüft, weil dafür ein Beitrag gespeichert werden muss: Bearbeiten und Zitieren in Forum und Konversation.
+**Gespeicherte Beiträge** (Freigabe des Inhabers für ein Testthema und eine Konversation ohne weitere Teilnehmer, beides danach wieder zu löschen): Thema deaktiviert im Forum
+Offiziersbesprechung, Konversation als Entwurf.
+
+| Schritt | Forum | Konversation |
+|---|---|---|
+| Absenden | Links mit Symbol | Links mit Symbol |
+| Bearbeiten | Kürzel im Editor, dritter Gegenstand über den Knopf, gespeichert | Antwort im Beitrag und Entwurf im Formular, dritter Gegenstand von Hand, gespeichert |
+| Ganzen Beitrag zitieren und antworten | drei Links im Zitat, Tooltip | zwei Links im Zitat, Tooltip |
+
+Der Editor zeigt nach dem Speichern `[item='2840']` mit Anführungszeichen (Schreibweise des Core, gleichwertig). Name und Schreibweise kommen immer aus dem Verzeichnis: Nr. 2851 als
+„Kupferkette“ eingegeben, angezeigt als „Kupferner Kettengürtel“.
 
 ### 0.31.1 auf der Zielseite (2026-12-28)
 
@@ -1437,6 +1447,15 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.32.1 (2026-12-28)
+
+Auftrag des Inhabers: „Ja“ auf die Frage nach der Korrektur und der Installation auf der Testinstanz nach grünem Testlauf.
+
+- **Behoben:** Der Tooltip des ersten Gegenstands einer Seite blieb aus, wenn die Maus schon darauf lag, während sein Skript noch lud (Testinstanz: rund 150 ms). `itemTooltip.js` prüft
+  das jetzt nach dem Laden. Sonst unverändert gegenüber 0.32.0.
+- **Geprüft (lokal):** `item-links-local.cjs` jetzt 101 Prüfungen; die neue Prüfung schlägt mit dem Skript aus 0.32.0 fehl und besteht mit dem neuen. Lint ohne Befund.
+- Paket 379 473 Byte, SHA-256 `c8ddcd4cac40392fbb2f5b961c2b90653f5c3c56d49967530e79fcbecee5eb7e`.
 
 ## Versionshinweise 0.32.0 (2026-12-28)
 

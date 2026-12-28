@@ -99,5 +99,15 @@ define(["require", "exports", "WoltLabSuite/Core/Component/Dialog"], (require, e
 			dialogFactory().fromElement(template).withoutControls().show(button.dataset.itemTooltip || button.dataset.recipeTooltip || "");
 		});
 		window.addEventListener("scroll", hide, { passive: true });
+
+		// Ab 0.32.1: Liegt die Maus schon auf einem Gegenstand, während dieses Skript lädt, kommt kein `pointerover` mehr. Auf Touchgeräten
+		// bliebe `:hover` nach dem Tippen stehen, deshalb nur mit Maus.
+		if (window.matchMedia("(hover: hover)").matches) {
+			const button = [...document.querySelectorAll(SELECTOR)].find((element) => element.matches(":hover"));
+			const template = button !== undefined ? templateOf(button) : null;
+			if (template !== null) {
+				show(button, template);
+			}
+		}
 	};
 });

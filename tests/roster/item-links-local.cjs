@@ -106,6 +106,26 @@ const DIALOG = 'dialog[open]';
   check('Gast: kein Editor-Skript geladen', await page.evaluate(() => !document.querySelector('script[src*="itemPicker"]')));
   await page.context().close();
 
+  // Maus liegt schon auf dem Gegenstand, während das Skript noch lädt (0.32.1)
+  for (const rests of [true, false]) {
+    const context = await browser.newContext({ locale: 'de-DE', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+    context.setDefaultTimeout(10000);
+    const late = watch(await context.newPage());
+    let release;
+    const released = new Promise((resolve) => { release = resolve; });
+    await late.route(/lootandorder\/itemTooltip\.js/, async (route) => { await released; await route.continue(); });
+    const requested = late.waitForRequest(/lootandorder\/itemTooltip\.js/);
+    await late.goto(url, { waitUntil: 'domcontentloaded' });
+    await requested;
+    await late.locator(ITEM).nth(1).hover();
+    if (!rests) await late.mouse.move(5, 5);
+    release();
+    await late.waitForFunction(() => new Promise((resolve) => { require(['lootandorder/itemTooltip'], () => setTimeout(() => resolve(true), 200)); }));
+    const shown = await late.locator(`${POPOVER}:not([hidden])`).allInnerTexts();
+    check(`Maus vor dem Skript ${rests ? 'auf dem Gegenstand: Einblendung' : 'wieder weg: keine Einblendung'}`, rests ? shown.length === 1 && /Bronzene Axt/.test(shown[0]) : shown.length === 0, shown);
+    await context.close();
+  }
+
   // 3) Breiten in beiden Stilen; Tippen bis 768 px
   for (const [style, styleID] of Object.entries(styles)) {
     sql(`UPDATE wcf1_style SET isDefault = (styleID = ${Number(styleID)})`);

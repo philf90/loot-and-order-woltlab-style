@@ -172,8 +172,9 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Built and tested locally 2026-12-28 (`docs/roster-package.md` "Versionshinweise 0.32.0")
   - [x] Installed on the test instance 2026-12-28 (approved "Installiere Roster 0.32.0 nach grünem Testlauf auf der Testinstanz")
   - [x] Forum and conversations: search, insert and preview checked there (nothing posted)
-  - [ ] Forum and conversations: edit and quote a saved post
-  - [ ] Tooltip is lost when the pointer already rests on the first item while the script loads
+  - [x] Forum and conversations: edit and quote a saved post checked there (2026-12-28)
+  - [x] Roster 0.32.1 built: tooltip was lost when the pointer already rested on the first item while the script loaded
+  - [ ] Roster 0.32.1 on the test instance (approved "Ja")
   - [ ] Acceptance by the owner
   - [ ] Existing four guides (own step, own approval)
 
