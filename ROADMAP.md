@@ -140,7 +140,8 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Built and tested locally 2026-12-27 (`docs/roster-package.md` "Versionshinweise 0.28.0")
   - [x] Installed on the test instance 2026-12-28, permission set for Gildenmitglied, Offizier, Moderatoren; 0.28.1 ("show more" buttons, own areas first) installed the same day
   - [x] 0.28.1 accepted by the owner 2026-12-28 ("Abgenommen, PR öffnen und bei grüner CI mergen")
-  - [ ] Release, privacy policy sentence, target site, group permission `canViewGuildHall` (each needs its own approval)
+  - [x] 0.28.1 released 2026-12-28 (PR #86, tag `roster-v0.28.1`)
+  - [ ] Privacy policy sentence, target site, group permission `canViewGuildHall` there (each needs its own approval)
 
 - [x] Style 1.1.5: slideshow button always 12 px below the text up to 768 px (owner feedback 2026-12-27 with two iPhone screenshots)
   - [x] Build, 215 contrast pairs/0, read-only preview with the compiled CSS (12 widths, 470 checks, 0 failures; Chromium only) — **tested** (`docs/release-notes.md` 1.1.5)
