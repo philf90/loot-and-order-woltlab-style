@@ -1,6 +1,7 @@
 # Roster 0.29.0: Plan (Gildenhalle mit Überblick, Dungeon-Chronik und Ruhmeshalle)
 
-Stand: **2026-12-28**. Status: **Entwurf, nicht freigegeben, nichts gebaut.** Auftrag des Inhabers vom 2026-12-28: „Ja“ auf die Frage
+Stand: **2026-12-28**. Status: **freigegeben am 2026-12-28 mit E1 bis E8 wie empfohlen**
+(„Plan freigegeben mit deinen Empfehlungen, baue Roster 0.29.0“), gebaut, lokale Tests laufen noch; Abweichungen in §10. Auftrag des Inhabers vom 2026-12-28: „Ja“ auf die Frage
 „Soll ich den Plan für Roster 0.29.0 mit Überblick, Dungeon-Chronik und Ruhmeshalle erstellen, wieder als Artefakt mit gerenderten
 Bildern und Entscheidungen zur Freigabe?“. Die Bilder stehen im Artefakt zum Plan.
 
@@ -17,7 +18,7 @@ Kennzeichnung: **geprüft** = im Quelltext, mit lesenden API-Abrufen (EU, `profi
 Nicht enthalten: Werkbank mit Auktionspreisen (die Zuordnung des Auktionshauses 114 zum Realm ist unbestätigt), Raid-Bereitschaft,
 Benachrichtigungen, automatische Vergabe der Trophäe „Bezwinger“ (laut Trophäenkatalog eine Ehrung von Hand durch Offiziere).
 
-## 2. Entscheidungen (offen)
+## 2. Entscheidungen (freigegeben wie empfohlen)
 
 | Nr. | Frage | Empfehlung | Alternative |
 |---|---|---|---|
@@ -150,3 +151,15 @@ sonst zählt der Januar ab dem Tag der Installation, und das steht so auf der Se
 | Mitglieder empfinden Bestwerte als Vergleich | nur Spitzenwert statt Rangliste, Schalter (E8), Tode ohne Namen (E6) |
 | Kaum Leser, solange wenige Mitglieder ein Konto haben | unverändert; das Paket kann das nicht lösen |
 | Die Forever-API ist nicht dokumentiert, IDs oder Felder können sich ändern | Prüfung der Antwortform; fehlt ein Wert, bleibt der letzte Stand |
+
+## 10. Abweichungen beim Bau (2026-12-28)
+
+| Plan | Gebaut | Grund |
+|---|---|---|
+| §5.1 Tabelle mit Anfangs- und Endstand je Monat | `lootandorder_character_statistic_gain` mit dem Zuwachs je Monat | Der Zuwachs genügt für die Anzeige; „Beginn“ steht einmal für alle in der Registry (`statisticsSince`) |
+| §5.2 sinkender Wert: Monatswert mindestens 0 | Ein niedrigerer Wert als der gespeicherte ändert nichts | Sonst zählte derselbe Zuwachs nach einem Ausreißer doppelt |
+| §5.3 gemerkten Login der Siege zurücksetzen | eigener Merker `statisticLogin` | gleiche Zahl an Abrufen (einmalig einer je Charakter), die Siege bleiben unberührt |
+| §5.5 Boxen offen: `box.xml` oder Skript | Update-Skript, einmalig | `box.xml` ändert vorhandene Boxen beim Update nicht; eigene Anordnungen des Administrators werden übernommen |
+| Chronik: weitere Charaktere | „Außerdem: …“ statt „danach auch“ | Bei „bis“ ist nicht belegt, wer zuerst gesiegt hat |
+| – | Knopf zum vorigen Monat in der Ruhmeshalle | Er bleibt nach E7 gespeichert und wäre sonst nur am Monatsanfang zu sehen |
+| – | „bis“ auch, wenn nur ein anderer Charakter mehrere Siege im ersten Eintrag hat | Er könnte vor dem ersten belegten Tag gesiegt haben |

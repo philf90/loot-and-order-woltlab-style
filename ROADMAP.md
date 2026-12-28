@@ -142,7 +142,9 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] 0.28.1 accepted by the owner 2026-12-28 ("Abgenommen, PR öffnen und bei grüner CI mergen")
   - [x] 0.28.1 released 2026-12-28 (PR #86, tag `roster-v0.28.1`)
   - [x] Target site 2026-12-28: privacy policy sentence, 0.28.1 installed, permission set for Gildenmitglied, Offizier, Moderatoren
-- [ ] Roster 0.29.0: Gildenhalle with tabs and overview, dungeon chronicle, hall of fame — plan drafted 2026-12-28 (`docs/roster-0.29.0-plan.md`), not approved, nothing built
+- [ ] Roster 0.29.0: Gildenhalle with tabs and overview, dungeon chronicle, hall of fame — plan approved 2026-12-28 ("Plan freigegeben mit deinen Empfehlungen, baue Roster 0.29.0", `docs/roster-0.29.0-plan.md`)
+  - [ ] Built 2026-12-28, final local test run still in progress (`docs/roster-package.md` "Versionshinweise 0.29.0")
+  - [ ] Test instance and acceptance, release, privacy policy sentence, target site: each with its own approval
 
 - [x] Style 1.1.5: slideshow button always 12 px below the text up to 768 px (owner feedback 2026-12-27 with two iPhone screenshots)
   - [x] Build, 215 contrast pairs/0, read-only preview with the compiled CSS (12 widths, 470 checks, 0 failures; Chromium only) — **tested** (`docs/release-notes.md` 1.1.5)

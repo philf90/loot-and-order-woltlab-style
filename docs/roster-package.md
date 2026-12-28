@@ -5,7 +5,7 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.28.1 („Mehr anzeigen“) gebaut, lokal getestet und auf der Testinstanz installiert und abgenommen (2026-12-28), veröffentlicht am selben Tag (PR #86, Release-Commit `e21fd66`, Tag `roster-v0.28.1`, Prüfsumme = getestetes Archiv) und auf der Zielseite installiert (Abschnitt „0.28.1 auf der Zielseite“).** Davor: **0.28.0 (Gildenhalle, Quest-Gefährten, Dungeon-Siege) gebaut und lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.28.0“) und auf der Testinstanz installiert (2026-12-28, Abschnitt „0.28.0 auf der Testinstanz“); nicht abgenommen, nicht veröffentlicht.** Davor: **0.27.2 (am PC alle drei Talentbäume offen) gebaut, lokal getestet, auf der Testinstanz installiert und abgenommen (2026-12-27), veröffentlicht am 2026-12-27 (PR #84, Release-Commit `b7aa509`, Tag `roster-v0.27.2`) und auf der Zielseite installiert (Abschnitt „0.27.2, Stil 1.1.8 und Raids 0.4.1 auf der Zielseite“).** Davor: **0.27.1 (Talentbäume mittig) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
+Stand: **0.29.0 (Gildenhalle mit Reitern, Überblick, Dungeon-Chronik, Ruhmeshalle) gebaut, lokale Tests laufen noch (2026-12-28, Abschnitt „Versionshinweise 0.29.0“); nicht installiert, nicht veröffentlicht.** Davor: **0.28.1 („Mehr anzeigen“) gebaut, lokal getestet und auf der Testinstanz installiert und abgenommen (2026-12-28), veröffentlicht am selben Tag (PR #86, Release-Commit `e21fd66`, Tag `roster-v0.28.1`, Prüfsumme = getestetes Archiv) und auf der Zielseite installiert (Abschnitt „0.28.1 auf der Zielseite“).** Davor: **0.28.0 (Gildenhalle, Quest-Gefährten, Dungeon-Siege) gebaut und lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.28.0“) und auf der Testinstanz installiert (2026-12-28, Abschnitt „0.28.0 auf der Testinstanz“); nicht abgenommen, nicht veröffentlicht.** Davor: **0.27.2 (am PC alle drei Talentbäume offen) gebaut, lokal getestet, auf der Testinstanz installiert und abgenommen (2026-12-27), veröffentlicht am 2026-12-27 (PR #84, Release-Commit `b7aa509`, Tag `roster-v0.27.2`) und auf der Zielseite installiert (Abschnitt „0.27.2, Stil 1.1.8 und Raids 0.4.1 auf der Zielseite“).** Davor: **0.27.1 (Talentbäume mittig) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
 und auf der Testinstanz installiert (Abschnitt „0.27.0 auf der Testinstanz“); nicht veröffentlicht.** Davor: **0.26.1 (Battle.net-Logo auf dem Knopf unter „Meine Charaktere“) gebaut und lokal getestet (2026-12-26).** Davor:
 **0.26.0 (Code aufgeteilt, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt „Versionshinweise
 0.26.0“).** Davor: **0.25.0 (Berufs-Symbole, Höchststufe hervorgehoben) lokal getestet und auf der Testinstanz installiert (2026-12-26; Abschnitt
@@ -1283,6 +1283,35 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.29.0 (2026-12-28)
+
+Auftrag des Inhabers: „Plan freigegeben mit deinen Empfehlungen, baue Roster 0.29.0“. Plan, Befunde und Abweichungen: `docs/roster-0.29.0-plan.md`.
+
+- **Gildenhalle mit vier Reitern**, jeder mit eigener Adresse: Überblick (bisherige Adresse), Quest-Gefährten (bisheriger Inhalt), Dungeon-Chronik,
+  Ruhmeshalle. Im Menü bleibt ein Eintrag. Es gilt das vorhandene Recht `canViewGuildHall`, Gruppenrechte sind nicht anzupassen. Die alte
+  Adresse mit `onlyMine=1` leitet auf „Quest-Gefährten“ weiter.
+- **Überblick:** eine Kachel je Thema, mit Hinweis statt leerer Kachel.
+- **Dungeon-Chronik:** Tag des ersten Siegs je Endgegner, nach Monat, mit Charakteren und Anzahl der Siege. Ist der erste Tag nicht belegt,
+  steht „bis“ davor. Gezählt werden Charaktere, die heute in der Gilde sind.
+- **Ruhmeshalle:** acht Summen der Gilde mit Zuwachs im Monat, dazu die besten Einzelwerte im Monat und insgesamt. Tode nur als Summe, nie mit
+  Namen. Der vorige Monat ist über einen Knopf erreichbar.
+- **Schalter je Charakter** unter „Meine Charaktere“ → Bearbeiten: „In den Bestwerten der Ruhmeshalle nennen“, Vorgabe an. Ausgeschaltet zählt der
+  Charakter nur in den Summen. Wechselt er den Benutzer, gilt wieder die Vorgabe.
+- **Daten:** acht Werte je Charakter aus derselben Antwort wie die Dungeon-Siege, kein zusätzlicher laufender Abruf; nach dem Update einmalig einer
+  je Charakter. Monatszuwachs gibt es erst ab dem zweiten Stand; bis zum ersten vollen Monat steht „seit <Tag>“. Ein Abend über Mitternacht am
+  Monatsende zählt in den neuen Monat.
+- **Löschung:** mit dem Charakter, nach 30 Tagen ohne Bestätigung durch Blizzard, Monatswerte nach Ablauf des Folgemonats. **Datenexport:** Werte,
+  Monatswerte und Schalter.
+- **Boxen:** „Quest-Gefährten“ übernimmt einmalig die Boxen der Gildenhalle, auch eigene Anordnungen; Chronik und Ruhmeshalle nutzen die volle Breite.
+- **Kein neuer Stil nötig:** getestet mit Stil 1.1.8 und im Core-Stil.
+- **Geprüft (lokal):** `dungeon-chronicle-test.php` 12, `hall-of-fame-test.php` 17, `activity-data-test.php` 54, `guild-hall-test.php` 90,
+  `guild-hall-local.cjs` 457 Prüfungen (Gast, Benutzer, Mitglied, Administrator; 390, 768, 1024, 1440 px; beide Stile; axe; Kontrast).
+  PHPStan und Lint ohne Befund. **Noch nicht abgeschlossen:** alle 30 Integrationsgruppen mit dem endgültigen Paket, Neuinstallation, Update und Deinstallation.
+- **Beim Testen gefunden und behoben:** Summen standen untereinander (der Core setzt `dl` ohne `plain` auf `display: block`); bei Gleichstand brach die
+  Zahl auf dem Handy um.
+- Paket 249 643 Byte, SHA-256 `991c8c06ff45730a436514259590a20f7a4d74efbae23c2ea383af85e2ab7610`.
+- **Offen:** Datenschutztext (Vorschlag im Plan §6) vor der Installation auf der Zielseite; ob Raidbosse erscheinen.
 
 ## Versionshinweise 0.28.1 (2026-12-28)
 

@@ -22,7 +22,8 @@ nicht geprüft oder nicht entschieden.
 | O8 | Ungetestete Fälle | – | offen | bei Gelegenheit mit echten Konten |
 | O9 | Betrieb der Zielseite im Wartungsmodus | – | Wartungsmodus seit 2026-12-11 aus; Cronjobs geprüft 2026-12-13: alle erfolgreich, aber nur bei Besuchern (Lücken bis 8½ h) | Cron-Aufruf beim Hoster seit 2026-12-27 eingerichtet; erste Nacht prüfen |
 | O11 | Talentbaum in der Armory und Gildenfoto (Forever-API) | – | Plan freigegeben 2026-12-27 („Plan freigegeben mit deinen Empfehlungen.“), als Roster 0.27.0 und Stil 1.1.6 gebaut, lokal getestet und auf der Testinstanz installiert (`docs/roster-0.27.0-plan.md`) | Abnahme durch den Inhaber; vor der Zielseite Datenschutzerklärung auf einzelne Talente prüfen |
-| O12 | Gildenhalle mit Quest-Gefährten, Dungeon-Siege speichern (Forever-API) | – | Plan freigegeben 2026-12-27 (`docs/roster-0.28.0-plan.md`, E1–E7 wie empfohlen); Roster 0.28.0 gebaut und lokal getestet | Testinstanz und Abnahme, Veröffentlichung, Datenschutztext, Zielseite, Gruppenrecht: je eigene Freigabe |
+| O12 | Gildenhalle mit Quest-Gefährten, Dungeon-Siege speichern (Forever-API) | – | Plan freigegeben 2026-12-27 (`docs/roster-0.28.0-plan.md`, E1–E7 wie empfohlen); Roster 0.28.1 seit 2026-12-28 auf der Zielseite | – |
+| O13 | Gildenhalle mit Reitern, Überblick, Dungeon-Chronik und Ruhmeshalle | – | Plan freigegeben 2026-12-28 (`docs/roster-0.29.0-plan.md`, E1–E8 wie empfohlen); Roster 0.29.0 gebaut, lokale Tests laufen noch | Testinstanz und Abnahme, Veröffentlichung, Datenschutztext, Zielseite: je eigene Freigabe |
 
 ## O1 Raid-Anmeldung mit Rolle im Kalender
 
