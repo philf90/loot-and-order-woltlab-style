@@ -135,7 +135,12 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Owner request: armory figure without backdrop, directly on the parchment: style 1.1.8 — **tested** locally and installed on the test instance (approved "ja") 2026-12-27: `step=success`, 33 page views without findings
   - [x] Release: style 1.1.8, roster 0.27.2, raids 0.4.1 — 2026-12-27, PR #84 (approved "Ja, PR öffnen und bei grüner CI mergen"), archives identical to the test instance
   - [x] Target site (approved "Ja, Satz ändern und danach alle drei Pakete installieren"): privacy policy sentence updated (de/en), roster 0.27.2, style 1.1.8, raids 0.4.1 installed 2026-12-27, 42 page views without findings
-  - [ ] Target site: guild photo and talent trees visible after the next armory refresh (0 at 21:05 UTC)
+  - [x] Target site: guild photo (7 figures) and talent trees (3 for each of 7 characters) visible, checked read-only 2026-12-27 22:12 UTC
+- [ ] Roster 0.28.0: guild-internal page "Gildenhalle" with shared quests, storing of dungeon boss kills — plan approved 2026-12-27 ("Plan freigegeben mit deinen Empfehlungen, baue Roster 0.28.0", `docs/roster-0.28.0-plan.md`)
+  - [x] Built and tested locally 2026-12-27 (`docs/roster-package.md` "Versionshinweise 0.28.0")
+  - [x] Installed on the test instance 2026-12-28, permission set for Gildenmitglied, Offizier, Moderatoren; 0.28.1 ("show more" buttons, own areas first) installed the same day
+  - [x] 0.28.1 accepted by the owner 2026-12-28 ("Abgenommen, PR öffnen und bei grüner CI mergen")
+  - [ ] Release, privacy policy sentence, target site, group permission `canViewGuildHall` (each needs its own approval)
 
 - [x] Style 1.1.5: slideshow button always 12 px below the text up to 768 px (owner feedback 2026-12-27 with two iPhone screenshots)
   - [x] Build, 215 contrast pairs/0, read-only preview with the compiled CSS (12 widths, 470 checks, 0 failures; Chromium only) — **tested** (`docs/release-notes.md` 1.1.5)

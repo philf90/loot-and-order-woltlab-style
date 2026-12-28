@@ -31,5 +31,11 @@
 			<description language="de">Lädt die Talentbäume in der Forensprache und die Symbole der Talente (höchstens 9 Bäume und die Symbole von 2 Bäumen je Lauf)</description>
 			<expression>*/15 * * * *</expression>
 		</cronjob>
+		<cronjob name="de.pf90.lootandorder.roster.questRefresh">
+			<classname>wcf\system\cronjob\LootAndOrderQuestRefreshCronjob</classname>
+			<description>Loads title, zone and type of the characters’ open quests in the forum language (at most 25 quests per run)</description>
+			<description language="de">Lädt Titel, Gebiet und Typ der offenen Quests der Charaktere in der Forensprache (höchstens 25 Quests je Lauf)</description>
+			<expression>*/15 * * * *</expression>
+		</cronjob>
 	</import>
 </data>

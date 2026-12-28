@@ -11,6 +11,7 @@ use wcf\system\lootandorder\ArmoryRefresh;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterArmory;
 use wcf\system\lootandorder\CharacterStore;
+use wcf\system\lootandorder\QuestRefresh;
 use wcf\system\lootandorder\RecipeRefresh;
 use wcf\system\lootandorder\GuildMemberGroupSync;
 use wcf\system\lootandorder\GuildRankNames;
@@ -220,6 +221,13 @@ final class LootAndOrderCharacterOverviewPage extends AbstractPage
                 'batch' => TalentTreeRefresh::BATCH_SIZE,
                 'iconTrees' => TalentTreeRefresh::ICON_TREES,
                 'maxAgeDays' => intdiv(TalentTreeRefresh::MAX_AGE, 86400),
+            ],
+            // ab 0.28.0
+            'questRefresh' => QuestRefresh::getStatus(),
+            'questProgress' => QuestRefresh::getProgress(CharacterArmory::getLocale()),
+            'questRefreshRules' => [
+                'batch' => QuestRefresh::BATCH_SIZE,
+                'maxAgeDays' => intdiv(QuestRefresh::MAX_AGE, 86400),
             ],
             'armoryRefresh' => ArmoryRefresh::getStatus(),
             'armoryBacklog' => ArmoryRefresh::getBacklog(BlizzardApiClient::getRegion(), \TIME_NOW),

@@ -67,5 +67,43 @@
 				<title>Guild photo</title>
 			</content>
 		</box>
+		<!-- Boxen der Gildenhalle (ab 0.28.0, docs/roster-0.28.0-plan.md §5). Den Platz in der Seitenleiste und die Box
+		     „Aufstiege“ auf der Gildenhalle setzt einmalig acp/update_de.pf90.lootandorder.roster_guildHall.php -->
+		<box identifier="de.pf90.lootandorder.roster.Quests">
+			<name language="de">Quest-Gefährten (Loot &amp; Order)</name>
+			<name language="en">Quest companions (Loot &amp; Order)</name>
+			<boxType>system</boxType>
+			<position>sidebarRight</position>
+			<objectType>de.pf90.lootandorder.roster.quests</objectType>
+			<showHeader>1</showHeader>
+			<visibleEverywhere>0</visibleEverywhere>
+			<visibilityExceptions>
+				<page>com.woltlab.wcf.Dashboard</page>
+			</visibilityExceptions>
+			<content language="de">
+				<title>Quest-Gefährten</title>
+			</content>
+			<content language="en">
+				<title>Quest Companions</title>
+			</content>
+		</box>
+		<box identifier="de.pf90.lootandorder.roster.BossKills">
+			<name language="de">Dungeon-Siege (Loot &amp; Order)</name>
+			<name language="en">Dungeon victories (Loot &amp; Order)</name>
+			<boxType>system</boxType>
+			<position>sidebarRight</position>
+			<objectType>de.pf90.lootandorder.roster.bossKills</objectType>
+			<showHeader>1</showHeader>
+			<visibleEverywhere>0</visibleEverywhere>
+			<visibilityExceptions>
+				<page>de.pf90.lootandorder.roster.GuildHall</page>
+			</visibilityExceptions>
+			<content language="de">
+				<title>Dungeon-Siege</title>
+			</content>
+			<content language="en">
+				<title>Dungeon Victories</title>
+			</content>
+		</box>
 	</import>
 </data>

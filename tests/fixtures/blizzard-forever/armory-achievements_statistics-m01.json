@@ -1,0 +1,129 @@
+{
+ "_links": {
+  "self": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m01-surname/achievements/statistics?namespace=profile-forever-eu"
+  }
+ },
+ "categories": [
+  {
+   "id": 130,
+   "name": "Charakter",
+   "statistics": [
+    {
+     "id": 64222,
+     "last_updated_timestamp": 1793787921000,
+     "name": "Ruhezeiten im Lager",
+     "quantity": 52.0
+    }
+   ],
+   "sub_categories": []
+  },
+  {
+   "id": 14807,
+   "name": "Dungeons & Schlachtzüge",
+   "statistics": [
+    {
+     "id": 932,
+     "last_updated_timestamp": 1794334721000,
+     "name": "5-Spieler-Dungeons betreten",
+     "quantity": 19.0
+    }
+   ],
+   "sub_categories": [
+    {
+     "id": 14821,
+     "name": "Boss-Kills",
+     "statistics": [
+      {
+       "id": 1093,
+       "last_updated_timestamp": 1793013938000,
+       "name": "Siege über Kommandant Mograine (Scharlachrotes Kloster)",
+       "quantity": 1.0
+      },
+      {
+       "id": 63570,
+       "last_updated_timestamp": 1791704636000,
+       "name": "Siege über Edwin van Cleef (Todesminen)",
+       "quantity": 1.0
+      },
+      {
+       "id": 63571,
+       "last_updated_timestamp": 1791401317000,
+       "name": "Siege über Rath'mael (Ruinen von Lordaeron)",
+       "quantity": 1.0
+      },
+      {
+       "id": 63572,
+       "last_updated_timestamp": 1791984335000,
+       "name": "Siege über den Schemen des Erzmagiers (Dalaran)",
+       "quantity": 1.0
+      },
+      {
+       "id": 63575,
+       "last_updated_timestamp": 1794336498000,
+       "name": "Siege über Blazeroar (Das Gefängnis von Alcaz)",
+       "quantity": 1.0
+      },
+      {
+       "id": 15028,
+       "last_updated_timestamp": 1791464624000,
+       "name": "Siege über Mutanus den Verschlinger (Höhlen des Wehklagens)",
+       "quantity": 1.0
+      },
+      {
+       "id": 1092,
+       "last_updated_timestamp": 1791485857000,
+       "name": "Siege über Erzmagier Arugal (Burg Schattenfang)",
+       "quantity": 1.0
+      },
+      {
+       "id": 6140,
+       "last_updated_timestamp": 1791895605000,
+       "name": "Siege über Robogenieur Thermadraht (Gnomeregan)",
+       "quantity": 1.0
+      },
+      {
+       "id": 6141,
+       "last_updated_timestamp": 1792922155000,
+       "name": "Siege über Amnennar den Kältebringer (Hügel von Razorfen)",
+       "quantity": 1.0
+      },
+      {
+       "id": 6786,
+       "last_updated_timestamp": 1793013938000,
+       "name": "Siege über Flammenwirker Koegler (Scharlachrote Hallen)",
+       "quantity": 1.0
+      },
+      {
+       "id": 6142,
+       "last_updated_timestamp": 1793002246000,
+       "name": "Siege über Archaedas (Uldaman)",
+       "quantity": 1.0
+      },
+      {
+       "id": 1094,
+       "last_updated_timestamp": 1793783563000,
+       "name": "Siege über Häuptling Ukorz Sandskalp (Zul'Farrak)",
+       "quantity": 4.0
+      },
+      {
+       "id": 6143,
+       "last_updated_timestamp": 1793521004000,
+       "name": "Siege über Prinzessin Theradras (Maraudon)",
+       "quantity": 1.0
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "character": {
+  "id": 900001,
+  "key": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m01-surname?namespace=profile-forever-eu"
+  },
+  "name": "M01",
+  "slug": "m01-surname",
+  "surname": "Surname"
+ }
+}

@@ -21,6 +21,17 @@
 			<definitionname>com.woltlab.wcf.boxController</definitionname>
 			<classname>wcf\system\box\LootAndOrderGuildPhotoBoxController</classname>
 		</type>
+		<!-- Boxen „Quest-Gefährten“ und „Dungeon-Siege“ (ab 0.28.0) -->
+		<type>
+			<name>de.pf90.lootandorder.roster.quests</name>
+			<definitionname>com.woltlab.wcf.boxController</definitionname>
+			<classname>wcf\system\box\LootAndOrderQuestBoxController</classname>
+		</type>
+		<type>
+			<name>de.pf90.lootandorder.roster.bossKills</name>
+			<definitionname>com.woltlab.wcf.boxController</definitionname>
+			<classname>wcf\system\box\LootAndOrderBossKillBoxController</classname>
+		</type>
 		<type>
 			<name>de.pf90.lootandorder.roster.trophy.battleNet</name>
 			<definitionname>com.woltlab.wcf.condition.trophy</definitionname>

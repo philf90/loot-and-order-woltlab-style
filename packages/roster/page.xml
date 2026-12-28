@@ -27,6 +27,20 @@
 				<title>Guild Roster</title>
 			</content>
 		</page>
+		<!-- Gildenhalle (ab 0.28.0): intern, eigenes Recht -->
+		<page identifier="de.pf90.lootandorder.roster.GuildHall">
+			<pageType>system</pageType>
+			<controller>wcf\page\LootAndOrderGuildHallPage</controller>
+			<name language="de">Gildenhalle</name>
+			<name language="en">Guild Hall</name>
+			<permissions>user.lootandorder.canViewGuildHall</permissions>
+			<content language="de">
+				<title>Gildenhalle</title>
+			</content>
+			<content language="en">
+				<title>Guild Hall</title>
+			</content>
+		</page>
 		<!-- Berufe-Verzeichnis (ab 0.10.0): Berufe der Gildenmitglieder aus dem Armory-Abruf; Recht wie das Roster -->
 		<page identifier="de.pf90.lootandorder.roster.ProfessionList">
 			<pageType>system</pageType>

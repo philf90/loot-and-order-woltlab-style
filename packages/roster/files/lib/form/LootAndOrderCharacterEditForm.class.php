@@ -7,6 +7,7 @@ use wcf\data\lootandorder\character\UserCharacterList;
 use wcf\page\LootAndOrderCharacterListPage;
 use wcf\system\exception\IllegalLinkException;
 use wcf\system\form\builder\container\FormContainer;
+use wcf\system\form\builder\field\BooleanFormField;
 use wcf\system\form\builder\field\RadioButtonFormField;
 use wcf\system\form\builder\field\SelectFormField;
 use wcf\system\form\builder\field\validation\FormFieldValidationError;
@@ -25,7 +26,8 @@ use wcf\util\JSON;
 use wcf\util\StringUtil;
 
 /**
- * Spezialisierung und Rolle eines eigenen Charakters festlegen (ab Roster 0.9.0), aufgerufen von „Meine Charaktere“.
+ * Spezialisierung und Rolle eines eigenen Charakters festlegen (ab Roster 0.9.0), aufgerufen von „Meine Charaktere“; ab
+ * 0.28.0 auch, ob die Gildenhalle seine offenen Quests zeigt.
  *
  * Nur für Charaktere, die dem angemeldeten Benutzer zugeordnet sind (Entscheidung des Inhabers 2026-12-11: „nur
  * Besitzer“); fremde oder unbekannte Charaktere: 404. Zur Auswahl stehen nur die Spezialisierungen der Klasse und die
@@ -150,6 +152,17 @@ class LootAndOrderCharacterEditForm extends AbstractFormBuilderForm
                 ->label('wcf.lootandorder.character.edit.section')
                 ->appendChildren([$specField, $roleField])
         );
+        // ab 0.28.0 (Entscheidung des Inhabers 2026-12-27, E7): Vorgabe sichtbar
+        $this->form->appendChild(
+            FormContainer::create('guildHallSection')
+                ->label('wcf.lootandorder.character.edit.guildHall')
+                ->appendChild(
+                    BooleanFormField::create('showQuests')
+                        ->label('wcf.lootandorder.character.showQuests')
+                        ->description('wcf.lootandorder.character.showQuests.description')
+                        ->value(!$this->character->hideQuests)
+                )
+        );
     }
 
     /**
@@ -182,6 +195,11 @@ class LootAndOrderCharacterEditForm extends AbstractFormBuilderForm
             // Zuordnung inzwischen entfernt (die Kombination ist oben bereits geprüft)
             throw new IllegalLinkException();
         }
+        CharacterSelection::setQuestVisibility(
+            (int)WCF::getUser()->userID,
+            $this->character->characterID,
+            (bool)($data['showQuests'] ?? true)
+        );
 
         $this->saved();
 

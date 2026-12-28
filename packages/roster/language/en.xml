@@ -54,6 +54,8 @@
 			<item name="wcf.acp.group.option.user.lootandorder.canViewRoster.description"><![CDATA[Page “Guild Roster”: all guild members with level, class, race and rank, and the username for linked characters. From 0.10.0 also the page “Professions” and the box “Level-ups”, from 0.11.0 the page “Recipes”.]]></item>
 			<item name="wcf.acp.group.option.user.lootandorder.canViewLastLogin"><![CDATA[Can see “Last online” in the guild roster]]></item>
 			<item name="wcf.acp.group.option.user.lootandorder.canViewLastLogin.description"><![CDATA[Additional column “Last online” on the page “Guild Roster” (from 0.14.0): when a character was last in the game according to Blizzard, delayed by up to about one hour. An online status (“playing now”) is not available from the Blizzard API. Requires “Can view the guild roster”.]]></item>
+			<item name="wcf.acp.group.option.user.lootandorder.canViewGuildHall"><![CDATA[Can view the guild hall]]></item>
+			<item name="wcf.acp.group.option.user.lootandorder.canViewGuildHall.description"><![CDATA[Internal page “Guild Hall” (from 0.28.0): which open quests several characters of the guild have at the same time, and the box “Dungeon Victories”. Also shows characters without a user account. Without this permission, the box “Quest Companions” only shows the number of shared quests. Default for administrators only; enable it for the guild’s groups.]]></item>
 			<item name="wcf.acp.group.option.category.admin.user.lootandorder"><![CDATA[Loot & Order]]></item>
 			<item name="wcf.acp.group.option.admin.lootandorder.canAssignCharacters"><![CDATA[Can assign characters to users]]></item>
 			<item name="wcf.acp.group.option.admin.lootandorder.canAssignCharacters.description"><![CDATA[Fallback for members without a Battle.net link: ACP page “Assign characters (Loot & Order)”. Requires access to the administration panel.]]></item>
@@ -161,6 +163,10 @@
 			<item name="wcf.acp.lootandorder.talentTreeRefresh.description"><![CDATA[Every 15 minutes, up to {#$batch} talent trees that are missing or older than {#$maxAgeDays} days are fetched from Blizzard in the forum language, then the missing or expiring icons of up to {#$iconTrees} trees. The classes of the guild come first. After an error, the next attempt follows with increasing delay.]]></item>
 			<item name="wcf.acp.lootandorder.talentTreeRefresh.counts"><![CDATA[{#$checked} {if $checked == 1}tree{else}trees{/if} queried, {#$updated} stored; {#$icons} {if $icons == 1}icon{else}icons{/if} stored]]></item>
 			<item name="wcf.acp.lootandorder.talentTreeRefresh.backlogValue"><![CDATA[{#$loaded} of {#$total} talent trees in the forum language; {#$iconsMissing} {if $iconsMissing == 1}talent{else}talents{/if} without a current icon]]></item>
+			<item name="wcf.acp.lootandorder.questRefresh"><![CDATA[Quests in the background]]></item>
+			<item name="wcf.acp.lootandorder.questRefresh.description"><![CDATA[Open quests and dungeon victories are fetched together with the armory, but only after the character has logged in again. Every 15 minutes, title, zone and type in the forum language are then loaded for up to {#$batch} quests that are new or older than {#$maxAgeDays} days. Until then, the guild hall shows the English title from the quest log.]]></item>
+			<item name="wcf.acp.lootandorder.questRefresh.counts"><![CDATA[{#$checked} {if $checked == 1}quest{else}quests{/if} queried: {#$updated} stored, {#$notFound} not found]]></item>
+			<item name="wcf.acp.lootandorder.questRefresh.backlogValue"><![CDATA[{#$loaded} of {#$total} open quests with details in the forum language]]></item>
 			<item name="wcf.acp.lootandorder.armoryRefresh.backlogValue"><![CDATA[{#$due} {if $due == 1}character{else}characters{/if} without armory data or with data older than {#$refreshMinutes} minutes]]></item>
 		</category>
 		<category name="wcf.user.menu">
@@ -221,14 +227,18 @@
 			<item name="wcf.lootandorder.character.edit"><![CDATA[Edit Character]]></item>
 			<item name="wcf.lootandorder.character.edit.section"><![CDATA[Specialization and role]]></item>
 			<item name="wcf.lootandorder.character.edit.button"><![CDATA[Edit]]></item>
-			<item name="wcf.lootandorder.character.edit.label"><![CDATA[Edit specialization and role of {$name}]]></item>
-			<item name="wcf.lootandorder.character.edit.saved"><![CDATA[Specialization and role of {$name} have been saved.]]></item>
+			<item name="wcf.lootandorder.character.edit.label"><![CDATA[Edit {$name}: specialization, role and quests]]></item>
+			<item name="wcf.lootandorder.character.edit.saved"><![CDATA[The settings of {$name} have been saved.]]></item>
 			<item name="wcf.lootandorder.avatarSuggestion"><![CDATA[Suggestion from {if $isMain}your main character{else}your highest-level guild character{/if} {$name}: race “{$race}”, class “{$class}”. Apply to your profile? The default avatar follows the class.]]></item>
 			<item name="wcf.lootandorder.avatarSuggestion.button"><![CDATA[Apply race and class]]></item>
 			<item name="wcf.lootandorder.avatarSuggestion.saved"><![CDATA[Race and class have been saved to your profile.]]></item>
 			<item name="wcf.lootandorder.character.edit.suggestion"><![CDATA[Suggestion from the armory (most talent points): {$specialization}. It is only applied when you save.]]></item>
 			<item name="wcf.lootandorder.character.edit.role.description"><![CDATA[Only roles that fit the specialization can be selected; only “Feral Combat” can be tank or damage.]]></item>
 			<item name="wcf.lootandorder.character.edit.role.error.combination"><![CDATA[This role does not fit the selected specialization.]]></item>
+			<item name="wcf.lootandorder.character.edit.guildHall"><![CDATA[Guild hall]]></item>
+			<item name="wcf.lootandorder.character.showQuests"><![CDATA[Show open quests in the guild hall]]></item>
+			<item name="wcf.lootandorder.character.showQuests.description"><![CDATA[The guild hall shows guild members who has the same quests open. If switched off, this character is not counted there. The setting applies as long as the character is linked to your user account.]]></item>
+			<item name="wcf.lootandorder.character.questsHidden"><![CDATA[Quests hidden]]></item>
 			<item name="wcf.lootandorder.role.tank"><![CDATA[Tank]]></item>
 			<item name="wcf.lootandorder.role.healer"><![CDATA[Healer]]></item>
 			<item name="wcf.lootandorder.role.damage"><![CDATA[Damage]]></item>
@@ -296,6 +306,29 @@
 			<item name="wcf.lootandorder.professions.recipes"><![CDATA[Who can craft what? Go to the recipe search]]></item>
 			<item name="wcf.lootandorder.professions.noData"><![CDATA[No profession data yet. It appears once the armory of the guild members has been fetched (in the background every 15 minutes).]]></item>
 			<item name="wcf.lootandorder.levelUps.item"><![CDATA[Level {#$oldLevel} → {#$newLevel}]]></item>
+			<item name="wcf.lootandorder.guildHall.lastUpdate"><![CDATA[Quests as of:]]></item>
+			<item name="wcf.lootandorder.guildHall.description"><![CDATA[What the guild can currently do together. Characters that have played within the last {#$maxLoginDays} days are counted. Linked characters of the same member do not count as a group. New and completed quests only show up after the character has logged out.]]></item>
+			<item name="wcf.lootandorder.guildHall.onlyMine"><![CDATA[Only with my characters]]></item>
+			<item name="wcf.lootandorder.guildHall.showAll"><![CDATA[Show all quests]]></item>
+			<item name="wcf.lootandorder.guildHall.dungeons"><![CDATA[Into the dungeon together]]></item>
+			<item name="wcf.lootandorder.guildHall.dungeons.description"><![CDATA[At least two characters have these dungeon quests open at the same time.]]></item>
+			<item name="wcf.lootandorder.guildHall.shared"><![CDATA[Shared quests]]></item>
+			<item name="wcf.lootandorder.guildHall.wanted"><![CDATA[Companions wanted]]></item>
+			<item name="wcf.lootandorder.guildHall.wanted.description"><![CDATA[So far, only one member has these dungeon quests open.]]></item>
+			<item name="wcf.lootandorder.guildHall.noData"><![CDATA[No quest data yet. It appears once the armory of the guild members has been fetched (in the background every 15 minutes).]]></item>
+			<item name="wcf.lootandorder.guildHall.empty"><![CDATA[There is currently no shared quest and no open dungeon quest.]]></item>
+			<item name="wcf.lootandorder.guildHall.emptyMine"><![CDATA[Your characters currently have no shared quest and no open dungeon quest.]]></item>
+			<item name="wcf.lootandorder.quests.noArea"><![CDATA[Without a zone]]></item>
+			<item name="wcf.lootandorder.quests.count"><![CDATA[{#$characters} {if $characters == 1}character{else}characters{/if}, {#$quests} {if $quests == 1}quest{else}quests{/if}]]></item>
+			<item name="wcf.lootandorder.quests.mine"><![CDATA[You]]></item>
+			<item name="wcf.lootandorder.questBox.area"><![CDATA[{#$quests} shared {if $isDungeon}dungeon {/if}{if $quests == 1}quest{else}quests{/if}{if $mine}, {#$mine} with you{/if}]]></item>
+			<item name="wcf.lootandorder.questBox.link"><![CDATA[Go to the guild hall]]></item>
+			<item name="wcf.lootandorder.questBox.public"><![CDATA[{if $questCount == 1}open quest is{else}open quests are{/if} currently shared by at least two characters of the guild. Guild members can see who is involved in the guild hall.]]></item>
+			<item name="wcf.lootandorder.bossKills.item"><![CDATA[Defeated {$boss} ({$dungeon}){if $quantity > 1}, kill no. {#$quantity}{/if}]]></item>
+			<item name="wcf.lootandorder.more.less"><![CDATA[Show less]]></item>
+			<item name="wcf.lootandorder.more.areas"><![CDATA[Show more ({#$count} more {if $count == 1}zone{else}zones{/if})]]></item>
+			<item name="wcf.lootandorder.more.characters"><![CDATA[and {#$count} more]]></item>
+			<item name="wcf.lootandorder.more.entries"><![CDATA[Show more ({#$count} more)]]></item>
 			<item name="wcf.lootandorder.guildPhoto.caption"><![CDATA[{#$characters} characters, {#$levels} levels]]></item>
 			<item name="wcf.lootandorder.guildPhoto.names"><![CDATA[In the picture]]></item>
 			<item name="wcf.lootandorder.guildPhoto.more"><![CDATA[and {#$count} more]]></item>

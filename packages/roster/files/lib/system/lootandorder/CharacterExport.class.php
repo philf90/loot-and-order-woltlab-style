@@ -10,7 +10,7 @@ use wcf\util\JSON;
  * Daten eines Benutzers für den Export persönlicher Daten (UserExportGdprAction, Q1, ab 0.23.0).
  *
  * Enthält die Battle.net-Verknüpfung und alle zugeordneten Charaktere, auch ruhende Zuordnungen, mit Berufen, Rezepten,
- * Aufstiegen und dem gespeicherten Armory-Stand. Zeiten sind Unix-Zeitstempel wie im Export des Core.
+ * Aufstiegen, offenen Quests, Dungeon-Siegen (ab 0.28.0) und dem gespeicherten Armory-Stand. Zeiten sind Unix-Zeitstempel wie im Export des Core.
  * Nicht enthalten: Bilder (Darstellungen von Blizzard, nur zwischengespeichert), wer einen Charakter zugeordnet hat
  * (Daten eines anderen Benutzers) und interne Zähler der Abrufe.
  *
@@ -33,7 +33,7 @@ final class CharacterExport
         )[0] ?? null;
 
         $sql = "SELECT      c.*, character_to_user.verification, character_to_user.isMain, character_to_user.specializationID,
-                            character_to_user.role, character_to_user.time AS assignmentTime,
+                            character_to_user.role, character_to_user.hideQuests, character_to_user.time AS assignmentTime,
                             armory.data AS armoryData, armory.lastFetch AS armoryTime
                 FROM        wcf1_lootandorder_character_to_user character_to_user
                 INNER JOIN  wcf1_lootandorder_character c
@@ -78,6 +78,7 @@ final class CharacterExport
                 'isMain' => (bool)$row['isMain'],
                 'specialization' => $character->getSpecializationName(),
                 'role' => $row['role'],
+                'hideQuests' => (bool)$row['hideQuests'],
             ],
             'professions' => self::fetch(
                 "SELECT     name, skill, maxSkill, isPrimary, time
@@ -100,6 +101,22 @@ final class CharacterExport
                 FROM        wcf1_lootandorder_character_level_up
                 WHERE       characterID = ?
                 ORDER BY    time",
+                $characterID
+            ),
+            'openQuests' => self::fetch(
+                "SELECT     character_quest.questID, quest.title, quest.areaName
+                FROM        wcf1_lootandorder_character_quest character_quest
+                LEFT JOIN   wcf1_lootandorder_quest quest
+                ON          quest.questID = character_quest.questID
+                WHERE       character_quest.characterID = ?
+                ORDER BY    character_quest.questID",
+                $characterID
+            ),
+            'bossKills' => self::fetch(
+                "SELECT     statisticID, name, quantity, time
+                FROM        wcf1_lootandorder_character_boss_kill
+                WHERE       characterID = ?
+                ORDER BY    time, statisticID",
                 $characterID
             ),
             'armory' => self::decodeArmory($row['armoryData']),

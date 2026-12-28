@@ -54,6 +54,8 @@
 			<item name="wcf.acp.group.option.user.lootandorder.canViewRoster.description"><![CDATA[Seite „Gilden-Roster“: alle Mitglieder der Gilde mit Stufe, Klasse, Volk und Rang, bei verknüpften Charakteren mit dem Benutzernamen. Ab 0.10.0 ebenso die Seite „Berufe“ und die Box „Aufstiege“, ab 0.11.0 die Seite „Rezepte“.]]></item>
 			<item name="wcf.acp.group.option.user.lootandorder.canViewLastLogin"><![CDATA[Kann „Zuletzt online“ im Gilden-Roster sehen]]></item>
 			<item name="wcf.acp.group.option.user.lootandorder.canViewLastLogin.description"><![CDATA[Zusätzliche Spalte „Zuletzt online“ auf der Seite „Gilden-Roster“ (ab 0.14.0): wann ein Charakter laut Blizzard zuletzt im Spiel war, bis etwa eine Stunde verzögert. Ein Online-Status („spielt gerade“) ist über die Blizzard-API nicht verfügbar. Setzt „Kann das Gilden-Roster sehen“ voraus.]]></item>
+			<item name="wcf.acp.group.option.user.lootandorder.canViewGuildHall"><![CDATA[Kann die Gildenhalle sehen]]></item>
+			<item name="wcf.acp.group.option.user.lootandorder.canViewGuildHall.description"><![CDATA[Interne Seite „Gildenhalle“ (ab 0.28.0): welche offenen Quests mehrere Charaktere der Gilde gleichzeitig haben, und die Box „Dungeon-Siege“. Zeigt auch Charaktere ohne Benutzerkonto. Ohne dieses Recht nennt die Box „Quest-Gefährten“ nur die Anzahl der gemeinsamen Quests. Vorgabe nur für Administratoren; für die Gruppen der Gilde einschalten.]]></item>
 			<item name="wcf.acp.group.option.category.admin.user.lootandorder"><![CDATA[Loot & Order]]></item>
 			<item name="wcf.acp.group.option.admin.lootandorder.canAssignCharacters"><![CDATA[Kann Charaktere Benutzern zuordnen]]></item>
 			<item name="wcf.acp.group.option.admin.lootandorder.canAssignCharacters.description"><![CDATA[Rückfallweg für Mitglieder ohne Battle.net-Verknüpfung: ACP-Seite „Charaktere zuordnen (Loot & Order)“. Setzt den Zugriff auf die Administrationsoberfläche voraus.]]></item>
@@ -161,6 +163,10 @@
 			<item name="wcf.acp.lootandorder.talentTreeRefresh.description"><![CDATA[Alle 15 Minuten werden bis zu {#$batch} fehlende oder über {#$maxAgeDays} Tage alte Talentbäume in der Forensprache bei Blizzard abgerufen, danach die fehlenden oder ablaufenden Symbole von bis zu {#$iconTrees} Bäumen. Die Klassen der Gilde kommen zuerst. Nach einem Fehler folgt der nächste Versuch mit wachsendem Abstand.]]></item>
 			<item name="wcf.acp.lootandorder.talentTreeRefresh.counts"><![CDATA[{#$checked} {if $checked == 1}Baum{else}Bäume{/if} abgefragt, {#$updated} gespeichert; {#$icons} {if $icons == 1}Symbol{else}Symbole{/if} gespeichert]]></item>
 			<item name="wcf.acp.lootandorder.talentTreeRefresh.backlogValue"><![CDATA[{#$loaded} von {#$total} Talentbäumen in der Forensprache; {#$iconsMissing} {if $iconsMissing == 1}Talent{else}Talente{/if} ohne aktuelles Symbol]]></item>
+			<item name="wcf.acp.lootandorder.questRefresh"><![CDATA[Quests im Hintergrund]]></item>
+			<item name="wcf.acp.lootandorder.questRefresh.description"><![CDATA[Offene Quests und Dungeon-Siege kommen mit dem Armory-Abruf, aber nur nach einem neuen Login des Charakters. Alle 15 Minuten werden dann zu bis zu {#$batch} neuen oder über {#$maxAgeDays} Tage alten Quests Titel, Gebiet und Typ in der Forensprache geladen. Bis dahin zeigt die Gildenhalle den englischen Titel aus dem Questlog.]]></item>
+			<item name="wcf.acp.lootandorder.questRefresh.counts"><![CDATA[{#$checked} {if $checked == 1}Quest{else}Quests{/if} abgefragt: {#$updated} gespeichert, {#$notFound} nicht gefunden]]></item>
+			<item name="wcf.acp.lootandorder.questRefresh.backlogValue"><![CDATA[{#$loaded} von {#$total} offenen Quests mit Angaben in der Forensprache]]></item>
 			<item name="wcf.acp.lootandorder.armoryRefresh.backlogValue"><![CDATA[{#$due} {if $due == 1}Charakter{else}Charaktere{/if} ohne Armory-Daten oder mit Daten älter als {#$refreshMinutes} Minuten]]></item>
 		</category>
 		<category name="wcf.user.menu">
@@ -221,14 +227,18 @@
 			<item name="wcf.lootandorder.character.edit"><![CDATA[Charakter bearbeiten]]></item>
 			<item name="wcf.lootandorder.character.edit.section"><![CDATA[Spezialisierung und Rolle]]></item>
 			<item name="wcf.lootandorder.character.edit.button"><![CDATA[Bearbeiten]]></item>
-			<item name="wcf.lootandorder.character.edit.label"><![CDATA[Spezialisierung und Rolle von {$name} bearbeiten]]></item>
-			<item name="wcf.lootandorder.character.edit.saved"><![CDATA[Spezialisierung und Rolle von {$name} sind gespeichert.]]></item>
+			<item name="wcf.lootandorder.character.edit.label"><![CDATA[{$name} bearbeiten: Spezialisierung, Rolle und Quests]]></item>
+			<item name="wcf.lootandorder.character.edit.saved"><![CDATA[Die Angaben zu {$name} sind gespeichert.]]></item>
 			<item name="wcf.lootandorder.avatarSuggestion"><![CDATA[Vorschlag aus {if $isMain}deinem Main-Charakter{else}deinem Gildencharakter der höchsten Stufe{/if} {$name}: Volk „{$race}“, Klasse „{$class}“. Im Profil übernehmen? Der Standard-Avatar richtet sich nach der Klasse.]]></item>
 			<item name="wcf.lootandorder.avatarSuggestion.button"><![CDATA[Volk und Klasse übernehmen]]></item>
 			<item name="wcf.lootandorder.avatarSuggestion.saved"><![CDATA[Volk und Klasse sind im Profil gespeichert.]]></item>
 			<item name="wcf.lootandorder.character.edit.suggestion"><![CDATA[Vorschlag aus der Armory (meiste Talentpunkte): {$specialization}. Übernommen wird er erst mit dem Speichern.]]></item>
 			<item name="wcf.lootandorder.character.edit.role.description"><![CDATA[Zur Wahl stehen nur Rollen, die zur Spezialisierung passen; nur „Wilder Kampf“ kann Tank oder Schaden sein.]]></item>
 			<item name="wcf.lootandorder.character.edit.role.error.combination"><![CDATA[Diese Rolle passt nicht zur gewählten Spezialisierung.]]></item>
+			<item name="wcf.lootandorder.character.edit.guildHall"><![CDATA[Gildenhalle]]></item>
+			<item name="wcf.lootandorder.character.showQuests"><![CDATA[Offene Quests in der Gildenhalle zeigen]]></item>
+			<item name="wcf.lootandorder.character.showQuests.description"><![CDATA[Die Gildenhalle zeigt Gildenmitgliedern, wer dieselben Quests offen hat. Ausgeschaltet zählt dieser Charakter dort nicht mit. Die Einstellung gilt, solange der Charakter mit deinem Benutzerkonto verknüpft ist.]]></item>
+			<item name="wcf.lootandorder.character.questsHidden"><![CDATA[Quests verborgen]]></item>
 			<item name="wcf.lootandorder.role.tank"><![CDATA[Tank]]></item>
 			<item name="wcf.lootandorder.role.healer"><![CDATA[Heiler]]></item>
 			<item name="wcf.lootandorder.role.damage"><![CDATA[Schaden]]></item>
@@ -296,6 +306,29 @@
 			<item name="wcf.lootandorder.professions.recipes"><![CDATA[Wer kann was herstellen? Zur Rezeptsuche]]></item>
 			<item name="wcf.lootandorder.professions.noData"><![CDATA[Noch keine Berufsdaten. Sie erscheinen, sobald die Armory der Gildenmitglieder abgerufen wurde (im Hintergrund alle 15 Minuten).]]></item>
 			<item name="wcf.lootandorder.levelUps.item"><![CDATA[Stufe {#$oldLevel} → {#$newLevel}]]></item>
+			<item name="wcf.lootandorder.guildHall.lastUpdate"><![CDATA[Stand der Quests:]]></item>
+			<item name="wcf.lootandorder.guildHall.description"><![CDATA[Was die Gilde gerade gemeinsam erledigen kann. Gezählt werden Charaktere, die in den letzten {#$maxLoginDays} Tagen gespielt haben. Verknüpfte Charaktere desselben Mitglieds gelten nicht als Gruppe. Neue und erledigte Quests erscheinen erst, nachdem der Charakter sich ausgeloggt hat.]]></item>
+			<item name="wcf.lootandorder.guildHall.onlyMine"><![CDATA[Nur mit meinen Charakteren]]></item>
+			<item name="wcf.lootandorder.guildHall.showAll"><![CDATA[Alle Quests zeigen]]></item>
+			<item name="wcf.lootandorder.guildHall.dungeons"><![CDATA[Gemeinsam in den Dungeon]]></item>
+			<item name="wcf.lootandorder.guildHall.dungeons.description"><![CDATA[Diese Dungeon-Quests haben mindestens zwei Charaktere gleichzeitig offen.]]></item>
+			<item name="wcf.lootandorder.guildHall.shared"><![CDATA[Gemeinsame Quests]]></item>
+			<item name="wcf.lootandorder.guildHall.wanted"><![CDATA[Mitstreiter gesucht]]></item>
+			<item name="wcf.lootandorder.guildHall.wanted.description"><![CDATA[Diese Dungeon-Quests hat bisher nur ein Mitglied offen.]]></item>
+			<item name="wcf.lootandorder.guildHall.noData"><![CDATA[Noch keine Questdaten. Sie erscheinen, sobald die Armory der Gildenmitglieder abgerufen wurde (im Hintergrund alle 15 Minuten).]]></item>
+			<item name="wcf.lootandorder.guildHall.empty"><![CDATA[Gerade gibt es keine gemeinsame Quest und keine offene Dungeon-Quest.]]></item>
+			<item name="wcf.lootandorder.guildHall.emptyMine"><![CDATA[Deine Charaktere haben gerade keine gemeinsame Quest und keine offene Dungeon-Quest.]]></item>
+			<item name="wcf.lootandorder.quests.noArea"><![CDATA[Ohne Gebiet]]></item>
+			<item name="wcf.lootandorder.quests.count"><![CDATA[{#$characters} {if $characters == 1}Charakter{else}Charaktere{/if}, {#$quests} {if $quests == 1}Quest{else}Quests{/if}]]></item>
+			<item name="wcf.lootandorder.quests.mine"><![CDATA[Du]]></item>
+			<item name="wcf.lootandorder.questBox.area"><![CDATA[{#$quests} {if $quests == 1}gemeinsame {if $isDungeon}Dungeon-Quest{else}Quest{/if}{else}gemeinsame {if $isDungeon}Dungeon-Quests{else}Quests{/if}{/if}{if $mine}, {#$mine} mit dir{/if}]]></item>
+			<item name="wcf.lootandorder.questBox.link"><![CDATA[Zur Gildenhalle]]></item>
+			<item name="wcf.lootandorder.questBox.public"><![CDATA[{if $questCount == 1}offene Quest haben{else}offene Quests haben{/if} gerade mindestens zwei Charaktere der Gilde gemeinsam. Wer dabei ist, sehen Gildenmitglieder in der Gildenhalle.]]></item>
+			<item name="wcf.lootandorder.bossKills.item"><![CDATA[{if $quantity > 1}{#$quantity}. {/if}Sieg über {$boss} ({$dungeon})]]></item>
+			<item name="wcf.lootandorder.more.less"><![CDATA[Weniger anzeigen]]></item>
+			<item name="wcf.lootandorder.more.areas"><![CDATA[Mehr anzeigen ({#$count} {if $count == 1}weiteres Gebiet{else}weitere Gebiete{/if})]]></item>
+			<item name="wcf.lootandorder.more.characters"><![CDATA[und {#$count} {if $count == 1}weiterer{else}weitere{/if}]]></item>
+			<item name="wcf.lootandorder.more.entries"><![CDATA[Mehr anzeigen ({#$count} {if $count == 1}weiterer{else}weitere{/if})]]></item>
 			<item name="wcf.lootandorder.guildPhoto.caption"><![CDATA[{#$characters} Charaktere, {#$levels} Stufen]]></item>
 			<item name="wcf.lootandorder.guildPhoto.names"><![CDATA[Auf dem Bild]]></item>
 			<item name="wcf.lootandorder.guildPhoto.more"><![CDATA[und {#$count} {if $count == 1}weiterer{else}weitere{/if}]]></item>

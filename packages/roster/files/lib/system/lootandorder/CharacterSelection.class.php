@@ -7,7 +7,7 @@ use wcf\data\lootandorder\character\UserCharacterList;
 use wcf\system\WCF;
 
 /**
- * Angaben der Mitglieder zu ihren eigenen Charakteren: Main, Spezialisierung und Rolle. Bis 0.25.0 Teil von CharacterStore.
+ * Angaben der Mitglieder zu ihren eigenen Charakteren: Main, Spezialisierung, Rolle und Sichtbarkeit der Quests. Bis 0.25.0 Teil von CharacterStore.
  *
  * @license MIT
  */
@@ -107,6 +107,19 @@ final class CharacterSelection
         }
 
         return $values;
+    }
+
+    /**
+     * Blendet die offenen Quests eines eigenen Charakters in der Gildenhalle ein oder aus (ab 0.28.0). Die Zuordnung prüft der
+     * Aufrufer; ohne Zuordnung ändert sich nichts.
+     */
+    public static function setQuestVisibility(int $userID, int $characterID, bool $isVisible): void
+    {
+        $sql = "UPDATE  wcf1_lootandorder_character_to_user
+                SET     hideQuests = ?
+                WHERE   userID = ?
+                    AND characterID = ?";
+        WCF::getDB()->prepare($sql)->execute([$isVisible ? 0 : 1, $userID, $characterID]);
     }
 
     /**

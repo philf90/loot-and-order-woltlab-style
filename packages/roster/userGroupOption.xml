@@ -26,6 +26,14 @@
 				<defaultvalue>0</defaultvalue>
 				<admindefaultvalue>1</admindefaultvalue>
 			</option>
+			<!-- ab 0.28.0: Gildenhalle mit den offenen Quests und Dungeon-Siegen der Mitglieder (Entscheidung des Inhabers
+			     2026-12-27). Vorgabe nur Administratorgruppen, Gildengruppen im ACP freischalten. -->
+			<option name="user.lootandorder.canViewGuildHall">
+				<categoryname>user.lootandorder</categoryname>
+				<optiontype>boolean</optiontype>
+				<defaultvalue>0</defaultvalue>
+				<admindefaultvalue>1</admindefaultvalue>
+			</option>
 			<!-- nur Administratorgruppen (admindefaultvalue, UserGroup::isAdminGroup); Offiziersgruppe im ACP
 			     freischalten, zusammen mit admin.general.canUseAcp -->
 			<option name="admin.lootandorder.canAssignCharacters">

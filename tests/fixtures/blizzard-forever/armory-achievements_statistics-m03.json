@@ -1,0 +1,57 @@
+{
+ "_links": {
+  "self": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m03-surname/achievements/statistics?namespace=profile-forever-eu"
+  }
+ },
+ "categories": [
+  {
+   "id": 130,
+   "name": "Charakter",
+   "statistics": [
+    {
+     "id": 64222,
+     "last_updated_timestamp": 1793082449000,
+     "name": "Ruhezeiten im Lager",
+     "quantity": 1.0
+    }
+   ],
+   "sub_categories": []
+  },
+  {
+   "id": 14807,
+   "name": "Dungeons & Schlachtzüge",
+   "statistics": [
+    {
+     "id": 932,
+     "last_updated_timestamp": 1794766894000,
+     "name": "5-Spieler-Dungeons betreten",
+     "quantity": 1.0
+    }
+   ],
+   "sub_categories": [
+    {
+     "id": 14821,
+     "name": "Boss-Kills",
+     "statistics": [
+      {
+       "id": 15027,
+       "last_updated_timestamp": 1794768068000,
+       "name": "Siege über Bazzalan (Flammenschlund)",
+       "quantity": 1.0
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "character": {
+  "id": 900003,
+  "key": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m03-surname?namespace=profile-forever-eu"
+  },
+  "name": "M03",
+  "slug": "m03-surname",
+  "surname": "Surname"
+ }
+}

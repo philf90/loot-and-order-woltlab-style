@@ -27,6 +27,11 @@
  *   dem Tooltip des hergestellten Gegenstands aus /data/wow/item/{id}.
  * - lootandorder_talent_tree (ab 0.27.0): die 27 Talentbäume (Spieldaten, keine Personendaten) in der Forensprache aus
  *   /data/wow/talent-tree/ (TalentTreeRefresh); bleibt bestehen. Die Ränge je Charakter stehen in den Armory-Daten.
+ * - lootandorder_character_activity, …_character_quest, …_character_boss_kill (ab 0.28.0): offene Quests und
+ *   Dungeon-Siege je Charakter und der Login, zu dem sie gehören (CharacterActivity); Löschung mit dem Charakter und nach
+ *   30 Tagen ohne Bestätigung bei Blizzard.
+ * - lootandorder_quest (ab 0.28.0): Quest-Katalog (Spieldaten, keine Personendaten) mit Titel, Gebiet und Typ in der
+ *   Forensprache aus /data/wow/quest/{id} (QuestRefresh); Quests, die niemand mehr offen hat, entfallen nach 30 Tagen.
  *
  * Wird bei Installation und Update ausgeführt (idempotent, DatabaseTableChangeProcessor); die Tabellen entfernt der
  * Core bei der Deinstallation über das SQL-Log des Pakets.
@@ -160,6 +165,8 @@ return [
             VarcharDatabaseTableColumn::create('role')
                 ->length(10)
                 ->defaultValue(null),
+            // ab 0.28.0: Der Besitzer blendet die offenen Quests in der Gildenhalle aus (Vorgabe sichtbar)
+            DefaultFalseBooleanDatabaseTableColumn::create('hideQuests'),
         ])
         ->indices([
             DatabaseTablePrimaryIndex::create()
@@ -488,5 +495,125 @@ return [
         ->indices([
             DatabaseTablePrimaryIndex::create()
                 ->columns(['specializationID']),
+        ]),
+
+    DatabaseTable::create('wcf1_lootandorder_character_activity')
+        ->columns([
+            NotNullInt10DatabaseTableColumn::create('characterID'),
+            // Login (lootandorder_character.lastLogin), zu dem die gespeicherten Quests gehören; 0 = noch keine
+            NotNullInt10DatabaseTableColumn::create('questLogin')
+                ->defaultValue(0),
+            // letzte Bestätigung: Abruf oder Armory-Abruf mit unverändertem Login
+            NotNullInt10DatabaseTableColumn::create('questTime')
+                ->defaultValue(0),
+            // dasselbe für die Dungeon-Siege
+            NotNullInt10DatabaseTableColumn::create('bossKillLogin')
+                ->defaultValue(0),
+            NotNullInt10DatabaseTableColumn::create('bossKillTime')
+                ->defaultValue(0),
+        ])
+        ->indices([
+            DatabaseTablePrimaryIndex::create()
+                ->columns(['characterID']),
+        ])
+        ->foreignKeys([
+            DatabaseTableForeignKey::create()
+                ->columns(['characterID'])
+                ->referencedTable('wcf1_lootandorder_character')
+                ->referencedColumns(['characterID'])
+                ->onDelete('CASCADE'),
+        ]),
+
+    DatabaseTable::create('wcf1_lootandorder_character_quest')
+        ->columns([
+            NotNullInt10DatabaseTableColumn::create('characterID'),
+            NotNullInt10DatabaseTableColumn::create('questID'),
+        ])
+        ->indices([
+            DatabaseTablePrimaryIndex::create()
+                ->columns(['characterID', 'questID']),
+            DatabaseTableIndex::create('questID')
+                ->columns(['questID']),
+        ])
+        ->foreignKeys([
+            DatabaseTableForeignKey::create()
+                ->columns(['characterID'])
+                ->referencedTable('wcf1_lootandorder_character')
+                ->referencedColumns(['characterID'])
+                ->onDelete('CASCADE'),
+        ]),
+
+    DatabaseTable::create('wcf1_lootandorder_character_boss_kill')
+        ->columns([
+            ObjectIdDatabaseTableColumn::create('bossKillID'),
+            NotNullInt10DatabaseTableColumn::create('characterID'),
+            // Blizzard-ID der Statistik des Endgegners
+            NotNullInt10DatabaseTableColumn::create('statisticID'),
+            // Name aus der API, z. B. „Siege über Bazzalan (Flammenschlund)“ (ActivityData::splitBossKillName())
+            NotNullVarchar191DatabaseTableColumn::create('name')
+                ->defaultValue(''),
+            // Anzahl der Siege nach diesem Eintrag; je gestiegener Anzahl ein neuer Eintrag
+            NotNullInt10DatabaseTableColumn::create('quantity')
+                ->defaultValue(0),
+            // Zeitpunkt laut Blizzard; taugt als Tag, nicht als Uhrzeit (docs/blizzard-api-forever.md)
+            NotNullInt10DatabaseTableColumn::create('time')
+                ->defaultValue(0),
+        ])
+        ->indices([
+            DatabaseTablePrimaryIndex::create()
+                ->columns(['bossKillID']),
+            DatabaseTableIndex::create('characterStatistic')
+                ->type(DatabaseTableIndex::UNIQUE_TYPE)
+                ->columns(['characterID', 'statisticID', 'quantity']),
+            DatabaseTableIndex::create('time')
+                ->columns(['time']),
+        ])
+        ->foreignKeys([
+            DatabaseTableForeignKey::create()
+                ->columns(['characterID'])
+                ->referencedTable('wcf1_lootandorder_character')
+                ->referencedColumns(['characterID'])
+                ->onDelete('CASCADE'),
+        ]),
+
+    DatabaseTable::create('wcf1_lootandorder_quest')
+        ->columns([
+            NotNullInt10DatabaseTableColumn::create('questID'),
+            // bis zum ersten Abruf der englische Titel aus dem Questlog des Charakters
+            NotNullVarchar191DatabaseTableColumn::create('title')
+                ->defaultValue(''),
+            // Gebiet, ohne Gebiet die Kategorie (z. B. „Druide“); leer, wenn Blizzard beides nicht nennt
+            NotNullVarchar191DatabaseTableColumn::create('areaName')
+                ->defaultValue(''),
+            // Typ laut Blizzard (81 = Dungeon); 0 = ohne Typ
+            NotNullInt10DatabaseTableColumn::create('typeID')
+                ->defaultValue(0),
+            VarcharDatabaseTableColumn::create('typeName')
+                ->length(100)
+                ->notNull()
+                ->defaultValue(''),
+            // Sprache der Texte (CharacterArmory::LOCALES); leer = noch nicht abgerufen
+            VarcharDatabaseTableColumn::create('locale')
+                ->length(5)
+                ->notNull()
+                ->defaultValue(''),
+            // QuestRefresh::STATUS_* („pending“, „ok“, „notFound“)
+            VarcharDatabaseTableColumn::create('status')
+                ->length(20)
+                ->notNull()
+                ->defaultValue('pending'),
+            NotNullInt10DatabaseTableColumn::create('lastFetch')
+                ->defaultValue(0),
+            NotNullInt10DatabaseTableColumn::create('lastAttempt')
+                ->defaultValue(0),
+            // Fehlversuche in Folge (RefreshBackoff)
+            TinyintDatabaseTableColumn::create('failures')
+                ->length(3)
+                ->notNull()
+                ->defaultValue(0),
+        ])
+        ->indices([
+            DatabaseTablePrimaryIndex::create()
+                ->columns(['questID']),
         ]),
 ];
