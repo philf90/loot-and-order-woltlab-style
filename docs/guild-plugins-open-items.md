@@ -20,7 +20,7 @@ nicht geprüft oder nicht entschieden.
 | O6 | Avatar-Paket: Klasse aus der API statt aus dem Profilfeld | – | entschieden 2026-12-13: API als Vorschlag | Plan `docs/avatar-suggestion-plan.md` (A1–A4) freigegeben 2026-12-13; Roster 0.17.0 auf der Testinstanz (2026-12-13); A4 entschieden 2026-12-13 (Völker ohne Zuordnung: kein Vorschlag), umgesetzt in 0.17.1, lokal getestet, auf der Testinstanz installiert und vom Inhaber abgenommen (2026-12-13, ohne Test mit echtem Battle.net-Konto), veröffentlicht (PR #33) und auf der Zielseite installiert (2026-12-13); **erledigt** |
 | O7 | Guides als Artikel | 1 | Kategorien angelegt | Inhalte (Redaktion, kein Code) |
 | O8 | Ungetestete Fälle | – | offen | bei Gelegenheit mit echten Konten |
-| O9 | Betrieb der Zielseite im Wartungsmodus | – | Wartungsmodus seit 2026-12-11 aus; Cronjobs geprüft 2026-12-13: alle erfolgreich, aber nur bei Besuchern (Lücken bis 8½ h) | Cron-Aufruf beim Hoster seit 2026-12-27 eingerichtet; erste Nacht prüfen |
+| O9 | Betrieb der Zielseite im Wartungsmodus | – | Wartungsmodus seit 2026-12-11 aus; Cronjobs geprüft 2026-12-13: alle erfolgreich, aber nur bei Besuchern (Lücken bis 8½ h) | Cron-Aufruf beim Hoster seit 2026-12-27 eingerichtet; erste Nacht geprüft, 0 Fehler: **erledigt** |
 | O11 | Talentbaum in der Armory und Gildenfoto (Forever-API) | – | Plan freigegeben 2026-12-27 („Plan freigegeben mit deinen Empfehlungen.“), als Roster 0.27.0 und Stil 1.1.6 gebaut, lokal getestet und auf der Testinstanz installiert (`docs/roster-0.27.0-plan.md`) | Abnahme durch den Inhaber; vor der Zielseite Datenschutzerklärung auf einzelne Talente prüfen |
 
 ## O1 Raid-Anmeldung mit Rolle im Kalender
@@ -258,7 +258,10 @@ fälligen Cronjobs aus). Nicht auf der Zielseite getestet, weil ein Aufruf Cronj
 
 **2026-12-27:** Lücke auf der Zielseite erneut gelesen (Gildenabgleich 2026-12-26 22:39 bis 2026-12-27 08:04 deutscher Zeit). Der Inhaber möchte die
 Anleitung („Ja“): `docs/installation.md` „Regelmäßiger Aufruf der Hintergrundaufgaben“. Am selben Tag vom Inhaber eingerichtet,
-erster automatischer Lauf 08:40:01. **Offen:** Prüfung der ersten Nacht.
+erster automatischer Lauf 08:40:01.
+
+**Erledigt 2026-12-28:** Erste Nacht geprüft: 70 von 70 Läufen im 10-Minuten-Takt, 928 Einträge, 0 Fehler; Gildenabgleich 12-mal, größte Lücke
+1 h 8 min statt rund 9½ Stunden in der Nacht davor (`docs/installation.md` „Regelmäßiger Aufruf der Hintergrundaufgaben“).
 
 ## O10 Prüfung vom 2026-12-25: Etappen und Entscheidungen
 

@@ -136,4 +136,17 @@ WoltLab führt Cronjobs nur aus, wenn jemand die Seite aufruft. Ein Aufruf durch
 - Im Wartungsmodus wirkt der Aufruf nicht (`CheckForOfflineMode`, gelesen).
 - Plesk wertet die leere Antwort 204 als Erfolg (Bildschirmfoto des Inhabers, 2026-12-27, „erfolgreich in 0 Sekunden abgeschlossen“).
 - Eingerichtet vom Inhaber am 2026-12-27. Cronjob-Protokoll der Zielseite, nur gelesen: Handstarts 08:34:41 und 08:36:11, erster
-  automatischer Lauf 08:40:01 (7 Aufgaben), 0 Fehler in den letzten 120 Einträgen. Offen: Prüfung der ersten Nacht (28.12., 07:30 Uhr).
+  automatischer Lauf 08:40:01 (7 Aufgaben), 0 Fehler in den letzten 120 Einträgen.
+- **Erste Nacht geprüft am 2026-12-28 um 07:30 Uhr** (ACP „Protokoll → Cronjobs“, Konto `lao_bot`, nur GET, eigene Cronjob-Aufrufe blockiert; deutsche
+  Zeit). 928 Einträge von 27.12. 20:00 bis 28.12. 07:30, laufende Nummern lückenlos, **alle erfolgreich**:
+
+  | Prüfung | Ergebnis |
+  |---|---|
+  | Läufe zur vollen 10. Minute | 70 von 70, je 1 bis 2 s nach der vollen Minute; dazu 7 Läufe durch Seitenaufrufe (21:55 bis 23:12) |
+  | Größte Lücke zwischen zwei Läufen | 10 min 1 s (Nacht davor: Gildenabgleich 22:39 bis 08:04, rund 9½ Stunden) |
+  | Gildenabgleich | 12-mal, größte Lücke 1 h 8 min |
+  | Charakterdaten, Bewerbungen | je 11-mal, größte Lücke 1 h |
+  | Armory, Rezepte | je 47-mal, größte Lücke 20 min (Ausdruck `*/15`, Aufruf alle 10 Minuten) |
+  | Talentbäume (seit Roster 0.27.2, erster Lauf 22:00) | 39-mal, größte Lücke 20 min |
+  | Raid-Aufräumen (täglich, `57 9 * * *`) | nicht in der Nacht fällig; zuletzt 27.12. 10:00:01, nächster Termin 28.12. 09:57 |
+  | Fehlerprotokoll | keine neue Datei nach `2026-12-24.txt` |
