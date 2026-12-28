@@ -128,23 +128,24 @@ const LEVELS = '[data-box-identifier="de.pf90.lootandorder.roster.LevelUps"]';
   const vela = 'Vela Windschnitt Stufe 19';
   const halka = 'Halka Donnerhuf Stufe 22';
   const murgan = 'Murgan Steinhuf Stufe 23';
+  // Reihenfolge (ab 0.28.1): Gebiete mit eigenen Charakteren zuerst, dann nach Anzahl der Quests; eigene Charaktere vorn
   const wantDungeons = {
+    Ragefireabgrund: [['Die Suche nach dem verloren gegangenen Ranzen', du(zinji), ysra], ['Verborgene Feinde', du(tharok), ysra], ['Vernichtung der Bestie', du(tharok), ysra]],
     'Die Höhlen des Wehklagens': [['Anführer der Giftzähne', du(tharok), vela]],
-    Ragefireabgrund: [['Die Suche nach dem verloren gegangenen Ranzen', ysra, du(zinji)], ['Verborgene Feinde', du(tharok), ysra], ['Vernichtung der Bestie', du(tharok), ysra]],
   };
   const wantShared = {
-    Brachland: [['Die vergessenen Teiche', du(tharok), vela, du(zinji)], ['Ebenenschreiter-Bedrohung', vela, du(zinji)], ['Pilzsporen', murgan, du(tharok)], ['Von Hass zerfressen', vela, du(zinji)]],
-    Mulgore: [['Die überfallene Karawane', halka, murgan], ['Thunderhorn-Totem', halka, murgan]],
+    Brachland: [['Die vergessenen Teiche', du(tharok), du(zinji), vela], ['Ebenenschreiter-Bedrohung', du(zinji), vela], ['Pilzsporen', du(tharok), murgan], ['Von Hass zerfressen', du(zinji), vela]],
     Orgrimmar: [['Verborgene Feinde', du(tharok), vela]],
+    'Ohne Gebiet': [["Craftsman's Writ: Star Belt", du(tharok), halka]],
+    Mulgore: [['Die überfallene Karawane', halka, murgan], ['Thunderhorn-Totem', halka, murgan]],
     'Tausend Nadeln': [['Arikara Elite', halka, murgan]],
-    'Ohne Gebiet': [["Craftsman's Writ: Star Belt", halka, du(tharok)]],
   };
-  const wantWanted = { 'Blackfathom-Tiefe': [["Die Essenz von Aku'mai", ysra]], 'Die Höhlen des Wehklagens': [['Klugheitstränke', du(tharok)]] };
+  const wantWanted = { 'Die Höhlen des Wehklagens': [['Klugheitstränke', du(tharok)]], 'Blackfathom-Tiefe': [["Die Essenz von Aku'mai", ysra]] };
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   check('Halle: Dungeons', same(h.sections['Gemeinsam in den Dungeon'], wantDungeons), h.sections['Gemeinsam in den Dungeon']);
   check('Halle: gemeinsame Quests nach Gebiet', same(h.sections['Gemeinsame Quests'], wantShared), h.sections['Gemeinsame Quests']);
   check('Halle: Mitstreiter gesucht', same(h.sections['Mitstreiter gesucht'], wantWanted), h.sections['Mitstreiter gesucht']);
-  check('Halle: Zähler je Gebiet', h.counts[1] === '3 Charaktere, 3 Quests' && h.counts[0] === '2 Charaktere, 1 Quest' && h.counts.at(-1) === '1 Charakter, 1 Quest', h.counts);
+  check('Halle: Zähler je Gebiet', h.counts[0] === '3 Charaktere, 3 Quests' && h.counts[1] === '2 Charaktere, 1 Quest' && h.counts.at(-1) === '1 Charakter, 1 Quest', h.counts);
   const main = () => page.evaluate(() => document.querySelector('#main').innerText);
   check('Halle: weder Ausgetretene noch zu lange Abwesende', !/Ragna|Borok/.test(await main()));
   // Zeitangabe im Shadow DOM: innerText der Zeile enthält sie nicht, der Locator des Elements schon
@@ -266,7 +267,68 @@ const LEVELS = '[data-box-identifier="de.pf90.lootandorder.roster.LevelUps"]';
   check('Administrator: Box zählt ohne Tharok', (await page.locator(`${QUESTS} li`).allInnerTexts()).some((t) => /Brachland\s+3 gemeinsame Quests$/.test(t.trim())), await page.locator(`${QUESTS} li`).allInnerTexts());
   await page.context().close();
 
-  // 6) Leere Zustände
+  // 6) „Mehr anzeigen“ (ab 0.28.1): 5 Gebiete, 6 Charaktere je Quest, 5 von höchstens 25 Siegen
+  const MORE = '.lootAndOrderMore';
+  sql('UPDATE wcf1_lootandorder_character_to_user SET hideQuests = 0');
+  page = await open('member', HALL);
+  check('Mehr anzeigen: kein Knopf, solange nichts verdeckt ist', await page.locator(MORE).count() === 0);
+  await page.context().close();
+  const [halkaID, murganID] = [seed.characters.Halka, seed.characters.Murgan];
+  const range = (n) => Array.from({ length: n }, (_, i) => i + 1);
+  sql(range(7).map((i) => `INSERT INTO wcf1_lootandorder_quest (questID, title, areaName, typeID, typeName, locale, status, lastFetch) VALUES (${800000 + i}, 'Testquest ${i}', 'Testgebiet ${i}', 0, '', 'de_DE', 'ok', UNIX_TIMESTAMP());
+    INSERT INTO wcf1_lootandorder_character_quest (characterID, questID) VALUES (${halkaID}, ${800000 + i}), (${murganID}, ${800000 + i});`).join('\n'));
+  sql(range(5).map((i) => `INSERT INTO wcf1_lootandorder_character (region, blizzardCharacterID, slug, name, surname, level, classID, raceID, faction, guildRank, lastUpdate, time, lastLogin) VALUES ('eu', ${991000 + i}, 'test-${i}', 'Testheld', '${'ABCDE'[i - 1]}', 20, 1, 2, 'HORDE', 5, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), UNIX_TIMESTAMP());
+    INSERT INTO wcf1_lootandorder_character_activity (characterID, questLogin, questTime, bossKillLogin, bossKillTime) SELECT characterID, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0, 0 FROM wcf1_lootandorder_character WHERE blizzardCharacterID = ${991000 + i};
+    INSERT INTO wcf1_lootandorder_character_quest (characterID, questID) SELECT characterID, 870 FROM wcf1_lootandorder_character WHERE blizzardCharacterID = ${991000 + i};`).join('\n'));
+  sql(range(30).map((i) => `INSERT INTO wcf1_lootandorder_character_boss_kill (characterID, statisticID, name, quantity, time) VALUES (${halkaID}, ${700000 + i}, 'Siege über Testboss ${i} (Testdungeon)', 1, UNIX_TIMESTAMP() - ${i} * 3600)`).join(';'));
+  const visible = (selector) => page.evaluate((sel) => [...document.querySelectorAll(sel)].filter((el) => el.checkVisibility()).length, selector);
+  const SHARED = '#main .lootAndOrderQuests:has(~ p [data-more-target=shared])';
+  for (const [style, id] of Object.entries(styles)) {
+    sql(`UPDATE wcf1_user SET styleID = ${id} WHERE username = 'HallMember'`);
+    for (const width of [1440, 768, 390]) {
+      const label = `Mehr anzeigen, ${style}, ${width} px`;
+      page = await open('member', HALL, width);
+      await page.waitForFunction(() => document.documentElement.dataset.lootAndOrderMore === 'true');
+      const buttons = await page.locator(MORE).evaluateAll((list) => list.map((b) => [b.dataset.moreTarget.replace(/\d+$/, ''), b.textContent.trim(), b.getAttribute('aria-expanded'), b.getBoundingClientRect().height >= 24]));
+      check(`${label}: Knöpfe`, same(buttons.sort(), [['bossKills', 'Mehr anzeigen (20 weitere)', 'false', true], ['shared', 'Mehr anzeigen (7 weitere Gebiete)', 'false', true], ['shared-', 'und 2 weitere', 'false', true]]), buttons);
+      const areas = page.locator(MORE).and(page.locator('[data-more-target=shared]'));
+      check(`${label}: 5 Gebiete, eigene zuerst`, await visible(SHARED) === 5 && same((await page.locator(`${SHARED} h3`).allInnerTexts()).slice(0, 5).map((t) => t.trim()), ['Brachland', 'Orgrimmar', 'Ohne Gebiet', 'Mulgore', 'Tausend Nadeln']), await visible(SHARED));
+      check(`${label}: 5 Siege`, await visible(`${KILLS} li`) === 5);
+      check(`${label}: 6 Charaktere, eigene vorn`, await visible('[data-more-target="shared-870"]') === 1 && await page.evaluate(() => {
+        const list = document.querySelector('[data-more-target="shared-870"]').closest('ul');
+        const names = [...list.querySelectorAll(':scope > li:not([hidden]) > a')].map((a) => a.textContent);
+        return names.length === 6 && names[0] === 'Tharok Aschenfaust' && names[1] === 'Zinji Knochenlied';
+      }));
+      if (width !== 768) await shot(page, `mehr-zu-${style === 'Core' ? 'core' : 'lo'}-${width}`);
+      // Tastatur: Fokus springt zum ersten neuen Eintrag, die Beschriftung wechselt
+      await areas.focus();
+      await page.keyboard.press('Enter');
+      check(`${label}: aufgeklappt per Tastatur`, await visible(SHARED) === 12 && await areas.innerText() === 'Weniger anzeigen' && await areas.getAttribute('aria-expanded') === 'true'
+        && await page.evaluate(() => document.activeElement.closest('.lootAndOrderQuests')?.querySelector('h3').textContent === 'Testgebiet 1'));
+      await page.locator('[data-more-target="shared-870"]').click();
+      await page.locator(`${KILLS} ${MORE}`).click();
+      check(`${label}: 8 Charaktere und 25 Siege`, await visible(`${KILLS} li`) === 25 && await page.evaluate(() => document.querySelector('[data-more-target="shared-870"]').closest('ul').querySelectorAll(':scope > li:not([hidden]) > a').length) === 8);
+      h = await page.evaluate(inspectHall);
+      check(`${label}: nichts ragt hinaus`, !h.scroll && h.outside.length === 0 && h.small === 0, [h.scroll, h.outside, h.small]);
+      await axe(page, label, '.lootAndOrderGuildHall');
+      if (width !== 768) await shot(page, `mehr-auf-${style === 'Core' ? 'core' : 'lo'}-${width}`);
+      await areas.scrollIntoViewIfNeeded();
+      const top = () => areas.evaluate((el) => new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(() => done(el.getBoundingClientRect().top))); }));
+      const topBefore = await top();
+      await areas.click();
+      const topAfter = await top();
+      check(`${label}: Knopf bleibt beim Einklappen an seiner Stelle`, Math.abs(topAfter - topBefore) <= 1, [topBefore, topAfter]);
+      check(`${label}: wieder eingeklappt`, await visible(SHARED) === 5 && await areas.innerText() === 'Mehr anzeigen (7 weitere Gebiete)' && await areas.getAttribute('aria-expanded') === 'false'
+        && await visible(`${KILLS} li`) === 25, [await visible(SHARED), await areas.innerText(), await visible(`${KILLS} li`)]);
+      await page.context().close();
+    }
+  }
+  sql("UPDATE wcf1_user SET styleID = 0 WHERE username = 'HallMember'");
+  page = await open('admin', 'dashboard/');
+  check('Dashboard-Box: weiterhin 3 Gebiete, kein Knopf', await page.locator(`${QUESTS} ${MORE}`).count() === 0 && await page.locator(QUESTS).count() === 1);
+  await page.context().close();
+
+  // 7) Leere Zustände
   sql("UPDATE wcf1_lootandorder_character_activity SET questLogin = 1");
   page = await open('member', HALL);
   check('ohne gemeinsame Quests: Hinweis', /Gerade gibt es keine gemeinsame Quest/.test(await page.locator('#main').innerText()));
@@ -279,7 +341,7 @@ const LEVELS = '[data-box-identifier="de.pf90.lootandorder.roster.LevelUps"]';
   check('ohne Questdaten: Hinweis, kein Stand', /Noch keine Questdaten/.test(await page.locator('#main').innerText()) && !/Stand der Quests/.test(await page.locator('body').innerText()));
   await page.context().close();
 
-  // 7) ACP: Abschnitt „Quests im Hintergrund“
+  // 8) ACP: Abschnitt „Quests im Hintergrund“
   const acp = await admin.newPage();
   await acp.goto(`${BASE}/acp/index.php?loot-and-order-character-overview/`, { waitUntil: 'networkidle' });
   const acpText = await acp.locator('#content').innerText();

@@ -98,7 +98,6 @@
 			<visibilityExceptions>
 				<page>de.pf90.lootandorder.roster.GuildHall</page>
 			</visibilityExceptions>
-			<limit>10</limit>
 			<content language="de">
 				<title>Dungeon-Siege</title>
 			</content>

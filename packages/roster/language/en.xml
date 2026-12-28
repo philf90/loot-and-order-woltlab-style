@@ -325,6 +325,10 @@
 			<item name="wcf.lootandorder.questBox.link"><![CDATA[Go to the guild hall]]></item>
 			<item name="wcf.lootandorder.questBox.public"><![CDATA[{if $questCount == 1}open quest is{else}open quests are{/if} currently shared by at least two characters of the guild. Guild members can see who is involved in the guild hall.]]></item>
 			<item name="wcf.lootandorder.bossKills.item"><![CDATA[Defeated {$boss} ({$dungeon}){if $quantity > 1}, kill no. {#$quantity}{/if}]]></item>
+			<item name="wcf.lootandorder.more.less"><![CDATA[Show less]]></item>
+			<item name="wcf.lootandorder.more.areas"><![CDATA[Show more ({#$count} more {if $count == 1}zone{else}zones{/if})]]></item>
+			<item name="wcf.lootandorder.more.characters"><![CDATA[and {#$count} more]]></item>
+			<item name="wcf.lootandorder.more.entries"><![CDATA[Show more ({#$count} more)]]></item>
 			<item name="wcf.lootandorder.guildPhoto.caption"><![CDATA[{#$characters} characters, {#$levels} levels]]></item>
 			<item name="wcf.lootandorder.guildPhoto.names"><![CDATA[In the picture]]></item>
 			<item name="wcf.lootandorder.guildPhoto.more"><![CDATA[and {#$count} more]]></item>

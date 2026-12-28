@@ -325,6 +325,10 @@
 			<item name="wcf.lootandorder.questBox.link"><![CDATA[Zur Gildenhalle]]></item>
 			<item name="wcf.lootandorder.questBox.public"><![CDATA[{if $questCount == 1}offene Quest haben{else}offene Quests haben{/if} gerade mindestens zwei Charaktere der Gilde gemeinsam. Wer dabei ist, sehen Gildenmitglieder in der Gildenhalle.]]></item>
 			<item name="wcf.lootandorder.bossKills.item"><![CDATA[{if $quantity > 1}{#$quantity}. {/if}Sieg über {$boss} ({$dungeon})]]></item>
+			<item name="wcf.lootandorder.more.less"><![CDATA[Weniger anzeigen]]></item>
+			<item name="wcf.lootandorder.more.areas"><![CDATA[Mehr anzeigen ({#$count} {if $count == 1}weiteres Gebiet{else}weitere Gebiete{/if})]]></item>
+			<item name="wcf.lootandorder.more.characters"><![CDATA[und {#$count} {if $count == 1}weiterer{else}weitere{/if}]]></item>
+			<item name="wcf.lootandorder.more.entries"><![CDATA[Mehr anzeigen ({#$count} {if $count == 1}weiterer{else}weitere{/if})]]></item>
 			<item name="wcf.lootandorder.guildPhoto.caption"><![CDATA[{#$characters} Charaktere, {#$levels} Stufen]]></item>
 			<item name="wcf.lootandorder.guildPhoto.names"><![CDATA[Auf dem Bild]]></item>
 			<item name="wcf.lootandorder.guildPhoto.more"><![CDATA[und {#$count} {if $count == 1}weiterer{else}weitere{/if}]]></item>

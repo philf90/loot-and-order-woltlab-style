@@ -1248,6 +1248,22 @@ Danach nur lesend geprüft:
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
 
+## Versionshinweise 0.28.1 (2026-12-28)
+
+Anlass: Frage des Inhabers „Wie viele gemeinsame quests und Dungeon Siege werden maximal angezeigt? Macht eine maximale Anzahl Sinn und dann ein
+Button "mehr anzeigen"?“, Vorschlag freigegeben mit „Ja“. In 0.28.0 waren die Quests unbegrenzt und die Siege fest auf 10 begrenzt, ältere nirgends zu sehen.
+
+- **Box „Dungeon-Siege“:** 5 Siege sichtbar, „Mehr anzeigen (n weitere)“ klappt bis zu 25 auf.
+- **Gildenhalle:** je Abschnitt 5 Gebiete, der Rest hinter „Mehr anzeigen (n weitere Gebiete)“. Je Quest 6 Charaktere, danach „und n weitere“.
+- **Neue Reihenfolge**, damit nichts Wichtiges verdeckt ist: zuerst Gebiete mit eigenen Charakteren, dann nach Anzahl der Quests, dann nach
+  Namen; „Ohne Gebiet“ jeweils zuletzt. Eigene Charaktere stehen je Quest vorn.
+- Der Knopf klappt ohne Neuladen auf und zu, erscheint nur bei verdeckten Einträgen und geht mit der Tastatur: Der Fokus springt zum ersten neuen
+  Eintrag, beim Einklappen bleibt der Knopf an seiner Stelle. Alle Einträge stehen schon in der Seite; es gibt keine weiteren Abfragen.
+- **Dashboard-Box „Quest-Gefährten“** unverändert (3 Gebiete und der Weg zur Gildenhalle). Keine Änderung an Daten, Rechten, Abrufen oder am Stil.
+- **Geprüft (lokal):** `quest-companions-test.php` 16, `guild-hall-local.cjs` 207 Prüfungen (neu: 12 Gebiete, 8 Charaktere an einer Quest, 33 Siege;
+  390, 768, 1440 px, beide Stile, Tastatur, axe). PHPStan und Lint ohne Befund.
+- Paket 236 002 Byte, SHA-256 `f7ebf057c6c884cfc31259dcbbddca93faffc348f56e068d5b6b9825e86d5dd3`.
+
 ## Versionshinweise 0.28.0 (2026-12-27)
 
 Auftrag des Inhabers: „Plan freigegeben mit deinen Empfehlungen, baue Roster 0.28.0“. Plan und Befunde: `docs/roster-0.28.0-plan.md`.

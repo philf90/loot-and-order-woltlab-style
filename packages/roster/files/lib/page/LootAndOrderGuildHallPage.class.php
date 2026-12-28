@@ -19,6 +19,11 @@ class LootAndOrderGuildHallPage extends AbstractPage
     /** Eigenes Gruppenrecht, Vorgabe nur Administratoren (Entscheidung des Inhabers 2026-12-27, E2) */
     public const PERMISSION = 'user.lootandorder.canViewGuildHall';
 
+    /** Sichtbare Gebiete je Abschnitt und Charaktere je Quest, der Rest hinter „Mehr anzeigen“ (ab 0.28.1) */
+    private const MAX_AREAS = 5;
+
+    private const MAX_CHARACTERS = 6;
+
     /**
      * @inheritDoc
      */
@@ -59,6 +64,8 @@ class LootAndOrderGuildHallPage extends AbstractPage
             'companions' => $this->companions,
             'classIconUrls' => $classIconUrls,
             'lastQuestUpdate' => QuestCompanions::getLastUpdate(),
+            'maxAreas' => self::MAX_AREAS,
+            'maxCharacters' => self::MAX_CHARACTERS,
             'maxLoginDays' => \intdiv(QuestCompanions::MAX_LOGIN_AGE, 86400),
             'onlyMine' => $this->onlyMine,
         ]);

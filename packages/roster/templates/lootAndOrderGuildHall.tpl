@@ -23,23 +23,25 @@
 			<section class="section lootAndOrderArmory__panel">
 				<h2 class="sectionTitle">{lang}wcf.lootandorder.guildHall.dungeons{/lang}</h2>
 				<p>{lang}wcf.lootandorder.guildHall.dungeons.description{/lang}</p>
-				{include file='__lootAndOrderQuestAreas' questAreas=$companions[dungeons]}
+				{include file='__lootAndOrderQuestAreas' questAreas=$companions[dungeons] questListID='dungeons'}
 			</section>
 		{/if}
 		{if $companions[shared]|count}
 			<section class="section lootAndOrderArmory__panel">
 				<h2 class="sectionTitle">{lang}wcf.lootandorder.guildHall.shared{/lang}</h2>
-				{include file='__lootAndOrderQuestAreas' questAreas=$companions[shared]}
+				{include file='__lootAndOrderQuestAreas' questAreas=$companions[shared] questListID='shared'}
 			</section>
 		{/if}
 		{if $companions[wanted]|count}
 			<section class="section lootAndOrderArmory__panel">
 				<h2 class="sectionTitle">{lang}wcf.lootandorder.guildHall.wanted{/lang}</h2>
 				<p>{lang}wcf.lootandorder.guildHall.wanted.description{/lang}</p>
-				{include file='__lootAndOrderQuestAreas' questAreas=$companions[wanted]}
+				{include file='__lootAndOrderQuestAreas' questAreas=$companions[wanted] questListID='wanted'}
 			</section>
 		{/if}
 	</div>
 {/if}
+
+{include file='__lootAndOrderMoreScript'}
 
 {include file='footer'}

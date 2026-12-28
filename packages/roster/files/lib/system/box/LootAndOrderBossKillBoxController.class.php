@@ -13,7 +13,7 @@ use wcf\system\WCF;
 
 /**
  * Box „Dungeon-Siege“ (ab Roster 0.28.0, docs/roster-0.28.0-plan.md E6): die jüngsten Siege der Gildenmitglieder über
- * Endgegner (CharacterActivity), neueste zuerst; Anzahl aus `<limit>` in box.xml. Nur mit dem Recht der Gildenhalle.
+ * Endgegner (CharacterActivity), neueste zuerst; ab 0.28.1 VISIBLE offen und bis MAX hinter „Mehr anzeigen“. Nur mit dem Recht der Gildenhalle.
  *
  * Blizzards Zeitpunkt taugt nur als Tag: Siege in zwei verschiedenen Dungeons tragen dieselbe Sekunde (geprüft 2026-12-27).
  *
@@ -21,7 +21,9 @@ use wcf\system\WCF;
  */
 class LootAndOrderBossKillBoxController extends AbstractBoxController
 {
-    private const DEFAULT_LIMIT = 10;
+    private const VISIBLE = 5;
+
+    private const MAX = 25;
 
     /**
      * @inheritDoc
@@ -35,7 +37,6 @@ class LootAndOrderBossKillBoxController extends AbstractBoxController
             return;
         }
 
-        $limit = (int)($this->box->limit ?? 0);
         // eigene Aliase: Die Charaktertabelle hat ebenfalls Spalten `name` und `time`
         $sql = "SELECT      c.*, k.name AS killName, k.quantity, k.time AS killTime
                 FROM        wcf1_lootandorder_character_boss_kill k
@@ -44,7 +45,7 @@ class LootAndOrderBossKillBoxController extends AbstractBoxController
                 WHERE       c.region = ?
                         AND c.guildRank IS NOT NULL
                 ORDER BY    k.time DESC, k.bossKillID DESC";
-        $statement = WCF::getDB()->prepare($sql, $limit > 0 ? $limit : self::DEFAULT_LIMIT);
+        $statement = WCF::getDB()->prepare($sql, self::MAX);
         $statement->execute([BlizzardApiClient::getRegion()]);
 
         $kills = [];
@@ -70,6 +71,7 @@ class LootAndOrderBossKillBoxController extends AbstractBoxController
         $this->content = WCF::getTPL()->render('wcf', 'boxLootAndOrderBossKills', [
             'box' => $this->box,
             'bossKills' => $kills,
+            'visibleKills' => self::VISIBLE,
         ]);
     }
 }

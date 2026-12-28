@@ -45,15 +45,28 @@ $rows = [
     $row(7, 'Nur einer', 'Mulgore', 0, '', 3, 8),
 ];
 $r = QuestCompanions::evaluate($rows, 7, false);
-$check($titles($r['shared']) === ['Teiche', 'Elite', 'Ohne Gebiet'], 'shared: two players, quests without area last');
-$check(array_column($r['shared'], 'name') === ['Brachland', 'Mulgore', ''], 'shared: areas');
+$check($titles($r['shared']) === ['Teiche', 'Ohne Gebiet', 'Elite'], 'shared: two players, areas of the viewer first');
+$check(array_column($r['shared'], 'name') === ['Brachland', '', 'Mulgore'], 'shared: areas');
 $check($titles($r['dungeons']) === ['Bestie'] && $r['dungeons'][0]['characters'] === 2, 'dungeons: 1 quest, 2 characters');
-$check(count($r['wanted']) === 2 && $titles($r['wanted']) === ['Verborgene Feinde', 'Dungeon allein zu zweit'], 'wanted: same title is another quest, one account is one player');
-$check(count($r['wanted'][1]['quests'][0]['characters']) === 2, 'wanted: both characters of the account are named');
+$check(count($r['wanted']) === 2 && $titles($r['wanted']) === ['Dungeon allein zu zweit', 'Verborgene Feinde'], 'wanted: same title is another quest, one account is one player');
+$check(count($r['wanted'][0]['quests'][0]['characters']) === 2, 'wanted: both characters of the account are named');
 $check($r['sharedQuests'] === 4 && $r['hasOwn'], 'counts: 4 shared quests, own characters');
-$check($r['shared'][1]['quests'][0]['typeName'] === 'Elite' && $r['dungeons'][0]['quests'][0]['typeName'] === '', 'type: named except for dungeons');
+$check($r['shared'][2]['quests'][0]['typeName'] === 'Elite' && $r['dungeons'][0]['quests'][0]['typeName'] === '', 'type: named except for dungeons');
 $check($r['shared'][0]['quests'][0]['mine'] && $r['shared'][0]['quests'][0]['characters'][0]['mine'] && !$r['shared'][0]['quests'][0]['characters'][1]['mine'], 'mine: quest and own character marked');
-$check(!$r['shared'][1]['quests'][0]['mine'], 'mine: not for others');
+$check(!$r['shared'][2]['quests'][0]['mine'], 'mine: not for others');
+
+// Reihenfolge (ab 0.28.1): Gebiete des Betrachters, dann nach Anzahl, dann nach Namen; ohne Gebiet zuletzt; eigene Charaktere vorn
+$sorted = [];
+foreach (['' => [40, 41, 42], 'Azshara' => [10], 'Durotar' => [20, 21], 'Mulgore' => [30], 'Zul' => [50, 51]] as $area => $questIDs) {
+    foreach ($questIDs as $questID) {
+        $sorted[] = $row($questID, "Q{$questID}", $area, 0, '', 1, null);
+        $sorted[] = $row($questID, "Q{$questID}", $area, 0, '', 2, $questID === 30 ? 7 : 8);
+    }
+}
+$s = QuestCompanions::evaluate($sorted, 7, false);
+$check(array_column($s['shared'], 'name') === ['Mulgore', 'Durotar', 'Zul', 'Azshara', ''], 'order: own areas, number of quests, name, without area');
+$check(array_column($s['shared'][0]['quests'][0]['characters'], 'mine') === [true, false], 'order: own characters first');
+$check(array_is_list($s['shared'][0]['quests'][0]['characters']), 'order: characters are a list');
 
 $mine = QuestCompanions::evaluate($rows, 7, true);
 $check($titles($mine['shared']) === ['Teiche', 'Ohne Gebiet'] && $mine['dungeons'] === [] && $titles($mine['wanted']) === ['Dungeon allein zu zweit'] && $mine['sharedQuests'] === 2, 'only mine');

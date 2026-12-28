@@ -424,3 +424,14 @@
 .lootAndOrderQuestBox__areas + .button {
 	margin-top: 0;
 }
+
+/* „Mehr anzeigen“ (ab 0.28.1). hidden ausdrücklich, weil die Klassen darunter display setzen. */
+.lootAndOrderQuests[hidden],
+.lootAndOrderQuests__characters > li[hidden],
+.lootAndOrderLevelUps__item[hidden] {
+	display: none;
+}
+
+.lootAndOrderMore__row {
+	margin-top: 14px;
+}

@@ -133,7 +133,11 @@ final class QuestCompanions
                 'title' => $quest['title'],
                 'typeName' => $isDungeon ? '' : $quest['typeName'],
                 'mine' => $quest['mine'],
-                'characters' => $quest['characters'],
+                // eigene Charaktere zuerst (ab 0.28.1), sonst Reihenfolge aus read()
+                'characters' => [
+                    ...\array_filter($quest['characters'], static fn (array $entry) => $entry['mine']),
+                    ...\array_filter($quest['characters'], static fn (array $entry) => !$entry['mine']),
+                ],
             ];
         }
 
@@ -141,19 +145,14 @@ final class QuestCompanions
     }
 
     /**
-     * Gebiete als Liste, Quests ohne Gebiet (`name` leer) am Ende.
+     * Gebiete als Liste: zuerst die mit eigenen Charakteren, darin die mit den meisten Quests (ab 0.28.1, damit „Mehr anzeigen“
+     * nichts Wichtiges verdeckt). Quests ohne Gebiet (`name` leer) stehen jeweils am Ende.
      *
      * @param array<array-key, list<Quest>> $areas
      * @return list<Area>
      */
     private static function toList(array $areas): array
     {
-        if (isset($areas[''])) {
-            $unknown = $areas[''];
-            unset($areas['']);
-            $areas[''] = $unknown;
-        }
-
         $result = [];
         foreach ($areas as $name => $quests) {
             $characterIDs = [];
@@ -164,6 +163,13 @@ final class QuestCompanions
             }
             $result[] = ['name' => (string)$name, 'characters' => \count($characterIDs), 'quests' => $quests];
         }
+        $rank = static fn (array $area): array => [
+            !\in_array(true, \array_column($area['quests'], 'mine'), true),
+            $area['name'] === '',
+            -\count($area['quests']),
+        ];
+        // stabil: bei Gleichstand bleibt die Reihenfolge nach Namen aus read()
+        \usort($result, static fn (array $a, array $b) => $rank($a) <=> $rank($b));
 
         return $result;
     }
