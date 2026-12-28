@@ -625,6 +625,8 @@ $lootAndOrderArmoryQualities: (
 		inset: auto;
 		margin: 0;
 		position: fixed;
+		/* der Core gibt bei „Bewegung reduzieren“ allem einen Übergang; sie stünde sonst ein Bild lang an der vorigen Stelle */
+		transition: none !important;
 	}
 }
 

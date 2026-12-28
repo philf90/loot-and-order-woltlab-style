@@ -225,6 +225,7 @@ const DIALOG = 'dialog[open]';
   await page.waitForSelector(DIALOG);
   check('Kommentar: Klick öffnet genau einen Dialog', await page.locator(DIALOG).count() === 1);
   await page.keyboard.press('Escape');
+  await page.waitForSelector(DIALOG, { state: 'detached' });
   check('gemerkt für den Hintergrundabruf', sql("SELECT COUNT(*) FROM wcf1_message_embedded_object o JOIN wcf1_object_type t ON t.objectTypeID = o.messageObjectTypeID WHERE t.objectType = 'com.woltlab.wcf.comment' AND o.embeddedObjectID = 901") !== '0');
   await comment.locator('.dropdownToggle').first().click();
   await page.locator('.comment__option--edit:visible').click();

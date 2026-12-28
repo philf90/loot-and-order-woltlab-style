@@ -22,6 +22,9 @@ final class ItemUninstallGuard
     /** Anfang der Namen in templateListener.xml */
     private const LISTENER_PREFIX = 'lootAndOrderItem';
 
+    /** Sekunden, in denen laufende Aufrufe fertig werden */
+    private const SETTLE_TIME = 2;
+
     private function __construct()
     {
     }
@@ -39,16 +42,25 @@ final class ItemUninstallGuard
                 WHERE       packageID = ?
                         AND name LIKE ?";
         WCF::getDB()->prepare($sql)->execute([$packageID, self::LISTENER_PREFIX . '%']);
-        TemplateListenerEditor::resetCache();
 
         WCF::getDB()->prepare("DELETE FROM wcf1_bbcode WHERE packageID = ?")->execute([$packageID]);
-        BBCodeEditor::resetCache();
 
         // löscht über den Fremdschlüssel auch die Zuordnung zu den Beiträgen
         $sql = "DELETE FROM wcf1_object_type
                 WHERE       packageID = ?
                         AND objectType = ?";
         WCF::getDB()->prepare($sql)->execute([$packageID, ItemDirectory::EMBEDDED_OBJECT_TYPE]);
+
+        self::resetCaches();
+        // Baut gerade ein anderer Aufruf einen Cache auf, kann er den alten Stand nach dem Leeren zurückschreiben
+        \sleep(self::SETTLE_TIME);
+        self::resetCaches();
+    }
+
+    private static function resetCaches(): void
+    {
+        TemplateListenerEditor::resetCache();
+        BBCodeEditor::resetCache();
         ObjectTypeEditor::resetCache();
     }
 }
