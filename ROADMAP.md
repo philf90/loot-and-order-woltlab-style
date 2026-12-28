@@ -144,7 +144,8 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Target site 2026-12-28: privacy policy sentence, 0.28.1 installed, permission set for Gildenmitglied, Offizier, Moderatoren
 - [ ] Roster 0.29.0: Gildenhalle with tabs and overview, dungeon chronicle, hall of fame — plan approved 2026-12-28 ("Plan freigegeben mit deinen Empfehlungen, baue Roster 0.29.0", `docs/roster-0.29.0-plan.md`)
   - [x] Built and tested locally 2026-12-28 (`docs/roster-package.md` "Versionshinweise 0.29.0")
-  - [ ] Test instance and acceptance, release, privacy policy sentence, target site: each with its own approval
+  - [x] Installed on the test instance 2026-12-28
+  - [ ] Acceptance, release, privacy policy sentence, target site: each with its own approval
 
 - [x] Style 1.1.5: slideshow button always 12 px below the text up to 768 px (owner feedback 2026-12-27 with two iPhone screenshots)
   - [x] Build, 215 contrast pairs/0, read-only preview with the compiled CSS (12 widths, 470 checks, 0 failures; Chromium only) — **tested** (`docs/release-notes.md` 1.1.5)

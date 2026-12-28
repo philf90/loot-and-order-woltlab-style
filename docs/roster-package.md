@@ -5,7 +5,7 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.29.0 (Gildenhalle mit Reitern, Überblick, Dungeon-Chronik, Ruhmeshalle) gebaut und lokal getestet (2026-12-28, Abschnitt „Versionshinweise 0.29.0“); nicht installiert, nicht veröffentlicht.** Davor: **0.28.1 („Mehr anzeigen“) gebaut, lokal getestet und auf der Testinstanz installiert und abgenommen (2026-12-28), veröffentlicht am selben Tag (PR #86, Release-Commit `e21fd66`, Tag `roster-v0.28.1`, Prüfsumme = getestetes Archiv) und auf der Zielseite installiert (Abschnitt „0.28.1 auf der Zielseite“).** Davor: **0.28.0 (Gildenhalle, Quest-Gefährten, Dungeon-Siege) gebaut und lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.28.0“) und auf der Testinstanz installiert (2026-12-28, Abschnitt „0.28.0 auf der Testinstanz“); nicht abgenommen, nicht veröffentlicht.** Davor: **0.27.2 (am PC alle drei Talentbäume offen) gebaut, lokal getestet, auf der Testinstanz installiert und abgenommen (2026-12-27), veröffentlicht am 2026-12-27 (PR #84, Release-Commit `b7aa509`, Tag `roster-v0.27.2`) und auf der Zielseite installiert (Abschnitt „0.27.2, Stil 1.1.8 und Raids 0.4.1 auf der Zielseite“).** Davor: **0.27.1 (Talentbäume mittig) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
+Stand: **0.29.0 (Gildenhalle mit Reitern, Überblick, Dungeon-Chronik, Ruhmeshalle) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-28, Abschnitte „Versionshinweise 0.29.0“ und „0.29.0 auf der Testinstanz“); nicht abgenommen, nicht veröffentlicht.** Davor: **0.28.1 („Mehr anzeigen“) gebaut, lokal getestet und auf der Testinstanz installiert und abgenommen (2026-12-28), veröffentlicht am selben Tag (PR #86, Release-Commit `e21fd66`, Tag `roster-v0.28.1`, Prüfsumme = getestetes Archiv) und auf der Zielseite installiert (Abschnitt „0.28.1 auf der Zielseite“).** Davor: **0.28.0 (Gildenhalle, Quest-Gefährten, Dungeon-Siege) gebaut und lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.28.0“) und auf der Testinstanz installiert (2026-12-28, Abschnitt „0.28.0 auf der Testinstanz“); nicht abgenommen, nicht veröffentlicht.** Davor: **0.27.2 (am PC alle drei Talentbäume offen) gebaut, lokal getestet, auf der Testinstanz installiert und abgenommen (2026-12-27), veröffentlicht am 2026-12-27 (PR #84, Release-Commit `b7aa509`, Tag `roster-v0.27.2`) und auf der Zielseite installiert (Abschnitt „0.27.2, Stil 1.1.8 und Raids 0.4.1 auf der Zielseite“).** Davor: **0.27.1 (Talentbäume mittig) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
 und auf der Testinstanz installiert (Abschnitt „0.27.0 auf der Testinstanz“); nicht veröffentlicht.** Davor: **0.26.1 (Battle.net-Logo auf dem Knopf unter „Meine Charaktere“) gebaut und lokal getestet (2026-12-26).** Davor:
 **0.26.0 (Code aufgeteilt, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt „Versionshinweise
 0.26.0“).** Davor: **0.25.0 (Berufs-Symbole, Höchststufe hervorgehoben) lokal getestet und auf der Testinstanz installiert (2026-12-26; Abschnitt
@@ -185,6 +185,19 @@ Prüfsummen gleich. Konto `claude_test`, POST-Abstand 20 s, Zeiten in UTC.
 
 Talentsymbole um 18:57: noch 331 offen, bei 2 von 7 Charakteren alle da. Zwischen den Läufen um 18:17 und 18:45 UTC lagen 28 statt 15 Minuten; die
 14 Läufe dauern dort also länger als die gerechneten 3½ Stunden.
+
+### 0.29.0 auf der Testinstanz (2026-12-28)
+
+Freigabe des Inhabers: „Ja“ auf die Frage „Soll ich Roster 0.29.0 auf der Testinstanz woltlab.pf90.de installieren, damit du es dort abnehmen kannst?“.
+CI zu `84f06fa` grün (Run 52267897426), Archiv der CI identisch (SHA-256 `991c8c06…`). Konto `claude_test`, `LO_POST_GAP_MS=20000`, Zeiten in UTC.
+
+| Zeit | Schritt | Ergebnis |
+|---|---|---|
+| 10:01:46–10:05:19 | Roster 0.28.1 → 0.29.0 (Paket 18) | `step=success`, 0 Seitenfehler |
+| 10:05 | Nachkontrolle, nur lesend: 7 Seiten als Administrator (1440 und 390 px) und Gast (1440 px) | ohne Befund; alle vier Reiter als Gast 403, ohne Boxen auf Chronik und Ruhmeshalle; alte Adresse mit `onlyMine=1` führt zu den Quest-Gefährten; Fehlerprotokoll leer |
+| 10:05 | Dungeon-Chronik mit echten Daten | 14 Endgegner, 21 Siege, Ukorz Sandskalp „bis 11. Dez.“, wie im Plan §3.1; alle 14 Namen richtig gebeugt |
+
+Ruhmeshalle um 10:05 noch leer (Hinweis statt Werten): Die Statistik kommt erst mit dem nächsten Armory-Abruf je Charakter.
 
 ### 0.28.1 auf der Zielseite (2026-12-28)
 
