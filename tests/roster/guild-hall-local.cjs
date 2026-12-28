@@ -1,5 +1,5 @@
 'use strict';
-// Gildenhalle, Boxen „Quest-Gefährten“ und „Dungeon-Siege“ und der Schalter je Charakter (Roster 0.28.0) im Browser auf einer
+// Gildenhalle (Reiter ab Roster 0.29.0), Boxen „Quest-Gefährten“ und „Dungeon-Siege“ und die Schalter je Charakter im Browser auf einer
 // LOKALEN Testinstanz mit den erfundenen Testdaten aus scripts/testenv/seed-guild-hall.php: Rechte als Gast, Benutzer,
 // Gildenmitglied und Administrator, 390 bis 1440 px im Stil „Loot & Order“ und im Core-Stil, Tastatur, axe.
 //   sudo -E node tests/roster/guild-hall-local.cjs <wsc-dir>
@@ -38,7 +38,7 @@ async function axe(page, label, selector) {
 // und ohne Trennlinien (auf ihnen steht kein Text)
 async function contrast(page, label, selector) {
   const element = page.locator(selector).first();
-  const colors = await element.evaluate((root) => [...root.querySelectorAll('p, a:not(.button), small, strong, span:not(.badge), h3')]
+  const colors = await element.evaluate((root) => [...root.querySelectorAll('p, a:not(.button), small, strong, span:not(.badge), h3, dt, dd, time')]
     .filter((el) => el.checkVisibility() && !el.closest('.boxTitle, .button, .badge') && [...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim()))
     .map((el) => getComputedStyle(el).color));
   const style = await page.addStyleTag({ content: `${selector} * { border-color: transparent !important; color: transparent !important; } ${selector} :is(img, .button, .badge, .boxTitle) { visibility: hidden !important; }` });
@@ -84,6 +84,9 @@ const inspectHall = () => {
   };
 };
 const HALL = 'loot-and-order-guild-hall/';
+const QUESTPAGE = 'loot-and-order-guild-hall-quests/';
+const CHRONICLE = 'loot-and-order-guild-hall-chronicle/';
+const FAME = 'loot-and-order-guild-hall-fame/';
 const QUESTS = '[data-box-identifier="de.pf90.lootandorder.roster.Quests"]';
 const KILLS = '[data-box-identifier="de.pf90.lootandorder.roster.BossKills"]';
 const LEVELS = '[data-box-identifier="de.pf90.lootandorder.roster.LevelUps"]';
@@ -119,7 +122,7 @@ const LEVELS = '[data-box-identifier="de.pf90.lootandorder.roster.LevelUps"]';
   const shot = async (page, name, options = { fullPage: true }) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png`, ...options }); };
 
   // 1) Inhalt der Halle aus Sicht eines Mitglieds mit zwei Charakteren
-  let page = await open('member', HALL);
+  let page = await open('member', QUESTPAGE);
   let h = await page.evaluate(inspectHall);
   const du = (name) => `${name} Du`;
   const tharok = 'Tharok Aschenfaust Stufe 24';
@@ -171,13 +174,13 @@ const LEVELS = '[data-box-identifier="de.pf90.lootandorder.roster.LevelUps"]';
   await page.context().close();
 
   // 2) Rechte
-  page = await open('admin', HALL);
+  page = await open('admin', QUESTPAGE);
   h = await page.evaluate(inspectHall);
   check('Administrator: sieht alles, nichts ist „Du“', same(Object.keys(h.sections), ['Gemeinsam in den Dungeon', 'Gemeinsame Quests', 'Mitstreiter gesucht']) && !JSON.stringify(h.sections).includes(' Du"') && await page.getByRole('link', { name: 'Nur mit meinen Charakteren' }).count() === 0);
   await page.context().close();
   const secrets = ['Die vergessenen Teiche', 'Verborgene Feinde', 'Vernichtung der Bestie', 'Ragefireabgrund', 'Brachland', 'Mulgore', 'Bazzalan'];
   for (const who of ['guest', 'user']) {
-    page = await open(who, HALL, 1440, 403);
+    page = await open(who, QUESTPAGE, 1440, 403);
     let html = await page.content();
     check(`${who}: Halle gesperrt, ohne Inhalt`, secrets.every((s) => !html.includes(s)) && await page.locator('.lootAndOrderGuildHall').count() === 0);
     await page.context().close();
@@ -216,11 +219,11 @@ const LEVELS = '[data-box-identifier="de.pf90.lootandorder.roster.LevelUps"]';
   for (const [style, styleID] of Object.entries(styles)) {
     sql(`UPDATE wcf1_user SET styleID = ${Number(styleID)} WHERE userID = ${Number(seed.users.HallMember)}`);
     // Stil einmal allein kompilieren lassen, siehe talent-photo-local.cjs
-    await (await open('member', HALL)).context().close();
+    await (await open('member', QUESTPAGE)).context().close();
     await Promise.all([390, 768, 1024, 1440].map(async (width) => {
       const label = `${style} ${width} px`;
       const slug = `${style === 'Core' ? 'core' : 'lo'}-${width}`;
-      const hall = await open('member', HALL, width);
+      const hall = await open('member', QUESTPAGE, width);
       const css = await hall.evaluate(() => [...document.querySelectorAll('link[rel=stylesheet]')].map((l) => l.href).join());
       check(`${label}: Stil aktiv`, css.includes(`style-${styleID}.css`), css);
       const r = await hall.evaluate(inspectHall);
@@ -246,6 +249,105 @@ const LEVELS = '[data-box-identifier="de.pf90.lootandorder.roster.LevelUps"]';
   }
   sql(`UPDATE wcf1_user SET styleID = 0 WHERE userID = ${Number(seed.users.HallMember)}`);
 
+  // 4a) Reiter, Überblick, Chronik und Ruhmeshalle (ab 0.29.0)
+  const PAGES = { Überblick: HALL, 'Quest-Gefährten': QUESTPAGE, 'Dungeon-Chronik': CHRONICLE, Ruhmeshalle: FAME };
+  const flat = async (locator) => (await locator.innerText()).replace(/\s+/g, ' ').trim();
+  const zone = sql("SELECT optionValue FROM wcf1_option WHERE optionName = 'timezone'") || 'Europe/Berlin';
+  const now = Number(sql("SELECT MAX(time) FROM wcf1_lootandorder_character_boss_kill WHERE statisticID = 1093"));
+  const date = (days, options) => new Intl.DateTimeFormat('de-DE', { timeZone: zone, ...options }).format(new Date((now - days * 86400) * 1000));
+  const dayMonth = (days) => date(days, { day: 'numeric', month: 'short' });
+  for (const [name, url] of Object.entries(PAGES)) {
+    page = await open('member', url);
+    check(`${name}: Überschrift, Fenstertitel, Brotkrumen und Menü`, await page.locator('h1').innerText() === 'Gildenhalle'
+      && (await page.title()).startsWith(name === 'Überblick' ? 'Gildenhalle' : name) && await page.locator('.boxMenuDepth1 li.active .boxMenuLinkTitle').first().textContent() === 'Gildenhalle'
+      && (name === 'Überblick' || (await page.locator('.breadcrumbs').innerText()).includes('Gildenhalle')), [await page.title(), await page.locator('h1').innerText()]);
+    const tabs = await page.locator('.lootAndOrderGuildHall__tabs a').evaluateAll((list) => list.map((a) => [a.textContent, new URL(a.href).search.replace(/^\?/, ''), a.getAttribute('aria-current')]));
+    check(`${name}: Reiter`, same(tabs, Object.entries(PAGES).map(([n, u]) => [n, u, n === name ? 'page' : null])), tabs);
+    check(`${name}: Boxen nur auf Überblick und Quest-Gefährten`, await page.locator(KILLS).count() === (url === HALL || url === QUESTPAGE ? 1 : 0));
+    await page.context().close();
+    for (const who of ['guest', 'user']) {
+      page = await open(who, url, 1440, 403);
+      const html = await page.content();
+      check(`${who}: ${name} gesperrt, ohne Inhalt`, !/Tharok|Zinji|Ysra|Bazzalan|Mutanus|9\.008|lootAndOrderGuildHall/.test(html));
+      await page.context().close();
+    }
+  }
+  page = await open('member', `${HALL}&onlyMine=1`);
+  check('alte Adresse mit Filter führt zu den Quest-Gefährten', page.url().includes(QUESTPAGE.slice(0, -1)) && page.url().includes('onlyMine=1') && await page.getByRole('link', { name: 'Alle Quests zeigen' }).count() === 1, page.url());
+  await page.context().close();
+
+  page = await open('member', HALL);
+  const tiles = page.locator('.lootAndOrderHallTile');
+  const questTile = await flat(tiles.nth(0));
+  check('Überblick: Quest-Gefährten', /Ragefireabgrund 3 gemeinsame Dungeon-Quests (?:Tharok Aschenfaust Zinji Knochenlied|Zinji Knochenlied Tharok Aschenfaust) Ysra Nachtfunke Die Höhlen des Wehklagens 1 gemeinsame Dungeon-Quest .* Brachland und 4 weitere Gebiete 9 gemeinsame Quests 5 Charaktere Mitstreiter gesucht 2 Dungeon-Quests, die bisher nur ein Mitglied offen hat 2 Charaktere Zu den Quest-Gefährten$/.test(questTile), questTile);
+  const chronicleTile = await flat(tiles.nth(1));
+  check('Überblick: Dungeon-Chronik', chronicleTile.includes('3 verschiedene Endgegner besiegt') && chronicleTile.includes(`Zuletzt neu: Bazzalan Flammenschlund, bis ${dayMonth(2)}`) && /Ysra Nachtfunke/.test(chronicleTile) && !/Ragna|Cleef/.test(chronicleTile), chronicleTile);
+  const fameTile = await flat(tiles.nth(2));
+  check('Überblick: Ruhmeshalle ohne Namen und Tode', fameTile.startsWith('Ruhmeshalle Kreaturen besiegt 12.312 Quests abgeschlossen 779 Dungeons betreten 19 Flugrouten bereist 162') && !/Tharok|Tode/.test(fameTile), fameTile);
+  for (const [i, url] of [QUESTPAGE, CHRONICLE, FAME].entries()) check(`Überblick: Knopf ${i + 1}`, (await tiles.nth(i).locator('a.button').getAttribute('href')).includes(url));
+  await page.context().close();
+
+  page = await open('member', CHRONICLE);
+  const entries = (await page.locator('.lootAndOrderChronicle__entry').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
+  check('Chronik: Einträge, neueste zuerst', entries.length === 3
+    && entries[0] === `bis ${dayMonth(2)} Bazzalan Flammenschlund Ysra Nachtfunke Außerdem: Tharok Aschenfaust 5 Siege`
+    && entries[1] === `bis ${dayMonth(3)} Ein anders aufgebauter Name Vela Windschnitt 2 Siege`
+    && entries[2] === `${dayMonth(60)} Mutanus der Verschlinger Die Höhlen des Wehklagens Tharok Aschenfaust Zinji Knochenlied Außerdem: Vela Windschnitt 3 Siege`, entries);
+  check('Chronik: Überschrift, Monate, Erklärung', await flat(page.locator('.lootAndOrderArmory__panel h2')) === '3 Endgegner, 10 Siege'
+    && (await page.locator('.lootAndOrderChronicle__month').allInnerTexts()).at(-1) === date(60, { month: 'long', year: 'numeric' }) && /spätestens an diesem Tag/.test(await main()));
+  await page.context().close();
+
+  page = await open('member', FAME);
+  const sums = Object.fromEntries(await page.locator('.lootAndOrderHallSums > div').evaluateAll((list) => list.map((el) => [el.querySelector('dt').textContent, [...el.querySelectorAll('dd')].map((d) => d.textContent.trim())])));
+  const monthName = date(0, { month: 'long' });
+  check('Ruhmeshalle: Summen', same(sums, {
+    'Kreaturen besiegt': ['12.312', `+420 im ${monthName}`], 'Quests abgeschlossen': ['779', `+9 im ${monthName}`], 'Dungeons betreten': ['19', `+2 im ${monthName}`],
+    'Flugrouten bereist': ['162', `+0 im ${monthName}`], 'Fische geangelt': ['74', `+10 im ${monthName}`], 'Getränke verbraucht': ['0', `+0 im ${monthName}`],
+    'Heiltränke verbraucht': ['70', `+4 im ${monthName}`], Tode: ['67', `+4 im ${monthName}`],
+  }), sums);
+  const bestRows = () => page.locator('.lootAndOrderBest__row:not(.lootAndOrderBest__row--head)').evaluateAll((list) => list.map((row) => [row.querySelector('[role=rowheader]').textContent,
+    ...[...row.querySelectorAll('[role=cell]')].map((cell) => [...cell.querySelectorAll('a')].map((a) => a.textContent.split(' ')[0]).concat(cell.querySelector('.lootAndOrderBest__value')?.textContent ?? '–').join(' '))]));
+  const best = await bestRows();
+  check('Ruhmeshalle: Bestwerte, Gleichstand, Tode fehlen', same(best, [['Kreaturen besiegt', 'Zinji 300', 'Tharok 9.008'], ['Quests abgeschlossen', 'Tharok 9', 'Tharok 779'], ['Dungeons betreten', 'Tharok 2', 'Tharok 19'],
+    ['Flugrouten bereist', '–', 'Tharok 162'], ['Fische geangelt', 'Ysra Zinji 5', 'Zinji 55'], ['Heiltränke verbraucht', 'Zinji 4', 'Tharok Zinji 35']]), best);
+  check('Ruhmeshalle: Stand', /Stand der Werte:/.test(await page.locator('.contentHeaderDescription').innerText()));
+  const other = page.locator('.lootAndOrderGuildHall__intro a.button');
+  await Promise.all([page.waitForNavigation(), other.click()]);
+  check('Ruhmeshalle: voriger Monat', /^\+10 im /.test(await page.locator('.lootAndOrderHallSums__gain').nth(0).innerText()) && (await bestRows())[1][1] === 'Tharok 40', await bestRows());
+  await Promise.all([page.waitForNavigation(), other.click()]);
+  check('Ruhmeshalle: zurück', (await page.locator('.lootAndOrderHallSums__gain').nth(0).innerText()).startsWith('+420'));
+  sql(`UPDATE wcf1_registry SET fieldValue = '${now}' WHERE field = 'statisticsSince'`);
+  await page.goto(`${BASE}/index.php?${FAME}`);
+  check('Ruhmeshalle: „seit“ im ersten Monat', (await page.locator('.lootAndOrderHallSums__gain').nth(0).innerText()) === `+420 seit ${date(0, { day: 'numeric', month: 'long' })}`, await page.locator('.lootAndOrderHallSums__gain').nth(0).innerText());
+  sql(`UPDATE wcf1_registry SET fieldValue = '${now - 90 * 86400}' WHERE field = 'statisticsSince'`);
+  await page.context().close();
+
+  for (const [style, styleID] of Object.entries(styles)) {
+    sql(`UPDATE wcf1_user SET styleID = ${Number(styleID)} WHERE userID = ${Number(seed.users.HallMember)}`);
+    await Promise.all([390, 768, 1024, 1440].flatMap((width) => Object.entries(PAGES).filter(([, url]) => url !== QUESTPAGE).map(async ([name, url]) => {
+      const label = `${name}, ${style} ${width} px`;
+      const tab = await open('member', url, width);
+      const r = await tab.evaluate(inspectHall);
+      check(`${label}: passt`, !r.scroll && r.outside.length === 0, [r.scroll, r.outside]);
+      check(`${label}: Pergament nur im Stil „Loot & Order“`, r.parchment === (style === 'Core' ? 0 : { Überblick: 3, 'Dungeon-Chronik': 1, Ruhmeshalle: 2 }[name]), r.parchment);
+      check(`${label}: aktiver Reiter sichtbar, Links ≥ 24 px`, await tab.evaluate(() => {
+        const a = document.querySelector('.lootAndOrderGuildHall__tabs .active').getBoundingClientRect();
+        return a.left >= 0 && a.right <= innerWidth + 0.5 && [...document.querySelectorAll('.lootAndOrderHallCharacters a')].every((el) => el.closest('li').getBoundingClientRect().height >= 24);
+      }));
+      if (url !== CHRONICLE) {
+        const columns = await tab.locator('.lootAndOrderHallSums').evaluate((el) => new Set([...el.children].map((c) => Math.round(c.getBoundingClientRect().left))).size);
+        check(`${label}: Summen nebeneinander`, columns === (url === FAME && width > 390 ? 4 : 2), columns);
+        check(`${label}: Zahlen in einer Zeile`, await tab.locator('.lootAndOrderHallNumber, .lootAndOrderBest__value').evaluateAll((list) => list.every((el) => el.getBoundingClientRect().height < parseFloat(getComputedStyle(el).fontSize) * 1.9)));
+      }
+      await axe(tab, label, '.lootAndOrderGuildHall');
+      await axe(tab, `${label} Reiter`, '.lootAndOrderGuildHall__tabs');
+      if (style !== 'Core') await contrast(tab, label, '.lootAndOrderGuildHall > .lootAndOrderArmory__panel');
+      await shot(tab, `${url.replace(/loot-and-order-|\//g, '')}-${style === 'Core' ? 'core' : 'lo'}-${width}`);
+      await tab.context().close();
+    })));
+  }
+  sql(`UPDATE wcf1_user SET styleID = 0 WHERE userID = ${Number(seed.users.HallMember)}`);
+
   // 5) Schalter je Charakter
   page = await open('member', `loot-and-order-character-edit/${seed.characters.Tharok}/`);
   check('Schalter: Vorgabe an', await page.locator('input[name=showQuests][value="1"]').isChecked());
@@ -256,12 +358,20 @@ const LEVELS = '[data-box-identifier="de.pf90.lootandorder.roster.LevelUps"]';
   check('Schalter: gespeichert, Badge in „Meine Charaktere“', page.url().includes('character-list') && await page.getByText('Quests verborgen', { exact: true }).count() === 1, page.url());
   await shot(page, 'meine-charaktere-1440');
   await page.context().close();
-  page = await open('member', HALL);
+  page = await open('member', QUESTPAGE);
   h = await page.evaluate(inspectHall);
   check('Schalter: Tharok fehlt in der Halle', !JSON.stringify(h.sections).includes('Tharok') && same(h.sections['Gemeinsam in den Dungeon'], { Ragefireabgrund: [wantDungeons.Ragefireabgrund[0]] }), h.sections);
   await page.context().close();
   page = await open('member', `loot-and-order-character-edit/${seed.characters.Tharok}/`);
   check('Schalter: Formular zeigt „Nein“', await page.locator('input[name=showQuests][value="0"]').isChecked());
+  await page.context().close();
+  page = await open('member', `loot-and-order-character-edit/${seed.characters.Tharok}/`);
+  check('Schalter Bestwerte: Vorgabe an', await page.locator('input[name=showStatistics][value="1"]').isChecked());
+  await page.locator('label[for="showStatistics_no"]').click();
+  await Promise.all([page.waitForNavigation(), page.locator('#main .formSubmit input[type=submit], #main .formSubmit button[type=submit]').first().click()]);
+  check('Schalter Bestwerte: Badge in „Meine Charaktere“', await page.getByText('Nicht in den Bestwerten', { exact: true }).count() === 1);
+  await page.goto(`${BASE}/index.php?${FAME}`);
+  check('Schalter Bestwerte: nicht genannt, zählt in den Summen', !(await main()).includes('Tharok') && (await main()).includes('12.312'));
   await page.context().close();
   page = await open('admin', 'dashboard/');
   check('Administrator: Box zählt ohne Tharok', (await page.locator(`${QUESTS} li`).allInnerTexts()).some((t) => /Brachland\s+3 gemeinsame Quests$/.test(t.trim())), await page.locator(`${QUESTS} li`).allInnerTexts());
@@ -269,8 +379,8 @@ const LEVELS = '[data-box-identifier="de.pf90.lootandorder.roster.LevelUps"]';
 
   // 6) „Mehr anzeigen“ (ab 0.28.1): 5 Gebiete, 6 Charaktere je Quest, 5 von höchstens 25 Siegen
   const MORE = '.lootAndOrderMore';
-  sql('UPDATE wcf1_lootandorder_character_to_user SET hideQuests = 0');
-  page = await open('member', HALL);
+  sql('UPDATE wcf1_lootandorder_character_to_user SET hideQuests = 0; DELETE FROM wcf1_lootandorder_character_boss_kill WHERE statisticID = 900');
+  page = await open('member', QUESTPAGE);
   check('Mehr anzeigen: kein Knopf, solange nichts verdeckt ist', await page.locator(MORE).count() === 0);
   await page.context().close();
   const [halkaID, murganID] = [seed.characters.Halka, seed.characters.Murgan];
@@ -287,7 +397,7 @@ const LEVELS = '[data-box-identifier="de.pf90.lootandorder.roster.LevelUps"]';
     sql(`UPDATE wcf1_user SET styleID = ${id} WHERE username = 'HallMember'`);
     for (const width of [1440, 768, 390]) {
       const label = `Mehr anzeigen, ${style}, ${width} px`;
-      page = await open('member', HALL, width);
+      page = await open('member', QUESTPAGE, width);
       await page.waitForFunction(() => document.documentElement.dataset.lootAndOrderMore === 'true');
       const buttons = await page.locator(MORE).evaluateAll((list) => list.map((b) => [b.dataset.moreTarget.replace(/\d+$/, ''), b.textContent.trim(), b.getAttribute('aria-expanded'), b.getBoundingClientRect().height >= 24]));
       check(`${label}: Knöpfe`, same(buttons.sort(), [['bossKills', 'Mehr anzeigen (20 weitere)', 'false', true], ['shared', 'Mehr anzeigen (7 weitere Gebiete)', 'false', true], ['shared-', 'und 2 weitere', 'false', true]]), buttons);
@@ -330,15 +440,27 @@ const LEVELS = '[data-box-identifier="de.pf90.lootandorder.roster.LevelUps"]';
 
   // 7) Leere Zustände
   sql("UPDATE wcf1_lootandorder_character_activity SET questLogin = 1");
-  page = await open('member', HALL);
+  page = await open('member', QUESTPAGE);
   check('ohne gemeinsame Quests: Hinweis', /Gerade gibt es keine gemeinsame Quest/.test(await page.locator('#main').innerText()));
   await page.context().close();
   page = await open('guest', 'dashboard/');
   check('ohne gemeinsame Quests: keine Box', await page.locator(QUESTS).count() === 0);
   await page.context().close();
   sql('DELETE FROM wcf1_lootandorder_character_activity');
-  page = await open('member', HALL);
+  page = await open('member', QUESTPAGE);
   check('ohne Questdaten: Hinweis, kein Stand', /Noch keine Questdaten/.test(await page.locator('#main').innerText()) && !/Stand der Quests/.test(await page.locator('body').innerText()));
+  await page.context().close();
+
+  for (const [url, hint, table] of [[CHRONICLE, /Noch ist kein Sieg/, 'boss_kill'], [FAME, /Noch sind keine Werte/, 'statistic']]) {
+    sql(`DELETE FROM wcf1_lootandorder_character_${table}`);
+    page = await open('member', url);
+    check(`${url}: leer mit Hinweis`, hint.test(await main()));
+    await page.context().close();
+  }
+  page = await open('member', HALL);
+  check('Überblick: alles leer', /keine gemeinsame Quest.*Noch ist kein Sieg.*Noch sind keine Werte/s.test(await main()));
+  await axe(page, 'leerer Überblick', '.lootAndOrderGuildHall');
+  await shot(page, 'leer-1440');
   await page.context().close();
 
   // 8) ACP: Abschnitt „Quests im Hintergrund“

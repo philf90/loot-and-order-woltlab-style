@@ -239,6 +239,9 @@
 			<item name="wcf.lootandorder.character.showQuests"><![CDATA[Offene Quests in der Gildenhalle zeigen]]></item>
 			<item name="wcf.lootandorder.character.showQuests.description"><![CDATA[Die Gildenhalle zeigt Gildenmitgliedern, wer dieselben Quests offen hat. Ausgeschaltet zählt dieser Charakter dort nicht mit. Die Einstellung gilt, solange der Charakter mit deinem Benutzerkonto verknüpft ist.]]></item>
 			<item name="wcf.lootandorder.character.questsHidden"><![CDATA[Quests verborgen]]></item>
+			<item name="wcf.lootandorder.character.showStatistics"><![CDATA[In den Bestwerten der Ruhmeshalle nennen]]></item>
+			<item name="wcf.lootandorder.character.showStatistics.description"><![CDATA[Die Ruhmeshalle nennt Gildenmitgliedern, welcher Charakter bei einem Wert vorn liegt, zum Beispiel bei besiegten Kreaturen oder abgeschlossenen Quests. Ausgeschaltet zählt dieser Charakter nur noch ohne Namen in den Summen der Gilde.]]></item>
+			<item name="wcf.lootandorder.character.statisticsHidden"><![CDATA[Nicht in den Bestwerten]]></item>
 			<item name="wcf.lootandorder.role.tank"><![CDATA[Tank]]></item>
 			<item name="wcf.lootandorder.role.healer"><![CDATA[Heiler]]></item>
 			<item name="wcf.lootandorder.role.damage"><![CDATA[Schaden]]></item>
@@ -318,6 +321,46 @@
 			<item name="wcf.lootandorder.guildHall.noData"><![CDATA[Noch keine Questdaten. Sie erscheinen, sobald die Armory der Gildenmitglieder abgerufen wurde (im Hintergrund alle 15 Minuten).]]></item>
 			<item name="wcf.lootandorder.guildHall.empty"><![CDATA[Gerade gibt es keine gemeinsame Quest und keine offene Dungeon-Quest.]]></item>
 			<item name="wcf.lootandorder.guildHall.emptyMine"><![CDATA[Deine Charaktere haben gerade keine gemeinsame Quest und keine offene Dungeon-Quest.]]></item>
+			<item name="wcf.lootandorder.guildHall.title"><![CDATA[Gildenhalle]]></item>
+			<item name="wcf.lootandorder.guildHall.membersOnly"><![CDATA[Nur für Gildenmitglieder]]></item>
+			<item name="wcf.lootandorder.guildHall.tab.overview"><![CDATA[Überblick]]></item>
+			<item name="wcf.lootandorder.guildHall.tab.quests"><![CDATA[Quest-Gefährten]]></item>
+			<item name="wcf.lootandorder.guildHall.tab.chronicle"><![CDATA[Dungeon-Chronik]]></item>
+			<item name="wcf.lootandorder.guildHall.tab.fame"><![CDATA[Ruhmeshalle]]></item>
+			<item name="wcf.lootandorder.guildHall.overview.quests"><![CDATA[Zu den Quest-Gefährten]]></item>
+			<item name="wcf.lootandorder.guildHall.overview.chronicle"><![CDATA[Zur Chronik]]></item>
+			<item name="wcf.lootandorder.guildHall.overview.fame"><![CDATA[Zur Ruhmeshalle]]></item>
+			<item name="wcf.lootandorder.guildHall.overview.characters"><![CDATA[{#$count} {if $count == 1}Charakter{else}Charaktere{/if}]]></item>
+			<item name="wcf.lootandorder.guildHall.overview.moreAreas"><![CDATA[ und {#$count} {if $count == 1}weiteres Gebiet{else}weitere Gebiete{/if}]]></item>
+			<item name="wcf.lootandorder.guildHall.overview.wanted"><![CDATA[{#$quests} {if $quests == 1}Dungeon-Quest, die{else}Dungeon-Quests, die{/if} bisher nur ein Mitglied offen hat]]></item>
+			<item name="wcf.lootandorder.guildHall.overview.bosses"><![CDATA[{if $count == 1}Endgegner besiegt{else}verschiedene Endgegner besiegt{/if}]]></item>
+			<item name="wcf.lootandorder.guildHall.overview.newest"><![CDATA[Zuletzt neu: {$boss}]]></item>
+			<item name="wcf.lootandorder.chronicle.description"><![CDATA[Wann die Gilde welchen Endgegner zum ersten Mal besiegt hat. Gezählt werden Charaktere, die heute in der Gilde sind; ein Sieg kann vor ihrem Beitritt liegen.]]></item>
+			<item name="wcf.lootandorder.chronicle.description.until"><![CDATA[„bis“ heißt: Der erste Sieg war spätestens an diesem Tag, denn Blizzard nennt nur den Tag des letzten.]]></item>
+			<item name="wcf.lootandorder.chronicle.until"><![CDATA[bis]]></item>
+			<item name="wcf.lootandorder.chronicle.count"><![CDATA[{#$bossCount} Endgegner, {#$killCount} {if $killCount == 1}Sieg{else}Siege{/if}]]></item>
+			<item name="wcf.lootandorder.chronicle.kills"><![CDATA[{#$kills} {if $kills == 1}Sieg{else}Siege{/if}]]></item>
+			<item name="wcf.lootandorder.chronicle.others"><![CDATA[Außerdem:]]></item>
+			<item name="wcf.lootandorder.chronicle.empty"><![CDATA[Noch ist kein Sieg über einen Endgegner gespeichert. Siege erscheinen, nachdem der Charakter sich ausgeloggt hat und die Armory abgerufen wurde (im Hintergrund alle 15 Minuten).]]></item>
+			<item name="wcf.lootandorder.fame.lastUpdate"><![CDATA[Stand der Werte:]]></item>
+			<item name="wcf.lootandorder.fame.description"><![CDATA[Was alle Charaktere der Gilde zusammen geschafft haben, und wer bei einem Wert vorn liegt. Neue Werte erscheinen, nachdem der Charakter sich ausgeloggt hat, und zählen in den Monat, in dem sie ankommen. Verknüpfte Charaktere lassen sich unter „Meine Charaktere“ aus den Bestwerten nehmen.]]></item>
+			<item name="wcf.lootandorder.fame.otherMonth"><![CDATA[{$otherMonthName} ansehen]]></item>
+			<item name="wcf.lootandorder.fame.sums"><![CDATA[Gemeinsam geschafft]]></item>
+			<item name="wcf.lootandorder.fame.gain"><![CDATA[+{#$gain} {if $fameSince !== ''}seit {$fameSince}{else}im {$fameMonth}{/if}]]></item>
+			<item name="wcf.lootandorder.fame.best"><![CDATA[Bestwerte]]></item>
+			<item name="wcf.lootandorder.fame.best.value"><![CDATA[Wert]]></item>
+			<item name="wcf.lootandorder.fame.best.month"><![CDATA[{if $fameSince !== ''}Seit {$fameSince}{else}Im {$fameMonth}{/if}]]></item>
+			<item name="wcf.lootandorder.fame.best.total"><![CDATA[Insgesamt]]></item>
+			<item name="wcf.lootandorder.fame.best.none"><![CDATA[noch niemand]]></item>
+			<item name="wcf.lootandorder.fame.empty"><![CDATA[Noch sind keine Werte gespeichert. Sie erscheinen, sobald die Armory der Gildenmitglieder abgerufen wurde (im Hintergrund alle 15 Minuten).]]></item>
+			<item name="wcf.lootandorder.statistic.creatures"><![CDATA[Kreaturen besiegt]]></item>
+			<item name="wcf.lootandorder.statistic.quests"><![CDATA[Quests abgeschlossen]]></item>
+			<item name="wcf.lootandorder.statistic.dungeons"><![CDATA[Dungeons betreten]]></item>
+			<item name="wcf.lootandorder.statistic.flights"><![CDATA[Flugrouten bereist]]></item>
+			<item name="wcf.lootandorder.statistic.fish"><![CDATA[Fische geangelt]]></item>
+			<item name="wcf.lootandorder.statistic.drinks"><![CDATA[Getränke verbraucht]]></item>
+			<item name="wcf.lootandorder.statistic.potions"><![CDATA[Heiltränke verbraucht]]></item>
+			<item name="wcf.lootandorder.statistic.deaths"><![CDATA[Tode]]></item>
 			<item name="wcf.lootandorder.quests.noArea"><![CDATA[Ohne Gebiet]]></item>
 			<item name="wcf.lootandorder.quests.count"><![CDATA[{#$characters} {if $characters == 1}Charakter{else}Charaktere{/if}, {#$quests} {if $quests == 1}Quest{else}Quests{/if}]]></item>
 			<item name="wcf.lootandorder.quests.mine"><![CDATA[Du]]></item>

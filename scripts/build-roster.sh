@@ -130,6 +130,8 @@ php tests/roster/talent-tree-data-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/guild-photo-layout-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/activity-data-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/quest-companions-test.php "$STAGE/files/lib" | tail -1
+php tests/roster/dungeon-chronicle-test.php "$STAGE/files/lib" | tail -1
+php tests/roster/hall-of-fame-test.php "$STAGE/files/lib" | tail -1
 # Stil-Dateien: der StyleCompiler nimmt nur style/<name>.scss aus dem Datei-Log (StyleCompiler::getFiles, 6.2.9)
 for f in "$STAGE"/files/style/*; do
 	[[ "$(basename "$f")" =~ ^[a-zA-Z0-9.-]+\.scss$ ]] || fail "style file not compiled by WoltLab: $f"
@@ -289,6 +291,15 @@ assert sorted(treeResults) == ["error", "notConfigured", "ok", "throttled"], tre
 # ab 0.28.0: Quests ebenso
 questResults = re.findall(r"const RESULT_[A-Z_]+ = '([A-Za-z]+)'", (stage / "files/lib/system/lootandorder/QuestRefresh.class.php").read_text())
 assert sorted(questResults) == ["error", "notConfigured", "ok", "throttled"], questResults
+# ab 0.29.0: Reiter der Gildenhalle ("wcf.lootandorder.guildHall.tab.{$…}") und Werte der Ruhmeshalle ("wcf.lootandorder.statistic.{$…}")
+hallPage = (stage / "files/lib/page/AbstractLootAndOrderGuildHallPage.class.php").read_text()
+hallTabs = re.findall(r"^        '(\w+)' => LootAndOrderGuildHall\w*Page::class,$", hallPage, re.M)
+assert hallTabs == ["overview", "quests", "chronicle", "fame"], hallTabs
+activity = (stage / "files/lib/system/lootandorder/ActivityData.class.php").read_text()
+statistics = re.findall(r"^        '(\w+)' => \d+,$", activity[activity.index("const STATISTICS = ["):], re.M)
+assert len(statistics) == 8, statistics
+needed -= {"wcf.lootandorder.guildHall.tab", "wcf.lootandorder.statistic"}
+needed |= {"wcf.lootandorder.guildHall.tab." + t for t in hallTabs} | {"wcf.lootandorder.statistic." + s for s in statistics}
 ratio = re.search(r"const ASPECT_RATIO = ([\d.]+);", (stage / "files/lib/system/lootandorder/GuildPhotoLayout.class.php").read_text())
 stageRatio = re.search(r"\.lootAndOrderGuildPhoto__stage \{\s*aspect-ratio: ([\d.]+);", (stage / "files/style/lootAndOrderCharacter.scss").read_text())
 assert float(ratio.group(1)) == float(stageRatio.group(1)), (ratio, stageRatio)

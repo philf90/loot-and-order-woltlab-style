@@ -30,6 +30,8 @@
  * - lootandorder_character_activity, …_character_quest, …_character_boss_kill (ab 0.28.0): offene Quests und
  *   Dungeon-Siege je Charakter und der Login, zu dem sie gehören (CharacterActivity); Löschung mit dem Charakter und nach
  *   30 Tagen ohne Bestätigung bei Blizzard.
+ * - lootandorder_character_statistic, …_character_statistic_gain (ab 0.29.0): ausgewählte Statistikwerte je Charakter und ihr
+ *   Zuwachs je Monat (CharacterStatistics); Löschung wie bei den Quests, der Zuwachs außerdem nach dem Folgemonat.
  * - lootandorder_quest (ab 0.28.0): Quest-Katalog (Spieldaten, keine Personendaten) mit Titel, Gebiet und Typ in der
  *   Forensprache aus /data/wow/quest/{id} (QuestRefresh); Quests, die niemand mehr offen hat, entfallen nach 30 Tagen.
  *
@@ -167,6 +169,8 @@ return [
                 ->defaultValue(null),
             // ab 0.28.0: Der Besitzer blendet die offenen Quests in der Gildenhalle aus (Vorgabe sichtbar)
             DefaultFalseBooleanDatabaseTableColumn::create('hideQuests'),
+            // ab 0.29.0: Der Besitzer lässt den Charakter nicht in den Bestwerten der Ruhmeshalle nennen (Vorgabe sichtbar)
+            DefaultFalseBooleanDatabaseTableColumn::create('hideStatistics'),
         ])
         ->indices([
             DatabaseTablePrimaryIndex::create()
@@ -511,6 +515,11 @@ return [
                 ->defaultValue(0),
             NotNullInt10DatabaseTableColumn::create('bossKillTime')
                 ->defaultValue(0),
+            // ab 0.29.0: dasselbe für die Statistikwerte
+            NotNullInt10DatabaseTableColumn::create('statisticLogin')
+                ->defaultValue(0),
+            NotNullInt10DatabaseTableColumn::create('statisticTime')
+                ->defaultValue(0),
         ])
         ->indices([
             DatabaseTablePrimaryIndex::create()
@@ -567,6 +576,49 @@ return [
                 ->columns(['characterID', 'statisticID', 'quantity']),
             DatabaseTableIndex::create('time')
                 ->columns(['time']),
+        ])
+        ->foreignKeys([
+            DatabaseTableForeignKey::create()
+                ->columns(['characterID'])
+                ->referencedTable('wcf1_lootandorder_character')
+                ->referencedColumns(['characterID'])
+                ->onDelete('CASCADE'),
+        ]),
+
+    DatabaseTable::create('wcf1_lootandorder_character_statistic')
+        ->columns([
+            NotNullInt10DatabaseTableColumn::create('characterID'),
+            // Blizzard-ID (ActivityData::STATISTICS)
+            NotNullInt10DatabaseTableColumn::create('statisticID'),
+            NotNullInt10DatabaseTableColumn::create('value')
+                ->defaultValue(0),
+        ])
+        ->indices([
+            DatabaseTablePrimaryIndex::create()
+                ->columns(['characterID', 'statisticID']),
+        ])
+        ->foreignKeys([
+            DatabaseTableForeignKey::create()
+                ->columns(['characterID'])
+                ->referencedTable('wcf1_lootandorder_character')
+                ->referencedColumns(['characterID'])
+                ->onDelete('CASCADE'),
+        ]),
+
+    DatabaseTable::create('wcf1_lootandorder_character_statistic_gain')
+        ->columns([
+            NotNullInt10DatabaseTableColumn::create('characterID'),
+            // Monat als Zahl, z. B. 202701 (CharacterStatistics::month())
+            NotNullInt10DatabaseTableColumn::create('month'),
+            NotNullInt10DatabaseTableColumn::create('statisticID'),
+            NotNullInt10DatabaseTableColumn::create('gain')
+                ->defaultValue(0),
+        ])
+        ->indices([
+            DatabaseTablePrimaryIndex::create()
+                ->columns(['characterID', 'month', 'statisticID']),
+            DatabaseTableIndex::create('month')
+                ->columns(['month']),
         ])
         ->foreignKeys([
             DatabaseTableForeignKey::create()

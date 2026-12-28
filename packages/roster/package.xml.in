@@ -39,6 +39,8 @@
 		<instruction type="script">acp/update_de.pf90.lootandorder.roster_levelUpBox.php</instruction>
 		<!-- ab 0.28.0: Plätze von Gildenhalle, „Quest-Gefährten“ und „Dungeon-Siege“, einmalig -->
 		<instruction type="script">acp/update_de.pf90.lootandorder.roster_guildHall.php</instruction>
+		<!-- ab 0.29.0: Boxen der Gildenhalle auch auf ihren neuen Reitern, einmalig -->
+		<instruction type="script">acp/update_de.pf90.lootandorder.roster_guildHallTabs.php</instruction>
 		<instruction type="userMenu">userMenu.xml</instruction>
 		<instruction type="eventListener">eventListener.xml</instruction>
 		<instruction type="templateListener">templateListener.xml</instruction>
@@ -61,6 +63,8 @@
 		<instruction type="script">acp/update_de.pf90.lootandorder.roster_levelUpBox.php</instruction>
 		<!-- ab 0.28.0: Plätze von Gildenhalle, „Quest-Gefährten“ und „Dungeon-Siege“, einmalig -->
 		<instruction type="script">acp/update_de.pf90.lootandorder.roster_guildHall.php</instruction>
+		<!-- ab 0.29.0: Boxen der Gildenhalle auch auf ihren neuen Reitern, einmalig -->
+		<instruction type="script">acp/update_de.pf90.lootandorder.roster_guildHallTabs.php</instruction>
 		<instruction type="userMenu">userMenu.xml</instruction>
 		<instruction type="eventListener">eventListener.xml</instruction>
 		<instruction type="templateListener">templateListener.xml</instruction>

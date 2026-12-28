@@ -3,7 +3,7 @@
 namespace wcf\system\lootandorder;
 
 /**
- * Liest offene Quests, Quest-Angaben und Dungeon-Siege aus den Antworten der Blizzard-API (ab Roster 0.28.0,
+ * Liest offene Quests, Quest-Angaben, Dungeon-Siege und (ab 0.29.0) ausgewählte Statistikwerte aus den Antworten der Blizzard-API (ab Roster 0.28.0,
  * docs/roster-0.28.0-plan.md §3).
  *
  * Die API ist nicht dokumentiert. Passt eine Antwort nicht (anderer Charakter, Liste fehlt), ist das Ergebnis null und der
@@ -23,6 +23,21 @@ final class ActivityData
 
     /** Unterkategorie „Boss-Kills“ */
     private const CATEGORY_BOSS_KILLS = 14821;
+
+    /**
+     * Statistikwerte der Ruhmeshalle (ab 0.29.0, docs/roster-0.29.0-plan.md E5): Schlüssel der Sprachvariablen => Blizzard-ID.
+     * Von den 92 Werten der API werden nur diese gespeichert.
+     */
+    public const STATISTICS = [
+        'creatures' => 107,
+        'quests' => 98,
+        'dungeons' => 932,
+        'flights' => 349,
+        'fish' => 1518,
+        'drinks' => 346,
+        'potions' => 345,
+        'deaths' => 60,
+    ];
 
     private const NAME_LENGTH = 191;
 
@@ -116,6 +131,47 @@ final class ActivityData
         }
 
         return $kills;
+    }
+
+    /**
+     * Werte aus STATISTICS aus derselben Antwort wie bossKills(): Statistik-ID => Wert. Werte, die Blizzard nicht nennt, fehlen im
+     * Ergebnis: Ein Charakter ohne Angelausflug hat dort keinen Eintrag statt 0.
+     *
+     * @return ?array<int, int>
+     */
+    public static function statistics(?array $response, int $blizzardCharacterID): ?array
+    {
+        $categories = $response['categories'] ?? null;
+        if (!\is_array($categories) || ($response['character']['id'] ?? null) !== $blizzardCharacterID) {
+            return null;
+        }
+
+        $values = [];
+        while ($categories !== []) {
+            $category = \array_shift($categories);
+            foreach (\is_array($category['statistics'] ?? null) ? $category['statistics'] : [] as $statistic) {
+                $id = $statistic['id'] ?? null;
+                $quantity = $statistic['quantity'] ?? null;
+                if (\in_array($id, self::STATISTICS, true) && (\is_int($quantity) || \is_float($quantity)) && $quantity >= 0) {
+                    $values[$id] = (int)\min($quantity, 4294967295);
+                }
+            }
+            if (\is_array($category['sub_categories'] ?? null)) {
+                \array_push($categories, ...\array_values($category['sub_categories']));
+            }
+        }
+
+        return $values;
+    }
+
+    /**
+     * Name des Endgegners für Überschriften (ab 0.29.0). Blizzard nennt ihn im deutschen Satz „Siege über …“ im Akkusativ:
+     * „den Schemen des Erzmagiers“ wird „Schemen des Erzmagiers“, „Mutanus den Verschlinger“ wird „Mutanus der Verschlinger“.
+     * Endet das Wort nach „den“ auf „n“ (gebeugtes Adjektiv, „den Großen“), bleibt der Name, wie er ist.
+     */
+    public static function bossTitle(string $boss): string
+    {
+        return \preg_replace(['~^den (?=\p{Lu})~u', '~ den (?=\p{Lu}[\p{L}\'’-]*[^n\P{L}](?:\s|$))~u'], ['', ' der '], $boss) ?? $boss;
     }
 
     /**

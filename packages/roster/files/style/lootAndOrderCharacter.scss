@@ -326,6 +326,220 @@
 	}
 }
 
+/* Reiter, Überblick, Chronik und Ruhmeshalle (ab 0.29.0). Die Reiter selbst gestaltet der Core bzw. der Stil (.tabMenu). */
+.lootAndOrderGuildHall__tabs {
+	margin-top: 20px;
+}
+
+@include screen-md-up {
+	.lootAndOrderGuildHall--overview {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.lootAndOrderHallTile--wide {
+		grid-column: 1 / -1;
+	}
+}
+
+.lootAndOrderHallTile {
+	display: flex;
+	flex-direction: column;
+}
+
+.lootAndOrderHallTile__rows > li {
+	align-items: center;
+	border-top: 1px solid var(--wcfContentBorderInner);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 20px;
+	justify-content: space-between;
+	padding: 9px 0;
+
+	&:first-child {
+		border-top-width: 0;
+	}
+}
+
+.lootAndOrderHallTile__text > small,
+.lootAndOrderChronicle__boss > small {
+	display: block;
+}
+
+.lootAndOrderHallTile__link {
+	margin-top: auto;
+	padding-top: 14px;
+}
+
+.lootAndOrderHallNumber {
+	font-size: 30px;
+	font-weight: 600;
+	line-height: 1.1;
+}
+
+.lootAndOrderHallCharacters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 18px;
+
+	> li {
+		align-items: center;
+		display: inline-flex;
+		gap: 6px;
+		min-height: 24px;
+		min-width: 0;
+
+		&[hidden] {
+			display: none;
+		}
+	}
+
+	a {
+		line-height: 24px;
+		overflow-wrap: anywhere;
+	}
+}
+
+.lootAndOrderHallSums {
+	display: grid;
+	gap: 20px 24px;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+
+	/* Zahl über der Bezeichnung, im Quelltext steht die Bezeichnung zuerst */
+	> div {
+		display: flex;
+		flex-direction: column;
+	}
+
+	> div > .lootAndOrderHallNumber {
+		order: -1;
+	}
+
+	&__gain {
+		font-size: var(--wcfFontSizeSmall);
+	}
+
+	&--small {
+		gap: 14px 24px;
+	}
+}
+
+@include screen-sm-up {
+	.lootAndOrderHallSums:not(.lootAndOrderHallSums--small) {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+
+.lootAndOrderChronicle {
+	margin-top: 22px;
+
+	.sectionTitle + & {
+		margin-top: 0;
+	}
+}
+
+.lootAndOrderChronicle__month {
+	font-size: var(--wcfFontSizeHeadline);
+	font-weight: 600;
+	margin-bottom: 4px;
+}
+
+.lootAndOrderChronicle__entry {
+	align-items: center;
+	border-top: 1px solid var(--wcfContentBorderInner);
+	display: grid;
+	gap: 4px 20px;
+	grid-template-areas: "date boss characters kills";
+	grid-template-columns: 100px minmax(0, 1fr) minmax(0, 1.2fr) 70px;
+	padding: 10px 0;
+}
+
+.lootAndOrderChronicle__date {
+	grid-area: date;
+}
+
+.lootAndOrderChronicle__boss {
+	grid-area: boss;
+	overflow-wrap: anywhere;
+}
+
+.lootAndOrderChronicle__characters {
+	grid-area: characters;
+}
+
+.lootAndOrderChronicle__others {
+	align-items: baseline;
+	display: flex;
+	font-size: var(--wcfFontSizeSmall);
+	gap: 8px;
+}
+
+.lootAndOrderChronicle__kills {
+	grid-area: kills;
+	text-align: right;
+}
+
+.lootAndOrderBest__row {
+	align-items: center;
+	border-top: 1px solid var(--wcfContentBorderInner);
+	display: grid;
+	gap: 4px 20px;
+	grid-template-columns: minmax(0, 0.8fr) repeat(2, minmax(0, 1fr));
+	padding: 9px 0;
+
+	&:first-child {
+		border-top-width: 0;
+		padding-top: 0;
+	}
+}
+
+.lootAndOrderBest__cell {
+	align-items: center;
+	display: flex;
+	gap: 10px;
+}
+
+.lootAndOrderBest__value {
+	flex: 0 0 auto;
+}
+
+.lootAndOrderBest__label {
+	display: none;
+}
+
+@include screen-sm-down {
+	.lootAndOrderChronicle__entry {
+		grid-template-areas:
+			"date kills"
+			"boss boss"
+			"characters characters";
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	.lootAndOrderBest__row {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.lootAndOrderBest__row--head + .lootAndOrderBest__row {
+		border-top-width: 0;
+		padding-top: 0;
+	}
+
+	/* Spaltenköpfe nur für Vorleseprogramme, die Spalte steht vor jedem Wert */
+	.lootAndOrderBest__row--head {
+		clip-path: inset(50%);
+		height: 1px;
+		overflow: hidden;
+		position: absolute;
+		width: 1px;
+	}
+
+	.lootAndOrderBest__label {
+		display: inline;
+		flex: 0 0 90px;
+		font-size: var(--wcfFontSizeSmall);
+	}
+}
+
 .lootAndOrderQuests {
 	margin-top: 20px;
 

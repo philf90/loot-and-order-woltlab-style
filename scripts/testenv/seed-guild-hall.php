@@ -2,7 +2,7 @@
 // Testdaten für die Gildenhalle (Roster 0.28.0) auf einer LOKALEN Testinstanz mit installiertem Roster-Paket (Region eu):
 //   sudo -u www-data php scripts/testenv/seed-guild-hall.php /var/www/wsc <kennwort>
 // Acht erfundene Charaktere (sieben in der Gilde) mit offenen Quests aus tests/fixtures/blizzard-forever/quests-de.json und
-// Dungeon-Siegen, dazu die Benutzer `HallMember` (Gruppe „Hallentest“ mit canViewGuildHall, zwei Charaktere) und `HallUser`
+// Dungeon-Siegen und Statistikwerten (ab 0.29.0: dieser und voriger Monat), dazu die Benutzer `HallMember` (Gruppe „Hallentest“ mit canViewGuildHall, zwei Charaktere) und `HallUser`
 // (nur Standardgruppen). Gibt die IDs als JSON aus. Schreibt dauerhaft und LEERT vorher Charaktere und Quest-Katalog des
 // Roster-Pakets. Nie gegen eine Instanz mit echten Daten.
 declare(strict_types=1);
@@ -11,6 +11,8 @@ use wcf\data\user\group\UserGroup;
 use wcf\data\user\group\UserGroupAction;
 use wcf\data\user\UserAction;
 use wcf\system\lootandorder\ActivityData;
+use wcf\system\lootandorder\CharacterStatistics;
+use wcf\system\registry\RegistryHandler;
 use wcf\system\WCF;
 
 $wscDir = rtrim($argv[1] ?? '', '/');
@@ -96,9 +98,34 @@ foreach ([
     ['Ysra', 15027, 'Siege über Bazzalan (Flammenschlund)', 4, $day(2)],
     ['Vela', 1094, 'Ein anders aufgebauter Name', 2, $day(3)],
     ['Ragna', 1093, 'Siege über Edwin van Cleef (Die Todesminen)', 1, $day(0)],
+    // älter als die Box, nur für die Chronik (ab 0.29.0): zwei am selben Tag, einer später
+    ['Tharok', 900, 'Siege über Mutanus den Verschlinger (Die Höhlen des Wehklagens)', 1, $day(60)],
+    ['Zinji', 900, 'Siege über Mutanus den Verschlinger (Die Höhlen des Wehklagens)', 1, $day(60) - 60],
+    ['Vela', 900, 'Siege über Mutanus den Verschlinger (Die Höhlen des Wehklagens)', 1, $day(55)],
 ] as [$name, $statisticID, $title, $quantity, $time]) {
     $exec("INSERT INTO wcf1_lootandorder_character_boss_kill (characterID, statisticID, name, quantity, time) VALUES (?, ?, ?, ?, ?)", [$ids[$name], $statisticID, $title, $quantity, $time]);
 }
 $exec("INSERT INTO wcf1_lootandorder_character_level_up (characterID, oldLevel, newLevel, time) VALUES (?, 23, 24, ?)", [$ids['Tharok'], $day(1)]);
+
+// Statistikwerte (ab 0.29.0): Name => Schlüssel => [Wert, Zuwachs diesen Monat, Zuwachs vorigen Monat]
+$month = CharacterStatistics::month($now);
+foreach ([
+    'Tharok' => ['creatures' => [9008, 120, 0], 'quests' => [779, 9, 40], 'dungeons' => [19, 2, 0], 'flights' => [162, 0, 0], 'potions' => [35, 0, 0], 'deaths' => [16, 1, 0]],
+    'Zinji' => ['creatures' => [804, 300, 10], 'fish' => [55, 5, 0], 'potions' => [35, 4, 0], 'deaths' => [4, 0, 0]],
+    'Ysra' => ['creatures' => [2500, 0, 0], 'fish' => [19, 5, 0], 'deaths' => [47, 3, 0]],
+    // nicht mehr in der Gilde
+    'Ragna' => ['creatures' => [99999, 99999, 0]],
+] as $name => $values) {
+    foreach ($values as $key => [$value, $gain, $lastGain]) {
+        $exec("INSERT INTO wcf1_lootandorder_character_statistic (characterID, statisticID, value) VALUES (?, ?, ?)", [$ids[$name], ActivityData::STATISTICS[$key], $value]);
+        foreach ([$month => $gain, CharacterStatistics::previousMonth($month) => $lastGain] as $in => $amount) {
+            if ($amount) {
+                $exec("INSERT INTO wcf1_lootandorder_character_statistic_gain (characterID, month, statisticID, gain) VALUES (?, ?, ?, ?)", [$ids[$name], $in, ActivityData::STATISTICS[$key], $amount]);
+            }
+        }
+    }
+    $exec("UPDATE wcf1_lootandorder_character_activity SET statisticLogin = 1, statisticTime = ? WHERE characterID = ?", [$now - 600, $ids[$name]]);
+}
+RegistryHandler::getInstance()->set('de.pf90.lootandorder.roster', 'statisticsSince', (string)$day(90));
 
 echo json_encode(['characters' => $ids, 'users' => $users], JSON_THROW_ON_ERROR), "\n";

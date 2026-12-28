@@ -465,6 +465,7 @@ final class CharacterStore
                                 specializationID = IF(userID = VALUES(userID), specializationID, NULL),
                                 role = IF(userID = VALUES(userID), role, NULL),
                                 hideQuests = IF(userID = VALUES(userID), hideQuests, 0),
+                                hideStatistics = IF(userID = VALUES(userID), hideStatistics, 0),
                                 time = IF(userID = VALUES(userID), time, VALUES(time)),
                                 userID = VALUES(userID),
                                 verification = VALUES(verification),
