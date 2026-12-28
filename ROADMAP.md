@@ -165,7 +165,8 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Built and tested locally 2026-12-28 (`docs/roster-package.md` "Versionshinweise 0.31.0")
   - [x] Installed on the test instance 2026-12-28 (approved "Ja, installiere Roster 0.31.0 auf der Testinstanz"), first price refresh verified
   - [x] 0.31.1: wording fix found there, built and tested locally 2026-12-28
-  - [ ] Acceptance, release, target site
+  - [x] Accepted by the owner 2026-12-28 ("Abgenommen, PR öffnen und bei grüner CI mergen"), PR #94 with 0.31.1
+  - [ ] Release, target site
 
 - [x] Style 1.1.5: slideshow button always 12 px below the text up to 768 px (owner feedback 2026-12-27 with two iPhone screenshots)
   - [x] Build, 215 contrast pairs/0, read-only preview with the compiled CSS (12 widths, 470 checks, 0 failures; Chromium only) — **tested** (`docs/release-notes.md` 1.1.5)
