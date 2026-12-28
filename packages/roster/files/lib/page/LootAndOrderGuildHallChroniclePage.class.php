@@ -38,6 +38,7 @@ class LootAndOrderGuildHallChroniclePage extends AbstractLootAndOrderGuildHallPa
 
         WCF::getTPL()->assign([
             'chronicleMonths' => $months,
+            'newestBoss' => $this->entries[0] ?? null,
             'bossCount' => \count($this->entries),
             'killCount' => \array_sum(\array_column($this->entries, 'kills')),
             'hasInexact' => \in_array(false, \array_column($this->entries, 'exact'), true),

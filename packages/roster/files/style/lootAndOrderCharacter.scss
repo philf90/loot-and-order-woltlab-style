@@ -360,8 +360,7 @@
 	}
 }
 
-.lootAndOrderHallTile__text > small,
-.lootAndOrderChronicle__boss > small {
+.lootAndOrderHallTile__text > small {
 	display: block;
 }
 
@@ -370,9 +369,18 @@
 	padding-top: 14px;
 }
 
+/* Ab 0.29.1 wie im Entwurf vom 2026-12-27: Zahlen und Titel in der Schrift der Überschriften, Zahlen im Rot der Links.
+   Cinzel liefert der Stil „Loot & Order“; in anderen Stilen greift deren Grundschrift. */
+.lootAndOrderHallNumber,
+.lootAndOrderHallBanner__title,
+.lootAndOrderChronicle__dungeon {
+	font-family: Cinzel, var(--wcfFontFamily);
+}
+
 .lootAndOrderHallNumber {
-	font-size: 30px;
-	font-weight: 600;
+	color: var(--wcfContentLink);
+	font-size: 32px;
+	font-weight: 700;
 	line-height: 1.1;
 }
 
@@ -414,129 +422,173 @@
 		order: -1;
 	}
 
-	&__gain {
-		font-size: var(--wcfFontSizeSmall);
-	}
-
 	&--small {
 		gap: 14px 24px;
 	}
 }
 
-@include screen-sm-up {
-	.lootAndOrderHallSums:not(.lootAndOrderHallSums--small) {
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-	}
+/* Karten der Chronik und der Ruhmeshalle (ab 0.29.1): Pergament und Farben setzt der Stil über lootAndOrderArmory__panel,
+   hier statt des Metallrahmens eine schlichte Kante. */
+.lootAndOrderHall {
+	margin-top: 30px;
 }
 
-.lootAndOrderChronicle {
-	margin-top: 22px;
-
-	.sectionTitle + & {
-		margin-top: 0;
-	}
+.lootAndOrderArmory__panels.lootAndOrderHallCards {
+	gap: 14px;
+	grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
 }
 
-.lootAndOrderChronicle__month {
-	font-size: var(--wcfFontSizeHeadline);
-	font-weight: 600;
-	margin-bottom: 4px;
+.lootAndOrderArmory__panels.lootAndOrderHallCards--bosses {
+	grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
 }
 
-.lootAndOrderChronicle__entry {
+.lootAndOrderHallCards > .section.lootAndOrderArmory__panel.lootAndOrderHallCard {
+	border: 1px solid var(--wcfContentBorderInner);
+	border-image: none;
+	margin: 0;
+	padding: 16px;
+}
+
+.lootAndOrderHallCards > .section.lootAndOrderArmory__panel.lootAndOrderChronicle__entry {
+	border-bottom: 3px solid var(--wcfContentLink);
+}
+
+/* Banner mit eigenen Farben, in jedem Stil dunkel: auf der hellsten Stelle Gold 9,26 : 1, Text 12,88 : 1 */
+.lootAndOrderHallBanner {
 	align-items: center;
-	border-top: 1px solid var(--wcfContentBorderInner);
-	display: grid;
-	gap: 4px 20px;
-	grid-template-areas: "date boss characters kills";
-	grid-template-columns: 100px minmax(0, 1fr) minmax(0, 1.2fr) 70px;
-	padding: 10px 0;
+	background: #1a1716 linear-gradient(90deg, #4a1410, #1a1716);
+	border: 1px solid #e9a52b;
+	color: #f2ede4;
+	display: flex;
+	gap: 16px;
+	padding: 14px 16px;
+
+	> img {
+		flex: 0 0 auto;
+	}
+
+	> div {
+		min-width: 0;
+	}
+
+	a {
+		color: inherit;
+		text-decoration: underline;
+	}
+
+	.lootAndOrderHallCharacters {
+		margin-top: 4px;
+	}
 }
 
-.lootAndOrderChronicle__date {
-	grid-area: date;
-}
-
-.lootAndOrderChronicle__boss {
-	grid-area: boss;
+.lootAndOrderHallBanner__title {
+	color: #f5c463;
+	font-size: 20px;
+	font-weight: 600;
+	line-height: 1.25;
+	margin-bottom: 4px;
 	overflow-wrap: anywhere;
 }
 
-.lootAndOrderChronicle__characters {
-	grid-area: characters;
+.lootAndOrderChronicle {
+	margin-top: 26px;
 }
 
-.lootAndOrderChronicle__others {
-	align-items: baseline;
+.lootAndOrderChronicle__month {
+	margin-bottom: 12px;
+}
+
+.lootAndOrderChronicle__dungeon {
+	font-size: 17px;
+	font-weight: 600;
+	line-height: 1.25;
+	overflow-wrap: break-word;
+}
+
+.lootAndOrderChronicle__boss {
+	overflow-wrap: anywhere;
+}
+
+.lootAndOrderChronicle__facts {
 	display: flex;
-	font-size: var(--wcfFontSizeSmall);
-	gap: 8px;
+	flex-wrap: wrap;
+	gap: 0 12px;
+	margin-bottom: 6px;
 }
 
 .lootAndOrderChronicle__kills {
-	grid-area: kills;
-	text-align: right;
+	color: var(--wcfContentLink);
 }
 
-.lootAndOrderBest__row {
-	align-items: center;
-	border-top: 1px solid var(--wcfContentBorderInner);
-	display: grid;
-	gap: 4px 20px;
-	grid-template-columns: minmax(0, 0.8fr) repeat(2, minmax(0, 1fr));
-	padding: 9px 0;
+.lootAndOrderChronicle__others {
+	font-size: var(--wcfFontSizeSmall);
+	margin-top: 6px;
+}
 
-	&:first-child {
-		border-top-width: 0;
-		padding-top: 0;
+.lootAndOrderFame__header {
+	align-items: center;
+	display: flex;
+	gap: 14px;
+
+	> img {
+		flex: 0 0 auto;
 	}
 }
 
-.lootAndOrderBest__cell {
-	align-items: center;
+/* Zahl über der Bezeichnung, im Quelltext steht die Bezeichnung zuerst */
+.lootAndOrderFame__sum {
 	display: flex;
-	gap: 10px;
+	flex-direction: column;
+	min-width: 0;
+
+	> .lootAndOrderHallNumber {
+		order: -1;
+	}
 }
 
-.lootAndOrderBest__value {
+.lootAndOrderFame__gain,
+.lootAndOrderFame__best dt {
+	font-size: var(--wcfFontSizeSmall);
+}
+
+.lootAndOrderFame__best {
+	margin-top: 12px;
+
+	> div {
+		border-top: 1px solid var(--wcfContentBorderInner);
+		padding: 8px 0;
+
+		&:last-child {
+			padding-bottom: 0;
+		}
+	}
+
+	dd {
+		align-items: center;
+		display: flex;
+		gap: 12px;
+		justify-content: space-between;
+		min-height: 24px;
+	}
+}
+
+.lootAndOrderFame__value {
 	flex: 0 0 auto;
 }
 
-.lootAndOrderBest__label {
-	display: none;
-}
-
-@include screen-sm-down {
-	.lootAndOrderChronicle__entry {
-		grid-template-areas:
-			"date kills"
-			"boss boss"
-			"characters characters";
-		grid-template-columns: minmax(0, 1fr) auto;
+@include screen-xs {
+	/* zwei Karten nebeneinander wie im Entwurf; unter rund 330 px Fensterbreite eine */
+	.lootAndOrderArmory__panels.lootAndOrderHallCards--bosses {
+		gap: 10px;
+		grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
 	}
 
-	.lootAndOrderBest__row {
-		grid-template-columns: minmax(0, 1fr);
+	.lootAndOrderHallCards > .section.lootAndOrderArmory__panel.lootAndOrderChronicle__entry {
+		padding: 12px;
 	}
 
-	.lootAndOrderBest__row--head + .lootAndOrderBest__row {
-		border-top-width: 0;
-		padding-top: 0;
-	}
-
-	/* Spaltenköpfe nur für Vorleseprogramme, die Spalte steht vor jedem Wert */
-	.lootAndOrderBest__row--head {
-		clip-path: inset(50%);
-		height: 1px;
-		overflow: hidden;
-		position: absolute;
-		width: 1px;
-	}
-
-	.lootAndOrderBest__label {
-		display: inline;
-		flex: 0 0 90px;
-		font-size: var(--wcfFontSizeSmall);
+	.lootAndOrderChronicle__dungeon {
+		font-size: 15px;
 	}
 }
 

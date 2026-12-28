@@ -163,3 +163,5 @@ sonst zählt der Januar ab dem Tag der Installation, und das steht so auf der Se
 | Chronik: weitere Charaktere | „Außerdem: …“ statt „danach auch“ | Bei „bis“ ist nicht belegt, wer zuerst gesiegt hat |
 | – | Knopf zum vorigen Monat in der Ruhmeshalle | Er bleibt nach E7 gespeichert und wäre sonst nur am Monatsanfang zu sehen |
 | – | „bis“ auch, wenn nur ein anderer Charakter mehrere Siege im ersten Eintrag hat | Er könnte vor dem ersten belegten Tag gesiegt haben |
+| Planbilder: Zahlen rot in der Zierschrift | dunkle Grundschrift | Versehen, bei der Rückfrage des Inhabers aufgefallen, in 0.29.1 behoben |
+| Aussehen der Ideen vom 2026-12-27 (Karten, Trophäenbilder, Banner) | schlichte Tafeln | Im Plan neu gezeichnet, ohne den Inhaber darauf hinzuweisen; in 0.29.1 nachgeholt |

@@ -298,6 +298,9 @@ assert hallTabs == ["overview", "quests", "chronicle", "fame"], hallTabs
 activity = (stage / "files/lib/system/lootandorder/ActivityData.class.php").read_text()
 statistics = re.findall(r"^        '(\w+)' => \d+,$", activity[activity.index("const STATISTICS = ["):], re.M)
 assert len(statistics) == 8, statistics
+# ab 0.29.1: ein Bild je Wert (images/lootandorder/statistics/, 144 px für 72 px Anzeige)
+statisticImages = {f.name for f in (stage / "files/images/lootandorder/statistics").iterdir()}
+assert statisticImages == {f"{s}.webp" for s in statistics}, sorted(statisticImages)
 needed -= {"wcf.lootandorder.guildHall.tab", "wcf.lootandorder.statistic"}
 needed |= {"wcf.lootandorder.guildHall.tab." + t for t in hallTabs} | {"wcf.lootandorder.statistic." + s for s in statistics}
 ratio = re.search(r"const ASPECT_RATIO = ([\d.]+);", (stage / "files/lib/system/lootandorder/GuildPhotoLayout.class.php").read_text())

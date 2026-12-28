@@ -8,9 +8,9 @@
 		<packagedescription language="en"><![CDATA[Characters from World of Warcraft: Forever via the Blizzard API; linking with the Battle.net account as proof of ownership.]]></packagedescription>
 		<version>@@RO_VERSION@@</version>
 		<date>@@RO_DATE@@</date>
-		<!-- ab 0.9.0 mit Bildern (Rollen-Symbole des Inhabers aus assets/icons/roles/): LICENSE Teil 2 wie beim Avatar-Paket -->
-		<license><![CDATA[Code: MIT (LICENSE). Rollen-Symbole: alle Rechte vorbehalten, Nutzung nur für Loot & Order. World of Warcraft und Battle.net sind Marken von Blizzard Entertainment; kein Bezug zu Blizzard.]]></license>
-		<license language="en"><![CDATA[Code: MIT (LICENSE). Role icons: all rights reserved, for use by Loot & Order only. World of Warcraft and Battle.net are trademarks of Blizzard Entertainment; not affiliated with Blizzard.]]></license>
+		<!-- ab 0.9.0 mit Bildern (Rollen-Symbole des Inhabers aus assets/icons/roles/, ab 0.29.1 verkleinerte Trophäenbilder aus assets/trophies/): LICENSE Teil 2 wie beim Avatar-Paket -->
+		<license><![CDATA[Code: MIT (LICENSE). Rollen-Symbole und Trophäenbilder: alle Rechte vorbehalten, Nutzung nur für Loot & Order. World of Warcraft und Battle.net sind Marken von Blizzard Entertainment; kein Bezug zu Blizzard.]]></license>
+		<license language="en"><![CDATA[Code: MIT (LICENSE). Role icons and trophy images: all rights reserved, for use by Loot & Order only. World of Warcraft and Battle.net are trademarks of Blizzard Entertainment; not affiliated with Blizzard.]]></license>
 	</packageinformation>
 	<authorinformation>
 		<author><![CDATA[@@RO_AUTHOR@@]]></author>

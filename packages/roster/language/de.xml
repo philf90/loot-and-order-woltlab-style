@@ -339,16 +339,14 @@
 			<item name="wcf.lootandorder.chronicle.description.until"><![CDATA[„bis“ heißt: Der erste Sieg war spätestens an diesem Tag, denn Blizzard nennt nur den Tag des letzten.]]></item>
 			<item name="wcf.lootandorder.chronicle.until"><![CDATA[bis]]></item>
 			<item name="wcf.lootandorder.chronicle.count"><![CDATA[{#$bossCount} Endgegner, {#$killCount} {if $killCount == 1}Sieg{else}Siege{/if}]]></item>
+			<item name="wcf.lootandorder.chronicle.newest"><![CDATA[Neuester Erstsieg: {$boss}]]></item>
 			<item name="wcf.lootandorder.chronicle.kills"><![CDATA[{#$kills} {if $kills == 1}Sieg{else}Siege{/if}]]></item>
 			<item name="wcf.lootandorder.chronicle.others"><![CDATA[Außerdem:]]></item>
 			<item name="wcf.lootandorder.chronicle.empty"><![CDATA[Noch ist kein Sieg über einen Endgegner gespeichert. Siege erscheinen, nachdem der Charakter sich ausgeloggt hat und die Armory abgerufen wurde (im Hintergrund alle 15 Minuten).]]></item>
 			<item name="wcf.lootandorder.fame.lastUpdate"><![CDATA[Stand der Werte:]]></item>
 			<item name="wcf.lootandorder.fame.description"><![CDATA[Was alle Charaktere der Gilde zusammen geschafft haben, und wer bei einem Wert vorn liegt. Neue Werte erscheinen, nachdem der Charakter sich ausgeloggt hat, und zählen in den Monat, in dem sie ankommen. Verknüpfte Charaktere lassen sich unter „Meine Charaktere“ aus den Bestwerten nehmen.]]></item>
 			<item name="wcf.lootandorder.fame.otherMonth"><![CDATA[{$otherMonthName} ansehen]]></item>
-			<item name="wcf.lootandorder.fame.sums"><![CDATA[Gemeinsam geschafft]]></item>
 			<item name="wcf.lootandorder.fame.gain"><![CDATA[+{#$gain} {if $fameSince !== ''}seit {$fameSince}{else}im {$fameMonth}{/if}]]></item>
-			<item name="wcf.lootandorder.fame.best"><![CDATA[Bestwerte]]></item>
-			<item name="wcf.lootandorder.fame.best.value"><![CDATA[Wert]]></item>
 			<item name="wcf.lootandorder.fame.best.month"><![CDATA[{if $fameSince !== ''}Seit {$fameSince}{else}Im {$fameMonth}{/if}]]></item>
 			<item name="wcf.lootandorder.fame.best.total"><![CDATA[Insgesamt]]></item>
 			<item name="wcf.lootandorder.fame.best.none"><![CDATA[noch niemand]]></item>

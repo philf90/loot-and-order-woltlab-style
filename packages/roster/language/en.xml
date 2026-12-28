@@ -339,16 +339,14 @@
 			<item name="wcf.lootandorder.chronicle.description.until"><![CDATA[“by” means: the first kill was on this day at the latest, because Blizzard only provides the day of the last one.]]></item>
 			<item name="wcf.lootandorder.chronicle.until"><![CDATA[by]]></item>
 			<item name="wcf.lootandorder.chronicle.count"><![CDATA[{#$bossCount} {if $bossCount == 1}boss{else}bosses{/if}, {#$killCount} {if $killCount == 1}kill{else}kills{/if}]]></item>
+			<item name="wcf.lootandorder.chronicle.newest"><![CDATA[Latest first kill: {$boss}]]></item>
 			<item name="wcf.lootandorder.chronicle.kills"><![CDATA[{#$kills} {if $kills == 1}kill{else}kills{/if}]]></item>
 			<item name="wcf.lootandorder.chronicle.others"><![CDATA[Also:]]></item>
 			<item name="wcf.lootandorder.chronicle.empty"><![CDATA[No boss kill has been stored yet. Kills appear after the character has logged out and the armory has been fetched (in the background every 15 minutes).]]></item>
 			<item name="wcf.lootandorder.fame.lastUpdate"><![CDATA[Values as of:]]></item>
 			<item name="wcf.lootandorder.fame.description"><![CDATA[What all characters of the guild have achieved together, and who leads for a value. New values appear after the character has logged out and count towards the month in which they arrive. Linked characters can be removed from the best values under “My Characters”.]]></item>
 			<item name="wcf.lootandorder.fame.otherMonth"><![CDATA[View {$otherMonthName}]]></item>
-			<item name="wcf.lootandorder.fame.sums"><![CDATA[Achieved together]]></item>
 			<item name="wcf.lootandorder.fame.gain"><![CDATA[+{#$gain} {if $fameSince !== ''}since {$fameSince}{else}in {$fameMonth}{/if}]]></item>
-			<item name="wcf.lootandorder.fame.best"><![CDATA[Best values]]></item>
-			<item name="wcf.lootandorder.fame.best.value"><![CDATA[Value]]></item>
 			<item name="wcf.lootandorder.fame.best.month"><![CDATA[{if $fameSince !== ''}Since {$fameSince}{else}In {$fameMonth}{/if}]]></item>
 			<item name="wcf.lootandorder.fame.best.total"><![CDATA[Overall]]></item>
 			<item name="wcf.lootandorder.fame.best.none"><![CDATA[nobody yet]]></item>

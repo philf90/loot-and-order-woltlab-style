@@ -145,6 +145,7 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
 - [ ] Roster 0.29.0: Gildenhalle with tabs and overview, dungeon chronicle, hall of fame — plan approved 2026-12-28 ("Plan freigegeben mit deinen Empfehlungen, baue Roster 0.29.0", `docs/roster-0.29.0-plan.md`)
   - [x] Built and tested locally 2026-12-28 (`docs/roster-package.md` "Versionshinweise 0.29.0")
   - [x] Installed on the test instance 2026-12-28
+  - [x] 0.29.1 built and tested locally 2026-12-28: look of the first drafts (cards, trophy images, banner), after the owner asked about the difference
   - [ ] Acceptance, release, privacy policy sentence, target site: each with its own approval
 
 - [x] Style 1.1.5: slideshow button always 12 px below the text up to 768 px (owner feedback 2026-12-27 with two iPhone screenshots)

@@ -38,7 +38,7 @@ async function axe(page, label, selector) {
 // und ohne Trennlinien (auf ihnen steht kein Text)
 async function contrast(page, label, selector) {
   const element = page.locator(selector).first();
-  const colors = await element.evaluate((root) => [...root.querySelectorAll('p, a:not(.button), small, strong, span:not(.badge), h3, dt, dd, time')]
+  const colors = await element.evaluate((root) => [...root.querySelectorAll('p, a:not(.button), small, strong, span:not(.badge), h2:not(.sectionTitle), h3, dt, dd, time')]
     .filter((el) => el.checkVisibility() && !el.closest('.boxTitle, .button, .badge') && [...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim()))
     .map((el) => getComputedStyle(el).color));
   const style = await page.addStyleTag({ content: `${selector} * { border-color: transparent !important; color: transparent !important; } ${selector} :is(img, .button, .badge, .boxTitle) { visibility: hidden !important; }` });
@@ -67,9 +67,9 @@ async function contrast(page, label, selector) {
 const inspectHall = () => {
   const text = (el) => el.innerText.replace(/\s+/g, ' ').trim();
   const width = document.documentElement.clientWidth;
-  const panels = [...document.querySelectorAll('.lootAndOrderGuildHall > .lootAndOrderArmory__panel')];
+  const panels = [...document.querySelectorAll('.lootAndOrderGuildHall > .lootAndOrderArmory__panel, .lootAndOrderHallCard')];
   return {
-    sections: Object.fromEntries(panels.map((panel) => [text(panel.querySelector('h2')), Object.fromEntries(
+    sections: Object.fromEntries(panels.map((panel) => [text(panel.querySelector('h2, h3')), Object.fromEntries(
       [...panel.querySelectorAll('.lootAndOrderQuests')].map((area) => [text(area.querySelector('h3')), [...area.querySelectorAll('.lootAndOrderQuests__quest')]
         .map((q) => [text(q.querySelector('.lootAndOrderQuests__title')), ...[...q.querySelectorAll('.lootAndOrderQuests__characters li')].map(text)])]),
     )])),
@@ -77,7 +77,7 @@ const inspectHall = () => {
     parchment: panels.filter((el) => getComputedStyle(el).backgroundImage.includes('parchment-light.webp')).length,
     widths: new Set(panels.map((el) => Math.round(el.getBoundingClientRect().width))).size,
     scroll: document.documentElement.scrollWidth > width,
-    outside: [...document.querySelectorAll('.lootAndOrderGuildHall *, .lootAndOrderGuildHall__intro *, .lootAndOrderLevelUps *')]
+    outside: [...document.querySelectorAll('.lootAndOrderGuildHall *, .lootAndOrderHall *, .lootAndOrderGuildHall__intro *, .lootAndOrderLevelUps *')]
       .filter((el) => el.checkVisibility() && el.getBoundingClientRect().right > width + 0.5).map((el) => el.className),
     // Ziele nach WCAG 2.2 (2.5.8): mindestens 24 px hoch
     small: [...document.querySelectorAll('.lootAndOrderQuests__characters a')].filter((a) => a.closest('li').getBoundingClientRect().height < 24).length,
@@ -290,35 +290,37 @@ const LEVELS = '[data-box-identifier="de.pf90.lootandorder.roster.LevelUps"]';
   page = await open('member', CHRONICLE);
   const entries = (await page.locator('.lootAndOrderChronicle__entry').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
   check('Chronik: Einträge, neueste zuerst', entries.length === 3
-    && entries[0] === `bis ${dayMonth(2)} Bazzalan Flammenschlund Ysra Nachtfunke Außerdem: Tharok Aschenfaust 5 Siege`
-    && entries[1] === `bis ${dayMonth(3)} Ein anders aufgebauter Name Vela Windschnitt 2 Siege`
-    && entries[2] === `${dayMonth(60)} Mutanus der Verschlinger Die Höhlen des Wehklagens Tharok Aschenfaust Zinji Knochenlied Außerdem: Vela Windschnitt 3 Siege`, entries);
-  check('Chronik: Überschrift, Monate, Erklärung', await flat(page.locator('.lootAndOrderArmory__panel h2')) === '3 Endgegner, 10 Siege'
+    && entries[0] === `Flammenschlund Bazzalan 5 Siege bis ${dayMonth(2)} Ysra Nachtfunke Außerdem: Tharok Aschenfaust`
+    && entries[1] === `Ein anders aufgebauter Name 2 Siege bis ${dayMonth(3)} Vela Windschnitt`
+    && entries[2] === `Die Höhlen des Wehklagens Mutanus der Verschlinger 3 Siege ${dayMonth(60)} Tharok Aschenfaust Zinji Knochenlied Außerdem: Vela Windschnitt`, entries);
+  const banner = await flat(page.locator('.lootAndOrderHallBanner'));
+  check('Chronik: Banner mit dem neuesten Erstsieg', banner === `Neuester Erstsieg: Bazzalan Flammenschlund, bis ${dayMonth(2)} Ysra Nachtfunke`, banner);
+  check('Chronik: Anzahl, Monate, Erklärung', (await page.locator('.contentHeaderDescription').innerText()).trim() === '3 Endgegner, 10 Siege'
     && (await page.locator('.lootAndOrderChronicle__month').allInnerTexts()).at(-1) === date(60, { month: 'long', year: 'numeric' }) && /spätestens an diesem Tag/.test(await main()));
   await page.context().close();
 
   page = await open('member', FAME);
-  const sums = Object.fromEntries(await page.locator('.lootAndOrderHallSums > div').evaluateAll((list) => list.map((el) => [el.querySelector('dt').textContent, [...el.querySelectorAll('dd')].map((d) => d.textContent.trim())])));
+  const sums = Object.fromEntries(await page.locator('.lootAndOrderFame').evaluateAll((list) => list.map((el) => [el.querySelector('h2').textContent, [...el.querySelectorAll('.lootAndOrderFame__sum p')].map((d) => d.textContent.trim())])));
   const monthName = date(0, { month: 'long' });
   check('Ruhmeshalle: Summen', same(sums, {
     'Kreaturen besiegt': ['12.312', `+420 im ${monthName}`], 'Quests abgeschlossen': ['779', `+9 im ${monthName}`], 'Dungeons betreten': ['19', `+2 im ${monthName}`],
     'Flugrouten bereist': ['162', `+0 im ${monthName}`], 'Fische geangelt': ['74', `+10 im ${monthName}`], 'Getränke verbraucht': ['0', `+0 im ${monthName}`],
     'Heiltränke verbraucht': ['70', `+4 im ${monthName}`], Tode: ['67', `+4 im ${monthName}`],
   }), sums);
-  const bestRows = () => page.locator('.lootAndOrderBest__row:not(.lootAndOrderBest__row--head)').evaluateAll((list) => list.map((row) => [row.querySelector('[role=rowheader]').textContent,
-    ...[...row.querySelectorAll('[role=cell]')].map((cell) => [...cell.querySelectorAll('a')].map((a) => a.textContent.split(' ')[0]).concat(cell.querySelector('.lootAndOrderBest__value')?.textContent ?? '–').join(' '))]));
+  const bestRows = () => page.locator('.lootAndOrderFame:has(.lootAndOrderFame__best)').evaluateAll((list) => list.map((card) => [card.querySelector('h2').textContent,
+    ...[...card.querySelectorAll('.lootAndOrderFame__best dd')].map((cell) => [...cell.querySelectorAll('a')].map((a) => a.textContent.split(' ')[0]).concat(cell.querySelector('.lootAndOrderFame__value')?.textContent ?? '–').join(' '))]));
   const best = await bestRows();
   check('Ruhmeshalle: Bestwerte, Gleichstand, Tode fehlen', same(best, [['Kreaturen besiegt', 'Zinji 300', 'Tharok 9.008'], ['Quests abgeschlossen', 'Tharok 9', 'Tharok 779'], ['Dungeons betreten', 'Tharok 2', 'Tharok 19'],
     ['Flugrouten bereist', '–', 'Tharok 162'], ['Fische geangelt', 'Ysra Zinji 5', 'Zinji 55'], ['Heiltränke verbraucht', 'Zinji 4', 'Tharok Zinji 35']]), best);
   check('Ruhmeshalle: Stand', /Stand der Werte:/.test(await page.locator('.contentHeaderDescription').innerText()));
   const other = page.locator('.lootAndOrderGuildHall__intro a.button');
   await Promise.all([page.waitForNavigation(), other.click()]);
-  check('Ruhmeshalle: voriger Monat', /^\+10 im /.test(await page.locator('.lootAndOrderHallSums__gain').nth(0).innerText()) && (await bestRows())[1][1] === 'Tharok 40', await bestRows());
+  check('Ruhmeshalle: voriger Monat', /^\+10 im /.test(await page.locator('.lootAndOrderFame__gain').nth(0).innerText()) && (await bestRows())[1][1] === 'Tharok 40', await bestRows());
   await Promise.all([page.waitForNavigation(), other.click()]);
-  check('Ruhmeshalle: zurück', (await page.locator('.lootAndOrderHallSums__gain').nth(0).innerText()).startsWith('+420'));
+  check('Ruhmeshalle: zurück', (await page.locator('.lootAndOrderFame__gain').nth(0).innerText()).startsWith('+420'));
   sql(`UPDATE wcf1_registry SET fieldValue = '${now}' WHERE field = 'statisticsSince'`);
   await page.goto(`${BASE}/index.php?${FAME}`);
-  check('Ruhmeshalle: „seit“ im ersten Monat', (await page.locator('.lootAndOrderHallSums__gain').nth(0).innerText()) === `+420 seit ${date(0, { day: 'numeric', month: 'long' })}`, await page.locator('.lootAndOrderHallSums__gain').nth(0).innerText());
+  check('Ruhmeshalle: „seit“ im ersten Monat', (await page.locator('.lootAndOrderFame__gain').nth(0).innerText()) === `+420 seit ${date(0, { day: 'numeric', month: 'long' })}`, await page.locator('.lootAndOrderFame__gain').nth(0).innerText());
   sql(`UPDATE wcf1_registry SET fieldValue = '${now - 90 * 86400}' WHERE field = 'statisticsSince'`);
   await page.context().close();
 
@@ -329,19 +331,27 @@ const LEVELS = '[data-box-identifier="de.pf90.lootandorder.roster.LevelUps"]';
       const tab = await open('member', url, width);
       const r = await tab.evaluate(inspectHall);
       check(`${label}: passt`, !r.scroll && r.outside.length === 0, [r.scroll, r.outside]);
-      check(`${label}: Pergament nur im Stil „Loot & Order“`, r.parchment === (style === 'Core' ? 0 : { Überblick: 3, 'Dungeon-Chronik': 1, Ruhmeshalle: 2 }[name]), r.parchment);
+      check(`${label}: Pergament nur im Stil „Loot & Order“`, r.parchment === (style === 'Core' ? 0 : { Überblick: 3, 'Dungeon-Chronik': 3, Ruhmeshalle: 8 }[name]), r.parchment);
       check(`${label}: aktiver Reiter sichtbar, Links ≥ 24 px`, await tab.evaluate(() => {
         const a = document.querySelector('.lootAndOrderGuildHall__tabs .active').getBoundingClientRect();
         return a.left >= 0 && a.right <= innerWidth + 0.5 && [...document.querySelectorAll('.lootAndOrderHallCharacters a')].every((el) => el.closest('li').getBoundingClientRect().height >= 24);
       }));
-      if (url !== CHRONICLE) {
-        const columns = await tab.locator('.lootAndOrderHallSums').evaluate((el) => new Set([...el.children].map((c) => Math.round(c.getBoundingClientRect().left))).size);
-        check(`${label}: Summen nebeneinander`, columns === (url === FAME && width > 390 ? 4 : 2), columns);
-        check(`${label}: Zahlen in einer Zeile`, await tab.locator('.lootAndOrderHallNumber, .lootAndOrderBest__value').evaluateAll((list) => list.every((el) => el.getBoundingClientRect().height < parseFloat(getComputedStyle(el).fontSize) * 1.9)));
-      }
-      await axe(tab, label, '.lootAndOrderGuildHall');
+      const area = url === HALL ? '.lootAndOrderGuildHall' : '.lootAndOrderHall';
+      const columns = await tab.locator(url === HALL ? '.lootAndOrderHallSums' : '.lootAndOrderHallCards').last()
+        .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+      check(`${label}: Spalten`, columns === { Überblick: { 390: 2, 768: 2, 1024: 2, 1440: 2 }, 'Dungeon-Chronik': { 390: 2, 768: 3, 1024: 4, 1440: 5 }, Ruhmeshalle: { 390: 1, 768: 2, 1024: 3, 1440: 4 } }[name][width], columns);
+      check(`${label}: Zahlen in einer Zeile`, await tab.locator('.lootAndOrderHallNumber, .lootAndOrderFame__value, .lootAndOrderChronicle__kills')
+        .evaluateAll((list) => list.length > 0 && list.every((el) => el.getBoundingClientRect().height < parseFloat(getComputedStyle(el).fontSize) * 1.9)));
+      // Zierschrift und Rot der Zahlen wie im Entwurf nur im Stil „Loot & Order“ (ab 0.29.1)
+      const title = await tab.locator(url === CHRONICLE ? '.lootAndOrderChronicle__dungeon' : '.lootAndOrderHallNumber').first()
+        .evaluate((el) => [getComputedStyle(el).fontFamily.startsWith('Cinzel'), document.fonts.check('700 32px Cinzel') && [...document.fonts].some((f) => /Cinzel/.test(f.family) && f.status === 'loaded'), getComputedStyle(el).color]);
+      check(`${label}: Zierschrift`, title[0] && title[1] === (style !== 'Core') && (style === 'Core' || url === CHRONICLE || title[2] === 'rgb(122, 17, 13)'), title);
+      const broken = await tab.locator(`${area} img`).evaluateAll((list) => list.filter((i) => i.complete && i.naturalWidth === 0).map((i) => i.src));
+      check(`${label}: Bilder`, broken.length === 0 && await tab.locator('img[src*="lootandorder/statistics/"]').count() === { Überblick: 0, 'Dungeon-Chronik': 1, Ruhmeshalle: 8 }[name], broken);
+      await axe(tab, label, area);
       await axe(tab, `${label} Reiter`, '.lootAndOrderGuildHall__tabs');
-      if (style !== 'Core') await contrast(tab, label, '.lootAndOrderGuildHall > .lootAndOrderArmory__panel');
+      if (style !== 'Core') await contrast(tab, label, url === HALL ? '.lootAndOrderGuildHall > .lootAndOrderArmory__panel' : '.lootAndOrderHallCard');
+      if (url === CHRONICLE) await contrast(tab, `${label} Banner`, '.lootAndOrderHallBanner');
       await shot(tab, `${url.replace(/loot-and-order-|\//g, '')}-${style === 'Core' ? 'core' : 'lo'}-${width}`);
       await tab.context().close();
     })));
