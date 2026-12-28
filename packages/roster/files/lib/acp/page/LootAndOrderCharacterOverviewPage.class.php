@@ -18,6 +18,7 @@ use wcf\system\lootandorder\GuildMemberGroupSync;
 use wcf\system\lootandorder\GuildRankNames;
 use wcf\system\lootandorder\GuildRosterSync;
 use wcf\system\lootandorder\login\LoginResponseReport;
+use wcf\system\lootandorder\MarketItemNames;
 use wcf\system\lootandorder\MarketRefresh;
 use wcf\system\lootandorder\ProfileRefresh;
 use wcf\system\lootandorder\ResponseShape;
@@ -234,6 +235,7 @@ final class LootAndOrderCharacterOverviewPage extends AbstractPage
             // ab 0.30.0
             'marketRefresh' => MarketRefresh::getStatus(),
             'marketHouseID' => MarketRefresh::getHouseID(),
+            'marketItemCounts' => MarketItemNames::getCounts(),
             'marketIconBatch' => MarketRefresh::ICON_BATCH_SIZE,
             'rulesetStatus' => RulesetStatus::getStatus(),
             'rulesetID' => RulesetStatus::getRulesetID(),

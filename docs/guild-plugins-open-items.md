@@ -25,6 +25,7 @@ nicht geprüft oder nicht entschieden.
 | O12 | Gildenhalle mit Quest-Gefährten, Dungeon-Siege speichern (Forever-API) | – | Plan freigegeben 2026-12-27 (`docs/roster-0.28.0-plan.md`, E1–E7 wie empfohlen); Roster 0.28.1 seit 2026-12-28 auf der Zielseite | – |
 | O13 | Gildenhalle mit Reitern, Überblick, Dungeon-Chronik und Ruhmeshalle | – | Plan freigegeben 2026-12-28 (`docs/roster-0.29.0-plan.md`, E1–E8 wie empfohlen); Roster 0.29.1 abgenommen, veröffentlicht (PR #88), Datenschutzsatz und Zielseite am selben Tag | Zuwachs mit echten Daten nach dem nächsten Login; Seiten mit einem reinen Mitgliedskonto auf einer echten Instanz |
 | O14 | Werkbank mit Auktionspreisen, Boxen „Marktpreise“ und „Spielstatus“ | – | Plan freigegeben 2026-12-28, Auktionshaus 114 im Spiel bestätigt; Roster 0.30.0 und Stil 1.1.9 gebaut, lokal getestet und auf der Testinstanz installiert (`docs/roster-0.30.0-plan.md` §9), abgenommen, veröffentlicht (PR #92) und auf der Zielseite installiert 2026-12-28 | erledigt |
+| O15 | Werkbank: Suche im ganzen Auktionshaus, Preishinweis über der Liste | – | freigegeben 2026-12-28 („Ja“); Roster 0.31.0 gebaut und lokal getestet (`docs/roster-0.31.0-plan.md`) | Testinstanz, Abnahme, Veröffentlichung, Zielseite |
 
 ## O1 Raid-Anmeldung mit Rolle im Kalender
 

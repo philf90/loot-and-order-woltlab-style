@@ -731,6 +731,76 @@
 	margin-top: 10px;
 }
 
+/* ab 0.31.0: Suche über das ganze Auktionshaus */
+.lootAndOrderWorkbench__search {
+	display: flex;
+	gap: 10px;
+	margin-bottom: 20px;
+
+	> input {
+		flex: 1 1 auto;
+		max-width: 520px;
+		min-width: 0;
+	}
+
+	> .button {
+		flex: 0 0 auto;
+	}
+}
+
+/* Ansichten, dann der Hinweis zu den Preisen über der Liste (bis 0.30.0 darunter, wo ihn niemand fand) */
+.lootAndOrderWorkbench__hint {
+	margin-bottom: 14px;
+
+	> * + * {
+		margin-top: 6px;
+	}
+
+	strong {
+		font-weight: 600;
+	}
+
+	summary {
+		color: var(--wcfContentLink);
+		cursor: pointer;
+		min-height: 24px;
+		width: fit-content;
+	}
+
+	summary:hover {
+		color: var(--wcfContentLinkActive);
+	}
+
+	ul {
+		list-style: disc;
+		margin-top: 6px;
+		padding-left: 20px;
+	}
+
+	li + li {
+		margin-top: 4px;
+	}
+}
+
+/* Core-Stil auf schmalen Geräten: die Tabelle lässt sich schieben, ohne Mindestbreite zerfielen die Namen in Silben */
+.lootAndOrderWorkbench .lootAndOrderRecipe__itemText {
+	min-width: 120px;
+}
+
+.lootAndOrderMarketItem__variants,
+.lootAndOrderMarketItem__use {
+	display: block;
+}
+
+.lootAndOrderMarketItem__variants {
+	color: var(--wcfContentDimmedText);
+	font-size: var(--wcfFontSizeSmall);
+}
+
+.lootAndOrderRecipe__knownBy + .lootAndOrderMarketItem__use {
+	margin-top: 4px;
+}
+
 .lootAndOrderWorkbench__views {
 	margin-bottom: 18px;
 
@@ -741,11 +811,12 @@
 	}
 }
 
-/* Ab 769 px steht der Filterknopf des Core in der Zeile der Ansichten. Gesetzte Filter umbrechen neben ihnen. */
+/* Ab 769 px steht der Filterknopf des Core neben dem Hinweis („Auktionshaus“ hat keinen). Gesetzte Filter umbrechen dort oder rutschen darunter. */
 @include screen-md-up {
-	.lootAndOrderWorkbench__views {
+	.lootAndOrderWorkbench__hint {
 		float: left;
 		margin-right: 20px;
+		max-width: calc(100% - 130px);
 	}
 
 	.lootAndOrderWorkbench .gridView__filterBar {
@@ -755,19 +826,14 @@
 		padding-bottom: 0;
 	}
 
-	.lootAndOrderWorkbench .gridView__filterBar ~ * {
+	.lootAndOrderWorkbench .gridView > :not(.gridView__filterBar) {
 		clear: left;
 	}
 }
 
 .lootAndOrderWorkbench__notes {
-	color: var(--wcfContentDimmedText);
 	font-size: var(--wcfFontSizeSmall);
 	margin-top: 14px;
-
-	> p + p {
-		margin-top: 6px;
-	}
 }
 
 .lootAndOrderWorkbench .lootAndOrderRecipe__knownBy > li {

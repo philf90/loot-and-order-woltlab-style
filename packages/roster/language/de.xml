@@ -180,9 +180,11 @@
 			<item name="wcf.acp.lootandorder.questRefresh.counts"><![CDATA[{#$checked} {if $checked == 1}Quest{else}Quests{/if} abgefragt: {#$updated} gespeichert, {#$notFound} nicht gefunden]]></item>
 			<item name="wcf.acp.lootandorder.questRefresh.backlogValue"><![CDATA[{#$loaded} von {#$total} offenen Quests mit Angaben in der Forensprache]]></item>
 			<item name="wcf.acp.lootandorder.marketRefresh"><![CDATA[Auktionshaus und Spielstatus]]></item>
-			<item name="wcf.acp.lootandorder.marketRefresh.description"><![CDATA[Alle 15 Minuten wird bei Blizzard nach neuen Angeboten gefragt; Blizzard erneuert sie etwa stündlich. Nur dann werden sie geladen und die Preise für Werkbank und Box „Marktpreise“ neu berechnet. Danach folgen bis zu {#$iconBatch} fehlende oder ablaufende Symbole. Nach einem Fehler bleibt der letzte vollständige Stand.]]></item>
+			<item name="wcf.acp.lootandorder.marketRefresh.description"><![CDATA[Alle 15 Minuten wird bei Blizzard nach neuen Angeboten gefragt; Blizzard erneuert sie etwa stündlich. Nur dann werden sie geladen und die Preise für Werkbank und Box „Marktpreise“ neu berechnet. Danach folgen fehlende Namen für die Suche der Werkbank und bis zu {#$iconBatch} fehlende oder ablaufende Symbole. Nach einem Fehler bleibt der letzte vollständige Stand.]]></item>
 			<item name="wcf.acp.lootandorder.marketRefresh.house"><![CDATA[Auktionshaus]]></item>
 			<item name="wcf.acp.lootandorder.marketRefresh.auctions"><![CDATA[{#$auctions} {if $auctions == 1}Angebot{else}Angebote{/if} gelesen]]></item>
+			<item name="wcf.acp.lootandorder.marketRefresh.items"><![CDATA[Angebotene Gegenstände]]></item>
+			<item name="wcf.acp.lootandorder.marketRefresh.items.value"><![CDATA[{#$itemCounts[listed]}, davon {#$itemCounts[named]} mit Namen{if $itemCounts[pending]}, {#$itemCounts[pending]} noch nicht gesucht{/if}]]></item>
 			<item name="wcf.acp.lootandorder.rulesetStatus"><![CDATA[Spielstatus]]></item>
 			<item name="wcf.acp.lootandorder.armoryRefresh.backlogValue"><![CDATA[{#$due} {if $due == 1}Charakter{else}Charaktere{/if} ohne Armory-Daten oder mit Daten älter als {#$refreshMinutes} Minuten]]></item>
 		</category>
@@ -375,9 +377,27 @@
 			<item name="wcf.lootandorder.workbench.link"><![CDATA[Zur Werkbank]]></item>
 			<item name="wcf.lootandorder.workbench.recipes"><![CDATA[Alle Rezepte im Verzeichnis]]></item>
 			<item name="wcf.lootandorder.workbench.noData"><![CDATA[Noch keine Preise. Sie erscheinen nach dem ersten Abruf des Auktionshauses (im Hintergrund alle 15 Minuten).]]></item>
-			<item name="wcf.lootandorder.workbench.notes.worthwhile"><![CDATA[Gezeigt werden Rezepte, deren günstigstes Angebot über den Materialkosten liegt und von denen mindestens {#$minOffers} Stücke angeboten werden. Material zählt mit den günstigsten Stücken in der benötigten Menge. Angebotspreise ohne Gebühren; ein Angebot ist kein Verkauf.]]></item>
-			<item name="wcf.lootandorder.workbench.notes.all"><![CDATA[Material zählt mit den günstigsten Stücken in der benötigten Menge. Ein Strich bedeutet: nicht genug Material oder kein Angebot im Auktionshaus. Verzauberungen haben nur Materialkosten. Angebotspreise ohne Gebühren; ein Angebot ist kein Verkauf.]]></item>
-			<item name="wcf.lootandorder.workbench.notes.material"><![CDATA[Was die Rezepte der Gilde brauchen. Preise je Stück, ohne Gebühren. Manches davon verkaufen auch Händler im Spiel; diese Preise liefert Blizzard nicht.]]></item>
+			<item name="wcf.lootandorder.workbench.view.auctions"><![CDATA[Auktionshaus]]></item>
+			<item name="wcf.lootandorder.workbench.guild"><![CDATA[In der Gilde]]></item>
+			<item name="wcf.lootandorder.workbench.search"><![CDATA[Im Auktionshaus suchen]]></item>
+			<item name="wcf.lootandorder.workbench.search.submit"><![CDATA[Suchen]]></item>
+			<item name="wcf.lootandorder.workbench.materialFor"><![CDATA[Material für {#$count} {if $count == 1}Rezept{else}Rezepte{/if}]]></item>
+			<item name="wcf.lootandorder.workbench.priceFrom"><![CDATA[ab {unsafe:$price}]]></item>
+			<item name="wcf.lootandorder.workbench.variants"><![CDATA[Varianten ab {unsafe:$price} ({#$quantity} Stück)]]></item>
+			<item name="wcf.lootandorder.workbench.hits"><![CDATA[{if $count == 0}Kein Gegenstand mit „{$itemSearch}“ wird gerade angeboten.{else}{#$count} Treffer für „{$itemSearch}“.{/if}]]></item>
+			<item name="wcf.lootandorder.workbench.pending"><![CDATA[Die Suche ist noch unvollständig: Für {#$itemCounts[pending]} {if $itemCounts[pending] == 1}angebotenen Gegenstand fehlt{else}angebotene Gegenstände fehlen{/if} noch der Name. Er wird im Hintergrund geladen.]]></item>
+			<item name="wcf.lootandorder.workbench.hint.worthwhile"><![CDATA[Rezepte, deren günstigstes Angebot über dem Material liegt, ab {#$minOffers} angebotenen Stücken. Preise ohne Gebühren.]]></item>
+			<item name="wcf.lootandorder.workbench.hint.all"><![CDATA[Günstigstes Angebot und Material für alle Rezepte der Gilde. Preise ohne Gebühren.]]></item>
+			<item name="wcf.lootandorder.workbench.hint.material"><![CDATA[Was die Rezepte der Gilde brauchen: günstigstes Angebot je Stück, ohne Gebühren.]]></item>
+			<item name="wcf.lootandorder.workbench.hint.auctions"><![CDATA[Günstigstes Angebot je Stück, ohne Gebühren.]]></item>
+			<item name="wcf.lootandorder.workbench.explain"><![CDATA[So sind die Preise zu lesen]]></item>
+			<item name="wcf.lootandorder.workbench.explain.recipes"><![CDATA[„Material“ sind die günstigsten Stücke in der Menge, die das Rezept braucht. „Marktpreis“ ist das günstigste Angebot für alles, was das Rezept herstellt. „Differenz“ ist Marktpreis minus Material.]]></item>
+			<item name="wcf.lootandorder.workbench.explain.missing"><![CDATA[Ein Strich bedeutet: nicht genug Material oder kein Angebot. Verzauberungen haben nur Materialkosten.]]></item>
+			<item name="wcf.lootandorder.workbench.explain.offer"><![CDATA[Ein Angebot ist kein Verkauf: Der Preis zeigt, was verlangt wird, nicht was bezahlt wurde.]]></item>
+			<item name="wcf.lootandorder.workbench.explain.time"><![CDATA[Blizzard erneuert die Daten etwa stündlich. Im Spiel kann der Preis inzwischen ein anderer sein.]]></item>
+			<item name="wcf.lootandorder.workbench.explain.variants"><![CDATA[„ab“ und „Varianten“ stehen bei Stücken mit zusätzlichen Merkmalen, zum Beispiel zufälligen Werten. Diese Stücke können sich unterscheiden.]]></item>
+			<item name="wcf.lootandorder.workbench.explain.names"><![CDATA[Namen, die Blizzard für WoW Forever nicht nennt, stammen aus WoW Classic und können leicht abweichen.{if $itemCounts[unnamed]} {#$itemCounts[unnamed]} {if $itemCounts[unnamed] == 1}angebotener Gegenstand ohne Namen fehlt{else}angebotene Gegenstände ohne Namen fehlen{/if} hier.{/if}]]></item>
+			<item name="wcf.lootandorder.workbench.explain.vendors"><![CDATA[Manches verkaufen auch Händler im Spiel. Diese Preise liefert Blizzard nicht.]]></item>
 			<item name="wcf.lootandorder.coin.gold"><![CDATA[G]]></item>
 			<item name="wcf.lootandorder.coin.silver"><![CDATA[S]]></item>
 			<item name="wcf.lootandorder.coin.copper"><![CDATA[K]]></item>

@@ -35,7 +35,8 @@
  * - lootandorder_quest (ab 0.28.0): Quest-Katalog (Spieldaten, keine Personendaten) mit Titel, Gebiet und Typ in der
  *   Forensprache aus /data/wow/quest/{id} (QuestRefresh); Quests, die niemand mehr offen hat, entfallen nach 30 Tagen.
  * - lootandorder_market_item (ab 0.30.0): Preise des Auktionshauses für das Material der Rezepte und die Waren der Box
- *   „Marktpreise“ (MarketRefresh), nur der letzte Stand, keine Personendaten.
+ *   „Marktpreise“, ab 0.31.0 für alle angebotenen Gegenstände (MarketRefresh, MarketItemNames), nur der letzte Stand, keine
+ *   Personendaten.
  * - lootandorder_recipe_value (ab 0.30.0): daraus berechnete Werte je Rezept für die Werkbank.
  *
  * Wird bei Installation und Update ausgeführt (idempotent, DatabaseTableChangeProcessor); die Tabellen entfernt der
@@ -679,13 +680,28 @@ return [
             // Sprache wie die Rezepte; leer = Name noch nicht abgerufen
             NotNullVarchar191DatabaseTableColumn::create('name')
                 ->defaultValue(''),
-            // Rezepte der Gilde, die den Gegenstand als Material brauchen; 0 = nur für die Box
+            // ab 0.31.0: ArmoryData::QUALITIES; leer = unbekannt
+            VarcharDatabaseTableColumn::create('quality')
+                ->length(20)
+                ->notNull()
+                ->defaultValue(''),
+            // Rezepte der Gilde, die den Gegenstand als Material brauchen
             NotNullInt10DatabaseTableColumn::create('recipeCount')
                 ->defaultValue(0),
             // günstigster Stückpreis in Kupfer; NULL = kein Angebot. Bis 9.999.999 Gold, das sind fast 10^11 Kupfer
             BigintDatabaseTableColumn::create('price')
                 ->length(20),
             NotNullInt10DatabaseTableColumn::create('quantity')
+                ->defaultValue(0),
+            // ab 0.31.0: dasselbe für Varianten mit zusätzlichen Merkmalen (AuctionReader)
+            BigintDatabaseTableColumn::create('variantPrice')
+                ->length(20),
+            NotNullInt10DatabaseTableColumn::create('variantQuantity')
+                ->defaultValue(0),
+            // ab 0.31.0: zuletzt angeboten oder gebraucht; Name und Qualität zuletzt gesucht (0 = noch nie)
+            NotNullInt10DatabaseTableColumn::create('lastSeen')
+                ->defaultValue(0),
+            NotNullInt10DatabaseTableColumn::create('lastNameFetch')
                 ->defaultValue(0),
             NotNullInt10DatabaseTableColumn::create('lastIconAttempt')
                 ->defaultValue(0),

@@ -1,5 +1,5 @@
 <?php
-// Integrationstest für Auktionshaus und Spielstatus (Roster 0.30.0): MarketRefresh, RulesetStatus, WorkbenchRecipeList, die Grid Views
+// Integrationstest für Auktionshaus und Spielstatus (Roster 0.30.0, Suche und Namen ab 0.31.0): MarketRefresh, MarketItemNames, RulesetStatus, WorkbenchRecipeList, die Grid Views
 // der Werkbank und beide Boxen, gegen eine lokale Testinstanz mit installiertem Roster-Paket und gesetzten API-Optionen. Aufruf (als
 // Webserver-Benutzer, z. B. www-data):
 //   php tests/roster/market-refresh-test.php /var/www/wsc
@@ -13,13 +13,16 @@ use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Psr7\Response;
 use Psr\Http\Message\RequestInterface;
+use wcf\data\lootandorder\market\AuctionItemList;
 use wcf\data\lootandorder\recipe\WorkbenchRecipeList;
 use wcf\data\user\User;
+use wcf\system\gridView\user\LootAndOrderAuctionGridView;
 use wcf\system\gridView\user\LootAndOrderMarketItemGridView;
 use wcf\system\gridView\user\LootAndOrderWorkbenchGridView;
 use wcf\system\lootandorder\ApiThrottle;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterArmory;
+use wcf\system\lootandorder\MarketItemNames;
 use wcf\system\lootandorder\MarketRefresh;
 use wcf\system\lootandorder\MarketView;
 use wcf\system\lootandorder\ProfileRefresh;
@@ -86,6 +89,9 @@ $api = [
     'ruleset' => ['status' => 200, 'body' => ['id' => 2, 'name' => 'Normal', 'status' => ['type' => 'UP', 'name' => 'Verfügbar']]],
     'media' => 200,
     'items' => 200,
+    // Namespace => Nummer => [Name, Qualität]; HTTP-Status der Suche
+    'names' => ['static-forever-eu' => [], 'static-classic1x-eu' => []],
+    'search' => 200,
 ];
 $setAuctions = static function (array $single, array $commodities) use (&$api): void {
     $api['single']['body'] = json_encode(['_links' => [], 'auctions' => $single, 'id' => 114, 'name' => 'Auktionshaus der Horde'], JSON_UNESCAPED_UNICODE);
@@ -122,6 +128,17 @@ $handler = static function (RequestInterface $request, array $options) use (&$re
     }
     if ($path === '/data/wow/ruleset/2') {
         return Create::promiseFor(new Response($api['ruleset']['status'], [], json_encode($api['ruleset']['body'])));
+    }
+    if ($path === '/data/wow/search/item') {
+        $results = [];
+        foreach (explode('||', $query['id']) as $id) {
+            if (isset($api['names'][$query['namespace']][$id])) {
+                [$name, $quality] = $api['names'][$query['namespace']][$id];
+                $results[] = ['data' => ['id' => (int)$id, 'name' => ['en_US' => 'x', CharacterArmory::getLocale() => $name], 'quality' => ['type' => $quality]]];
+            }
+        }
+
+        return Create::promiseFor(new Response($api['search'], [], json_encode(['results' => $results])));
     }
     if (preg_match('~^/data/wow/item/(\d+)$~', $path, $m)) {
         return Create::promiseFor(new Response($api['items'], [], json_encode(['id' => (int)$m[1], 'name' => "Ware {$m[1]}"])));
@@ -169,14 +186,14 @@ try {
     // vor dem ersten Abruf
     $check(MarketRefresh::getDataState($t0) === null && RulesetStatus::getCurrent($t0)['time'] === 0, 'before the first run: no prices, no status');
 
-    // ohne Rezepte bleiben die Waren der Box
+    // ohne Rezepte bleiben die Waren der Box; dazu alles, was angeboten wird
     $setAuctions([$auction(1, 5)], [$commodity(3577, 1500, 7), $commodity(2842, 900, 3)]);
     $status = MarketRefresh::run($client, $t0);
-    $check($status['result'] === 'ok' && count($rows("SELECT itemID FROM wcf1_lootandorder_market_item")) === 5, 'without recipes: goods of the box', $status);
+    $check($status['result'] === 'ok' && count($rows("SELECT itemID FROM wcf1_lootandorder_market_item")) === 6, 'without recipes: goods of the box and everything on offer', $status);
     $check(array_map(static fn ($i) => [$i->itemID, $i->name, $i->price], MarketView::getBoxItems())
         === [[2842, 'Ware 2842', 900], [3577, 'Ware 3577', 1500], [3859, 'Ware 3859', null], [4306, 'Ware 4306', null], [2450, 'Ware 2450', null]],
         'box: order of the option, names from the API, missing offers as null');
-    $check($status['icons'] === 5 && MarketView::getBoxItems()[0]->getIconUrl() !== null, 'icons stored', $status['icons']);
+    $check($status['icons'] === 6 && MarketView::getBoxItems()[0]->getIconUrl() !== null, 'icons stored', $status['icons']);
     $check(array_filter($requests, static fn (array $r) => $r[1]['namespace'] === 'dynamic-forever-eu') === array_slice($requests, 0, 2)
         && $requests[0][1]['locale'] === CharacterArmory::getLocale() && $requests[0][3] === 'gzip' && $requests[0][2] === '', 'auction requests: namespace, locale, compression, unconditional');
     $paths();
@@ -219,7 +236,7 @@ try {
         901 => [1700, 5000, 3300, 11], 902 => [1500, 67, -1433, 12], 903 => [300, 99999, 99699, 1], 904 => [600, 900, 300, 14],
         905 => [null, 3500, null, 20], 906 => [1500, null, null, 0],
     ], 'values per recipe, only recipes of the guild', $values);
-    $items = array_column($rows("SELECT itemID, name, recipeCount, price, quantity FROM wcf1_lootandorder_market_item ORDER BY itemID"), null, 'itemID');
+    $items = array_column($rows("SELECT itemID, name, recipeCount, price, quantity FROM wcf1_lootandorder_market_item WHERE itemID BETWEEN 600 AND 5000 ORDER BY itemID"), null, 'itemID');
     $check(array_map('intval', array_column($items, 'recipeCount', 'itemID')) === [601 => 3, 602 => 3, 699 => 1, 2450 => 0, 2842 => 0, 3577 => 1, 3859 => 0, 4306 => 0]
         && $items[699]['price'] === null && (int)$items[601]['quantity'] === 55 && $items[3577]['name'] === 'Material 3577', 'items: use, price, quantity, name from the recipe', $items);
     $state = MarketRefresh::getDataState($t0 + 900);
@@ -261,10 +278,99 @@ try {
     WCF::getSession()->changeUser(new User(null), true);
     $check(!(new LootAndOrderWorkbenchGridView())->isAccessible() && !(new LootAndOrderMarketItemGridView())->isAccessible(), 'grid views: guests have no access');
 
+    // Suche über das ganze Auktionshaus (ab 0.31.0)
+    $check(MarketItemNames::getCounts() === ['listed' => 10, 'named' => 4, 'pending' => 0, 'unnamed' => 6], 'names: known from recipes and box, others searched without result', MarketItemNames::getCounts());
+    $variant = static fn (int $item, int $buyout, int $quantity): array => array_replace_recursive($auction($item, $buyout, $quantity), ['item' => ['bonus_lists' => [1]]]);
+    $setAuctions([...$single, $variant(5001, 4000, 2), $variant(7001, 300, 3), $auction(7002, 77), $auction(7003, 78)], $commodities);
+    $api['single']['modified'] = $t0 - 2999;
+    $api['names'] = [
+        'static-forever-eu' => [601 => ['Kupferbarren', 'COMMON'], 5001 => ['Kupferschwert', 'UNCOMMON'], 5004 => ['Kupfer_trank 100%', 'COMMON'], 7002 => ['', 'COMMON'], 5002 => ['Axt', 'QUATSCH']],
+        'static-classic1x-eu' => [5001 => ['falsch', 'EPIC'], 7001 => ['Kupferrüstung des Bären', 'RARE'], 7002 => ['Alter  Kupferhelm', 'POOR']],
+    ];
+    $searches = static fn (array $list): array => array_values(array_filter($list, static fn (array $r) => $r[0] === '/data/wow/search/item'));
+    $status = MarketRefresh::run($client, $t0 + 1000);
+    $first = $searches($requests);
+    $check(array_column(array_column($first, 1), 'namespace') === ['static-forever-eu', 'static-classic1x-eu'] && $first[0][1]['id'] === '7001||7002||7003'
+        && $first[0][1]['_pageSize'] === '3' && $first[1][1]['id'] === $first[0][1]['id'], 'names: only new items, then WoW Classic for the missing ones', $first);
+    $paths();
+    MarketRefresh::run($client, $t0 + 1001);
+    $check($searches($requests) === [], 'names: no second attempt on the same day');
+    $paths();
+    $status = MarketRefresh::run($client, $t0 + 900 + 86401);
+    $check(count($searches($requests)) === 2 && $status['result'] === 'ok', 'names: missing ones again after a day');
+    $names = array_column($rows("SELECT itemID, name, quality FROM wcf1_lootandorder_market_item"), null, 'itemID');
+    $check($names[601]['name'] === 'Material 601' && $names[5001]['name'] === 'Kupferschwert' && $names[5001]['quality'] === 'UNCOMMON' && $names[7001]['quality'] === 'RARE'
+        && $names[7002]['name'] === 'Alter Kupferhelm' && $names[5002]['name'] === 'Axt' && $names[5002]['quality'] === '' && $names[7003]['name'] === '', 'names: recipe before search, Forever before Classic, unknown quality empty', $names);
+    $exec("UPDATE wcf1_lootandorder_market_item SET lastNameFetch = ?", [$t0]);
+    $paths();
+    MarketRefresh::run($client, $t0 + 25 * 86400);
+    $check(count(array_unique(explode('||', $searches($requests)[0][1]['id'] ?? ''))) < 13, 'names: 25 days old, only missing ones', $searches($requests));
+    $paths();
+    MarketRefresh::run($client, $t0 + 25 * 86400 + 1);
+    $check(count(explode('||', $searches($requests)[0][1]['id'] ?? '')) >= 10 && $rows("SELECT quality FROM wcf1_lootandorder_market_item WHERE itemID = 601")[0]['quality'] === 'COMMON', 'names: refreshed before 30 days', $searches($requests));
+    $paths();
+
+    $search = static function (string $search): array {
+        $list = new AuctionItemList('eu', $search);
+        $list->sqlOrderBy = 'itemID';
+        $list->readObjects();
+
+        return array_keys($list->getObjects());
+    };
+    $check($search('kupfer') === [5001, 5004, 7001, 7002] && $search('  KUPFER   bären ') === [7001] && $search('bären kupfer') === [7001], 'search: every word, any order and case', $search('kupfer'));
+    $check($search('%') === [5004] && $search('_') === [5004] && $search("' OR 1=1 --") === [] && $search('gibtesnicht') === [], 'search: wildcards and quotes are text', [$search('%'), $search('_')]);
+    $check(!in_array(7003, $search(''), true) && !in_array(699, $search(''), true) && in_array(601, $search(''), true), 'search: without name or offer not listed', $search(''));
+    WCF::getSession()->changeUser($user, true);
+    $grid = new LootAndOrderAuctionGridView('kupfer');
+    $html = $grid->render();
+    $check($grid->countRows() === 4 && $grid->isAccessible() && !$grid->isFilterable() && (new LootAndOrderAuctionGridView(...$grid->getParameters()))->countRows() === 4, 'auction view: parameters survive reloading');
+    $check(array_keys(array_map(static fn ($r) => $r->itemID, $grid->getRows())) !== [] && array_values(array_map(static fn ($r) => $r->itemID, $grid->getRows())) === [5004, 5001, 7001, 7002], 'auction view: most pieces first', array_map(static fn ($r) => $r->itemID, $grid->getRows()));
+    $text = preg_replace('~\s+~', ' ', html_entity_decode(strip_tags($html)));
+    $check(str_contains($text, 'Kupferschwert') && str_contains($text, 'Varianten ab 20S (2 Stück)') && str_contains($text, 'ab 1S') && str_contains($text, 'Tharok Aschenfaust')
+        && str_contains($html, 'lootAndOrderRecipe__itemName--rare'), 'auction view: variants, who can craft, quality', $text);
+    foreach (['name', 'price', 'quantity'] as $field) {
+        $grid = new LootAndOrderAuctionGridView();
+        $grid->setSortField($field);
+        $grid->setSortOrder('ASC');
+        $check(count($grid->getRows()) === $grid->countRows() && $grid->countRows() > 5, "auction view: sort by {$field}");
+    }
+    $grid = new LootAndOrderAuctionGridView('kupfer');
+    $grid->setSortField('price');
+    $grid->setSortOrder('ASC');
+    $check(array_values(array_map(static fn ($r) => $r->itemID, $grid->getRows())) === [7002, 7001, 5004, 5001], 'auction view: price of variants counts for sorting');
+    WCF::getSession()->changeUser(new User(null), true);
+    $check(!(new LootAndOrderAuctionGridView())->isAccessible(), 'auction view: guests have no access');
+
+    // Suche gestört: Preise und Symbole laufen weiter
+    $exec("UPDATE wcf1_lootandorder_market_item SET lastNameFetch = 0");
+    $exec("DELETE FROM wcf1_lootandorder_armory_image");
+    $exec("UPDATE wcf1_lootandorder_market_item SET lastIconAttempt = 0");
+    $api['search'] = 500;
+    $api['single']['modified'] = $t0 - 2998;
+    $status = MarketRefresh::run($client, $t0 + 1100);
+    $check($status['result'] === 'error' && $status['icons'] > 5 && $status['modified'][0] === $t0 - 2998 && $search('kupferschwert') === [5001], 'search fails: prices, icons and old names stay', $status);
+    $api['search'] = 200;
+    $check(MarketRefresh::run($client, $t0 + 1200)['result'] === 'ok' && MarketItemNames::getCounts()['pending'] === 0, 'search works again');
+
+    // nicht mehr angeboten: bleibt 30 Tage mit Namen gespeichert, steht aber nicht in der Suche
+    $setAuctions($single, $commodities);
+    $api['single']['modified'] = $t0 - 3000 + 3;
+    $status = MarketRefresh::run($client, $t0 + 1300);
+    $check($search('kupferrüstung') === [] && count($rows("SELECT itemID FROM wcf1_lootandorder_market_item WHERE itemID = 7001 AND name <> '' AND price IS NULL AND variantPrice IS NULL")) === 1, 'no longer on offer: name stays, not in the search');
+    $exec("UPDATE wcf1_lootandorder_market_item SET lastSeen = ? WHERE itemID = 7001", [$t0 + 1400 - ProfileRefresh::EXPIRE_AGE - 1]);
+    $api['single']['modified'] = $t0 - 3000 + 4;
+    MarketRefresh::run($client, $t0 + 1400);
+    $check($rows("SELECT itemID FROM wcf1_lootandorder_market_item WHERE itemID = 7001") === [], 'no longer on offer for 30 days: deleted');
+    $exec("DELETE FROM wcf1_lootandorder_market_item WHERE itemID > 7000");
+    $exec("UPDATE wcf1_lootandorder_armory_image SET time = ?", [$t0 + 1400]);
+    $api['single']['modified'] = $t0 - 3000 + 5;
+    MarketRefresh::run($client, $t0 + 1500);
+    $paths();
+
     // unverändert: zwei Anfragen mit Bedingung, kein Schreiben
     $exec("UPDATE wcf1_lootandorder_market_item SET quantity = 12345 WHERE itemID = 601");
     $status = MarketRefresh::run($client, $t0 + 1800);
-    $check($status['result'] === 'ok' && array_column($requests, 2) === [gmdate('D, d M Y H:i:s', $t0 - 3000) . ' GMT', gmdate('D, d M Y H:i:s', $t0 - 3600) . ' GMT']
+    $check($status['result'] === 'ok' && array_column($requests, 2) === [gmdate('D, d M Y H:i:s', $t0 - 2995) . ' GMT', gmdate('D, d M Y H:i:s', $t0 - 3600) . ' GMT']
         && (int)$rows("SELECT quantity FROM wcf1_lootandorder_market_item WHERE itemID = 601")[0]['quantity'] === 12345 && $status['auctions'] === 13, '304 for both: nothing written', $requests);
     $paths();
 
@@ -321,10 +427,11 @@ try {
     $media = static fn (array $list): int => count(array_filter($list, static fn (string $p) => str_contains($p, '/media/')));
     $first = $media($paths());
     MarketRefresh::run($client, $t0 + 5900);
-    $check($first === 8 && $media($paths()) === 0, 'icons: missing ones are asked once a day', $first);
+    // drei Materialien, fünf Waren der Box, sechs hergestellte Gegenstände und der eine aus dem ersten Lauf
+    $check($first === 15 && $media($paths()) === 0, 'icons: missing ones are asked once a day', $first);
     $api['media'] = 200;
     MarketRefresh::run($client, $t0 + 5000 + 86401);
-    $check($media($paths()) === 8 && (int)$rows("SELECT COUNT(*) AS c FROM wcf1_lootandorder_armory_image")[0]['c'] === 8, 'icons: next attempt after a day');
+    $check($media($paths()) === 15 && (int)$rows("SELECT COUNT(*) AS c FROM wcf1_lootandorder_armory_image")[0]['c'] === 15, 'icons: next attempt after a day');
 
     // nach 30 Tagen ohne neue Preise
     $api['single']['status'] = $api['commodities']['status'] = 500;
