@@ -197,7 +197,12 @@ CI zu `84f06fa` grün (Run 52267897426), Archiv der CI identisch (SHA-256 `991c8
 | 10:05 | Nachkontrolle, nur lesend: 7 Seiten als Administrator (1440 und 390 px) und Gast (1440 px) | ohne Befund; alle vier Reiter als Gast 403, ohne Boxen auf Chronik und Ruhmeshalle; alte Adresse mit `onlyMine=1` führt zu den Quest-Gefährten; Fehlerprotokoll leer |
 | 10:05 | Dungeon-Chronik mit echten Daten | 14 Endgegner, 21 Siege, Ukorz Sandskalp „bis 11. Dez.“, wie im Plan §3.1; alle 14 Namen richtig gebeugt |
 
-Ruhmeshalle um 10:05 noch leer (Hinweis statt Werten): Die Statistik kommt erst mit dem nächsten Armory-Abruf je Charakter.
+Ruhmeshalle um 10:05 noch leer (Hinweis statt Werten): Die Statistik kommt erst mit dem nächsten Armory-Abruf je Charakter, und der braucht einen
+Seitenaufruf und mindestens 45 Minuten alte Daten.
+
+Nachkontrolle um 10:31, nur lesend: alle acht Summen und alle sieben Bestwerte gleich den Rohdaten im Plan §3.2 (15.454 Kreaturen, 1.395 Quests, 25 Dungeons,
+276 Flugrouten, 105 Fische, 148 Getränke, 91 Heiltränke, 86 Tode), Gleichstand bei den Heiltränken mit beiden Namen, Tode ohne Namen, Zuwachs „+0 seit
+28. Dezember“, Fehlerprotokoll leer. **Offen:** ein Zuwachs mit echten Daten (nach dem nächsten Login eines Charakters).
 
 ### 0.28.1 auf der Zielseite (2026-12-28)
 
