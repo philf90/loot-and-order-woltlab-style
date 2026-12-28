@@ -1,7 +1,7 @@
 # Roster 0.29.0: Plan (Gildenhalle mit Überblick, Dungeon-Chronik und Ruhmeshalle)
 
 Stand: **2026-12-28**. Status: **freigegeben am 2026-12-28 mit E1 bis E8 wie empfohlen**
-(„Plan freigegeben mit deinen Empfehlungen, baue Roster 0.29.0“), gebaut, lokale Tests laufen noch; Abweichungen in §10. Auftrag des Inhabers vom 2026-12-28: „Ja“ auf die Frage
+(„Plan freigegeben mit deinen Empfehlungen, baue Roster 0.29.0“), gebaut und lokal getestet; Abweichungen in §10. Auftrag des Inhabers vom 2026-12-28: „Ja“ auf die Frage
 „Soll ich den Plan für Roster 0.29.0 mit Überblick, Dungeon-Chronik und Ruhmeshalle erstellen, wieder als Artefakt mit gerenderten
 Bildern und Entscheidungen zur Freigabe?“. Die Bilder stehen im Artefakt zum Plan.
 
