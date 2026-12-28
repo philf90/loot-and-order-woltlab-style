@@ -1,6 +1,7 @@
 <?php
 // Testdaten für Werkbank, „Marktpreise“ und „Spielstatus“ (Roster 0.30.0) auf einer LOKALEN Testinstanz, nach seed-guild-hall.php:
 //   sudo -u www-data php scripts/testenv/seed-workbench.php /var/www/wsc
+// Ab 0.31.0 dazu Gegenstände, die nur im Auktionshaus stehen: ohne Bezug zur Gilde, als Variante, ohne Namen, nicht mehr angeboten.
 // Sieben Rezepte mit erfundenen Preisen, gerechnet mit MarketPrices, bekannt bei Charakteren aus seed-guild-hall.php; Symbole als farbige
 // Flächen. Schreibt dauerhaft und LEERT vorher Rezepte und Preise des Roster-Pakets. Nie gegen eine Instanz mit echten Daten.
 declare(strict_types=1);
@@ -84,10 +85,33 @@ foreach ([
 }
 foreach ($names as $itemID => $name) {
     $exec(
-        "INSERT INTO wcf1_lootandorder_market_item (itemID, name, recipeCount, price, quantity) VALUES (?, ?, ?, ?, ?)",
+        "INSERT INTO wcf1_lootandorder_market_item (itemID, name, quality, recipeCount, price, quantity, lastNameFetch) VALUES (?, ?, 'COMMON', ?, ?, ?, UNIX_TIMESTAMP())",
         [$itemID, $name, $useCount[$itemID], $prices->getPrice($itemID), $prices->getQuantity($itemID)]
     );
     if ($itemID !== 604) {
+        $icon("item-{$itemID}", $itemID);
+    }
+}
+// Nummer, Name, Qualität, Preis, Stücke, Preis und Stücke der Varianten, Name gesucht
+foreach ([
+    [901, 'Schwerer Kupferschlägel', 'UNCOMMON', 19500, 25, 12000, 4, 1],
+    [902, 'Kräutergebackenes Ei', 'COMMON', 1374, 440, null, 0, 1],
+    [903, 'Veredelter Mithrilzylinder', 'RARE', 30000, 142, null, 0, 1],
+    [904, 'Großer Umhang der wandernden Händler aus Orgrimmar', 'EPIC', 90000, 3, null, 0, 1],
+    [905, 'Goldener Ring', 'COMMON', 700, 30, null, 0, 1],
+    [907, 'Kupferrute', 'COMMON', 40, 77, null, 0, 1],
+    [951, 'Kupfererz', 'COMMON', 185, 6112, null, 0, 1],
+    [952, 'Kupferne Kettenrüstung', 'UNCOMMON', null, 0, 440, 39, 1],
+    [953, 'Bauplan: Kupfermodulator', 'POOR', 400970, 9, null, 0, 1],
+    [954, '', '', 500, 2, null, 0, 1],
+    [955, '', '', 600, 2, null, 0, 0],
+    [956, 'Kupferhelm von gestern', 'COMMON', null, 0, null, 0, 1],
+] as [$itemID, $name, $quality, $price, $quantity, $variantPrice, $variantQuantity, $lastNameFetch]) {
+    $exec(
+        "INSERT INTO wcf1_lootandorder_market_item (itemID, name, quality, price, quantity, variantPrice, variantQuantity, lastNameFetch) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        [$itemID, $name, $quality, $price, $quantity, $variantPrice, $variantQuantity, $lastNameFetch * TIME_NOW]
+    );
+    if ($itemID !== 953) {
         $icon("item-{$itemID}", $itemID);
     }
 }

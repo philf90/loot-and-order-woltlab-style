@@ -169,8 +169,18 @@ final class LootAndOrderRecipeGridView extends AbstractGridView
      */
     public static function renderKnownBy(Recipe $recipe, bool $withIcons = false): string
     {
+        return self::renderCharacters($recipe->getKnownBy(), $withIcons);
+    }
+
+    /**
+     * Seit 0.31.0 eigene Methode, auch für die Gegenstände des Auktionshauses (MarketView::guildUse()).
+     *
+     * @param list<Character> $characters
+     */
+    public static function renderCharacters(array $characters, bool $withIcons = false): string
+    {
         $entries = [];
-        foreach ($recipe->getKnownBy() as $character) {
+        foreach ($characters as $character) {
             $entries[] = '<li>'
                 . ($withIcons ? WCF::getTPL()->render('wcf', '__lootAndOrderGameIcons', [
                     'gameIconUrl' => ArmoryView::classIconUrl($character->classID),

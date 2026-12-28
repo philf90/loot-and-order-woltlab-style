@@ -5,10 +5,10 @@ namespace wcf\system\lootandorder;
 /**
  * Liest die Angebote eines Auktionshauses aus dem laufenden Abruf (ab Roster 0.30.0, docs/roster-0.30.0-plan.md §4): Die Antwort
  * ist ausgepackt bis zu 18 MB groß und belegte am Stück dekodiert 236 MB Speicher. Deshalb wird jedes Angebot einzeln dekodiert;
- * gemerkt werden nur die Preise der gesuchten Gegenstände.
+ * gemerkt werden alle Preise der gesuchten Gegenstände und ab 0.31.0 von jedem Gegenstand der günstigste und die Stücke.
  *
- * Gezählt werden Angebote mit Sofortkaufpreis für den reinen Gegenstand. Varianten (`bonus_lists`, `modifiers`, `context`) haben andere
- * Werte und entfallen, ebenso reine Gebote.
+ * Gezählt werden Angebote mit Sofortkaufpreis, reine Gebote entfallen. Varianten (`bonus_lists`, `modifiers`, `context`) können andere
+ * Werte haben: Sie zählen nicht bei den Angeboten der gesuchten Gegenstände und stehen in der Übersicht getrennt.
  *
  * Keine Abhängigkeit vom Core (Logiktest ohne Installation).
  *
@@ -47,6 +47,11 @@ final class AuctionReader
      * @var array<int, array<int, int>>
      */
     private array $offers = [];
+
+    /**
+     * @var array<int, array{price: ?int, quantity: int, variantPrice: ?int, variantQuantity: int}>
+     */
+    private array $listings = [];
 
     /**
      * @param list<int> $itemIDs gesuchte Gegenstände
@@ -125,6 +130,17 @@ final class AuctionReader
     }
 
     /**
+     * Alle angebotenen Gegenstände: günstigster Stückpreis in Kupfer und angebotene Stücke, für den reinen Gegenstand und seine Varianten
+     * getrennt; ohne Angebot null und 0. Seit 0.31.0.
+     *
+     * @return array<int, array{price: ?int, quantity: int, variantPrice: ?int, variantQuantity: int}>
+     */
+    public function getListings(): array
+    {
+        return $this->listings;
+    }
+
+    /**
      * Zahl aller Angebote der Antwort, auch der nicht gesuchten.
      */
     public function getCount(): int
@@ -159,9 +175,6 @@ final class AuctionReader
 
             return;
         }
-        if (!isset($this->itemIDs[$itemID]) || \count($item) !== 1) {
-            return;
-        }
 
         $price = $auction['unit_price'] ?? null;
         if (!\is_int($price)) {
@@ -169,7 +182,17 @@ final class AuctionReader
             // Sofortkaufpreis gilt für den ganzen Stapel
             $price = \is_int($buyout) ? (int)\ceil($buyout / $quantity) : 0;
         }
-        if ($price > 0) {
+        if ($price <= 0) {
+            return;
+        }
+
+        $isVariant = \count($item) !== 1;
+        [$priceKey, $quantityKey] = $isVariant ? ['variantPrice', 'variantQuantity'] : ['price', 'quantity'];
+        $listing = $this->listings[$itemID] ?? ['price' => null, 'quantity' => 0, 'variantPrice' => null, 'variantQuantity' => 0];
+        $listing[$priceKey] = \min($listing[$priceKey] ?? $price, $price);
+        $listing[$quantityKey] += $quantity;
+        $this->listings[$itemID] = $listing;
+        if (!$isVariant && isset($this->itemIDs[$itemID])) {
             $this->offers[$itemID][$price] = ($this->offers[$itemID][$price] ?? 0) + $quantity;
         }
     }

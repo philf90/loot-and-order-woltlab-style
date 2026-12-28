@@ -14,18 +14,18 @@ use wcf\util\JSON;
  * eine geändert, werden beide gelesen. Ändern sich Rezepte der Gilde, Sprache oder Einstellungen (`basis`), wird ohne die Bedingung
  * abgefragt, weil dann andere Gegenstände zählen.
  *
- * Gespeichert werden nur Preise der Gegenstände, die Rezepte der Gilde als Material brauchen oder die Box zeigt
- * (lootandorder_market_item), und je Rezept das Ergebnis (lootandorder_recipe_value), damit die Werkbank danach sortieren kann. Der
- * bisherige Stand wird erst ersetzt, wenn beide Listen vollständig gelesen sind; nach ProfileRefresh::EXPIRE_AGE ohne neuen entfällt
- * er.
+ * Gespeichert werden die Preise aller angebotenen Gegenstände (lootandorder_market_item; bis 0.30.0 nur Material und Waren der Box) und
+ * je Rezept das Ergebnis (lootandorder_recipe_value), damit die Werkbank danach sortieren kann. Der bisherige Stand wird erst ersetzt,
+ * wenn beide Listen vollständig gelesen sind; nach ProfileRefresh::EXPIRE_AGE ohne neuen entfällt er. Ebenso lange bleibt ein Gegenstand
+ * ohne Angebot gespeichert, damit Name und Symbol nicht jedes Mal neu geholt werden.
  *
- * Danach im selben Lauf höchstens ICON_BATCH_SIZE fehlende oder ablaufende Symbole, je Gegenstand ein Versuch am Tag
- * (wie RecipeRefresh).
+ * Danach im selben Lauf fehlende Namen (MarketItemNames) und höchstens ICON_BATCH_SIZE fehlende oder ablaufende Symbole, je Gegenstand
+ * ein Versuch am Tag (wie RecipeRefresh), Material und Waren der Box zuerst.
  *
  * `dataTime` ist der Stand bei Blizzard (der ältere beider Listen), 0 = noch keine Preise; `auctions` die Zahl der dabei gelesenen
  * Angebote.
  *
- * @method static array{time: int, result: string, message: string, auctions: int, icons: int, dataTime: int, houseID: int, houseName: string, basis: string, modified: list<?int>}|null getStatus()
+ * @method static array{time: int, result: string, message: string, auctions: int, icons: int, dataTime: int, houseID: int, houseName: string, basis: string, nameBasis: string, modified: list<?int>}|null getStatus()
  *
  * @license MIT
  */
@@ -52,6 +52,11 @@ final class MarketRefresh
     private const DEFAULT_HOUSE = 114;
 
     private const DEFAULT_BOX_ITEMS = '2842, 3577, 3859, 4306, 2450';
+
+    /** Bei Änderungen am gespeicherten Umfang erhöhen: Der erste Lauf nach dem Update fragt dann ohne Bedingung ab */
+    private const DATA_VERSION = 2;
+
+    private const STORE_BATCH = 500;
 
     private const REGISTRY_STATUS = 'marketRefresh';
 
@@ -83,7 +88,25 @@ final class MarketRefresh
 
         try {
             $status = self::refreshPrices($client, $status, $time);
+            $nameBasis = self::getNameBasis($client);
+            if ($status['nameBasis'] !== $nameBasis) {
+                MarketItemNames::invalidate();
+                $status['nameBasis'] = $nameBasis;
+            }
+            $nameError = null;
+            try {
+                MarketItemNames::refresh($client, $time);
+            } catch (BlizzardApiException $e) {
+                if ($e->isThrottled()) {
+                    throw $e;
+                }
+                // Symbole hängen nicht an den Namen
+                $nameError = $e;
+            }
             $status['icons'] = self::refreshIcons($client, $time);
+            if ($nameError !== null) {
+                throw $nameError;
+            }
         } catch (BlizzardApiException $e) {
             $status['result'] = $e->isThrottled() ? self::RESULT_THROTTLED : self::RESULT_ERROR;
             $status['message'] = \mb_substr($e->getMessage(), 0, 300);
@@ -97,13 +120,11 @@ final class MarketRefresh
         $recipes = self::getRecipes();
         $boxItemIDs = self::getBoxItemIDs();
         $items = self::getItems($recipes, $boxItemIDs);
-        if ($items === []) {
-            return $status;
-        }
 
         $locale = CharacterArmory::getLocale();
         $houseID = self::getHouseID();
         $basis = \hash('sha256', JSON::encode([
+            self::DATA_VERSION,
             $client->getApiBaseUrl(),
             BlizzardApiClient::getDynamicNamespace(),
             RulesetStatus::getRulesetID(),
@@ -139,7 +160,14 @@ final class MarketRefresh
         }
 
         $items = self::addNames($client, $items, $locale, $status['basis'] === $basis);
-        self::store($recipes, $items, new MarketPrices($lists[0]['reader']->getOffers(), $lists[1]['reader']->getOffers()));
+        // ein Gegenstand steht nur in einer der beiden Listen (docs/blizzard-api-forever.md §13)
+        self::store(
+            $recipes,
+            $items,
+            $lists[0]['reader']->getListings() + $lists[1]['reader']->getListings(),
+            new MarketPrices($lists[0]['reader']->getOffers(), $lists[1]['reader']->getOffers()),
+            $time
+        );
 
         $modified = [$lists[0]['lastModified'], $lists[1]['lastModified']];
 
@@ -151,6 +179,18 @@ final class MarketRefresh
             'basis' => $basis,
             'modified' => $modified,
         ] + $status;
+    }
+
+    /**
+     * Wovon die Namen der Gegenstände abhängen; bei einer Änderung holt MarketItemNames alle neu.
+     */
+    private static function getNameBasis(BlizzardApiClient $client): string
+    {
+        return \hash('sha256', JSON::encode([
+            $client->getApiBaseUrl(),
+            BlizzardApiClient::getStaticNamespace(),
+            CharacterArmory::getLocale(),
+        ]));
     }
 
     /**
@@ -183,7 +223,7 @@ final class MarketRefresh
     }
 
     /**
-     * Zu speichernde Gegenstände: Material mit Namen und Zahl der Rezepte, dazu die Waren der Box (Name '' = nicht aus Rezepten bekannt).
+     * Gegenstände, die auch ohne Angebot gespeichert werden: Material mit Namen und Zahl der Rezepte, dazu die Waren der Box (Name '' = nicht aus Rezepten bekannt).
      *
      * @param list<int> $boxItemIDs
      * @return array<int, array{name: string, recipeCount: int}>
@@ -215,14 +255,13 @@ final class MarketRefresh
      */
     private static function addNames(BlizzardApiClient $client, array $items, string $locale, bool $useStored): array
     {
-        if ($useStored) {
-            foreach (self::getStoredNames() as $itemID => $name) {
-                if (($items[$itemID]['name'] ?? null) === '') {
-                    $items[$itemID]['name'] = $name;
-                }
-            }
-        }
         $missing = \array_keys(\array_filter($items, static fn (array $item) => $item['name'] === ''));
+        if ($useStored) {
+            foreach (\array_filter(self::getStoredNames($missing), static fn (string $name) => $name !== '') as $itemID => $name) {
+                $items[$itemID]['name'] = $name;
+            }
+            $missing = \array_values(\array_filter($missing, static fn (int $itemID) => $items[$itemID]['name'] === ''));
+        }
         if ($missing !== []) {
             $errors = [];
             foreach ($client->getItems($missing, $locale, $errors) as $itemID => $response) {
@@ -234,42 +273,65 @@ final class MarketRefresh
     }
 
     /**
+     * @param list<int> $itemIDs
      * @return array<int, string>
      */
-    private static function getStoredNames(): array
+    private static function getStoredNames(array $itemIDs): array
     {
-        $statement = WCF::getDB()->prepare("SELECT itemID, name FROM wcf1_lootandorder_market_item");
-        $statement->execute();
+        if ($itemIDs === []) {
+            return [];
+        }
+        $sql = "SELECT  itemID, name
+                FROM    wcf1_lootandorder_market_item
+                WHERE   itemID IN (?" . \str_repeat(',?', \count($itemIDs) - 1) . ")";
+        $statement = WCF::getDB()->prepare($sql);
+        $statement->execute($itemIDs);
 
         return $statement->fetchMap('itemID', 'name');
     }
 
     /**
-     * @param array<int, array{name: string, recipeCount: int}> $items
+     * @param array<int, array{name: string, recipeCount: int}> $items Material und Waren der Box
+     * @param array<int, array{price: ?int, quantity: int, variantPrice: ?int, variantQuantity: int}> $listings
      */
-    private static function store(array $recipes, array $items, MarketPrices $prices): void
+    private static function store(array $recipes, array $items, array $listings, MarketPrices $prices, int $time): void
     {
         $db = WCF::getDB();
         $db->beginTransaction();
         try {
-            $itemIDs = \array_keys($items);
-            $sql = "DELETE FROM wcf1_lootandorder_market_item
-                    WHERE       itemID NOT IN (?" . \str_repeat(',?', \count($itemIDs) - 1) . ")";
-            $db->prepare($sql)->execute($itemIDs);
+            $sql = "UPDATE  wcf1_lootandorder_market_item
+                    SET     recipeCount = 0, price = NULL, quantity = 0, variantPrice = NULL, variantQuantity = 0";
+            $db->prepare($sql)->execute();
 
-            // lastIconAttempt bleibt bei vorhandenen Gegenständen
-            $sql = "INSERT INTO wcf1_lootandorder_market_item
-                                (itemID, name, recipeCount, price, quantity)
-                    VALUES      (?, ?, ?, ?, ?)
-                    ON DUPLICATE KEY UPDATE
-                                name = VALUES(name),
-                                recipeCount = VALUES(recipeCount),
-                                price = VALUES(price),
-                                quantity = VALUES(quantity)";
-            $statement = $db->prepare($sql);
-            foreach ($items as $itemID => $item) {
-                $statement->execute([$itemID, $item['name'], $item['recipeCount'], $prices->getPrice($itemID), $prices->getQuantity($itemID)]);
+            // Name, Qualität und Zeitpunkte bleiben bei vorhandenen Gegenständen
+            $rows = [];
+            foreach ($items + $listings as $itemID => $_) {
+                $rows[] = [
+                    $itemID,
+                    $items[$itemID]['name'] ?? '',
+                    $items[$itemID]['recipeCount'] ?? 0,
+                    $listings[$itemID]['price'] ?? null,
+                    $listings[$itemID]['quantity'] ?? 0,
+                    $listings[$itemID]['variantPrice'] ?? null,
+                    $listings[$itemID]['variantQuantity'] ?? 0,
+                    $time,
+                ];
             }
+            foreach (\array_chunk($rows, self::STORE_BATCH) as $batch) {
+                $sql = "INSERT INTO wcf1_lootandorder_market_item
+                                    (itemID, name, recipeCount, price, quantity, variantPrice, variantQuantity, lastSeen)
+                        VALUES      (?, ?, ?, ?, ?, ?, ?, ?)" . \str_repeat(', (?, ?, ?, ?, ?, ?, ?, ?)', \count($batch) - 1) . "
+                        ON DUPLICATE KEY UPDATE
+                                    name = IF(VALUES(name) <> '', VALUES(name), name),
+                                    recipeCount = VALUES(recipeCount),
+                                    price = VALUES(price),
+                                    quantity = VALUES(quantity),
+                                    variantPrice = VALUES(variantPrice),
+                                    variantQuantity = VALUES(variantQuantity),
+                                    lastSeen = VALUES(lastSeen)";
+                $db->prepare($sql)->execute(\array_merge(...$batch));
+            }
+            $db->prepare("DELETE FROM wcf1_lootandorder_market_item WHERE lastSeen < ?")->execute([$time - ProfileRefresh::EXPIRE_AGE]);
 
             $db->prepare("DELETE FROM wcf1_lootandorder_recipe_value")->execute();
             $sql = "INSERT INTO wcf1_lootandorder_recipe_value
@@ -293,17 +355,21 @@ final class MarketRefresh
      */
     private static function refreshIcons(BlizzardApiClient $client, int $time): int
     {
+        $boxItemIDs = self::getBoxItemIDs();
         $sql = "SELECT      item.itemID
                 FROM        wcf1_lootandorder_market_item item
                 LEFT JOIN   wcf1_lootandorder_armory_image image
                 ON          image.imageKey = CONCAT('item-', item.itemID)
                 WHERE       (image.imageKey IS NULL OR image.time < ?)
                         AND item.lastIconAttempt < ?
-                ORDER BY    COALESCE(image.time, 0), item.recipeCount DESC, item.itemID";
+                ORDER BY    COALESCE(image.time, 0), item.itemID IN (?" . \str_repeat(',?', \count($boxItemIDs)) . ") DESC, item.recipeCount DESC,
+                            item.quantity + item.variantQuantity DESC, item.itemID";
         $statement = WCF::getDB()->prepare($sql, self::ICON_BATCH_SIZE);
         $statement->execute([
             $time - ProfileRefresh::EXPIRE_AGE + ArmoryImages::CHARACTER_IMAGE_TTL,
             $time - RecipeRefresh::ICON_RETRY,
+            0,
+            ...$boxItemIDs,
         ]);
         $itemIDs = \array_map('intval', $statement->fetchAll(\PDO::FETCH_COLUMN));
         if ($itemIDs === []) {
@@ -382,6 +448,7 @@ final class MarketRefresh
             'houseID' => 0,
             'houseName' => '',
             'basis' => '',
+            'nameBasis' => '',
             'modified' => [null, null],
         ];
     }

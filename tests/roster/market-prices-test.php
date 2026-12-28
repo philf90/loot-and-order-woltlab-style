@@ -60,6 +60,14 @@ foreach ([...range(1, 60), strlen($auctions)] as $size) {
     $same = $same && $reader->getOffers() === $expected && $reader->getCount() === 6 && $reader->getHouseName() === 'Auktionshaus der Horde';
 }
 $check($same, 'gleiche Angebote bei jeder Blockgröße; Stapelpreis aufgerundet, Varianten und Gebote entfallen');
+// ab 0.31.0: Übersicht aller Gegenstände, auch der nicht gesuchten, Varianten getrennt
+$check($reader->getListings() === [
+    10 => ['price' => 200, 'quantity' => 10, 'variantPrice' => 1, 'variantQuantity' => 1],
+    99 => ['price' => 7, 'quantity' => 1, 'variantPrice' => null, 'variantQuantity' => 0],
+    11 => ['price' => 300, 'quantity' => 1, 'variantPrice' => null, 'variantQuantity' => 0],
+], 'Übersicht: günstigster Preis und Stücke je Gegenstand, Varianten getrennt, reine Gebote nicht');
+$variants = $read($links . '"auctions":[{"id":1,"item":{"id":10,"context":14},"buyout":90,"quantity":2,"time_left":"LONG"},{"id":2,"item":{"id":10,"bonus_lists":[1]},"buyout":30,"quantity":1,"time_left":"LONG"}],"id":1}', [10], 9);
+$check($variants->getOffers() === [] && $variants->getListings() === [10 => ['price' => null, 'quantity' => 0, 'variantPrice' => 30, 'variantQuantity' => 3]], 'nur Varianten: kein Preis des reinen Gegenstands');
 $reader = $read($commodities, [20], 11);
 $check($reader->getOffers() === [20 => [40 => 5, 25 => 10]] && $reader->getHouseName() === null, 'Handelswaren mit Stückpreis, ohne Hausnamen');
 

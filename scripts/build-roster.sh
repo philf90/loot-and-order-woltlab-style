@@ -299,9 +299,9 @@ for name in ("MarketRefresh", "RulesetStatus"):
     assert sorted(marketResults) == ["error", "notConfigured", "ok", "throttled"], (name, marketResults)
 workbench = (stage / "files/lib/page/LootAndOrderGuildHallWorkbenchPage.class.php").read_text()
 views = re.findall(r"'(\w+)'", re.search(r"const VIEWS = \[(.*?)\];", workbench).group(1))
-assert views == ["worthwhile", "all", "material"], views
-needed -= {"wcf.lootandorder.workbench.view", "wcf.lootandorder.workbench.notes", "wcf.lootandorder.coin"}
-needed |= {f"wcf.lootandorder.workbench.{k}.{v}" for k in ("view", "notes") for v in views}
+assert views == ["worthwhile", "all", "material", "auctions"], views
+needed -= {"wcf.lootandorder.workbench.view", "wcf.lootandorder.workbench.hint", "wcf.lootandorder.coin"}
+needed |= {f"wcf.lootandorder.workbench.{k}.{v}" for k in ("view", "hint") for v in views}
 needed |= {f"wcf.lootandorder.coin.{c}" for c in ("gold", "silver", "copper")}
 # ab 0.29.0: Reiter der Gildenhalle ("wcf.lootandorder.guildHall.tab.{$…}") und Werte der Ruhmeshalle ("wcf.lootandorder.statistic.{$…}")
 hallPage = (stage / "files/lib/page/AbstractLootAndOrderGuildHallPage.class.php").read_text()

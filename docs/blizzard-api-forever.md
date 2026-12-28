@@ -370,4 +370,8 @@ Namespace `dynamic-forever-eu`, `locale=de_DE`. Zahlen und Folgerungen: `docs/ro
   Ausgepackt 17,6 und 10,2 MB, mit gzip 1,87 und 1,16 MB.
 - Angebote mit `bonus_lists`, `modifiers` oder `context` sind Varianten mit anderen Werten; das Roster lässt sie aus, ebenso reine Gebote.
 - `If-Modified-Since` mit dem Wert aus `Last-Modified` → 304 ohne Inhalt, solange Blizzard keine neuen Daten hat.
+- **Namen zu vielen Nummern** (Roster 0.31.0): `GET /data/wow/search/item?namespace=…&_pageSize=250&id=1||2||3` (`|` als `%7C`) → `results[].data` mit `id`, `name` in allen
+  Sprachen und `quality.type`. 100 und 250 Nummern je Anfrage gehen, 500 ergibt HTTP 403. Unbekannte Nummern fehlen einfach.
+- **`static-forever-eu` kennt nicht alle Gegenstände:** 3.125 von 7.459 angebotenen fehlen (Einzelabruf 404), vor allem Rüstungen und Waffen. `static-classic1x-eu` nennt
+  2.859 davon, 266 keiner. `media/item/{id}` in `static-forever-eu` liefert trotzdem das Symbol (20 von 20).
 - **Die API nennt keine Händler.** `purchase_price` am Gegenstand steht auch bei Waren, die kein Händler führt.

@@ -119,6 +119,15 @@ final class BlizzardApiClient
         return \defined('LOOTANDORDER_NAMESPACE_DYNAMIC') ? StringUtil::trim((string)\LOOTANDORDER_NAMESPACE_DYNAMIC) : 'dynamic-forever-eu';
     }
 
+    /**
+     * Namespace von WoW Classic: nennt Namen, die im Namespace von Forever fehlen, vor allem von Rüstungen und Waffen
+     * (docs/roster-0.31.0-plan.md). Seit 0.31.0.
+     */
+    public static function getClassicNamespace(): string
+    {
+        return 'static-classic1x-' . self::getRegion();
+    }
+
     public static function getGuildSlug(): string
     {
         return StringUtil::trim(\LOOTANDORDER_GUILD_SLUG);
@@ -350,6 +359,42 @@ final class BlizzardApiClient
         }
 
         return $result;
+    }
+
+    /**
+     * Namen und Qualität vieler Gegenstände über die Suche `/data/wow/search/item` (geprüft 2026-12-28: bis 250 Nummern je Anfrage,
+     * bei 500 HTTP 403). Fehlende Nummern kennt der Namespace nicht. Seit 0.31.0.
+     *
+     * @param list<list<int>> $chunks Gegenstandsnummern je Anfrage
+     * @return array<int, array{name: string, quality: string}> Name und Qualität '' ohne brauchbare Angabe
+     */
+    public function searchItems(array $chunks, string $namespace, string $locale): array
+    {
+        $token = $this->getAppToken();
+        $requests = [];
+        foreach ($chunks as $chunk) {
+            $request = $this->buildGet('/data/wow/search/item', $namespace, $token);
+            // ohne `locale`: die Suche nennt die Namen immer in allen Sprachen
+            $requests[] = $request->withUri($request->getUri()->withQuery(
+                $request->getUri()->getQuery() . '&_pageSize=' . \count($chunk) . '&id=' . \rawurlencode(\implode('||', \array_map('intval', $chunk)))
+            ));
+        }
+
+        $items = [];
+        foreach ($this->requestMany($requests) as $response) {
+            foreach (\is_array($response['results'] ?? null) ? $response['results'] : [] as $result) {
+                $data = $result['data'] ?? null;
+                if (\is_int($data['id'] ?? null)) {
+                    $quality = $data['quality']['type'] ?? null;
+                    $items[$data['id']] = [
+                        'name' => ArmoryData::cleanText($data['name'][$locale] ?? null) ?? '',
+                        'quality' => \in_array($quality, ArmoryData::QUALITIES, true) ? $quality : '',
+                    ];
+                }
+            }
+        }
+
+        return $items;
     }
 
     /**

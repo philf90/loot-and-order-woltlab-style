@@ -183,6 +183,12 @@
 		<dt>{lang}wcf.acp.lootandorder.guildSync.dataTime{/lang}</dt>
 		<dd>{if $marketRefresh === null || !$marketRefresh[dataTime]}{lang}wcf.acp.lootandorder.guildSync.never{/lang}{else}{time time=$marketRefresh[dataTime]}, {lang auctions=$marketRefresh[auctions]}wcf.acp.lootandorder.marketRefresh.auctions{/lang}{/if}</dd>
 	</dl>
+	{if $marketItemCounts[listed]}
+		<dl>
+			<dt>{lang}wcf.acp.lootandorder.marketRefresh.items{/lang}</dt>
+			<dd>{lang itemCounts=$marketItemCounts}wcf.acp.lootandorder.marketRefresh.items.value{/lang}</dd>
+		</dl>
+	{/if}
 	<dl>
 		<dt>{lang}wcf.acp.lootandorder.rulesetStatus{/lang}</dt>
 		<dd>{if $rulesetStatus === null}{lang}wcf.acp.lootandorder.guildSync.never{/lang}{else}{if $rulesetStatus[dataTime] && $rulesetStatus[rulesetID] === $rulesetID}{$rulesetStatus[name]} ({$rulesetID}): {$rulesetStatus[label]} <kbd>{$rulesetStatus[type]}</kbd>, {time time=$rulesetStatus[dataTime]}<br>{/if}{lang}wcf.acp.lootandorder.guildSync.lastRun{/lang}: {time time=$rulesetStatus[time]} – {lang}wcf.acp.lootandorder.armoryRefresh.result.{$rulesetStatus[result]}{/lang}{if $rulesetStatus[message] !== ''} <small>({$rulesetStatus[message]})</small>{/if}{/if}</dd>
