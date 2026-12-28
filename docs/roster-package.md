@@ -5,7 +5,8 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.26.1 (Battle.net-Logo auf dem Knopf unter „Meine Charaktere“) gebaut und lokal getestet (2026-12-26).** Davor:
+Stand: **0.27.2 (am PC alle drei Talentbäume offen) gebaut, lokal getestet, auf der Testinstanz installiert und abgenommen (2026-12-27), veröffentlicht am 2026-12-27 (PR #84, Release-Commit `b7aa509`, Tag `roster-v0.27.2`) und auf der Zielseite installiert (Abschnitt „0.27.2, Stil 1.1.8 und Raids 0.4.1 auf der Zielseite“).** Davor: **0.27.1 (Talentbäume mittig) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
+und auf der Testinstanz installiert (Abschnitt „0.27.0 auf der Testinstanz“); nicht veröffentlicht.** Davor: **0.26.1 (Battle.net-Logo auf dem Knopf unter „Meine Charaktere“) gebaut und lokal getestet (2026-12-26).** Davor:
 **0.26.0 (Code aufgeteilt, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt „Versionshinweise
 0.26.0“).** Davor: **0.25.0 (Berufs-Symbole, Höchststufe hervorgehoben) lokal getestet und auf der Testinstanz installiert (2026-12-26; Abschnitt
 „Versionshinweise 0.25.0“), mit Etappe 8 abgenommen am 2026-12-26 („Ja“) und
@@ -150,6 +151,76 @@ Entscheidungen des Projektverantwortlichen vom 2026-12-09 zu den offenen Punkten
   unverändert (Gäste nein); die Freigabe erfolgt im ACP über das Gruppenrecht.
 - Offiziersrechte: „Offiziere werden später im Zielsystem korrekt eingerichtet“. Auf der Testinstanz werden sie
   nicht vergeben.
+
+## 0.27.0 auf der Testinstanz (2026-12-27)
+
+Freigabe des Inhabers: „Ja“ auf die Frage nach Roster 0.27.0 und danach Stil 1.1.6. Prüflauf 52142947273 zu `4a116fd` grün, Prüfsummen gleich. Konto
+`claude_test`, POST-Abstand 20 s. Core dort 6.2.10 (lokal getestet: 6.2.9). Zeiten in UTC.
+
+| Zeit | Schritt | Ergebnis |
+|---|---|---|
+| 17:36 | vorher, nur lesend | Roster 0.26.1, Stil 1.1.5, Fehlerprotokoll leer |
+| 17:36:38–17:39:30 | Roster 0.27.0 (Paket 18) | `step=success`, 0 Seitenfehler |
+| 17:39:30–17:41:40 | Stil 1.1.6 (Paket 14) | `step=success`, 0 Seitenfehler |
+| 17:42 | Nachkontrolle, nur lesend | 24 Seitenaufrufe (Administrator 1440 und 390 px, Gast 390 px): 200, keine Überbreite, keine defekten Bilder, keine Skriptfehler; Fehlerprotokoll leer |
+
+Direkt danach zeigt die Armory wie vorgesehen die bisherigen Punkte (0 von 27 Bäumen geladen), das Gildenfoto fehlt noch.
+
+**18:19 UTC, nur lesend:** Nach dem Lauf um 18:17:20 sind alle 27 Bäume geladen (366 Talente noch ohne Symbol), alle 7 Charaktere zeigen
+ihre Bäume, das Gildenfoto zeigt 7 Figuren. 24 Seitenaufrufe ohne Befund, Fehlerprotokoll leer. Damit sind Cronjob und echte API belegt.
+
+**Sichtung durch den Inhaber (iPhone, Safari):** Gildenfoto und Talente sind da; zwei Punkte: Der Talentbaum steht links statt mittig, und
+der Armory-Seite fehlt das Pergament. Behoben in Roster 0.27.1 und Stil 1.1.7.
+
+### 0.27.1 und Stil 1.1.7 auf der Testinstanz (2026-12-27)
+
+Freigabe des Inhabers: „Ja“ (Roster 0.27.1, danach Stil 1.1.7, sobald der Prüflauf grün ist). Prüflauf 52152663233 zu `8d74869` grün,
+Prüfsummen gleich. Konto `claude_test`, POST-Abstand 20 s, Zeiten in UTC.
+
+| Zeit | Schritt | Ergebnis |
+|---|---|---|
+| 18:52:29–18:54:42 | Roster 0.27.0 → 0.27.1 (Paket 18) | `step=success`, 0 Seitenfehler |
+| 18:54:42–18:56:52 | Stil 1.1.6 → 1.1.7 (Paket 14) | `step=success`, 0 Seitenfehler |
+| 18:57 | Nachkontrolle, nur lesend | 33 Seitenaufrufe (Administrator 1440 und 390 px, Gast 360 px): 200, keine Überbreite, keine defekten Bilder, keine Skriptfehler; auf allen 7 Armory-Seiten 4 von 4 Flächen auf Pergament, Bäume mittig (0 px Versatz); Fehlerprotokoll leer |
+
+Talentsymbole um 18:57: noch 331 offen, bei 2 von 7 Charakteren alle da. Zwischen den Läufen um 18:17 und 18:45 UTC lagen 28 statt 15 Minuten; die
+14 Läufe dauern dort also länger als die gerechneten 3½ Stunden.
+
+### 0.27.2 auf der Testinstanz (2026-12-27)
+
+Freigabe des Inhabers: „Ja, installiere Roster 0.27.2 auf der Testinstanz“. Prüflauf 52161482124 zu `b75486f` im dritten Versuch grün (erster
+Versuch: HTTP 503 beim Laden der XSD-Dateien; zweiter: Fehler im Raid-Paket, behoben in Raids 0.4.1), Prüfsumme gleich. Zeiten in UTC.
+
+| Zeit | Schritt | Ergebnis |
+|---|---|---|
+| 20:21:24–20:23:36 | Roster 0.27.1 → 0.27.2 (Paket 18) | `step=success`, 0 Seitenfehler |
+| 20:24 | Nachkontrolle, nur lesend | 33 Seitenaufrufe (Administrator 1440 und 390 px, Gast 360 px): 200, ohne Befund. Alle 7 Charaktere: bei 1440 px drei offene Bäume in einer Zeile, bei 390 und 360 px genau die Bäume ohne Punkte eingeklappt; Fehlerprotokoll leer |
+
+Talentsymbole um 20:24: auf allen 7 Charakterseiten vollständig; 120 Talente anderer Bäume noch ohne Symbol.
+
+**Abgenommen vom Inhaber am 2026-12-27:** „Talentbäume auf dem Laptop/PC passen und sind abgenommen.“
+
+## 0.27.2, Stil 1.1.8 und Raids 0.4.1 auf der Zielseite (2026-12-27)
+
+Freigabe des Inhabers: „Ja, Satz ändern und danach alle drei Pakete installieren“. Konto `lao_bot`, `LO_POST_GAP_MS=20000`. Archive aus `releases/`
+(Release-Commit `b7aa509`, `SHA256SUMS` geprüft, byte-gleich mit der Testinstanz). Core dort 6.2.10. Zeiten in UTC.
+
+| Zeit | Schritt | Ergebnis |
+|---|---|---|
+| 20:53–20:54 | Ausgangslage und Probelauf ohne Speichern | Roster 0.26.1, Stil 1.1.5, Raids 0.4.0; Probe: nur der eine Satz ändert sich |
+| 20:55:14 | Datenschutzerklärung (Seite 51), deutsch und englisch | gespeichert; als Gast je einmal sichtbar; übriger Text, 23 Links, 45 Überschriften und 19 andere Felder unverändert |
+| 20:55 | 42 Seitenaufrufe vorher, nur lesend | ohne Befund (Armory noch ohne Pergament) |
+| 20:56:23–20:59:15 | Roster 0.26.1 → 0.27.2 (Paket 13) | `step=success`, 0 Seitenfehler |
+| 20:59:35–21:01:45 | Stil 1.1.5 → 1.1.8 (Paket 9) | `step=success`, 0 Seitenfehler |
+| 21:02:05–21:04:16 | Raids 0.4.0 → 0.4.1 (Paket 17) | `step=success`, 0 Seitenfehler |
+| 21:04 | Nachkontrolle, nur lesend | 42 Seitenaufrufe (Administrator 1440 und 390 px, Gast 360 px): 200, ohne Befund; 7 Armory-Seiten auf Pergament; Fehlerprotokoll nur mit dem bekannten Eintrag vom 24.12. |
+
+- **Neuer Wortlaut:** „… (z. B. Name, Realm, Stufe, Klasse, Volk, Gildenrang, Ausrüstung, Talente, Berufe und das Bild der Figur) und zeigen sie auf
+  unserer Website, zum Beispiel im Gilden-Roster und auf dem Gildenfoto, an.“ Englisch: „… equipment, talents, professions and the image of the
+  character) and display it on our website, for example in the guild roster and in the guild photo.“ Vorheriger Inhalt gesichert (nur im
+  Arbeitsverzeichnis) und als Version im Core. Rechtlich geprüft ist der Text nicht.
+- **21:05:** Der erste Lauf hat 9 Bäume und 34 Symbole geladen, 9 von 27 Bäumen offen. Gildenfoto (0 Figuren) und Talentbäume (0 bei 7 Charakteren)
+  fehlen noch; sie erscheinen nach dem nächsten Armory-Abruf der Charaktere.
 
 ## Etappe 9 auf der Zielseite (2026-12-26)
 
@@ -1157,6 +1228,78 @@ Danach nur lesend geprüft:
   ACP-Übersicht auf der Testinstanz nicht aufgerufen. Nach 0.8.2 zeigt die Übersicht den letzten Profil-Lauf mit
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
+
+## Versionshinweise 0.27.2 (2026-12-27)
+
+Anlass: Sichtung von 0.27.1 durch den Inhaber. Bestätigt: „das Armory ist so besser“, Antippen öffnet die Beschreibung, die Punkte von einem Charakter stimmen
+mit dem Spiel überein. Wunsch: am Laptop und PC alle drei Bäume offen nebeneinander, nur mobil ein Baum ohne Punkte eingeklappt.
+
+- **Ab 1025 px** stehen alle drei Bäume offen in einer Zeile, der mit den meisten Punkten vorn. **Bis 1024 px** (mobile Ansicht des Core mit
+  Menüsymbol, also auch Tablets) bleibt ein Baum ohne Punkte eingeklappt und lässt sich öffnen.
+- Umsetzung nur mit Vorlage und CSS, ohne Skript: kein Umspringen beim Laden. Abstand der Bäume 24 bis 80 px je nach Breite.
+- Keine Änderung an Daten oder Abrufen. Stil 1.1.8 bleibt.
+- **Geprüft (lokal, Chromium):** Update 0.27.0 → 0.27.2 und 0.27.1 → 0.27.2; `talent-photo-local.cjs` 133 Prüfungen (neu: 1025 px, eine Zeile, mobil auf-
+  und zuklappen), `talent-tree-refresh-test.php` 54, `media-local.cjs` 40, `cards-local.cjs` 44: 0 Fehler.
+- Paket 218 641 Byte, SHA-256 `fd5fbf25984576d0ba42eeb944d1b9e96ff48e708a4fa53216327d6dfc5a4796`.
+
+## Versionshinweise 0.27.1 (2026-12-27)
+
+Anlass: Sichtung von 0.27.0 auf der Testinstanz. Nur `style/lootAndOrderArmory.scss`; keine Änderung an Daten, Vorlagen oder Abrufen.
+
+- **Talentbäume mittig**, samt Überschrift, auf dem Telefon untereinander, am PC nebeneinander; gilt in jedem Stil.
+- **Berufe** über die ganze Breite und mehrspaltig, wenn die Talentbäume darüber stehen (vorher blieb am PC die rechte Hälfte leer).
+- **Werte:** Spaltenabstand 24 statt 40 px, damit „Schaden pro Sekunde (Waffenhand)“ mit dem Rahmen aus Stil 1.1.7 einzeilig bleibt.
+- Das Pergament kommt aus **Stil 1.1.7** (`docs/release-notes.md`).
+- **Geprüft (lokal, Chromium):** Update 0.27.0 → 0.27.1, `talent-photo-local.cjs` 110 Prüfungen, 0 Fehler (neu: Mitte der Bäume, Pergament, axe über die
+  ganze Armory, auch in der Bewerbung). Im hellen Core-Stil prüft axe weiter nur die Talente: Die Datenlisten daneben sind Core-Bausteine,
+  deren gedämpfte Schrift dort 4,44 : 1 hat.
+- Paket 218 066 Byte, SHA-256 `e15a6e2a5827a9dc799ebf213bcd321bd2f3df749847b54cba0d798cfbdb3ca6`.
+
+## Versionshinweise 0.27.0 (2026-12-27)
+
+Auftrag des Inhabers: „Mit Talentbaum und Gildenfoto anfangen, Plan dafür erstellen“, danach „Plan freigegeben mit deinen Empfehlungen.“
+Plan, Entscheidungen E1–E5 und Abweichungen: `docs/roster-0.27.0-plan.md`. Befunde zur API: `docs/blizzard-api-forever.md` §10.
+
+- **Talentbaum in der Armory**, auch bei Bewerbungen: Der Bereich „Talente“ zeigt je Baum alle Talente mit Symbol, Rang (`3/5`) und den
+  Verbindungen. Mit der Maus erscheinen Beschreibung, nächster Rang und Voraussetzung als Tooltip, beim Tippen und mit der Tastatur als
+  Dialog. Der Baum mit den meisten Punkten steht vorn, Bäume ohne Punkte sind eingeklappt.
+- **Rückfall:** Fehlt der Baum noch, passt er nicht zu den Punkten oder stammt der Armory-Stand von vor 0.27.0, stehen dort wie bisher nur die Punkte.
+- **Box „Gildenfoto“** unter dem Inhalt von Dashboard und Gilden-Roster: höchstens 15 Figuren, zuerst Mains, dann nach Rang und Stufe,
+  ab 9 in zwei Reihen. Darunter die Namen mit Verweis auf die Armory und „und N weitere“. Unter zwei Figuren erscheint sie nicht.
+  Die Horde-Kulisse mit Rahmen kommt aus **Stil 1.1.6**, sonst ist der Hintergrund schlicht.
+- **Recht** für beides: `user.lootandorder.canViewRoster` wie bisher, kein neues.
+- **Neuer Cronjob** alle 15 Minuten: höchstens 9 Talentbäume und die Symbole von 2 Bäumen je Lauf, Klassen der Gilde zuerst. Nach der
+  Installation füllt er sich in 14 Läufen (rund 3½ Stunden). Danach erneuert er alles nach 29 Tagen. Stand in der ACP-Übersicht.
+- **Datenbank:** neue Tabelle `wcf1_lootandorder_talent_tree` (Spieldaten); `wcf1_lootandorder_armory_image` mit `width` und `height`.
+  Figuren von vor 0.27.0 haben keine Maße; der nächste Armory-Abruf lädt sie neu, bis dahin fehlen sie auf dem Foto.
+- **Je Charakter kein zusätzlicher Abruf.** Der Export persönlicher Daten enthält die Ränge, weil er den Armory-Stand vollständig ausgibt.
+- **Datenschutzerklärung der Zielseite** am 2026-12-27 als Gast gelesen, Abschnitt „Registrierung und Anmeldung mit Battle.net“: „öffentliche
+  Spieldaten (z. B. Name, Realm, Stufe, Klasse, Volk, Gildenrang, Ausrüstung und Berufe)“. Die Aufzählung ist offen („z. B.“), nennt Talente und
+  Figurbild aber nicht. Vor der Installation dort ergänzt (Abschnitt „0.27.2, Stil 1.1.8 und Raids 0.4.1 auf der Zielseite“).
+- **Offen:** Darstellung bei
+  Charakteren mit zwei Talentgruppen ungeprüft (keiner der 7 hat eine zweite).
+- Paket 217 936 Byte, SHA-256 `075e1dc5ec63a63e1835da0a760f19e39ea642533bf7e47b276a4abb9701d8b0`.
+
+### Tests 0.27.0 (lokal, 2026-12-27)
+
+| Prüfung | Ergebnis |
+|---|---|
+| Build mit PHPStan, XSD, Sprachschlüsseln und SCSS | 0 Fehler |
+| `talent-tree-data-test` (echte Antworten von 6 Bäumen) | 86 Prüfungen, 0 Fehler; einmalig alle 27 Bäume: 467 Talente, 72 Voraussetzungen (74 abzüglich der 2 Gegenrichtungen) |
+| `guild-photo-layout-test` (Maße der 7 echten Figuren) | 263, 0 Fehler |
+| `talent-tree-refresh` (Datenbank, API als Attrappe) | 54, 0 Fehler: Reihenfolge, Fehler, Drosselung, Sprachwechsel, Erneuerung, Rückfall |
+| `guild-photo` (Datenbank) | 19, 0 Fehler: 0, 1, 2, 5, 6 und 42 Mitglieder, ohne Recht, Bilder ohne Maße |
+| `talent-photo` (Browser, 390, 768, 1024 und 1440 px, Stil „Loot & Order“ und Core-Stil, axe) | 83, 0 Fehler, dreimal hintereinander |
+| Übrige 25 Gruppen der Integrationssuite | alle grün |
+| Update 0.26.1 → 0.27.0 mit Daten, Seitenabrufe währenddessen | 420 Abrufe, 0 Fehler; alter Armory-Stand zeigt weiter die Punkte |
+| Deinstallation und Neuinstallation, Seitenabrufe währenddessen | 336 und 874 Abrufe, 0 Fehler; danach keine Tabelle, Box, Cronjob oder Sprachvariable übrig |
+
+- **Gefunden und behoben:** gedämpfte Schrift im Core-Stil nur 4,44 : 1; Unterschrift verdeckte auf dem Telefon die Füße; Figuren nutzten nur
+  die halbe Höhe; hintere Reihe schien zu schweben; Verbindungslinien 2 px neben der Mitte.
+- **Einmal rot, dann geklärt:** `talent-photo` schlug im ersten Gesamtlauf bei „Core 768 px“ an. Der Core schreibt die CSS-Datei eines Stils beim ersten
+  Aufruf nicht in einem Schritt; gleichzeitige Aufrufe bekamen in 2 von 4 Durchgängen eine leere oder keine Datei, danach in 0 von 4.
+  Der Test ruft jeden Stil jetzt zuerst einmal allein auf.
+- **Nicht geprüft:** echte API und echter Cronjob in der Instanz, Safari, Talentzahlen gegen das Spiel (vorgesehen auf der Testinstanz).
 
 ## Versionshinweise 0.26.1 (2026-12-26)
 

@@ -15,6 +15,12 @@
 			<definitionname>com.woltlab.wcf.boxController</definitionname>
 			<classname>wcf\system\box\LootAndOrderLevelUpBoxController</classname>
 		</type>
+		<!-- Box „Gildenfoto“ (ab 0.27.0) -->
+		<type>
+			<name>de.pf90.lootandorder.roster.guildPhoto</name>
+			<definitionname>com.woltlab.wcf.boxController</definitionname>
+			<classname>wcf\system\box\LootAndOrderGuildPhotoBoxController</classname>
+		</type>
 		<type>
 			<name>de.pf90.lootandorder.roster.trophy.battleNet</name>
 			<definitionname>com.woltlab.wcf.condition.trophy</definitionname>

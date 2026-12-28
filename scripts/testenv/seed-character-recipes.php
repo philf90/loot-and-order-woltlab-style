@@ -5,7 +5,8 @@
 // Legt m01 (Rang 3), m03 (Rang 5) und m07 (ohne Gildenrang) an wie tests/roster/recipe-refresh-test.php, holt ihre
 // Armory und danach alle Rezepte, Symbole und Tooltips aus den bereinigten Fixtures (tests/fixtures/blizzard-forever)
 // über einen Guzzle-Handler, der nach URL antwortet (Handler aus armory-refresh-test.php und recipe-refresh-test.php):
-// es geht keine Anfrage an Blizzard. Schreibt dauerhaft (keine Transaktion) und LEERT vorher die Charakter-, Rezept-
+// es geht keine Anfrage an Blizzard. Ab Roster 0.27.0 auch die Talentbäume der drei Charaktere aus den Fixtures (die
+// übrigen Spezialisierungen antworten 404). Schreibt dauerhaft (keine Transaktion) und LEERT vorher die Charakter-, Rezept-
 // und Bildtabellen des Roster-Pakets. Nie gegen eine Instanz mit echten Daten.
 declare(strict_types=1);
 
@@ -18,6 +19,7 @@ use wcf\data\lootandorder\character\Character;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterArmory;
 use wcf\system\lootandorder\RecipeRefresh;
+use wcf\system\lootandorder\TalentTreeRefresh;
 use wcf\system\WCF;
 
 $wscDir = rtrim($argv[1] ?? '', '/');
@@ -41,6 +43,13 @@ foreach ($load('recipes-de.json')['recipes'] as $response) {
 }
 $image = static function (string $type): string {
     $image = imagecreatetruecolor($type === 'png' ? 160 : 56, $type === 'png' ? 120 : 56);
+    if ($type === 'png') {
+        // Figur vor durchsichtigem Grund, wird auf 60 × 100 zugeschnitten (Gildenfoto)
+        imagealphablending($image, false);
+        imagesavealpha($image, true);
+        imagefill($image, 0, 0, imagecolorallocatealpha($image, 0, 0, 0, 127));
+        imagefilledrectangle($image, 50, 10, 109, 109, imagecolorallocate($image, 150, 60, 40));
+    }
     ob_start();
     $type === 'png' ? imagepng($image) : imagejpeg($image);
 
@@ -85,7 +94,13 @@ $handler = static function (RequestInterface $request) use ($fixtures, $recipes,
             'item' => ['id' => $itemID], 'name' => "Item {$itemID}", 'quality' => ['type' => 'COMMON', 'name' => 'Verbreitet'],
         ]]));
     }
-    if (preg_match('~^/data/wow/media/item/(\d+)$~', $path, $m)) {
+    if ($path === '/data/wow/talent-tree/') {
+        return Create::promiseFor($json(200, $load('talent-tree-index.json')));
+    }
+    if (preg_match('~/playable-specialization/(\d+)$~', $path, $m) && is_file($fixtures . "talent-tree-{$m[1]}.json")) {
+        return Create::promiseFor($json(200, $load("talent-tree-{$m[1]}.json")));
+    }
+    if (preg_match('~^/data/wow/media/(?:item|spell)/(\d+)$~', $path, $m)) {
         return Create::promiseFor($json(200, ['assets' => [[
             'key' => 'icon', 'value' => "https://render.worldofwarcraft.com/forever-eu/icons/56/{$m[1]}.jpg",
             'file_data_id' => (int)$m[1],
@@ -124,5 +139,14 @@ for ($run = 1; $run <= 20; $run++) {
         break;
     }
 }
+$exec("DELETE FROM wcf1_lootandorder_talent_tree");
+for ($trees = 1; $trees <= 20; $trees++) {
+    $status = TalentTreeRefresh::run($client, $now, static fn (): float => 0.0);
+    if ($status['checked'] === 0 && $status['icons'] === 0) {
+        break;
+    }
+}
+$progress = TalentTreeRefresh::getProgress(CharacterArmory::getLocale(), $now);
+echo "talent trees: {$progress['loaded']} of {$progress['total']} loaded, {$progress['iconsMissing']} icons missing after {$trees} runs\n";
 $progress = RecipeRefresh::getProgress(CharacterArmory::getLocale(), $now + $run);
 echo "recipes: {$progress['loaded']} of {$progress['total']} loaded after {$run} runs\n";

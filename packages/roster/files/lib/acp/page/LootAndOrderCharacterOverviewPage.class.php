@@ -18,6 +18,7 @@ use wcf\system\lootandorder\GuildRosterSync;
 use wcf\system\lootandorder\login\LoginResponseReport;
 use wcf\system\lootandorder\ProfileRefresh;
 use wcf\system\lootandorder\ResponseShape;
+use wcf\system\lootandorder\TalentTreeRefresh;
 use wcf\system\request\LinkHandler;
 use wcf\system\WCF;
 
@@ -211,6 +212,14 @@ final class LootAndOrderCharacterOverviewPage extends AbstractPage
                 'tooltipBatch' => RecipeRefresh::TOOLTIP_BATCH_SIZE,
                 'tooltipMaxAgeDays' => intdiv(RecipeRefresh::TOOLTIP_MAX_AGE, 86400),
                 'notFoundRetryDays' => intdiv(RecipeRefresh::NOT_FOUND_RETRY, 86400),
+            ],
+            // ab 0.27.0
+            'talentTreeRefresh' => TalentTreeRefresh::getStatus(),
+            'talentTreeProgress' => TalentTreeRefresh::getProgress(CharacterArmory::getLocale(), \TIME_NOW),
+            'talentTreeRefreshRules' => [
+                'batch' => TalentTreeRefresh::BATCH_SIZE,
+                'iconTrees' => TalentTreeRefresh::ICON_TREES,
+                'maxAgeDays' => intdiv(TalentTreeRefresh::MAX_AGE, 86400),
             ],
             'armoryRefresh' => ArmoryRefresh::getStatus(),
             'armoryBacklog' => ArmoryRefresh::getBacklog(BlizzardApiClient::getRegion(), \TIME_NOW),

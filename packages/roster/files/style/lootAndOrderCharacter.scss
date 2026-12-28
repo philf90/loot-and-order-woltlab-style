@@ -265,3 +265,44 @@
 		background-color: rgb(48, 48, 48);
 	}
 }
+
+/* Box „Gildenfoto“ (ab 0.27.0, Template boxLootAndOrderGuildPhoto). Die Bühne hat das Seitenverhältnis aus
+   GuildPhotoLayout::ASPECT_RATIO; die Plätze der Figuren sind Prozentwerte davon. Der Hintergrund ist hier schlicht, eine
+   Kulisse setzt der Stil „Loot & Order“ (ab 1.1.6) auf .lootAndOrderGuildPhoto__scene. */
+.lootAndOrderGuildPhoto__scene {
+	background-color: #14100f;
+	background-image: linear-gradient(to bottom, #2a2322, #0d0a09);
+	border-radius: var(--wcfBorderRadius);
+	overflow: hidden;
+	position: relative;
+}
+
+.lootAndOrderGuildPhoto__stage {
+	aspect-ratio: 2.4;
+	margin: 0 auto;
+	position: relative;
+}
+
+.lootAndOrderGuildPhoto__figure {
+	filter: brightness(1.15) drop-shadow(0 6px 6px rgba(0, 0, 0, 0.8));
+	height: auto;
+	position: absolute;
+}
+
+/* unter der Bühne, damit sie auch auf dem Telefon keine Füße verdeckt */
+.lootAndOrderGuildPhoto__caption {
+	background-color: rgba(10, 6, 5, 0.85);
+	color: #fff;
+	font-weight: 600;
+	padding: 8px 10px;
+	position: relative;
+	text-align: center;
+}
+
+.lootAndOrderGuildPhoto__names {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 16px;
+	justify-content: center;
+	margin-top: 10px;
+}

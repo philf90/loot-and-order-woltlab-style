@@ -1,0 +1,29 @@
+// ---------------------------------------------------------------------------
+// Box „Gildenfoto“ (Paket de.pf90.lootandorder.roster ab 0.27.0, Entscheidung E2 vom 2026-12-27): Das Bild bekommt den
+// Metallrahmen und die Kulisse des Seitenhintergrunds. Größe, Lage der Figuren und Unterschrift setzt das Paket
+// (style/lootAndOrderCharacter.scss); ohne Paket sind die Regeln wirkungslos. Die Namen darunter bleiben auf Pergament
+// wie in jeder Box (_boxes.scss).
+// ---------------------------------------------------------------------------
+
+.lootAndOrderGuildPhoto .lootAndOrderGuildPhoto__scene {
+	@include lo-frame-ornate($lo-frame-ornate-image-width, $lo-frame-ornate-outset, $lo-frame-ornate-width);
+
+	background-color: $lo-obsidian;
+	background-image:
+		radial-gradient(ellipse at 50% 45%, rgba($lo-obsidian, 0) 30%, rgba($lo-obsidian, 0.7) 100%),
+		lo-image("backgrounds/body-background.webp");
+	background-position: center, center 30%;
+	background-repeat: no-repeat;
+	background-size: cover, cover;
+
+	@include screen-sm-down {
+		@include lo-frame-ornate;
+	}
+}
+
+.lootAndOrderGuildPhoto .lootAndOrderGuildPhoto__caption {
+	@include lo-heading-font;
+
+	color: $lo-gold;
+	text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}

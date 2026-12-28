@@ -87,3 +87,14 @@ nichts Personenbezogenes). Der Tooltip steht in `preview_item` im selben Aufbau 
 | `item-2679.json` | `/data/wow/item/2679` „Verkohltes Wolfsfleisch“ (`static-forever-eu`; Benutzen-Effekt) |
 | `item-2849.json` | `/data/wow/item/2849` „Bronzene Axt“ (`static-forever-eu`; Waffe mit Werten, Haltbarkeit, Stufe) |
 | `item-3577.json` | `/data/wow/item/3577` „Goldbarren“ (`static-1.60.1_70399-forever-eu`, der Namespace aus den Verweisen der Rezepte; Handwerkswaren) |
+
+Talentbäume (Roster 0.27.0): unveränderte Antworten vom 2026-12-27, reine Spieldaten ohne Personenbezug. Heilig, Schutz und
+Vergeltung (Paladin, m01), Disziplin (m03), Gleichgewicht (m07) und Tierherrschaft; die beiden letzten enthalten je eine
+Voraussetzung, die in beiden Richtungen steht. Verwendet von `tests/roster/talent-tree-data-test.php` und
+`tests/roster/talent-tree-refresh-test.php`.
+
+| Datei | Abruf |
+|---|---|
+| `talent-tree-index.json` | `/data/wow/talent-tree/` |
+| `talent-tree-NNN.json` | `/data/wow/talent-tree/{Baum}/playable-specialization/NNN` |
+| `media-spell-20060.json` | `/data/wow/media/spell/20060` |

@@ -157,6 +157,10 @@
 			<item name="wcf.acp.lootandorder.recipeRefresh.description"><![CDATA[Alle 15 Minuten werden für Rezepte, die ein Gildenmitglied kennt, bis zu {#$batch} Namen mit Gegenstand und Reagenzien in der Forensprache bei Blizzard abgerufen, danach bis zu {#$iconBatch} fehlende oder ablaufende Symbole der hergestellten Gegenstände und bis zu {#$tooltipBatch} Tooltips von Gegenständen, die fehlen oder älter als {#$tooltipMaxAgeDays} Tage sind. Findet Blizzard ein Rezept nicht, folgt der nächste Versuch nach {#$notFoundRetryDays} Tagen; nach einem Fehler früher, bei wiederholten Fehlern mit wachsendem Abstand.]]></item>
 			<item name="wcf.acp.lootandorder.recipeRefresh.counts"><![CDATA[{#$checked} Rezepte abgefragt: {#$updated} gespeichert, {#$notFound} nicht gefunden; {#$icons} {if $icons == 1}Symbol{else}Symbole{/if} gespeichert; {#$tooltips} {if $tooltips == 1}Tooltip{else}Tooltips{/if} gespeichert]]></item>
 			<item name="wcf.acp.lootandorder.recipeRefresh.backlogValue"><![CDATA[{#$loaded} von {#$total} Rezepten mit Namen in der Forensprache, {#$pending} noch offen; {#$iconsMissing} {if $iconsMissing == 1}Gegenstand{else}Gegenstände{/if} ohne aktuelles Symbol, {#$tooltipsMissing} ohne Tooltip]]></item>
+			<item name="wcf.acp.lootandorder.talentTreeRefresh"><![CDATA[Talentbäume im Hintergrund]]></item>
+			<item name="wcf.acp.lootandorder.talentTreeRefresh.description"><![CDATA[Alle 15 Minuten werden bis zu {#$batch} fehlende oder über {#$maxAgeDays} Tage alte Talentbäume in der Forensprache bei Blizzard abgerufen, danach die fehlenden oder ablaufenden Symbole von bis zu {#$iconTrees} Bäumen. Die Klassen der Gilde kommen zuerst. Nach einem Fehler folgt der nächste Versuch mit wachsendem Abstand.]]></item>
+			<item name="wcf.acp.lootandorder.talentTreeRefresh.counts"><![CDATA[{#$checked} {if $checked == 1}Baum{else}Bäume{/if} abgefragt, {#$updated} gespeichert; {#$icons} {if $icons == 1}Symbol{else}Symbole{/if} gespeichert]]></item>
+			<item name="wcf.acp.lootandorder.talentTreeRefresh.backlogValue"><![CDATA[{#$loaded} von {#$total} Talentbäumen in der Forensprache; {#$iconsMissing} {if $iconsMissing == 1}Talent{else}Talente{/if} ohne aktuelles Symbol]]></item>
 			<item name="wcf.acp.lootandorder.armoryRefresh.backlogValue"><![CDATA[{#$due} {if $due == 1}Charakter{else}Charaktere{/if} ohne Armory-Daten oder mit Daten älter als {#$refreshMinutes} Minuten]]></item>
 		</category>
 		<category name="wcf.user.menu">
@@ -292,6 +296,9 @@
 			<item name="wcf.lootandorder.professions.recipes"><![CDATA[Wer kann was herstellen? Zur Rezeptsuche]]></item>
 			<item name="wcf.lootandorder.professions.noData"><![CDATA[Noch keine Berufsdaten. Sie erscheinen, sobald die Armory der Gildenmitglieder abgerufen wurde (im Hintergrund alle 15 Minuten).]]></item>
 			<item name="wcf.lootandorder.levelUps.item"><![CDATA[Stufe {#$oldLevel} → {#$newLevel}]]></item>
+			<item name="wcf.lootandorder.guildPhoto.caption"><![CDATA[{#$characters} Charaktere, {#$levels} Stufen]]></item>
+			<item name="wcf.lootandorder.guildPhoto.names"><![CDATA[Auf dem Bild]]></item>
+			<item name="wcf.lootandorder.guildPhoto.more"><![CDATA[und {#$count} {if $count == 1}weiterer{else}weitere{/if}]]></item>
 			<item name="wcf.lootandorder.class.1"><![CDATA[Krieger]]></item>
 			<item name="wcf.lootandorder.class.2"><![CDATA[Paladin]]></item>
 			<item name="wcf.lootandorder.class.3"><![CDATA[Jäger]]></item>
@@ -326,6 +333,11 @@
 			<item name="wcf.lootandorder.armory.statBase"><![CDATA[Basis {$base}]]></item>
 			<item name="wcf.lootandorder.armory.talents"><![CDATA[Talente]]></item>
 			<item name="wcf.lootandorder.armory.talentTreePoints"><![CDATA[{#$points} {if $points == 1}Punkt{else}Punkte{/if}]]></item>
+			<item name="wcf.lootandorder.armory.talentHint"><![CDATA[Tippe oder zeige auf ein Talent, um die Beschreibung zu sehen.]]></item>
+			<item name="wcf.lootandorder.armory.talentRank"><![CDATA[Rang {#$rank} von {#$max}]]></item>
+			<item name="wcf.lootandorder.armory.talentRequires"><![CDATA[Benötigt {$talents}]]></item>
+			<item name="wcf.lootandorder.armory.talentFirstRank"><![CDATA[Mit dem ersten Rang:]]></item>
+			<item name="wcf.lootandorder.armory.talentNextRank"><![CDATA[Nächster Rang:]]></item>
 			<item name="wcf.lootandorder.armory.professions"><![CDATA[Berufe]]></item>
 			<item name="wcf.lootandorder.armory.professionSkill"><![CDATA[{#$skill} / {#$max}]]></item>
 			<item name="wcf.lootandorder.armory.professionRecipes"><![CDATA[{if $count == 1}1 Rezept{else}{#$count} Rezepte{/if}]]></item>

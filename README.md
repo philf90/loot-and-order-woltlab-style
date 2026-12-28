@@ -8,6 +8,7 @@ Status (2026-12-14): new **raids package** (`de.pf90.lootandorder.raids`, O1: ra
 - Style: sources in `src/`, build `LO_WCF_DIR=<wcf-dir> bash scripts/build.sh` → `dist/` (CI: `scripts/ci/setup-wcf.sh` provides the core parts).
 - Avatar package (default avatar by class; race limits the selectable classes; from 1.0.0): sources in `packages/avatars/`, build `bash scripts/build-avatars.sh` → `dist/avatars/`; see docs/avatar-package.md.
 - Winter package (seasonal snow on top of the unchanged style, December 1 to January 6 by default; from 0.1.0): sources in `packages/winter/`, build `bash scripts/build-winter.sh` → `dist/winter/`; see docs/winter-package.md.
+- Slideshow package (latest articles and news as a slideshow on the dashboard, needs "Teaser Slideshow Pro"; from 0.1.0): sources in `packages/slideshow/`, build `bash scripts/build-slideshow.sh` → `dist/slideshow/`; see docs/slideshow-package.md.
 - ACP content (not part of either package, e.g. sidebar box "Dein Charakter"): `content/`, created with scripts under `scripts/testenv/`; see content/README.md.
 
 QA suite (Playwright, axe-core locally, focus, network): docs/qa-suite.md (`cd tests/qa && npm ci` once); mockup comparison: docs/mockup-comparison.md.

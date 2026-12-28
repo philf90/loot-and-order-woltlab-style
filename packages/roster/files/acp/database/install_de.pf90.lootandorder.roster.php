@@ -25,6 +25,8 @@
  * - lootandorder_recipe (ab 0.11.0): Rezept-Katalog (Spieldaten, keine Personendaten) mit Namen in der Forensprache,
  *   hergestelltem Gegenstand und Reagenzien aus /data/wow/recipe/{id} (RecipeRefresh); bleibt bestehen. Ab 0.18.0 mit
  *   dem Tooltip des hergestellten Gegenstands aus /data/wow/item/{id}.
+ * - lootandorder_talent_tree (ab 0.27.0): die 27 Talentbäume (Spieldaten, keine Personendaten) in der Forensprache aus
+ *   /data/wow/talent-tree/ (TalentTreeRefresh); bleibt bestehen. Die Ränge je Charakter stehen in den Armory-Daten.
  *
  * Wird bei Installation und Update ausgeführt (idempotent, DatabaseTableChangeProcessor); die Tabellen entfernt der
  * Core bei der Deinstallation über das SQL-Log des Pakets.
@@ -250,7 +252,7 @@ return [
 
     DatabaseTable::create('wcf1_lootandorder_armory_image')
         ->columns([
-            // „character-<characterID>-avatar|main“ oder „item-<mediaID>“ (ArmoryImages::isValidKey())
+            // z. B. „character-<characterID>-avatar|main“ oder „item-<mediaID>“ (ArmoryImages::isValidKey())
             VarcharDatabaseTableColumn::create('imageKey')
                 ->length(64)
                 ->notNull(),
@@ -263,6 +265,13 @@ return [
                 ->notNull()
                 ->defaultValue(''),
             MediumblobDatabaseTableColumn::create('data'),
+            // ab 0.27.0: Maße in Pixeln (Gildenfoto); NULL = von einer älteren Version gespeichert
+            SmallintDatabaseTableColumn::create('width')
+                ->length(5)
+                ->defaultValue(null),
+            SmallintDatabaseTableColumn::create('height')
+                ->length(5)
+                ->defaultValue(null),
             NotNullInt10DatabaseTableColumn::create('time')
                 ->defaultValue(0),
         ])
@@ -445,5 +454,39 @@ return [
                 ->columns(['recipeID']),
             DatabaseTableIndex::create('status')
                 ->columns(['status']),
+        ]),
+
+    DatabaseTable::create('wcf1_lootandorder_talent_tree')
+        ->columns([
+            // Blizzard-ID (GameData::SPECIALIZATIONS)
+            NotNullInt10DatabaseTableColumn::create('specializationID'),
+            NotNullInt10DatabaseTableColumn::create('treeID')
+                ->defaultValue(0),
+            NotNullVarchar191DatabaseTableColumn::create('name')
+                ->defaultValue(''),
+            // TalentTreeData::parse()['talents'] als JSON; null = noch nie erfolgreich abgerufen
+            MediumtextDatabaseTableColumn::create('talents'),
+            // Sprache der Texte (CharacterArmory::LOCALES)
+            VarcharDatabaseTableColumn::create('locale')
+                ->length(5)
+                ->notNull()
+                ->defaultValue(''),
+            // 0 = zum Neuabruf vorgemerkt (TalentTreeRefresh::markOutdated())
+            NotNullInt10DatabaseTableColumn::create('lastFetch')
+                ->defaultValue(0),
+            NotNullInt10DatabaseTableColumn::create('lastAttempt')
+                ->defaultValue(0),
+            // Fehlversuche in Folge (RefreshBackoff)
+            TinyintDatabaseTableColumn::create('failures')
+                ->length(3)
+                ->notNull()
+                ->defaultValue(0),
+            // letzter Versuch, fehlende Symbole der Talente zu holen
+            NotNullInt10DatabaseTableColumn::create('lastIconAttempt')
+                ->defaultValue(0),
+        ])
+        ->indices([
+            DatabaseTablePrimaryIndex::create()
+                ->columns(['specializationID']),
         ]),
 ];

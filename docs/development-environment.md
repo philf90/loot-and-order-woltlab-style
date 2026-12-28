@@ -55,6 +55,8 @@ Skripte unter `scripts/testenv/` (Ubuntu 24.04, Root-Rechte, nur für flüchtige
 | `seed-character-recipes.php <wsc-dir>` | nur lokal: leert die Charakter-, Rezept- und Bildtabellen des Roster-Pakets, legt m01, m03 und m07 an und lädt Armory und Rezepte aus den Fixtures (Attrappe, keine Anfrage an Blizzard; für die Prüfung von Roster 0.19.0) |
 | `check-character-recipes.cjs <m01-id> <m07-id> [baseUrl] [screenshotDir]` | Oberflächenprüfung „Rezepte von <Charakter>“ (Roster 0.19.0) mit den Daten aus `seed-character-recipes.php`, nur lesend |
 | `check-specialization-icons.cjs <m01-id> <m03-id> <m07-id> [baseUrl] [screenshotDir]` | Oberflächenprüfung der Spezialisierungs-Symbole (Roster 0.20.0): „Meine Charaktere“, Gilden-Roster, Armory-Kopf und Talente bei 1440 px und iPhone 13; Charaktere aus `seed-character-recipes.php`, mit TestAdmin verknüpft (m01 184, m03 613, m07 134), Symbole gespeichert; nur lesend. Nicht zusammen mit `tests/raids/seed-local.php` (gleiche Blizzard-IDs) |
+| `create-article-slides.cjs <baseUrl> <slider-id> [anzahl]` | legt Slides der neuesten Artikel in „Teaser Slideshow Pro“ an (Titel, Bild, Text, Link); `LO_DRY_RUN=1` zeigt nur an |
+| `check-slideshow-blog.cjs <baseUrl> <screenshotDir> [css]` | prüft Teaser-Slideshow, Blog-Artikel und leere Kartenliste, nur lesend (ab Stil 1.1.4) |
 | `reset.sh` | leert die Datenbank und löscht `/var/www/wsc` für einen Neuaufbau |
 
 Vollständiger Ablauf (getestet, Laufzeit ca. 27 s nach Paketinstallation):
@@ -1683,3 +1685,4 @@ PNG/JPEG/GIF sein und ≥ 500 × 200 px messen.
   freigegeben – bei Bedarf gesondert anfragen
 - (erledigt 2026-12-07) A2-Rest: Cinzel unter Apache (lokal) und nginx (Testinstanz) mit `font/woff2` ausgeliefert
 - Testdaten bei Projektende oder auf Wunsch nach §5e entfernen
+- Testblog 1 „(Test) Stilprüfung Blog“ mit Artikeln 1 und 2 (2026-12-27, Sichtbarkeit „Nur ich“, Gast HTTP 403) auf der Testinstanz

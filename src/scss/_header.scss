@@ -170,7 +170,7 @@
 		// verbreitert wurde (.searchBarOpen bleibt bis zum Schließen gesetzt; Overlay-Regel oben ebenfalls !important)
 		right: $lo-nav-bar-padding-narrow + $lo-nav-tab-gap !important;
 		top: calc(100% + #{($lo-nav-height - $lo-search-inline-height) * 0.5}) !important;
-		width: $lo-search-inline-width;
+		width: var(--lo-search-inline-width);
 		// über der Leiste (.pageHeaderPanel: z-index 300 im selben Stapelkontext .pageHeader)
 		z-index: 310;
 	}

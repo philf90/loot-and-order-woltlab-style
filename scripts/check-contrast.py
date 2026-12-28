@@ -164,6 +164,9 @@ PAIRS = [
     ("$lo-parchment-bg", "$lo-parchment-ink", 9.0, "Artikelkarte: Plakette auf Bild (Ring : Tinte, Soll √9 = 3)"),
     ("#eeffee", "$lo-parchment-ink", 9.0, "Artikelkarte: Plakette .green auf Bild (Ring : Tinte)"),
     ("#ffeeee", "$lo-parchment-ink", 9.0, "Artikelkarte: Plakette .red auf Bild (Ring : Tinte)"),
+    # 1.1.4: Teaser-Slideshow, Auswahlbalken auf Pergament
+    ("$lo-parchment-dimmed", "$lo-parchment-bg", U, "Slideshow: Auswahlbalken"),
+    ("$lo-red-dark", "$lo-parchment-bg", U, "Slideshow: Auswahlbalken aktiv/:hover"),
     # 1.0.3: Überschriften im Boxinhalt (Kartentitel der Core-Box „Artikel“), --wcfContentHeadline* in lo-box-parchment
     ("$lo-parchment-ink", "$lo-parchment-bg", T, "Box auf Pergament: Überschrift/Kartentitel"),
     ("$lo-parchment-link", "$lo-parchment-bg", T, "Box auf Pergament: Kartentitel :hover"),
@@ -248,6 +251,8 @@ PAIRS = [
     ("$lo-level-140-text", "$lo-level-140-b", I, "Gamification: Stufe 140 rechtes Ende (Ziffer steht links)"),
     ("$lo-gold-light", "$lo-steel", T, "Gamification: Name im Stahlfeld"),
     ("$lo-gold", "$lo-steel", T, "Gamification: Name im Stahlfeld :hover"),
+    ("$lo-gold-light", "$lo-level-seal-a", T, "Gamification: Ziffer im Siegel am Avatar (oben)"),
+    ("$lo-gold-light", "$lo-level-seal-b", T, "Gamification: Ziffer im Siegel am Avatar (unten)"),
     ("$lo-meter-fill-edge", "$lo-meter-track", U, "Gamification: Balkenkontur vs. Bahn"),
     ("$lo-meter-fill-b", "$lo-meter-track", I, "Gamification: Balkenfüllung (unten) vs. Bahn (Kontur trägt)"),
     ("$lo-meter-track", "$lo-parchment-bg", U, "Gamification: Bahn vs. Pergament"),

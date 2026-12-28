@@ -1,7 +1,7 @@
 # Veröffentlicht neue Paketversionen nach dem Merge in main (docs/ci.md): baut alle Pakete, legt jede noch nicht
 # veröffentlichte Version unter releases/<paket>/<version>/ ab, committet sie als github-actions[bot] nach main und
 # setzt die Tags style-v<version> / avatars-v<version> / roster-v<version> / applications-v<version> /
-# trophies-v<version> / raids-v<version> / winter-v<version>. Bereits veröffentlichte Versionen müssen byte-gleich gebaut werden, sonst schlägt der Lauf fehl.
+# trophies-v<version> / raids-v<version> / winter-v<version> / slideshow-v<version>. Bereits veröffentlichte Versionen müssen byte-gleich gebaut werden, sonst schlägt der Lauf fehl.
 name: Release
 
 on:
@@ -30,6 +30,18 @@ jobs:
           sudo apt-get install -y -qq --no-install-recommends libxml2-utils python3-pil php-cli php-xml php-mbstring php-gd
       - name: Syntax
         run: bash scripts/ci/lint.sh
+      # Ausfälle von raw.githubusercontent.com (HTTP 503) machten Läufe rot, bevor ein Test lief. Die Build-Skripte laden nur
+      # fehlende Dateien und prüfen auch die aus dem Zwischenspeicher bei jedem Lauf gegen die eingetragene SHA-256.
+      - name: Schlüssel der XSD-Dateien
+        id: xsdkey
+        run: echo "key=$(bash scripts/ci/xsd-key.sh)" >> "$GITHUB_OUTPUT"
+      - name: XSD-Dateien aus dem Zwischenspeicher
+        id: xsd
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        continue-on-error: true
+        with:
+          path: build/xsd
+          key: ${{ steps.xsdkey.outputs.key }}
       - name: WoltLab Suite Core 6.2.9 (scssphp, Mixins; gepinnter Commit)
         run: echo "LO_WCF_DIR=$(bash scripts/ci/setup-wcf.sh)" >> "$GITHUB_ENV"
       - name: Stil bauen (mit SCSS-Testkompilat)
@@ -48,6 +60,15 @@ jobs:
         run: bash scripts/build-raids.sh
       - name: Winter-Paket bauen
         run: bash scripts/build-winter.sh
+      - name: Slideshow-Paket bauen
+        run: bash scripts/build-slideshow.sh
+      - name: XSD-Dateien merken
+        if: steps.xsd.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        continue-on-error: true
+        with:
+          path: build/xsd
+          key: ${{ steps.xsdkey.outputs.key }}
       - name: Prüfsummen (SHA256SUMS)
         run: sha256sum -c --quiet SHA256SUMS
       - name: Neue Versionen ablegen

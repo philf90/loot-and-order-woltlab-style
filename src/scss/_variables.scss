@@ -149,6 +149,10 @@ $lo-nav-cap-edge: #e0301a; // glühende Unterkante der Kappe
 // (zwischen den Schienen: 50 − 2 × 6 = 38 px)
 $lo-search-inline-min-viewport: 1280px; // darunter Overlay wie 8a-2 (Platz für Menü + Benutzerleiste)
 $lo-search-inline-width: 320px;
+// 1.1.4: schmaleres Feld, wo der Menüpunkt „Blog“ sonst nicht passt (gemessen: angemeldet bei 1280 px 68 px zu wenig,
+// Gäste bei 1440 px 21 px). Volle Breite für Angemeldete ab 1366 px, für alle ab $lo-ornament-min-viewport.
+$lo-search-inline-width-narrow: 250px;
+$lo-search-inline-wide-min-viewport: 1366px;
 $lo-search-inline-height: 36px;
 $lo-search-inline-gap: 12px; // Abstand zwischen Benutzerleiste und Suchfeld
 // Kopf-Ecken (Phase 8a-6, _decorations.scss; ersetzen die Seitenketten aus 8a-4): header-corner-*-1254.webp (1,65x,
@@ -341,6 +345,8 @@ $lo-level-140-text: #f5c463;
 $lo-level-edge: #100e0d; // Außenkante der Leiste
 $lo-level-edge-red: #c51b14; // Kante Stufe 80 und 120
 $lo-level-edge-gold: #e9a52b; // Kante Stufe 90 und 140 (Höchststufe)
+$lo-level-seal-a: #1a1512; // Siegel am Avatar im Beitrag (ab 1.1.3): Grund oben
+$lo-level-seal-b: #0e0b0a; // Grund unten
 // Fortschrittsbalken (.gamificationMeter): Stahlbahn, Füllung rot mit hellroter Kontur (Grafik 3 : 1 gegen die Bahn
 // über die Kontur; Rot allein 2,7 : 1). Die Zahl darunter nennt den Wert ohnehin als Text.
 $lo-meter-track: #242222;

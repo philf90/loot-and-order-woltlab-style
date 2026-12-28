@@ -343,6 +343,72 @@ final class BlizzardApiClient
     }
 
     /**
+     * Übersicht der Talentbäume `/data/wow/talent-tree/` (statischer Namespace); null bei 404. Geprüft 2026-12-27: 27
+     * Einträge unter `spec_talent_trees`, Baum- und Spezialisierungs-ID stehen nur in der Adresse. Seit 0.27.0.
+     */
+    public function getTalentTreeIndex(): ?array
+    {
+        return $this->getWithAppToken('/data/wow/talent-tree/', self::getStaticNamespace());
+    }
+
+    /**
+     * Mehrere Talentbäume gleichzeitig (`/data/wow/talent-tree/{Baum}/playable-specialization/{Spezialisierung}`,
+     * statischer Namespace, in der angegebenen Sprache; geprüft 2026-12-27 für alle 27: je HTTP 200, 27 bis 35 KB); null je
+     * Spezialisierung bei 404. Seit 0.27.0.
+     *
+     * @param array<int, int> $treeIDs Spezialisierungs-ID => Baum-ID
+     * @param ?array<int, BlizzardApiException> $errors siehe requestMany()
+     * @param-out array<array-key, BlizzardApiException> $errors
+     * @return array<int, ?array> je Spezialisierungs-ID
+     */
+    public function getTalentTrees(array $treeIDs, string $locale, ?array &$errors = null): array
+    {
+        $collect = \func_num_args() > 2;
+        $token = $this->getAppToken();
+        $requests = [];
+        foreach ($treeIDs as $specializationID => $treeID) {
+            $requests[(int)$specializationID] = $this->buildGet(
+                '/data/wow/talent-tree/' . (int)$treeID . '/playable-specialization/' . (int)$specializationID,
+                self::getStaticNamespace(),
+                $token,
+                $locale
+            );
+        }
+        $result = $this->requestMany($requests, $errors);
+        if ($errors !== [] && !$collect) {
+            throw self::getMainError($errors);
+        }
+
+        return $result;
+    }
+
+    /**
+     * Medien mehrerer Zauber gleichzeitig (`/data/wow/media/spell/{id}`, statischer Namespace; Symbol unter
+     * `assets[key=icon]`, geprüft 2026-12-27 für die Zauber aller 467 Talente: je HTTP 200 mit Symbol); null je Zauber bei
+     * 404. Seit 0.27.0.
+     *
+     * @param list<int> $spellIDs
+     * @param ?array<int, BlizzardApiException> $errors siehe requestMany()
+     * @param-out array<array-key, BlizzardApiException> $errors
+     * @return array<int, ?array>
+     */
+    public function getSpellMedia(array $spellIDs, ?array &$errors = null): array
+    {
+        $collect = \func_num_args() > 1;
+        $token = $this->getAppToken();
+        $requests = [];
+        foreach ($spellIDs as $spellID) {
+            $requests[(int)$spellID] = $this->buildGet('/data/wow/media/spell/' . (int)$spellID, self::getStaticNamespace(), $token);
+        }
+        $result = $this->requestMany($requests, $errors);
+        if ($errors !== [] && !$collect) {
+            throw self::getMainError($errors);
+        }
+
+        return $result;
+    }
+
+    /**
      * Lädt Bilder von Blizzards Bildserver (nur Adressen, die ArmoryData::isRenderUrl() erlaubt), gleichzeitig.
      * Ergebnis je Adresse: Bytes und MIME-Typ (nur PNG, JPEG, WebP; geprüft mit getimagesizefromstring) oder null
      * bei 404, zu großer oder ungültiger Antwort. Andere HTTP-Fehler werfen eine BlizzardApiException.

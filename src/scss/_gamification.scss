@@ -9,27 +9,48 @@
 //   - Box design.darkwood.userlevel.gamification.box: .gamificationMeter > .meter > span[style=width] + .progress > p.
 // Die Regeln greifen nur, wenn das Paket dieses Markup ausgibt; ohne Paket bleiben sie wirkungslos.
 
-// Stufen: (erstes Level, Hintergrund, Ziffer, Kante). Stufe 1 umfasst Level 1–9, jede weitere zehn Level.
+// Stufen: (erstes Level, Verlauf Anfang, Verlauf Ende, Ziffer, Kante). Stufe 1 umfasst Level 1–9, jede weitere zehn
+// Level. Bis 90 läuft der Verlauf von oben nach unten, ab 100 von links nach rechts.
 $lo-level-tiers: (
-	(1, linear-gradient(180deg, $lo-level-1-a, $lo-level-1-b), $lo-level-1-text, $lo-level-edge),
-	(10, linear-gradient(180deg, $lo-level-10-a, $lo-level-10-b), $lo-level-10-text, $lo-level-edge),
-	(20, linear-gradient(180deg, $lo-level-20-a, $lo-level-20-b), $lo-level-20-text, $lo-level-edge),
-	(30, linear-gradient(180deg, $lo-level-30-a, $lo-level-30-b), $lo-level-30-text, $lo-level-edge),
-	(40, linear-gradient(180deg, $lo-level-40-a, $lo-level-40-b), $lo-level-40-text, $lo-level-edge),
-	(50, linear-gradient(180deg, $lo-level-50-a, $lo-level-50-b), $lo-level-50-text, $lo-level-edge),
-	(60, linear-gradient(180deg, $lo-level-60-a, $lo-level-60-b), $lo-level-60-text, $lo-level-edge),
-	(70, linear-gradient(180deg, $lo-level-70-a, $lo-level-70-b), $lo-level-70-text, $lo-level-edge),
-	(80, linear-gradient(180deg, $lo-level-80-a, $lo-level-80-b), $lo-level-80-text, $lo-level-edge-red),
-	(90, linear-gradient(180deg, $lo-level-90-a, $lo-level-90-b), $lo-level-90-text, $lo-level-edge-gold),
-	(100, linear-gradient(90deg, $lo-level-100-a, $lo-level-100-b), $lo-level-100-text, $lo-level-edge),
-	(110, linear-gradient(90deg, $lo-level-110-a, $lo-level-110-b), $lo-level-110-text, $lo-level-edge),
-	(120, linear-gradient(90deg, $lo-level-120-a, $lo-level-120-b), $lo-level-120-text, $lo-level-edge-red),
-	(130, linear-gradient(90deg, $lo-level-130-a, $lo-level-130-b), $lo-level-130-text, $lo-level-edge),
-	(140, linear-gradient(90deg, $lo-level-140-a, $lo-level-140-b), $lo-level-140-text, $lo-level-edge-gold)
+	(1, $lo-level-1-a, $lo-level-1-b, $lo-level-1-text, $lo-level-edge),
+	(10, $lo-level-10-a, $lo-level-10-b, $lo-level-10-text, $lo-level-edge),
+	(20, $lo-level-20-a, $lo-level-20-b, $lo-level-20-text, $lo-level-edge),
+	(30, $lo-level-30-a, $lo-level-30-b, $lo-level-30-text, $lo-level-edge),
+	(40, $lo-level-40-a, $lo-level-40-b, $lo-level-40-text, $lo-level-edge),
+	(50, $lo-level-50-a, $lo-level-50-b, $lo-level-50-text, $lo-level-edge),
+	(60, $lo-level-60-a, $lo-level-60-b, $lo-level-60-text, $lo-level-edge),
+	(70, $lo-level-70-a, $lo-level-70-b, $lo-level-70-text, $lo-level-edge),
+	(80, $lo-level-80-a, $lo-level-80-b, $lo-level-80-text, $lo-level-edge-red),
+	(90, $lo-level-90-a, $lo-level-90-b, $lo-level-90-text, $lo-level-edge-gold),
+	(100, $lo-level-100-a, $lo-level-100-b, $lo-level-100-text, $lo-level-edge),
+	(110, $lo-level-110-a, $lo-level-110-b, $lo-level-110-text, $lo-level-edge),
+	(120, $lo-level-120-a, $lo-level-120-b, $lo-level-120-text, $lo-level-edge-red),
+	(130, $lo-level-130-a, $lo-level-130-b, $lo-level-130-text, $lo-level-edge),
+	(140, $lo-level-140-a, $lo-level-140-b, $lo-level-140-text, $lo-level-edge-gold)
 );
+
+// Farben einer Stufe als Variablen für Siegel und Plakette im Beitrag (unten). --loLevelPlate: Die Verläufe ab 100 sind
+// für die breite Leiste gebaut; auf der kleinen Plakette stünde die Ziffer auf dem hellen Ende (149: Gold auf Gold,
+// 1,31 : 1). Dort bleibt die Anfangsfarbe unter der Ziffer, die zweite Farbe wird zum schmalen Streifen rechts.
+@mixin lo-level-colors($from, $a, $b, $edge) {
+	--loLevelBase: #{$a};
+	--loLevelEdge: #{$edge};
+
+	@if $from >= 100 {
+		--loLevelRing: linear-gradient(90deg, #{$a}, #{$b});
+		--loLevelPlate: linear-gradient(90deg, #{$a} calc(100% - 9px), #{$b} calc(100% - 5px));
+		--loLevelPlateEnd: 14px;
+	} @else {
+		--loLevelRing: linear-gradient(180deg, #{$a}, #{$b});
+		--loLevelPlate: linear-gradient(180deg, #{$a}, #{$b});
+		--loLevelPlateEnd: 6px;
+	}
+}
 
 // Grundform (gilt auch für Level ab 150, für die das Paket keine Stufe kennt: dort Höchststufe)
 html .userLevelContainer {
+	@include lo-level-colors(140, $lo-level-140-a, $lo-level-140-b, $lo-level-edge-gold);
+
 	background: linear-gradient(90deg, $lo-level-140-a, $lo-level-140-b);
 	border: 1px solid $lo-level-edge-gold;
 	border-radius: 2px;
@@ -72,12 +93,132 @@ html .userLevelContainer {
 	}
 
 	#{$selectors} {
-		background: nth($tier, 2);
-		border-color: nth($tier, 4);
+		@include lo-level-colors($from, nth($tier, 2), nth($tier, 3), nth($tier, 5));
+
+		background: linear-gradient(if($from >= 100, 90deg, 180deg), nth($tier, 2), nth($tier, 3));
+		border-color: nth($tier, 5);
 
 		.userLevel {
-			color: nth($tier, 3);
+			color: nth($tier, 4);
 		}
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Beitragsblatt (Stil 1.1.3, Variante A, Freigabe 2026-12-27): keine Stahlleiste auf dem Pergament. Der Name steht in Tinte,
+// das Level als Siegel unten rechts am Avatar (links sitzt die Online-Plakette des Core). Ohne Avatar (Anzeige abgeschaltet)
+// steht das Level als Plakette vor dem Namen. Außerhalb des Blatts (reduzierte Listen, Benutzermenü) gilt die Leiste oben.
+// ---------------------------------------------------------------------------
+html #{$lo-post-sheet} > .messageSidebar .userLevelContainer {
+	align-items: center;
+	background: none;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+	gap: 8px;
+	height: auto;
+	padding: 0;
+
+	@include screen-md-up {
+		justify-content: center;
+	}
+
+	.username {
+		background: none;
+		border-radius: 0;
+		box-shadow: none;
+		color: $lo-parchment-ink;
+		font-size: 17px;
+		font-weight: 600;
+		line-height: 24px;
+		padding: 0;
+
+		@include screen-md-up {
+			flex: 0 1 auto;
+		}
+
+		&:hover,
+		&:focus-visible {
+			color: $lo-parchment-link;
+		}
+
+		// Das Paket schneidet überlange Namen ab (overflow: hidden) und damit auch einen außen liegenden Fokusrahmen
+		&:focus-visible {
+			outline-offset: -2px;
+		}
+	}
+
+	// Plakette (ohne Avatar). Grundfarbe zusätzlich zum Verlauf: Im Kontrastmodus entfallen Verläufe (_media.scss).
+	.userLevel {
+		background: var(--loLevelPlate) var(--loLevelBase);
+		border: 1px solid var(--loLevelEdge);
+		border-radius: 3px;
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 2px rgba(0, 0, 0, 0.45);
+		box-sizing: border-box;
+		flex: none;
+		height: 26px;
+		line-height: 24px;
+		min-width: 28px;
+		padding: 0 var(--loLevelPlateEnd) 0 6px;
+		text-align: center;
+	}
+}
+
+html #{$lo-post-sheet} > .messageSidebar .messageAuthor:has(.userLevelContainer) {
+	position: relative; // Bezug für das Siegel; der Core setzt das nur ≤ 768 px
+}
+
+html #{$lo-post-sheet} > .messageSidebar .userAvatar ~ .messageAuthorContainer {
+	&:has(> .userLevelContainer),
+	.userLevelContainer {
+		position: static; // sonst wäre der Namensblock (Core: overflow: hidden) der Bezug und schnitte das Siegel ab
+	}
+
+	// Siegel: Ziffer immer Gold auf Obsidian (≥ 11 : 1, nötig, weil sie kleiner als große Schrift ist), Stufe als Ring.
+	// Rechts verankert: Dreistellige Level wachsen in den Avatar hinein, nicht über die Rang-Plakette.
+	.userLevel {
+		background: linear-gradient($lo-level-seal-a, $lo-level-seal-b) padding-box, var(--loLevelRing) border-box $lo-level-seal-b;
+		border: 2px solid transparent;
+		border-radius: 17px;
+		box-shadow: 0 0 0 1px var(--loLevelEdge), 0 1px 3px rgba(0, 0, 0, 0.6);
+		color: $lo-gold-light;
+		font-weight: 700;
+		padding: 0 3px;
+		position: absolute;
+		text-shadow: none;
+		transform: translateX(-100%);
+		z-index: 1;
+
+		@include screen-sm-down {
+			font-size: 12px;
+			height: 22px;
+			left: 52px; // Avatar: 48 px, senkrecht mittig
+			line-height: 18px;
+			min-width: 22px;
+			top: calc(50% + 6px);
+		}
+
+		@include screen-md-up {
+			border-width: 3px;
+			font-size: 16px;
+			height: 34px;
+			left: calc(50% + 62px); // Avatar: 128 px, waagerecht mittig
+			line-height: 28px;
+			min-width: 34px;
+			padding: 0 6px;
+			top: 94px;
+		}
+	}
+}
+
+// Namensblock als letztes Element (Schnellantwort; Beiträge ohne Titel und Trophäen): Das Paket setzt ≤ 768 px margin: 0
+// und legte den Namen damit auf den Avatar. Abstand wie im Core (58 px), Name mittig neben dem Avatar.
+@include screen-sm-down {
+	html .messageSidebar .messageAuthor .userAvatar ~ .messageAuthorContainer:last-child {
+		align-items: center;
+		display: flex;
+		margin-left: 58px;
+		min-height: 48px;
 	}
 }
 

@@ -1,5 +1,152 @@
 # Versionshinweise – Loot & Order – Horde Edition
 
+## 1.1.8 (2026-12-27) – Armory: Figur freigestellt auf Pergament
+
+Stand: gebaut, lokal getestet und am 2026-12-27 auf der Testinstanz installiert, nicht veröffentlicht. Anlass: Wunsch des Inhabers nach der Sichtung von 1.1.7
+(„sodass es nur der Charakter auf dem Pargament ist“).
+
+- **Figur in der Armory** (auch in der Bewerbung) steht ohne Kulisse und Rahmen direkt auf dem Pergament, mit weichem Schatten entlang der
+  Kontur. Das Bild von Blizzard ist bereits freigestellt; kein neues Bild, keine Änderung am Roster-Paket.
+- Das Gildenfoto behält seine Kulisse.
+- **Geprüft (lokal, Chromium):** Update 1.1.7 → 1.1.8, `talent-photo-local.cjs` (110), `media-local.cjs` (40), `cards-local.cjs` (44): 0 Fehler. Dazu alle
+  7 echten Figuren der Testinstanz mit dem neuen CSS im eigenen Browser angesehen: keine Farbsäume.
+- **Testinstanz (2026-12-27, Freigabe „ja“):** Paket 14, 1.1.7 → 1.1.8, `claude_test`, `LO_POST_GAP_MS=20000`: 19:33:17–19:35:28 UTC, `step=success`,
+  0 Seitenfehler. Nachkontrolle, nur lesend: 33 Seitenaufrufe (Administrator 1440 und 390 px, Gast 360 px) ohne Befund, Figur auf allen 7
+  Armory-Seiten freigestellt, Fehlerprotokoll leer.
+- **Prüflauf 52156927812** zu `c8b5eea`: im ersten Versuch vor den Tests abgebrochen (503 beim Laden der XSD-Dateien von
+  `raw.githubusercontent.com`), Wiederholung mit demselben Code grün.
+- **Update-Weg:** aus `1.*` und `0.*` (unverändert).
+
+| Datei | Größe | SHA-256 |
+|---|---|---|
+| `de.pf90.lootandorder.style_v1.1.8.tar.gz` (Paket, empfohlen) | 2 164 176 Byte | `d4b7c3d235eaf83efbacb0bed1baa9a047aa3e33f5c2a2d0a46e11a097e6b8f9` |
+| `de.pf90.lootandorder.style_v1.1.8_import.tgz` (nur Stil, ohne Cinzel) | 2 112 168 Byte | `232f6213c29a17b6b82b918e60b21b75f48805c1ea21ac2facaed8fb7fee00e7` |
+
+## 1.1.7 (2026-12-27) – Armory auf Pergament
+
+Stand: gebaut, lokal getestet und am 2026-12-27 auf der Testinstanz installiert (Paket 14, 1.1.6 → 1.1.7, `step=success`), nicht veröffentlicht. Anlass: Sichtung des Inhabers auf der Testinstanz („die Pergament
+Anteile komplett fehlen“).
+
+- **Armory-Seite** (`src/scss/_armory.scss`, neu): Ausrüstung, Werte, Talente und Berufe im Metallrahmen auf Pergament, Überschriften als
+  Stahlleiste wie bei der Themenliste. Die Figur steht vor dem vorhandenen Bild des Seitenhintergrunds (Banner, Festung, Feuerschale). Kein neues Bild.
+- Dieselben Bausteine gelten für den **Armory-Teil einer Bewerbung**; die übrigen Abschnitte dort bleiben dunkel.
+- Tooltip und Dialog bleiben dunkel. Druck und Kontrastmodus: dünner Rahmen wie bei den übrigen Flächen (`_media.scss`).
+- Zusammen mit Roster 0.27.1 gedacht (Talentbäume mittig); ohne Roster wirkungslos.
+- **Geprüft (lokal, Chromium):** Build mit Kontrastprüfung, Update 1.1.6 → 1.1.7, `talent-photo-local.cjs` (110), `media-local.cjs` (40),
+  `cards-local.cjs` (44): 0 Fehler. Dazu das CSS nur im eigenen Browser über eine echte Armory-Seite der Testinstanz gelegt (1440 und 390 px):
+  keine Überbreite, keine defekten Bilder.
+- **Update-Weg:** aus `1.*` und `0.*` (unverändert).
+
+| Datei | Größe | SHA-256 |
+|---|---|---|
+| `de.pf90.lootandorder.style_v1.1.7.tar.gz` (Paket, empfohlen) | 2 164 201 Byte | `94ba7e57290e2d84cbfcb388841524d2476cb401f36f9173621f95d002c368c3` |
+| `de.pf90.lootandorder.style_v1.1.7_import.tgz` (nur Stil, ohne Cinzel) | 2 112 195 Byte | `1f3b020a7c9762c9556b28b07e0b57425a1a0a63e934035ab614fde5afbb72a7` |
+
+## 1.1.6 (2026-12-27) – Kulisse für das Gildenfoto
+
+Stand: gebaut, lokal getestet und am 2026-12-27 auf der Testinstanz installiert (Paket 14, 1.1.5 → 1.1.6, `step=success`), nicht veröffentlicht. Anlass: Box „Gildenfoto“ in Roster 0.27.0, Entscheidung E2 des Inhabers
+(„Plan freigegeben mit deinen Empfehlungen.“, `docs/roster-0.27.0-plan.md`).
+
+- **Gildenfoto:** Metallrahmen wie beim Willkommensbanner, dahinter das vorhandene Bild des Seitenhintergrunds, Unterschrift in Cinzel und
+  Gold. Kein neues Bild. Neue Datei `src/scss/_guild-photo.scss`; ohne Roster 0.27.0 wirkungslos.
+- Sonst unverändert.
+- **Geprüft (lokal, Chromium):** Build mit 215 Kontrastpaaren, Update 1.1.5 → 1.1.6, `talent-photo-local.cjs` bei 390, 768, 1024 und 1440 px mit axe
+  (83 Prüfungen), `media-local.cjs` (40) und `cards-local.cjs` (44): 0 Fehler.
+- **Update-Weg:** aus `1.*` und `0.*` (unverändert).
+
+| Datei | Größe | SHA-256 |
+|---|---|---|
+| `de.pf90.lootandorder.style_v1.1.6.tar.gz` (Paket, empfohlen) | 2 162 826 Byte | `fd0069755faf500c20abc73839008e03d699bfa252d95c0b30933846ecef7e5d` |
+| `de.pf90.lootandorder.style_v1.1.6_import.tgz` (nur Stil, ohne Cinzel) | 2 110 774 Byte | `00c8e328e63e00071ec945af0f1361e78bf62cf2de58efedcd6a86abe498ddcf` |
+
+## 1.1.5 (2026-12-27) – Slideshow: gleicher Abstand zwischen Text und Knopf
+
+Stand: gebaut, geprüft und am 2026-12-27 auf der Testinstanz installiert (Paket 14, 1.1.4 → 1.1.5, Freigabe „Ja“; `step=success`,
+483 Prüfungen gegen das ausgelieferte CSS, 0 Fehler). Abnahme auf dem iPhone: „Passt jetzt“. Veröffentlicht mit PR #81
+(`releases/style/1.1.5/`, Tag `style-v1.1.5`), am selben Tag auf der Zielseite (unten). Anlass: Rückmeldung vom 2026-12-27 mit zwei iPhone-Aufnahmen der Zielseite (Safari;
+Darstellung sonst wie vorgesehen).
+
+- **Bis 768 px** stand „Artikel lesen“ am unteren Rand des Slides, je nach Textlänge 12, 36 oder 60 px unter dem Text. Jetzt immer 12 px.
+- **Text dort höchstens vier Zeilen**, damit die Slides ähnlich hoch werden: Slideshow bei 320, 360 und 390 px 45, 23 und 23 px niedriger.
+- **Keine Höhe je Slide im Stil** (das übernimmt auf Wunsch des Inhabers das Slideshow-Paket ab 0.2.0): Alle bleiben so hoch wie der höchste, der Rest (bis 48 px, durch ein- bis dreizeilige Titel) steht unter dem Knopf.
+  Sonst verschöbe der Wechsel alle 5 s jedes Mal die Seite darunter.
+- Ab 769 px unverändert (Knopf neben dem Text).
+- **Geprüft** (Zielseite, nur lesend, kompiliertes CSS im Browser eingespielt; Chromium): `check-slideshow-blog.cjs` mit neuem Prüfpunkt für den
+  Abstand, 12 Breiten, 470 Prüfungen, 0 Fehler; gegen 1.1.4 schlägt er wie erwartet an. 215 Kontrastpaare, 0 Fehler.
+- **Zielseite (2026-12-27, Freigabe „Danach Installation auf dem Live System“):** Paket 9: 1.1.4 → 1.1.5, Archiv aus `releases/`, Konto `lao_bot`,
+  `LO_POST_GAP_MS=20000`: `step=success` 15:44:47 UTC, 0 Seitenfehler; danach Slideshow 0.2.1. Nachkontrolle: `docs/slideshow-package.md`.
+- **Update-Weg:** aus `1.*` und `0.*` (unverändert).
+
+| Datei | Größe | SHA-256 |
+|---|---|---|
+| `de.pf90.lootandorder.style_v1.1.5.tar.gz` (Paket, empfohlen) | 2 162 581 Byte | `0b4c5b9f009c45ac525d943e8ee53b545d26112ce6e52789856112fcce21ea36` |
+| `de.pf90.lootandorder.style_v1.1.5_import.tgz` (nur Stil, ohne Cinzel) | 2 110 464 Byte | `14037c13f424476947a6cfcc4d5c090ecac36f34ab9f39fc40b6437fef8bc39e` |
+
+## 1.1.4 (2026-12-27) – Blog-Artikel auf Pergament, Teaser-Slideshow
+
+Stand: gebaut, geprüft und am 2026-12-27 auf der Testinstanz installiert (Paket 14, 1.1.3 → 1.1.4, Freigabe „ja“; 387 Prüfungen gegen
+das ausgelieferte CSS, 0 Fehler). Veröffentlicht mit PR #79 (`releases/style/1.1.4/`, Tag `style-v1.1.4`) und am selben Tag auf der
+Zielseite installiert (unten). Sichtprüfung auf dem iPhone: ein Punkt, behoben in 1.1.5. Anlass: WoltLab Suite Blog 6.2.10 und Teaser Slideshow Pro 6.2.2
+(Darkwood.Design) sind neu auf Test- und Zielseite.
+
+- **Blog, Artikelseite:** stand als einzige Inhaltsseite auf dunklem Grund, weil der Stil nur `.entry.article` kannte. Jetzt
+  Pergamentblatt wie Core-Artikel (Zitat, Tabelle, Code, unterstrichene Links). Alle übrigen Blogseiten passten ohne Änderung:
+  Blog- und Artikellisten, Karten, Seitenleisten-Boxen, Formulare, Zuschneide-Dialog.
+- **Leere Kartenlisten** (Blog, Artikel): kein leerer Pergamentstreifen mehr über „Es wurden keine Einträge gefunden“.
+- **Navigation:** Durch den Menüpunkt „Blog“ erschien der Scrollpfeil des Core (angemeldet bei 1280 px: 68 px zu wenig, Gäste bei
+  1440 px: 21 px). Suchfeld dort 250 statt 320 px; angemeldet ab 1366 px und für alle ab 1600 px unverändert.
+- **Teaser-Slideshow** (`_slideshow.scss`, Box mit CSS-Klasse `loSlideshow`, Layout „Pro“): Das Plugin legt Titel, Text und Knopf auf das
+  Bild; unsere Teaserbilder tragen den Titel schon als Schrift. Jetzt Bild vollständig (3 : 1), darunter Titel in Cinzel, Text und
+  Primärknopf auf Pergament; ganzer Slide anklickbar; Auswahlbalken mit 24 px Klickhöhe. Bei reduzierter Bewegung stehen alle
+  Slides nebeneinander, weil das Plugin sonst trotzdem weiterschaltet.
+- **Geprüft** (Testinstanz, nur lesend, kompiliertes CSS im Browser eingespielt; Chromium): `check-slideshow-blog.cjs`, 12 Breiten von 320
+  bis 1920 px, 387 Prüfungen, 0 Fehler. 215 Kontrastpaare, 0 Fehler.
+- **Grenzen:** Gästen fehlen bei 1366 px weiterhin 25 px und bei 1280 px 111 px (Scrollpfeil). Safari/WebKit und Firefox nicht geprüft.
+  Nicht per Stil lösbar, Sache des Plugins: Auswahlbalken ohne Beschriftung für Screenreader, kein Pausenknopf, Slide-Titel als `h1`.
+  Blog-Kommentare und ein selbst hochgeladenes Titelbild waren im Testinhalt nicht vorhanden.
+- **Zielseite (2026-12-27, Freigabe „Ja“):** ab 14:30:52 UTC Paket 9: 1.1.3 → 1.1.4, Archiv aus `releases/style/1.1.4/`, Konto `lao_bot`,
+  `LO_POST_GAP_MS=20000`: `step=success`, 0 Seitenfehler; danach das Slideshow-Paket 0.1.0 (`docs/slideshow-package.md`). Nachkontrolle, nach
+  der Anmeldung nur GET: `check-slideshow-blog.cjs` 458 Prüfungen, 0 Fehler (ohne Blog-Artikel, dort gibt es noch keinen); 16 Seiten bei 390
+  und 1440 px als Gast und als `lao_bot`, 64 Ansichten HTTP 200, kein Querscrollen, 0 Skriptfehler.
+- **Update-Weg:** aus `1.*` und `0.*` (unverändert).
+
+| Datei | Größe | SHA-256 |
+|---|---|---|
+| `de.pf90.lootandorder.style_v1.1.4.tar.gz` (Paket, empfohlen) | 2 162 292 Byte | `8cf727bcbe430c45326a9a9419bf92bea38f9c1f71781046c49f073742b3a06b` |
+| `de.pf90.lootandorder.style_v1.1.4_import.tgz` (nur Stil, ohne Cinzel) | 2 110 251 Byte | `d648ea5ee4b8e184cc1072f9aa8f7c4386e9d705256e7c8ad83c2be8b8e3d612` |
+
+## 1.1.3 (2026-12-27) – Level als Siegel am Avatar, Abstand der Ungelesen-Kante
+
+Stand: gebaut, geprüft und am 2026-12-27 auf der Testinstanz installiert (Paket 14, 1.1.2 → 1.1.3, Freigabe „Ja“); vom Inhaber
+auf dem iPhone abgenommen („Ja, passt“). Anlass: Rückmeldung vom 2026-12-27 mit zwei iPhone-Aufnahmen; Variante A von
+drei Vorschlägen freigegeben („A“).
+
+- **Beitrag, Level und Name** (Gamification-Paket): Die dunkle Leiste entfällt im Beitragsblatt. Der Name steht in Tinte auf dem
+  Pergament (9,09 : 1), das Level als Siegel unten rechts am Avatar: Ziffer Gold auf Obsidian (≥ 11,17 : 1), Ring in der
+  bisherigen Stufenfarbe. Der Beitragskopf wird auf dem Handy 12 px niedriger (81 → 69 px). Ohne Avatar steht das Level als Plakette vor
+  dem Namen; im Druck umrandet vor dem Namen. Außerhalb des Beitragsblatts bleibt die Leiste.
+- **Themenliste ≤ 768 px:** Die rote Kante ungelesener Themen überlappte den Avatar um 4 px; jetzt 8 px Abstand (angepinnt und
+  ungelesen: 4 px). Alle Zeilen rücken 8 px ein, gelesene und ungelesene Titel bleiben in einer Flucht. Ab 769 px unverändert.
+- **Schnellantwort ≤ 768 px:** Der Name lag auf dem Avatar, weil das Gamification-Paket den Abstand auf 0 setzt; ebenso bei Beiträgen
+  ohne Titel und Trophäe. Jetzt wieder 58 px wie im Core, mittig neben dem Avatar.
+- **Geprüft** (Testinstanz, nur lesend, kompiliertes CSS im Browser eingespielt; Chromium): 48 Prüfungen bei 320, 390, 768, 769, 1024,
+  1025, 1440 und 1920 px, 0 Fehler. Je Breite 20 Beitragsköpfe (alle 15 Stufen, Level 150, langer Name, ohne Avatar, ohne Titel): nichts
+  überlappt, kein Querscrollen. Sichtprüfung: Tastaturfokus, Kontrastmodus, Systemfarben, PDF in A4. 213 Kontrastpaare, 0 Fehler.
+- **Installation:** 12:21:45–12:23:56 UTC mit `install-package.cjs` als `claude_test`, `LO_POST_GAP_MS=20000`: `step=success`, 0
+  Seitenfehler. Dieselben 48 Prüfungen danach gegen das ausgelieferte CSS: 0 Fehler.
+- **Grenze:** Safari/WebKit nicht automatisch geprüft, nur Sichtprüfung durch den Inhaber. Forum und Gamification-Paket gibt es auf der lokalen Instanz nicht; dafür kein
+  dauerhafter Test. „Ungelesen“, „angepinnt“ und die Level wurden für die Prüfung im Browser gesetzt.
+- **Zielseite (2026-12-27, Freigabe „Ja“):** 12:40:05–12:42:04 UTC Paket 9: 1.1.2 → 1.1.3, Archiv aus `releases/style/1.1.3/`, Konto
+  `lao_bot`, `LO_POST_GAP_MS=20000`: `step=success`, 0 Seitenfehler. Nachkontrolle, nach der Anmeldung nur GET: Start, Themenliste und
+  Thema bei 390, 768 und 1440 px als Gast und als `lao_bot`, 18 Ansichten HTTP 200, kein Querscrollen, 0 Skriptfehler, Siegel am Avatar.
+  390 px: Kante–Avatar 8 px, bei zwei Kanten 4 px („ungelesen“ im Browser gesetzt); Schnellantwort: Name 10 px neben dem Avatar.
+- **Update-Weg:** aus `1.*` und `0.*` (unverändert).
+
+| Datei | Größe | SHA-256 |
+|---|---|---|
+| `de.pf90.lootandorder.style_v1.1.3.tar.gz` (Paket, empfohlen) | 2 160 730 Byte | `69a5e0e0ec3a322a1bc049c7ffd20f431e3afb247f3ec74b4699668c6ab6c5f1` |
+| `de.pf90.lootandorder.style_v1.1.3_import.tgz` (nur Stil, ohne Cinzel) | 2 108 654 Byte | `092e511ad12134eed4fbc9b4712cc2ab15940cf61eead95a040f5299ca661f1d` |
+
 ## 1.1.2 (2026-12-26) – Druck und Kontrastmodus auf allen Seitentypen
 
 Stand: lokal gebaut und geprüft. Anlass: Nachkontrolle von 1.1.1 auf der Testinstanz, danach systematische Suche über 24 Seitentypen
