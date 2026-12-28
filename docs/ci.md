@@ -94,7 +94,7 @@ Freigabe des Inhabers: F2 (die CI darf ein vollständiges WoltLab von `assets.wo
 
 | Test | Datei | Prüfungen |
 |---|---|---|
-| `api-client`, `armory-lock`, `armory-refresh`, `character-store`, `game-icons`, `guild-member-group`, `incomplete-responses`, `log-secrets`, `recipe-refresh` | `tests/roster/<name>-test.php` | 131 + 5, 6, 62, 113, 68, 38, 52, 147, 96 |
+| `api-client`, `armory-lock`, `armory-refresh`, `character-store`, `game-icons`, `guild-member-group`, `incomplete-responses`, `log-secrets`, `recipe-refresh` | `tests/roster/<name>-test.php` | 134 + 5, 6, 62, 119, 69, 38, 52, 147, 96 |
 | `talent-tree-refresh`, `guild-photo` | `tests/roster/<name>-test.php` | 54, 19 |
 | `talent-photo` | `tests/roster/talent-photo-local.cjs` | 83 im Browser, mit axe-core |
 | `guild-hall` | `tests/roster/guild-hall-test.php` | 90 |

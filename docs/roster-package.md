@@ -196,6 +196,7 @@ SHA-256 `cad5cf3d…`. Konto `lao_bot`, `LO_POST_GAP_MS=20000`, Zeiten in UTC.
 | 13:13:32–13:15:39 | Roster 0.29.1 → 0.29.2 (Paket 13) | `step=success`, 0 Seitenfehler |
 | 13:15–13:17 | Nachkontrolle, nur lesend | 14 Seitenaufrufe (Administrator, 1440 und 390 px) 200 ohne Überbreite, Gast: Roster und Startseite 200, Gildenhalle 403; Roster-Zeilen wie vor dem Update; Fehlerprotokoll nur der bekannte Eintrag vom 24.12. |
 | 13:16 | „Datenstand bei Blizzard“ | ACP „unbekannt“, im Roster noch keine Angabe: wie erwartet vor dem ersten Abgleich mit 0.29.2 (letzter um 13:12:11) |
+| 14:15:31 | erster Gildenabgleich mit 0.29.2 | erfolgreich, 7 Mitglieder; Roster (1440 und 390 px) und ACP zeigen den Datenstand 11:50:29 = `Last-Modified` der direkten Abfrage bei Blizzard; Fehlerprotokoll unverändert |
 
 ### 0.29.2 auf der Testinstanz (2026-12-28)
 
@@ -207,6 +208,7 @@ identisch. Konto `claude_test`, `LO_POST_GAP_MS=20000`, Zeiten in UTC.
 | 13:05:22–13:07:35 | Roster 0.29.1 → 0.29.2 (Paket 18) | `step=success`, 0 Seitenfehler |
 | 13:07–13:09 | Nachkontrolle, nur lesend | 14 Seitenaufrufe (Administrator, 1440 und 390 px) 200 ohne Überbreite, Gast: Roster und Startseite 200, Gildenhalle 403; Fehlerprotokoll leer; Roster-Zeilen wie vor dem Update |
 | 13:07 | „Datenstand bei Blizzard“ | ACP „unbekannt“, im Roster noch keine Angabe: wie erwartet vor dem ersten Abgleich mit 0.29.2 (letzter um 12:34:11) |
+| 13:38:46 | erster Gildenabgleich mit 0.29.2 | erfolgreich, 7 Mitglieder; Roster (1440 und 390 px) und ACP zeigen den Datenstand 11:50:29 = `Last-Modified` der direkten Abfrage bei Blizzard; Fehlerprotokoll leer |
 
 **Abgenommen vom Inhaber am 2026-12-28:** „Abgenommen, PR öffnen und bei grüner CI mergen“.
 
