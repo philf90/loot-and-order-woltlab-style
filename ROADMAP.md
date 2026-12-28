@@ -171,7 +171,9 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
 - [ ] Roster 0.32.0: item links in posts with tooltip, editor button with search (`docs/roster-0.32.0-plan.md`, approved 2026-12-28 "Plan freigegeben mit deinen Empfehlungen, baue Roster 0.32.0")
   - [x] Built and tested locally 2026-12-28 (`docs/roster-package.md` "Versionshinweise 0.32.0")
   - [x] Installed on the test instance 2026-12-28 (approved "Installiere Roster 0.32.0 nach grünem Testlauf auf der Testinstanz")
-  - [ ] Forum and conversations checked there
+  - [x] Forum and conversations: search, insert and preview checked there (nothing posted)
+  - [ ] Forum and conversations: edit and quote a saved post
+  - [ ] Tooltip is lost when the pointer already rests on the first item while the script loads
   - [ ] Acceptance by the owner
   - [ ] Existing four guides (own step, own approval)
 

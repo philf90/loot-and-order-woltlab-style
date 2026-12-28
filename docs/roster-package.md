@@ -196,6 +196,14 @@ derselben Prüfsumme gebaut.
 | 21:29:43–21:32:14 | Roster 0.31.1 → 0.32.0 (Paket 18) | `step=success`, 0 Seitenfehler |
 | 21:32–21:33 | 24 Seitenaufrufe als Administrator und Gast, 1440 und 390 px | keine Skriptfehler, keine kaputten Bilder, kein seitliches Scrollen, Tooltips der Werkbank und Rezepte im Fenster, Fehlerprotokoll leer |
 | 21:34 | Knopf in Forum und Konversation, nichts abgesendet | Dialog öffnet, meldet den laufenden Aufbau des Verzeichnisses |
+| 22:17 | Verzeichnis vollständig | 21 576 Gegenstände: 16 688 Forever, 4 884 Classic, 4 aus der Ausrüstung; Fehlerprotokoll leer |
+| ab 22:17 | Suche „kupferb“, Einfügen und Vorschau in Forum und Konversation, nichts abgesendet | 17 Treffer mit 17 Symbolen, `[item=2840]Kupferbarren[/item]` im Editor, Link und Tooltip in der Vorschau, keine Skriptfehler |
+
+**Befund, noch offen:** `itemTooltip.js` wird erst mit dem ersten Gegenstand der Seite geladen (dort gemessen rund 150 ms). Steht die Maus schon vorher auf dem Gegenstand, geht
+`pointerover` verloren und der Tooltip erscheint erst beim nächsten Überfahren. Nachgestellt mit einer um 0,8 s verzögerten Auslieferung in Forum und Konversation; eine
+Prüfung auf `:hover` am Ende von `setup()` behebt es (nur im Browser erprobt, noch nicht im Paket).
+
+Nicht geprüft, weil dafür ein Beitrag gespeichert werden muss: Bearbeiten und Zitieren in Forum und Konversation.
 
 ### 0.31.1 auf der Zielseite (2026-12-28)
 
