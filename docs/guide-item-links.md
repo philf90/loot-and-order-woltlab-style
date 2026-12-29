@@ -1,7 +1,7 @@
-# Gegenstandslinks in den vier Guides: Vorschlag
+# Gegenstandslinks in den vier Guides
 
-Stand: **2026-12-29**. Auftrag des Inhabers: „Ja“ zur Liste der Gegenstände (Entscheidung E7 aus `docs/roster-0.32.0-plan.md`). An den Artikeln ist noch **nichts geändert**, das braucht eine
-eigene Freigabe.
+Stand: **2026-12-29**. Auftrag des Inhabers: „Ja“ zur Liste der Gegenstände (Entscheidung E7 aus `docs/roster-0.32.0-plan.md`). Danach „Ja“ zum Einarbeiten und Speichern auf
+der Testinstanz.
 
 ## Vorgehen
 
@@ -103,7 +103,21 @@ Die Zuordnung der Splitter zu Khalith und Well of Sorrow folgt aus den Namen (�
 - **Verkrüppelndes Gift, Feuertotem und andere:** im Text Fähigkeiten, nicht Gegenstände.
 - **Ruhestein**, Questnamen, anklickbare Objekte der Stationen, Überschriften und Bildunterschriften.
 
-## Umsetzung (Vorschlag)
+## Umsetzung (freigegeben 2026-12-29, zuerst Testinstanz)
 
-Je Guide die erste Nennung verlinken, dazu die Belohnungstabelle. Ein Link zeigt immer den Namen aus dem Verzeichnis in der Einzahl; „Augen schwarzer Drachkin“ und ähnliche Stellen
-werden deshalb leicht umformuliert. Englische Namen bleiben bei der ersten Nennung in Klammern. Zuerst Testinstanz, nach Abnahme Zielseite.
+Quellen sind die Datendateien `content/articles/*/data/*.js`; die Links stehen dort als `[item=NUMMER]Name[/item]`. Je Guide ist die erste Nennung verlinkt, dazu die Belohnungstabelle: 50 Links auf 44
+Gegenstände (Schlafsack 17, Onyxias Hort 5, Tiefengrabhügel 22, Hyjalgipfel 6).
+
+- **Text:** Ein Link zeigt immer den Namen aus dem Verzeichnis in der Einzahl, einzelne Sätze sind deshalb umformuliert. Die Fehler aus der Tabelle oben sind berichtigt.
+- **Bleibt „Drakefire-Amulett“:** Faktentabelle, Teaser, Übersichtsgrafik und letzter Schritt der Einstimmung. Der Artikel nennt beide Namen bei der ersten Nennung im Text.
+- **Generatoren:** Vorschau, Grafiken, Bild- und Teaser-Texte zeigen nur den Namen. Alle 41 Bildelemente sind im HTML unverändert, die Bilddateien bleiben die alten.
+- **Spaltenkopf „Belohnung (Spieldaten)“** statt „Belohnung“: Gegenstandslinks dürfen überall umbrechen. Auf dem iPhone schrumpfte die Spalte dadurch von 151 auf 111 px, die Tabelle wuchs von 843 auf
+  1.583 px Höhe. Mit dem längeren Kopf sind es 219 px und 638 px.
+- **Skript:** `scripts/testenv/update-raid-article-content.cjs` nimmt mit `LO_ARTICLE_DIR` auch `content/articles/guides`. Es speichert nur, wenn der Artikel dem Stand in `LO_EXPECT_REV` entspricht, und liest danach
+  alles zurück.
+
+| Instanz | Artikel | Zeit (UTC) | Ergebnis |
+|---|---|---|---|
+| Lokal (6.2.9) | 1–4 | 29.12. 07:45–07:52 | alter Stand angelegt, aktualisiert, zweiter Lauf speichert nichts, veränderter Artikel wird nicht überschrieben; als Gast 40 von 40 Prüfungen grün |
+| Testinstanz | 4, 5, 3, 6 | 29.12. 07:52–07:54 | 6 POST (2 Anmeldungen, 4 × Speichern), alle HTTP 200; vorher 4 Vergleichsläufe mit je einer Anmeldung; Titel, Teaser, Status, Zeit, Bilder und Kategorie unverändert |
+| Zielseite | 2, 3, 4, 5 | offen | erst nach Abnahme, eigene Freigabe |

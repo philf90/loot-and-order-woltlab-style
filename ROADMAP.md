@@ -178,7 +178,7 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Accepted by the owner 2026-12-29 ("Abgenommen, PR öffnen und bei grüner CI mergen")
   - [x] Released 2026-12-29 (PR #97, tag `roster-v0.32.1`), archive identical to the accepted one
   - [x] 0.32.1 installed on the target site 2026-12-29 (approved "Ja"), directory, search and preview verified
-  - [ ] Existing four guides (own step, own approval)
+  - [ ] Existing four guides (own step, own approval): on the test instance since 2026-12-29 (`docs/guide-item-links.md`), target site open
 
 - [x] Style 1.1.5: slideshow button always 12 px below the text up to 768 px (owner feedback 2026-12-27 with two iPhone screenshots)
   - [x] Build, 215 contrast pairs/0, read-only preview with the compiled CSS (12 widths, 470 checks, 0 failures; Chromium only) — **tested** (`docs/release-notes.md` 1.1.5)
