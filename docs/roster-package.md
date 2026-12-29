@@ -1553,7 +1553,8 @@ Roster 0.35.1 und installiere es auf der Testinstanz“. Enthält 0.35.0, das ni
 - **Geprüft (lokal, WoltLab 6.2.9):** Lint, PHPStan und Bau ohne Fehler; Liste 251 Prüfungen. Integrationsgruppen mit dem endgültigen Archiv: `quest-place-refresh` 69 und 26 Prüfungen, `quest-links-browser` 231,
   `guild-hall` 90, `guild-hall-browser` 538, `item-links-browser` 101, `quest-link-refresh` 55, `log-secrets` 147, `roster-uninstall`. Update im Installationsfenster von 0.35.0: 234 Abrufe, von 0.34.1: 252, je 0 Fehler.
 - **Stand:** seit 2026-12-29 auf der Testinstanz (nach grüner CI, Lauf 52603637529, gleiche Prüfsumme). Von 48 verschiedenen Quests in Gildenhalle und Guides nennen 47 ForeverDB.net, 79976 „von Hand gepflegt“; 47 mit Beginn
-  und Abgabe, bei 97252 fehlt die Abgabe. Als Admin und Gast in 390 und 1440 px keine Skriptfehler, Fehlerprotokoll leer. Abnahme und Zielseite stehen aus.
+  und Abgabe, bei 97252 fehlt die Abgabe. Als Admin und Gast in 390 und 1440 px keine Skriptfehler, Fehlerprotokoll leer.
+  Abgenommen am 2026-12-29 („Abgenommen, PR öffnen und bei grüner CI mergen“). Zielseite steht aus.
 
 ## Versionshinweise 0.35.0 (2026-12-29)
 
