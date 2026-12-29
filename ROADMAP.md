@@ -187,6 +187,10 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Accepted 2026-12-29 ("Roster 0.33.0 ist abgenommen")
   - [x] Released (PR #99, tag `roster-v0.33.0`) and installed on the target site 2026-12-29 (approved "Ja PR für 0.33.0 und bei grüner CI mergen. Danach auf der Zielseite installieren")
   - [x] Quest links in the guides on the target site 2026-12-29 (approved "Danach die Guides mit Questlinks auf lootandorder.de speichern"), 80 of 80 guest checks passed
+- [ ] Roster 0.34.0: quest start and turn-in (NPC, zone, coordinates) in the quest tooltip (owner request 2026-12-29: "Beginn und Abgabe mit Koordinaten, Zone und quest NPC im tooltip"), places in `docs/quest-places.md`
+  - [x] Built and tested locally 2026-12-29 (`docs/roster-package.md` "Versionshinweise 0.34.0")
+  - [ ] Test instance, acceptance, release, target site
+- [ ] Quest map (deferred by the owner 2026-12-29, "Das Artefakt für später speichern"): `docs/quest-map-plan.md`
 
 - [x] Style 1.1.5: slideshow button always 12 px below the text up to 768 px (owner feedback 2026-12-27 with two iPhone screenshots)
   - [x] Build, 215 contrast pairs/0, read-only preview with the compiled CSS (12 widths, 470 checks, 0 failures; Chromium only) — **tested** (`docs/release-notes.md` 1.1.5)

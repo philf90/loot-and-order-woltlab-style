@@ -45,6 +45,10 @@ $quests = [
     [813, 'Das Geheimnis', 'Tanaris', 'Elite', null],
     [814, 'Geheim_100%', 'Tanaris', '', null],
     [815, 'Geheim <b>fett</b>', '', 'Schlachtzug', []],
+    // mit Beginn und Abgabe aus QuestPlaces: zwei Orte, umherlaufend, je Fraktion verschieden
+    [4941, 'Eitriggs Weisheit', 'Orgrimmar', '', ['text' => 'Fragt den Weisen.', 'experience' => 550]],
+    [6567, 'Der Champion der Horde', 'Orgrimmar', '', null],
+    [79192, 'Trittsteine', 'Brachland', '', ['experience' => 1950]],
 ];
 for ($i = 1; $i <= 25; $i++) {
     $quests[] = [1000 + $i, "Erprobter Botengang {$i}", 'Durotar', '', null];
@@ -66,6 +70,7 @@ $processor = new HtmlInputProcessor();
 $processor->process(
     '<p>Sprecht zuerst über [quest=801]Umweg[/quest], danach folgt [quest=5728]x[/quest].</p>'
     . '<ul><li>[quest=811]x[/quest]</li><li>[quest=814]x[/quest]</li><li>[quest=815]x[/quest]</li></ul>'
+    . '<p>Orte: [quest=4941]x[/quest], [quest=6567]x[/quest], [quest=79192]x[/quest].</p>'
     . '<blockquote><p>Unbekannt: [quest=999999]Suche nach dem <em>Nirgendwo</em>[/quest]. Falsch: [quest=abc]Text[/quest]. Dazu [item=2849]x[/item].</p></blockquote>',
     'com.woltlab.wcf.article.content',
     0

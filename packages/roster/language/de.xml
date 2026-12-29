@@ -644,6 +644,12 @@
 			<item name="wcf.lootandorder.quest.type"><![CDATA[Quest]]></item>
 			<item name="wcf.lootandorder.quest.namedType"><![CDATA[%s-Quest]]></item>
 			<item name="wcf.lootandorder.quest.noDetails"><![CDATA[Text und Belohnungen sind noch nicht geladen.]]></item>
+			<item name="wcf.lootandorder.quest.place.start"><![CDATA[Beginn]]></item>
+			<item name="wcf.lootandorder.quest.place.end"><![CDATA[Abgabe]]></item>
+			<item name="wcf.lootandorder.quest.place.point"><![CDATA[%s %s / %s]]></item>
+			<item name="wcf.lootandorder.quest.place.wandering"><![CDATA[%s, läuft umher]]></item>
+			<item name="wcf.lootandorder.quest.place.horde"><![CDATA[%s (Horde)]]></item>
+			<item name="wcf.lootandorder.quest.place.alliance"><![CDATA[%s (Allianz)]]></item>
 			<item name="wcf.lootandorder.quest.rewards.items"><![CDATA[Ihr erhaltet]]></item>
 			<item name="wcf.lootandorder.quest.rewards.choices"><![CDATA[Zur Wahl]]></item>
 			<item name="wcf.lootandorder.quest.experience"><![CDATA[%s Erfahrung]]></item>

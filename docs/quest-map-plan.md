@@ -1,6 +1,6 @@
-# Roster 0.34.0: Plan (Questgeber, Abgabeort und Karte)
+# Karte für Questgeber und Abgabeort: Plan (zurückgestellt)
 
-Status: **Entwurf vom 2026-12-29, nicht freigegeben, nichts gebaut.** Bilder stehen im privaten Artefakt „Plan Roster 0.34.0“. Kartenbilder gehören nicht in dieses öffentliche Repo.
+Status: **zurückgestellt am 2026-12-29, nichts davon gebaut.** Inhaber: „Das Artefakt für später speichern. Zuerst eine Abwandlung davon. Beginn und Abgabe mit Koordinaten, Zone und quest NPC im tooltip“. Die Fassung ohne Karte ist Roster 0.34.0; ihre Orte stehen mit Quellen in `docs/quest-places.md` und ersetzen die früheren Startdaten hier. Bilder stehen im privaten Artefakt „Plan Roster 0.34.0“, dessen Versionsnummern nicht mehr gelten. Kartenbilder gehören nicht in dieses öffentliche Repo.
 
 Vorgabe des Inhabers: „Primär wichtig ist eine Darstellung einer Karte bzw ein kartenausschnitt für die questgeber und die Koordinaten. Selbst erstellte Karten sind daher vermutlich wenig sinnvoll“.
 
@@ -14,7 +14,7 @@ Vorgabe des Inhabers: „Primär wichtig ist eine Darstellung einer Karte bzw ei
 | E4 | Wer trägt Orte ein? | Offiziere und Administratoren, eigenes Recht | alle Mitglieder mit Freigabe |
 | E5 | Wer sieht die Karten? | jeder, der den Beitrag sieht; Urheberhinweis und Schalter für alle Karten | nur Mitglieder |
 | E6 | Zwei verschiedene Angaben? | ein Punkt, Abweichung auf der Questseite | beide Punkte |
-| E7 | Eigenes Addon? | ja, als 0.35.0 nach der Abnahme | dauerhaft von Hand |
+| E7 | Eigenes Addon? | ja, nach der Abnahme | dauerhaft von Hand |
 
 ## Befunde vom 2026-12-29
 
@@ -30,40 +30,10 @@ Vorgabe des Inhabers: „Primär wichtig ist eine Darstellung einer Karte bzw ei
 ## Umsetzung
 
 1. **Karten:** Tabelle für Zonenkarten (Karten-ID, Name, Datei, Kartenrand). Hochladen im ACP, Rand einmal markieren. Die Datei bleibt unverändert; Ausschnitt per CSS, Punkt als eigenes Element.
-2. **Orte:** Tabelle für Questorte (Quest, Beginn oder Abgabe, Zone, X, Y, Name, Hinweis, fester Ort oder umherlaufend, Quelle, Bearbeiter, Zeit). Startdaten unten; Updates überschreiben keine geänderten Orte.
+2. **Orte:** Tabelle für Questorte (Quest, Beginn oder Abgabe, Zone, X, Y, Name, Hinweis, fester Ort oder umherlaufend, Quelle, Bearbeiter, Zeit). Startdaten: `docs/quest-places.md`; Updates überschreiben keine geänderten Orte.
 3. **Anzeige:** ein Baustein für Tooltip, Questseite und Guide-Stationen (eigenes Kürzel). Bilder laden erst beim Öffnen.
 4. **Abnahme:** jede Karte an mindestens zwei bekannten Stellen prüfen; 390 bis 1920 px, Tastatur, Kontrast, Rechte, fehlende und abgeschaltete Karten, Neuinstallation, Update, Deinstallation, alle Prüfgruppen.
 
 Zurückgestellt: Zielorte als dritter Punkt (drei weitere Karten), Karte gemeinsamer Quests in der Gildenhalle (nach dem Addon), Reiseroute, frei verschiebbare Karte.
 
 Benötigt: elf Bildschirmfotos (Brachland, Westfall, Steinkrallengebirge, Loch Modan, Vorgebirge des Hügellands, Ödland, Orgrimmar, Desolace, Westliche Pestländer, Düstermarschen, Winterquell). Zum Start genügen Brachland, Orgrimmar und Ödland.
-
-## Startdaten
-
-| Quest | Beginn | Abgabe |
-|---|---|---|
-| 79007 | Brachland 46,1 / 74,3 | Westfall 37,1 / 50,1 |
-| 79008 | Westfall 37,1 / 50,1 | Brachland 46,1 / 74,3 |
-| 79192 | Westfall 37,1 / 50,1 (Allianz: Brachland 46,1 / 74,3) | Steinkrallengebirge 40,6 / 52,4 |
-| 79980 | Steinkrallengebirge 40,6 / 52,4 | Steinkrallengebirge 39,6 / 49,8 |
-| 79974 | Steinkrallengebirge 39,6 / 49,8 | Loch Modan 49,4 / 12,9 |
-| 79975 | Loch Modan 49,4 / 12,9 | Vorgebirge des Hügellands 87,3 / 49,6 |
-| 79976 | Vorgebirge des Hügellands 87,3 / 49,6 | Vorgebirge des Hügellands 87,3 / 49,6 |
-| 80001 | Steinkrallengebirge 40,6 / 52,4 | Steinkrallengebirge 40,6 / 52,4 |
-| 98325 | offen | Ödland, Goretooth 5,8 / 47,6 |
-| 4903 | Ödland, Goretooth 5,8 / 47,6 | Ödland, Goretooth 5,8 / 47,6 |
-| 4941 | Ödland, Goretooth 5,8 / 47,6 | Orgrimmar, Thrall 32,0 / 37,8 |
-| 4974 | Orgrimmar, Thrall 32,0 / 37,8 | Orgrimmar, Thrall 32,0 / 37,8 |
-| 6566 | Orgrimmar, Thrall 32,0 / 37,8 | Orgrimmar, Thrall 32,0 / 37,8 |
-| 6567 | Orgrimmar, Thrall 32,0 / 37,8 | läuft umher: Desolace, Rexxar |
-| 6568 | läuft umher: Desolace, Rexxar | Westl. Pestländer, Myranda 50,8 / 77,8 |
-| 6569 | Westl. Pestländer, Myranda 50,8 / 77,8 | Westl. Pestländer, Myranda 50,8 / 77,8 |
-| 6570 | Westl. Pestländer, Myranda 50,8 / 77,8 | Düstermarschen, Emberstrife 55,0 / 84,0 |
-| 6582 | Düstermarschen, Emberstrife 55,0 / 84,0 | Düstermarschen, Emberstrife 55,0 / 84,0 |
-| 6583 | Düstermarschen, Emberstrife 55,0 / 84,0 | Düstermarschen, Emberstrife 55,0 / 84,0 |
-| 6584 | Düstermarschen, Emberstrife 55,0 / 84,0 | Düstermarschen, Emberstrife 55,0 / 84,0 |
-| 6585 | Düstermarschen, Emberstrife 55,0 / 84,0 | Düstermarschen, Emberstrife 55,0 / 84,0 |
-| 6601 | Düstermarschen, Emberstrife 55,0 / 84,0 | läuft umher: Desolace, Rexxar |
-| 6602 | läuft umher: Desolace, Rexxar | läuft umher: Desolace, Rexxar |
-| 96266 | Winterquell, Thera Duskwhisper 52,9 / 40,4 | offen |
-| 97252 | offen | offen |

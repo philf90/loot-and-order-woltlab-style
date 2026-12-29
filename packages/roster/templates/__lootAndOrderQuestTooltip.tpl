@@ -2,6 +2,8 @@
 {assign var=questRewards value=$linkedQuest->getRewards()}
 {assign var=questFacts value=$linkedQuest->getFacts()}
 {assign var=questText value=$linkedQuest->getText()}
+{* während des Updates auf 0.34.0 kann noch die alte Klasse im Opcache liegen *}
+{if $linkedQuest|method_exists:'getPlaces'}{assign var=questPlaces value=$linkedQuest->getPlaces()}{else}{assign var=questPlaces value=[]}{/if}
 <div class="lootAndOrderArmoryTooltip">
 	<div class="lootAndOrderArmoryTooltip__head">
 		<span class="lootAndOrderQuestTooltip__icon">{icon name='scroll' size=24}</span>
@@ -10,6 +12,17 @@
 			<span>{$linkedQuest->getSubtitle()}</span>
 		</div>
 	</div>
+
+	{if $questPlaces|count}
+		<dl class="plain lootAndOrderQuestTooltip__places">
+			{foreach from=$questPlaces key=placeKind item=questPlace}
+				<div>
+					<dt>{lang}wcf.lootandorder.quest.place.{$placeKind}{/lang}</dt>
+					<dd><strong>{$questPlace[name]}</strong>{foreach from=$questPlace[spots] item=placeSpot}<span>{$placeSpot}</span>{/foreach}</dd>
+				</div>
+			{/foreach}
+		</dl>
+	{/if}
 
 	{if $questText !== ''}<p class="lootAndOrderArmoryTooltip__description">„{$questText}“</p>{/if}
 

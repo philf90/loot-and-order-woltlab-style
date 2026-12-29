@@ -1,5 +1,5 @@
 'use strict';
-// Questlinks (Roster 0.33.0) im Browser auf einer LOKALEN Testinstanz mit den Testdaten aus scripts/testenv/seed-guild-hall.php (Benutzer,
+// Questlinks (Roster 0.33.0, Beginn und Abgabe ab 0.34.0) im Browser auf einer LOKALEN Testinstanz mit den Testdaten aus scripts/testenv/seed-guild-hall.php (Benutzer,
 // offene Quests), seed-items.php (Belohnungen) und seed-quests.php (Verzeichnis, Artikel): Anzeige, Tooltip mit Maus, Tippen und Tastatur,
 // Suche und Einfügen in Kommentar und ACP, gleichnamige Quests, Vorschau, Bearbeiten, Zitieren, Rechte, Quest-Gefährten, 390 bis 1920 px im
 // Stil „Loot & Order“ und im Core-Stil, axe, Kontrast. Was Gegenstände und Quests teilen, prüft item-links-local.cjs genauer.
@@ -33,6 +33,11 @@ const PICKER = '.lootAndOrderItemPicker';
 const RESULT = `${PICKER}__item`;
 const DIALOG = 'dialog[open]';
 const LONG = 'Der "lange" Weg & zurück';
+const PLACES = {
+  'Eitriggs Weisheit': 'Quest · Orgrimmar Beginn Kriegsherr Goretooth Ödland 5,8 / 47,6 Abgabe Thrall Orgrimmar 32,0 / 37,8 „Fragt den Weisen.“ 550 Erfahrung',
+  'Der Champion der Horde': 'Quest · Orgrimmar Beginn Thrall Orgrimmar 32,0 / 37,8 Abgabe Rexxar Desolace, läuft umher Text und Belohnungen sind noch nicht geladen.',
+  Trittsteine: 'Quest · Brachland Beginn Festgenagelte Planke Westfall 37,1 / 50,1 (Horde) Brachland 46,1 / 74,3 (Allianz) Abgabe Taschenmüll Steinkrallengebirge 40,6 / 52,4 1.950 Erfahrung',
+};
 const TOOLTIP = `${LONG} Quest · Steinkrallengebirge „Gut, dass Ihr da seid, <Name>! Ein <Klasse> vom Volk der <Volk> kommt mir <räuspert sich> gerade recht. Folgt dem Pfad nach Norden, bis Ihr an …“ `
   + 'Ihr erhaltet Goldbarren Trank ohne Eintrag Zur Wahl Kupferner "Schlägel" & Co. Bronzene Axt Kupferhelm der alten Welt '
   + 'Nur Horde Klassen: Jäger 1.750 Erfahrung 2 Gold 43 Silber 5 Kupfer 1.500 Ruf bei: Orgrimmar';
@@ -71,11 +76,11 @@ const TOOLTIP = `${LONG} Quest · Steinkrallengebirge „Gut, dass Ihr da seid, 
   // 1) Artikel als Gast
   let page = await open(1440);
   const names = await page.locator(`.htmlContent ${QUEST}`).allInnerTexts();
-  check('Namen aus dem Verzeichnis', same(names, [LONG, 'Verborgene Feinde', 'Das Geheimnis', 'Geheim_100%', 'Geheim <b>fett</b>']), names);
+  check('Namen aus dem Verzeichnis', same(names, [LONG, 'Verborgene Feinde', 'Das Geheimnis', 'Geheim_100%', 'Geheim <b>fett</b>', 'Eitriggs Weisheit', 'Der Champion der Horde', 'Trittsteine']), names);
   const text = await flat(page.locator('.htmlContent').first());
   check('Satzzeichen ohne Abstand', text.includes(`Sprecht zuerst über ${LONG}, danach folgt Verborgene Feinde.`), text);
   check('unbekannte Nummer als Text, falsche Schreibweise unverändert', text.includes('Unbekannt: Suche nach dem Nirgendwo. Falsch: [quest=abc]Text[/quest]. Dazu Bronzene Axt.'), text);
-  check('kein HTML aus Namen, Schriftrolle vor jedem', await page.locator(`.htmlContent ${QUEST} b`).count() === 0 && await page.locator(`.htmlContent ${QUEST} fa-icon[name="scroll"]`).count() === 5);
+  check('kein HTML aus Namen, Schriftrolle vor jedem', await page.locator(`.htmlContent ${QUEST} b`).count() === 0 && await page.locator(`.htmlContent ${QUEST} fa-icon[name="scroll"]`).count() === 8);
 
   // 2) Tooltip: Maus, Tastatur
   await page.locator(QUEST).first().hover();
@@ -89,6 +94,18 @@ const TOOLTIP = `${LONG} Quest · Steinkrallengebirge „Gut, dass Ihr da seid, 
   await shot(page, 'quest-beitrag-1440');
   await page.mouse.move(5, 5);
   check('Maus weg: Einblendung weg', await page.locator(POPOVER).isHidden());
+  check('ohne bekannte Orte keine leere Liste', await page.locator(QUEST).first().evaluate((e) => e.nextElementSibling.content.querySelector('dl') === null));
+  for (const [name, expected] of Object.entries(PLACES)) {
+    await page.locator(QUEST, { hasText: name }).hover();
+    await page.waitForFunction(([s, n]) => document.querySelector(`${s}:not([hidden]) .lootAndOrderArmoryTooltip__name`)?.textContent === n, [POPOVER, name]);
+    tooltip = await flat(page.locator(POPOVER));
+    check(`Beginn und Abgabe: ${name}`, tooltip === `${name} ${expected}`, tooltip);
+    check(`${name}: genau zwei Einträge, Koordinaten in einer Zeile`, await page.locator(`${POPOVER} dl dt`).count() === 2
+      && await page.locator(`${POPOVER} dl span`).evaluateAll((l) => l.every((e) => e.offsetHeight < 30)));
+    await page.waitForTimeout(200);
+    await shot(page, `quest-orte-${Object.keys(PLACES).indexOf(name)}-1440`);
+    await page.mouse.move(5, 5);
+  }
   await page.locator(QUEST).nth(2).focus();
   await page.keyboard.press('Enter');
   await page.waitForSelector(DIALOG);
@@ -124,6 +141,19 @@ const TOOLTIP = `${LONG} Quest · Steinkrallengebirge „Gut, dass Ihr da seid, 
       await contrast(view, `${label}: Tooltip`, target);
       await view.waitForTimeout(300);
       await shot(view, `quest-${width <= 768 ? 'tippen' : 'beitrag'}-${style === 'Core' ? 'core' : 'lo'}-${width}`);
+      if (width <= 768) {
+        await view.keyboard.press('Escape');
+        await view.waitForSelector(DIALOG, { state: 'detached' });
+      }
+      const placesQuest = view.locator(QUEST, { hasText: 'Trittsteine' });
+      await placesQuest[width <= 768 ? 'tap' : 'hover']();
+      await view.waitForSelector(`${target} .lootAndOrderQuestTooltip__places`);
+      check(`${label}: Orte vollständig`, (await flat(view.locator(target))).endsWith(PLACES.Trittsteine), await flat(view.locator(target)));
+      check(`${label}: Orte laufen nicht über`, await view.locator(`${target} .lootAndOrderQuestTooltip__places`).evaluate((e) => [e, ...e.querySelectorAll('*')].every((n) => n.scrollWidth <= n.clientWidth || getComputedStyle(n).display === 'inline')));
+      await contrast(view, `${label}: Orte`, target);
+      await axe(view, `${label}: Orte`, target);
+      await view.waitForTimeout(300);
+      await shot(view, `quest-orte-${style === 'Core' ? 'core' : 'lo'}-${width}`);
       await view.context().close();
     }));
   }
@@ -307,8 +337,8 @@ const TOOLTIP = `${LONG} Quest · Steinkrallengebirge „Gut, dass Ihr da seid, 
   await acp.goto(`${BASE}/acp/index.php?loot-and-order-character-overview/`);
   const section = acp.locator('#content section.section', { has: acp.getByRole('heading', { name: 'Quests in Beiträgen' }) });
   const overview = await flat(section);
-  // verlinkt: 801, 5728, 811, 814, 815; dazu offen: 870
-  check('ACP-Übersicht', /erfolgreich/.test(overview) && /33 Quests aus WoW Forever\. Stand:/.test(overview) && /5 in Beiträgen, mit den offenen der Charaktere 6, davon 5 mit Text und Belohnungen/.test(overview), overview);
+  // verlinkt: 801, 5728, 811, 814, 815, 4941, 6567, 79192; dazu offen: 870
+  check('ACP-Übersicht', /erfolgreich/.test(overview) && /36 Quests aus WoW Forever\. Stand:/.test(overview) && /8 in Beiträgen, mit den offenen der Charaktere 9, davon 7 mit Text und Belohnungen/.test(overview), overview);
   if (SHOTS) await section.screenshot({ path: `${SHOTS}/quest-acp-uebersicht.png` });
 
   // 9) Leeres Verzeichnis nach der Installation
