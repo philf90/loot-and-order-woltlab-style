@@ -387,3 +387,23 @@ Namespace `dynamic-forever-eu`, `locale=de_DE`. Zahlen und Folgerungen: `docs/ro
   404; die Ausrüstung des Charakters enthält deren Werte trotzdem.
 - **Zufallszusatz:** Stücke wie „… des Adlers“ haben in der Ausrüstung eine `bonus_list`; Nummer und Name im Verzeichnis sind die des Grundgegenstands.
 - **Symbole:** `media/item/{id}` in Forever für alle 77 geprüften Stücke.
+
+## 15. Verzeichnis aller Quests (2026-12-29, Roster 0.33.0)
+
+- **Keine Suche für Quests.** Vollständig sind nur die Gruppen: `GET /data/wow/quest/{type|area|category}/index`, dann `…/{type|area|category}/{id}` mit `quests[]` (`id`, `name`).
+- **Umfang `static-forever-eu`:** 7.024 Quests, davon 196 ohne Namen und 15 mit internem Namen, bleiben 6.813. Drei haben weder Gebiet noch Kategorie.
+- **Arten:** Dungeon 603, Elite 454, Schlachtzug 453, PvP 215, Legendär 1; die übrigen haben keine.
+- **Angaben:** `GET /data/wow/quest/{id}` mit `description`, `requirements` und `rewards` (Erfahrung, Geld, Gegenstände, Ruf). 1.161 von 1.161 erhaltenen Antworten verweisen in
+  `_links.self.href` auf `static-forever-eu`. Mengen der Gegenstände nennt Blizzard nicht.
+- **Drosselung:** 20 parallele Abrufe führten zu HTTP 429 (339 von 1.500); das Roster fragt höchstens 10 Gruppen zugleich ab.
+
+## 16. Questgeber, Abgabeort und Karte (2026-12-29)
+
+Geprüft auf die Frage, ob sich Questgeber und Abgabeort mit Koordinaten und Kartenausschnitt zeigen lassen. Nur lesende Abrufe, `static-forever-eu`, Build 1.60.1.
+
+- **Quests:** 400 abgerufen (die 25 der Guides und 375 zufällige), alle HTTP 200. Kein Feld für Questgeber, Abgabe oder Koordinaten. Ein Gebiet haben 313 von 400.
+- **NPCs, Zonen, Karten:** `creature/index`, `creature/10182`, `map/index`, `zone/index`, `region/index`, `game-object/index` und `search/map` antworten mit 404. `search/creature` liefert keine Treffer,
+  `journal-instance/index` und `journal-encounter/index` sind leer.
+- **Kartenbilder:** Blizzards Rechts-FAQ erlaubt Material nur privat und nichtkommerziell und nicht verändert. Ob ein zugeschnittener Ausschnitt auf der Gildenseite darunterfällt, ist nicht geklärt.
+- **Andere Quellen:** Method und Warcraft Tavern nennen für die Einstimmung (Horde) Koordinaten, nicht immer gleiche (Emberstrife: 55,0 / 84,0 und 56,2 / 86,4). Die Datenbank des Addons „All The Things“ steht laut
+  Websuche unter der MIT-Lizenz; Lizenz, Abdeckung und Abgabeorte sind nicht geprüft.

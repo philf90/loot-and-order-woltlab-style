@@ -596,12 +596,14 @@ $lootAndOrderArmoryQualities: (
 	font-style: italic;
 }
 
-.lootAndOrderArmoryTooltip__note {
-	color: var(--wcfContentDimmedText);
+/* Gedämpfter Text kräftiger als im Core, dessen Farbe dort nur 4,44:1 erreicht (ab 0.33.0, wie im Dialog des Editors) */
+.lootAndOrderArmoryTooltip__note,
+.lootAndOrderArmoryTooltip__footer,
+.lootAndOrderQuestTooltip__heading {
+	color: color-mix(in srgb, var(--wcfContentDimmedText) 70%, var(--wcfContentText));
 }
 
 .lootAndOrderArmoryTooltip__footer {
-	color: var(--wcfContentDimmedText);
 	font-size: var(--wcfFontSizeSmall);
 }
 
@@ -682,6 +684,83 @@ $lootAndOrderItemShares: (
 	margin-right: 5px;
 	vertical-align: -5px;
 	width: 22px;
+}
+
+/* Quest in einem Beitrag und bei den Quest-Gefährten (ab 0.33.0) */
+.lootAndOrderQuest {
+	background: none;
+	border: 0;
+	border-radius: 3px;
+	color: var(--wcfContentLink);
+	cursor: pointer;
+	display: inline;
+	font: inherit;
+	font-weight: 600;
+	margin: -2px 0;
+	overflow-wrap: anywhere;
+	padding: 2px 0;
+	text-align: left;
+	user-select: text;
+
+	&:hover {
+		color: var(--wcfContentLinkActive);
+
+		.lootAndOrderQuest__name {
+			text-decoration: underline;
+		}
+	}
+
+	&:focus-visible {
+		outline: 2px solid currentColor;
+		outline-offset: 2px;
+	}
+
+	fa-icon {
+		margin-right: 5px;
+		vertical-align: -2px;
+	}
+}
+
+.lootAndOrderQuestTooltip__icon {
+	background-color: #1b1410;
+	border: 2px solid #eab54a;
+	border-radius: 4px;
+	color: #eab54a;
+	display: grid;
+	flex: 0 0 auto;
+	height: 40px;
+	place-items: center;
+	width: 40px;
+}
+
+.lootAndOrderQuestTooltip__heading {
+	font-size: var(--wcfFontSizeSmall);
+	margin-bottom: 4px;
+}
+
+.lootAndOrderQuestTooltip__items {
+	display: grid;
+	gap: 4px;
+
+	li {
+		align-items: center;
+		display: grid;
+		gap: 7px;
+		grid-template-columns: 22px minmax(0, 1fr);
+	}
+
+	img,
+	.lootAndOrderQuestTooltip__noIcon {
+		border: 1px solid #1e0e0a;
+		border-radius: 3px;
+		display: block;
+		height: 22px;
+		width: 22px;
+	}
+
+	.lootAndOrderQuestTooltip__noIcon {
+		border-color: var(--wcfContentBorderInner);
+	}
 }
 
 /* Tablet: Figur schmaler */

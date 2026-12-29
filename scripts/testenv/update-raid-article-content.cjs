@@ -76,7 +76,7 @@ function withMedia(html, media) {
 // image_resized zurück (HtmlInputNodeImg::handleMedium()); verglichen werden deshalb nur Medien-ID und Größe.
 // BBCodes gibt er mit Anführungszeichen um die Nummer zurück ([item='2840']).
 const normalize = (h) => h.replace(/ data-list-item-id="[^"]*"/g, '')
-  .replace(/\[item='(\d+)'\]/g, '[item=$1]')
+  .replace(/\[(item|quest)='(\d+)'\]/g, '[$1=$2]')
   .replace(/<img [^>]*>/g, (img) => {
     const id = (img.match(/data-media-id="(\d+)"/) || [])[1];
     const size = (img.match(/data-media-size="(\w+)"/) || [])[1];

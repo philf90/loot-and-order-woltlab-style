@@ -101,7 +101,7 @@ Die Zuordnung der Splitter zu Khalith und Well of Sorrow folgt aus den Namen (�
 - **Frostschutz- und Naturschutztränke** (Tiefengrabhügel, allgemeiner Hinweis): keine Stufe genannt.
 - **Tier-1-Helmmarken „Corrupted Helm of the …“** und **Perlen von Elune:** nicht im Verzeichnis.
 - **Verkrüppelndes Gift, Feuertotem und andere:** im Text Fähigkeiten, nicht Gegenstände.
-- **Ruhestein**, Questnamen, anklickbare Objekte der Stationen, Überschriften und Bildunterschriften.
+- **Ruhestein**, Questnamen (seit 2026-12-29 als Questlinks, `docs/guide-quest-links.md`), anklickbare Objekte der Stationen, Überschriften und Bildunterschriften.
 
 ## Umsetzung (freigegeben 2026-12-29, zuerst Testinstanz)
 

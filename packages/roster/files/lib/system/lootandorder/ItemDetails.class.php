@@ -2,7 +2,6 @@
 
 namespace wcf\system\lootandorder;
 
-use wcf\system\flood\FloodControl;
 use wcf\system\WCF;
 use wcf\util\JSON;
 
@@ -30,11 +29,6 @@ final class ItemDetails
     private const RETRY = 3600;
 
     private const FLOOD_OBJECT_TYPE = 'de.pf90.lootandorder.roster.itemDetails';
-
-    /** So oft kann ein Benutzer in FLOOD_INTERVAL laden lassen (ein Gegenstand oder die Symbole einer Suche); den Rest holt der Cronjob */
-    private const FLOOD_LIMIT = 60;
-
-    private const FLOOD_INTERVAL = 'PT10M';
 
     /**
      * Holt fehlende und ablaufende Werte und Symbole der verlinkten Gegenstände, je höchstens BATCH_SIZE.
@@ -92,7 +86,7 @@ final class ItemDetails
             $itemID,
         ]);
         $row = $statement->fetchArray();
-        if (!$row || (!$row['needsTooltip'] && !$row['needsIcon']) || !self::isAllowed($client !== null, $time)) {
+        if (!$row || (!$row['needsTooltip'] && !$row['needsIcon']) || !EditorFetchLimit::allow(self::FLOOD_OBJECT_TYPE, $client !== null, $time)) {
             return;
         }
         $client ??= new BlizzardApiClient();
@@ -113,38 +107,44 @@ final class ItemDetails
     public static function prepareIcons(array $itemIDs, ?BlizzardApiClient $client = null, ?int $time = null): void
     {
         $time ??= \TIME_NOW;
+        $missing = self::getMissingIcons($itemIDs, $time);
+        if ($missing !== [] && EditorFetchLimit::allow(self::FLOOD_OBJECT_TYPE, $client !== null, $time)) {
+            self::fetchIcons($client ?? new BlizzardApiClient(), $missing, $time);
+        }
+    }
+
+    /**
+     * Holt fehlende und ablaufende Symbole dieser Gegenstände, höchstens BATCH_SIZE; für die Belohnungen von Quests (ab 0.33.0).
+     *
+     * @param list<int> $itemIDs
+     * @param ?BlizzardApiException $error wie bei fetchIcons()
+     * @param-out ?BlizzardApiException $error
+     */
+    public static function refreshIcons(BlizzardApiClient $client, array $itemIDs, int $time, ?BlizzardApiException &$error = null): int
+    {
+        return $itemIDs !== []
+            ? self::fetchIcons($client, \array_slice(self::getMissingIcons($itemIDs, $time), 0, self::BATCH_SIZE), $time, $error)
+            : 0;
+    }
+
+    /**
+     * @param non-empty-list<int> $itemIDs
+     * @return list<int> in aufsteigender Reihenfolge
+     */
+    private static function getMissingIcons(array $itemIDs, int $time): array
+    {
         $sql = "SELECT      item.itemID
                 FROM        wcf1_lootandorder_item item
                 LEFT JOIN   wcf1_lootandorder_armory_image image
                 ON          image.imageKey = CONCAT('item-', item.itemID)
                 WHERE       item.itemID IN (?" . \str_repeat(',?', \count($itemIDs) - 1) . ")
                         AND COALESCE(image.time, 0) < ?
-                        AND item.lastIconAttempt < ?";
+                        AND item.lastIconAttempt < ?
+                ORDER BY    item.itemID";
         $statement = WCF::getDB()->prepare($sql);
         $statement->execute([...$itemIDs, self::getIconLimit($time), $time - RecipeRefresh::ICON_RETRY]);
-        $missing = \array_map('intval', $statement->fetchAll(\PDO::FETCH_COLUMN));
-        if ($missing !== [] && self::isAllowed($client !== null, $time)) {
-            self::fetchIcons($client ?? new BlizzardApiClient(), $missing, $time);
-        }
-    }
 
-    /**
-     * Darf der Editor gerade bei Blizzard nachfragen? Nur für angemeldete Benutzer, damit niemand ohne Konto das Kontingent aufbraucht,
-     * nicht während einer Drosselung und höchstens FLOOD_LIMIT Mal; zählt den Aufruf.
-     */
-    private static function isAllowed(bool $hasClient, int $time): bool
-    {
-        if (!WCF::getUser()->userID || (!$hasClient && (!BlizzardApiClient::isConfigured() || ApiThrottle::getEnd() !== null))) {
-            return false;
-        }
-        $floodControl = FloodControl::getInstance();
-        $count = $floodControl->countContent(self::FLOOD_OBJECT_TYPE, new \DateInterval(self::FLOOD_INTERVAL), $time)['count'];
-        if ($count >= self::FLOOD_LIMIT) {
-            return false;
-        }
-        $floodControl->registerContent(self::FLOOD_OBJECT_TYPE, $time);
-
-        return true;
+        return \array_map('intval', $statement->fetchAll(\PDO::FETCH_COLUMN));
     }
 
     private static function getDueSql(): string

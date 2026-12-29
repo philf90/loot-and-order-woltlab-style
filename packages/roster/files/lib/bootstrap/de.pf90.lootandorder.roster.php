@@ -7,8 +7,8 @@
  * Ereignis ItemCollecting (nicht mehr über acpMenu.xml). Ab 0.13.0: Vor der Deinstallation des Pakets werden
  * automatische Trophäen mit Roster-Bedingungen auf manuelle Vergabe umgestellt (TrophyUninstallGuard), ab 0.21.0 auch
  * die Anmeldedaten der Battle.net-Konten geleert (LoginUninstallGuard), ab 0.32.0 die Gegenstände in Beiträgen abgemeldet
- * (ItemUninstallGuard). Ab 0.32.0: RPC-Endpunkte unter api/rpc/lootandorder/roster/items für den Knopf „Gegenstand einfügen“
- * im Editor.
+ * (ItemUninstallGuard, ab 0.33.0 auch die Quests). Ab 0.32.0: RPC-Endpunkte unter api/rpc/lootandorder/roster/items für den Knopf
+ * „Gegenstand einfügen“ im Editor, ab 0.33.0 unter …/quests für „Quest einfügen“.
  *
  * @license MIT
  */
@@ -19,8 +19,11 @@ use wcf\event\acp\menu\item\ItemCollecting;
 use wcf\event\endpoint\ControllerCollecting;
 use wcf\event\package\PackageUninstallationStarted;
 use wcf\system\endpoint\controller\lootandorder\roster\LoadItemIcons;
+use wcf\system\endpoint\controller\lootandorder\roster\LoadQuestDetails;
 use wcf\system\endpoint\controller\lootandorder\roster\PrepareItem;
+use wcf\system\endpoint\controller\lootandorder\roster\PrepareQuest;
 use wcf\system\endpoint\controller\lootandorder\roster\SearchItems;
+use wcf\system\endpoint\controller\lootandorder\roster\SearchQuests;
 use wcf\system\event\EventHandler;
 use wcf\system\lootandorder\ItemUninstallGuard;
 use wcf\system\lootandorder\login\LoginUninstallGuard;
@@ -57,6 +60,9 @@ return static function (): void {
             $event->register(new SearchItems());
             $event->register(new LoadItemIcons());
             $event->register(new PrepareItem());
+            $event->register(new SearchQuests());
+            $event->register(new LoadQuestDetails());
+            $event->register(new PrepareQuest());
         }
     );
 

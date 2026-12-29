@@ -219,6 +219,28 @@
 
 <section class="section">
 	<header class="sectionHeader">
+		<h2 class="sectionTitle">{lang}wcf.acp.lootandorder.questLinkRefresh{/lang}</h2>
+		<p class="sectionDescription">{lang questBatch=$questBatch}wcf.acp.lootandorder.questLinkRefresh.description{/lang}</p>
+	</header>
+
+	<dl>
+		<dt>{lang}wcf.acp.lootandorder.guildSync.lastRun{/lang}</dt>
+		<dd>{if $questLinkRefresh === null}{lang}wcf.acp.lootandorder.guildSync.never{/lang}{else}{time time=$questLinkRefresh[time]} – {lang}wcf.acp.lootandorder.armoryRefresh.result.{$questLinkRefresh[result]}{/lang}{if $questLinkRefresh[message] !== ''} <small>({$questLinkRefresh[message]})</small>{/if}{/if}</dd>
+	</dl>
+	<dl>
+		<dt>{lang}wcf.acp.lootandorder.itemRefresh.directory{/lang}</dt>
+		<dd>
+			{lang questCounts=$questCounts}wcf.acp.lootandorder.questLinkRefresh.directory.value{/lang}{if $questLinkRefresh !== null && $questLinkRefresh[dataTime]}. {lang}wcf.acp.lootandorder.itemRefresh.directory.time{/lang} {time time=$questLinkRefresh[dataTime]}{/if}{if $questLinkRefresh !== null && $questLinkRefresh[walk] !== null} ({lang}wcf.acp.lootandorder.itemRefresh.directory.running{/lang}){/if}
+		</dd>
+	</dl>
+	<dl>
+		<dt>{lang}wcf.acp.lootandorder.questLinkRefresh.used{/lang}</dt>
+		<dd>{lang questCounts=$questCounts}wcf.acp.lootandorder.questLinkRefresh.used.value{/lang}</dd>
+	</dl>
+</section>
+
+<section class="section">
+	<header class="sectionHeader">
 		<h2 class="sectionTitle">{lang}wcf.acp.lootandorder.profileReport{/lang}</h2>
 		<p class="sectionDescription">{lang}wcf.acp.lootandorder.profileReport.description{/lang}</p>
 	</header>

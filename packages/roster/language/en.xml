@@ -193,6 +193,11 @@
 			<item name="wcf.acp.lootandorder.itemRefresh.directory.running"><![CDATA[currently being read]]></item>
 			<item name="wcf.acp.lootandorder.itemRefresh.used"><![CDATA[In messages]]></item>
 			<item name="wcf.acp.lootandorder.itemRefresh.used.value"><![CDATA[{#$itemCounts[used]} {if $itemCounts[used] == 1}item{else}different items{/if}{if $itemCounts[usedUnknown]}, {#$itemCounts[usedUnknown]} of them without known values{/if}]]></item>
+			<item name="wcf.acp.lootandorder.questLinkRefresh"><![CDATA[Quests in messages]]></item>
+			<item name="wcf.acp.lootandorder.questLinkRefresh.description"><![CDATA[The editor button “Insert quest” searches a local directory: only quests of WoW Forever, regardless of the configured namespace. It is refreshed from Blizzard once a week. Text and rewards are only loaded for quests that are used in messages or open for a character (at most {#$questBatch} per run), that are selected in the editor or that can only be told apart there by their reward. After an error the last data remains. The user group permissions for BBCodes define which groups may use the BBCode “quest”.]]></item>
+			<item name="wcf.acp.lootandorder.questLinkRefresh.directory.value"><![CDATA[{#$questCounts[total]} quests of WoW Forever]]></item>
+			<item name="wcf.acp.lootandorder.questLinkRefresh.used"><![CDATA[In messages and open]]></item>
+			<item name="wcf.acp.lootandorder.questLinkRefresh.used.value"><![CDATA[{#$questCounts[linked]} in messages, {#$questCounts[used]} including the characters’ open quests{if $questCounts[used]}, {#$questCounts[usedLoaded]} of them with text and rewards{/if}]]></item>
 			<item name="wcf.acp.lootandorder.rulesetStatus"><![CDATA[Game status]]></item>
 			<item name="wcf.acp.lootandorder.armoryRefresh.backlogValue"><![CDATA[{#$due} {if $due == 1}character{else}characters{/if} without armory data or with data older than {#$refreshMinutes} minutes]]></item>
 		</category>
@@ -624,6 +629,34 @@
 			<item name="wcf.lootandorder.item.quality.legendary"><![CDATA[Legendary]]></item>
 			<item name="wcf.lootandorder.item.quality.artifact"><![CDATA[Artifact]]></item>
 			<item name="wcf.lootandorder.item.quality.heirloom"><![CDATA[Heirloom]]></item>
+		</category>
+		<!-- Quests in Beiträgen und ihre Suche im Editor (ab 0.33.0) -->
+		<category name="wcf.lootandorder.quest">
+			<item name="wcf.lootandorder.quest.insert"><![CDATA[Insert quest]]></item>
+			<item name="wcf.lootandorder.quest.number"><![CDATA[No. {$questID}]]></item>
+			<item name="wcf.lootandorder.quest.search"><![CDATA[Name or number of the quest]]></item>
+			<item name="wcf.lootandorder.quest.search.description"><![CDATA[At least two characters, a part of the name is enough.]]></item>
+			<item name="wcf.lootandorder.quest.search.empty"><![CDATA[No quest found.]]></item>
+			<item name="wcf.lootandorder.quest.search.error"><![CDATA[The search is not available at the moment. Please try again later.]]></item>
+			<item name="wcf.lootandorder.quest.search.more"><![CDATA[The first {$count} results. Refine your search for others.]]></item>
+			<item name="wcf.lootandorder.quest.search.notReady"><![CDATA[The quest directory is still being built. Please try again in an hour.]]></item>
+			<item name="wcf.lootandorder.quest.search.results"><![CDATA[{$count} {if $count == 1}result{else}results{/if}]]></item>
+			<item name="wcf.lootandorder.quest.type"><![CDATA[Quest]]></item>
+			<item name="wcf.lootandorder.quest.namedType"><![CDATA[%s quest]]></item>
+			<item name="wcf.lootandorder.quest.noDetails"><![CDATA[Text and rewards have not been loaded yet.]]></item>
+			<item name="wcf.lootandorder.quest.rewards.items"><![CDATA[You will receive]]></item>
+			<item name="wcf.lootandorder.quest.rewards.choices"><![CDATA[Choose one of]]></item>
+			<item name="wcf.lootandorder.quest.experience"><![CDATA[%s experience]]></item>
+			<item name="wcf.lootandorder.quest.reputation"><![CDATA[%s reputation with: %s]]></item>
+			<item name="wcf.lootandorder.quest.onlyFaction"><![CDATA[%s only]]></item>
+			<item name="wcf.lootandorder.quest.classes"><![CDATA[Classes: %s]]></item>
+			<item name="wcf.lootandorder.quest.races"><![CDATA[Races: %s]]></item>
+			<item name="wcf.lootandorder.quest.money.gold"><![CDATA[gold]]></item>
+			<item name="wcf.lootandorder.quest.money.silver"><![CDATA[silver]]></item>
+			<item name="wcf.lootandorder.quest.money.copper"><![CDATA[copper]]></item>
+			<item name="wcf.lootandorder.quest.placeholder.name"><![CDATA[<name>]]></item>
+			<item name="wcf.lootandorder.quest.placeholder.class"><![CDATA[<class>]]></item>
+			<item name="wcf.lootandorder.quest.placeholder.race"><![CDATA[<race>]]></item>
 		</category>
 	</import>
 </language>

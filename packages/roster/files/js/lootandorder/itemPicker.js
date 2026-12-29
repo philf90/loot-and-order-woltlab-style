@@ -1,7 +1,7 @@
 /**
- * Dialog „Gegenstand einfügen“ des Editors (ab Roster 0.32.0): sucht im Verzeichnis des Forums und setzt das Kürzel
- * `[item=2840]Kupferbarren[/item]` an der Schreibmarke ein. Geladen von shared_lootAndOrderItemPickerScript beim ersten Klick auf den Knopf,
- * im Frontend und im ACP; das Stylesheet liegt deshalb daneben und nicht im Stil.
+ * Dialog „Gegenstand einfügen“ (ab Roster 0.32.0) und „Quest einfügen“ (ab 0.33.0) des Editors: sucht im Verzeichnis des Forums und setzt
+ * das Kürzel, z. B. `[item=2840]Kupferbarren[/item]`, an der Schreibmarke ein. Geladen von shared_lootAndOrderItemPickerScript beim ersten
+ * Klick auf den Knopf, im Frontend und im ACP; das Stylesheet liegt deshalb daneben und nicht im Stil.
  *
  * @license MIT
  */
@@ -16,12 +16,12 @@ define(["require", "exports", "WoltLabSuite/Core/Ajax/Backend", "WoltLabSuite/Co
 ) => {
 	const MIN_LENGTH = 2;
 	const DELAY = 250;
-	/** Pause nach den Treffern, bevor fehlende Symbole geladen werden: nicht für jeden Zwischenstand beim Tippen */
-	const ICON_DELAY = 600;
-	/** So lange wartet das Einfügen höchstens auf Werte und Symbol; danach holt sie der Server im Hintergrund */
+	/** Pause nach den Treffern, bevor fehlende Symbole oder Belohnungen geladen werden: nicht für jeden Zwischenstand beim Tippen */
+	const COMPLETE_DELAY = 600;
+	/** So lange wartet das Einfügen höchstens auf die Angaben für den Tooltip; danach holt sie der Server im Hintergrund */
 	const PREPARE_TIMEOUT = 8000;
 	const STYLESHEET = "lootAndOrderItemPicker";
-	const ENDPOINT = `${window.WSC_RPC_API_URL}lootandorder/roster/items`;
+	const ENDPOINT = `${window.WSC_RPC_API_URL}lootandorder/roster/`;
 
 	function create(tagName, className, text) {
 		const element = document.createElement(tagName);
@@ -54,68 +54,129 @@ define(["require", "exports", "WoltLabSuite/Core/Ajax/Backend", "WoltLabSuite/Co
 		frame.replaceChildren(image);
 	}
 
-	function createItem(item) {
-		const button = create("button", `lootAndOrderItemPicker__item${item.quality ? ` lootAndOrderItemPicker__item--${item.quality}` : ""}`);
+	/**
+	 * Was die beiden Arten unterscheidet. `results`: Feld der Antwort mit den Treffern; `describe`: Zeile unter dem Namen, ohne die Nummer;
+	 * `isIncomplete` und `complete`: Angaben, die das Forum noch nicht gespeichert hat, für die gezeigten Treffer nachladen.
+	 */
+	const KINDS = {
+		item: {
+			results: "items",
+			idName: "itemID",
+			describe: (item) => item.qualityName,
+			decorate(button, icon, item) {
+				if (item.quality) {
+					button.classList.add(`lootAndOrderItemPicker__item--${item.quality}`);
+				}
+				if (item.iconUrl !== null) {
+					showIcon(icon, item.iconUrl);
+				}
+			},
+			isIncomplete: (item) => item.iconUrl === null,
+			async complete(items, findButton) {
+				const result = await load("items/icons", { itemIDs: items.map((item) => item.itemID) });
+				for (const item of items) {
+					const url = result?.icons[item.itemID];
+					const frame = findButton(item.itemID)?.querySelector(".lootAndOrderItemPicker__icon");
+					if (url && frame) {
+						item.iconUrl = url;
+						showIcon(frame, url);
+					}
+				}
+			},
+		},
+		quest: {
+			results: "quests",
+			idName: "questID",
+			describe: (quest) => quest.summary,
+			decorate(button, icon) {
+				button.classList.add("lootAndOrderItemPicker__item--quest");
+				const symbol = create("fa-icon");
+				symbol.size = 24;
+				symbol.setIcon("scroll");
+				icon.append(symbol);
+			},
+			// gleicher Name, gleiches Gebiet: erst die Belohnung unterscheidet sie
+			isIncomplete: (quest) => quest.needsDetails,
+			async complete(quests, findButton) {
+				const result = await load("quests/details", { questIDs: quests.map((quest) => quest.questID) });
+				for (const quest of quests) {
+					const summary = result?.summaries[quest.questID];
+					const text = findButton(quest.questID)?.querySelector("small");
+					if (summary && text) {
+						Object.assign(quest, { summary, needsDetails: false });
+						text.textContent = describe("quest", quest);
+					}
+				}
+			},
+		},
+	};
+
+	function load(route, body) {
+		return prepareRequest(`${ENDPOINT}${route}`).post(body).disableLoadingIndicator().fetchAsJson();
+	}
+
+	function describe(kind, entry) {
+		const { idName, describe: text } = KINDS[kind];
+
+		return [text(entry), getPhrase(`wcf.lootandorder.${kind}.number`, { [idName]: String(entry[idName]) })].filter(Boolean).join(", ");
+	}
+
+	function createEntry(kind, entry) {
+		const button = create("button", "lootAndOrderItemPicker__item");
 		button.type = "button";
-		button.dataset.itemId = String(item.itemID);
+		button.dataset.id = String(entry[KINDS[kind].idName]);
 
 		const icon = create("span", "lootAndOrderItemPicker__icon");
-		if (item.iconUrl !== null) {
-			showIcon(icon, item.iconUrl);
-		}
-
+		KINDS[kind].decorate(button, icon, entry);
 		const text = create("span", "lootAndOrderItemPicker__text");
-		const details = [item.qualityName, getPhrase("wcf.lootandorder.item.number", { itemID: String(item.itemID) })];
-		text.append(create("span", "lootAndOrderItemPicker__name", item.name), create("small", "", details.filter(Boolean).join(", ")));
+		text.append(create("span", "lootAndOrderItemPicker__name", entry.name), create("small", "", describe(kind, entry)));
 		button.append(icon, text);
 
 		return button;
 	}
 
-	async function prepare(item) {
-		const request = prepareRequest(`${ENDPOINT}/${item.itemID}/prepare`).post();
+	async function prepare(kind, id) {
+		const request = prepareRequest(`${ENDPOINT}${KINDS[kind].results}/${id}/prepare`).post();
 		const controller = request.getAbortController();
 		const timer = window.setTimeout(() => controller.abort(), PREPARE_TIMEOUT);
 		try {
 			await request.fetchAsJson();
 		} catch (error) {
-			// Der Gegenstand lässt sich auch ohne Werte einfügen; der Server holt sie nach
-			console.debug("item details could not be loaded", error);
+			// Einfügen geht auch ohne die Angaben für den Tooltip; der Server holt sie nach
+			console.debug("details could not be loaded", error);
 		} finally {
 			window.clearTimeout(timer);
 		}
 	}
 
-	/** Symbole, die das Forum noch nicht gespeichert hat, für die gerade gezeigten Treffer nachladen */
-	async function loadIcons(items, list) {
-		const missing = items.filter((item) => item.iconUrl === null);
+	async function complete(kind, entries, list) {
 		try {
-			const result = await prepareRequest(`${ENDPOINT}/icons`).post({ itemIDs: missing.map((item) => item.itemID) }).disableLoadingIndicator().fetchAsJson();
-			for (const item of missing) {
-				const url = result?.icons[item.itemID];
-				const frame = list.querySelector(`[data-item-id="${item.itemID}"] .lootAndOrderItemPicker__icon`);
-				if (url && frame !== null) {
-					item.iconUrl = url;
-					showIcon(frame, url);
-				}
-			}
+			await KINDS[kind].complete(
+				entries.filter((entry) => KINDS[kind].isIncomplete(entry)),
+				(id) => list.querySelector(`[data-id="${id}"]`),
+			);
 		} catch (error) {
-			// Ohne Symbol bleibt der Rahmen in der Farbe der Qualität
-			console.debug("item icons could not be loaded", error);
+			// Die Treffer bleiben auch ohne Symbol oder Belohnung auswählbar
+			console.debug("search results could not be completed", error);
 		}
 	}
 
-	exports.open = (ckeditor) => {
+	/**
+	 * @param {"item"|"quest"} kind Name des BBCodes
+	 */
+	exports.open = (ckeditor, kind) => {
+		const { results, idName, isIncomplete } = KINDS[kind];
+		const phrase = (name, parameters) => getPhrase(`wcf.lootandorder.${kind}.${name}`, parameters);
 		loadStylesheet();
 
 		const content = create("div", "lootAndOrderItemPicker");
-		const label = create("label", "lootAndOrderItemPicker__label", getPhrase("wcf.lootandorder.item.search"));
+		const label = create("label", "lootAndOrderItemPicker__label", phrase("search"));
 		const input = create("input", "lootAndOrderItemPicker__input long");
 		input.type = "search";
 		input.id = label.htmlFor = "lootAndOrderItemPickerQuery";
 		input.autocomplete = "off";
 		input.maxLength = 100;
-		const status = create("p", "lootAndOrderItemPicker__status", getPhrase("wcf.lootandorder.item.search.description"));
+		const status = create("p", "lootAndOrderItemPicker__status", phrase("search.description"));
 		status.id = "lootAndOrderItemPickerStatus";
 		status.setAttribute("role", "status");
 		input.setAttribute("aria-describedby", status.id);
@@ -127,41 +188,41 @@ define(["require", "exports", "WoltLabSuite/Core/Ajax/Backend", "WoltLabSuite/Co
 
 		let request = null;
 		let timer = undefined;
-		let iconTimer = undefined;
+		let completeTimer = undefined;
 		let isInserting = false;
 
 		const buttons = () => [...list.querySelectorAll("button")];
-		const insert = async (item) => {
+		const insert = async (entry) => {
 			if (isInserting) {
 				return;
 			}
 			isInserting = true;
-			await prepare(item);
+			await prepare(kind, entry[idName]);
 			if (!dialog.open) {
 				// während des Wartens geschlossen: abgebrochen
 				return;
 			}
 			dialog.close();
-			ckeditor.insertText(`[item=${item.itemID}]${item.name}[/item]`);
+			ckeditor.insertText(`[${kind}=${entry[idName]}]${entry.name}[/${kind}]`);
 		};
-		const showResults = ({ items, hasMore, isReady }) => {
+		const showResults = ({ [results]: entries, hasMore, isReady }) => {
 			list.replaceChildren(
-				...items.map((item) => {
+				...entries.map((entry) => {
 					const row = create("li");
-					const button = createItem(item);
-					button.addEventListener("click", () => void insert(item));
+					const button = createEntry(kind, entry);
+					button.addEventListener("click", () => void insert(entry));
 					row.append(button);
 
 					return row;
 				}),
 			);
-			if (items.some((item) => item.iconUrl === null)) {
-				iconTimer = window.setTimeout(() => void loadIcons(items, list), ICON_DELAY);
+			if (entries.some(isIncomplete)) {
+				completeTimer = window.setTimeout(() => void complete(kind, entries, list), COMPLETE_DELAY);
 			}
-			if (items.length === 0) {
-				status.textContent = getPhrase(isReady ? "wcf.lootandorder.item.search.empty" : "wcf.lootandorder.item.search.notReady");
+			if (entries.length === 0) {
+				status.textContent = phrase(isReady ? "search.empty" : "search.notReady");
 			} else {
-				status.textContent = getPhrase(hasMore ? "wcf.lootandorder.item.search.more" : "wcf.lootandorder.item.search.results", { count: items.length });
+				status.textContent = phrase(hasMore ? "search.more" : "search.results", { count: entries.length });
 			}
 		};
 		const search = async () => {
@@ -170,12 +231,12 @@ define(["require", "exports", "WoltLabSuite/Core/Ajax/Backend", "WoltLabSuite/Co
 			const query = input.value.trim();
 			if (query.length < MIN_LENGTH) {
 				list.replaceChildren();
-				status.textContent = getPhrase("wcf.lootandorder.item.search.description");
+				status.textContent = phrase("search.description");
 
 				return;
 			}
 			// ohne „Suchmaschinenfreundliche URLs“ enthält die Adresse schon ein „?“
-			const url = new URL(ENDPOINT);
+			const url = new URL(`${ENDPOINT}${results}`);
 			url.searchParams.set("query", query);
 			const active = prepareRequest(url).get().disableLoadingIndicator();
 			active.getAbortController();
@@ -189,15 +250,15 @@ define(["require", "exports", "WoltLabSuite/Core/Ajax/Backend", "WoltLabSuite/Co
 			} catch (error) {
 				if (request === active) {
 					list.replaceChildren();
-					status.textContent = getPhrase("wcf.lootandorder.item.search.error");
-					console.debug("item search failed", error);
+					status.textContent = phrase("search.error");
+					console.debug("search failed", error);
 				}
 			}
 		};
 
 		input.addEventListener("input", () => {
 			window.clearTimeout(timer);
-			window.clearTimeout(iconTimer);
+			window.clearTimeout(completeTimer);
 			timer = window.setTimeout(() => void search(), DELAY);
 		});
 		content.addEventListener("keydown", (event) => {
@@ -215,7 +276,7 @@ define(["require", "exports", "WoltLabSuite/Core/Ajax/Backend", "WoltLabSuite/Co
 			}
 		});
 
-		dialog.show(getPhrase("wcf.lootandorder.item.insert"));
+		dialog.show(phrase("insert"));
 		input.focus();
 	};
 });

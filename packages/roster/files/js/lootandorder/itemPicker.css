@@ -1,4 +1,4 @@
-/* Dialog „Gegenstand einfügen“ (ab Roster 0.32.0), geladen von itemPicker.js. Kein Teil des Stils, weil das ACP keine style/*.scss von
+/* Dialog „Gegenstand einfügen“ (ab Roster 0.32.0) und „Quest einfügen“ (ab 0.33.0), geladen von itemPicker.js. Kein Teil des Stils, weil das ACP keine style/*.scss von
    Paketen kompiliert. Farben wie in lootAndOrderArmory.scss: Qualität als Rand des Symbols, Name gemischt mit der Textfarbe. Gedämpfter
    Text kräftiger als im Core, dessen Farbe im ACP nur 4,44:1 erreicht. */
 .lootAndOrderItemPicker {
@@ -87,6 +87,15 @@
 .lootAndOrderItemPicker__name {
 	color: color-mix(in srgb, var(--quality, currentColor) var(--share, 0%), currentColor);
 	font-weight: 600;
+}
+
+/* Quest: Schriftrolle auf dunklem Grund statt eines Symbols von Blizzard */
+.lootAndOrderItemPicker__item--quest .lootAndOrderItemPicker__icon {
+	background-color: #1b1410;
+	border-color: #a9741a;
+	color: #eab54a;
+	display: grid;
+	place-items: center;
 }
 
 /* Farbe der Qualität und ihr Anteil am Namen, wie $lootAndOrderItemShares in lootAndOrderArmory.scss */

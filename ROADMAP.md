@@ -179,7 +179,14 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Released 2026-12-29 (PR #97, tag `roster-v0.32.1`), archive identical to the accepted one
   - [x] 0.32.1 installed on the target site 2026-12-29 (approved "Ja"), directory, search and preview verified
   - [x] Existing four guides (own step, own approval): test instance and target site since 2026-12-29 (`docs/guide-item-links.md`), 40 of 40 guest checks passed on the target site
-  - [ ] Rare HTTP 500 for a page request during uninstallation (`docs/guild-plugins-open-items.md` O17), fix with the next roster version
+  - [x] Rare HTTP 500 for a page request during uninstallation (`docs/guild-plugins-open-items.md` O17): fixed in 0.33.0
+- [ ] Roster 0.33.0: quest links in posts, WoW Forever quests only (`docs/roster-0.33.0-plan.md`, approved 2026-12-29 "Plan freigegeben mit deinen Empfehlungen, baue Roster 0.33.0")
+  - [x] Built and tested locally 2026-12-29, 37 of 37 test groups (`docs/roster-package.md` "Versionshinweise 0.33.0")
+  - [x] Test instance 2026-12-29 (approved "Installiere Roster 0.33.0 nach grünem Testlauf auf der Testinstanz"); forum and conversations: search, insert and preview checked, nothing posted
+  - [x] Quest links in three of the four guides on the test instance 2026-12-29 (approved "Ja"), 25 quests, 32 links (`docs/guide-quest-links.md`)
+  - [x] Accepted 2026-12-29 ("Roster 0.33.0 ist abgenommen")
+  - [ ] Release, target site (own approvals)
+  - [ ] Guides on the target site: after installing 0.33.0 there, own approval
 
 - [x] Style 1.1.5: slideshow button always 12 px below the text up to 768 px (owner feedback 2026-12-27 with two iPhone screenshots)
   - [x] Build, 215 contrast pairs/0, read-only preview with the compiled CSS (12 widths, 470 checks, 0 failures; Chromium only) — **tested** (`docs/release-notes.md` 1.1.5)

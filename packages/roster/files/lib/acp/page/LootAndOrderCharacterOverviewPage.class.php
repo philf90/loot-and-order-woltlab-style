@@ -11,6 +11,9 @@ use wcf\system\lootandorder\ArmoryRefresh;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterArmory;
 use wcf\system\lootandorder\CharacterStore;
+use wcf\system\lootandorder\QuestDetails;
+use wcf\system\lootandorder\QuestDirectory;
+use wcf\system\lootandorder\QuestLinkRefresh;
 use wcf\system\lootandorder\QuestRefresh;
 use wcf\system\lootandorder\RecipeRefresh;
 use wcf\system\lootandorder\RulesetStatus;
@@ -244,6 +247,10 @@ final class LootAndOrderCharacterOverviewPage extends AbstractPage
             'itemRefresh' => ItemRefresh::getStatus(),
             'itemCounts' => ItemDirectory::getCounts(),
             'itemBatch' => ItemDetails::BATCH_SIZE,
+            // ab 0.33.0
+            'questLinkRefresh' => QuestLinkRefresh::getStatus(),
+            'questCounts' => QuestDirectory::getCounts(),
+            'questBatch' => QuestDetails::BATCH_SIZE,
             'rulesetStatus' => RulesetStatus::getStatus(),
             'rulesetID' => RulesetStatus::getRulesetID(),
             'armoryRefresh' => ArmoryRefresh::getStatus(),
