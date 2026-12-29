@@ -176,8 +176,10 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Roster 0.32.1 built: tooltip was lost when the pointer already rested on the first item while the script loaded
   - [x] Roster 0.32.1 on the test instance 2026-12-28 (approved "Ja")
   - [x] Accepted by the owner 2026-12-29 ("Abgenommen, PR öffnen und bei grüner CI mergen")
-  - [ ] Released, target site (own approval)
-  - [ ] Existing four guides (own step, own approval)
+  - [x] Released 2026-12-29 (PR #97, tag `roster-v0.32.1`), archive identical to the accepted one
+  - [x] 0.32.1 installed on the target site 2026-12-29 (approved "Ja"), directory, search and preview verified
+  - [x] Existing four guides (own step, own approval): test instance and target site since 2026-12-29 (`docs/guide-item-links.md`), 40 of 40 guest checks passed on the target site
+  - [ ] Rare HTTP 500 for a page request during uninstallation (`docs/guild-plugins-open-items.md` O17), fix with the next roster version
 
 - [x] Style 1.1.5: slideshow button always 12 px below the text up to 768 px (owner feedback 2026-12-27 with two iPhone screenshots)
   - [x] Build, 215 contrast pairs/0, read-only preview with the compiled CSS (12 widths, 470 checks, 0 failures; Chromium only) — **tested** (`docs/release-notes.md` 1.1.5)

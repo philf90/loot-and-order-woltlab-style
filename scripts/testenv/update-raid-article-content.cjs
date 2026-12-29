@@ -4,10 +4,13 @@
 // Anders als create-raid-articles.cjs mit LO_UPDATE=1 sucht das Skript die Artikel nicht über den Titel (auf der
 // Zielseite wurden die Titel nachträglich gekürzt) und überschreibt weder Titel noch Teaser.
 //
+// LO_ARTICLE_DIR (Vorgabe content/articles/raids) nimmt andere Artikel mit gleichem Aufbau, z. B. content/articles/guides.
+// LO_MEDIA_SIZE (Vorgabe large) ist die Bildgröße, mit der die Artikel angelegt wurden (create-raid-articles.cjs).
+//
 //   LO_EXPECT_REV=<git-rev> node scripts/testenv/update-raid-article-content.cjs <baseUrl> <raid-id>=<artikel-id>[,…]
 //
 // Schutz vor dem Überschreiben fremder Änderungen: Vor dem Speichern wird der Inhalt auf dem Server mit dem Stand
-// von content/articles/raids/<raid>.html in LO_EXPECT_REV verglichen (beide durch den Editor geschickt, Medien-src
+// von <LO_ARTICLE_DIR>/<artikel>.html in LO_EXPECT_REV verglichen (beide durch den Editor geschickt, Medien-src
 // und data-list-item-id entfernt, weil der Core sie je Instanz bzw. zufällig setzt). Weicht er ab, bricht das Skript
 // ab, ohne zu speichern. Ist der Inhalt schon gleich dem neuen Stand, wird nicht gespeichert.
 // LO_IGNORE_TEL_LINKS=1 übergeht dabei <a href="tel:…">-Links (siehe unten). LO_DUMP_DIR legt die verglichenen Stände ab.
@@ -30,9 +33,11 @@ if (!baseArg || !spec || !REV) {
 const BASE = baseArg.replace(/\/$/, '');
 const GAP = Number(process.env.LO_POST_GAP_MS || 0);
 const DRY = process.env.LO_DRY_RUN === '1';
-const SIZE = 'large';
+const SIZE = process.env.LO_MEDIA_SIZE || 'large';
+if (!['small', 'medium', 'large', 'original'].includes(SIZE)) throw new Error(`LO_MEDIA_SIZE ${SIZE}`);
 const ROOT = path.resolve(__dirname, '../..');
-const SRC = path.join(ROOT, 'content/articles/raids');
+const DIR = process.env.LO_ARTICLE_DIR || 'content/articles/raids';
+const SRC = path.join(ROOT, DIR);
 const manifest = JSON.parse(fs.readFileSync(path.join(SRC, 'manifest.json'), 'utf8'));
 const TARGETS = spec.split(',').map((e) => {
   const [raid, id] = e.split('=');
@@ -59,16 +64,19 @@ async function mediaOnServer(page) {
 }
 
 function withMedia(html, media) {
-  // wie articleHtml() in create-raid-articles.cjs (Größe „large“)
+  // wie articleHtml() in create-raid-articles.cjs (Größe LO_MEDIA_SIZE)
   return html.trim().replace(/<img src="" class="woltlabSuiteMedia" data-media-id="\{\{media:([^}]+)\}\}" data-media-size="original"/g, (m, file) => {
     if (!media[file]) throw new Error(`no media ID for ${file}`);
-    return `<img src="${BASE}/index.php?media/${media[file]}/&amp;thumbnail=${SIZE}" class="woltlabSuiteMedia" data-media-id="${media[file]}" data-media-size="${SIZE}"`;
+    const src = SIZE === 'original' ? '' : `${BASE}/index.php?media/${media[file]}/&amp;thumbnail=${SIZE}`;
+    return `<img src="${src}" class="woltlabSuiteMedia" data-media-id="${media[file]}" data-media-size="${SIZE}"`;
   });
 }
 
 // Der Core speichert Mediathek-Bilder als [wsm=ID,Größe,…] und gibt sie ohne alt und mit data-width und
 // image_resized zurück (HtmlInputNodeImg::handleMedium()); verglichen werden deshalb nur Medien-ID und Größe.
+// BBCodes gibt er mit Anführungszeichen um die Nummer zurück ([item='2840']).
 const normalize = (h) => h.replace(/ data-list-item-id="[^"]*"/g, '')
+  .replace(/\[item='(\d+)'\]/g, '[item=$1]')
   .replace(/<img [^>]*>/g, (img) => {
     const id = (img.match(/data-media-id="(\d+)"/) || [])[1];
     const size = (img.match(/data-media-size="(\w+)"/) || [])[1];
@@ -124,7 +132,7 @@ function firstDiff(a, b) {
   const media = await mediaOnServer(page);
   const result = [];
   for (const { article, id } of TARGETS) {
-    const oldHtml = withMedia(execFileSync('git', ['-C', ROOT, 'show', `${REV}:content/articles/raids/${article.file}`], { encoding: 'utf8' }), media);
+    const oldHtml = withMedia(execFileSync('git', ['-C', ROOT, 'show', `${REV}:${DIR}/${article.file}`], { encoding: 'utf8' }), media);
     const newHtml = withMedia(fs.readFileSync(path.join(SRC, article.file), 'utf8'), media);
     const before = await readForm(page, id);
     const base = (t) => t.replace(/ \(WoW Forever\)$/, '');

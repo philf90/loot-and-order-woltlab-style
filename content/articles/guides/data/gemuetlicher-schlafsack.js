@@ -1,5 +1,6 @@
 // Inhalt des Guides „Gemütlicher Schlafsack“ (WoW Forever). Nur hier ändern, dann
-// node scripts/build-guide-articles.cjs ausführen. Erlaubtes Markup in Texten: <b>, <em>, Entitäten.
+// node scripts/build-guide-articles.cjs ausführen. Erlaubtes Markup in Texten: <b>, <em>, Entitäten,
+// Gegenstandslinks [item=NUMMER]Name[/item] (Paket Roster; Nummern und Namen: docs/guide-item-links.md).
 // Quellen: siehe sources unten; Stand der Recherche 16.12.2026.
 G.push({
 id: 'gemuetlicher-schlafsack',
@@ -9,7 +10,7 @@ category: 'Einsteiger',
 categoryID: 4,
 lead: 'Eine versteckte Questreihe ohne Questgeber: Ihr klickt sechs Gegenstände in fünf Zonen auf zwei Kontinenten an. Gekämpft wird nicht, die Arbeit ist die Reise. Am Ende steht der Gemütliche Schlafsack, auf dem ihr euch bis zu 3 % mehr Erfahrung erschlaft. Ab Stufe 14 startbar.',
 facts: [['Stufe 14', 'Mindeststufe'], ['6 / 5', 'Stationen / Zonen'], ['+3 %', 'EP nach 3 Minuten'], ['2 Std.', 'Buffdauer'], ['1 Std.', 'Abklingzeit'], ['ca. 90 Min.', 'Zeitbedarf (Method)']],
-status: 'Stand 16.12.2026. Sechs Guides gegeneinander und gegen die Questdaten von Wowhead geprüft. Wo die Quellen sich widersprechen, steht das am Ende des Artikels.',
+status: 'Stand 16.12.2026. Sechs Guides gegeneinander und gegen die Questdaten von Wowhead geprüft; Belohnungen am 29.12.2026 mit den Spieldaten von Blizzard abgeglichen. Wo die Quellen sich widersprechen, steht das am Ende des Artikels.',
 
 coords: [
  'Alle Angaben beziehen sich auf die <b>Zonenkarte</b> (Taste M) der genannten Zone, nicht auf die Kontinentkarte. Die erste Zahl ist <b>X</b> (von links 0 nach rechts 100), die zweite <b>Y</b> (von oben 0 nach unten 100). „49,4 / 12,9“ liegt also knapp links der Mitte am oberen Kartenrand (Bild zu Station 5).',
@@ -74,7 +75,7 @@ steps: [
    pts: [{ x: 87.3, y: 49.6, l: 'Umgestürzter Wagen' }], way: ['/way #1424 87.36 49.62'],
    obj: 'Messenger Bag (Kuriertasche), hängend; direkt darunter der Hastily Rolled-Up Satchel (Hastig eingerollter Beutel)',
    objShort: 'Messenger Bag, dann Satchel darunter',
-   quest: 'Kuriertasche: Adlerfaust abgeben, <b>Das muss der Ort sein</b> annehmen (79976). Danach den Beutel darunter anklicken: Quest fertig, <b>Gemütlicher Schlafsack</b> erhalten.',
+   quest: 'Kuriertasche: Adlerfaust abgeben, <b>Das muss der Ort sein</b> annehmen (79976). Danach den Beutel darunter anklicken: Quest fertig, <b>[item=211527]Gemütlicher Schlafsack[/item]</b> erhalten.',
    go: 'Zurück durch Sumpfland und Arathihochland nach Norden zum Thoradinswall. Über den umgestürzten Wagen auf die Mauer klettern, dann mehrere Sprünge (Warcraft Tavern zählt sechs).',
    tip: 'Oben durch den Raum in der Mauer, unter dem Frachtnetz hindurch, dann nach rechts schauen. Erst die Kuriertasche, dann den Beutel.' }
 ],
@@ -104,14 +105,14 @@ alliance: {
  ]
 },
 quests: [
- ['79007 / 79008', '…und diese Notiz, die Ihr gefunden habt. / …and that note you found', 'Station 2', 'Hurtigkeitstrank, Starker Trollbluttrank; 1.750 EP (Conquest Capped)'],
- ['79192', 'Trittsteine / Stepping Stones', 'Station 3', 'Wahl: Spitzhacke oder Bauernschaufel; dazu Stabile Vesperdose (laut Guides Tasche mit 12 Plätzen), Einfaches Holz, Feuerstein und Zunder'],
- ['79980', 'Weg hier / Scramble', 'Station 4', 'Wahl: Silberstern, Mondsichtgewehr oder Präzisionsbogen; dazu Gefiederte Pfeile, Explosivgeschosse, Studentenfutter'],
- ['79974', 'Feuchte Angelegenheit / Wet Job', 'Station 5', 'Hickory-Pfeife, Rumsey-Rum Light'],
+ ['79007 / 79008', '…und diese Notiz, die Ihr gefunden habt. / …and that note you found', 'Station 2', '[item=2459]Hurtigkeitstrank[/item], [item=3388]Geringes Trollblutelixier[/item]; 1.750 EP (Conquest Capped)'],
+ ['79192', 'Trittsteine / Stepping Stones', 'Station 3', '[item=221498]Alter Werkzeugkasten[/item] (Tasche mit 12 Plätzen), [item=2901]Spitzhacke[/item], [item=4470]Einfaches Holz[/item], [item=4471]Feuerstein und Zunder[/item]'],
+ ['79980', 'Weg hier / Scramble', 'Station 4', 'Wahl: [item=281660]Eiserner Stern[/item], [item=217314]Mondsichtgewehr[/item] oder [item=217315]Präzisionsbogen[/item]; dazu [item=3464]Gefiederter Pfeil[/item], [item=3465]Explosivgeschoss[/item], [item=216619]Studentenfutter[/item]'],
+ ['79974', 'Feuchte Angelegenheit / Wet Job', 'Station 5', '[item=5432]Hickory-Pfeife[/item], [item=20709]Klarer Rumsey-Rum[/item]'],
  ['79975', "Adlerfaust / Eagle's Fist", 'Station 6, Kuriertasche', 'keine Gegenstände'],
- ['79976', 'Das muss der Ort sein / This Must Be The Place', 'Station 6, Beutel', 'Gemütlicher Schlafsack, Studentenfutter (5 Stück); 1.950 EP (Conquest Capped)']
+ ['79976', 'Das muss der Ort sein / This Must Be The Place', 'Station 6, Beutel', '[item=211527]Gemütlicher Schlafsack[/item], [item=216619]Studentenfutter[/item] (5 Stück); 1.950 EP (Conquest Capped)']
 ],
-questsIntro: 'Questnamen und Belohnungen wie in der Datenbank von Wowhead (deutsch und englisch). Stückzahlen und Erfahrung stammen aus den Guides, weil Wowhead sie nicht zeigt.',
+questsIntro: 'Questnamen wie in der Datenbank von Wowhead (deutsch und englisch), Belohnungen laut den Spieldaten von Blizzard (29.12.2026). Stückzahlen und Erfahrung stammen aus den Guides.',
 rekindle: 'Am Lagerfeuer des verlassenen Lagers im Steinkrallengebirge könnt ihr mit <em>Einfaches Holz</em> und <em>Feuerstein und Zunder</em> (beides aus „Trittsteine“) die Quest „Neu entfachen“ (Rekindle, 80001) erledigen. Für den Schlafsack ist sie nicht nötig. Zeigt das Feuer ein blaues Fragezeichen, lässt sich aber nicht anklicken, brennt es noch und muss erst ausgehen (Conquest Capped).',
 bag: {
  intro: 'Ihr legt den Schlafsack auf den Boden und tretet darauf. Pro Minute Liegen erhaltet ihr einen Stapel mit 1 % mehr Erfahrung: nach 1 Minute +1 %, nach 2 Minuten +2 %, nach 3 Minuten das Maximum von +3 %. Der Bonus gilt für alle Erfahrung, auch aus Quests. Wer erneut schläft, solange der Buff noch läuft, hat laut Method und Warcraft Tavern schon nach einer Minute wieder alle drei Stapel.',
@@ -130,8 +131,9 @@ diffs: [
  '<b>Lager im Steinkrallengebirge:</b> 40,6 / 52,4 bei wow.gg und Conquest Capped, 41 / 52 bei Mein-MMO; Method nennt 54,63 / 52,44. Verwendet: 40,6 / 52,4 (drei Quellen; liegt passend 2,6 Einheiten südlich des Erdhaufens). Im Bild zu Station 3 ist Methods Punkt gestrichelt eingetragen.',
  '<b>Buffdauer:</b> 2 Stunden bei Method, Warcraft Tavern und Conquest Capped (nach Korrektur am 07.11.); 1 Stunde bei wow.gg (Stand 06.11.). Verwendet: 2 Stunden.',
  '<b>Deutsche Questnamen:</b> wow.gg nennt „Steinstufen“, „Alarmstufe Rot“, „Drecksarbeit“ und „Hier muss es sein“. Wowhead und Conquest Capped nennen „Trittsteine“, „Weg hier“, „Feuchte Angelegenheit“ und „Das muss der Ort sein“. Verwendet: Wowhead (Namen aus den Spieldaten).',
- '<b>12-Platz-Tasche:</b> Wowhead nennt „Stabile Vesperdose“, Method „Old Toolbox“, Conquest Capped beide. Verwendet: Stabile Vesperdose; im Spiel prüfen.',
- '<b>Trollblut-Trank:</b> Wowhead nennt „Starker Trollbluttrank“, Warcraft Tavern und Conquest Capped „Lesser“ (gering). Verwendet: Wowhead.',
+ '<b>12-Platz-Tasche:</b> Wowhead nennt „Stabile Vesperdose“, Method „Old Toolbox“, Conquest Capped beide. Verwendet: Alter Werkzeugkasten (Old Toolbox), so steht es in den Spieldaten von Blizzard.',
+ '<b>Trollblut-Trank:</b> Wowhead nennt „Starker Trollbluttrank“, Warcraft Tavern und Conquest Capped „Lesser“ (gering). Verwendet: Geringes Trollblutelixier (Lesser Troll’s Blood Elixir), so steht es in den Spieldaten von Blizzard.',
+ '<b>Belohnungen von „Trittsteine“ und „Weg hier“:</b> Bis zum 29.12.2026 standen hier nach Wowhead auch „Bauernschaufel“ und „Silberstern“. Laut den Spieldaten von Blizzard gibt es bei „Trittsteine“ keine Bauernschaufel, und bei „Weg hier“ steht statt des Silbersterns der Eiserne Stern zur Wahl.',
  '<b>Studentenfutter:</b> wow.gg nennt 5 Stück, Warcraft Tavern 3 aus „Weg hier“ und 5 am Ende. Verwendet: 5 am Ende; für „Weg hier“ keine Zahl.',
  '<b>Abklingzeit:</b> 1 Stunde in den Forever-Guides. „Fast 3 Stunden“ bei Mein-MMO beschreibt Season of Discovery (2024).',
  '<b>Station 6:</b> wow.gg beschriftet sein Bild mit der Karte des Arathihochlands. Die Koordinaten 87,3 / 49,6 gelten in allen Quellen für das Vorgebirge des Hügellands.'

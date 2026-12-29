@@ -38,13 +38,15 @@ const RAIDS = global.R;
 
 // ---------- Vorschau bauen (Quelle der Grafiken) ----------
 fs.mkdirSync(BUILD, { recursive: true });
+// Gegenstandslinks [item=NUMMER]Name[/item] (Paket Roster) stehen nur im Artikel; Vorschau, Grafiken, Bild- und Teaser-Texte zeigen den Namen
+const plainItems = s => String(s).replace(/\[item=\d+\]([^\[]*)\[\/item\]/g, '$1');
 const tpl = fs.readFileSync(path.join(SRC, 'preview/template.html'), 'utf8');
 const data = FILES.map(f => fs.readFileSync(path.join(SRC, 'data', f + '.js'), 'utf8')).join('');
-const preview = tpl.replace('/*DATA*/', () => data).replace('/*APP*/', () => fs.readFileSync(path.join(SRC, 'preview/app.js'), 'utf8'));
+const preview = tpl.replace('/*DATA*/', () => plainItems(data)).replace('/*APP*/', () => fs.readFileSync(path.join(SRC, 'preview/app.js'), 'utf8'));
 fs.writeFileSync(path.join(BUILD, 'preview.html'), preview);
 
 // ---------- Text-Helfer ----------
-const strip = s => String(s).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+const strip = s => plainItems(s).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // eigene Inhalte enthalten nur <b>, <ul>, <ol>, <li> und Entitäten; <b> wird zu <strong> wie im Editor
 const rich = s => String(s).replace(/<b>/g, '<strong>').replace(/<\/b>/g, '</strong>');
