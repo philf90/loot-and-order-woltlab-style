@@ -1540,6 +1540,20 @@ Freigabe des Inhabers: „Installiere Roster 0.34.1 nach grüner CI auf der Test
 Nachprüfung, nur lesend: Quest-Gefährten 23 von 23 Quests mit genau den eingetragenen Orten; Guides als Gast 31 von 31 Prüfungen; Dashboard, Gildenhalle, Quest-Gefährten, Werkbank, Artikel und Guide mit 1440
 und 390 px ohne Skriptfehler, seitliches Scrollen oder fehlende Bilder (Gäste sehen die Gildenhalle wie vorgesehen nicht, HTTP 403); Fehlerprotokoll leer.
 
+## Versionshinweise 0.35.1 (2026-12-29)
+
+Auftrag des Inhabers: „Ist die Umsetzung mit ForeverDB an allen Stellen erfolgt, die Quests anzeigen und einbinden? Beim Schlafsack Guide wurde mir beim tooltip der quests die Quelle nicht angezeigt“, dann „Ja, baue
+Roster 0.35.1 und installiere es auf der Testinstanz“. Enthält 0.35.0, das nicht einzeln veröffentlicht wird. Keine neue Stil-Version nötig.
+
+- **Ursache:** In 0.35.0 überdeckte die Handliste bei 47 Quests die geladenen Orte, darunter alle 8 des Schlafsack-Guides und alle 23 der Quest-Gefährten.
+- **Vorrang:** Geladene Orte gelten jetzt überall. Die Liste ergänzt nur noch Namen, „läuft umher“, Dungeons und vier begründete Fälle (`docs/quest-places.md`).
+- **Herkunft** in jedem Tooltip mit Orten: ForeverDB.net mit Link, „… von Hand ergänzt“ oder „Ortsdaten von Hand gepflegt“ (nur noch 79976).
+- **Fehler aus 0.35.0 behoben:** Aschenschwinge stand mit dem Wert von ForeverDB in der Liste, ohne dass der Tooltip von sechs Quests die Quelle nannte. Die Lizenz verlangt sie.
+- **Datenbank, Rechte, Einstellungen, Abrufe:** gegenüber 0.35.0 unverändert.
+- **Geprüft (lokal, WoltLab 6.2.9):** Lint, PHPStan und Bau ohne Fehler; Liste 251 Prüfungen. Integrationsgruppen mit dem endgültigen Archiv: `quest-place-refresh` 69 und 26 Prüfungen, `quest-links-browser` 231,
+  `guild-hall` 90, `guild-hall-browser` 538, `item-links-browser` 101, `quest-link-refresh` 55, `log-secrets` 147, `roster-uninstall`. Update im Installationsfenster von 0.35.0: 234 Abrufe, von 0.34.1: 252, je 0 Fehler.
+- **Stand:** gebaut und lokal getestet, Installation auf der Testinstanz nach grüner CI freigegeben.
+
 ## Versionshinweise 0.35.0 (2026-12-29)
 
 Auftrag des Inhabers: „Manuelle Anlage macht keinen Sinn. Die Ortsangaben sollen automatisch geladen werden, sodass diese immer verfügbar sind“, dann „Ja, Roster 0.35.0 auf ForeverDB umstellen und lokal testen“.

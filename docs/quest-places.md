@@ -1,11 +1,23 @@
 # Beginn und Abgabe der Quests: Orte und Quellen
 
-Stand: **2026-12-29**, Roster 0.35.0. Blizzards Schnittstelle nennt keine Questgeber und keine Orte (`docs/blizzard-api-forever.md` §16). Der Quest-Tooltip nimmt sie deshalb aus zwei Quellen:
+Stand: **2026-12-29**, Roster 0.35.1. Blizzards Schnittstelle nennt keine Questgeber und keine Orte (`docs/blizzard-api-forever.md` §16). Der Quest-Tooltip nimmt sie deshalb aus zwei Quellen:
 
 1. **Selbsttätig (ab 0.35.0):** `QuestPlaceRefresh` lädt einmal am Tag Beginn und Abgabe **aller** Quests aus Blizzards Verzeichnis aus den Datendateien von ForeverDB.net. Eine neu verlinkte oder neu
    angenommene Quest hat ihre Orte damit sofort, sofern ForeverDB sie kennt.
-2. **Von Hand (0.34.0, 0.34.1):** 47 Quests in `QuestPlaces`, unten mit Quellen. Sie haben Vorrang, weil sie mit mehreren Quellen verglichen sind und umherlaufende Personen kennzeichnen. Die Liste muss für neue
-   Quests nicht mehr wachsen, sie dient nur noch Berichtigungen.
+2. **Von Hand (0.34.0, 0.34.1):** 47 Quests in `QuestPlaces`, unten mit Quellen. **Seit 0.35.1 haben die geladenen Orte Vorrang** (Inhaber 2026-12-29: „Ist die Umsetzung mit ForeverDB an allen Stellen erfolgt …?“). Die Liste
+   ergänzt nur noch, was ForeverDB nicht nennt, und muss für neue Quests nicht wachsen:
+   - deutsche Namen von Personen und Gegenständen in der Welt, „läuft umher“ statt eines Punkts, Name des Dungeons
+   - fehlende Seiten: Beginn von 80001, Abgabe von 96266
+   - 79192: Beginn je Fraktion verschieden, ForeverDB nennt nur den der Allianz
+   - Kuriertasche und Beutel (79975, 79976): Der Schlafsack-Guide erklärt sie auf der Karte des Vorgebirges, ForeverDB nennt denselben Ort auf der des Arathihochlands
+   - alle 47 Quests, wenn der Abruf abgeschaltet ist oder noch nie gelaufen ist
+
+Jeder Tooltip mit Orten nennt seit 0.35.1 die Herkunft: „Ortsdaten von ForeverDB.net“ mit Link, dahinter „Beginn von Hand ergänzt“, „Abgabe von Hand ergänzt“ oder „Beginn und Abgabe von Hand ergänzt“, wenn die Liste
+beteiligt ist; sonst „Ortsdaten von Hand gepflegt“ (nur 79976). 82 der 94 Angaben der Liste nennt ForeverDB genauso; anders sind außer den obigen Fällen jetzt: Abgabe von 79007 und 79008 bei den Ausgebrannten Überresten
+statt der Planke daneben, Beginn von 4903 durch den Gegenstand „Warlord Goretooth's Command“ (Forever-Client und Classic übereinstimmend; Spieler nahmen sie bei 3,9 / 47,4 im Ödland an, in Kargath) statt bei Goretooth.
+
+**Wo Quests erscheinen:** Tooltip mit Orten bei Questlinks in Beiträgen und Artikeln und auf dem Reiter „Quest-Gefährten“; ohne Orte im Dialog „Quest einfügen“ (Name, Gebiet, Belohnung), auf der Übersicht der Gildenhalle und
+in der Box „Quest-Gefährten“ (nur Anzahl). Armory, Raids und Bewerbungen zeigen keine Quests.
 
 **Keiner der Punkte ist von uns im Spiel geprüft.** Was keine Quelle nennt, fehlt im Tooltip.
 
@@ -75,7 +87,7 @@ Gemessen mit Datenstand `2026-12-29.b313eee4`:
 | Thrall | Orgrimmar 32,0 / 37,8 | Method, Warcraft Tavern | – |
 | Rexxar | Desolace, läuft umher | Questtext von 6567 | – |
 | Myranda die Vettel (Myranda the Hag) | Westliche Pestländer 50,8 / 77,8 | Method, Warcraft Tavern | – |
-| Aschenschwinge (Emberstrife) | Marschen von Dustwallow 56,7 / 87,6 (ab 0.35.0) | ForeverDB, von 29 Spielern gesehen (Quest 6582) | Warcraft Tavern: 56,2 / 86,4; Method und bis 0.34.1: 55,0 / 84,0 |
+| Aschenschwinge (Emberstrife) | Marschen von Dustwallow 56,2 / 86,4 (ab 0.35.1) | Warcraft Tavern | ForeverDB: 56,7 / 87,6, von 29 Spielern gesehen (Quest 6582), das zeigt der Tooltip; Method und bis 0.34.1: 55,0 / 84,0 |
 | Thera Duskwhisper | Winterspring 52,9 / 40,4 | Method (52,89 / 40,38), wow.gg | – |
 
 ## Quests der Guides
@@ -142,7 +154,8 @@ können dieselbe Datengrundlage haben; Übereinstimmung ist deshalb kein Beweis.
 
 Bei Abgaben in einem Dungeon steht nur dessen Name, ohne Koordinaten. Gleichnamige Quests (3446, 3447, 1446 gibt es ein zweites Mal als Schlachtzug, 846 als Teil 2 und 3) sind über Text und Belohnung zugeordnet.
 
-**In 0.35.0 berichtigt**, weil Out of Games und ForeverDB dasselbe nennen: Aschenschwinge 56,7 / 87,7 bzw. 87,6 (vorher 55,0 / 84,0).
+**Berichtigt:** Aschenschwinge, Out of Games und ForeverDB nennen 56,7 / 87,7 bzw. 87,6 (Liste vorher 55,0 / 84,0). 0.35.0 enthielt den Wert von ForeverDB in der Liste, ohne die Quelle im Tooltip zu nennen;
+0.35.1 behebt das: geladener Wert mit Quelle, in der Liste der von Warcraft Tavern.
 **Nicht geändert:** die Kuriertasche. Beide Datenbanken nennen sie auf der Karte des Arathihochlands (22,5 / 24,1 bzw. 24,2), der Schlafsack-Guide ausdrücklich auf der des Vorgebirges (87,3 / 49,6). Sie hängt am
 Thoradinswall an der Zonengrenze; umgerechnet liegen beide Punkte rund 75 Yards auseinander. Rexxar nennen sie an verschiedenen Orten (55,3 / 68,5 und 49,0 / 75,8), er läuft umher.
 

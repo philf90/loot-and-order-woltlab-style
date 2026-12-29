@@ -197,7 +197,8 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
 - [ ] Roster 0.35.0: start and turn-in of quests load automatically from the openly licensed data files of ForeverDB.net (owner request 2026-12-29: "Die Ortsangaben sollen automatisch geladen werden", source approved "Ja, Roster 0.35.0 auf ForeverDB umstellen und lokal testen"), see `docs/quest-places.md`
   - [x] Built and tested locally 2026-12-29 (`docs/roster-package.md` "Versionshinweise 0.35.0")
   - [x] On the test instance 2026-12-29 (approved "Ja, installiere Roster 0.35.0 nach grüner CI auf der Testinstanz"); its server may load the files, 137 of 137 linked or open quests have places
-  - [ ] Acceptance
+  - [x] 0.35.1: loaded places take precedence over the 47 quests kept by hand, every tooltip names its origin (owner 2026-12-29: "Ja, baue Roster 0.35.1 und installiere es auf der Testinstanz"), built and tested locally
+  - [ ] 0.35.1 on the test instance, acceptance
   - [ ] Release and target site
 - [ ] Quest map (deferred by the owner 2026-12-29, "Das Artefakt für später speichern"): `docs/quest-map-plan.md`
 
