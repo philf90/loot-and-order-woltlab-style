@@ -137,6 +137,7 @@ php tests/roster/talent-tree-data-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/guild-photo-layout-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/activity-data-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/quest-companions-test.php "$STAGE/files/lib" | tail -1
+php tests/roster/quest-places-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/dungeon-chronicle-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/hall-of-fame-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/market-prices-test.php "$STAGE/files/lib" | tail -1
@@ -333,6 +334,9 @@ for t in ET.parse(stage / "package/templateDelete.xml").getroot().iter(W + "temp
 needed = {n for n in needed if not re.fullmatch(r"wcf\.lootandorder\.quest(\.(money|placeholder|rewards))?", n)}
 needed |= {"wcf.lootandorder.quest." + k for k in ("money.gold", "money.silver", "money.copper", "placeholder.name", "placeholder.class",
            "placeholder.race", "rewards.items", "rewards.choices", "classes", "races")}
+# ab 0.34.0: Beginn und Abgabe ("wcf.lootandorder.quest.place.{$…}", Schlüssel aus QuestPlaces::get()); Dezimalzeichen des Core
+needed -= {"wcf.global.decimalPoint", "wcf.lootandorder.quest.place"}
+needed |= {"wcf.lootandorder.quest.place." + k for k in ("start", "end", "horde", "alliance")}
 api = (stage / "files/lib/system/lootandorder/BlizzardApiClient.class.php").read_text(encoding="utf-8")
 assert "return 'static-forever-' . self::getRegion();" in api
 groups = api[api.index("function getQuestGroupIndexes("):api.index("return $this->requestMany($requests, $errors);", api.index("function getQuestGroups("))]

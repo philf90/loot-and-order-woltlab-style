@@ -4,6 +4,8 @@ namespace wcf\data\lootandorder\quest;
 
 use wcf\data\DatabaseObject;
 use wcf\data\lootandorder\item\Item;
+use wcf\system\lootandorder\CharacterArmory;
+use wcf\system\lootandorder\QuestPlaces;
 use wcf\system\WCF;
 use wcf\util\JSON;
 use wcf\util\StringUtil;
@@ -87,6 +89,34 @@ class Quest extends DatabaseObject
                 : '…',
             $this->getDetails()['text'] ?? ''
         );
+    }
+
+    /**
+     * Beginn und Abgabe, soweit bekannt (ab Roster 0.34.0): Person oder Gegenstand und je Ort eine Zeile wie „Orgrimmar 32,0 / 37,8“;
+     * nicht HTML-kodiert.
+     *
+     * @return array<'start'|'end', array{name: string, spots: list<string>}>
+     */
+    public function getPlaces(): array
+    {
+        $language = WCF::getLanguage();
+        $format = static fn (float $value) => \number_format($value, 1, $language->get('wcf.global.decimalPoint'), '');
+
+        return \array_map(static fn (array $place) => [
+            'name' => $place['name'],
+            'spots' => \array_map(static function (array $spot) use ($language, $format): string {
+                $text = match (true) {
+                    $spot['point'] !== null => \sprintf($language->get('wcf.lootandorder.quest.place.point'), $spot['zone'], $format($spot['point'][0]), $format($spot['point'][1])),
+                    // im Dungeon: nur dessen Name
+                    isset($spot['inside']) => $spot['zone'],
+                    default => \sprintf($language->get('wcf.lootandorder.quest.place.wandering'), $spot['zone']),
+                };
+
+                return $spot['faction'] !== ''
+                    ? \sprintf($language->get("wcf.lootandorder.quest.place.{$spot['faction']}"), $text)
+                    : $text;
+            }, $place['spots']),
+        ], QuestPlaces::get($this->questID, CharacterArmory::getLocale()));
     }
 
     /**

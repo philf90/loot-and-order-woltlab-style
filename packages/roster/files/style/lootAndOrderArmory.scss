@@ -599,7 +599,8 @@ $lootAndOrderArmoryQualities: (
 /* Gedämpfter Text kräftiger als im Core, dessen Farbe dort nur 4,44:1 erreicht (ab 0.33.0, wie im Dialog des Editors) */
 .lootAndOrderArmoryTooltip__note,
 .lootAndOrderArmoryTooltip__footer,
-.lootAndOrderQuestTooltip__heading {
+.lootAndOrderQuestTooltip__heading,
+.lootAndOrderQuestTooltip__places dt {
 	color: color-mix(in srgb, var(--wcfContentDimmedText) 70%, var(--wcfContentText));
 }
 
@@ -731,6 +732,32 @@ $lootAndOrderItemShares: (
 	height: 40px;
 	place-items: center;
 	width: 40px;
+}
+
+.lootAndOrderQuestTooltip__places {
+	display: grid;
+	gap: 6px;
+
+	> div {
+		display: grid;
+		gap: 10px;
+		grid-template-columns: 58px minmax(0, 1fr);
+	}
+
+	dt {
+		font-size: var(--wcfFontSizeSmall);
+		line-height: inherit;
+	}
+
+	dd {
+		display: flex;
+		flex-direction: column;
+		margin: 0;
+	}
+
+	strong {
+		font-weight: 600;
+	}
 }
 
 .lootAndOrderQuestTooltip__heading {
