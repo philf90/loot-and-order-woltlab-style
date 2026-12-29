@@ -39,6 +39,7 @@ Eine Version liegt dort, sobald ihr Stand in `main` ist (Workflow „Release“)
    `docs/release-notes.md`; Avatar-Paket: `## Versionshinweise <version>` in `docs/avatar-package.md`; Roster-Paket:
    `## Versionshinweise <version>` in `docs/roster-package.md`; Bewerbungs-Paket: `## Versionshinweise <version>` in
    `docs/applications-package.md`; Trophäen-Paket: `## Versionshinweise <version>` in `docs/trophies-package.md`; Raid-Paket: `## Versionshinweise <version>` in `docs/raids-package.md`; Winter-Paket: `## Versionshinweise <version>` in `docs/winter-package.md`; Slideshow-Paket: `## Versionshinweise <version>` in `docs/slideshow-package.md`). Bei Paketen mit Update-Weg die `fromversion`-Anweisung in `package.xml.in` prüfen.
+   Neue Version und Hinweise gehören in denselben Push, sonst endet der Job `build` bei „Release-Regeln“. Vorher prüfbar mit `bash scripts/ci/releases.sh check`.
 2. Push → Workflow „CI“ prüft (unten); die gebauten Archive stehen 7 Tage als Artefakt `pakete-<commit>` am Lauf
    (für Tests auf der Testinstanz vor dem Merge). Scheitert nur der Upload, z. B. bei vollem Artefakt-Speicher,
    bleibt der Job grün und zeigt eine Warnung; fehlende Pakete, Builds und Prüfungen machen ihn weiterhin rot.
