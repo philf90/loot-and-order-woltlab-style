@@ -337,7 +337,17 @@ needed |= {"wcf.lootandorder.quest." + k for k in ("money.gold", "money.silver",
 # ab 0.34.0: Beginn und Abgabe ("wcf.lootandorder.quest.place.{$…}", Schlüssel aus QuestPlaces::get()); Dezimalzeichen des Core
 needed -= {"wcf.global.decimalPoint", "wcf.lootandorder.quest.place"}
 needed |= {"wcf.lootandorder.quest.place." + k for k in ("start", "end", "horde", "alliance")}
+# ab 0.35.0: weitere Texte aus Quest::getSpots() und Ergebnisse von QuestPlaceRefresh; Seiten fragen nie bei der Datenbank nach
+needed.discard("wcf.acp.lootandorder.questPlaces.result")
+needed |= {"wcf.acp.lootandorder.questPlaces.result." + r for r in ("ok", "paused")}
+needed |= {"wcf.lootandorder.quest.place." + k for k in ("also", "classic", "item", "several", "severalZones", "source", "unnamed")}
+users = {str(f.relative_to(stage / "files/lib")) for f in (stage / "files/lib").rglob("*.php") if "QuestPlaceRefresh::run(" in f.read_text(encoding="utf-8")}
+assert users == {"system/cronjob/LootAndOrderQuestLinkRefreshCronjob.class.php"}, users
 api = (stage / "files/lib/system/lootandorder/BlizzardApiClient.class.php").read_text(encoding="utf-8")
+# die Lizenz der Orte (GPL-3.0) gilt nicht für dieses Paket: keine Datendatei darin; Name und Adresse der Quelle in jeder Sprache
+assert not [f for f in stage.rglob("*") if f.suffix == ".lua"], "Datendatei im Paket"
+for f in (stage / "language").glob("*.xml"):
+    assert "{$placeSource[url]}" in f.read_text(encoding="utf-8") and "{$placeSource[name]}" in f.read_text(encoding="utf-8"), f
 assert "return 'static-forever-' . self::getRegion();" in api
 groups = api[api.index("function getQuestGroupIndexes("):api.index("return $this->requestMany($requests, $errors);", api.index("function getQuestGroups("))]
 assert groups.count("self::getForeverNamespace()") == 2 and "getStaticNamespace" not in groups, "Quest-Gruppen: Namespace"

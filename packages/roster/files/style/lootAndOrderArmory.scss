@@ -600,7 +600,8 @@ $lootAndOrderArmoryQualities: (
 .lootAndOrderArmoryTooltip__note,
 .lootAndOrderArmoryTooltip__footer,
 .lootAndOrderQuestTooltip__heading,
-.lootAndOrderQuestTooltip__places dt {
+.lootAndOrderQuestTooltip__places dt,
+.lootAndOrderQuestTooltip__source {
 	color: color-mix(in srgb, var(--wcfContentDimmedText) 70%, var(--wcfContentText));
 }
 
@@ -757,6 +758,14 @@ $lootAndOrderItemShares: (
 
 	strong {
 		font-weight: 600;
+	}
+}
+
+.lootAndOrderQuestTooltip__source {
+	font-size: var(--wcfFontSizeSmall);
+
+	a {
+		text-decoration: underline;
 	}
 }
 

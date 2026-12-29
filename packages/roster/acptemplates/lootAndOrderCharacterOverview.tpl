@@ -237,6 +237,14 @@
 		<dt>{lang}wcf.acp.lootandorder.questLinkRefresh.used{/lang}</dt>
 		<dd>{lang questCounts=$questCounts}wcf.acp.lootandorder.questLinkRefresh.used.value{/lang}</dd>
 	</dl>
+	<dl>
+		<dt>{lang}wcf.acp.lootandorder.questPlaces{/lang}</dt>
+		<dd>
+			{lang questPlaceCounts=$questPlaceCounts}wcf.acp.lootandorder.questPlaces.value{/lang}<br>
+			{if !$questPlacesEnabled}{lang}wcf.acp.lootandorder.questPlaces.disabled{/lang}{elseif $questPlaceRefresh === null}{lang}wcf.acp.lootandorder.guildSync.never{/lang}{else}{lang}wcf.acp.lootandorder.guildSync.lastRun{/lang}: {time time=$questPlaceRefresh[time]} – {lang}wcf.acp.lootandorder.questPlaces.result.{$questPlaceRefresh[result]}{/lang}{if $questPlaceRefresh[result] === 'paused'} {time time=$questPlaceRefresh[pausedUntil]}{/if}{if $questPlaceRefresh[message] !== ''} <small>({$questPlaceRefresh[message]})</small>{/if}{if $questPlaceRefresh[version] !== ''}{if $questPlaceRefresh[message] === ''}<br>{/if}{lang}wcf.acp.lootandorder.questPlaces.data{/lang}{/if}{/if}
+			<small>{lang}wcf.acp.lootandorder.questPlaces.description{/lang}</small>
+		</dd>
+	</dl>
 </section>
 
 <section class="section">

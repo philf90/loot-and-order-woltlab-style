@@ -39,6 +39,7 @@ Eine Version liegt dort, sobald ihr Stand in `main` ist (Workflow „Release“)
    `docs/release-notes.md`; Avatar-Paket: `## Versionshinweise <version>` in `docs/avatar-package.md`; Roster-Paket:
    `## Versionshinweise <version>` in `docs/roster-package.md`; Bewerbungs-Paket: `## Versionshinweise <version>` in
    `docs/applications-package.md`; Trophäen-Paket: `## Versionshinweise <version>` in `docs/trophies-package.md`; Raid-Paket: `## Versionshinweise <version>` in `docs/raids-package.md`; Winter-Paket: `## Versionshinweise <version>` in `docs/winter-package.md`; Slideshow-Paket: `## Versionshinweise <version>` in `docs/slideshow-package.md`). Bei Paketen mit Update-Weg die `fromversion`-Anweisung in `package.xml.in` prüfen.
+   Neue Version und Hinweise gehören in denselben Push, sonst endet der Job `build` bei „Release-Regeln“. Vorher prüfbar mit `bash scripts/ci/releases.sh check`.
 2. Push → Workflow „CI“ prüft (unten); die gebauten Archive stehen 7 Tage als Artefakt `pakete-<commit>` am Lauf
    (für Tests auf der Testinstanz vor dem Merge). Scheitert nur der Upload, z. B. bei vollem Artefakt-Speicher,
    bleibt der Job grün und zeigt eine Warnung; fehlende Pakete, Builds und Prüfungen machen ihn weiterhin rot.
@@ -102,8 +103,9 @@ Freigabe des Inhabers: F2 (die CI darf ein vollständiges WoltLab von `assets.wo
 | `market-refresh` | `tests/roster/market-refresh-test.php` | 68 |
 | `workbench-browser` | `tests/roster/workbench-local.cjs` | 359 im Browser, mit axe-core und Kontrastmessung |
 | `item-refresh`, `quest-link-refresh` | `tests/roster/<name>-test.php` | 46, 55 |
+| `quest-place-refresh` | `tests/roster/quest-place-refresh-test.php`, dazu mit abgeschalteter Einstellung | 69, 26 |
 | `item-links-browser` | `tests/roster/item-links-local.cjs` (mit `scripts/testenv/seed-items.php`) | 101 im Browser, mit axe-core und Kontrastmessung |
-| `quest-links-browser` | `tests/roster/quest-links-local.cjs` (mit `scripts/testenv/seed-quests.php`) | 176 im Browser, mit axe-core und Kontrastmessung |
+| `quest-links-browser` | `tests/roster/quest-links-local.cjs` (mit `scripts/testenv/seed-quests.php`) | 231 im Browser, mit axe-core und Kontrastmessung |
 | `roster-uninstall` | `tests/roster/uninstall-local.sh` (mit `tests/install-window.sh`) | Abrufe während der Deinstallation mit Gegenständen in einem Artikel, danach keine Reste |
 | `battlenet-link` | `tests/roster/battlenet-link-test.php`, `battlenet-link-local.cjs` | 15, 15 im Browser |
 | `application-store` | `tests/applications/application-store-test.php`, `application-login-test.php` | 65, 39 |

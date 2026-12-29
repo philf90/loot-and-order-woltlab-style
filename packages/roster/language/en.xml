@@ -10,6 +10,8 @@
 			<item name="wcf.acp.option.lootandorder_client_id.description"><![CDATA[From the API client in the Blizzard Developer Portal. Register these redirect URLs there: <kbd>{link controller='LootAndOrderBattleNet' forceFrontend=true}{/link}</kbd> (linking on “My Characters”) and <kbd>{link controller='LootAndOrderBattleNetAuth' forceFrontend=true}{/link}</kbd> (login with Battle.net).]]></item>
 			<item name="wcf.acp.option.lootandorder_battlenet_login"><![CDATA[Allow login with Battle.net]]></item>
 			<item name="wcf.acp.option.lootandorder_battlenet_login.description"><![CDATA[<strong>Requirement:</strong> Register this redirect URL for the API client in the Blizzard Developer Portal: <kbd>{link controller='LootAndOrderBattleNetAuth' forceFrontend=true}{/link}</kbd> – otherwise Battle.net rejects the login.<br>Shows the button “Log in with Battle.net” on the login and registration pages. Guests with an unknown Battle.net account register through it without a password; existing accounts with a Battle.net link log in through it (except accounts with access to the administration panel or with a second factor). Battle.net does not provide an email address: activation follows the registration settings. When switched off, accounts registered through Battle.net can still log in.<br><strong>Attention:</strong> If the roster package is uninstalled, logging in with Battle.net ends. Users who registered via Battle.net then set a password via “Lost Password”; their account needs a valid email address for that. Installing the package again later does not restore the Battle.net login for these accounts.]]></item>
+			<item name="wcf.acp.option.lootandorder_quest_places"><![CDATA[Load start and turn-in of quests]]></item>
+			<item name="wcf.acp.option.lootandorder_quest_places.description"><![CDATA[Blizzard provides neither quest givers nor locations. If enabled, the website loads them for all quests from the openly licensed data files of ForeverDB.net and names the source in the tooltip. Nothing about quests, members or visitors is transmitted. If disabled, nothing is requested from there and the tooltip only shows the 47 quests maintained by hand in the package.]]></item>
 			<item name="wcf.acp.option.lootandorder_client_secret"><![CDATA[Client Secret]]></item>
 			<item name="wcf.acp.option.lootandorder_region"><![CDATA[Region]]></item>
 			<item name="wcf.acp.option.lootandorder_region.description"><![CDATA[Selects the API host and the OAuth region. World of Warcraft: Forever has only been tested for EU so far.]]></item>
@@ -198,6 +200,13 @@
 			<item name="wcf.acp.lootandorder.questLinkRefresh.directory.value"><![CDATA[{#$questCounts[total]} quests of WoW Forever]]></item>
 			<item name="wcf.acp.lootandorder.questLinkRefresh.used"><![CDATA[In messages and open]]></item>
 			<item name="wcf.acp.lootandorder.questLinkRefresh.used.value"><![CDATA[{#$questCounts[linked]} in messages, {#$questCounts[used]} including the characters’ open quests{if $questCounts[used]}, {#$questCounts[usedLoaded]} of them with text and rewards{/if}]]></item>
+			<item name="wcf.acp.lootandorder.questPlaces"><![CDATA[Start and turn-in]]></item>
+			<item name="wcf.acp.lootandorder.questPlaces.value"><![CDATA[known for {#$questPlaceCounts[known]} of {#$questPlaceCounts[used]} quests in messages and of characters]]></item>
+			<item name="wcf.acp.lootandorder.questPlaces.data"><![CDATA[Data version {$questPlaceRefresh[version]}, locations for {#$questPlaceRefresh[loaded]} of {#$questPlaceRefresh[quests]} quests in the directory.]]></item>
+			<item name="wcf.acp.lootandorder.questPlaces.disabled"><![CDATA[Loading is disabled in the options.]]></item>
+			<item name="wcf.acp.lootandorder.questPlaces.description"><![CDATA[Source: <a href="https://foreverdb.net" class="externalURL" rel="nofollow noopener">ForeverDB.net</a> (GPL-3.0), at most once a day and after changes to the quest directory. Stored locations are kept if errors occur.]]></item>
+			<item name="wcf.acp.lootandorder.questPlaces.result.ok"><![CDATA[successful]]></item>
+			<item name="wcf.acp.lootandorder.questPlaces.result.paused"><![CDATA[paused until]]></item>
 			<item name="wcf.acp.lootandorder.rulesetStatus"><![CDATA[Game status]]></item>
 			<item name="wcf.acp.lootandorder.armoryRefresh.backlogValue"><![CDATA[{#$due} {if $due == 1}character{else}characters{/if} without armory data or with data older than {#$refreshMinutes} minutes]]></item>
 		</category>
@@ -650,6 +659,13 @@
 			<item name="wcf.lootandorder.quest.place.wandering"><![CDATA[%s, wanders around]]></item>
 			<item name="wcf.lootandorder.quest.place.horde"><![CDATA[%s (Horde)]]></item>
 			<item name="wcf.lootandorder.quest.place.alliance"><![CDATA[%s (Alliance)]]></item>
+			<item name="wcf.lootandorder.quest.place.also"><![CDATA[also: %s]]></item>
+			<item name="wcf.lootandorder.quest.place.item"><![CDATA[starts the quest]]></item>
+			<item name="wcf.lootandorder.quest.place.several"><![CDATA[%s, in several places]]></item>
+			<item name="wcf.lootandorder.quest.place.severalZones"><![CDATA[in several zones]]></item>
+			<item name="wcf.lootandorder.quest.place.unnamed"><![CDATA[Name not known]]></item>
+			<item name="wcf.lootandorder.quest.place.classic"><![CDATA[Classic data, not confirmed for Forever]]></item>
+			<item name="wcf.lootandorder.quest.place.source"><![CDATA[{if $placeSource[isLoaded]}Location data from <a href="{$placeSource[url]}" class="externalURL" rel="nofollow noopener"{if EXTERNAL_LINK_TARGET_BLANK} target="_blank"{/if}>{$placeSource[name]}</a>{if $placeSource[manual] === 'start'}, start added by hand{elseif $placeSource[manual] === 'end'}, turn-in added by hand{elseif $placeSource[manual] === 'both'}, start and turn-in added by hand{/if}{else}Location data maintained by hand{/if}]]></item>
 			<item name="wcf.lootandorder.quest.rewards.items"><![CDATA[You will receive]]></item>
 			<item name="wcf.lootandorder.quest.rewards.choices"><![CDATA[Choose one of]]></item>
 			<item name="wcf.lootandorder.quest.experience"><![CDATA[%s experience]]></item>
