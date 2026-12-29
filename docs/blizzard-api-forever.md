@@ -396,3 +396,14 @@ Namespace `dynamic-forever-eu`, `locale=de_DE`. Zahlen und Folgerungen: `docs/ro
 - **Angaben:** `GET /data/wow/quest/{id}` mit `description`, `requirements` und `rewards` (Erfahrung, Geld, Gegenstände, Ruf). 1.161 von 1.161 erhaltenen Antworten verweisen in
   `_links.self.href` auf `static-forever-eu`. Mengen der Gegenstände nennt Blizzard nicht.
 - **Drosselung:** 20 parallele Abrufe führten zu HTTP 429 (339 von 1.500); das Roster fragt höchstens 10 Gruppen zugleich ab.
+
+## 16. Questgeber, Abgabeort und Karte (2026-12-29)
+
+Geprüft auf die Frage, ob sich Questgeber und Abgabeort mit Koordinaten und Kartenausschnitt zeigen lassen. Nur lesende Abrufe, `static-forever-eu`, Build 1.60.1.
+
+- **Quests:** 400 abgerufen (die 25 der Guides und 375 zufällige), alle HTTP 200. Kein Feld für Questgeber, Abgabe oder Koordinaten. Ein Gebiet haben 313 von 400.
+- **NPCs, Zonen, Karten:** `creature/index`, `creature/10182`, `map/index`, `zone/index`, `region/index`, `game-object/index` und `search/map` antworten mit 404. `search/creature` liefert keine Treffer,
+  `journal-instance/index` und `journal-encounter/index` sind leer.
+- **Kartenbilder:** Blizzards Rechts-FAQ erlaubt Material nur privat und nichtkommerziell und nicht verändert. Ob ein zugeschnittener Ausschnitt auf der Gildenseite darunterfällt, ist nicht geklärt.
+- **Andere Quellen:** Method und Warcraft Tavern nennen für die Einstimmung (Horde) Koordinaten, nicht immer gleiche (Emberstrife: 55,0 / 84,0 und 56,2 / 86,4). Die Datenbank des Addons „All The Things“ steht laut
+  Websuche unter der MIT-Lizenz; Lizenz, Abdeckung und Abgabeorte sind nicht geprüft.
