@@ -185,8 +185,8 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Test instance 2026-12-29 (approved "Installiere Roster 0.33.0 nach grünem Testlauf auf der Testinstanz"); forum and conversations: search, insert and preview checked, nothing posted
   - [x] Quest links in three of the four guides on the test instance 2026-12-29 (approved "Ja"), 25 quests, 32 links (`docs/guide-quest-links.md`)
   - [x] Accepted 2026-12-29 ("Roster 0.33.0 ist abgenommen")
-  - [ ] Release, target site (own approvals)
-  - [ ] Guides on the target site: after installing 0.33.0 there, own approval
+  - [x] Released (PR #99, tag `roster-v0.33.0`) and installed on the target site 2026-12-29 (approved "Ja PR für 0.33.0 und bei grüner CI mergen. Danach auf der Zielseite installieren")
+  - [x] Quest links in the guides on the target site 2026-12-29 (approved "Danach die Guides mit Questlinks auf lootandorder.de speichern"), 80 of 80 guest checks passed
 
 - [x] Style 1.1.5: slideshow button always 12 px below the text up to 768 px (owner feedback 2026-12-27 with two iPhone screenshots)
   - [x] Build, 215 contrast pairs/0, read-only preview with the compiled CSS (12 widths, 470 checks, 0 failures; Chromium only) — **tested** (`docs/release-notes.md` 1.1.5)
