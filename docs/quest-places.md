@@ -39,7 +39,7 @@ Paket; `scripts/build-roster.sh` bricht ab, wenn eine Lua-Datei hineingerät. Di
 
 **Grenzen:** ob eine Person umherläuft, nennen die Dateien nicht; Punkte „von Spielern gesehen“ sind der Standort des Spielers, also bis etwa 1 % neben der Person; bei Orten im Dungeon fehlt der Name des Dungeons;
 neue Zonen brauchen eine neue Version. Ändert sich der Aufbau der Dateien, bleiben die Orte bis zu einer neuen Version auf dem alten Stand. ForeverDB warnt, dass seine Bot-Prüfung Hoster sperren kann;
-**ob die Server der Test- und Zielseite die Dateien laden dürfen, ist noch nicht geprüft.** Ausweg wäre die bezahlte Schnittstelle.
+der Server der Testinstanz darf die Dateien laden (erster Abruf am 2026-12-29 erfolgreich), **der der Zielseite ist noch nicht geprüft.** Ausweg wäre die bezahlte Schnittstelle.
 
 **Liste berichtigen:** Klasse und die Tabellen unten anpassen, Version erhöhen. `tests/roster/quest-places-test.php` prüft die Liste, `tests/roster/quest-place-refresh-test.php` den Abruf.
 

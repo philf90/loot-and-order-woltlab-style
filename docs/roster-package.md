@@ -1552,11 +1552,12 @@ Keine neue Stil-Version nötig.
 - **Einstellung** „Beginn und Abgabe der Quests laden“ (Vorgabe an). In der ACP-Übersicht stehen bekannte Orte, letzter Abruf, Datenstand und der Grund einer Pause.
 - **Datenbank:** eine neue Spalte in `wcf1_lootandorder_quest_directory` (`places`). Rechte und Abrufe bei Blizzard unverändert.
 - **Grenze:** Beides kennt ForeverDB bei 99 von 99 geprüften offenen Quests der Charaktere, aber nur bei 5 367 von 7 024 des ganzen Verzeichnisses. Personennamen bleiben meist englisch, weil Blizzard für Forever
-  keine liefert. Ob die Server der Test- und Zielseite die Dateien laden dürfen, zeigt erst der erste Lauf dort.
+  keine liefert. Ob der Server der Zielseite die Dateien laden darf, zeigt erst der erste Lauf dort.
 - **Geprüft (lokal, WoltLab 6.2.9):** Lint, PHPStan und Bau ohne Fehler. Integrationsgruppen mit dem endgültigen Archiv: `quest-place-refresh` 67 und 26 Prüfungen, `quest-links-browser` 231, `guild-hall` 90,
   `guild-hall-browser` 538, `workbench-browser` 359, `item-links-browser` 101, `quest-link-refresh` 55, `api-client` 134, `log-secrets` 147, `roster-uninstall`. Update von 0.34.1 im Installationsfenster: 261 Abrufe,
   0 Fehler. Echter Lauf gegen ForeverDB mit 7 025 Quests: 2,1 s und 21 MB Speicher, 5 489 Quests mit mindestens einem Ort; der nächste Tageslauf ohne neue Daten 0,15 s.
-- **Stand:** nicht installiert.
+- **Stand:** seit 2026-12-29 auf der Testinstanz (nach grüner CI, Lauf 52592248668, gleiche Prüfsumme). Erster Abruf erfolgreich: Orte bei 137 von 137 Quests in Beiträgen und bei Charakteren (mit 0.34.1: 47),
+  5 487 von 6 813 des Verzeichnisses. Gildenhalle, Werkbank und Guides als Admin und Gast in 390 und 1440 px ohne Skriptfehler, Fehlerprotokoll leer. Abnahme und Zielseite stehen aus.
 
 ## Versionshinweise 0.34.1 (2026-12-29)
 
