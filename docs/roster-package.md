@@ -1542,17 +1542,21 @@ und 390 px ohne Skriptfehler, seitliches Scrollen oder fehlende Bilder (Gäste s
 
 ## Versionshinweise 0.35.0 (2026-12-29)
 
-Auftrag des Inhabers: „Manuelle Anlage macht keinen Sinn. Die Ortsangaben sollen automatisch geladen werden, sodass diese immer verfügbar sind“, dann „Ja Roster 0.35.0 bauen“. Keine neue Stil-Version nötig.
+Auftrag des Inhabers: „Manuelle Anlage macht keinen Sinn. Die Ortsangaben sollen automatisch geladen werden, sodass diese immer verfügbar sind“, dann „Ja, Roster 0.35.0 auf ForeverDB umstellen und lokal testen“.
+Keine neue Stil-Version nötig.
 
-- **Beginn und Abgabe** lädt die Website jetzt selbst für jede Quest, die in einem Beitrag steht oder die ein Charakter offen hat. Quelle ist die WoW-Forever-Datenbank von Out of Games; der Tooltip nennt sie.
-  Umfang, Pausen, Verhalten bei Fehlern und Bedingungen der Quelle: `docs/quest-places.md`.
-- **Die 47 Quests von Hand** behalten Vorrang. Steht dieselbe Person dort am selben Ort, gelten deren deutscher Name und „läuft umher“ auch für geladene Quests.
-- **Neue Anzeigen:** „startet die Quest“ bei Gegenständen, „auch: …“ bei einer zweiten Person, nur der Name, wenn die Quelle keinen Ort kennt.
-- **Einstellung** „Beginn und Abgabe der Quests laden“ (Vorgabe an). In der ACP-Übersicht stehen bekannte Orte, letzter Abruf und der Grund einer Pause.
-- **Datenbank:** drei neue Spalten in `wcf1_lootandorder_quest_directory` (`places`, `lastPlaceFetch`, `lastPlaceAttempt`). Rechte unverändert. Bei Blizzard einmal pro Woche zwei Anfragen mehr (Zonennamen).
-- **Grenze:** „Immer verfügbar“ ist nicht erreichbar. In den Stichproben hatten 121 von 147 Quests Beginn und Abgabe (82 %). Personennamen bleiben meist englisch, weil Blizzard für Forever keine liefert.
-- **Geprüft (lokal, WoltLab 6.2.9):** Lint, PHPStan und Bau ohne Fehler; Integrationsgruppen `quest-place-refresh` 59 und 16, `quest-links-browser` 181 Prüfungen mit dem endgültigen Stand, `quest-link-refresh` 55, `guild-hall` 90, `guild-hall-browser` 538, `item-links-browser` 101, `api-client` 134, `log-secrets` 147 und `roster-uninstall` mit dem Stand davor. Kein voller CI-Lauf.
-- **Stand:** nicht installiert. Vor der Freigabe entscheidet der Inhaber über die Quelle, siehe „Vergleich der Quellen“ in `docs/quest-places.md`.
+- **Beginn und Abgabe** lädt die Website jetzt selbst, einmal am Tag für alle Quests aus Blizzards Verzeichnis. Quelle sind die frei lizenzierten Datendateien von ForeverDB.net; jeder Tooltip mit solchen Angaben nennt
+  sie mit Link. Prüfungen, Verhalten bei Fehlern, Lizenz und Vergleich der Quellen: `docs/quest-places.md`.
+- **Die 47 Quests von Hand** behalten Vorrang. Steht dieselbe Person dort auf derselben Karte, gelten deren deutscher Name und „läuft umher“ auch für geladene Quests. Berichtigt: Aschenschwinge 56,7 / 87,6.
+- **Neue Anzeigen:** „startet die Quest“ bei Gegenständen, „auch: …“ bei weiteren Personen, „an mehreren Stellen“, „in mehreren Gebieten“, „Name nicht bekannt“ und „Stand Classic, für Forever nicht bestätigt“.
+- **Einstellung** „Beginn und Abgabe der Quests laden“ (Vorgabe an). In der ACP-Übersicht stehen bekannte Orte, letzter Abruf, Datenstand und der Grund einer Pause.
+- **Datenbank:** eine neue Spalte in `wcf1_lootandorder_quest_directory` (`places`). Rechte und Abrufe bei Blizzard unverändert.
+- **Grenze:** Beides kennt ForeverDB bei 99 von 99 geprüften offenen Quests der Charaktere, aber nur bei 5 367 von 7 024 des ganzen Verzeichnisses. Personennamen bleiben meist englisch, weil Blizzard für Forever
+  keine liefert. Ob die Server der Test- und Zielseite die Dateien laden dürfen, zeigt erst der erste Lauf dort.
+- **Geprüft (lokal, WoltLab 6.2.9):** Lint, PHPStan und Bau ohne Fehler. Integrationsgruppen mit dem endgültigen Archiv: `quest-place-refresh` 67 und 26 Prüfungen, `quest-links-browser` 231, `guild-hall` 90,
+  `guild-hall-browser` 538, `workbench-browser` 359, `item-links-browser` 101, `quest-link-refresh` 55, `api-client` 134, `log-secrets` 147, `roster-uninstall`. Update von 0.34.1 im Installationsfenster: 261 Abrufe,
+  0 Fehler. Echter Lauf gegen ForeverDB mit 7 025 Quests: 2,1 s und 21 MB Speicher, 5 489 Quests mit mindestens einem Ort; der nächste Tageslauf ohne neue Daten 0,15 s.
+- **Stand:** nicht installiert.
 
 ## Versionshinweise 0.34.1 (2026-12-29)
 

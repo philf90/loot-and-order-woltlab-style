@@ -11,7 +11,7 @@
 			<item name="wcf.acp.option.lootandorder_battlenet_login"><![CDATA[Anmeldung mit Battle.net erlauben]]></item>
 			<item name="wcf.acp.option.lootandorder_battlenet_login.description"><![CDATA[<strong>Voraussetzung:</strong> Im Blizzard Developer Portal beim API-Client diese Redirect-URL eintragen: <kbd>{link controller='LootAndOrderBattleNetAuth' forceFrontend=true}{/link}</kbd> – sonst lehnt Battle.net die Anmeldung ab.<br>Zeigt auf Anmelde- und Registrierungsseite den Knopf „Mit Battle.net anmelden“. Gäste mit unbekanntem Battle.net-Konto registrieren sich darüber ohne Kennwort; bestehende Konten mit Battle.net-Verknüpfung melden sich darüber an (nicht Konten mit Zugang zur Administrationsoberfläche oder mit zweitem Faktor). Battle.net liefert keine E-Mail-Adresse: Die Aktivierung folgt den Einstellungen der Registrierung. Ausgeschaltet bleiben Konten, die über Battle.net registriert wurden, weiter anmeldbar.<br><strong>Achtung:</strong> Wird das Roster-Paket deinstalliert, endet die Anmeldung mit Battle.net. Über Battle.net registrierte Benutzer setzen dann über „Kennwort vergessen“ ein Kennwort; dafür braucht ihr Konto eine gültige E-Mail-Adresse. Eine spätere Neuinstallation stellt die Anmeldung mit Battle.net für diese Konten nicht wieder her.]]></item>
 			<item name="wcf.acp.option.lootandorder_quest_places"><![CDATA[Beginn und Abgabe der Quests laden]]></item>
-			<item name="wcf.acp.option.lootandorder_quest_places.description"><![CDATA[Blizzard nennt weder Questgeber noch Orte. Ist die Einstellung an, liest die Website sie für verlinkte und offene Quests aus der WoW-Forever-Datenbank von Out of Games (outof.games) und nennt die Quelle im Tooltip. Übertragen wird nur die Nummer der Quest. Ist sie aus, wird dort nichts abgerufen, und der Tooltip zeigt nur die im Paket enthaltenen Orte.]]></item>
+			<item name="wcf.acp.option.lootandorder_quest_places.description"><![CDATA[Blizzard nennt weder Questgeber noch Orte. Ist die Einstellung an, lädt die Website sie für alle Quests aus den frei lizenzierten Datendateien von ForeverDB.net und nennt die Quelle im Tooltip. Übertragen wird dabei nichts über Quests, Mitglieder oder Besucher. Ist sie aus, wird dort nichts abgerufen, und der Tooltip zeigt nur die im Paket enthaltenen Orte.]]></item>
 			<item name="wcf.acp.option.lootandorder_client_secret"><![CDATA[Client-Secret]]></item>
 			<item name="wcf.acp.option.lootandorder_region"><![CDATA[Region]]></item>
 			<item name="wcf.acp.option.lootandorder_region.description"><![CDATA[Bestimmt API-Host und OAuth-Region. World of Warcraft: Forever wurde bisher nur für EU geprüft.]]></item>
@@ -202,10 +202,10 @@
 			<item name="wcf.acp.lootandorder.questLinkRefresh.used.value"><![CDATA[{#$questCounts[linked]} in Beiträgen, mit den offenen der Charaktere {#$questCounts[used]}{if $questCounts[used]}, davon {#$questCounts[usedLoaded]} mit Text und Belohnungen{/if}]]></item>
 			<item name="wcf.acp.lootandorder.questPlaces"><![CDATA[Beginn und Abgabe]]></item>
 			<item name="wcf.acp.lootandorder.questPlaces.value"><![CDATA[bei {#$questPlaceCounts[known]} von {#$questPlaceCounts[used]} Quests in Beiträgen und bei Charakteren bekannt]]></item>
+			<item name="wcf.acp.lootandorder.questPlaces.data"><![CDATA[Datenstand {$questPlaceRefresh[version]}, Orte zu {#$questPlaceRefresh[loaded]} von {#$questPlaceRefresh[quests]} Quests des Verzeichnisses.]]></item>
 			<item name="wcf.acp.lootandorder.questPlaces.disabled"><![CDATA[Der Abruf ist in den Einstellungen abgeschaltet.]]></item>
-			<item name="wcf.acp.lootandorder.questPlaces.description"><![CDATA[Quelle: WoW-Forever-Datenbank von Out of Games, höchstens 15 Quests je Lauf. Gespeicherte Orte bleiben bei Fehlern stehen.]]></item>
+			<item name="wcf.acp.lootandorder.questPlaces.description"><![CDATA[Quelle: <a href="https://foreverdb.net" class="externalURL" rel="nofollow noopener">ForeverDB.net</a> (GPL-3.0), höchstens einmal am Tag und nach Änderungen am Verzeichnis der Quests. Gespeicherte Orte bleiben bei Fehlern stehen.]]></item>
 			<item name="wcf.acp.lootandorder.questPlaces.result.ok"><![CDATA[erfolgreich]]></item>
-			<item name="wcf.acp.lootandorder.questPlaces.result.error"><![CDATA[mit Fehlern]]></item>
 			<item name="wcf.acp.lootandorder.questPlaces.result.paused"><![CDATA[pausiert bis]]></item>
 			<item name="wcf.acp.lootandorder.rulesetStatus"><![CDATA[Spielstatus]]></item>
 			<item name="wcf.acp.lootandorder.armoryRefresh.backlogValue"><![CDATA[{#$due} {if $due == 1}Charakter{else}Charaktere{/if} ohne Armory-Daten oder mit Daten älter als {#$refreshMinutes} Minuten]]></item>
@@ -661,7 +661,11 @@
 			<item name="wcf.lootandorder.quest.place.alliance"><![CDATA[%s (Allianz)]]></item>
 			<item name="wcf.lootandorder.quest.place.also"><![CDATA[auch: %s]]></item>
 			<item name="wcf.lootandorder.quest.place.item"><![CDATA[startet die Quest]]></item>
-			<item name="wcf.lootandorder.quest.place.source"><![CDATA[Orte: {$placeSource}]]></item>
+			<item name="wcf.lootandorder.quest.place.several"><![CDATA[%s, an mehreren Stellen]]></item>
+			<item name="wcf.lootandorder.quest.place.severalZones"><![CDATA[in mehreren Gebieten]]></item>
+			<item name="wcf.lootandorder.quest.place.unnamed"><![CDATA[Name nicht bekannt]]></item>
+			<item name="wcf.lootandorder.quest.place.classic"><![CDATA[Stand Classic, für Forever nicht bestätigt]]></item>
+			<item name="wcf.lootandorder.quest.place.source"><![CDATA[Ortsdaten von <a href="{$placeSource[url]}" class="externalURL" rel="nofollow noopener"{if EXTERNAL_LINK_TARGET_BLANK} target="_blank"{/if}>{$placeSource[name]}</a>]]></item>
 			<item name="wcf.lootandorder.quest.rewards.items"><![CDATA[Ihr erhaltet]]></item>
 			<item name="wcf.lootandorder.quest.rewards.choices"><![CDATA[Zur Wahl]]></item>
 			<item name="wcf.lootandorder.quest.experience"><![CDATA[%s Erfahrung]]></item>

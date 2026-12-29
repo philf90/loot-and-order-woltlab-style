@@ -1,10 +1,11 @@
 <?php
 
 /**
- * Prüft das selbsttätige Laden von Beginn und Abgabe (Roster 0.35.0: QuestPlaceRefresh, QuestPlaceSource, QuestPlaces) auf einer LOKALEN
- * Testinstanz mit nachgebildeten Antworten, alles in einer Transaktion, die am Ende zurückgerollt wird:
+ * Prüft das selbsttätige Laden von Beginn und Abgabe (Roster 0.35.0: QuestPlaceRefresh, QuestPlaceSource, QuestPlaceData, QuestPlaces) auf
+ * einer LOKALEN Testinstanz mit nachgebildeten Antworten, alles in einer Transaktion, die am Ende zurückgerollt wird:
  *   sudo -u www-data php tests/roster/quest-place-refresh-test.php /var/www/wsc
- * Aus dem Repository-Wurzelverzeichnis; Region eu, Sprache de_DE. Aufbau der Seiten wie am 2026-12-29 geprüft (108 Quests), gekürzt.
+ * Aus dem Repository-Wurzelverzeichnis; Sprache de_DE. Aufbau der Dateien wie am 2026-12-29 geprüft; Inhalte erfunden oder einzelne
+ * Zahlen, keine Datendatei von ForeverDB.net.
  */
 
 use GuzzleHttp\Client;
@@ -14,13 +15,11 @@ use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Psr7\Response;
 use Psr\Http\Message\RequestInterface;
 use wcf\data\lootandorder\quest\QuestList;
-use wcf\system\lootandorder\ApiThrottle;
-use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterArmory;
+use wcf\system\lootandorder\QuestPlaceData;
 use wcf\system\lootandorder\QuestPlaceException;
 use wcf\system\lootandorder\QuestPlaceRefresh;
 use wcf\system\lootandorder\QuestPlaces;
-use wcf\system\lootandorder\QuestPlaceSource;
 use wcf\system\registry\RegistryHandler;
 use wcf\system\WCF;
 
@@ -50,128 +49,170 @@ $check = static function (bool $ok, string $label, mixed $detail = null) use (&$
         echo "FAIL: {$label}" . ($detail !== null ? ' ' . json_encode($detail, JSON_UNESCAPED_UNICODE) : '') . "\n";
     }
 };
-if (!BlizzardApiClient::isConfigured() || BlizzardApiClient::getRegion() !== 'eu' || CharacterArmory::getLocale() !== 'de_DE') {
-    fwrite(STDERR, "quest-place-refresh-test: needs API options set, region eu and German on the test instance\n");
+if (CharacterArmory::getLocale() !== 'de_DE') {
+    fwrite(STDERR, "quest-place-refresh-test: needs German on the test instance\n");
     $completed = true;
     exit(2);
 }
 
 $exec = static fn (string $sql, array $params = []) => WCF::getDB()->prepare($sql)->execute($params);
-$quest = static function (int $id): array {
-    $statement = WCF::getDB()->prepare("SELECT places, lastPlaceFetch, lastPlaceAttempt FROM wcf1_lootandorder_quest_directory WHERE questID = ?");
+$stored = static function (int $id): ?array {
+    $statement = WCF::getDB()->prepare("SELECT places FROM wcf1_lootandorder_quest_directory WHERE questID = ?");
     $statement->execute([$id]);
-    $row = $statement->fetchArray();
+    $places = $statement->fetchSingleColumn();
 
-    return ['places' => $row['places'] !== null ? json_decode($row['places'], true) : null, 'fetch' => (int)$row['lastPlaceFetch'], 'attempt' => (int)$row['lastPlaceAttempt']];
+    return is_string($places) ? json_decode($places, true) : null;
 };
 
-// Seite einer Quest: Bezeichnung => [Art, Adresse, Name, Hinweis] (HTML), sonst fertiger Wert
-$page = static function (int $id, array $facts): string {
-    $html = '';
-    foreach (['Quest ID' => $id] + $facts as $label => $value) {
-        if (is_array($value)) {
-            [$kind, $path, $name, $note] = $value;
-            $value = "<a href=\"/realms/forever/{$kind}/{$path}/\">{$name}</a><span class=\"fdb-fact-note\">{$note}</span>"
-                . '<span class="fdb-fact-code"><code>/way X 1 2</code><button type="button"><svg><path d="M4 16"/></svg><span>Copy</span></button></span>';
-        }
-        $html .= "<div class=\"oog-cd-fact\">\n<dt>{$label}</dt>\n<dd>{$value}</dd></div>";
-    }
-
-    return '<!DOCTYPE html><html><head><title>Seite – Test</title></head><body><nav><a href="/x">Starts at</a></nav>'
-        . '<dl class="oog-cd-stats"><div><dt>Starts at</dt><dd>falsche Liste</dd></div></dl><h2 class="fdb-facts-title">Quick facts</h2>'
-        . "<dl class=\"oog-cd-facts fdb-facts\">{$html}</dl><custom-tag>&nbsp;</custom-tag></body></html>";
-};
-$npc = static fn (string $path, string $name, string $note): array => ['npc', $path, $name, $note];
-$varimathras = $npc('2425-varimathras', 'Varimathras', 'Undercity 56.3, 92.2');
-$pages = [
-    201 => $page(201, ['Starts at' => $varimathras, 'Ends at' => $npc('11878-nathanos', 'Nathanos Blightcaller', 'Eastern Plaguelands 22.2, 63.5')]),
-    202 => $page(202, ['Starts at' => ['item', '5099-hoof', 'Hoof of Lakota&#x27;mani', 'An item that starts the quest'], 'Ends at' => $npc('3387-jorn', 'Jorn Skyseer', 'The Barrens 44.9, 59.1')]),
-    203 => $page(203, ['Starts at' => $npc('259988-gorgegut', 'Gorgegut', 'Riverglades 69.6, 25.9. Also Hamur'), 'Ends at' => $npc('259988-gorgegut', 'Gorgegut', 'Where it starts')]),
-    204 => $page(204, ['Starts at' => $npc('14338-knot', 'Knot Thimblejack', 'Inside Dire Maul'), 'Ends at' => $npc('16013-deliana', 'Deliana', 'Location unknown')]),
-    // stehen in der Liste: umherlaufend, deutscher Name; ein Name in zwei Zonen
-    205 => $page(205, ['Starts at' => $npc('2988-morin', 'Morin Cloudstalker', 'Mulgore 54.8, 64.3'), 'Ends at' => $npc('3188-gadrin', 'Master Gadrin', 'Durotar 55.9, 74.6')]),
-    206 => $page(206, ['Starts at' => $npc('3188-gadrin', 'Master Gadrin', 'Orgrimmar 1.0, 2.0'), 'Ends at' => ['object', '1-nailed-plank', 'Nailed Plank', 'The Barrens 46.4, 73.8. Also Nailed Plank']]),
-    207 => $page(207, []),
+// 1) Dateien nachbilden: Tabelle => Nummer => Text (Felder) oder ['s' => Punkte, 'e' => Punkte]
+$spot = static fn (int $map, float $x, float $y): string => base_convert((string)($map * 1_000_000 + (int)round($x * 10) * 1000 + (int)round($y * 10)), 10, 36);
+$tables = static fn (): array => [
+    'QuestForever' => [
+        // Titel | Stufe | Mindeststufe | Ziel | Beginn | Abgabe | Spieler …
+        'qfQuests' => [
+            201 => 'A|60|56|Text.|n2425|n11878|21|0|0|59||0|', 202 => 'B "x"|22|10|Text \\ y|i5099|n3387|71|0|0|18||18|', 203 => 'C|1|1||n1|n1|3|1',
+            206 => 'F|1|1||n3188|o11|1', 209 => 'I|1|1||n50|o51|1', 211 => 'K|1|1||n60||1',
+        ],
+        'qfSeen' => [
+            201 => ['s' => $spot(1458, 56.3, 92.2), 'e' => $spot(1423, 22.2, 63.5), 'o' => 1], 202 => ['s' => $spot(1413, 1, 1), 'e' => $spot(1413, 44.9, 59.1)],
+            // ganzer Kontinent und unbekannte Karte: unbrauchbar
+            203 => ['s' => $spot(1414, 51.9, 55.4), 'e' => $spot(9999, 1, 2)], 206 => ['s' => $spot(1454, 1, 2), 'e' => $spot(1413, 46.4, 73.8)],
+            209 => ['s' => $spot(1449, 99.9, 0)],
+        ],
+        'qfPoi' => [201 => ['s' => $spot(1411, 9, 9)], 203 => ['e' => $spot(2548, 67.2, 21.7)]],
+        'qfNpcNames' => [2425 => 'Varimathras', 11878 => 'Nathanos Blightcaller', 3387 => 'Jorn Skyseer', 1 => 'Süßer „Wüterich“ À', 3188 => 'Master Gadrin', 60 => 'Six'],
+        'qfNpcSpots' => [1 => $spot(2548, 69.6, 25.9), 60 => $spot(1411, 10, 10) . ' ' . $spot(1411, 12, 11)],
+        'qfItems' => [5099 => "Hoof of Lakota'mani"],
+    ],
+    'QuestQuestie' => [
+        // … | Beginn (Feld 5) | Abgabe | … | was Classic ersetzt (Feld 10)
+        'qqQuests' => [204 => '||||n70|n71||n||s', 205 => '||||n72 n73 n74 n72 n75 n76|', 210 => '||20'],
+        'qqNpc' => [70 => 'Seventy|' . $spot(1411, 20, 20) . ' ' . $spot(1411, 60, 20), 72 => 'Two|' . $spot(1411, 5, 5) . ' ' . $spot(1412, 5, 5), 73 => 'Three|', 74 => 'Four|', 75 => 'Five|', 76 => 'Six|'],
+        'qqObj' => [11 => 'Nailed Plank|'],
+    ],
+    'QuestClassic' => [
+        // … | Beginn (Feld 10) | Abgabe | …
+        'qcQuests' => [
+            201 => 'A|60|56|h|0|178|||0|n9|n9|||||', 204 => 'D|1|1|h|0|0|||0|n80|n81|||||', 205 => 'E|1|1|h|0|0|||0||n2988|||||', 208 => 'H|1|1|h|0|0|||0|n82|n83|||||',
+        ],
+        'qcNpc' => [81 => 'Classic Person|' . $spot(1413, 30, 30), 82 => 'Knot|', 83 => '|' . $spot(1413, 31, 31), 2988 => 'Morin Cloudstalker|' . $spot(1412, 54.8, 64.3), 80 => 'Falsch|'],
+        'qcObj' => [51 => 'Kiste|' . $spot(1413, 33, 33) . ' ' . $spot(1413, 33.5, 33.5) . ':2'],
+    ],
+    'QuestAtt' => ['qaQuests' => [207 => '||60||n90'], 'qaNpc' => [90 => 'Thera Duskwhisper|' . $spot(1452, 52.9, 40.4)]],
 ];
-
-// 1) Auswertung
-$parse = static fn (int $id): array => QuestPlaceSource::parse($pages[$id], $id);
-$check($parse(201) === [
-    'start' => ['kind' => 'npc', 'id' => 2425, 'name' => 'Varimathras', 'zone' => 'Undercity', 'point' => [56.3, 92.2]],
-    'end' => ['kind' => 'npc', 'id' => 11878, 'name' => 'Nathanos Blightcaller', 'zone' => 'Eastern Plaguelands', 'point' => [22.2, 63.5]],
-], 'zwei Personen mit Koordinaten', $parse(201));
-$check($parse(202)['start'] === ['kind' => 'item', 'id' => 5099, 'name' => "Hoof of Lakota'mani"], 'startender Gegenstand', $parse(202));
-$check($parse(203)['start']['also'] === 'Hamur' && $parse(203)['end'] === ['kind' => 'npc', 'id' => 259988, 'name' => 'Gorgegut', 'zone' => 'Riverglades', 'point' => [69.6, 25.9]], '„Where it starts“ und weitere Person', $parse(203));
-$check($parse(204) === ['start' => ['kind' => 'npc', 'id' => 14338, 'name' => 'Knot Thimblejack', 'zone' => 'Dire Maul', 'inside' => true], 'end' => ['kind' => 'npc', 'id' => 16013, 'name' => 'Deliana']], 'im Dungeon; Ort unbekannt', $parse(204));
-$check(!isset($parse(206)['end']['also']) && $parse(207) === [], 'gleicher Name nicht doppelt; ohne Angaben leer');
-$check(QuestPlaceSource::parse($page(8, ['Starts at' => $npc('1-x', 'Süßer „Wüterich“ À', "Un&#x27;Goro Crater 100.0, 0")]), 8)['start'] === ['kind' => 'npc', 'id' => 1, 'name' => 'Süßer „Wüterich“ À', 'zone' => "Un'Goro Crater", 'point' => [100.0, 0.0]], 'Umlaute und Sonderzeichen');
-$rejects = static function (string $html, int $id = 8): bool {
-    try {
-        QuestPlaceSource::parse($html, $id);
-    } catch (QuestPlaceException $e) {
-        return $e->pausedUntil === null;
+$lua = static function (array $tables): string {
+    $text = "-- Data: test\nlocal FDB_text = [=====[\n-- [quest] = \"title|level\"\nlocal _, ns = ...\n";
+    foreach ($tables as $name => $rows) {
+        $text .= "ns.{$name} = {\n";
+        foreach ($rows as $id => $row) {
+            $text .= "[{$id}]=" . (is_array($row)
+                ? '{' . implode(',', array_map(static fn ($key, $value) => $key === 'o' ? 'o={[1]="zzz"}' : "{$key}=\"{$value}\"", array_keys($row), $row)) . '}'
+                : '"' . addcslashes((string)$row, '"\\') . '"') . ",\n";
+        }
+        $text .= "}\n-- Kommentar\n";
     }
 
-    return false;
+    return $text . "]=====]\nlocal FDB_lazy = 1\n";
 };
-$check($rejects('') && $rejects('<html><body>Just a moment...</body></html>') && $rejects($pages[201]), 'leere, fremde und falsche Seite: Fehler statt Angaben');
-foreach ([
-    'unbekannter Hinweis' => $npc('1-x', 'X', 'Sold by Y'), 'Koordinate über 100' => $npc('1-x', 'X', 'Durotar 101.0, 5.0'), 'fremde Adresse' => ['guild', '1-x', 'X', 'Durotar 1.0, 5.0'],
-    'ohne Namen' => $npc('1-x', ' ', 'Durotar 1.0, 5.0'), 'ohne Link' => 'Somebody', 'Beginn verweist auf sich' => $npc('1-x', 'X', 'Where it starts'),
-] as $label => $value) {
-    $check($rejects($page(8, ['Starts at' => $value])), "{$label}: Fehler statt Angaben");
-}
+$files = static fn (array $tables): array => array_map($lua, $tables);
+$error = static function (array $files): string {
+    try {
+        new QuestPlaceData($files);
+    } catch (QuestPlaceException $e) {
+        return $e->pausedUntil === null ? $e->getMessage() : 'pausedUntil';
+    }
 
-$requests = $slept = [];
+    return '';
+};
+
+// 2) Auswertung
+$data = new QuestPlaceData($files($tables()));
+// wie in der Datenbank: Aus 30.0 wird 30
+$expected = static fn (int $id): array => json_decode(json_encode($data->get($id)), true);
+$is = static function (int $id, array $places, string $label) use ($check, $data): void {
+    $check($data->get($id) === $places, $label, $data->get($id));
+};
+$npc = static fn (int $id, string $name, array $more = []): array => ['kind' => 'npc', 'id' => $id, 'name' => $name] + $more;
+$is(201, ['start' => $npc(2425, 'Varimathras', ['map' => 1458, 'point' => [56.3, 92.2]]), 'end' => $npc(11878, 'Nathanos Blightcaller', ['map' => 1423, 'point' => [22.2, 63.5]])], 'in Forever gesehen geht vor Karte des Clients und Classic');
+$is(202, ['start' => ['kind' => 'item', 'id' => 5099, 'name' => "Hoof of Lakota'mani"], 'end' => $npc(3387, 'Jorn Skyseer', ['map' => 1413, 'point' => [44.9, 59.1]])], 'startender Gegenstand ohne Ort; Anführungszeichen und Rückstrich im Text');
+$is(203, ['start' => $npc(1, 'Süßer „Wüterich“ À', ['map' => 2548, 'point' => [69.6, 25.9]]), 'end' => $npc(1, 'Süßer „Wüterich“ À', ['map' => 2548, 'point' => [67.2, 21.7]])], 'Kontinent und unbekannte Karte übergangen; dann Karte des Clients, dann Ort der Person');
+$is(204, ['start' => $npc(70, 'Seventy', ['map' => 1411, 'several' => true]), 'end' => $npc(81, 'Classic Person', ['map' => 1413, 'point' => [30.0, 30.0], 'classic' => true])], 'QuestieDB ersetzt Classic nur, wo es das sagt; mehrere Stellen; Classic gekennzeichnet');
+$is(205, ['start' => $npc(72, 'Two', ['several' => true, 'also' => 'Three, Four, Five, …']), 'end' => $npc(2988, 'Morin Cloudstalker', ['map' => 1412, 'point' => [54.8, 64.3], 'classic' => true])], 'mehrere Gebiete, weitere Personen; leere Felder am Ende fehlen');
+$is(206, ['start' => $npc(3188, 'Master Gadrin', ['map' => 1454, 'point' => [1.0, 2.0]]), 'end' => ['kind' => 'object', 'id' => 11, 'name' => 'Nailed Plank', 'map' => 1413, 'point' => [46.4, 73.8]]], 'Gegenstand in der Welt');
+$is(207, ['start' => $npc(90, 'Thera Duskwhisper', ['map' => 1452, 'point' => [52.9, 40.4]])], 'All The Things; ohne Abgabe');
+$is(208, ['start' => $npc(82, 'Knot', ['classic' => true]), 'end' => $npc(83, '', ['map' => 1413, 'point' => [31.0, 31.0], 'classic' => true])], 'ohne Ort nur der Name, ohne Namen nur der Ort');
+$is(209, ['start' => $npc(50, '', ['map' => 1449, 'point' => [99.9, 0.0]]), 'end' => ['kind' => 'object', 'id' => 51, 'name' => 'Kiste', 'map' => 1413, 'point' => [33.0, 33.0], 'classic' => true]], 'dicht beieinander ist ein Ort; Ort nur aus Classic');
+$is(210, [], 'ohne Beginn und Abgabe');
+$is(211, ['start' => $npc(60, 'Six', ['map' => 1411, 'point' => [10.0, 10.0]])], 'Stellen der Person dicht beieinander');
+$is(999, [], 'unbekannte Quest');
+
+// 3) geänderter Aufbau: Fehler statt geratener Orte
+$change = static function (callable $edit) use ($tables, $files): array {
+    $changed = $tables();
+    $edit($changed);
+
+    return $files($changed);
+};
+$check($error(array_diff_key($files($tables()), ['QuestAtt' => 1])) === 'Table qaQuests not found', 'Datei fehlt');
+foreach (['qfSeen' => 'QuestForever', 'qqNpc' => 'QuestQuestie', 'qcQuests' => 'QuestClassic'] as $table => $file) {
+    $check($error($change(static function (array &$t) use ($table, $file): void {
+        unset($t[$file][$table]);
+    })) === "Table {$table} not found", "Tabelle {$table} fehlt");
+}
+$check($error($change(static function (array &$t): void {
+    $t['QuestForever']['qfQuests'] = array_map(static fn (string $row) => "neu|{$row}", $t['QuestForever']['qfQuests']);
+})) === 'Unexpected format of qfQuests: 2 of 6 rows', 'Felder verschoben');
+$check(str_starts_with($error($change(static function (array &$t): void {
+    $t['QuestForever']['qfSeen'][201] = 'Text';
+})), 'Unexpected format of qfSeen'), 'Text statt Tabelle');
+$check(str_starts_with($error(array_map(static fn (string $file) => str_replace('[204]=', '204:', $file), $files($tables()))), 'Unexpected format of qqQuests'), 'andere Schreibweise');
+$check($error(array_map(static fn (string $file) => str_replace('À', "\xC0", $file), $files($tables()))) !== '', 'kein UTF-8');
+$check($error($change(static function (array &$t): void {
+    for ($id = 1000; $id < 1300; $id++) {
+        $t['QuestClassic']['qcQuests'][$id] = 'X|1|1|h|0|0|||0|n1|n1|';
+    }
+    $t['QuestClassic']['qcQuests'][1300] = 'X|1|1|h|0|0|||0|kaputt|n1|';
+})) === '', 'einzelne unlesbare Zeile hält den Rest nicht auf');
+$check($error($change(static function (array &$t): void {
+    $t['QuestAtt'] = ['qaQuests' => [], 'qaNpc' => []];
+})) === '', 'leere Tabelle ist erlaubt');
+
+// 4) Webseite nachbilden
+$requests = [];
 $respond = null;
-$http = new Client(['handler' => HandlerStack::create(static function (RequestInterface $request, array $options) use (&$requests, &$respond, $pages) {
+$served = $files($tables());
+$served['Sonstiges'] = 'x';
+$manifestEdit = null;
+$version = '2026-12-29.test';
+$http = new Client(['handler' => HandlerStack::create(static function (RequestInterface $request, array $options) use (&$requests, &$respond, &$served, &$manifestEdit, &$version) {
     $uri = (string)$request->getUri();
     $requests[] = $uri;
-    if ($respond !== null) {
-        return ($respond)($request);
+    if ($respond !== null && ($response = ($respond)($request)) !== null) {
+        return $response;
     }
-    if (preg_match('~^https://outof\.games/realms/forever/quest/(\d+)(-quest)?/$~', $uri, $m) !== 1 || !isset($pages[$m[1]])) {
+    if ($uri === 'https://foreverdb.net/downloads/addon-manifest.json') {
+        $list = [];
+        foreach ($served as $name => $content) {
+            $hash = hash('sha256', $content);
+            $list[] = ['path' => "Data/{$name}.lua", 'url' => "downloads/addon-data/{$name}.lua?v=" . substr($hash, 0, 10), 'sha256' => $hash, 'bytes' => strlen($content)];
+        }
+        $manifest = ['addon' => ['version' => '1'], 'data' => ['version' => $version, 'files' => $list]];
+        $body = json_encode($manifestEdit !== null ? $manifestEdit($manifest) : $manifest);
+    } elseif (preg_match('~^https://foreverdb\.net/downloads/addon-data/(\w+)\.lua\?v=[0-9a-f]{10}$~', $uri, $match) === 1) {
+        $body = $served[$match[1]];
+    } else {
         return Create::promiseFor(new Response(404, [], 'nicht gefunden'));
     }
-    $response = isset($m[2]) ? new Response(200, [], $pages[$m[1]]) : new Response(301, ['Location' => "/realms/forever/quest/{$m[1]}-quest/"], 'Umleitung');
     // wie der echte Client: Der Inhalt geht in den angegebenen Puffer
-    $options['sink']->write((string)$response->getBody());
+    $options['sink']->write($body);
 
-    return Create::promiseFor($response);
+    return Create::promiseFor(new Response(200));
 })]);
-$areas = ['en_US' => [1 => 'Undercity', 2 => 'The Barrens', 3 => 'Riverglades', 4 => 'Dire Maul', 5 => 'Dire Maul'], 'de_DE' => [1 => 'Undercity', 2 => 'Brachland', 3 => 'Flusslande', 4 => 'Düsterbruch', 5 => 'Anderer Name']];
-$blizzardStatus = 200;
-$blizzardCalls = [];
-$blizzard = new BlizzardApiClient();
-(new ReflectionProperty(BlizzardApiClient::class, 'httpClient'))->setValue($blizzard, new Client(['handler' => HandlerStack::create(static function (RequestInterface $request) use (&$areas, &$blizzardStatus, &$blizzardCalls) {
-    if (str_contains($request->getUri()->getPath(), 'token')) {
-        return Create::promiseFor(new Response(200, [], json_encode(['access_token' => 'test-token', 'token_type' => 'bearer', 'expires_in' => 86399])));
-    }
-    parse_str($request->getUri()->getQuery(), $query);
-    $blizzardCalls[] = [$request->getUri()->getPath(), $query['namespace'], $query['locale']];
-    $list = [];
-    foreach ($areas[$query['locale']] as $id => $name) {
-        $list[] = ['key' => ['href' => 'x'], 'name' => $name, 'id' => $id];
-    }
-
-    return Create::promiseFor(new Response($blizzardStatus, [], json_encode(['areas' => $list])));
-})]));
-$seconds = 0.0;
-$clock = static function () use (&$seconds): float {
-    return $seconds;
-};
-$sleep = static function (int $gap) use (&$slept, &$seconds): void {
-    $slept[] = $gap;
-    $seconds += $gap;
-};
-$run = static function (int $time) use ($http, $blizzard, $clock, $sleep, &$requests, &$slept): array {
-    $requests = $slept = [];
-    QuestPlaceRefresh::run($http, $blizzard, $time, $clock, $sleep);
+$run = static function (int $time) use ($http, &$requests): array {
+    $requests = [];
+    QuestPlaceRefresh::run($http, $time);
 
     return QuestPlaceRefresh::getStatus() ?? [];
-};
-$questIDs = static function () use (&$requests): array {
-    return array_values(array_unique(array_map(static fn (string $uri) => (int)preg_replace('~^.*/quest/(\d+).*$~', '$1', $uri), $requests)));
 };
 $tooltip = static function (int $id): array {
     $list = new QuestList();
@@ -182,179 +223,142 @@ $tooltip = static function (int $id): array {
     WCF::getTPL()->assign(['linkedQuest' => $quest]);
 
     // Koordinaten enthalten geschützte Leerzeichen
-    return str_replace("\u{a0}", ' ', $lines + ['source' => $quest->getPlaceSource(), 'html' => WCF::getTPL()->fetch('__lootAndOrderQuestTooltip')]);
+    return str_replace("\u{a0}", ' ', $lines + ['html' => WCF::getTPL()->fetch('__lootAndOrderQuestTooltip')]) + ['source' => $quest->getPlaceSource()['name'] ?? ''];
 };
 
 $registry = RegistryHandler::getInstance();
-$saved = [];
-foreach (['questPlaceRefresh', 'throttledUntil'] as $field) {
-    $saved[$field] = $registry->get('de.pf90.lootandorder.roster', $field);
-}
+$saved = $registry->get('de.pf90.lootandorder.roster', 'questPlaceRefresh');
+$reset = static function () use ($registry): void {
+    $registry->delete('de.pf90.lootandorder.roster', 'questPlaceRefresh');
+    (new ReflectionProperty(QuestPlaceRefresh::class, 'status'))->setValue(null, null);
+};
 WCF::getDB()->beginTransaction();
 try {
     foreach (['quest_directory', 'item', 'character'] as $table) {
         $exec("DELETE FROM wcf1_lootandorder_{$table}");
     }
     $exec("DELETE FROM wcf1_message_embedded_object");
-    $registry->delete('de.pf90.lootandorder.roster', 'questPlaceRefresh');
-    $registry->delete('de.pf90.lootandorder.roster', 'throttledUntil');
-    (new ReflectionProperty(ApiThrottle::class, 'end'))->setValue(null, null);
-    (new ReflectionProperty(QuestPlaceRefresh::class, 'status'))->setValue(null, null);
+    $reset();
     $t = 1800000000;
+    $check($run($t) === [] && $requests === [], 'leeres Verzeichnis: keine Abrufe');
     $exec("INSERT INTO wcf1_lootandorder_item (itemID, name, quality, source) VALUES (5099, 'Huf von Lakota''mani', 'COMMON', 'forever')");
-    // 4941 steht vollständig in der Liste, 98325 nur mit Abgabe, 299 braucht niemand
-    foreach ([201, 202, 203, 204, 205, 206, 207, 208, 299, 4941, 98325] as $id) {
+    // 4941 steht vollständig in der Liste, 98325 nur mit Abgabe
+    $ids = [201, 202, 203, 204, 205, 206, 207, 208, 210, 4941, 98325];
+    foreach ($ids as $id) {
         $exec("INSERT INTO wcf1_lootandorder_quest_directory (questID, name, lastSeen) VALUES (?, ?, ?)", [$id, "Quest {$id}", $t]);
     }
     $exec("INSERT INTO wcf1_lootandorder_character (region, blizzardCharacterID, slug, name, level, classID, raceID, faction, guildRank, lastUpdate, time)
            VALUES ('eu', 990001, 'tharok-test', 'Tharok', 60, 1, 2, 'HORDE', 3, ?, ?)", [$t, $t]);
-    foreach ([201, 202, 203, 204, 205, 206, 207, 208, 4941, 98325] as $id) {
+    foreach ([201, 202, 210, 4941, 98325] as $id) {
         $exec("INSERT INTO wcf1_lootandorder_character_quest (characterID, questID) SELECT characterID, ? FROM wcf1_lootandorder_character", [$id]);
     }
-    $exec("INSERT INTO wcf1_message_embedded_object (messageObjectTypeID, messageID, embeddedObjectTypeID, embeddedObjectID)
-           SELECT objectTypeID, 990001, objectTypeID, 203 FROM wcf1_object_type WHERE objectType = 'de.pf90.lootandorder.roster.quest'");
 
     if (($argv[2] ?? '') === 'disabled') {
-        $exec("UPDATE wcf1_lootandorder_quest_directory SET places = ? WHERE questID = 201", [json_encode($parse(201))]);
-        $check($run($t) === [] && $requests === [] && $blizzardCalls === [], 'abgeschaltet: keine Abrufe');
+        $exec("UPDATE wcf1_lootandorder_quest_directory SET places = ? WHERE questID = 201", [json_encode($data->get(201))]);
+        $check($run($t) === [] && $requests === [], 'abgeschaltet: keine Abrufe');
         $check($tooltip(201)['source'] === '' && !isset($tooltip(201)['start']) && $tooltip(4941)['end'] === 'Thrall | Orgrimmar 32,0 / 37,8', 'abgeschaltet: nur die Liste');
-        $check(QuestPlaceRefresh::getCounts() === ['used' => 10, 'known' => 2], 'abgeschaltet: Zahlen', QuestPlaceRefresh::getCounts());
+        $check(QuestPlaceRefresh::getCounts() === ['used' => 5, 'known' => 2], 'abgeschaltet: Zahlen', QuestPlaceRefresh::getCounts());
     } else {
-        // 2) erster Lauf
+        // 5) erster Lauf
         $status = $run($t);
-        $check($questIDs() === [203, 201, 202, 204, 205, 206, 207, 208, 98325], 'nur gebrauchte Quests, verlinkte zuerst, ohne vollständige der Liste', $questIDs());
-        $check($slept === array_fill(0, 8, 1), 'Pause zwischen den Quests', $slept);
-        $check($status['result'] === 'ok' && $status['loaded'] === 6 && $status['message'] === '', 'Ergebnis: sechs mit Ort', $status);
-        $check($requests[0] === 'https://outof.games/realms/forever/quest/203/' && $requests[1] === 'https://outof.games/realms/forever/quest/203-quest/', 'nur Nummer übertragen, Umleitung auf den Namen verfolgt', $requests);
-        $check($quest(201) === ['places' => $parse(201), 'fetch' => $t, 'attempt' => $t] && $quest(208)['places'] === null && $quest(208)['fetch'] === $t && $quest(207)['places'] === [], 'gespeichert; unbekannte bleibt ohne', $quest(201));
-        $check($blizzardCalls === [['/data/wow/quest/area/index', 'static-forever-eu', 'en_US'], ['/data/wow/quest/area/index', 'static-forever-eu', 'de_DE']], 'Zonennamen aus WoW Forever', $blizzardCalls);
-        $check(QuestPlaceRefresh::getZones() === ['Undercity' => 'Undercity', 'The Barrens' => 'Brachland', 'Riverglades' => 'Flusslande', 'Dire Maul' => 'Düsterbruch'], 'Zonen übersetzt', QuestPlaceRefresh::getZones());
-        $check(QuestPlaceRefresh::getCounts() === ['used' => 10, 'known' => 8], 'Zahlen für das ACP', QuestPlaceRefresh::getCounts());
+        $check(count($requests) === 5 && $requests[0] === 'https://foreverdb.net/downloads/addon-manifest.json' && preg_grep('~Sonstiges~', $requests) === [], 'Verzeichnis und nur die vier Questdateien', $requests);
+        $check(array_diff_key($status, ['hash' => 1]) === ['time' => $t, 'result' => 'ok', 'message' => '', 'pausedUntil' => 0, 'version' => $version, 'quests' => 11, 'loaded' => 8], 'Ergebnis', $status);
+        $check($stored(201) === $expected(201) && $stored(208) === $expected(208) && $stored(210) === null, 'für alle Quests gespeichert, auch nicht verlinkte');
+        $check(QuestPlaceRefresh::getCounts() === ['used' => 5, 'known' => 4], 'Zahlen für das ACP', QuestPlaceRefresh::getCounts());
 
-        // 3) Anzeige
+        // 6) Anzeige
         $lines = static fn (int $id): array => array_diff_key($tooltip($id), ['html' => 1]);
-        $check($lines(201) === ['start' => 'Varimathras | Undercity 56,3 / 92,2', 'end' => 'Nathanos Blightcaller | Eastern Plaguelands 22,2 / 63,5', 'source' => 'Out of Games'], 'Personen; Zone ohne Übersetzung bleibt englisch', $lines(201));
-        $check($lines(202) === ['start' => 'Huf von Lakota\'mani | startet die Quest', 'end' => 'Jorn Skyseer | Brachland 44,9 / 59,1', 'source' => 'Out of Games'], 'Gegenstand mit deutschem Namen', $lines(202));
+        $source = ['source' => 'ForeverDB.net'];
+        $check($lines(201) === ['start' => 'Varimathras | Undercity 56,3 / 92,2', 'end' => 'Nathanos Blightcaller | Östliche Pestländer 22,2 / 63,5'] + $source, 'Personen, Zonen übersetzt', $lines(201));
+        $check($lines(202) === ['start' => 'Huf von Lakota\'mani | startet die Quest', 'end' => 'Jorn Skyseer | Brachland 44,9 / 59,1'] + $source, 'Gegenstand mit deutschem Namen', $lines(202));
         $exec("UPDATE wcf1_lootandorder_item SET source = 'classic' WHERE itemID = 5099");
         $check($lines(202)['start'] === 'Hoof of Lakota\'mani | startet die Quest', 'Name nur aus WoW Forever', $lines(202));
-        $check($lines(203) === ['start' => 'Gorgegut | Flusslande 69,6 / 25,9 | auch: Hamur', 'end' => 'Gorgegut | Flusslande 69,6 / 25,9', 'source' => 'Out of Games'], 'weitere Person', $lines(203));
-        $check($lines(204) === ['start' => 'Knot Thimblejack | Düsterbruch', 'end' => 'Deliana', 'source' => 'Out of Games'], 'im Dungeon; ohne Ort nur der Name', $lines(204));
-        $check($lines(205) === ['start' => 'Morin Cloudstalker | Mulgore, läuft umher', 'end' => 'Meister Gadrin | Durotar 56,0 / 74,7', 'source' => 'Out of Games'], 'bekannte Personen wie in der Liste', $lines(205));
-        $check($lines(206) === ['start' => 'Meister Gadrin | Orgrimmar 1,0 / 2,0', 'end' => 'Festgenagelte Planke | Brachland 46,1 / 74,3', 'source' => 'Out of Games'], 'andere Zone: geladene Koordinaten, deutscher Name', $lines(206));
-        $check($lines(207) === ['source' => ''] && $lines(208) === ['source' => ''], 'nichts bekannt: keine Orte, keine Quelle');
+        $check($lines(204) === ['start' => 'Seventy | Durotar, an mehreren Stellen', 'end' => 'Classic Person | Brachland 30,0 / 30,0 | Stand Classic, für Forever nicht bestätigt'] + $source, 'mehrere Stellen; Classic', $lines(204));
+        $check($lines(205) === ['start' => 'Two | in mehreren Gebieten | auch: Three, Four, Five, …', 'end' => 'Morin Cloudstalker | Mulgore, läuft umher'] + $source, 'mehrere Gebiete und Personen; bekannte Person wie in der Liste', $lines(205));
+        $check($lines(206) === ['start' => 'Meister Gadrin | Orgrimmar 1,0 / 2,0', 'end' => 'Festgenagelte Planke | Brachland 46,1 / 74,3'] + $source, 'andere Zone: geladene Koordinaten, deutscher Name', $lines(206));
+        $check($lines(208) === ['start' => 'Knot | Stand Classic, für Forever nicht bestätigt', 'end' => 'Name nicht bekannt | Brachland 31,0 / 31,0 | Stand Classic, für Forever nicht bestätigt'] + $source, 'ohne Ort; ohne Namen', $lines(208));
+        $check($lines(210) === ['source' => ''], 'nichts bekannt: keine Orte, keine Quelle');
         $check($lines(4941)['source'] === '' && $lines(4941)['start'] === 'Kriegsherr Goretooth | Ödland 5,8 / 47,6', 'Liste ohne Quelle');
-        $check(QuestPlaces::get(98325, 'de_DE', $parse(201))['end']['name'] === 'Kriegsherr Goretooth' && QuestPlaces::get(98325, 'de_DE', $parse(201))['start']['name'] === 'Varimathras', 'Liste hat Vorrang, Geladenes füllt die Lücke');
+        $check(QuestPlaces::get(98325, 'de_DE', $data->get(201))['end']['name'] === 'Kriegsherr Goretooth' && QuestPlaces::get(98325, 'de_DE', $data->get(201))['start']['name'] === 'Varimathras', 'Liste hat Vorrang, Geladenes füllt die Lücke');
+        $check(QuestPlaces::get(201, 'en_US', $data->get(201))['end']['spots'][0]['zone'] === 'Eastern Plaguelands', 'englische Zonen');
         $html = $tooltip(201)['html'];
-        $check(substr_count($html, 'Orte: Out of Games') === 1 && str_contains($html, '<strong>Varimathras</strong><span>Undercity 56,3 / 92,2</span>'), 'Quelle im Tooltip', $html);
-        $check(!str_contains($tooltip(4941)['html'], 'Orte:') && !str_contains($tooltip(207)['html'], '<dl'), 'ohne geladene Orte keine Quelle, ohne Orte keine Liste');
+        $check(preg_match('~Ortsdaten von <a href="https://foreverdb\.net" class="externalURL" rel="nofollow noopener"(?: target="_blank")?>ForeverDB\.net</a>~', $html) === 1 && str_contains($html, '<strong>Varimathras</strong><span>Undercity 56,3 / 92,2</span>'), 'Quelle mit Link, wie die Lizenz verlangt', $html);
+        $check(!str_contains($tooltip(4941)['html'], 'Ortsdaten') && !str_contains($tooltip(210)['html'], '<dl'), 'ohne geladene Orte keine Quelle, ohne Orte keine Liste');
         $evil = '"><script>x</script>%s';
-        $exec("UPDATE wcf1_lootandorder_quest_directory SET places = ? WHERE questID = 201", [json_encode(['start' => ['kind' => 'npc', 'id' => 1, 'name' => $evil, 'zone' => $evil, 'point' => [1, 2], 'also' => $evil]])]);
-        $check(!str_contains($tooltip(201)['html'], '<script') && substr_count($tooltip(201)['html'], '&lt;script&gt;') === 3, 'eingeschleuster Code maskiert', $tooltip(201)['html']);
-        $exec("UPDATE wcf1_lootandorder_quest_directory SET places = ? WHERE questID = 201", [json_encode($parse(201))]);
+        $exec("UPDATE wcf1_lootandorder_quest_directory SET places = ? WHERE questID = 201", [json_encode(['start' => ['kind' => 'npc', 'id' => 1, 'name' => $evil, 'also' => $evil]])]);
+        $check(!str_contains($tooltip(201)['html'], '<script') && substr_count($tooltip(201)['html'], '&lt;script&gt;') === 2, 'eingeschleuster Code maskiert', $tooltip(201)['html']);
+        $exec("UPDATE wcf1_lootandorder_quest_directory SET places = ? WHERE questID = 201", [json_encode($data->get(201))]);
 
-        // 4) danach
-        $blizzardCalls = [];
-        $status = $run($t + 900);
-        $check($requests === [] && $blizzardCalls === [] && $status['loaded'] === 0 && $status['result'] === 'ok', 'nichts fällig: keine Abrufe', $requests);
-        $run($t + 7 * 86400 + 1);
-        $check($questIDs() === [207, 208, 98325] && count($blizzardCalls) === 2, 'nach einer Woche nur unvollständige, Zonen neu', $questIDs());
-        $run($t + 30 * 86400 + 1);
-        $check($questIDs() === [203, 201, 202, 204, 205, 206, 207, 208, 98325], 'nach 30 Tagen alle', $questIDs());
+        // 7) danach
+        $check($run($t + 900) === $status && $requests === [], 'am selben Tag keine Abrufe');
+        $status = $run($t + 86400);
+        $check(count($requests) === 1 && $status['time'] === $t + 86400 && $status['result'] === 'ok' && $status['loaded'] === 8, 'nächster Tag: unverändert, nur das Verzeichnis', $requests);
+        $exec("INSERT INTO wcf1_lootandorder_quest_directory (questID, name, lastSeen) VALUES (211, 'Quest 211', ?)", [$t]);
+        $status = $run($t + 86400 + 900);
+        $check(count($requests) === 5 && $stored(211) === $expected(211) && $status['quests'] === 12, 'neue Quest im Verzeichnis: sofort mit Ort', $status);
+        $changed = $tables();
+        $changed['QuestForever']['qfSeen'][201]['e'] = $spot(1423, 30, 40);
+        unset($changed['QuestAtt']['qaQuests'][207]);
+        $served = $files($changed);
+        $version = '2026-12-31.test';
+        $status = $run($t + 2 * 86400 + 900);
+        $check($stored(201)['end']['point'] === [30, 40] && $stored(207) === null && $stored(202) === $expected(202) && $status['version'] === $version && $status['loaded'] === 8, 'neuer Stand: Änderungen übernommen, Entferntes gelöscht', $status);
 
-        // 5) Fehler: Gespeichertes bleibt immer stehen
-        $reset = static function () use ($exec, $registry): void {
-            $exec("UPDATE wcf1_lootandorder_quest_directory SET lastPlaceFetch = 0, lastPlaceAttempt = 0");
-            $registry->delete('de.pf90.lootandorder.roster', 'questPlaceRefresh');
-            (new ReflectionProperty(QuestPlaceRefresh::class, 'status'))->setValue(null, null);
-        };
-        $answer = static fn (int $status, array $headers = [], string $body = '') => static fn () => Create::promiseFor(new Response($status, $headers, $body));
-        $t += 40 * 86400;
+        // 8) Fehler: Gespeichertes bleibt immer stehen
+        $before = array_map($stored, $ids);
+        $served = $files($tables());
+        $answer = static fn (int $status, array $headers = []) => static fn () => Create::promiseFor(new Response($status, $headers));
+        $onlyFile = static fn (int $status) => static fn (RequestInterface $request) => str_contains((string)$request->getUri(), 'QuestForever') ? Create::promiseFor(new Response($status)) : null;
+        $t += 10 * 86400;
         foreach ([
-            '429 mit Dauer' => [$answer(429, ['Retry-After' => '1200']), 1200], '429 ohne Dauer' => [$answer(429), 3600], '503 mit Datum' => [$answer(503, ['Retry-After' => gmdate('D, d M Y H:i:s', $t + 7200) . ' GMT']), 7200],
-            '429 mit zu langer Dauer' => [$answer(429, ['Retry-After' => '9999999']), 86400], '403' => [$answer(403), 86400], '500' => [$answer(500), 3600],
-        ] as $label => [$respond, $pause]) {
+            '429 mit Dauer' => [$answer(429, ['Retry-After' => '1200']), 1200, 'HTTP 429 '], '429 ohne Dauer' => [$answer(429), 3600, 'HTTP 429 '],
+            '503 mit Datum' => [$answer(503, ['Retry-After' => gmdate('D, d M Y H:i:s', $t + 7200) . ' GMT']), 7200, 'HTTP 503 '], '429 mit zu langer Dauer' => [$answer(429, ['Retry-After' => '9999999']), 86400, 'HTTP 429 '],
+            '403' => [$answer(403), 86400, 'HTTP 403 '], '404' => [$answer(404), 86400, 'HTTP 404 '], '500' => [$answer(500), 3600, 'HTTP 500 '], 'Datei 404' => [$onlyFile(404), 86400, 'HTTP 404 '],
+            'Umleitung' => [$answer(302, ['Location' => 'https://example.invalid/']), 86400, 'HTTP 302 '],
+            'nicht erreichbar' => [static fn (RequestInterface $request) => Create::rejectionFor(new ConnectException('Connection refused', $request)), 3600, 'Request failed '],
+        ] as $label => [$respond, $pause, $message]) {
             $reset();
             $status = $run($t);
-            $check(count($requests) === 1 && $status['result'] === 'paused' && $status['pausedUntil'] === $t + $pause && str_starts_with($status['message'], 'HTTP '), "{$label}: Lauf endet, Pause {$pause} s", $status);
+            $check($status['result'] === 'paused' && $status['pausedUntil'] === $t + $pause && str_starts_with($status['message'], $message) && preg_grep('~^https://foreverdb\.net/~', $requests) === $requests, "{$label}: Pause {$pause} s", $status);
         }
-        $status = $run($t + 1800);
-        $check($requests === [] && $status['result'] === 'paused' && $status['message'] === 'HTTP 500 for /realms/forever/quest/203/', 'während der Pause keine Abrufe, Grund bleibt', $status);
         $respond = null;
-        $status = $run($t + 3700);
-        $check($questIDs() === [201, 202, 204, 205, 206, 207, 208, 98325] && $status['result'] === 'ok' && $status['message'] === '', 'danach weiter, die fehlerhafte Quest erst am nächsten Tag', $questIDs());
-        $check($quest(203)['places'] === $parse(203), 'Gespeichertes bleibt');
-        $run($t + 86400 + 1);
-        $check($questIDs() === [203], 'nächster Tag', $questIDs());
+        $status = $run($t + 1800);
+        $check($requests === [] && $status['result'] === 'paused' && str_contains($status['message'], 'Connection refused'), 'während der Pause keine Abrufe, Grund bleibt', $status);
 
-        $reset();
-        $respond = static fn (RequestInterface $request) => Create::rejectionFor(new ConnectException('Connection refused', $request));
-        $status = $run($t);
-        $check($status['result'] === 'paused' && $status['pausedUntil'] === $t + 3600 && count($requests) === 1 && str_contains($status['message'], 'Connection refused'), 'nicht erreichbar', $status);
-        foreach (['fremder Server' => 'https://example.invalid/realms/forever/quest/203-x/', 'andere Quest' => '/realms/forever/quest/2030-x/', 'andere Seite' => '/accounts/login/', 'ohne Ziel' => ''] as $label => $target) {
+        $edit = static fn (string $key, mixed $value) => static function (array $manifest) use ($key, $value): array {
+            foreach ($manifest['data']['files'] as &$file) {
+                if ($file['path'] === 'Data/QuestForever.lua') {
+                    $file[$key] = $value;
+                }
+            }
+
+            return $manifest;
+        };
+        foreach ([
+            'fremde Adresse' => [$edit('url', 'https://example.invalid/QuestForever.lua'), 'Unexpected list of files, missing: QuestForever', 1], 'andere Datei' => [$edit('url', 'downloads/addon-data/../x.lua'), 'Unexpected list', 1],
+            'keine Prüfsumme' => [$edit('sha256', 'abc'), 'Unexpected list', 1], 'falsche Größe' => [$edit('bytes', 1), 'Checksum of QuestForever', 4], 'falsche Prüfsumme' => [$edit('sha256', str_repeat('0', 64)), 'Checksum of QuestForever', 4],
+            'kein Verzeichnis' => [static fn () => 'Just a moment...', 'Unexpected list of files, missing: QuestAtt', 1],
+        ] as $label => [$manifestEdit, $message, $count]) {
             $reset();
-            $respond = $answer(302, ['Location' => $target]);
             $status = $run($t);
-            $check($questIDs() === [203, 201, 202] && count($requests) === 3 && preg_grep('~^https://outof\.games/~', $requests) === $requests && $status['result'] === 'paused', "Umleitung, {$label}: nicht verfolgt, nach drei Fehlern Schluss", $requests);
+            $check($status['result'] === 'paused' && str_starts_with($status['message'], $message) && count($requests) <= $count, "Verzeichnis, {$label}: nichts übernommen", [$status, $requests]);
         }
-        $reset();
-        $respond = static fn (RequestInterface $request) => $answer(302, ['Location' => (string)$request->getUri()])();
-        $run($t);
-        $check(count($requests) === 9, 'Umleitung im Kreis endet', count($requests));
-        $respond = null;
-        $reset();
-        $good = $pages[201];
-        $http2 = new Client(['handler' => HandlerStack::create(static function (RequestInterface $request, array $options) use ($good) {
-            $options['sink']->write(str_repeat(' ', 2 * 1024 * 1024) . $good);
-
-            return Create::promiseFor(new Response(200));
-        })]);
-        try {
-            (new QuestPlaceSource($http2))->load(201, $t);
-            $check(false, 'zu große Antwort');
-        } catch (QuestPlaceException $e) {
-            $check(str_contains($e->getMessage(), 'too large'), 'zu große Antwort', $e->getMessage());
+        $manifestEdit = null;
+        $broken = $tables();
+        $broken['QuestForever']['qfQuests'] = $broken['QuestQuestie']['qqQuests'] = $broken['QuestClassic']['qcQuests'] = [];
+        foreach (['falscher Aufbau' => [['QuestForever' => 'x'] + $files($tables()), 'Table qfQuests not found'], 'fast alles fehlt' => [$files($broken), 'Only 1 quests with places, 8 before'], 'zu groß' => [['QuestAtt' => str_repeat(' ', 8 * 1024 * 1024 + 1)] + $files($tables()), 'Response too large']] as $label => [$served, $message]) {
+            $reset();
+            $status = $run($t);
+            $check($status['result'] === 'paused' && $status['pausedUntil'] === $t + 86400 && str_starts_with($status['message'], $message), "{$label}: Pause bis zum nächsten Tag", $status);
         }
-
-        // eine fehlerhafte Seite hält die übrigen nicht auf
-        $reset();
-        $respond = static function (RequestInterface $request) use ($pages, $page, $npc): mixed {
-            preg_match('~/quest/(\d+)~', (string)$request->getUri(), $m);
-
-            return Create::promiseFor(new Response($m[1] === '202' ? 418 : 404));
-        };
-        $exec("UPDATE wcf1_lootandorder_quest_directory SET places = NULL WHERE questID = 208");
-        $status = $run($t);
-        $check($status['result'] === 'paused' && $quest(201)['places'] === $parse(201), 'unbekannter Fehlerstatus: Pause; 404 löscht nichts', $status);
-        $respond = null;
-
-        // 6) Zeitbudget und Umfang
-        $reset();
-        $slow = static function (int $gap) use (&$seconds): void {
-            $seconds += 8;
-        };
-        $requests = [];
-        QuestPlaceRefresh::run($http, $blizzard, $t, $clock, $slow);
-        $check($questIDs() === [203, 201, 202], 'Zeitbudget 20 s', $questIDs());
-        for ($id = 300; $id < 330; $id++) {
-            $exec("INSERT INTO wcf1_lootandorder_quest_directory (questID, name, lastSeen) VALUES (?, ?, ?)", [$id, "Quest {$id}", $t]);
-            $exec("INSERT INTO wcf1_lootandorder_character_quest (characterID, questID) SELECT characterID, ? FROM wcf1_lootandorder_character", [$id]);
-        }
-        $run($t + 900);
-        $check(count($questIDs()) === QuestPlaceRefresh::BATCH_SIZE, 'höchstens 15 Quests je Lauf', $questIDs());
-
-        // 7) Blizzard fällt aus
-        $reset();
-        $blizzardStatus = 500;
-        $status = $run($t + 1800);
-        $check($status['result'] === 'error' && $status['loaded'] > 0 && $lines(203)['start'] === 'Gorgegut | Riverglades 69,6 / 25,9 | auch: Hamur' && $lines(202)['end'] === 'Jorn Skyseer | Brachland 44,9 / 59,1', 'ohne Zonennamen: Orte trotzdem, bekannte Zonen übersetzt', $status);
-        $blizzardStatus = 200;
-        $check($run($t + 2700)['result'] === 'ok' && $lines(203)['end'] === 'Gorgegut | Flusslande 69,6 / 25,9', 'Zonennamen nachgeholt', $lines(203));
+        $check(array_map($stored, $ids) === $before, 'nach allen Fehlern alles wie zuvor');
+        $served = $files($tables());
+        $status = $run($t + 86400);
+        $check($status['result'] === 'ok' && $status['message'] === '' && $status['pausedUntil'] === 0 && $stored(207) === $expected(207), 'danach weiter', $status);
     }
 } finally {
     WCF::getDB()->rollBackTransaction();
-    foreach ($saved as $field => $value) {
-        $value === null ? $registry->delete('de.pf90.lootandorder.roster', $field) : $registry->set('de.pf90.lootandorder.roster', $field, $value);
-    }
+    $saved === null ? $registry->delete('de.pf90.lootandorder.roster', 'questPlaceRefresh') : $registry->set('de.pf90.lootandorder.roster', 'questPlaceRefresh', $saved);
 }
 
 $completed = true;

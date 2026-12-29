@@ -53,11 +53,11 @@ $quests = [
     // geladene Orte (ab 0.35.0): Gegenstand als Beginn; zweite Person mit langem Namen
     [883, 'Lakota\'mani', 'Brachland', '', ['experience' => 875], [
         'start' => ['kind' => 'item', 'id' => 2849, 'name' => 'Bronze Axe'],
-        'end' => ['kind' => 'npc', 'id' => 3387, 'name' => 'Jorn Skyseer', 'zone' => 'The Barrens', 'point' => [44.9, 59.1]],
+        'end' => ['kind' => 'npc', 'id' => 3387, 'name' => 'Jorn Skyseer', 'map' => 1413, 'point' => [44.9, 59.1]],
     ]],
     [95183, 'Ein Fluss, zwei Ufer', 'Flusslande', '', ['experience' => 1200], [
-        'start' => ['kind' => 'npc', 'id' => 259988, 'name' => 'Gorgegut', 'zone' => 'Riverglades', 'point' => [69.6, 25.9], 'also' => 'Leonid Barthalomew the Revered'],
-        'end' => ['kind' => 'npc', 'id' => 263440, 'name' => 'Hamur', 'zone' => 'Riverglades', 'point' => [67.2, 21.8]],
+        'start' => ['kind' => 'npc', 'id' => 259988, 'name' => 'Gorgegut', 'map' => 2548, 'point' => [69.6, 25.9], 'also' => 'Leonid Barthalomew the Revered'],
+        'end' => ['kind' => 'npc', 'id' => 263440, 'name' => 'Hamur', 'map' => 2548, 'point' => [67.2, 21.7], 'classic' => true],
     ]],
 ];
 for ($i = 1; $i <= 25; $i++) {
@@ -78,8 +78,8 @@ RegistryHandler::getInstance()->set('de.pf90.lootandorder.roster', 'questLinkRef
     'time' => TIME_NOW, 'result' => 'ok', 'message' => '', 'details' => 3, 'icons' => 2, 'dataTime' => TIME_NOW - 600, 'walk' => null,
 ]));
 RegistryHandler::getInstance()->set('de.pf90.lootandorder.roster', 'questPlaceRefresh', json_encode([
-    'time' => TIME_NOW, 'result' => 'paused', 'message' => 'HTTP 429 for /realms/forever/quest/883/', 'loaded' => 2, 'pausedUntil' => TIME_NOW + 3600,
-    'zones' => ['The Barrens' => 'Brachland', 'Riverglades' => 'Flusslande'], 'zonesTime' => TIME_NOW, 'zonesLocale' => 'de_DE',
+    'time' => TIME_NOW, 'result' => 'paused', 'message' => 'HTTP 429 for /downloads/addon-manifest.json', 'pausedUntil' => TIME_NOW + 3600,
+    'version' => '2026-12-29.test', 'hash' => '', 'quests' => 39, 'loaded' => 2,
 ]));
 
 $processor = new HtmlInputProcessor();

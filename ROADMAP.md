@@ -194,11 +194,10 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] 0.34.1 on the test instance 2026-12-29 (approved "Installiere Roster 0.34.1 nach grüner CI auf der Testinstanz"), 23 of 23 quests show the recorded places
   - [x] Accepted 2026-12-29 ("Abgenommen, PR öffnen und bei grüner CI mergen")
   - [x] Released (PR #101, tag `roster-v0.34.1`) and installed on the target site 2026-12-29 (approved "Ja"), 23 of 23 quests with places
-- [ ] Roster 0.35.0: start and turn-in of quests load automatically from the WoW Forever database of Out of Games (owner request 2026-12-29: "Die Ortsangaben sollen automatisch geladen werden", approved "Ja Roster 0.35.0 bauen"), see `docs/quest-places.md`
+- [ ] Roster 0.35.0: start and turn-in of quests load automatically from the openly licensed data files of ForeverDB.net (owner request 2026-12-29: "Die Ortsangaben sollen automatisch geladen werden", source approved "Ja, Roster 0.35.0 auf ForeverDB umstellen und lokal testen"), see `docs/quest-places.md`
   - [x] Built and tested locally 2026-12-29 (`docs/roster-package.md` "Versionshinweise 0.35.0")
-  - [ ] Owner decides on the source: the openly licensed ForeverDB data files are recommended over Out of Games (`docs/quest-places.md` "Vergleich der Quellen")
-  - [ ] Test instance, acceptance
-  - [ ] Only if Out of Games stays the source: permission clarified by the owner before release and target site
+  - [ ] Test instance (check that its server may load the files), acceptance
+  - [ ] Release and target site
 - [ ] Quest map (deferred by the owner 2026-12-29, "Das Artefakt für später speichern"): `docs/quest-map-plan.md`
 
 - [x] Style 1.1.5: slideshow button always 12 px below the text up to 768 px (owner feedback 2026-12-27 with two iPhone screenshots)

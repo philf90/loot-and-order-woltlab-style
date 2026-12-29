@@ -49,6 +49,8 @@ define(["require", "exports", "WoltLabSuite/Core/Component/Dialog"], (require, e
 			popover.className = "lootAndOrderArmoryTooltip__popover";
 			popover.setAttribute("aria-hidden", "true");
 			popover.setAttribute("popover", "manual");
+			// Links darin (ab 0.35.0) öffnet der Dialog
+			popover.inert = true;
 			document.body.append(popover);
 		}
 		current = button;

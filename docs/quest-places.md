@@ -2,44 +2,56 @@
 
 Stand: **2026-12-29**, Roster 0.35.0. Blizzards Schnittstelle nennt keine Questgeber und keine Orte (`docs/blizzard-api-forever.md` §16). Der Quest-Tooltip nimmt sie deshalb aus zwei Quellen:
 
-1. **Selbsttätig (ab 0.35.0):** `QuestPlaceRefresh` lädt Beginn und Abgabe jeder Quest, die in einem Beitrag steht oder die ein Charakter offen hat, aus der WoW-Forever-Datenbank von Out of Games.
+1. **Selbsttätig (ab 0.35.0):** `QuestPlaceRefresh` lädt einmal am Tag Beginn und Abgabe **aller** Quests aus Blizzards Verzeichnis aus den Datendateien von ForeverDB.net. Eine neu verlinkte oder neu
+   angenommene Quest hat ihre Orte damit sofort, sofern ForeverDB sie kennt.
 2. **Von Hand (0.34.0, 0.34.1):** 47 Quests in `QuestPlaces`, unten mit Quellen. Sie haben Vorrang, weil sie mit mehreren Quellen verglichen sind und umherlaufende Personen kennzeichnen. Die Liste muss für neue
    Quests nicht mehr wachsen, sie dient nur noch Berichtigungen.
 
-**Keiner der Punkte ist im Spiel geprüft.** Was keine Quelle nennt, fehlt im Tooltip.
+**Keiner der Punkte ist von uns im Spiel geprüft.** Was keine Quelle nennt, fehlt im Tooltip.
 
 ## Selbsttätiger Abruf
 
 | | |
 |---|---|
-| Quelle | `https://outof.games/realms/forever/quest/<Nummer>/`, Liste „Quick facts“, Zeilen „Starts at“ und „Ends at“ |
-| Übertragen | nur die Nummer der Quest, vom Server; keine Daten von Besuchern oder Mitgliedern |
-| Umfang | alle 15 Minuten höchstens 15 Quests, nacheinander mit 1 s Pause und höchstens 20 s; je Quest zwei Anfragen (Umleitung auf die Adresse mit Namen) |
-| Auffrischen | vollständige Angaben nach 30 Tagen, unvollständige nach 7 Tagen |
-| Fehler | HTTP 429/503: Pause nach `Retry-After`, sonst 1 Stunde; 401/403/451: 1 Tag; drei unlesbare Seiten in Folge: 1 Tag. Gespeicherte Orte bleiben immer stehen, der Grund steht in der ACP-Übersicht |
+| Quelle | `https://foreverdb.net/downloads/addon-manifest.json` und daraus `QuestForever`, `QuestQuestie`, `QuestClassic`, `QuestAtt` (zusammen 2 090 018 Byte am 2026-12-29) |
+| Übertragen | nichts über Quests, Mitglieder oder Besucher; der Server der Website lädt nur diese fünf Adressen |
+| Takt | einmal am Tag das Verzeichnis der Dateien (15 KB), die vier Dateien nur bei neuem Stand; außerdem, sobald Blizzards Verzeichnis eine Quest mehr oder weniger hat |
+| Prüfung | nur Adressen dieses Pfads, keine Umleitung, Größe und SHA-256 je Datei, UTF-8, Aufbau jeder Zeile; höchstens 1 % unlesbare Zeilen je Tabelle; mindestens halb so viele Quests mit Ort wie zuvor |
+| Fehler | HTTP 408, 429, 5xx: Pause nach `Retry-After`, sonst 1 Stunde; nicht erreichbar oder falsche Prüfsumme: 1 Stunde; alles andere: 1 Tag. Gespeicherte Orte bleiben immer stehen, der Grund steht in der ACP-Übersicht |
+| Rangfolge | wie im Addon: von Spielern in Forever gesehen, Karte des Forever-Clients, QuestieDB, Classic (CMaNGOS), All The Things |
+| Classic | Ist eine Person oder ein Ort nur für Classic belegt, steht „Stand Classic, für Forever nicht bestätigt“ dabei |
+| Mehrere Orte | bis 3 % der Karte auseinander gelten als ein Ort; sonst „an mehreren Stellen“ oder „in mehreren Gebieten“. Weitere Personen stehen unter „auch: …“ (höchstens drei) |
+| Unbrauchbar | Punkte auf der Karte eines ganzen Kontinents (1414, 1415) und auf Karten, die `QuestPlaces::ZONES` nicht kennt |
+| Namen | Zonen aus `QuestPlaces::ZONES`, startende Gegenstände aus dem Verzeichnis der Gegenstände; Personen und Objekte englisch, soweit sie nicht unten stehen (Blizzard hat für Forever keine Namen von Personen, HTTP 404) |
 | Abschalten | ACP → Einstellung „Beginn und Abgabe der Quests laden“; dann keine Abrufe mehr, und der Tooltip zeigt nur noch die 47 Quests von Hand |
-| Namen | Zonen in der Sprache des Forums aus Blizzards Gebietsliste, startende Gegenstände aus dem Verzeichnis der Gegenstände; Personen und Objekte englisch, soweit sie nicht unten stehen (Blizzard hat für Forever keine Namen von Personen, HTTP 404) |
-| Kennzeichnung | „Orte: Out of Games“ im Tooltip |
 
-**Geprüft am 2026-12-29:** Zwei Stichproben aus Blizzards Verzeichnis. 60 Quests: 3 davon unbenutzte Platzhalter, 51 mit Beginn und Abgabe. 90 weitere über den fertigen Code: 70 mit beidem, 1 nur mit der Abgabe,
-19 ohne Angabe, kein Lesefehler. Zusammen haben 121 von 147 Quests beides (82 %).
+**Lizenz:** Das Addon steht unter GPL-3.0 mit einer Zusatzbedingung (§ 7 b): Wer Daten daraus zeigt, auch auf einer Website, nennt „Data from ForeverDB.net“ mit Link. Deshalb steht unter jedem Tooltip mit geladenen
+Orten „Ortsdaten von ForeverDB.net“ mit Link (bedienbar im Dialog, den Tippen, Klick und Tastatur öffnen) und dasselbe in der ACP-Übersicht. Die Daten liegen nur in der Datenbank der Website, weder in diesem Repo noch im
+Paket; `scripts/build-roster.sh` bricht ab, wenn eine Lua-Datei hineingerät. Die Auswertung ist selbst geschrieben und enthält keinen Code des Addons. Das ist unsere Lesart der Lizenz, keine Rechtsberatung.
 
-**Bedingungen:** `robots.txt` sperrt die Questseiten nicht. Die Nutzungsbedingungen verbieten automatische Abrufe nicht ausdrücklich, erklären die Inhalte aber zum Eigentum des Betreibers. Dem Inhaber wurde deshalb
-geraten, vor dem Einsatz auf der Zielseite um Erlaubnis zu fragen. **Ob gefragt wurde, ist offen.**
+**Abdeckung am 2026-12-29** (Datenstand `2026-12-29.b313eee4`):
 
-**Grenzen:** eine einzige Quelle ohne Gegenprobe; ob eine Person umherläuft, nennt sie nicht; ändert sich der Aufbau der Seite, kommen bis zu einer neuen Version keine weiteren Orte.
+| Quests | mit Beginn und Abgabe |
+|---|---|
+| 99 offene der Charaktere (Stichprobe vom 2026-12-29) | 99, davon keine nur mit Classic-Angaben |
+| 126 mit denen der Guides | 125; es fehlt die Abgabe von 97252 |
+| 7 024 aus Blizzards Verzeichnis (mit Platzhaltern) | 5 367, dazu 121 mit nur einer Angabe |
+
+**Grenzen:** ob eine Person umherläuft, nennen die Dateien nicht; Punkte „von Spielern gesehen“ sind der Standort des Spielers, also bis etwa 1 % neben der Person; bei Orten im Dungeon fehlt der Name des Dungeons;
+neue Zonen brauchen eine neue Version. Ändert sich der Aufbau der Dateien, bleiben die Orte bis zu einer neuen Version auf dem alten Stand. ForeverDB warnt, dass seine Bot-Prüfung Hoster sperren kann;
+**ob die Server der Test- und Zielseite die Dateien laden dürfen, ist noch nicht geprüft.** Ausweg wäre die bezahlte Schnittstelle.
 
 **Liste berichtigen:** Klasse und die Tabellen unten anpassen, Version erhöhen. `tests/roster/quest-places-test.php` prüft die Liste, `tests/roster/quest-place-refresh-test.php` den Abruf.
 
 ## Vergleich der Quellen (2026-12-29)
 
 Frage des Inhabers: „Ist der Abruf bei Out of Games generell die beste und optimalste Möglichkeit … Welche automatischen Alternativen stehen zur Verfügung?“ Vor dem Bau war das nicht vollständig verglichen.
-Ergebnis: **Der frei lizenzierte Datenbestand von ForeverDB ist die bessere Quelle. Empfohlen ist, 0.35.0 darauf umzustellen; die Entscheidung des Inhabers steht aus.**
+Ergebnis: Der frei lizenzierte Datenbestand von ForeverDB ist die bessere Quelle. Der Inhaber hat am selben Tag entschieden: „Ja, Roster 0.35.0 auf ForeverDB umstellen und lokal testen“.
 
 | Weg | Befund | Bewertung |
 |---|---|---|
-| ForeverDB, Datendateien des Addons (`foreverdb.net/downloads/addon-manifest.json`) | GPL-3.0 mit Namensnennung; `LICENSE.txt` nennt Websites ausdrücklich, `robots.txt` verweist auf die Dateien. Vier Questdateien, zusammen 2 090 018 Byte, mit SHA-256; Datenstand vom Prüftag. Vereint Beobachtungen aus Forever, QuestieDB, All The Things und CMaNGOS und kennzeichnet sie | empfohlen |
-| Out of Games, einzelne Questseiten | keine Lizenz, Erlaubnis offen, HTML-Seiten, zwei Anfragen je Quest | so gebaut, nur zweite Wahl |
+| ForeverDB, Datendateien des Addons (`foreverdb.net/downloads/addon-manifest.json`) | GPL-3.0 mit Namensnennung; `LICENSE.txt` nennt Websites ausdrücklich, `robots.txt` verweist auf die Dateien. Vier Questdateien, zusammen 2 090 018 Byte, mit SHA-256; Datenstand vom Prüftag. Vereint Beobachtungen aus Forever, QuestieDB, All The Things und CMaNGOS und kennzeichnet sie | **gewählt** |
+| Out of Games, einzelne Questseiten | keine Lizenz, Erlaubnis offen, HTML-Seiten, zwei Anfragen je Quest | zuerst gebaut (Commit `76b37e0`), dann ersetzt |
 | ForeverDB, bezahlte Schnittstelle | ab 5,99 US-Dollar im Monat, 10 000 Anfragen am Tag, JSON, dokumentiert | Ausweg, falls der Server die Dateien nicht laden darf |
 | QuestieDB, All The Things, CMaNGOS unmittelbar | GPL-3.0, MIT, GPL-3.0; bei ForeverDB schon zusammengeführt. CMaNGOS enthält nur Classic. Nicht selbst gelesen, Angaben aus `NOTICE.txt` von ForeverDB | kein Vorteil |
 | Eigenes Addon der Gilde | technisch möglich, ForeverDB zeichnet so auf. Mitglieder müssten es installieren und Dateien hochladen; kennt nur, was die Gilde selbst gespielt hat | hoher Aufwand, lückenhaft |
@@ -55,9 +67,6 @@ Gemessen mit Datenstand `2026-12-29.b313eee4`:
 - **47 Quests von Hand:** ForeverDB nennt zu 45 beides (es fehlen der Beginn von 80001 und die Abgabe von 96266).
 - **Offene Punkte aus dem Spiel:** 98325 beginnt bei Goretooth (48 Spieler); Aschenschwinge steht bei 56,7 / 87,6 statt 55,0 / 84,0; 97252 beginnt laut All The Things bei Thera Duskwhisper, die Abgabe fehlt.
 
-Offen: Ob die Server der beiden Seiten die Dateien laden dürfen (ForeverDB warnt, dass seine Bot-Prüfung Hoster sperren kann). Zu beachten: Manche Punkte liegen auf der Karte des ganzen Kontinents (1414, 1415) und
-sind als Ortsangabe unbrauchbar. Die Daten selbst gehören nicht in dieses Repo.
-
 ## Personen der Guides
 
 | Name im Tooltip (englisch) | Ort | Quelle | Abweichung |
@@ -66,7 +75,7 @@ sind als Ortsangabe unbrauchbar. Die Daten selbst gehören nicht in dieses Repo.
 | Thrall | Orgrimmar 32,0 / 37,8 | Method, Warcraft Tavern | – |
 | Rexxar | Desolace, läuft umher | Questtext von 6567 | – |
 | Myranda die Vettel (Myranda the Hag) | Westliche Pestländer 50,8 / 77,8 | Method, Warcraft Tavern | – |
-| Aschenschwinge (Emberstrife) | Marschen von Dustwallow 55,0 / 84,0 | Method | Warcraft Tavern: 56,2 / 86,4 |
+| Aschenschwinge (Emberstrife) | Marschen von Dustwallow 56,7 / 87,6 (ab 0.35.0) | ForeverDB, von 29 Spielern gesehen (Quest 6582) | Warcraft Tavern: 56,2 / 86,4; Method und bis 0.34.1: 55,0 / 84,0 |
 | Thera Duskwhisper | Winterspring 52,9 / 40,4 | Method (52,89 / 40,38), wow.gg | – |
 
 ## Quests der Guides
@@ -93,12 +102,12 @@ sind als Ortsangabe unbrauchbar. Die Daten selbst gehören nicht in dieses Repo.
 | 6601 | Aschenschwinge | Rexxar |
 | 6602 | Rexxar | Rexxar |
 | 96266 | Thera Duskwhisper | Thera Duskwhisper |
-| 97252 | **nicht angezeigt**, nicht belegt | **nicht angezeigt**, nicht belegt |
+| 97252 | nicht in der Liste; ab 0.35.0 lädt der Abruf Thera Duskwhisper, Winterspring 52,9 / 40,4 | **nicht angezeigt**, nicht belegt |
 
 - **Schlafsack (79007 bis 80001):** Orte aus den Quellen des Guides, Method und Warcraft Tavern.
 - **98325:** Method beschreibt eine Hinführquest, die zu Goretooth schickt; games.gg lässt sie bei ihm annehmen. Bis 0.34.1 stand im Tooltip deshalb nur die Abgabe; ab 0.35.0 zeigt er Goretooth auch als Beginn, mit dem Hinweis auf die Quelle. Im Spiel zu prüfen.
 - **96266:** wow.gg nennt die Quest „from Thera Duskwhisper“, Method nennt sie als Abgabe.
-- **97252:** Keine der gelesenen Seiten (wow.gg, Method, skycoach.gg) beschreibt diese Quest.
+- **97252:** Keine der gelesenen Seiten (wow.gg, Method, skycoach.gg) beschreibt diese Quest. Ab 0.35.0 zeigt der Tooltip Thera Duskwhisper als Beginn (All The Things, über ForeverDB), die Abgabe fehlt.
 
 ## Quest-Gefährten (0.34.1)
 
@@ -133,12 +142,13 @@ können dieselbe Datengrundlage haben; Übereinstimmung ist deshalb kein Beweis.
 
 Bei Abgaben in einem Dungeon steht nur dessen Name, ohne Koordinaten. Gleichnamige Quests (3446, 3447, 1446 gibt es ein zweites Mal als Schlachtzug, 846 als Teil 2 und 3) sind über Text und Belohnung zugeordnet.
 
-**Abweichungen dieser Datenbank bei den Quests der Guides**, dort noch nicht übernommen: Aschenschwinge 56,7 / 87,7 (Tooltip 55,0 / 84,0), Goretooth auch als Beginn von 98325, Rexxar 55,3 / 68,5, die Kuriertasche
-im Arathihochland 22,5 / 24,1 (Tooltip: Vorgebirge von Hillsbrad 87,3 / 49,6). Die übrigen weichen höchstens 0,7 ab. Zu 97252 nennt auch sie keinen Ort.
+**In 0.35.0 berichtigt**, weil Out of Games und ForeverDB dasselbe nennen: Aschenschwinge 56,7 / 87,7 bzw. 87,6 (vorher 55,0 / 84,0).
+**Nicht geändert:** die Kuriertasche. Beide Datenbanken nennen sie auf der Karte des Arathihochlands (22,5 / 24,1 bzw. 24,2), der Schlafsack-Guide ausdrücklich auf der des Vorgebirges (87,3 / 49,6). Sie hängt am
+Thoradinswall an der Zonengrenze; umgerechnet liegen beide Punkte rund 75 Yards auseinander. Rexxar nennen sie an verschiedenen Orten (55,3 / 68,5 und 49,0 / 75,8), er läuft umher.
 
 ## Namen
 
 - **Zonen** wie in Blizzards Verzeichnis der Quests, weil derselbe Tooltip darüber das Gebiet nennt: „Vorgebirge von Hillsbrad“, „Marschen von Dustwallow“, „Winterspring“. Die Guides schreiben Vorgebirge des
-  Hügellands, Düstermarschen und Winterquell. Welche Namen die Karte im Spiel zeigt, ist nicht geprüft.
+  Hügellands, Düstermarschen und Winterquell. Die Karte des Forever-Clients (1.60.1.71619, Tabelle `UiMap`, deutsch) zeigt dieselben Namen wie der Tooltip, außer „Das Brachland“, „Stormwind“ und „Insel Zephras“.
 - **Personen** wie in Blizzards deutschen Questtexten (4903, 6568, 6570). Für Thera Duskwhisper gibt es dort keine deutsche Form. Für 0.34.1 aus Titeln und Texten: Maur Grimmtotem (5722), Vorfahrengeist (773), Meister Gadrin (2935), Apothekerin Zamah (853), Verbannter der Atal'ai (1429), Ritter der Trauer (93030). Seer Wiserunner und Doctor Martin Felben kommen dort nicht vor und bleiben englisch.
 - **Gegenstände in der Welt:** deutsche Namen aus deutschsprachigen Guides, im Spiel nicht geprüft; „Erloschene Feuerstelle“ aus dem Questtext von 80001; „Altar von Hakkar“ aus einem deutschen Guide (conquestcapped.com), für „Idol of Hakkar“ keine deutsche Form gefunden.

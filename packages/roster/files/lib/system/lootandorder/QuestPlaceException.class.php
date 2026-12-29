@@ -3,8 +3,8 @@
 namespace wcf\system\lootandorder;
 
 /**
- * Fehler beim Abruf eines Orts (QuestPlaceSource, ab Roster 0.35.0). `pausedUntil` ist gesetzt, wenn er die ganze Seite betrifft und nicht
- * nur diese Quest.
+ * Fehler beim Laden der Orte (QuestPlaceSource, QuestPlaceData, ab Roster 0.35.0). `pausedUntil` nennt den nächsten Versuch, wenn er vor
+ * dem nächsten Tag sinnvoll ist oder die Seite ihn vorgibt.
  *
  * @license MIT
  */

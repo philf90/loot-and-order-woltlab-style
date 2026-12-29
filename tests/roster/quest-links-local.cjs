@@ -32,6 +32,8 @@ const POPOVER = '.lootAndOrderArmoryTooltip__popover';
 const PICKER = '.lootAndOrderItemPicker';
 const RESULT = `${PICKER}__item`;
 const DIALOG = 'dialog[open]';
+/** Quest mit den längsten geladenen Orten (seed-quests.php) */
+const LOADED = 'Ein Fluss, zwei Ufer';
 const LONG = 'Der "lange" Weg & zurück';
 const PLACES = {
   'Eitriggs Weisheit': 'Quest · Orgrimmar Beginn Kriegsherr Goretooth Ödland 5,8 / 47,6 Abgabe Thrall Orgrimmar 32,0 / 37,8 „Fragt den Weisen.“ 550 Erfahrung',
@@ -39,8 +41,8 @@ const PLACES = {
   Trittsteine: 'Quest · Brachland Beginn Festgenagelte Planke Westfall 37,1 / 50,1 (Horde) Brachland 46,1 / 74,3 (Allianz) Abgabe Taschenmüll Steinkrallengebirge 40,6 / 52,4 1.950 Erfahrung',
   'In die Tiefen': 'Dungeon-Quest · Versunkener Tempel Beginn Marvon Rivetseeker Tanaris 52,7 / 45,9 Abgabe Altar von Hakkar Versunkener Tempel Text und Belohnungen sind noch nicht geladen.',
   // geladen (ab 0.35.0): Name des Gegenstands und Zone in der Sprache des Forums, Quelle genannt
-  "Lakota'mani": 'Quest · Brachland Beginn Bronzene Axt startet die Quest Abgabe Jorn Skyseer Brachland 44,9 / 59,1 Orte: Out of Games 875 Erfahrung',
-  'Ein Fluss, zwei Ufer': 'Quest · Flusslande Beginn Gorgegut Flusslande 69,6 / 25,9 auch: Leonid Barthalomew the Revered Abgabe Hamur Flusslande 67,2 / 21,8 Orte: Out of Games 1.200 Erfahrung',
+  "Lakota'mani": 'Quest · Brachland Beginn Bronzene Axt startet die Quest Abgabe Jorn Skyseer Brachland 44,9 / 59,1 Ortsdaten von ForeverDB.net 875 Erfahrung',
+  'Ein Fluss, zwei Ufer': 'Quest · Flusslande Beginn Gorgegut Flusslande 69,6 / 25,9 auch: Leonid Barthalomew the Revered Abgabe Hamur Flusslande 67,2 / 21,7 Stand Classic, für Forever nicht bestätigt Ortsdaten von ForeverDB.net 1.200 Erfahrung',
 };
 const TOOLTIP = `${LONG} Quest · Steinkrallengebirge „Gut, dass Ihr da seid, <Name>! Ein <Klasse> vom Volk der <Volk> kommt mir <räuspert sich> gerade recht. Folgt dem Pfad nach Norden, bis Ihr an …“ `
   + 'Ihr erhaltet Goldbarren Trank ohne Eintrag Zur Wahl Kupferner "Schlägel" & Co. Bronzene Axt Kupferhelm der alten Welt '
@@ -149,15 +151,31 @@ const TOOLTIP = `${LONG} Quest · Steinkrallengebirge „Gut, dass Ihr da seid, 
         await view.keyboard.press('Escape');
         await view.waitForSelector(DIALOG, { state: 'detached' });
       }
-      const placesQuest = view.locator(QUEST, { hasText: 'Trittsteine' });
-      await placesQuest[width <= 768 ? 'tap' : 'hover']();
-      await view.waitForSelector(`${target} .lootAndOrderQuestTooltip__places`);
-      check(`${label}: Orte vollständig`, (await flat(view.locator(target))).endsWith(PLACES.Trittsteine), await flat(view.locator(target)));
-      check(`${label}: Orte laufen nicht über`, await view.locator(`${target} .lootAndOrderQuestTooltip__places`).evaluate((e) => [e, ...e.querySelectorAll('*')].every((n) => n.scrollWidth <= n.clientWidth || getComputedStyle(n).display === 'inline')));
-      await contrast(view, `${label}: Orte`, target);
-      await axe(view, `${label}: Orte`, target);
-      await view.waitForTimeout(300);
-      await shot(view, `quest-orte-${style === 'Core' ? 'core' : 'lo'}-${width}`);
+      for (const [i, name] of ['Trittsteine', LOADED].entries()) {
+        const placesQuest = view.locator(QUEST, { hasText: name });
+        await placesQuest[width <= 768 ? 'tap' : 'hover']();
+        await view.waitForFunction(([s, n]) => document.querySelector(`${s} .lootAndOrderArmoryTooltip__name`)?.textContent === n, [target, name]);
+        check(`${label}, ${name}: Orte vollständig`, (await flat(view.locator(target))).endsWith(PLACES[name]), await flat(view.locator(target)));
+        check(`${label}, ${name}: Orte laufen nicht über`, await view.locator(`${target} .lootAndOrderQuestTooltip__places`).evaluate((e) => [e, ...e.querySelectorAll('*')].every((n) => n.scrollWidth <= n.clientWidth || getComputedStyle(n).display === 'inline')));
+        await contrast(view, `${label}, ${name}: Orte`, target);
+        await axe(view, `${label}, ${name}: Orte`, target);
+        await view.waitForTimeout(300);
+        await shot(view, `quest-orte${i || ''}-${style === 'Core' ? 'core' : 'lo'}-${width}`);
+        // Den Link der Quelle (Lizenz) erreicht nur der Dialog; die Einblendung ist für Maus und Tastatur nicht bedienbar
+        if (name === LOADED) {
+          const source = view.locator(`${target} .lootAndOrderQuestTooltip__source a`);
+          check(`${label}: Quelle verlinkt`, await source.getAttribute('href') === 'https://foreverdb.net' && await source.evaluate((e) => {
+            e.focus();
+            return document.activeElement === e;
+          }) === (width <= 768));
+        }
+        if (width <= 768) {
+          await view.keyboard.press('Escape');
+          await view.waitForSelector(DIALOG, { state: 'detached' });
+        } else {
+          await view.mouse.move(5, 5);
+        }
+      }
       await view.context().close();
     }));
   }
@@ -344,7 +362,7 @@ const TOOLTIP = `${LONG} Quest · Steinkrallengebirge „Gut, dass Ihr da seid, 
   // verlinkt: 801, 5728, 811, 814, 815, 4941, 6567, 79192, 3446, 883, 95183; dazu offen: 870
   check('ACP-Übersicht', /erfolgreich/.test(overview) && /39 Quests aus WoW Forever\. Stand:/.test(overview) && /11 in Beiträgen, mit den offenen der Charaktere 12, davon 9 mit Text und Belohnungen/.test(overview), overview);
   // in der Liste: 4941, 6567, 79192, 3446, 870; geladen: 883, 95183. Die Zeitpunkte stehen nicht im auslesbaren Text
-  check('ACP-Übersicht: Orte', /Beginn und Abgabe bei 7 von 12 Quests in Beiträgen und bei Charakteren bekannt Letzter Abruf: – pausiert bis \(HTTP 429 for \/realms\/forever\/quest\/883\/\) Quelle: WoW-Forever-Datenbank von Out of Games/.test(overview), overview);
+  check('ACP-Übersicht: Orte', /Beginn und Abgabe bei 7 von 12 Quests in Beiträgen und bei Charakteren bekannt Letzter Abruf: – pausiert bis \(HTTP 429 for \/downloads\/addon-manifest\.json\) Datenstand 2026-12-29\.test, Orte zu 2 von 39 Quests des Verzeichnisses\. Quelle: ForeverDB\.net \(GPL-3\.0\)/.test(overview), overview);
   if (SHOTS) await section.screenshot({ path: `${SHOTS}/quest-acp-uebersicht.png` });
 
   // 9) Leeres Verzeichnis nach der Installation

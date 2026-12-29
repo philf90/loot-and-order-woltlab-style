@@ -335,41 +335,6 @@ final class BlizzardApiClient
     }
 
     /**
-     * Gebiete der Quests aus WoW Forever: englischer Name => Name in der angegebenen Sprache (ab 0.35.0).
-     *
-     * @return non-empty-array<string, string>
-     */
-    public function getQuestAreaNames(string $locale): array
-    {
-        $token = $this->getAppToken();
-        $names = [];
-        foreach (
-            $this->requestMany(\array_map(
-                fn (string $locale) => $this->buildGet('/data/wow/quest/area/index', self::getForeverNamespace(), $token, $locale),
-                ['english' => 'en_US', 'local' => $locale]
-            )) as $key => $response
-        ) {
-            foreach (\is_array($response['areas'] ?? null) ? $response['areas'] : [] as $area) {
-                if (\is_int($area['id'] ?? null) && \is_string($area['name'] ?? null) && $area['name'] !== '') {
-                    $names[$key][$area['id']] = $area['name'];
-                }
-            }
-        }
-
-        $result = [];
-        foreach ($names['english'] ?? [] as $id => $name) {
-            if (isset($names['local'][$id])) {
-                $result[$name] ??= $names['local'][$id];
-            }
-        }
-        if ($result === []) {
-            throw new BlizzardApiException("Quest index 'area' has no names");
-        }
-
-        return $result;
-    }
-
-    /**
      * Medien mehrerer Items gleichzeitig (`/data/wow/media/item/{id}`, statischer Namespace); null je Item bei 404.
      *
      * @param list<int> $mediaIDs

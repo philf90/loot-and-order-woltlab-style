@@ -779,12 +779,8 @@ return [
                 ->defaultValue(0),
             NotNullInt10DatabaseTableColumn::create('lastAttempt')
                 ->defaultValue(0),
-            // ab 0.35.0: QuestPlaceSource::parse() als JSON; NULL = (noch) nicht bekannt. Zeitpunkte wie oben
+            // ab 0.35.0: QuestPlaceData::get() als JSON; NULL = nicht bekannt
             MediumtextDatabaseTableColumn::create('places'),
-            NotNullInt10DatabaseTableColumn::create('lastPlaceFetch')
-                ->defaultValue(0),
-            NotNullInt10DatabaseTableColumn::create('lastPlaceAttempt')
-                ->defaultValue(0),
         ])
         ->indices([
             DatabaseTablePrimaryIndex::create()

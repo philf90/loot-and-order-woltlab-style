@@ -22,7 +22,7 @@
 				</div>
 			{/foreach}
 		</dl>
-		{if $linkedQuest|method_exists:'getPlaceSource' && $linkedQuest->getPlaceSource() !== ''}
+		{if $linkedQuest|method_exists:'getPlaceSource' && $linkedQuest->getPlaceSource() !== null}
 			<p class="lootAndOrderQuestTooltip__source">{lang placeSource=$linkedQuest->getPlaceSource()}wcf.lootandorder.quest.place.source{/lang}</p>
 		{/if}
 	{/if}

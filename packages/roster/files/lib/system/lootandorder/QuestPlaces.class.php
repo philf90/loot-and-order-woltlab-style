@@ -8,42 +8,78 @@ namespace wcf\system\lootandorder;
  * Ab 0.35.0 lädt QuestPlaceRefresh die Orte von selbst. Die Liste hier enthält 47 Quests, deren Angaben mit mehreren Quellen verglichen
  * sind (docs/quest-places.md); sie hat Vorrang. Sie muss für neue Quests nicht mehr wachsen und dient nur noch Berichtigungen.
  *
- * Namen je [deutsch, englisch]: Zonen wie im Verzeichnis der Quests von Blizzard, Personen wie in Blizzards Questtexten, sonst der
- * englische Name.
+ * Personen je [deutsch, englisch] wie in Blizzards Questtexten, sonst der englische Name.
  *
- * @phpstan-import-type LoadedPlace from QuestPlaceSource
- * @phpstan-type Place array{name: string, spots: list<array{zone: string, point: ?array{float, float}, faction: ''|'horde'|'alliance', inside?: true}>, loaded?: LoadedPlace, also?: string}
+ * @phpstan-import-type LoadedPlace from QuestPlaceData
+ * @phpstan-type Place array{name: string, spots: list<array{zone: string, point: ?array{float, float}, faction: ''|'horde'|'alliance', inside?: true, several?: true}>, loaded?: LoadedPlace, classic?: true}
  *
  * @license MIT
  */
 final class QuestPlaces
 {
+    /**
+     * Zone => Nummer der Karte im Spiel, deutscher und englischer Name. Nummern aus der Tabelle UiMap des Forever-Clients (1.60.1.71619),
+     * Namen aus Blizzards Verzeichnis der Gebiete, wie sie auch neben der Quest stehen.
+     */
     private const ZONES = [
-        'ashenvale' => ['Ashenvale', 'Ashenvale'],
-        'badlands' => ['Ödland', 'Badlands'],
-        'barrens' => ['Brachland', 'The Barrens'],
-        'desolace' => ['Desolace', 'Desolace'],
-        'durotar' => ['Durotar', 'Durotar'],
-        'dustwallow' => ['Marschen von Dustwallow', 'Dustwallow Marsh'],
-        'hillsbrad' => ['Vorgebirge von Hillsbrad', 'Hillsbrad Foothills'],
-        'hinterlands' => ['Hinterland', 'The Hinterlands'],
-        'lochModan' => ['Loch Modan', 'Loch Modan'],
-        'mulgore' => ['Mulgore', 'Mulgore'],
-        'orgrimmar' => ['Orgrimmar', 'Orgrimmar'],
-        'plaguelands' => ['Westliche Pestländer', 'Western Plaguelands'],
-        'ragefire' => ['Ragefireabgrund', 'Ragefire Chasm'],
-        'stonetalon' => ['Steinkrallengebirge', 'Stonetalon Mountains'],
-        'sunkenTemple' => ['Versunkener Tempel', 'Sunken Temple'],
-        'tanaris' => ['Tanaris', 'Tanaris'],
-        'thunderBluff' => ['Thunder Bluff', 'Thunder Bluff'],
-        'tirisfal' => ['Tirisfal', 'Tirisfal Glades'],
-        'undercity' => ['Undercity', 'Undercity'],
-        'westfall' => ['Westfall', 'Westfall'],
-        'winterspring' => ['Winterspring', 'Winterspring'],
+        'durotar' => [1411, 'Durotar', 'Durotar'],
+        'mulgore' => [1412, 'Mulgore', 'Mulgore'],
+        'barrens' => [1413, 'Brachland', 'The Barrens'],
+        'alteracMountains' => [1416, 'Alteracgebirge', 'Alterac Mountains'],
+        'arathiHighlands' => [1417, 'Arathihochland', 'Arathi Highlands'],
+        'badlands' => [1418, 'Ödland', 'Badlands'],
+        'blastedLands' => [1419, 'Verwüstete Lande', 'Blasted Lands'],
+        'tirisfalGlades' => [1420, 'Tirisfal', 'Tirisfal Glades'],
+        'silverpineForest' => [1421, 'Silberwald', 'Silverpine Forest'],
+        'westernPlaguelands' => [1422, 'Westliche Pestländer', 'Western Plaguelands'],
+        'easternPlaguelands' => [1423, 'Östliche Pestländer', 'Eastern Plaguelands'],
+        'hillsbradFoothills' => [1424, 'Vorgebirge von Hillsbrad', 'Hillsbrad Foothills'],
+        'hinterlands' => [1425, 'Hinterland', 'The Hinterlands'],
+        'dunMorogh' => [1426, 'Dun Morogh', 'Dun Morogh'],
+        'searingGorge' => [1427, 'Sengende Schlucht', 'Searing Gorge'],
+        'burningSteppes' => [1428, 'Brennende Steppe', 'Burning Steppes'],
+        'elwynnForest' => [1429, 'Wald von Elwynn', 'Elwynn Forest'],
+        'deadwindPass' => [1430, 'Gebirgspass der Totenwinde', 'Deadwind Pass'],
+        'duskwood' => [1431, 'Dämmerwald', 'Duskwood'],
+        'lochModan' => [1432, 'Loch Modan', 'Loch Modan'],
+        'redridgeMountains' => [1433, 'Rotkammgebirge', 'Redridge Mountains'],
+        'stranglethornVale' => [1434, 'Schlingendorntal', 'Stranglethorn Vale'],
+        'swampOfSorrows' => [1435, 'Sümpfe des Elends', 'Swamp of Sorrows'],
+        'westfall' => [1436, 'Westfall', 'Westfall'],
+        'wetlands' => [1437, 'Sumpfland', 'Wetlands'],
+        'teldrassil' => [1438, 'Teldrassil', 'Teldrassil'],
+        'darkshore' => [1439, 'Dunkelküste', 'Darkshore'],
+        'ashenvale' => [1440, 'Ashenvale', 'Ashenvale'],
+        'thousandNeedles' => [1441, 'Tausend Nadeln', 'Thousand Needles'],
+        'stonetalonMountains' => [1442, 'Steinkrallengebirge', 'Stonetalon Mountains'],
+        'desolace' => [1443, 'Desolace', 'Desolace'],
+        'feralas' => [1444, 'Feralas', 'Feralas'],
+        'dustwallowMarsh' => [1445, 'Marschen von Dustwallow', 'Dustwallow Marsh'],
+        'tanaris' => [1446, 'Tanaris', 'Tanaris'],
+        'azshara' => [1447, 'Azshara', 'Azshara'],
+        'felwood' => [1448, 'Teufelswald', 'Felwood'],
+        'ungoroCrater' => [1449, 'Un\'Goro-Krater', 'Un\'Goro Crater'],
+        'moonglade' => [1450, 'Moonglade', 'Moonglade'],
+        'silithus' => [1451, 'Silithus', 'Silithus'],
+        'winterspring' => [1452, 'Winterspring', 'Winterspring'],
+        'stormwindCity' => [1453, 'Sturmwind', 'Stormwind City'],
+        'orgrimmar' => [1454, 'Orgrimmar', 'Orgrimmar'],
+        'ironforge' => [1455, 'Ironforge', 'Ironforge'],
+        'thunderBluff' => [1456, 'Thunder Bluff', 'Thunder Bluff'],
+        'darnassus' => [1457, 'Darnassus', 'Darnassus'],
+        'undercity' => [1458, 'Undercity', 'Undercity'],
+        'alteracValley' => [1459, 'Alteractal', 'Alterac Valley'],
+        'warsongGulch' => [1460, 'Warsongschlucht', 'Warsong Gulch'],
+        'arathiBasin' => [1461, 'Arathibecken', 'Arathi Basin'],
+        'mountHyjal' => [2482, 'Hyjal', 'Mount Hyjal'],
+        'zephrasIsle' => [2521, 'Die Insel Zephras', 'Zephras Isle'],
+        'darkspearIslands' => [2524, 'Darkspear-Inseln', 'Darkspear Islands'],
+        'riverglades' => [2548, 'Flusslande', 'Riverglades'],
+        'shendralas' => [2652, 'Shen\'dralas', 'Shen\'dralas'],
+        // ohne Karte mit Koordinaten: Der Name des Dungeons genügt
+        'ragefire' => [0, 'Ragefireabgrund', 'Ragefire Chasm'],
+        'sunkenTemple' => [0, 'Versunkener Tempel', 'Sunken Temple'],
     ];
-
-    /** ohne Karte mit Koordinaten: Der Name des Dungeons genügt */
-    private const DUNGEONS = ['ragefire', 'sunkenTemple'];
 
     /** Name, Zone, Koordinaten; ohne Koordinaten läuft die Person umher, außer im Dungeon */
     private const PLACES = [
@@ -52,20 +88,20 @@ final class QuestPlaces
         'baine' => [['Baine Bloodhoof', 'Baine Bloodhoof'], 'mulgore', 46.7, 63.4],
         'borstan' => [['Borstan', 'Borstan'], 'orgrimmar', 57.2, 53.3],
         'ebru' => [['Ebru', 'Ebru'], 'barrens', 46.0, 35.7],
-        'emberstrife' => [['Aschenschwinge', 'Emberstrife'], 'dustwallow', 55.0, 84.0],
+        'emberstrife' => [['Aschenschwinge', 'Emberstrife'], 'dustwallowMarsh', 56.7, 87.6],
         'felben' => [['Doctor Martin Felben', 'Doctor Martin Felben'], 'undercity', 46.6, 74.1],
         'gadrin' => [['Meister Gadrin', 'Master Gadrin'], 'durotar', 56.0, 74.7],
         'gann' => [['Gann Stonespire', 'Gann Stonespire'], 'barrens'],
         'goretooth' => [['Kriegsherr Goretooth', 'Warlord Goretooth'], 'badlands', 5.8, 47.6],
         'jeneu' => [['Je\'neu Sancrea', 'Je\'neu Sancrea'], 'ashenvale', 11.6, 34.3],
-        'knightOfMourning' => [['Ritter der Trauer', 'Knight of Mourning'], 'tirisfal', 17.6, 67.6],
+        'knightOfMourning' => [['Ritter der Trauer', 'Knight of Mourning'], 'tirisfalGlades', 17.6, 67.6],
         'marvon' => [['Marvon Rivetseeker', 'Marvon Rivetseeker'], 'tanaris', 52.7, 45.9],
         'maur' => [['Maur Grimmtotem', 'Maur Grimtotem'], 'ragefire'],
         'mebok' => [['Mebok Mizzyrix', 'Mebok Mizzyrix'], 'barrens', 62.4, 37.6],
-        'melisara' => [['Melisara', 'Melisara'], 'hillsbrad', 62.6, 20.7],
+        'melisara' => [['Melisara', 'Melisara'], 'hillsbradFoothills', 62.6, 20.7],
         'melor' => [['Melor Stonehoof', 'Melor Stonehoof'], 'thunderBluff', 61.5, 80.9],
         'morin' => [['Morin Cloudstalker', 'Morin Cloudstalker'], 'mulgore'],
-        'myranda' => [['Myranda die Vettel', 'Myranda the Hag'], 'plaguelands', 50.8, 77.8],
+        'myranda' => [['Myranda die Vettel', 'Myranda the Hag'], 'westernPlaguelands', 50.8, 77.8],
         'nalpak' => [['Nalpak', 'Nalpak'], 'barrens', 46.0, 35.7],
         'nara' => [['Nara Wildmane', 'Nara Wildmane'], 'thunderBluff', 75.7, 31.6],
         'neeru' => [['Neeru Fireblade', 'Neeru Fireblade'], 'orgrimmar', 49.5, 50.6],
@@ -78,17 +114,17 @@ final class QuestPlaces
         'zamah' => [['Apothekerin Zamah', 'Apothecary Zamah'], 'thunderBluff', 22.8, 20.9],
         // Gegenstände in der Welt
         'altarOfHakkar' => [['Altar von Hakkar', 'Altar of Hakkar'], 'sunkenTemple'],
-        'dirt' => [['Erdhaufen', 'Mound of Dirt'], 'stonetalon', 39.6, 49.8],
+        'dirt' => [['Erdhaufen', 'Mound of Dirt'], 'stonetalonMountains', 39.6, 49.8],
         'figurine' => [['Geschnitzte Figur', 'Carved Figurine'], 'lochModan', 49.4, 12.9],
-        'firePit' => [['Erloschene Feuerstelle', 'Extinguished fire pit'], 'stonetalon', 40.6, 52.4],
+        'firePit' => [['Erloschene Feuerstelle', 'Extinguished fire pit'], 'stonetalonMountains', 40.6, 52.4],
         'idolOfHakkar' => [['Idol of Hakkar', 'Idol of Hakkar'], 'sunkenTemple'],
-        'litter' => [['Taschenmüll', 'Pocket Litter'], 'stonetalon', 40.6, 52.4],
-        'messengerBag' => [['Kuriertasche', 'Messenger Bag'], 'hillsbrad', 87.3, 49.6],
+        'litter' => [['Taschenmüll', 'Pocket Litter'], 'stonetalonMountains', 40.6, 52.4],
+        'messengerBag' => [['Kuriertasche', 'Messenger Bag'], 'hillsbradFoothills', 87.3, 49.6],
         'plankBarrens' => [['Festgenagelte Planke', 'Nailed Plank'], 'barrens', 46.1, 74.3],
         'plankWestfall' => [['Festgenagelte Planke', 'Nailed Plank'], 'westfall', 37.1, 50.1],
         'remainsBarrens' => [['Ausgebrannte Überreste', 'Burned-Out Remains'], 'barrens', 46.1, 74.3],
         'remainsWestfall' => [['Ausgebrannte Überreste', 'Burned-Out Remains'], 'westfall', 37.1, 50.1],
-        'satchel' => [['Hastig eingerollter Beutel', 'Hastily Rolled-Up Satchel'], 'hillsbrad', 87.3, 49.6],
+        'satchel' => [['Hastig eingerollter Beutel', 'Hastily Rolled-Up Satchel'], 'hillsbradFoothills', 87.3, 49.6],
     ];
 
     /** Quest => [Beginn, Abgabe]; null = nicht belegt, je Fraktion verschiedene Orte mit deren Schlüssel */
@@ -151,10 +187,9 @@ final class QuestPlaces
 
     /**
      * @param array{start?: LoadedPlace, end?: LoadedPlace} $loaded geladene Orte; sie füllen nur, was die Liste nicht nennt
-     * @param array<string, string> $zones englischer Name => Name in der Sprache des Forums
      * @return array{start?: Place, end?: Place} ohne unbekannte Orte
      */
-    public static function get(int $questID, string $locale, array $loaded = [], array $zones = []): array
+    public static function get(int $questID, string $locale, array $loaded = []): array
     {
         [$start, $end] = self::QUESTS[$questID] ?? [null, null];
         $language = \str_starts_with($locale, 'de') ? 0 : 1;
@@ -164,7 +199,7 @@ final class QuestPlaces
             if ($keys !== null) {
                 $places[$kind] = self::resolve($keys, $language);
             } elseif (isset($loaded[$kind])) {
-                $places[$kind] = self::resolveLoaded($loaded[$kind], $language, $zones);
+                $places[$kind] = self::resolveLoaded($loaded[$kind], $language);
             }
         }
 
@@ -182,47 +217,44 @@ final class QuestPlaces
     }
 
     /**
-     * Quests, für die nichts geladen werden muss.
+     * Nummern der Karten, deren Namen hier stehen.
      *
      * @return non-empty-list<int>
      */
-    public static function getCompleteIDs(): array
+    public static function getMapIDs(): array
     {
-        return \array_keys(\array_filter(self::QUESTS, static fn (array $quest) => !\in_array(null, $quest, true)));
+        return \array_values(\array_filter(\array_column(self::ZONES, 0)));
     }
 
     /**
-     * Steht die Person oder der Gegenstand am selben Ort in der Liste, gilt der Eintrag dort (deutscher Name, „läuft umher“).
+     * Steht die Person oder der Gegenstand auf derselben Karte in der Liste, gilt der Eintrag dort (deutscher Name, „läuft umher“).
      *
      * @param LoadedPlace $loaded
-     * @param array<string, string> $zones
      * @return Place
      */
-    private static function resolveLoaded(array $loaded, int $language, array $zones): array
+    private static function resolveLoaded(array $loaded, int $language): array
     {
-        $extra = ['loaded' => $loaded] + (isset($loaded['also']) ? ['also' => $loaded['also']] : []);
         $name = $loaded['name'];
         foreach (self::PLACES as $key => $place) {
             if ($place[0][1] !== $name) {
                 continue;
             }
-            if (self::ZONES[$place[1]][1] === ($loaded['zone'] ?? null)) {
-                return self::resolve($key, $language) + $extra;
+            if (self::ZONES[$place[1]][0] === ($loaded['map'] ?? null)) {
+                return self::resolve($key, $language) + ['loaded' => $loaded];
             }
             $translated = $place[0][$language];
         }
 
         $spots = [];
-        if (isset($loaded['zone'])) {
-            $known = \array_column(self::ZONES, $language, 1);
+        if (isset($loaded['map']) || isset($loaded['several'])) {
             $spots[] = [
-                'zone' => $zones[$loaded['zone']] ?? $known[$loaded['zone']] ?? $loaded['zone'],
+                'zone' => \array_column(self::ZONES, 1 + $language, 0)[$loaded['map'] ?? -1] ?? '',
                 'point' => $loaded['point'] ?? null,
                 'faction' => '',
-            ] + (isset($loaded['inside']) ? ['inside' => true] : []);
+            ] + (isset($loaded['several']) ? ['several' => true] : []);
         }
 
-        return ['name' => $translated ?? $name, 'spots' => $spots] + $extra;
+        return ['name' => $translated ?? $name, 'spots' => $spots, 'loaded' => $loaded] + (isset($loaded['classic']) ? ['classic' => true] : []);
     }
 
     /**
@@ -237,10 +269,10 @@ final class QuestPlaces
             $place = self::PLACES[$key];
             $name = $place[0][$language];
             $spots[] = [
-                'zone' => self::ZONES[$place[1]][$language],
+                'zone' => self::ZONES[$place[1]][1 + $language],
                 'point' => isset($place[2], $place[3]) ? [$place[2], $place[3]] : null,
                 'faction' => $faction,
-            ] + (\in_array($place[1], self::DUNGEONS, true) ? ['inside' => true] : []);
+            ] + (self::ZONES[$place[1]][0] === 0 ? ['inside' => true] : []);
         }
 
         return ['name' => $name, 'spots' => $spots];

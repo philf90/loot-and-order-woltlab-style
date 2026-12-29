@@ -6,6 +6,7 @@ use wcf\data\DatabaseObject;
 use wcf\data\lootandorder\item\Item;
 use wcf\system\lootandorder\CharacterArmory;
 use wcf\system\lootandorder\ItemDirectory;
+use wcf\system\lootandorder\QuestPlaceData;
 use wcf\system\lootandorder\QuestPlaceRefresh;
 use wcf\system\lootandorder\QuestPlaces;
 use wcf\system\lootandorder\QuestPlaceSource;
@@ -21,9 +22,9 @@ use wcf\util\StringUtil;
  * @property-read string $areaName Gebiet, sonst Kategorie, z. B. „Handwerk“; leer, wenn Blizzard beides nicht nennt
  * @property-read string $typeName z. B. „Dungeon“ oder ''
  * @property-read string|null $details QuestDetails::parse() als JSON, null = noch nicht abgerufen
- * @property-read string|null $places QuestPlaceSource::parse() als JSON (ab 0.35.0), null = noch nicht abgerufen
+ * @property-read string|null $places QuestPlaceData::get() als JSON (ab 0.35.0), null = nicht bekannt
  *
- * @phpstan-import-type LoadedPlace from QuestPlaceSource
+ * @phpstan-import-type LoadedPlace from QuestPlaceData
  * @phpstan-import-type Place from QuestPlaces
  *
  * @license MIT
@@ -115,10 +116,11 @@ class Quest extends DatabaseObject
      */
     public function getPlaces(): array
     {
-        $places = QuestPlaces::get($this->questID, CharacterArmory::getLocale(), $this->getLoadedPlaces(), QuestPlaceRefresh::getZones());
+        $places = QuestPlaces::get($this->questID, CharacterArmory::getLocale(), $this->getLoadedPlaces());
 
         return \array_map(fn (array $place) => [
-            'name' => $this->getStartingItemName($place['loaded'] ?? null) ?? $place['name'],
+            'name' => $this->getStartingItemName($place['loaded'] ?? null)
+                ?? ($place['name'] !== '' ? $place['name'] : WCF::getLanguage()->get('wcf.lootandorder.quest.place.unnamed')),
             'spots' => self::getSpots($place),
         ], $places);
     }
@@ -137,6 +139,9 @@ class Quest extends DatabaseObject
                 $spot['point'] !== null => \sprintf($language->get('wcf.lootandorder.quest.place.point'), $spot['zone'], $format($spot['point'][0]), $format($spot['point'][1])),
                 // im Dungeon: nur dessen Name
                 isset($spot['inside']) => $spot['zone'],
+                isset($spot['several']) => $spot['zone'] !== ''
+                    ? \sprintf($language->get('wcf.lootandorder.quest.place.several'), $spot['zone'])
+                    : $language->get('wcf.lootandorder.quest.place.severalZones'),
                 default => \sprintf($language->get('wcf.lootandorder.quest.place.wandering'), $spot['zone']),
             };
 
@@ -147,21 +152,26 @@ class Quest extends DatabaseObject
         if ($lines === [] && ($place['loaded']['kind'] ?? '') === 'item') {
             $lines[] = $language->get('wcf.lootandorder.quest.place.item');
         }
-        if (isset($place['also'])) {
-            $lines[] = \sprintf($language->get('wcf.lootandorder.quest.place.also'), $place['also']);
+        if (isset($place['loaded']['also'])) {
+            $lines[] = \sprintf($language->get('wcf.lootandorder.quest.place.also'), $place['loaded']['also']);
+        }
+        if (isset($place['classic'])) {
+            $lines[] = $language->get('wcf.lootandorder.quest.place.classic');
         }
 
         return $lines;
     }
 
     /**
-     * Name der Datenbank, wenn getPlaces() Angaben von dort enthält, sonst ''.
+     * Quelle mit Adresse, wenn getPlaces() Angaben von dort enthält; deren Lizenz verlangt beides.
+     *
+     * @return ?array{name: string, url: string}
      */
-    public function getPlaceSource(): string
+    public function getPlaceSource(): ?array
     {
         $places = QuestPlaces::get($this->questID, CharacterArmory::getLocale(), $this->getLoadedPlaces());
 
-        return \array_column($places, 'loaded') !== [] ? QuestPlaceSource::NAME : '';
+        return \array_column($places, 'loaded') !== [] ? ['name' => QuestPlaceSource::NAME, 'url' => QuestPlaceSource::URL] : null;
     }
 
     /**

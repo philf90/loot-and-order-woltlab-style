@@ -102,9 +102,9 @@ Freigabe des Inhabers: F2 (die CI darf ein vollständiges WoltLab von `assets.wo
 | `market-refresh` | `tests/roster/market-refresh-test.php` | 68 |
 | `workbench-browser` | `tests/roster/workbench-local.cjs` | 359 im Browser, mit axe-core und Kontrastmessung |
 | `item-refresh`, `quest-link-refresh` | `tests/roster/<name>-test.php` | 46, 55 |
-| `quest-place-refresh` | `tests/roster/quest-place-refresh-test.php`, dazu mit abgeschalteter Einstellung | 59, 16 |
+| `quest-place-refresh` | `tests/roster/quest-place-refresh-test.php`, dazu mit abgeschalteter Einstellung | 67, 26 |
 | `item-links-browser` | `tests/roster/item-links-local.cjs` (mit `scripts/testenv/seed-items.php`) | 101 im Browser, mit axe-core und Kontrastmessung |
-| `quest-links-browser` | `tests/roster/quest-links-local.cjs` (mit `scripts/testenv/seed-quests.php`) | 181 im Browser, mit axe-core und Kontrastmessung |
+| `quest-links-browser` | `tests/roster/quest-links-local.cjs` (mit `scripts/testenv/seed-quests.php`) | 231 im Browser, mit axe-core und Kontrastmessung |
 | `roster-uninstall` | `tests/roster/uninstall-local.sh` (mit `tests/install-window.sh`) | Abrufe während der Deinstallation mit Gegenständen in einem Artikel, danach keine Reste |
 | `battlenet-link` | `tests/roster/battlenet-link-test.php`, `battlenet-link-local.cjs` | 15, 15 im Browser |
 | `application-store` | `tests/applications/application-store-test.php`, `application-login-test.php` | 65, 39 |
