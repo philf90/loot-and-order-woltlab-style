@@ -120,4 +120,8 @@ Gegenstände (Schlafsack 17, Onyxias Hort 5, Tiefengrabhügel 22, Hyjalgipfel 6)
 |---|---|---|---|
 | Lokal (6.2.9) | 1–4 | 29.12. 07:45–07:52 | alter Stand angelegt, aktualisiert, zweiter Lauf speichert nichts, veränderter Artikel wird nicht überschrieben; als Gast 40 von 40 Prüfungen grün |
 | Testinstanz | 4, 5, 3, 6 | 29.12. 07:52–07:54 | 6 POST (2 Anmeldungen, 4 × Speichern), alle HTTP 200; vorher 4 Vergleichsläufe mit je einer Anmeldung; Titel, Teaser, Status, Zeit, Bilder und Kategorie unverändert |
+| Testinstanz, Prüfung | 3–6 | 29.12. 08:46 | als Gast mit 1440 px und iPhone 13: 40 von 40 Prüfungen grün, alle 50 Links mit Symbol, Werten und Tooltip bzw. Dialog |
 | Zielseite | 2, 3, 4, 5 | offen | erst nach Abnahme, eigene Freigabe |
+
+**Werte nach dem Speichern:** Neue Gegenstände zeigen zuerst „Die Werte in WoW Forever sind noch nicht bekannt.“ Der Cronjob lädt höchstens 25 je Lauf, für 44 braucht er zwei Läufe. Er läuft nur, wenn jemand
+die Seite im Browser mit Skripten öffnet. Auf der Testinstanz kam bis 08:24 kein Lauf, weil nur Abrufe ohne Skripte stattfanden; mit zwei normalen Besuchen waren die Werte um 08:46 vollständig.
