@@ -35,6 +35,8 @@ exports.accessibility = (check) => {
       const context = canvas.getContext('2d', { willReadFrequently: true });
       context.drawImage(image, 0, 0);
       const lum = ([r, g, b]) => [r, g, b].map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+      // color-mix() liefert „color(srgb 0.1 0.2 0.3)“ statt „rgb(…)“
+      const channels = (c) => c.match(/[\d.]+/g).slice(0, 3).map((v) => (c.startsWith('color(srgb') ? v * 255 : Number(v)));
       // Mitte der Tafel ohne Rahmen; 1. und 99. Perzentil gegen einzelne Ausreißer
       const [x, y] = [Math.round(image.width * 0.12), Math.round(image.height * 0.35)];
       const pixels = context.getImageData(x, y, image.width - 2 * x, Math.round(image.height * 0.4)).data;
@@ -42,7 +44,7 @@ exports.accessibility = (check) => {
       for (let i = 0; i < pixels.length; i += 4) lums.push(lum(pixels.slice(i, i + 3)));
       lums.sort((a, b) => a - b);
       const backgrounds = [lums[Math.floor(lums.length * 0.01)], lums[Math.floor(lums.length * 0.99)]];
-      return Math.min(...list.map((c) => lum(c.match(/[\d.]+/g).map(Number))).flatMap((t) => backgrounds.map((b) => (Math.max(t, b) + 0.05) / (Math.min(t, b) + 0.05))));
+      return Math.min(...list.map((c) => lum(channels(c))).flatMap((t) => backgrounds.map((b) => (Math.max(t, b) + 0.05) / (Math.min(t, b) + 0.05))));
     }, [png, colors]);
     check(`Kontrast ≥ 4,5: ${label} (${ratio.toFixed(2)} bei ${colors.length} Texten)`, colors.length > 0 && ratio >= 4.5);
   }

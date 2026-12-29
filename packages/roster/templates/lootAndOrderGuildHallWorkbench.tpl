@@ -54,6 +54,4 @@
 	{/if}
 </div>
 
-{include file='__lootAndOrderRecipeTooltipScript'}
-
 {include file='footer'}

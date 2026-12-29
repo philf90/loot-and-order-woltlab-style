@@ -4,10 +4,11 @@
 #   scripts/build-roster.sh
 #
 # Ausgabe:
-#   dist/roster/<paket>_v<version>.tar.gz   package.xml, files.tar (acp/, images/, lib/, style/), templates.tar, acptemplates.tar,
+#   dist/roster/<paket>_v<version>.tar.gz   package.xml, files.tar (acp/, images/, js/, lib/, style/), templates.tar, acptemplates.tar,
 #                                          option.xml, page.xml,
 #                                          userMenu.xml, cronjob.xml, menuItem.xml, userGroupOption.xml, eventListener.xml,
-#                                          templateListener.xml, objectType.xml, box.xml (ab 0.10.0), language/*.xml
+#                                          templateListener.xml, objectType.xml, box.xml (ab 0.10.0), bbcode.xml und
+#                                          templateDelete.xml (ab 0.32.0), language/*.xml
 #   dist/roster/SHA256SUMS
 # Zwischenstände in build/roster-stage/ (nicht versioniert). Prüft: XML gegen die WoltLab-XSDs 6.2.9 (Commit und
 # SHA-256 gepinnt wie scripts/build-avatars.sh), PHP-Syntax (auch der Integrationstests), Logiktest gegen die bereinigten API-Fixtures, jede in
@@ -51,7 +52,7 @@ assert not re.search(r"@@[A-Z_]+@@", s), "unreplaced placeholder"
 open(sys.argv[2], "w", encoding="utf-8").write(s)' "$PKG/package.xml.in" "$STAGE/package/package.xml"
 cp "$PKG/option.xml" "$PKG/page.xml" "$PKG/userMenu.xml" "$PKG/cronjob.xml" "$PKG/menuItem.xml" "$PKG/userGroupOption.xml" \
 	"$PKG/eventListener.xml" "$PKG/templateListener.xml" "$PKG/objectType.xml" "$PKG/box.xml" \
-	"$PKG/userNotificationEvent.xml" "$STAGE/package/"
+	"$PKG/userNotificationEvent.xml" "$PKG/bbcode.xml" "$PKG/templateDelete.xml" "$STAGE/package/"
 cp "$PKG"/language/*.xml "$STAGE/package/language/"
 
 # 2) files.tar (PHP-Klassen, Bootstrap, Datenbankskript, style/*.scss), templates.tar, acptemplates.tar
@@ -77,6 +78,8 @@ declare -A XSD_SHA=(
 	[templateListener.xsd]=c19b69e497e90283f69c004d034daee7d8bdfd93810fa98a1a1793989c955966
 	[objectType.xsd]=738133290322d54865724ab9d8533059ff515585c8f96ad4e9f8ab67d5edf748
 	[userNotificationEvent.xsd]=3ae549ffd017da8d2f4ea1edc9b9f890435f182c014da6315d84adb6a119a0d4
+	[bbcode.xsd]=cf3a24a2100ec16e65820bcd472199ae6e23ac32778df880ad0df7df42196b79
+	[templateDelete.xsd]=80aaae3c40e3e37da5140ae6034471396ca7545472d47ef930f44255cc62e046
 	[box.xsd]=09ae6e4952800854a97a3e16965d82bc19dce86128a5498c1135e8e28e326bf3
 )
 mkdir -p "$XSD_DIR"
@@ -98,6 +101,8 @@ xmllint --noout --schema "$XSD_DIR/eventListener.xsd" "$STAGE/package/eventListe
 xmllint --noout --schema "$XSD_DIR/templateListener.xsd" "$STAGE/package/templateListener.xml"
 xmllint --noout --schema "$XSD_DIR/objectType.xsd" "$STAGE/package/objectType.xml"
 xmllint --noout --schema "$XSD_DIR/box.xsd" "$STAGE/package/box.xml"
+xmllint --noout --schema "$XSD_DIR/bbcode.xsd" "$STAGE/package/bbcode.xml"
+xmllint --noout --schema "$XSD_DIR/templateDelete.xsd" "$STAGE/package/templateDelete.xml"
 xmllint --noout --schema "$XSD_DIR/userNotificationEvent.xsd" "$STAGE/package/userNotificationEvent.xml"
 for f in "$STAGE"/package/language/*.xml; do xmllint --noout --schema "$XSD_DIR/language.xsd" "$f"; done
 find "$STAGE/files" -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
@@ -114,6 +119,7 @@ php -l tests/roster/guild-photo-test.php > /dev/null
 php -l tests/roster/armory-lock-test.php > /dev/null
 php -l tests/roster/guild-hall-test.php > /dev/null
 php -l tests/roster/market-refresh-test.php > /dev/null
+php -l tests/roster/item-refresh-test.php > /dev/null
 php tests/sensitive-parameters-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/character-data-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/response-shape-test.php "$STAGE/files/lib" | tail -1
@@ -134,6 +140,7 @@ php tests/roster/quest-companions-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/dungeon-chronicle-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/hall-of-fame-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/market-prices-test.php "$STAGE/files/lib" | tail -1
+for f in "$STAGE"/files/js/lootandorder/*.js; do node --check "$f"; done
 # Stil-Dateien: der StyleCompiler nimmt nur style/<name>.scss aus dem Datei-Log (StyleCompiler::getFiles, 6.2.9)
 for f in "$STAGE"/files/style/*; do
 	[[ "$(basename "$f")" =~ ^[a-zA-Z0-9.-]+\.scss$ ]] || fail "style file not compiled by WoltLab: $f"
@@ -294,7 +301,7 @@ assert sorted(treeResults) == ["error", "notConfigured", "ok", "throttled"], tre
 questResults = re.findall(r"const RESULT_[A-Z_]+ = '([A-Za-z]+)'", (stage / "files/lib/system/lootandorder/QuestRefresh.class.php").read_text())
 assert sorted(questResults) == ["error", "notConfigured", "ok", "throttled"], questResults
 # ab 0.30.0: Auktionshaus und Spielstatus ebenso; Ansichten der Werkbank und Münzen ("wcf.lootandorder.workbench.view.{$…}" usw.)
-for name in ("MarketRefresh", "RulesetStatus"):
+for name in ("MarketRefresh", "RulesetStatus", "ItemRefresh"):
     marketResults = re.findall(r"const RESULT_[A-Z_]+ = '([A-Za-z]+)'", (stage / f"files/lib/system/lootandorder/{name}.class.php").read_text())
     assert sorted(marketResults) == ["error", "notConfigured", "ok", "throttled"], (name, marketResults)
 workbench = (stage / "files/lib/page/LootAndOrderGuildHallWorkbenchPage.class.php").read_text()
@@ -303,6 +310,20 @@ assert views == ["worthwhile", "all", "material", "auctions"], views
 needed -= {"wcf.lootandorder.workbench.view", "wcf.lootandorder.workbench.hint", "wcf.lootandorder.coin"}
 needed |= {f"wcf.lootandorder.workbench.{k}.{v}" for k in ("view", "hint") for v in views}
 needed |= {f"wcf.lootandorder.coin.{c}" for c in ("gold", "silver", "copper")}
+# ab 0.32.0: Qualität ("wcf.lootandorder.item.quality.{…}"); der Dialog bekommt jede seiner Sprachvariablen vom Skript im Editor; BBCode-Klasse
+# im Paket, Vorlagen aus render() ebenso; gelöschte Vorlagen liegen nicht mehr im Paket
+needed.discard("wcf.lootandorder.item.quality")
+needed |= {"wcf.lootandorder.item.quality." + q.lower() for q in armory["qualities"]}
+pickerPhrases = set(re.findall(r"wcf\.lootandorder\.[\w.]+", (stage / "files/js/lootandorder/itemPicker.js").read_text(encoding="utf-8")))
+registered = set(re.findall(r"(?:jsphrase name=|registerPhrase\()'([\w.]+)'", (stage / "templates/shared_lootAndOrderItemPickerScript.tpl").read_text(encoding="utf-8")))
+assert pickerPhrases == registered and len(registered) == 9, pickerPhrases ^ registered
+for bb in ET.parse(stage / "package/bbcode.xml").getroot().iter(W + "bbcode"):
+    needed.add(bb.find(W + "buttonlabel").text)
+    src = (stage / "files/lib" / (bb.find(W + "classname").text[4:].replace("\\", "/") + ".class.php")).read_text(encoding="utf-8")
+    for t in re.findall(r"render\('wcf', '(\w+)'", src):
+        assert (stage / "templates" / (t + ".tpl")).is_file(), t
+for t in ET.parse(stage / "package/templateDelete.xml").getroot().iter(W + "template"):
+    assert not (stage / "templates" / (t.text + ".tpl")).exists(), t.text
 # ab 0.29.0: Reiter der Gildenhalle ("wcf.lootandorder.guildHall.tab.{$…}") und Werte der Ruhmeshalle ("wcf.lootandorder.statistic.{$…}")
 hallPage = (stage / "files/lib/page/AbstractLootAndOrderGuildHallPage.class.php").read_text()
 hallTabs = re.findall(r"^        '(\w+)' => LootAndOrderGuildHall\w*Page::class,$", hallPage, re.M)
@@ -356,7 +377,8 @@ needed.discard("wcf.acp.lootandorder.armoryRefresh.result")
 needed |= {"wcf.acp.lootandorder.armoryRefresh.result." + r for r in armoryResults}
 # Box-Controller (ab 0.10.0): Klasse im Paket, Object Type der Box vorhanden, Box-Template im Paket; Seiten der
 # Sichtbarkeit aus page.xml oder dem Core-Dashboard
-otypes = {t.find(W + "name").text: t.find(W + "classname").text for t in ET.parse(stage / "package/objectType.xml").getroot().iter(W + "type")}
+otypes = {t.find(W + "name").text: t.find(W + "classname").text for t in ET.parse(stage / "package/objectType.xml").getroot().iter(W + "type")
+          if t.find(W + "definitionname").text != "com.woltlab.wcf.floodControl"}
 for cls in otypes.values():
     assert cls.startswith("wcf\\") and (stage / "files/lib" / (cls[4:].replace("\\", "/") + ".class.php")).is_file(), cls
 pages = {p.get("identifier") for p in ET.parse(stage / "package/page.xml").getroot().iter(W + "page")} | {"com.woltlab.wcf.Dashboard"}
@@ -490,12 +512,12 @@ print(f"roster: {len(needed)} phrases referenced, {len(langs['de.xml'])} per lan
 PY
 
 # 4) Paket
-(cd "$STAGE/files" && "${TAR[@]}" -cf "$STAGE/package/files.tar" acp images lib style)
+(cd "$STAGE/files" && "${TAR[@]}" -cf "$STAGE/package/files.tar" acp images js lib style)
 (cd "$STAGE/templates" && "${TAR[@]}" -cf "$STAGE/package/templates.tar" -- *.tpl)
 (cd "$STAGE/acptemplates" && "${TAR[@]}" -cf "$STAGE/package/acptemplates.tar" -- *.tpl)
 OUT="${RO_PACKAGE}_v${RO_VERSION}.tar.gz"
 rm -f "$OUTDIR"/*.tar.gz "$OUTDIR/SHA256SUMS"
-(cd "$STAGE/package" && "${TAR[@]}" -cf - package.xml files.tar templates.tar acptemplates.tar option.xml page.xml userMenu.xml cronjob.xml menuItem.xml userGroupOption.xml eventListener.xml templateListener.xml objectType.xml box.xml userNotificationEvent.xml language | gzip -n -9 > "$OUTDIR/$OUT")
+(cd "$STAGE/package" && "${TAR[@]}" -cf - package.xml files.tar templates.tar acptemplates.tar option.xml page.xml userMenu.xml cronjob.xml menuItem.xml userGroupOption.xml eventListener.xml templateListener.xml objectType.xml box.xml userNotificationEvent.xml bbcode.xml templateDelete.xml language | gzip -n -9 > "$OUTDIR/$OUT")
 # jede Anweisung aus package.xml liegt im Archiv; sonst lehnt WoltLab das Paket erst bei der Installation ab
 python3 -I - "$OUTDIR/$OUT" <<'PY' || fail "archive incomplete"
 import fnmatch, sys, tarfile, xml.etree.ElementTree as ET

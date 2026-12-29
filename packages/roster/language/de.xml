@@ -185,6 +185,14 @@
 			<item name="wcf.acp.lootandorder.marketRefresh.auctions"><![CDATA[{#$auctions} {if $auctions == 1}Angebot{else}Angebote{/if} gelesen]]></item>
 			<item name="wcf.acp.lootandorder.marketRefresh.items"><![CDATA[Angebotene Gegenstände]]></item>
 			<item name="wcf.acp.lootandorder.marketRefresh.items.value"><![CDATA[{#$itemCounts[listed]}, davon {#$itemCounts[named]} mit Namen{if $itemCounts[pending]}, {#$itemCounts[pending]} noch nicht gesucht{/if}]]></item>
+			<item name="wcf.acp.lootandorder.itemRefresh"><![CDATA[Gegenstände in Beiträgen]]></item>
+			<item name="wcf.acp.lootandorder.itemRefresh.description"><![CDATA[Der Knopf „Gegenstand einfügen“ im Editor sucht in einem eigenen Verzeichnis: alle Gegenstände aus WoW Forever, ergänzt um Classic und um Stücke, die ein Gildenmitglied trägt. Es wird einmal pro Woche bei Blizzard aufgefrischt. Werte werden nur für Gegenstände geladen, die in Beiträgen stehen (höchstens {#$iconBatch} je Lauf) oder im Editor ausgewählt werden, Symbole auch für die Treffer der Suche. Nach einem Fehler bleibt der letzte Stand. Welche Gruppen den BBCode „item“ nutzen dürfen, regeln die Benutzergruppen-Rechte zu den BBCodes.]]></item>
+			<item name="wcf.acp.lootandorder.itemRefresh.directory"><![CDATA[Verzeichnis]]></item>
+			<item name="wcf.acp.lootandorder.itemRefresh.directory.value"><![CDATA[{#$itemCounts[total]} Gegenstände: {#$itemCounts[forever]} aus WoW Forever, {#$itemCounts[classic]} aus WoW Classic, {#$itemCounts[armory]} aus der Ausrüstung der Gilde]]></item>
+			<item name="wcf.acp.lootandorder.itemRefresh.directory.time"><![CDATA[Stand:]]></item>
+			<item name="wcf.acp.lootandorder.itemRefresh.directory.running"><![CDATA[wird gerade gelesen]]></item>
+			<item name="wcf.acp.lootandorder.itemRefresh.used"><![CDATA[In Beiträgen]]></item>
+			<item name="wcf.acp.lootandorder.itemRefresh.used.value"><![CDATA[{#$itemCounts[used]} {if $itemCounts[used] == 1}Gegenstand{else}verschiedene Gegenstände{/if}{if $itemCounts[usedUnknown]}, davon {#$itemCounts[usedUnknown]} ohne bekannte Werte{/if}]]></item>
 			<item name="wcf.acp.lootandorder.rulesetStatus"><![CDATA[Spielstatus]]></item>
 			<item name="wcf.acp.lootandorder.armoryRefresh.backlogValue"><![CDATA[{#$due} {if $due == 1}Charakter{else}Charaktere{/if} ohne Armory-Daten oder mit Daten älter als {#$refreshMinutes} Minuten]]></item>
 		</category>
@@ -595,6 +603,27 @@
 			<item name="wcf.user.notification.de.pf90.lootandorder.roster.battleNetAccount.linked"><![CDATA[Battle.net-Konto mit meinem Benutzerkonto verknüpft]]></item>
 			<item name="wcf.user.notification.de.pf90.lootandorder.roster.battleNetAccount.linked.title"><![CDATA[Battle.net-Konto verknüpft]]></item>
 			<item name="wcf.user.notification.de.pf90.lootandorder.roster.battleNetAccount.linked.message"><![CDATA[Ein Battle.net-Konto wurde mit deinem Benutzerkonto verknüpft. Warst du das nicht, hebe die Verknüpfung unter „Meine Charaktere“ auf und ändere dein Kennwort.]]></item>
+		</category>
+		<!-- Gegenstände in Beiträgen und ihre Suche im Editor (ab 0.32.0); Qualitätsnamen wie in der API -->
+		<category name="wcf.lootandorder.item">
+			<item name="wcf.lootandorder.item.insert"><![CDATA[Gegenstand einfügen]]></item>
+			<item name="wcf.lootandorder.item.number"><![CDATA[Nr. {$itemID}]]></item>
+			<item name="wcf.lootandorder.item.search"><![CDATA[Name oder Nummer des Gegenstands]]></item>
+			<item name="wcf.lootandorder.item.search.description"><![CDATA[Mindestens zwei Zeichen, auch ein Teil des Namens genügt.]]></item>
+			<item name="wcf.lootandorder.item.search.empty"><![CDATA[Kein Gegenstand gefunden.]]></item>
+			<item name="wcf.lootandorder.item.search.error"><![CDATA[Die Suche ist gerade nicht möglich. Bitte versuche es später noch einmal.]]></item>
+			<item name="wcf.lootandorder.item.search.more"><![CDATA[Die ersten {$count} Treffer. Genauer suchen für weitere.]]></item>
+			<item name="wcf.lootandorder.item.search.notReady"><![CDATA[Das Verzeichnis der Gegenstände wird gerade aufgebaut. Bitte versuche es in einer Stunde noch einmal.]]></item>
+			<item name="wcf.lootandorder.item.search.results"><![CDATA[{$count} Treffer]]></item>
+			<item name="wcf.lootandorder.item.unknownValues"><![CDATA[Die Werte in WoW Forever sind noch nicht bekannt.]]></item>
+			<item name="wcf.lootandorder.item.quality.poor"><![CDATA[Schlecht]]></item>
+			<item name="wcf.lootandorder.item.quality.common"><![CDATA[Verbreitet]]></item>
+			<item name="wcf.lootandorder.item.quality.uncommon"><![CDATA[Selten]]></item>
+			<item name="wcf.lootandorder.item.quality.rare"><![CDATA[Rar]]></item>
+			<item name="wcf.lootandorder.item.quality.epic"><![CDATA[Episch]]></item>
+			<item name="wcf.lootandorder.item.quality.legendary"><![CDATA[Legendär]]></item>
+			<item name="wcf.lootandorder.item.quality.artifact"><![CDATA[Artefakt]]></item>
+			<item name="wcf.lootandorder.item.quality.heirloom"><![CDATA[Erbstück]]></item>
 		</category>
 	</import>
 </language>

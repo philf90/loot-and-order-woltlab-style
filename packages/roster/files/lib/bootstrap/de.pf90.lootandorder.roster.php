@@ -6,7 +6,9 @@
  * „Benutzer › Benutzerverwaltung“ ein, jeweils nur mit dem passenden Recht; das ACP-Menü entsteht in 6.2 über das
  * Ereignis ItemCollecting (nicht mehr über acpMenu.xml). Ab 0.13.0: Vor der Deinstallation des Pakets werden
  * automatische Trophäen mit Roster-Bedingungen auf manuelle Vergabe umgestellt (TrophyUninstallGuard), ab 0.21.0 auch
- * die Anmeldedaten der Battle.net-Konten geleert (LoginUninstallGuard).
+ * die Anmeldedaten der Battle.net-Konten geleert (LoginUninstallGuard), ab 0.32.0 die Gegenstände in Beiträgen abgemeldet
+ * (ItemUninstallGuard). Ab 0.32.0: RPC-Endpunkte unter api/rpc/lootandorder/roster/items für den Knopf „Gegenstand einfügen“
+ * im Editor.
  *
  * @license MIT
  */
@@ -14,8 +16,13 @@
 use wcf\acp\form\LootAndOrderCharacterAssignForm;
 use wcf\acp\page\LootAndOrderCharacterOverviewPage;
 use wcf\event\acp\menu\item\ItemCollecting;
+use wcf\event\endpoint\ControllerCollecting;
 use wcf\event\package\PackageUninstallationStarted;
+use wcf\system\endpoint\controller\lootandorder\roster\LoadItemIcons;
+use wcf\system\endpoint\controller\lootandorder\roster\PrepareItem;
+use wcf\system\endpoint\controller\lootandorder\roster\SearchItems;
 use wcf\system\event\EventHandler;
+use wcf\system\lootandorder\ItemUninstallGuard;
 use wcf\system\lootandorder\login\LoginUninstallGuard;
 use wcf\system\lootandorder\TrophyUninstallGuard;
 use wcf\system\menu\acp\AcpMenuItem;
@@ -45,10 +52,20 @@ return static function (): void {
     );
 
     EventHandler::getInstance()->register(
+        ControllerCollecting::class,
+        static function (ControllerCollecting $event): void {
+            $event->register(new SearchItems());
+            $event->register(new LoadItemIcons());
+            $event->register(new PrepareItem());
+        }
+    );
+
+    EventHandler::getInstance()->register(
         PackageUninstallationStarted::class,
         static function (PackageUninstallationStarted $event): void {
             TrophyUninstallGuard::onUninstallationStarted($event);
             LoginUninstallGuard::onUninstallationStarted($event);
+            ItemUninstallGuard::onUninstallationStarted($event);
         }
     );
 };

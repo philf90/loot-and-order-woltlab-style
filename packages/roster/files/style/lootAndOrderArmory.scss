@@ -5,7 +5,8 @@
  * Der StyleCompiler von WoltLab Suite 6.2.9 kompiliert jede Paketdatei style/*.scss in das CSS jedes Stils
  * (StyleCompiler::getFiles über wcf1_package_installation_file_log). Farben daher nur über die Stilvariablen
  * var(--wcf…), damit die Seite zu jedem Stil passt (hell und dunkel). Die Qualitätsfarben des Spiels stehen
- * nur als Rand am Symbol, nie als Schriftfarbe: Grün, Weiß oder Hellblau wären auf hellem Grund unlesbar.
+ * nur als Rand am Symbol, nie unverändert als Schriftfarbe: Grün, Weiß oder Hellblau wären auf hellem Grund unlesbar.
+ * Die Namen verlinkter Gegenstände (.lootAndOrderItem, ab 0.32.0) mischen sie deshalb mit der Schriftfarbe.
  * Klassen kleingeschrieben (…__icon--rare): ArmoryView::slot() (bis 0.8.2 LootAndOrderCharacterPage) gibt `quality.type`
  * klein aus. Seit 0.8.3 nutzt auch das Bewerbungspaket diese Klassen (Templates __lootAndOrderArmoryDoll/-Panels).
  */
@@ -595,6 +596,10 @@ $lootAndOrderArmoryQualities: (
 	font-style: italic;
 }
 
+.lootAndOrderArmoryTooltip__note {
+	color: var(--wcfContentDimmedText);
+}
+
 .lootAndOrderArmoryTooltip__footer {
 	color: var(--wcfContentDimmedText);
 	font-size: var(--wcfFontSizeSmall);
@@ -614,6 +619,69 @@ $lootAndOrderArmoryQualities: (
 	&[hidden] {
 		display: none;
 	}
+
+	/* itemTooltip.js (ab 0.32.0): in der obersten Ebene des Browsers, die Lage gilt im Fenster */
+	&[popover] {
+		inset: auto;
+		margin: 0;
+		position: fixed;
+		/* der Core gibt bei „Bewegung reduzieren“ allem einen Übergang; sie stünde sonst ein Bild lang an der vorigen Stelle */
+		transition: none !important;
+	}
+}
+
+/* Gegenstand in einem Beitrag (ab 0.32.0): fließt mit dem Text. Die Farbe des Namens mischt die Spielfarbe mit der Textfarbe der
+   Umgebung; so bleibt sie auf Pergament, hellem und dunklem Grund lesbar (Anteile nachgerechnet, docs/roster-package.md) */
+$lootAndOrderItemShares: (
+	"poor": 25%,
+	"uncommon": 30%,
+	"rare": 45%,
+	"epic": 45%,
+	"legendary": 30%,
+	"artifact": 20%,
+	"heirloom": 30%,
+);
+
+.lootAndOrderItem {
+	background: none;
+	border: 0;
+	border-radius: 3px;
+	color: inherit;
+	cursor: pointer;
+	display: inline;
+	font: inherit;
+	font-weight: 600;
+	/* mindestens 24 px hohe Klickfläche, ohne die Zeilen zu dehnen */
+	margin: -2px 0;
+	overflow-wrap: anywhere;
+	padding: 2px 0;
+	text-align: left;
+	user-select: text;
+
+	&:hover .lootAndOrderItem__name {
+		text-decoration: underline;
+	}
+
+	&:focus-visible {
+		outline: 2px solid currentColor;
+		outline-offset: 2px;
+	}
+
+	@each $quality, $share in $lootAndOrderItemShares {
+		&--#{$quality} {
+			color: color-mix(in srgb, map-get($lootAndOrderArmoryQualities, $quality) $share, currentColor);
+		}
+	}
+}
+
+.lootAndOrderItem__icon {
+	border: 1px solid #1e0e0a;
+	border-radius: 3px;
+	display: inline-block;
+	height: 22px;
+	margin-right: 5px;
+	vertical-align: -5px;
+	width: 22px;
 }
 
 /* Tablet: Figur schmaler */

@@ -46,6 +46,8 @@
 		<instruction type="userMenu">userMenu.xml</instruction>
 		<instruction type="eventListener">eventListener.xml</instruction>
 		<instruction type="templateListener">templateListener.xml</instruction>
+		<!-- ab 0.32.0: BBCode `item`; nach objectType.xml und den Klassen -->
+		<instruction type="bbcode">bbcode.xml</instruction>
 		<instruction type="cronjob">cronjob.xml</instruction>
 	</instructions>
 	<instructions type="update" fromversion="0.*">
@@ -72,6 +74,10 @@
 		<instruction type="userMenu">userMenu.xml</instruction>
 		<instruction type="eventListener">eventListener.xml</instruction>
 		<instruction type="templateListener">templateListener.xml</instruction>
+		<!-- ab 0.32.0: BBCode `item`; nach objectType.xml und den Klassen -->
+		<instruction type="bbcode">bbcode.xml</instruction>
+		<!-- ab 0.32.0 ersetzt durch js/lootandorder/itemTooltip.js; erst nach den Vorlagen, die es bisher einbanden -->
+		<instruction type="templateDelete">templateDelete.xml</instruction>
 		<instruction type="cronjob">cronjob.xml</instruction>
 	</instructions>
 </package>

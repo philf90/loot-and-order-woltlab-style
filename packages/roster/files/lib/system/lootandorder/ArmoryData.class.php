@@ -200,6 +200,8 @@ final class ArmoryData
                 'itemID' => \is_int($item['item']['id'] ?? null) ? $item['item']['id'] : null,
                 'mediaID' => \is_int($item['media']['id'] ?? null) ? $item['media']['id'] : null,
                 'quality' => \in_array($quality, self::QUALITIES, true) ? $quality : null,
+                // ab 0.32.0: Zufallszusatz wie „des Adlers“; Name und Werte gelten dann nur für dieses Exemplar (ItemDirectory)
+                'isVariant' => !empty($item['bonus_list']),
                 // setzt CharacterArmory, sobald das Symbol lokal gespeichert ist
                 'hasIcon' => false,
                 'tooltip' => self::tooltip($item),

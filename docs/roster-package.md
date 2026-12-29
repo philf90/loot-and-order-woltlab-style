@@ -5,7 +5,7 @@ am 2026-12-09 („Ja, Phase 3 ist freigegeben, so vorgehen“). Grundlagen: Bewe
 `docs/guild-plugins-evaluation.md` (§2.6 Löschregeln, §6 Entscheidungen), API-Befunde in `docs/blizzard-api-forever.md`.
 Quelle `packages/roster/`, Build `scripts/build-roster.sh`, Ausgabe `dist/roster/`.
 
-Stand: **0.31.1 (Textkorrektur) gebaut, lokal getestet, veröffentlicht (2026-12-28, PR #94, Release-Commit `5c98c3f`, Tag `roster-v0.31.1`, Prüfsumme = getestetes Archiv) und am selben Tag auf der Zielseite installiert (Abschnitt „0.31.1 auf der Zielseite“).** Davor: **0.31.0 (Suche im Auktionshaus, Preishinweis) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-28, Abschnitte „Versionshinweise 0.31.0“ und „0.31.0 auf der Testinstanz“) und abgenommen (2026-12-28, „Abgenommen, PR öffnen und bei grüner CI mergen“, PR #94).** Davor: **0.30.0 (Werkbank, Marktpreise, Spielstatus) gebaut, lokal getestet und mit Stil 1.1.9 auf der Testinstanz installiert (2026-12-28, Abschnitte „Versionshinweise 0.30.0“ und „0.30.0 und Stil 1.1.9 auf der Testinstanz“) und abgenommen (2026-12-28, „Abgenommen, PR öffnen und bei grüner CI mergen“), veröffentlicht am selben Tag (PR #92, Release-Commit `b69fca6`, Tag `roster-v0.30.0`, Prüfsumme = getestetes Archiv), am selben Tag auf der Zielseite installiert (Abschnitt „0.30.0 und Stil 1.1.9 auf der Zielseite“).** Davor: **0.29.2 (Stufe springt nicht mehr zurück, Datenstand bei Blizzard) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-28, Abschnitte „Versionshinweise 0.29.2“ und „0.29.2 auf der Testinstanz“) und abgenommen (2026-12-28), veröffentlicht am selben Tag (PR #89, Release-Commit `acfa11b`, Tag `roster-v0.29.2`, Prüfsumme = getestetes Archiv) und auf der Zielseite installiert (Abschnitt „0.29.2 auf der Zielseite“).** Davor: **0.29.1 (Gildenhalle im Aussehen der ersten Entwürfe) gebaut, lokal getestet auf der Testinstanz installiert und abgenommen (2026-12-28, „Abgenommen, PR öffnen und bei grüner CI mergen“; Abschnitte „Versionshinweise 0.29.1“ und „0.29.1 auf der Testinstanz“), veröffentlicht am selben Tag (PR #88, Release-Commit `5d89dd4`, Tag `roster-v0.29.1`, Prüfsumme = getestetes Archiv) und auf der Zielseite installiert (Abschnitt „0.29.1 auf der Zielseite“).** Davor: **0.29.0 (Gildenhalle mit Reitern, Überblick, Dungeon-Chronik, Ruhmeshalle) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-28, Abschnitte „Versionshinweise 0.29.0“ und „0.29.0 auf der Testinstanz“); nicht abgenommen, nicht veröffentlicht.** Davor: **0.28.1 („Mehr anzeigen“) gebaut, lokal getestet und auf der Testinstanz installiert und abgenommen (2026-12-28), veröffentlicht am selben Tag (PR #86, Release-Commit `e21fd66`, Tag `roster-v0.28.1`, Prüfsumme = getestetes Archiv) und auf der Zielseite installiert (Abschnitt „0.28.1 auf der Zielseite“).** Davor: **0.28.0 (Gildenhalle, Quest-Gefährten, Dungeon-Siege) gebaut und lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.28.0“) und auf der Testinstanz installiert (2026-12-28, Abschnitt „0.28.0 auf der Testinstanz“); nicht abgenommen, nicht veröffentlicht.** Davor: **0.27.2 (am PC alle drei Talentbäume offen) gebaut, lokal getestet, auf der Testinstanz installiert und abgenommen (2026-12-27), veröffentlicht am 2026-12-27 (PR #84, Release-Commit `b7aa509`, Tag `roster-v0.27.2`) und auf der Zielseite installiert (Abschnitt „0.27.2, Stil 1.1.8 und Raids 0.4.1 auf der Zielseite“).** Davor: **0.27.1 (Talentbäume mittig) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
+Stand: **0.32.1 (Gegenstandslinks in Beiträgen) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-28, Abschnitte „Versionshinweise 0.32.0“, „0.32.1“ und „0.32.1 auf der Testinstanz“).** Davor: **0.31.1 (Textkorrektur) gebaut, lokal getestet, veröffentlicht (2026-12-28, PR #94, Release-Commit `5c98c3f`, Tag `roster-v0.31.1`, Prüfsumme = getestetes Archiv) und am selben Tag auf der Zielseite installiert (Abschnitt „0.31.1 auf der Zielseite“).** Davor: **0.31.0 (Suche im Auktionshaus, Preishinweis) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-28, Abschnitte „Versionshinweise 0.31.0“ und „0.31.0 auf der Testinstanz“) und abgenommen (2026-12-28, „Abgenommen, PR öffnen und bei grüner CI mergen“, PR #94).** Davor: **0.30.0 (Werkbank, Marktpreise, Spielstatus) gebaut, lokal getestet und mit Stil 1.1.9 auf der Testinstanz installiert (2026-12-28, Abschnitte „Versionshinweise 0.30.0“ und „0.30.0 und Stil 1.1.9 auf der Testinstanz“) und abgenommen (2026-12-28, „Abgenommen, PR öffnen und bei grüner CI mergen“), veröffentlicht am selben Tag (PR #92, Release-Commit `b69fca6`, Tag `roster-v0.30.0`, Prüfsumme = getestetes Archiv), am selben Tag auf der Zielseite installiert (Abschnitt „0.30.0 und Stil 1.1.9 auf der Zielseite“).** Davor: **0.29.2 (Stufe springt nicht mehr zurück, Datenstand bei Blizzard) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-28, Abschnitte „Versionshinweise 0.29.2“ und „0.29.2 auf der Testinstanz“) und abgenommen (2026-12-28), veröffentlicht am selben Tag (PR #89, Release-Commit `acfa11b`, Tag `roster-v0.29.2`, Prüfsumme = getestetes Archiv) und auf der Zielseite installiert (Abschnitt „0.29.2 auf der Zielseite“).** Davor: **0.29.1 (Gildenhalle im Aussehen der ersten Entwürfe) gebaut, lokal getestet auf der Testinstanz installiert und abgenommen (2026-12-28, „Abgenommen, PR öffnen und bei grüner CI mergen“; Abschnitte „Versionshinweise 0.29.1“ und „0.29.1 auf der Testinstanz“), veröffentlicht am selben Tag (PR #88, Release-Commit `5d89dd4`, Tag `roster-v0.29.1`, Prüfsumme = getestetes Archiv) und auf der Zielseite installiert (Abschnitt „0.29.1 auf der Zielseite“).** Davor: **0.29.0 (Gildenhalle mit Reitern, Überblick, Dungeon-Chronik, Ruhmeshalle) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-28, Abschnitte „Versionshinweise 0.29.0“ und „0.29.0 auf der Testinstanz“); nicht abgenommen, nicht veröffentlicht.** Davor: **0.28.1 („Mehr anzeigen“) gebaut, lokal getestet und auf der Testinstanz installiert und abgenommen (2026-12-28), veröffentlicht am selben Tag (PR #86, Release-Commit `e21fd66`, Tag `roster-v0.28.1`, Prüfsumme = getestetes Archiv) und auf der Zielseite installiert (Abschnitt „0.28.1 auf der Zielseite“).** Davor: **0.28.0 (Gildenhalle, Quest-Gefährten, Dungeon-Siege) gebaut und lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.28.0“) und auf der Testinstanz installiert (2026-12-28, Abschnitt „0.28.0 auf der Testinstanz“); nicht abgenommen, nicht veröffentlicht.** Davor: **0.27.2 (am PC alle drei Talentbäume offen) gebaut, lokal getestet, auf der Testinstanz installiert und abgenommen (2026-12-27), veröffentlicht am 2026-12-27 (PR #84, Release-Commit `b7aa509`, Tag `roster-v0.27.2`) und auf der Zielseite installiert (Abschnitt „0.27.2, Stil 1.1.8 und Raids 0.4.1 auf der Zielseite“).** Davor: **0.27.1 (Talentbäume mittig) gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-27), nicht veröffentlicht.** Davor: **0.27.0 (Talentbaum in der Armory, Gildenfoto) gebaut, lokal getestet (2026-12-27, Abschnitt „Versionshinweise 0.27.0“)
 und auf der Testinstanz installiert (Abschnitt „0.27.0 auf der Testinstanz“); nicht veröffentlicht.** Davor: **0.26.1 (Battle.net-Logo auf dem Knopf unter „Meine Charaktere“) gebaut und lokal getestet (2026-12-26).** Davor:
 **0.26.0 (Code aufgeteilt, Verhalten unverändert) gebaut und lokal getestet (2026-12-26, Abschnitt „Versionshinweise
 0.26.0“).** Davor: **0.25.0 (Berufs-Symbole, Höchststufe hervorgehoben) lokal getestet und auf der Testinstanz installiert (2026-12-26; Abschnitt
@@ -185,6 +185,46 @@ Prüfsummen gleich. Konto `claude_test`, POST-Abstand 20 s, Zeiten in UTC.
 
 Talentsymbole um 18:57: noch 331 offen, bei 2 von 7 Charakteren alle da. Zwischen den Läufen um 18:17 und 18:45 UTC lagen 28 statt 15 Minuten; die
 14 Läufe dauern dort also länger als die gerechneten 3½ Stunden.
+
+### 0.32.1 auf der Testinstanz (2026-12-28)
+
+Freigabe des Inhabers: „Ja“ (Korrektur bauen und nach grünem Testlauf installieren). CI zu `659fb50` vollständig grün (35 von 35), Archiv `c8ddcd4c…` mit derselben Prüfsumme.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 23:06:44–23:08:57 | Roster 0.32.0 → 0.32.1 (Paket 18) | `step=success`, 0 Seitenfehler |
+| 23:09 | 24 Seitenaufrufe als Administrator und Gast, 1440 und 390 px | keine Skriptfehler, keine kaputten Bilder, kein seitliches Scrollen, Fehlerprotokoll leer |
+| danach | Maus liegt schon auf dem Gegenstand, Skript verzögert | Tooltip erscheint in Forum und Konversation nach dem Laden |
+| danach | Testthema und Test-Konversation | endgültig gelöscht |
+
+### 0.32.0 auf der Testinstanz (2026-12-28)
+
+Freigabe des Inhabers: „Installiere Roster 0.32.0 nach grünem Testlauf auf der Testinstanz“. CI zu `8aea510` vollständig grün (35 von 35), Archiv `9cf13639…`, in der CI mit
+derselben Prüfsumme gebaut.
+
+| Zeit (UTC) | Schritt | Ergebnis |
+|---|---|---|
+| 21:29:43–21:32:14 | Roster 0.31.1 → 0.32.0 (Paket 18) | `step=success`, 0 Seitenfehler |
+| 21:32–21:33 | 24 Seitenaufrufe als Administrator und Gast, 1440 und 390 px | keine Skriptfehler, keine kaputten Bilder, kein seitliches Scrollen, Tooltips der Werkbank und Rezepte im Fenster, Fehlerprotokoll leer |
+| 21:34 | Knopf in Forum und Konversation, nichts abgesendet | Dialog öffnet, meldet den laufenden Aufbau des Verzeichnisses |
+| 22:17 | Verzeichnis vollständig | 21 576 Gegenstände: 16 688 Forever, 4 884 Classic, 4 aus der Ausrüstung; Fehlerprotokoll leer |
+| ab 22:17 | Suche „kupferb“, Einfügen und Vorschau in Forum und Konversation, nichts abgesendet | 17 Treffer mit 17 Symbolen, `[item=2840]Kupferbarren[/item]` im Editor, Link und Tooltip in der Vorschau, keine Skriptfehler |
+
+**Befund, noch offen:** `itemTooltip.js` wird erst mit dem ersten Gegenstand der Seite geladen (dort gemessen rund 150 ms). Steht die Maus schon vorher auf dem Gegenstand, geht
+`pointerover` verloren und der Tooltip erscheint erst beim nächsten Überfahren. Nachgestellt mit einer um 0,8 s verzögerten Auslieferung in Forum und Konversation; eine
+Prüfung auf `:hover` am Ende von `setup()` behebt es, im Paket ab 0.32.1.
+
+**Gespeicherte Beiträge** (Freigabe des Inhabers für ein Testthema und eine Konversation ohne weitere Teilnehmer, beides danach wieder zu löschen): Thema deaktiviert im Forum
+Offiziersbesprechung, Konversation als Entwurf.
+
+| Schritt | Forum | Konversation |
+|---|---|---|
+| Absenden | Links mit Symbol | Links mit Symbol |
+| Bearbeiten | Kürzel im Editor, dritter Gegenstand über den Knopf, gespeichert | Antwort im Beitrag und Entwurf im Formular, dritter Gegenstand von Hand, gespeichert |
+| Ganzen Beitrag zitieren und antworten | drei Links im Zitat, Tooltip | zwei Links im Zitat, Tooltip |
+
+Der Editor zeigt nach dem Speichern `[item='2840']` mit Anführungszeichen (Schreibweise des Core, gleichwertig). Name und Schreibweise kommen immer aus dem Verzeichnis: Nr. 2851 als
+„Kupferkette“ eingegeben, angezeigt als „Kupferner Kettengürtel“.
 
 ### 0.31.1 auf der Zielseite (2026-12-28)
 
@@ -1419,6 +1459,42 @@ Danach nur lesend geprüft:
   etwa 11:56 UTC, also kurz nach der Installation von 0.8.0 (11:56:56 UTC); seitdem dürfte die Seite den Fehler
   geliefert haben. Korrektur in 0.8.2.
 
+## Versionshinweise 0.32.1 (2026-12-28)
+
+Auftrag des Inhabers: „Ja“ auf die Frage nach der Korrektur und der Installation auf der Testinstanz nach grünem Testlauf.
+
+- **Behoben:** Der Tooltip des ersten Gegenstands einer Seite blieb aus, wenn die Maus schon darauf lag, während sein Skript noch lud (Testinstanz: rund 150 ms). `itemTooltip.js` prüft
+  das jetzt nach dem Laden. Sonst unverändert gegenüber 0.32.0.
+- **Geprüft (lokal):** `item-links-local.cjs` jetzt 101 Prüfungen; die neue Prüfung schlägt mit dem Skript aus 0.32.0 fehl und besteht mit dem neuen. Alle 35 Integrationsgruppen grün
+  auf einer Neuinstallation mit genau diesem Archiv, Lint ohne Befund. Update 0.32.0 → 0.32.1 und 0.31.1 → 0.32.1 (1 324 Abrufe): keine Fehlerseite.
+- Paket 379 473 Byte, SHA-256 `c8ddcd4cac40392fbb2f5b961c2b90653f5c3c56d49967530e79fcbecee5eb7e`.
+
+## Versionshinweise 0.32.0 (2026-12-28)
+
+Auftrag des Inhabers: „Plan freigegeben mit deinen Empfehlungen, baue Roster 0.32.0“. Entscheidungen, Befunde und Abweichungen: `docs/roster-0.32.0-plan.md`, API:
+`docs/blizzard-api-forever.md` §14. Keine neue Stil-Version nötig.
+
+- **Gegenstände in Beiträgen:** Name mit Symbol und Qualitätsfarbe, dazu der Tooltip mit den Werten aus WoW Forever. Mit der Maus als Einblendung, beim Tippen, Klicken und mit der
+  Tastatur als Dialog. Fehlen die Werte, steht dort „Die Werte in WoW Forever sind noch nicht bekannt.“
+- **Knopf „Gegenstand einfügen“** in jedem Editor des Core, auch im ACP: Suche nach Namensteil oder Nummer, höchstens 20 Treffer, Forever vor Classic. Er setzt `[item=2840]Kupferbarren[/item]`.
+- **Verzeichnis:** 21.572 Gegenstände (16.688 aus Forever, 4.884 aus Classic), wöchentlich aufgefrischt, dazu Stücke und Werte aus der Armory der Gilde ohne Träger.
+  Nach der Installation nach zwei bis drei Läufen des neuen Cronjobs vollständig.
+- **Tooltip der Werkbank und der Rezepte** nutzt dasselbe Skript, jetzt als Datei `js/lootandorder/itemTooltip.js` statt im Seitenquelltext. Die Einblendung bleibt nun immer ganz im Fenster.
+- **ACP:** Abschnitt „Gegenstände in Beiträgen“ in der Übersicht. Einfügen je Benutzergruppe über die erlaubten BBCodes sperrbar. Keine neuen Einstellungen.
+- **Datenbank:** neue Tabelle `wcf1_lootandorder_item`. Keine personenbezogenen Daten.
+- **Farbanteile der Namen** (Spielfarbe in der Schriftfarbe): schlecht 25, ungewöhnlich 30, selten 45, episch 45, legendär 30, Artefakt 20, Erbstück 30 %. Kleinster gemessener Kontrast im
+  Beitrag 4,61 (Stil „Loot & Order“) und 5,65 (Core-Stil).
+- **Geprüft (lokal, WoltLab 6.2.9):** alle 35 Integrationsgruppen grün auf einer Neuinstallation mit genau diesem Archiv, PHPStan und Lint ohne Befund. Neu: `item-refresh-test.php` 46
+  Prüfungen, `item-links-local.cjs` 99 (beide Stile, 390, 768, 1024, 1440 und 1920 px, Tastatur, axe, Kontrast, Vorschau, Kommentar absenden und bearbeiten, Rechte, falsche
+  Eingaben, eingeschleustes HTML) und `uninstall-local.sh`.
+- **Echte Daten** auf der lokalen Instanz (28.12.): Verzeichnis nach 38 Abrufen in drei Läufen. 69 Gegenstände aus echter Ausrüstung in einem Artikel: 46 mit Werten aus Forever, 22 aus der
+  Armory, einer ohne Werte. Werte aus Forever gegen die Rohdaten der getragenen Stücke: 45 von 45 gleich.
+- **Update 0.31.0 → 0.31.1 → 0.32.0** (808 Abrufe während der beiden Updates): keine Fehlerseite.
+- **Beim Testen gefunden und behoben:** Während der Deinstallation antwortete kurz jede Seite mit 500, weil der Core Tabelle, Vorlagen und Klassen vor den Einbindungen löscht
+  (`ItemUninstallGuard`; er leert die Caches nach zwei Sekunden ein zweites Mal, weil ein gleichzeitiger Aufruf den alten Stand zurückschreiben kann, in der CI einmal vorgekommen). In der Vorschau lag die Einblendung hinter dem Dialog. Bei wenig Platz ragte sie oben aus dem Fenster.
+- **Nicht geprüft:** Forum und Konversationen (lokal nicht installiert), Safari und Firefox.
+- Paket 379 306 Byte, SHA-256 `9cf136398117bb56edb3d1764b9f09a35222d63590da6ecfb3991a565be6cdd8`.
+
 ## Versionshinweise 0.31.1 (2026-12-28)
 
 - Textkorrektur im Hinweis während des ersten Ladens: „Für 5.983 angebotene Gegenstände fehlt noch der Name“ statt „fehlen“. Gefunden bei der Nachkontrolle auf der
@@ -2060,7 +2136,7 @@ umsetzen“.
   Eine Erweiterung des Abrufs würde zusätzliche API-Abrufe kosten und ist nicht Teil dieser Version.
 - Code: neue Liste `CharacterRecipeList` (mit `countByProfession()` für die Verweise); `LootAndOrderRecipeGridView` mit
   optionalem Konstruktorparameter `characterID` (ohne ihn unverändert); Tooltip-Skript der Rezepttabelle als eigenes
-  Template `__lootAndOrderRecipeTooltipScript` (Inhalt unverändert, genutzt von beiden Seiten); Symbolzeiten über
+  Template `__lootAndOrderRecipeTooltipScript` (Inhalt unverändert, genutzt von beiden Seiten; seit 0.32.0 `js/lootandorder/itemTooltip.js`); Symbolzeiten über
   `Recipe::loadIconTimes()` (vorher in `GuildRecipeList`); `Character` implementiert `ITitledLinkObject` statt
   `ILinkableObject` (gleiche Methoden, nötig für die Brotkrume).
 - Neue Phrasen (de/en): `wcf.lootandorder.characterRecipes.title`, `.armory`, `.description`, `.noData`,

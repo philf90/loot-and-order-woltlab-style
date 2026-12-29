@@ -1,0 +1,3 @@
+{* Gegenstand in einem Beitrag (BBCode `item`, ab Roster 0.32.0); erwartet $item (wcf\data\lootandorder\item\Item) und $slot
+   (Item::getTooltipSlot()). Die Vorlage steht direkt hinter der Schaltfläche, siehe js/lootandorder/itemTooltip.js. *}
+<button type="button" class="lootAndOrderItem{if $slot[quality]} lootAndOrderItem--{$slot[quality]}{/if}" data-item-tooltip="{$item->name}" aria-haspopup="dialog">{if $slot[iconUrl] !== null}<img class="lootAndOrderItem__icon" src="{$slot[iconUrl]}" alt="" width="22" height="22" loading="lazy">{/if}<span class="lootAndOrderItem__name">{$item->name}</span></button><template>{include file='__lootAndOrderArmoryTooltip' slot=$slot}</template>

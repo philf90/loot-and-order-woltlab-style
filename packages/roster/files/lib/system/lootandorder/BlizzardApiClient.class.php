@@ -48,6 +48,9 @@ final class BlizzardApiClient
     /** je Liste eines Auktionshauses; übertragen rund 2 MB, gemessen 1 Sekunde */
     private const AUCTION_TIMEOUT = 60;
 
+    /** Höchstzahl der Suche; eine Antwort hat ausgepackt rund 1,9 MB */
+    private const ITEM_PAGE_SIZE = 1000;
+
     /**
      * Unterseiten eines Charakterprofils, die die Armory abruft (alle in Forever mit HTTP 200 geprüft, 2026-12-10).
      */
@@ -382,15 +385,46 @@ final class BlizzardApiClient
 
         $items = [];
         foreach ($this->requestMany($requests) as $response) {
-            foreach (\is_array($response['results'] ?? null) ? $response['results'] : [] as $result) {
-                $data = $result['data'] ?? null;
-                if (\is_int($data['id'] ?? null)) {
-                    $quality = $data['quality']['type'] ?? null;
-                    $items[$data['id']] = [
-                        'name' => ArmoryData::cleanText($data['name'][$locale] ?? null) ?? '',
-                        'quality' => \in_array($quality, ArmoryData::QUALITIES, true) ? $quality : '',
-                    ];
-                }
+            $items += self::parseItemSearch($response, $locale);
+        }
+
+        return $items;
+    }
+
+    /**
+     * Eine Seite aller Gegenstände eines Namespace nach Nummer: die ersten ITEM_PAGE_SIZE mit einer Nummer über $afterID und unter $beforeID
+     * (null = ohne Grenze); leer nach der letzten (geprüft 2026-12-28 für beide Namespaces). Seit 0.32.0.
+     *
+     * @return array<int, array{name: string, quality: string}> Name und Qualität '' ohne brauchbare Angabe
+     */
+    public function listItems(string $namespace, string $locale, int $afterID, ?int $beforeID = null): array
+    {
+        $request = $this->buildGet('/data/wow/search/item', $namespace, $this->getAppToken())->withHeader('Accept-Encoding', 'gzip');
+        $response = $this->request($request->withUri($request->getUri()->withQuery(
+            $request->getUri()->getQuery() . '&orderby=id&_pageSize=' . self::ITEM_PAGE_SIZE
+                . '&id=' . \rawurlencode('(' . $afterID . ',' . ($beforeID !== null ? $beforeID . ')' : ']'))
+        )));
+        if (!\is_array($response['results'] ?? null)) {
+            throw new BlizzardApiException("Item search in {$namespace} without results");
+        }
+
+        return self::parseItemSearch($response, $locale);
+    }
+
+    /**
+     * @return array<int, array{name: string, quality: string}>
+     */
+    private static function parseItemSearch(?array $response, string $locale): array
+    {
+        $items = [];
+        foreach (\is_array($response['results'] ?? null) ? $response['results'] : [] as $result) {
+            $data = $result['data'] ?? null;
+            if (\is_int($data['id'] ?? null)) {
+                $quality = $data['quality']['type'] ?? null;
+                $items[$data['id']] = [
+                    'name' => ArmoryData::cleanText($data['name'][$locale] ?? null) ?? '',
+                    'quality' => \in_array($quality, ArmoryData::QUALITIES, true) ? $quality : '',
+                ];
             }
         }
 
