@@ -181,7 +181,7 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Existing four guides (own step, own approval): test instance and target site since 2026-12-29 (`docs/guide-item-links.md`), 40 of 40 guest checks passed on the target site
   - [x] Rare HTTP 500 for a page request during uninstallation (`docs/guild-plugins-open-items.md` O17): fixed in 0.33.0
 - [ ] Roster 0.33.0: quest links in posts, WoW Forever quests only (`docs/roster-0.33.0-plan.md`, approved 2026-12-29 "Plan freigegeben mit deinen Empfehlungen, baue Roster 0.33.0")
-  - [ ] Built 2026-12-29, full local test run pending (`docs/roster-package.md` "Versionshinweise 0.33.0")
+  - [x] Built and tested locally 2026-12-29, 37 of 37 test groups (`docs/roster-package.md` "Versionshinweise 0.33.0")
   - [ ] Test instance (own approval), including forum and conversations
   - [ ] Acceptance, release, target site
   - [ ] Existing guides (own step, own approval)
