@@ -223,7 +223,7 @@ $tooltip = static function (int $id): array {
     WCF::getTPL()->assign(['linkedQuest' => $quest]);
 
     // Koordinaten enthalten geschützte Leerzeichen
-    return str_replace("\u{a0}", ' ', $lines + ['html' => WCF::getTPL()->fetch('__lootAndOrderQuestTooltip')]) + ['source' => $quest->getPlaceSource()['name'] ?? ''];
+    return str_replace("\u{a0}", ' ', $lines + ['html' => WCF::getTPL()->fetch('__lootAndOrderQuestTooltip')]) + ['source' => (static fn (?array $source) => $source === null ? '' : ($source['isLoaded'] ? $source['name'] : 'Liste') . ($source['isLoaded'] && $source['manual'] !== '' ? " + {$source['manual']}" : ''))($quest->getPlaceSource())];
 };
 
 $registry = RegistryHandler::getInstance();
@@ -274,16 +274,23 @@ try {
         $exec("UPDATE wcf1_lootandorder_item SET source = 'classic' WHERE itemID = 5099");
         $check($lines(202)['start'] === 'Hoof of Lakota\'mani | startet die Quest', 'Name nur aus WoW Forever', $lines(202));
         $check($lines(204) === ['start' => 'Seventy | Durotar, an mehreren Stellen', 'end' => 'Classic Person | Brachland 30,0 / 30,0 | Stand Classic, für Forever nicht bestätigt'] + $source, 'mehrere Stellen; Classic', $lines(204));
-        $check($lines(205) === ['start' => 'Two | in mehreren Gebieten | auch: Three, Four, Five, …', 'end' => 'Morin Cloudstalker | Mulgore, läuft umher'] + $source, 'mehrere Gebiete und Personen; bekannte Person wie in der Liste', $lines(205));
-        $check($lines(206) === ['start' => 'Meister Gadrin | Orgrimmar 1,0 / 2,0', 'end' => 'Festgenagelte Planke | Brachland 46,1 / 74,3'] + $source, 'andere Zone: geladene Koordinaten, deutscher Name', $lines(206));
+        $check($lines(205) === ['start' => 'Two | in mehreren Gebieten | auch: Three, Four, Five, …', 'end' => 'Morin Cloudstalker | Mulgore, läuft umher', 'source' => 'ForeverDB.net + end'], 'mehrere Gebiete und Personen; bekannte Person wie in der Liste', $lines(205));
+        $check($lines(206) === ['start' => 'Meister Gadrin | Orgrimmar 1,0 / 2,0', 'end' => 'Festgenagelte Planke | Brachland 46,4 / 73,8'] + $source, 'geladene Koordinaten, deutscher Name aus der Liste', $lines(206));
         $check($lines(208) === ['start' => 'Knot | Stand Classic, für Forever nicht bestätigt', 'end' => 'Name nicht bekannt | Brachland 31,0 / 31,0 | Stand Classic, für Forever nicht bestätigt'] + $source, 'ohne Ort; ohne Namen', $lines(208));
         $check($lines(210) === ['source' => ''], 'nichts bekannt: keine Orte, keine Quelle');
-        $check($lines(4941)['source'] === '' && $lines(4941)['start'] === 'Kriegsherr Goretooth | Ödland 5,8 / 47,6', 'Liste ohne Quelle');
-        $check(QuestPlaces::get(98325, 'de_DE', $data->get(201))['end']['name'] === 'Kriegsherr Goretooth' && QuestPlaces::get(98325, 'de_DE', $data->get(201))['start']['name'] === 'Varimathras', 'Liste hat Vorrang, Geladenes füllt die Lücke');
+        $check($lines(4941)['source'] === 'Liste' && $lines(4941)['start'] === 'Kriegsherr Goretooth | Ödland 5,8 / 47,6', 'nur Liste, so gekennzeichnet', $lines(4941));
+        $exec("UPDATE wcf1_lootandorder_quest_directory SET places = ? WHERE questID = 4941", [json_encode($data->get(201))]);
+        $check($lines(4941) === $lines(201), 'Geladenes hat Vorrang vor der Liste', $lines(4941));
+        $exec("UPDATE wcf1_lootandorder_quest_directory SET places = ? WHERE questID = 4941", [json_encode(['end' => $data->get(201)['end']])]);
+        $check($lines(4941)['start'] === 'Kriegsherr Goretooth | Ödland 5,8 / 47,6' && $lines(4941)['source'] === 'ForeverDB.net + start' && str_contains($tooltip(4941)['html'], 'ForeverDB.net</a>, Beginn von Hand ergänzt</p>'), 'Liste füllt die Lücke', $tooltip(4941)['html']);
+        $morin = ['kind' => 'npc', 'id' => 2988, 'name' => 'Morin Cloudstalker', 'map' => 1412, 'point' => [52.2, 63.6]];
+        $exec("UPDATE wcf1_lootandorder_quest_directory SET places = ? WHERE questID = 4941", [json_encode(['start' => $morin, 'end' => $morin])]);
+        $check($lines(4941)['source'] === 'ForeverDB.net + both' && str_contains($tooltip(4941)['html'], 'ForeverDB.net</a>, Beginn und Abgabe von Hand ergänzt</p>'), 'beide Seiten ergänzt', $tooltip(4941)['html']);
+        $exec("UPDATE wcf1_lootandorder_quest_directory SET places = NULL WHERE questID = 4941");
         $check(QuestPlaces::get(201, 'en_US', $data->get(201))['end']['spots'][0]['zone'] === 'Eastern Plaguelands', 'englische Zonen');
         $html = $tooltip(201)['html'];
         $check(preg_match('~Ortsdaten von <a href="https://foreverdb\.net" class="externalURL" rel="nofollow noopener"(?: target="_blank")?>ForeverDB\.net</a>~', $html) === 1 && str_contains($html, '<strong>Varimathras</strong><span>Undercity 56,3 / 92,2</span>'), 'Quelle mit Link, wie die Lizenz verlangt', $html);
-        $check(!str_contains($tooltip(4941)['html'], 'Ortsdaten') && !str_contains($tooltip(210)['html'], '<dl'), 'ohne geladene Orte keine Quelle, ohne Orte keine Liste');
+        $check(str_contains($tooltip(4941)['html'], '>Ortsdaten von Hand gepflegt</p>') && !str_contains($tooltip(4941)['html'], 'ForeverDB') && !str_contains($tooltip(210)['html'], '<dl'), 'ohne geladene Orte ForeverDB nicht genannt, ohne Orte keine Liste');
         $evil = '"><script>x</script>%s';
         $exec("UPDATE wcf1_lootandorder_quest_directory SET places = ? WHERE questID = 201", [json_encode(['start' => ['kind' => 'npc', 'id' => 1, 'name' => $evil, 'also' => $evil]])]);
         $check(!str_contains($tooltip(201)['html'], '<script') && substr_count($tooltip(201)['html'], '&lt;script&gt;') === 2, 'eingeschleuster Code maskiert', $tooltip(201)['html']);

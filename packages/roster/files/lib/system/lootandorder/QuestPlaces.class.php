@@ -5,13 +5,14 @@ namespace wcf\system\lootandorder;
 /**
  * Beginn und Abgabe von Quests für den Tooltip (ab Roster 0.34.0). Blizzards Schnittstelle nennt beides nicht.
  *
- * Ab 0.35.0 lädt QuestPlaceRefresh die Orte von selbst. Die Liste hier enthält 47 Quests, deren Angaben mit mehreren Quellen verglichen
- * sind (docs/quest-places.md); sie hat Vorrang. Sie muss für neue Quests nicht mehr wachsen und dient nur noch Berichtigungen.
+ * Ab 0.35.0 lädt QuestPlaceRefresh die Orte von selbst, ab 0.35.1 haben sie Vorrang. Die Liste hier enthält 47 Quests aus der Zeit davor
+ * (docs/quest-places.md). Sie ergänzt nur noch, was die geladenen Angaben nicht enthalten, und gilt allein, wenn der Abruf abgeschaltet ist.
  *
  * Personen je [deutsch, englisch] wie in Blizzards Questtexten, sonst der englische Name.
+ * `manual` kennzeichnet Angaben, die ganz oder teilweise aus der Liste stammen.
  *
  * @phpstan-import-type LoadedPlace from QuestPlaceData
- * @phpstan-type Place array{name: string, spots: list<array{zone: string, point: ?array{float, float}, faction: ''|'horde'|'alliance', inside?: true, several?: true}>, loaded?: LoadedPlace, classic?: true}
+ * @phpstan-type Place array{name: string, spots: list<array{zone: string, point: ?array{float, float}, faction: ''|'horde'|'alliance', inside?: true, several?: true}>, manual?: true, loaded?: LoadedPlace, classic?: true}
  *
  * @license MIT
  */
@@ -88,7 +89,7 @@ final class QuestPlaces
         'baine' => [['Baine Bloodhoof', 'Baine Bloodhoof'], 'mulgore', 46.7, 63.4],
         'borstan' => [['Borstan', 'Borstan'], 'orgrimmar', 57.2, 53.3],
         'ebru' => [['Ebru', 'Ebru'], 'barrens', 46.0, 35.7],
-        'emberstrife' => [['Aschenschwinge', 'Emberstrife'], 'dustwallowMarsh', 56.7, 87.6],
+        'emberstrife' => [['Aschenschwinge', 'Emberstrife'], 'dustwallowMarsh', 56.2, 86.4],
         'felben' => [['Doctor Martin Felben', 'Doctor Martin Felben'], 'undercity', 46.6, 74.1],
         'gadrin' => [['Meister Gadrin', 'Master Gadrin'], 'durotar', 56.0, 74.7],
         'gann' => [['Gann Stonespire', 'Gann Stonespire'], 'barrens'],
@@ -116,7 +117,7 @@ final class QuestPlaces
         'altarOfHakkar' => [['Altar von Hakkar', 'Altar of Hakkar'], 'sunkenTemple'],
         'dirt' => [['Erdhaufen', 'Mound of Dirt'], 'stonetalonMountains', 39.6, 49.8],
         'figurine' => [['Geschnitzte Figur', 'Carved Figurine'], 'lochModan', 49.4, 12.9],
-        'firePit' => [['Erloschene Feuerstelle', 'Extinguished fire pit'], 'stonetalonMountains', 40.6, 52.4],
+        'firePit' => [['Erloschene Feuerstelle', 'Firepit'], 'stonetalonMountains', 40.6, 52.4],
         'idolOfHakkar' => [['Idol of Hakkar', 'Idol of Hakkar'], 'sunkenTemple'],
         'litter' => [['Taschenmüll', 'Pocket Litter'], 'stonetalonMountains', 40.6, 52.4],
         'messengerBag' => [['Kuriertasche', 'Messenger Bag'], 'hillsbradFoothills', 87.3, 49.6],
@@ -126,6 +127,12 @@ final class QuestPlaces
         'remainsWestfall' => [['Ausgebrannte Überreste', 'Burned-Out Remains'], 'westfall', 37.1, 50.1],
         'satchel' => [['Hastig eingerollter Beutel', 'Hastily Rolled-Up Satchel'], 'hillsbradFoothills', 87.3, 49.6],
     ];
+
+    /**
+     * Haben Vorrang vor geladenen Angaben: Der Guide erklärt sie auf der Karte des Vorgebirges, ForeverDB.net nennt denselben Ort an der
+     * Zonengrenze auf der des Arathihochlands.
+     */
+    private const PINNED = ['messengerBag', 'satchel'];
 
     /** Quest => [Beginn, Abgabe]; null = nicht belegt, je Fraktion verschiedene Orte mit deren Schlüssel */
     private const QUESTS = [
@@ -186,7 +193,7 @@ final class QuestPlaces
     ];
 
     /**
-     * @param array{start?: LoadedPlace, end?: LoadedPlace} $loaded geladene Orte; sie füllen nur, was die Liste nicht nennt
+     * @param array{start?: LoadedPlace, end?: LoadedPlace} $loaded geladene Orte; sie haben Vorrang, außer bei verschiedenen Orten je Fraktion und bei PINNED
      * @return array{start?: Place, end?: Place} ohne unbekannte Orte
      */
     public static function get(int $questID, string $locale, array $loaded = []): array
@@ -196,10 +203,10 @@ final class QuestPlaces
 
         $places = [];
         foreach (['start' => $start, 'end' => $end] as $kind => $keys) {
-            if ($keys !== null) {
-                $places[$kind] = self::resolve($keys, $language);
-            } elseif (isset($loaded[$kind])) {
+            if (isset($loaded[$kind]) && !\is_array($keys) && !\in_array($keys, self::PINNED, true)) {
                 $places[$kind] = self::resolveLoaded($loaded[$kind], $language);
+            } elseif ($keys !== null) {
+                $places[$kind] = self::resolve($keys, $language);
             }
         }
 
@@ -227,7 +234,7 @@ final class QuestPlaces
     }
 
     /**
-     * Steht die Person oder der Gegenstand auf derselben Karte in der Liste, gilt der Eintrag dort (deutscher Name, „läuft umher“).
+     * Die Liste ergänzt, was die geladenen Angaben nicht enthalten: deutsche Namen, „läuft umher“ statt eines Punkts und den Dungeon.
      *
      * @param LoadedPlace $loaded
      * @return Place
@@ -235,18 +242,20 @@ final class QuestPlaces
     private static function resolveLoaded(array $loaded, int $language): array
     {
         $name = $loaded['name'];
+        $isPlaced = isset($loaded['map']) || isset($loaded['several']);
         foreach (self::PLACES as $key => $place) {
-            if ($place[0][1] !== $name) {
+            if ($place[0][1] !== $loaded['name']) {
                 continue;
             }
-            if (self::ZONES[$place[1]][0] === ($loaded['map'] ?? null)) {
+            $name = $place[0][$language];
+            $map = self::ZONES[$place[1]][0];
+            if (!isset($place[2]) && ($map === 0 ? !$isPlaced : $map === ($loaded['map'] ?? null))) {
                 return self::resolve($key, $language) + ['loaded' => $loaded];
             }
-            $translated = $place[0][$language];
         }
 
         $spots = [];
-        if (isset($loaded['map']) || isset($loaded['several'])) {
+        if ($isPlaced) {
             $spots[] = [
                 'zone' => \array_column(self::ZONES, 1 + $language, 0)[$loaded['map'] ?? -1] ?? '',
                 'point' => $loaded['point'] ?? null,
@@ -254,7 +263,7 @@ final class QuestPlaces
             ] + (isset($loaded['several']) ? ['several' => true] : []);
         }
 
-        return ['name' => $translated ?? $name, 'spots' => $spots, 'loaded' => $loaded] + (isset($loaded['classic']) ? ['classic' => true] : []);
+        return ['name' => $name, 'spots' => $spots, 'loaded' => $loaded] + (isset($loaded['classic']) ? ['classic' => true] : []);
     }
 
     /**
@@ -275,6 +284,6 @@ final class QuestPlaces
             ] + (self::ZONES[$place[1]][0] === 0 ? ['inside' => true] : []);
         }
 
-        return ['name' => $name, 'spots' => $spots];
+        return ['name' => $name, 'spots' => $spots, 'manual' => true];
     }
 }

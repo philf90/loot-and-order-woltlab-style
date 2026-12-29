@@ -38,18 +38,30 @@ $quests = [
         'experience' => 1750, 'money' => 24305, 'reputations' => [['name' => 'Orgrimmar', 'value' => 1500]], 'faction' => 'Horde', 'classes' => ['Jäger'],
     ]],
     // offene Quests aus seed-guild-hall.php; 844 fehlt absichtlich im Verzeichnis
-    [870, 'Die vergessenen Teiche', 'Brachland', '', ['text' => 'Seht nach den Teichen.', 'experience' => 420]],
+    [870, 'Die vergessenen Teiche', 'Brachland', '', ['text' => 'Seht nach den Teichen.', 'experience' => 420], [
+        'start' => ['kind' => 'npc', 'id' => 3448, 'name' => 'Tonga Runetotem', 'map' => 1413, 'point' => [52.2, 31.9]],
+        'end' => ['kind' => 'npc', 'id' => 3448, 'name' => 'Tonga Runetotem', 'map' => 1413, 'point' => [52.2, 31.9]],
+    ]],
     [5728, 'Verborgene Feinde', 'Orgrimmar', 'Dungeon', ['experience' => 900, 'items' => [['id' => 2849, 'name' => 'Bronzene Axt']]]],
     [811, 'Das Geheimnis', 'Winterspring', '', null],
     [812, 'Das Geheimnis', 'Winterspring', '', ['experience' => 725, 'money' => 9000, 'items' => [['id' => 901, 'name' => 'Brosche']]]],
     [813, 'Das Geheimnis', 'Tanaris', 'Elite', null],
     [814, 'Geheim_100%', 'Tanaris', '', null],
     [815, 'Geheim <b>fett</b>', '', 'Schlachtzug', []],
-    // mit Beginn und Abgabe aus QuestPlaces: zwei Orte, umherlaufend, je Fraktion verschieden, Abgabe im Dungeon
+    // aus QuestPlaces, ab 0.35.1 mit geladenen Orten: nur Liste; Abgabe umherlaufend; Beginn je Fraktion verschieden; Abgabe im Dungeon
     [4941, 'Eitriggs Weisheit', 'Orgrimmar', '', ['text' => 'Fragt den Weisen.', 'experience' => 550]],
-    [6567, 'Der Champion der Horde', 'Orgrimmar', '', null],
-    [79192, 'Trittsteine', 'Brachland', '', ['experience' => 1950]],
-    [3446, 'In die Tiefen', 'Versunkener Tempel', 'Dungeon', null],
+    [6567, 'Der Champion der Horde', 'Orgrimmar', '', null, [
+        'start' => ['kind' => 'npc', 'id' => 4949, 'name' => 'Thrall', 'map' => 1454, 'point' => [31.9, 37.7]],
+        'end' => ['kind' => 'npc', 'id' => 10182, 'name' => 'Rexxar', 'map' => 1443, 'point' => [49.0, 75.8]],
+    ]],
+    [79192, 'Trittsteine', 'Brachland', '', ['experience' => 1950], [
+        'start' => ['kind' => 'object', 'id' => 417072, 'name' => 'Nailed Plank', 'map' => 1413, 'point' => [46.4, 73.8]],
+        'end' => ['kind' => 'object', 'id' => 424005, 'name' => 'Pocket Litter', 'map' => 1442, 'point' => [40.8, 52.6]],
+    ]],
+    [3446, 'In die Tiefen', 'Versunkener Tempel', 'Dungeon', null, [
+        'start' => ['kind' => 'npc', 'id' => 7771, 'name' => 'Marvon Rivetseeker', 'map' => 1446, 'point' => [52.8, 46.0]],
+        'end' => ['kind' => 'object', 'id' => 148836, 'name' => 'Altar of Hakkar', 'classic' => true],
+    ]],
     // geladene Orte (ab 0.35.0): Gegenstand als Beginn; zweite Person mit langem Namen
     [883, 'Lakota\'mani', 'Brachland', '', ['experience' => 875], [
         'start' => ['kind' => 'item', 'id' => 2849, 'name' => 'Bronze Axe'],

@@ -2,7 +2,7 @@
 {assign var=questRewards value=$linkedQuest->getRewards()}
 {assign var=questFacts value=$linkedQuest->getFacts()}
 {assign var=questText value=$linkedQuest->getText()}
-{* während des Updates auf 0.34.0 kann noch die alte Klasse im Opcache liegen *}
+{* während eines Updates kann noch die Klasse vor 0.34.0, 0.35.0 oder 0.35.1 im Opcache liegen *}
 {if $linkedQuest|method_exists:'getPlaces'}{assign var=questPlaces value=$linkedQuest->getPlaces()}{else}{assign var=questPlaces value=[]}{/if}
 <div class="lootAndOrderArmoryTooltip">
 	<div class="lootAndOrderArmoryTooltip__head">
@@ -22,8 +22,9 @@
 				</div>
 			{/foreach}
 		</dl>
-		{if $linkedQuest|method_exists:'getPlaceSource' && $linkedQuest->getPlaceSource() !== null}
-			<p class="lootAndOrderQuestTooltip__source">{lang placeSource=$linkedQuest->getPlaceSource()}wcf.lootandorder.quest.place.source{/lang}</p>
+		{if $linkedQuest|method_exists:'getPlaceSource'}{assign var=questPlaceSource value=$linkedQuest->getPlaceSource()}{else}{assign var=questPlaceSource value=[]}{/if}
+		{if $questPlaceSource[isLoaded]|isset}
+			<p class="lootAndOrderQuestTooltip__source">{lang placeSource=$questPlaceSource}wcf.lootandorder.quest.place.source{/lang}</p>
 		{/if}
 	{/if}
 

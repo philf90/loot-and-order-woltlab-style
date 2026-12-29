@@ -36,11 +36,11 @@ const DIALOG = 'dialog[open]';
 const LOADED = 'Ein Fluss, zwei Ufer';
 const LONG = 'Der "lange" Weg & zurück';
 const PLACES = {
-  'Eitriggs Weisheit': 'Quest · Orgrimmar Beginn Kriegsherr Goretooth Ödland 5,8 / 47,6 Abgabe Thrall Orgrimmar 32,0 / 37,8 „Fragt den Weisen.“ 550 Erfahrung',
-  'Der Champion der Horde': 'Quest · Orgrimmar Beginn Thrall Orgrimmar 32,0 / 37,8 Abgabe Rexxar Desolace, läuft umher Text und Belohnungen sind noch nicht geladen.',
-  Trittsteine: 'Quest · Brachland Beginn Festgenagelte Planke Westfall 37,1 / 50,1 (Horde) Brachland 46,1 / 74,3 (Allianz) Abgabe Taschenmüll Steinkrallengebirge 40,6 / 52,4 1.950 Erfahrung',
-  'In die Tiefen': 'Dungeon-Quest · Versunkener Tempel Beginn Marvon Rivetseeker Tanaris 52,7 / 45,9 Abgabe Altar von Hakkar Versunkener Tempel Text und Belohnungen sind noch nicht geladen.',
-  // geladen (ab 0.35.0): Name des Gegenstands und Zone in der Sprache des Forums, Quelle genannt
+  'Eitriggs Weisheit': 'Quest · Orgrimmar Beginn Kriegsherr Goretooth Ödland 5,8 / 47,6 Abgabe Thrall Orgrimmar 32,0 / 37,8 Ortsdaten von Hand gepflegt „Fragt den Weisen.“ 550 Erfahrung',
+  'Der Champion der Horde': 'Quest · Orgrimmar Beginn Thrall Orgrimmar 31,9 / 37,7 Abgabe Rexxar Desolace, läuft umher Ortsdaten von ForeverDB.net, Abgabe von Hand ergänzt Text und Belohnungen sind noch nicht geladen.',
+  Trittsteine: 'Quest · Brachland Beginn Festgenagelte Planke Westfall 37,1 / 50,1 (Horde) Brachland 46,1 / 74,3 (Allianz) Abgabe Taschenmüll Steinkrallengebirge 40,8 / 52,6 Ortsdaten von ForeverDB.net, Beginn von Hand ergänzt 1.950 Erfahrung',
+  'In die Tiefen': 'Dungeon-Quest · Versunkener Tempel Beginn Marvon Rivetseeker Tanaris 52,8 / 46,0 Abgabe Altar von Hakkar Versunkener Tempel Ortsdaten von ForeverDB.net, Abgabe von Hand ergänzt Text und Belohnungen sind noch nicht geladen.',
+  // oben die Quests der Liste (ab 0.35.1 haben geladene Orte Vorrang), hier nur geladen: Name des Gegenstands und Zone in der Sprache des Forums, Quelle genannt
   "Lakota'mani": 'Quest · Brachland Beginn Bronzene Axt startet die Quest Abgabe Jorn Skyseer Brachland 44,9 / 59,1 Ortsdaten von ForeverDB.net 875 Erfahrung',
   'Ein Fluss, zwei Ufer': 'Quest · Flusslande Beginn Gorgegut Flusslande 69,6 / 25,9 auch: Leonid Barthalomew the Revered Abgabe Hamur Flusslande 67,2 / 21,7 Stand Classic, für Forever nicht bestätigt Ortsdaten von ForeverDB.net 1.200 Erfahrung',
 };
@@ -294,7 +294,7 @@ const TOOLTIP = `${LONG} Quest · Steinkrallengebirge „Gut, dass Ihr da seid, 
   await member.locator(QUEST).last().hover();
   await member.waitForSelector(`${POPOVER}:not([hidden])`);
   tooltip = await flat(member.locator(POPOVER));
-  check('Quest-Gefährten: Einblendung', tooltip === 'Die vergessenen Teiche Quest · Brachland Beginn Tonga Runetotem Brachland 52,3 / 31,9 Abgabe Tonga Runetotem Brachland 52,3 / 31,9 „Seht nach den Teichen.“ 420 Erfahrung', tooltip);
+  check('Quest-Gefährten: Einblendung', tooltip === 'Die vergessenen Teiche Quest · Brachland Beginn Tonga Runetotem Brachland 52,2 / 31,9 Abgabe Tonga Runetotem Brachland 52,2 / 31,9 Ortsdaten von ForeverDB.net „Seht nach den Teichen.“ 420 Erfahrung', tooltip);
   await member.waitForTimeout(200);
   await shot(member, 'quest-gefaehrten-1440');
   await member.mouse.move(5, 5);

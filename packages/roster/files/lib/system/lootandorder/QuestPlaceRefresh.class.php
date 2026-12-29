@@ -10,7 +10,7 @@ use wcf\util\JSON;
 /**
  * Hält Beginn und Abgabe aller Quests des Verzeichnisses von selbst aktuell (ab Roster 0.35.0, Cronjob nach QuestLinkRefresh). Weil jede
  * Quest ihre Orte schon hat, bevor jemand sie verlinkt oder annimmt, fehlt nichts bis zu einem nächsten Lauf. Bis 0.34.1 standen alle
- * Orte von Hand in QuestPlaces; diese Einträge haben weiter Vorrang.
+ * Orte von Hand in QuestPlaces; seit 0.35.1 ergänzen sie nur noch.
  *
  * Einmal am Tag und nach jeder Änderung am Verzeichnis der Quests fragt der Lauf ForeverDB.net nach dem Stand der Dateien und lädt sie,
  * wenn sie neu sind. Bei jedem Fehler bleiben die gespeicherten Orte stehen. Seitenaufrufe fragen nie dort nach.

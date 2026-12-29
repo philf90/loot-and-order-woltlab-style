@@ -18,27 +18,46 @@ $check = static function (bool $ok, string $label) use (&$checks, &$failed): voi
 
 $check(
     QuestPlaces::get(4941, 'de_DE') === [
-        'start' => ['name' => 'Kriegsherr Goretooth', 'spots' => [['zone' => 'Ödland', 'point' => [5.8, 47.6], 'faction' => '']]],
-        'end' => ['name' => 'Thrall', 'spots' => [['zone' => 'Orgrimmar', 'point' => [32.0, 37.8], 'faction' => '']]],
+        'start' => ['name' => 'Kriegsherr Goretooth', 'spots' => [['zone' => 'Ödland', 'point' => [5.8, 47.6], 'faction' => '']], 'manual' => true],
+        'end' => ['name' => 'Thrall', 'spots' => [['zone' => 'Orgrimmar', 'point' => [32.0, 37.8], 'faction' => '']], 'manual' => true],
     ],
     'Beginn und Abgabe, deutsch'
 );
 $check(QuestPlaces::get(6568, 'en_US')['end']['name'] === 'Myranda the Hag' && QuestPlaces::get(6568, 'fr_FR')['end']['name'] === 'Myranda the Hag', 'sonst englisch');
-$check(QuestPlaces::get(6567, 'de_DE')['end'] === ['name' => 'Rexxar', 'spots' => [['zone' => 'Desolace', 'point' => null, 'faction' => '']]], 'umherlaufend: ohne Koordinaten');
+$check(QuestPlaces::get(6567, 'de_DE')['end'] === ['name' => 'Rexxar', 'spots' => [['zone' => 'Desolace', 'point' => null, 'faction' => '']], 'manual' => true], 'umherlaufend: ohne Koordinaten');
 $check(
     QuestPlaces::get(79192, 'de_DE')['start'] === ['name' => 'Festgenagelte Planke', 'spots' => [
         ['zone' => 'Westfall', 'point' => [37.1, 50.1], 'faction' => 'horde'],
         ['zone' => 'Brachland', 'point' => [46.1, 74.3], 'faction' => 'alliance'],
-    ]],
+    ], 'manual' => true],
     'je Fraktion ein Ort'
 );
 $check(
-    QuestPlaces::get(5722, 'de_DE')['end'] === ['name' => 'Maur Grimmtotem', 'spots' => [['zone' => 'Ragefireabgrund', 'point' => null, 'faction' => '', 'inside' => true]]],
+    QuestPlaces::get(5722, 'de_DE')['end'] === ['name' => 'Maur Grimmtotem', 'spots' => [['zone' => 'Ragefireabgrund', 'point' => null, 'faction' => '', 'inside' => true]], 'manual' => true],
     'Abgabe im Dungeon: ohne Koordinaten, gekennzeichnet'
 );
-$check(QuestPlaces::get(765, 'de_DE')['start'] === ['name' => 'Morin Cloudstalker', 'spots' => [['zone' => 'Mulgore', 'point' => null, 'faction' => '']]], 'Morin läuft umher');
+$check(QuestPlaces::get(765, 'de_DE')['start'] === ['name' => 'Morin Cloudstalker', 'spots' => [['zone' => 'Mulgore', 'point' => null, 'faction' => '']], 'manual' => true], 'Morin läuft umher');
 $check(array_keys(QuestPlaces::get(98325, 'de_DE')) === ['end'], 'nur die Abgabe belegt');
 $check(QuestPlaces::get(97252, 'de_DE') === [] && QuestPlaces::get(1, 'de_DE') === [], 'nicht belegt: leer');
+
+// ab 0.35.1: Geladenes hat Vorrang; die Liste ergänzt Namen, „läuft umher“, den Dungeon, Lücken und die Orte je Fraktion
+$npc = static fn (string $name, ?int $map = null, array $point = [10.0, 20.0]): array => ['kind' => 'npc', 'id' => 1, 'name' => $name] + ($map !== null ? ['map' => $map, 'point' => $point] : []);
+$places = QuestPlaces::get(4941, 'de_DE', ['start' => $npc('Warlord Goretooth', 1418), 'end' => $npc('Somebody Else', 1411)]);
+$check($places['start']['name'] === 'Kriegsherr Goretooth' && $places['start']['spots'][0]['point'] === [10.0, 20.0] && !isset($places['start']['manual']), 'geladene Koordinaten, deutscher Name');
+$check($places['end']['name'] === 'Somebody Else' && $places['end']['spots'][0]['zone'] === 'Durotar' && isset($places['end']['loaded']), 'andere Person: Geladenes gilt');
+$places = QuestPlaces::get(4941, 'de_DE', ['end' => $npc('Thrall', 1454)]);
+$check(isset($places['start']['manual']) && !isset($places['start']['loaded']) && $places['start']['spots'][0]['point'] === [5.8, 47.6], 'fehlende Seite aus der Liste');
+$places = QuestPlaces::get(1, 'de_DE', ['start' => $npc('Rexxar', 1443), 'end' => $npc('Rexxar', 1411)]);
+$check($places['start']['spots'][0]['point'] === null && isset($places['start']['manual'], $places['start']['loaded']), 'läuft umher: ohne Punkt, beide Quellen');
+$check($places['end']['spots'][0]['point'] === [10.0, 20.0] && !isset($places['end']['manual']), 'auf anderer Karte: mit Punkt');
+$places = QuestPlaces::get(3446, 'de_DE', ['end' => ['classic' => true] + $npc('Altar of Hakkar')]);
+$check($places['end']['name'] === 'Altar von Hakkar' && $places['end']['spots'][0]['inside'] === true && !isset($places['end']['classic']), 'Dungeon aus der Liste');
+$check(QuestPlaces::get(1, 'de_DE', ['end' => $npc('Altar of Hakkar', 1435)])['end']['spots'][0]['zone'] === 'Sümpfe des Elends', 'Dungeon nur ohne geladenen Ort');
+$places = QuestPlaces::get(79192, 'de_DE', ['start' => $npc('Nailed Plank', 1413), 'end' => $npc('Pocket Litter', 1442)]);
+$check(count($places['start']['spots']) === 2 && !isset($places['start']['loaded']) && isset($places['end']['loaded']), 'je Fraktion verschieden: Liste');
+$places = QuestPlaces::get(79976, 'de_DE', ['start' => $npc('Messenger Bag', 1417), 'end' => $npc('Hastily Rolled-Up Satchel', 1417)]);
+$check($places === QuestPlaces::get(79976, 'de_DE') && $places['end']['spots'][0]['zone'] === 'Vorgebirge von Hillsbrad', 'Kuriertasche: Karte wie im Guide');
+$check(QuestPlaces::get(1, 'de_DE', ['start' => $npc('Messenger Bag', 1417)])['start']['name'] === 'Kuriertasche', 'andere Quest: geladen, deutscher Name');
 
 // Kette: Die Abgabe einer Quest ist der Beginn der nächsten
 foreach ([[79007, 79192], [79192, 79980], [79980, 79974], [79974, 79975], [79975, 79976], [98325, 4903], [4903, 4941], [4941, 4974], [4974, 6566], [6566, 6567], [6567, 6568], [6568, 6569], [6569, 6570], [6570, 6582], [6582, 6583], [6583, 6584], [6584, 6585], [6585, 6601], [6601, 6602]] as [$quest, $next]) {

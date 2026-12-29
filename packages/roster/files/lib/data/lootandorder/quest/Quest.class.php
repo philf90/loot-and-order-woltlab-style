@@ -163,15 +163,29 @@ class Quest extends DatabaseObject
     }
 
     /**
-     * Quelle mit Adresse, wenn getPlaces() Angaben von dort enthält; deren Lizenz verlangt beides.
+     * Herkunft der Angaben aus getPlaces(): Die Lizenz von ForeverDB.net verlangt Name und Adresse, sobald etwas von dort dabei ist (`isLoaded`).
+     * `manual`: was ganz oder teilweise aus der Liste im Paket stammt.
      *
-     * @return ?array{name: string, url: string}
+     * @return ?array{name: string, url: string, isLoaded: bool, manual: ''|'start'|'end'|'both'} null ohne Orte
      */
     public function getPlaceSource(): ?array
     {
         $places = QuestPlaces::get($this->questID, CharacterArmory::getLocale(), $this->getLoadedPlaces());
+        if ($places === []) {
+            return null;
+        }
 
-        return \array_column($places, 'loaded') !== [] ? ['name' => QuestPlaceSource::NAME, 'url' => QuestPlaceSource::URL] : null;
+        return [
+            'name' => QuestPlaceSource::NAME,
+            'url' => QuestPlaceSource::URL,
+            'isLoaded' => \array_column($places, 'loaded') !== [],
+            'manual' => match ([isset($places['start']['manual']), isset($places['end']['manual'])]) {
+                [true, true] => 'both',
+                [true, false] => 'start',
+                [false, true] => 'end',
+                default => '',
+            },
+        ];
     }
 
     /**
