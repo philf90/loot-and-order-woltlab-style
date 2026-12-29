@@ -40,19 +40,20 @@ Forever quests sind und sein dürfen“. Der Plan lag als Artefakt mit gerendert
 - **Knopf und Suche:** `itemPicker.js` bedient jetzt beide Arten. Endpunkte `lootandorder/roster/quests`, `…/quests/details` und `…/quests/{id}/prepare`. Mehrere Quests mit
   gleichem Namen im selben Gebiet unterscheidet die Liste an der Belohnung, die der Dialog bei Bedarf nachlädt; die Nummer steht immer dabei.
 - **Grenze für Abrufe aus dem Editor** (`EditorFetchLimit`): 60 in zehn Minuten je Benutzer, für Quests und Gegenstände getrennt gezählt.
+- **Belohnungen:** Der Name kommt aus der Quest, also aus Forever. Qualität und Symbol kommen aus dem Verzeichnis der Gegenstände (0.32.0). In der Stichprobe
+  standen alle 510 verschiedenen Belohnungen dort als Gegenstände aus Forever mit gleichem Namen; auf Classic griff keine zurück.
 - **Deinstallation:** `ItemUninstallGuard` meldet auch `quest` ab. Neu leert `acp/uninstall/de.pf90.lootandorder.roster.php` die Caches unmittelbar bevor der Core die Klassen löscht.
 
 ## 5. O17: HTTP 500 während der Deinstallation
 
-Ein Seitenaufruf, der beim Abmelden schon lange lief, konnte den Cache der Object Types mit dem alten Stand zurückschreiben. Sobald die Klassen fehlten, endete jede Seite mit
-einem Fehler. `tests/roster/uninstall-local.sh` stellt das jetzt bei jedem Lauf nach: Es legt den alten Cache vier Sekunden nach dem Abmelden wieder hin.
+Ein Seitenaufruf, der beim Abmelden schon lange lief, kann den Cache der Object Types mit dem alten Stand zurückschreiben. Sobald die Klassen fehlen, endet die Startseite mit einem
+Fehler. Die Korrektur leert die Caches unmittelbar vor dem Löschen, wartet zwei Sekunden und leert sie noch einmal.
 
-| | Abrufe | HTTP 500 |
-|---|---|---|
-| ohne die Korrektur | 308 | 23 |
-| mit der Korrektur | @N@ | 0 |
+`tests/roster/uninstall-local.sh` stellt das bei jedem Lauf nach: Das Deinstallationsskript des Pakets legt zuerst den alten Cache hin. Ohne die Korrektur antworteten 8 von 300 Abrufen
+mit HTTP 500 und derselben Meldung wie in der CI, mit ihr keiner.
 
-Es bleibt ein sehr kleines Fenster: Ein Aufruf müsste den Cache genau zwischen dem letzten Leeren und dem Löschen der Dateien schreiben.
+Nicht nachgewiesen ist, dass der eine Fehler in der CI genau so entstand; Meldung und Zeitpunkt passen. Ein Aufruf, der länger als vier Sekunden läuft und erst nach dem Löschen schreibt,
+könnte den Fehler weiter auslösen.
 
 ## 6. Abweichungen vom Entwurf und Hinweise
 
