@@ -41,7 +41,8 @@
  * - lootandorder_item (ab 0.32.0): Verzeichnis der Gegenstände (Spieldaten, keine Personendaten) für die Links in Beiträgen, mit den Werten
  *   der verlinkten (ItemDirectory, ItemDetails, ItemRefresh); bleibt bestehen.
  * - lootandorder_quest_directory (ab 0.33.0): Verzeichnis aller Quests aus WoW Forever (Spieldaten, keine Personendaten) für die Links in
- *   Beiträgen, mit den Angaben der verlinkten und der offenen (QuestDirectory, QuestDetails, QuestLinkRefresh); bleibt bestehen.
+ *   Beiträgen, mit den Angaben der verlinkten und der offenen (QuestDirectory, QuestDetails, QuestLinkRefresh), ab 0.35.0 auch mit Beginn
+ *   und Abgabe (QuestPlaceRefresh); bleibt bestehen.
  *
  * Wird bei Installation und Update ausgeführt (idempotent, DatabaseTableChangeProcessor); die Tabellen entfernt der
  * Core bei der Deinstallation über das SQL-Log des Pakets.
@@ -777,6 +778,12 @@ return [
             NotNullInt10DatabaseTableColumn::create('lastFetch')
                 ->defaultValue(0),
             NotNullInt10DatabaseTableColumn::create('lastAttempt')
+                ->defaultValue(0),
+            // ab 0.35.0: QuestPlaceSource::parse() als JSON; NULL = (noch) nicht bekannt. Zeitpunkte wie oben
+            MediumtextDatabaseTableColumn::create('places'),
+            NotNullInt10DatabaseTableColumn::create('lastPlaceFetch')
+                ->defaultValue(0),
+            NotNullInt10DatabaseTableColumn::create('lastPlaceAttempt')
                 ->defaultValue(0),
         ])
         ->indices([

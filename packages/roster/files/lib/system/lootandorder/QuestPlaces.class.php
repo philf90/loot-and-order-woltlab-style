@@ -3,11 +3,16 @@
 namespace wcf\system\lootandorder;
 
 /**
- * Beginn und Abgabe von Quests für den Tooltip (ab Roster 0.34.0): die Quests der Guides und ab 0.34.1 die der Quest-Gefährten. Blizzards Schnittstelle nennt beides nicht; die Angaben
- * sind von Hand gepflegt, Quellen je Ort in docs/quest-places.md. Was nicht belegt ist, fehlt hier und im Tooltip.
+ * Beginn und Abgabe von Quests für den Tooltip (ab Roster 0.34.0). Blizzards Schnittstelle nennt beides nicht.
+ *
+ * Ab 0.35.0 lädt QuestPlaceRefresh die Orte von selbst. Die Liste hier enthält 47 Quests, deren Angaben mit mehreren Quellen verglichen
+ * sind (docs/quest-places.md); sie hat Vorrang. Sie muss für neue Quests nicht mehr wachsen und dient nur noch Berichtigungen.
  *
  * Namen je [deutsch, englisch]: Zonen wie im Verzeichnis der Quests von Blizzard, Personen wie in Blizzards Questtexten, sonst der
  * englische Name.
+ *
+ * @phpstan-import-type LoadedPlace from QuestPlaceSource
+ * @phpstan-type Place array{name: string, spots: list<array{zone: string, point: ?array{float, float}, faction: ''|'horde'|'alliance', inside?: true}>, loaded?: LoadedPlace, also?: string}
  *
  * @license MIT
  */
@@ -145,22 +150,84 @@ final class QuestPlaces
     ];
 
     /**
-     * @return array<'start'|'end', array{name: string, spots: non-empty-list<array{zone: string, point: ?array{float, float}, faction: ''|'horde'|'alliance', inside?: true}>}> ohne unbelegte Orte
+     * @param array{start?: LoadedPlace, end?: LoadedPlace} $loaded geladene Orte; sie füllen nur, was die Liste nicht nennt
+     * @param array<string, string> $zones englischer Name => Name in der Sprache des Forums
+     * @return array{start?: Place, end?: Place} ohne unbekannte Orte
      */
-    public static function get(int $questID, string $locale): array
+    public static function get(int $questID, string $locale, array $loaded = [], array $zones = []): array
     {
         [$start, $end] = self::QUESTS[$questID] ?? [null, null];
         $language = \str_starts_with($locale, 'de') ? 0 : 1;
 
-        return \array_map(
-            static fn (string|array $keys) => self::resolve($keys, $language),
-            \array_filter(['start' => $start, 'end' => $end], static fn (string|array|null $keys) => $keys !== null)
-        );
+        $places = [];
+        foreach (['start' => $start, 'end' => $end] as $kind => $keys) {
+            if ($keys !== null) {
+                $places[$kind] = self::resolve($keys, $language);
+            } elseif (isset($loaded[$kind])) {
+                $places[$kind] = self::resolveLoaded($loaded[$kind], $language, $zones);
+            }
+        }
+
+        return $places;
+    }
+
+    /**
+     * Quests der Liste.
+     *
+     * @return non-empty-list<int>
+     */
+    public static function getIDs(): array
+    {
+        return \array_keys(self::QUESTS);
+    }
+
+    /**
+     * Quests, für die nichts geladen werden muss.
+     *
+     * @return non-empty-list<int>
+     */
+    public static function getCompleteIDs(): array
+    {
+        return \array_keys(\array_filter(self::QUESTS, static fn (array $quest) => !\in_array(null, $quest, true)));
+    }
+
+    /**
+     * Steht die Person oder der Gegenstand am selben Ort in der Liste, gilt der Eintrag dort (deutscher Name, „läuft umher“).
+     *
+     * @param LoadedPlace $loaded
+     * @param array<string, string> $zones
+     * @return Place
+     */
+    private static function resolveLoaded(array $loaded, int $language, array $zones): array
+    {
+        $extra = ['loaded' => $loaded] + (isset($loaded['also']) ? ['also' => $loaded['also']] : []);
+        $name = $loaded['name'];
+        foreach (self::PLACES as $key => $place) {
+            if ($place[0][1] !== $name) {
+                continue;
+            }
+            if (self::ZONES[$place[1]][1] === ($loaded['zone'] ?? null)) {
+                return self::resolve($key, $language) + $extra;
+            }
+            $translated = $place[0][$language];
+        }
+
+        $spots = [];
+        if (isset($loaded['zone'])) {
+            $known = \array_column(self::ZONES, $language, 1);
+            $spots[] = [
+                'zone' => $zones[$loaded['zone']] ?? $known[$loaded['zone']] ?? $loaded['zone'],
+                'point' => $loaded['point'] ?? null,
+                'faction' => '',
+            ] + (isset($loaded['inside']) ? ['inside' => true] : []);
+        }
+
+        return ['name' => $translated ?? $name, 'spots' => $spots] + $extra;
     }
 
     /**
      * @param string|non-empty-array<'horde'|'alliance', string> $keys
-     * @return array{name: string, spots: non-empty-list<array{zone: string, point: ?array{float, float}, faction: ''|'horde'|'alliance', inside?: true}>}
+     * @return Place
      */
     private static function resolve(string|array $keys, int $language): array
     {

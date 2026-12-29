@@ -337,7 +337,15 @@ needed |= {"wcf.lootandorder.quest." + k for k in ("money.gold", "money.silver",
 # ab 0.34.0: Beginn und Abgabe ("wcf.lootandorder.quest.place.{$…}", Schlüssel aus QuestPlaces::get()); Dezimalzeichen des Core
 needed -= {"wcf.global.decimalPoint", "wcf.lootandorder.quest.place"}
 needed |= {"wcf.lootandorder.quest.place." + k for k in ("start", "end", "horde", "alliance")}
+# ab 0.35.0: weitere Texte aus Quest::getSpots() und Ergebnisse von QuestPlaceRefresh; Seiten fragen nie bei der Datenbank nach
+needed.discard("wcf.acp.lootandorder.questPlaces.result")
+needed |= {"wcf.acp.lootandorder.questPlaces.result." + r for r in ("ok", "error", "paused")}
+needed |= {"wcf.lootandorder.quest.place." + k for k in ("also", "item", "source")}
+users = {str(f.relative_to(stage / "files/lib")) for f in (stage / "files/lib").rglob("*.php") if "QuestPlaceRefresh::run(" in f.read_text(encoding="utf-8")}
+assert users == {"system/cronjob/LootAndOrderQuestLinkRefreshCronjob.class.php"}, users
 api = (stage / "files/lib/system/lootandorder/BlizzardApiClient.class.php").read_text(encoding="utf-8")
+areas = api[api.index("function getQuestAreaNames("):api.index("function getItemMedia(")]
+assert areas.count("self::getForeverNamespace()") == 1 and "getStaticNamespace" not in areas, "Gebiete der Quests: Namespace"
 assert "return 'static-forever-' . self::getRegion();" in api
 groups = api[api.index("function getQuestGroupIndexes("):api.index("return $this->requestMany($requests, $errors);", api.index("function getQuestGroups("))]
 assert groups.count("self::getForeverNamespace()") == 2 and "getStaticNamespace" not in groups, "Quest-Gruppen: Namespace"

@@ -51,8 +51,8 @@
 		</cronjob>
 		<cronjob name="de.pf90.lootandorder.roster.questLinkRefresh">
 			<classname>wcf\system\cronjob\LootAndOrderQuestLinkRefreshCronjob</classname>
-			<description>Refreshes the quest directory once a week and loads the details of quests that are linked in messages or open for a character (at most 25 per run)</description>
-			<description language="de">Frischt einmal pro Woche das Verzeichnis der Quests auf und lädt die Angaben der in Beiträgen verlinkten und der offenen Quests (höchstens 25 je Lauf)</description>
+			<description>Refreshes the quest directory once a week and loads the details of quests that are linked in messages or open for a character (at most 25 per run) as well as their start and turn-in (at most 15 per run)</description>
+			<description language="de">Frischt einmal pro Woche das Verzeichnis der Quests auf und lädt die Angaben der in Beiträgen verlinkten und der offenen Quests (höchstens 25 je Lauf) sowie deren Beginn und Abgabe (höchstens 15 je Lauf)</description>
 			<expression>*/15 * * * *</expression>
 		</cronjob>
 		<cronjob name="de.pf90.lootandorder.roster.rulesetStatus">
