@@ -189,7 +189,8 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Quest links in the guides on the target site 2026-12-29 (approved "Danach die Guides mit Questlinks auf lootandorder.de speichern"), 80 of 80 guest checks passed
 - [ ] Roster 0.34.0: quest start and turn-in (NPC, zone, coordinates) in the quest tooltip (owner request 2026-12-29: "Beginn und Abgabe mit Koordinaten, Zone und quest NPC im tooltip"), places in `docs/quest-places.md`
   - [x] Built and tested locally 2026-12-29 (`docs/roster-package.md` "Versionshinweise 0.34.0")
-  - [ ] Test instance, acceptance, release, target site
+  - [x] Test instance 2026-12-29 (approved "Ja"), 31 of 31 guest checks on the guides
+  - [ ] Acceptance, release, target site
 - [ ] Quest map (deferred by the owner 2026-12-29, "Das Artefakt für später speichern"): `docs/quest-map-plan.md`
 
 - [x] Style 1.1.5: slideshow button always 12 px below the text up to 768 px (owner feedback 2026-12-27 with two iPhone screenshots)
