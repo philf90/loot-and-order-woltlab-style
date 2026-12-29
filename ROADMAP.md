@@ -191,7 +191,8 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Built and tested locally 2026-12-29 (`docs/roster-package.md` "Versionshinweise 0.34.0")
   - [x] Test instance 2026-12-29 (approved "Ja"), 31 of 31 guest checks on the guides
   - [x] Roster 0.34.1: start and turn-in for the 23 quests of the "Quest-Gefährten" tab (approved "Ja, die 23 Quests der Quest-Gefährten ergänzen"), built and tested locally 2026-12-29
-  - [ ] 0.34.1 on the test instance, acceptance, release, target site
+  - [x] 0.34.1 on the test instance 2026-12-29 (approved "Installiere Roster 0.34.1 nach grüner CI auf der Testinstanz"), 23 of 23 quests show the recorded places
+  - [ ] Acceptance, release, target site
 - [ ] Quest map (deferred by the owner 2026-12-29, "Das Artefakt für später speichern"): `docs/quest-map-plan.md`
 
 - [x] Style 1.1.5: slideshow button always 12 px below the text up to 768 px (owner feedback 2026-12-27 with two iPhone screenshots)
