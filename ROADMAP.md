@@ -187,13 +187,13 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Accepted 2026-12-29 ("Roster 0.33.0 ist abgenommen")
   - [x] Released (PR #99, tag `roster-v0.33.0`) and installed on the target site 2026-12-29 (approved "Ja PR für 0.33.0 und bei grüner CI mergen. Danach auf der Zielseite installieren")
   - [x] Quest links in the guides on the target site 2026-12-29 (approved "Danach die Guides mit Questlinks auf lootandorder.de speichern"), 80 of 80 guest checks passed
-- [ ] Roster 0.34.0: quest start and turn-in (NPC, zone, coordinates) in the quest tooltip (owner request 2026-12-29: "Beginn und Abgabe mit Koordinaten, Zone und quest NPC im tooltip"), places in `docs/quest-places.md`
+- [x] Roster 0.34.0: quest start and turn-in (NPC, zone, coordinates) in the quest tooltip (owner request 2026-12-29: "Beginn und Abgabe mit Koordinaten, Zone und quest NPC im tooltip"), places in `docs/quest-places.md`
   - [x] Built and tested locally 2026-12-29 (`docs/roster-package.md` "Versionshinweise 0.34.0")
   - [x] Test instance 2026-12-29 (approved "Ja"), 31 of 31 guest checks on the guides
   - [x] Roster 0.34.1: start and turn-in for the 23 quests of the "Quest-Gefährten" tab (approved "Ja, die 23 Quests der Quest-Gefährten ergänzen"), built and tested locally 2026-12-29
   - [x] 0.34.1 on the test instance 2026-12-29 (approved "Installiere Roster 0.34.1 nach grüner CI auf der Testinstanz"), 23 of 23 quests show the recorded places
   - [x] Accepted 2026-12-29 ("Abgenommen, PR öffnen und bei grüner CI mergen")
-  - [ ] Release, target site
+  - [x] Released (PR #101, tag `roster-v0.34.1`) and installed on the target site 2026-12-29 (approved "Ja"), 23 of 23 quests with places
 - [ ] Quest map (deferred by the owner 2026-12-29, "Das Artefakt für später speichern"): `docs/quest-map-plan.md`
 
 - [x] Style 1.1.5: slideshow button always 12 px below the text up to 768 px (owner feedback 2026-12-27 with two iPhone screenshots)
