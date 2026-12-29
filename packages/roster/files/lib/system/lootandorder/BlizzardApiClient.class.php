@@ -131,6 +131,15 @@ final class BlizzardApiClient
         return 'static-classic1x-' . self::getRegion();
     }
 
+    /**
+     * Namespace der Questlinks (ab 0.33.0): immer WoW Forever, bewusst nicht aus der Einstellung, damit das Verzeichnis nie Quests eines
+     * anderen Spiels enthält (Vorgabe des Inhabers, docs/roster-0.33.0-plan.md).
+     */
+    public static function getForeverNamespace(): string
+    {
+        return 'static-forever-' . self::getRegion();
+    }
+
     public static function getGuildSlug(): string
     {
         return StringUtil::trim(\LOOTANDORDER_GUILD_SLUG);
@@ -253,7 +262,7 @@ final class BlizzardApiClient
     }
 
     /**
-     * Mehrere Quests gleichzeitig (`/data/wow/quest/{id}`, statischer Namespace, in der angegebenen Sprache; Felder geprüft
+     * Mehrere Quests gleichzeitig (`/data/wow/quest/{id}`, statischer Namespace, falls nicht anders angegeben, in der angegebenen Sprache; Felder geprüft
      * 2026-12-27 an 99 Antworten, docs/blizzard-api-forever.md); null je Quest bei 404. Seit 0.28.0.
      *
      * @param list<int> $questIDs
@@ -261,17 +270,65 @@ final class BlizzardApiClient
      * @param-out array<array-key, BlizzardApiException> $errors
      * @return array<int, ?array>
      */
-    public function getQuests(array $questIDs, string $locale, ?array &$errors): array
+    public function getQuests(array $questIDs, string $locale, ?array &$errors, ?string $namespace = null): array
     {
         $token = $this->getAppToken();
         $requests = [];
         foreach ($questIDs as $questID) {
             $requests[(int)$questID] = $this->buildGet(
                 '/data/wow/quest/' . (int)$questID,
-                self::getStaticNamespace(),
+                $namespace ?? self::getStaticNamespace(),
                 $token,
                 $locale
             );
+        }
+
+        return $this->requestMany($requests, $errors);
+    }
+
+    /**
+     * Gruppen, nach denen Blizzard die Quests ordnet, je Art (ab 0.33.0). Zusammen enthalten sie jede Quest; eine Suche gibt es nicht
+     * (docs/blizzard-api-forever.md §11).
+     *
+     * @return array<'type'|'area'|'category', list<int>>
+     */
+    public function getQuestGroupIndexes(string $locale): array
+    {
+        $keys = ['type' => 'types', 'area' => 'areas', 'category' => 'categories'];
+        $token = $this->getAppToken();
+        $responses = $this->requestMany(\array_map(
+            fn (string $kind) => $this->buildGet("/data/wow/quest/{$kind}/index", self::getForeverNamespace(), $token, $locale),
+            \array_combine(\array_keys($keys), \array_keys($keys))
+        ));
+
+        $result = [];
+        foreach ($keys as $kind => $key) {
+            $result[$kind] = \array_values(\array_filter(
+                \array_column(\is_array($responses[$kind][$key] ?? null) ? $responses[$kind][$key] : [], 'id'),
+                static fn (mixed $id) => \is_int($id) && $id > 0
+            ));
+            if ($result[$kind] === []) {
+                throw new BlizzardApiException("Quest index '{$kind}' is empty");
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * Liest mehrere Gruppen, z. B. `area/17` (ab 0.33.0); null, wenn Blizzard die Gruppe nicht kennt.
+     *
+     * @param list<string> $groups
+     * @param ?array<string, BlizzardApiException> $errors siehe requestMany()
+     * @param-out array<array-key, BlizzardApiException> $errors
+     * @return array<string, ?array>
+     */
+    public function getQuestGroups(array $groups, string $locale, ?array &$errors): array
+    {
+        $token = $this->getAppToken();
+        $requests = [];
+        foreach ($groups as $group) {
+            $requests[$group] = $this->buildGet("/data/wow/quest/{$group}", self::getForeverNamespace(), $token, $locale);
         }
 
         return $this->requestMany($requests, $errors);

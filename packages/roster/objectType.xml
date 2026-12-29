@@ -20,6 +20,16 @@
 			<name>de.pf90.lootandorder.roster.itemDetails</name>
 			<definitionname>com.woltlab.wcf.floodControl</definitionname>
 		</type>
+		<!-- ab 0.33.0: Quests in Beiträgen, ebenso -->
+		<type>
+			<name>de.pf90.lootandorder.roster.quest</name>
+			<definitionname>com.woltlab.wcf.message.embeddedObject</definitionname>
+			<classname>wcf\system\message\embedded\object\LootAndOrderQuestMessageEmbeddedObjectHandler</classname>
+		</type>
+		<type>
+			<name>de.pf90.lootandorder.roster.questDetails</name>
+			<definitionname>com.woltlab.wcf.floodControl</definitionname>
+		</type>
 		<type>
 			<name>de.pf90.lootandorder.roster.levelUps</name>
 			<definitionname>com.woltlab.wcf.boxController</definitionname>

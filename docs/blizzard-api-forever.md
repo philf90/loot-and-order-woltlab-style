@@ -387,3 +387,12 @@ Namespace `dynamic-forever-eu`, `locale=de_DE`. Zahlen und Folgerungen: `docs/ro
   404; die Ausrüstung des Charakters enthält deren Werte trotzdem.
 - **Zufallszusatz:** Stücke wie „… des Adlers“ haben in der Ausrüstung eine `bonus_list`; Nummer und Name im Verzeichnis sind die des Grundgegenstands.
 - **Symbole:** `media/item/{id}` in Forever für alle 77 geprüften Stücke.
+
+## 15. Verzeichnis aller Quests (2026-12-29, Roster 0.33.0)
+
+- **Keine Suche für Quests.** Vollständig sind nur die Gruppen: `GET /data/wow/quest/{type|area|category}/index`, dann `…/{type|area|category}/{id}` mit `quests[]` (`id`, `name`).
+- **Umfang `static-forever-eu`:** 7.024 Quests, davon 196 ohne Namen und 15 mit internem Namen, bleiben 6.813. Drei haben weder Gebiet noch Kategorie.
+- **Arten:** Dungeon 603, Elite 454, Schlachtzug 453, PvP 215, Legendär 1; die übrigen haben keine.
+- **Angaben:** `GET /data/wow/quest/{id}` mit `description`, `requirements` und `rewards` (Erfahrung, Geld, Gegenstände, Ruf). 1.161 von 1.161 erhaltenen Antworten verweisen in
+  `_links.self.href` auf `static-forever-eu`. Mengen der Gegenstände nennt Blizzard nicht.
+- **Drosselung:** 20 parallele Abrufe führten zu HTTP 429 (339 von 1.500); das Roster fragt höchstens 10 Gruppen zugleich ab.

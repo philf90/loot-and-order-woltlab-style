@@ -40,6 +40,8 @@
  * - lootandorder_recipe_value (ab 0.30.0): daraus berechnete Werte je Rezept für die Werkbank.
  * - lootandorder_item (ab 0.32.0): Verzeichnis der Gegenstände (Spieldaten, keine Personendaten) für die Links in Beiträgen, mit den Werten
  *   der verlinkten (ItemDirectory, ItemDetails, ItemRefresh); bleibt bestehen.
+ * - lootandorder_quest_directory (ab 0.33.0): Verzeichnis aller Quests aus WoW Forever (Spieldaten, keine Personendaten) für die Links in
+ *   Beiträgen, mit den Angaben der verlinkten und der offenen (QuestDirectory, QuestDetails, QuestLinkRefresh); bleibt bestehen.
  *
  * Wird bei Installation und Update ausgeführt (idempotent, DatabaseTableChangeProcessor); die Tabellen entfernt der
  * Core bei der Deinstallation über das SQL-Log des Pakets.
@@ -750,6 +752,39 @@ return [
         ->indices([
             DatabaseTablePrimaryIndex::create()
                 ->columns(['itemID']),
+        ]),
+
+    DatabaseTable::create('wcf1_lootandorder_quest_directory')
+        ->columns([
+            NotNullInt10DatabaseTableColumn::create('questID'),
+            // Sprache wie die Rezepte
+            NotNullVarchar191DatabaseTableColumn::create('name')
+                ->defaultValue(''),
+            // Gebiet oder Kategorie; leer = Blizzard nennt keines
+            NotNullVarchar191DatabaseTableColumn::create('areaName')
+                ->defaultValue(''),
+            // z. B. „Dungeon“; leer = gewöhnliche Quest
+            VarcharDatabaseTableColumn::create('typeName')
+                ->length(100)
+                ->notNull()
+                ->defaultValue(''),
+            // QuestDetails::parse() als JSON; NULL = (noch) nicht bekannt
+            MediumtextDatabaseTableColumn::create('details'),
+            // Stand des Verzeichnisses, in dem die Quest zuletzt vorkam
+            NotNullInt10DatabaseTableColumn::create('lastSeen')
+                ->defaultValue(0),
+            // Angaben zuletzt mit Ergebnis (auch „unbekannt“) bzw. überhaupt abgefragt
+            NotNullInt10DatabaseTableColumn::create('lastFetch')
+                ->defaultValue(0),
+            NotNullInt10DatabaseTableColumn::create('lastAttempt')
+                ->defaultValue(0),
+        ])
+        ->indices([
+            DatabaseTablePrimaryIndex::create()
+                ->columns(['questID']),
+            // gleichnamige Quests (QuestDirectory::getAmbiguous())
+            DatabaseTableIndex::create('nameKey')
+                ->columns(['name']),
         ]),
 
     DatabaseTable::create('wcf1_lootandorder_recipe_value')

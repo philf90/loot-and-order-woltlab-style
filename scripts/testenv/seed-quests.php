@@ -1,0 +1,83 @@
+<?php
+// Testdaten für Questlinks (Roster 0.33.0) auf einer LOKALEN Testinstanz mit installiertem Roster-Paket, nach seed-items.php:
+//   sudo -u www-data php scripts/testenv/seed-quests.php /var/www/wsc
+// Kleines Verzeichnis (einige echte Nummern und Namen, Texte erfunden) mit Belohnungen aus seed-items.php, dazu ein Artikel mit Quests im
+// Text. Gibt die Adresse des Artikels als JSON aus. Schreibt dauerhaft und LEERT vorher das Verzeichnis der Quests. Nie gegen eine Instanz
+// mit echten Daten.
+declare(strict_types=1);
+
+use wcf\data\article\Article;
+use wcf\data\article\ArticleAction;
+use wcf\data\article\category\ArticleCategory;
+use wcf\data\cronjob\CronjobEditor;
+use wcf\data\user\User;
+use wcf\system\category\CategoryHandler;
+use wcf\system\html\input\HtmlInputProcessor;
+use wcf\system\registry\RegistryHandler;
+use wcf\system\WCF;
+
+$wscDir = rtrim($argv[1] ?? '', '/');
+if ($wscDir === '' || !is_file($wscDir . '/global.php')) {
+    fwrite(STDERR, "usage: php scripts/testenv/seed-quests.php <wsc-dir>\n");
+    exit(2);
+}
+chdir($wscDir);
+require $wscDir . '/global.php';
+
+$user = new User(1);
+WCF::getSession()->changeUser($user, true);
+$exec = static fn (string $sql, array $params = []) => WCF::getDB()->prepare($sql)->execute($params);
+$exec("DELETE FROM wcf1_lootandorder_quest_directory");
+
+// Nummer, Name, Gebiet, Art, Angaben
+$quests = [
+    [801, 'Der "lange" Weg & zurück', 'Steinkrallengebirge', '', [
+        'text' => 'Gut, dass Ihr da seid, {name}! Ein {class} vom Volk der {race} kommt mir <räuspert sich> gerade recht. Folgt dem Pfad nach Norden, bis Ihr an …',
+        'items' => [['id' => 3577, 'name' => 'Goldbarren'], ['id' => 999001, 'name' => 'Trank ohne Eintrag']],
+        'choices' => [['id' => 901, 'name' => 'Kupferner "Schlägel" & Co.'], ['id' => 2849, 'name' => 'Bronzene Axt'], ['id' => 902, 'name' => 'Kupferhelm der alten Welt']],
+        'experience' => 1750, 'money' => 24305, 'reputations' => [['name' => 'Orgrimmar', 'value' => 1500]], 'faction' => 'Horde', 'classes' => ['Jäger'],
+    ]],
+    // offene Quests aus seed-guild-hall.php; 844 fehlt absichtlich im Verzeichnis
+    [870, 'Die vergessenen Teiche', 'Brachland', '', ['text' => 'Seht nach den Teichen.', 'experience' => 420]],
+    [5728, 'Verborgene Feinde', 'Orgrimmar', 'Dungeon', ['experience' => 900, 'items' => [['id' => 2849, 'name' => 'Bronzene Axt']]]],
+    [811, 'Das Geheimnis', 'Winterspring', '', null],
+    [812, 'Das Geheimnis', 'Winterspring', '', ['experience' => 725, 'money' => 9000, 'items' => [['id' => 901, 'name' => 'Brosche']]]],
+    [813, 'Das Geheimnis', 'Tanaris', 'Elite', null],
+    [814, 'Geheim_100%', 'Tanaris', '', null],
+    [815, 'Geheim <b>fett</b>', '', 'Schlachtzug', []],
+];
+for ($i = 1; $i <= 25; $i++) {
+    $quests[] = [1000 + $i, "Erprobter Botengang {$i}", 'Durotar', '', null];
+}
+foreach ($quests as [$id, $name, $area, $type, $details]) {
+    $exec(
+        "INSERT INTO wcf1_lootandorder_quest_directory (questID, name, areaName, typeName, details, lastSeen, lastFetch, lastAttempt) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        [$id, $name, $area, $type, $details !== null ? json_encode($details, JSON_THROW_ON_ERROR) : null, TIME_NOW, TIME_NOW, TIME_NOW]
+    );
+}
+// kein Hintergrundabruf während des Tests
+$exec("UPDATE wcf1_cronjob SET isDisabled = 1 WHERE cronjobName = 'de.pf90.lootandorder.roster.questLinkRefresh'");
+CronjobEditor::resetCache();
+RegistryHandler::getInstance()->set('de.pf90.lootandorder.roster', 'questLinkRefresh', json_encode([
+    'time' => TIME_NOW, 'result' => 'ok', 'message' => '', 'details' => 3, 'icons' => 2, 'dataTime' => TIME_NOW - 600, 'walk' => null,
+]));
+
+$processor = new HtmlInputProcessor();
+$processor->process(
+    '<p>Sprecht zuerst über [quest=801]Umweg[/quest], danach folgt [quest=5728]x[/quest].</p>'
+    . '<ul><li>[quest=811]x[/quest]</li><li>[quest=814]x[/quest]</li><li>[quest=815]x[/quest]</li></ul>'
+    . '<blockquote><p>Unbekannt: [quest=999999]Suche nach dem <em>Nirgendwo</em>[/quest]. Falsch: [quest=abc]Text[/quest]. Dazu [item=2849]x[/item].</p></blockquote>',
+    'com.woltlab.wcf.article.content',
+    0
+);
+$category = current(CategoryHandler::getInstance()->getCategories(ArticleCategory::OBJECT_TYPE_NAME));
+$article = (new ArticleAction([], 'create', [
+    'data' => [
+        'time' => TIME_NOW - 50, 'categoryID' => $category->categoryID, 'publicationStatus' => Article::PUBLISHED, 'publicationDate' => 0,
+        'enableComments' => 1, 'userID' => $user->userID, 'username' => $user->username, 'isMultilingual' => 0, 'hasLabels' => 0,
+    ],
+    'content' => [0 => [
+        'title' => 'Quests im Beitrag', 'teaser' => '', 'content' => '', 'htmlInputProcessor' => $processor, 'imageID' => null, 'teaserImageID' => null,
+    ]],
+]))->executeAction()['returnValues'];
+echo json_encode(['articleID' => $article->articleID, 'url' => (new Article($article->articleID))->getLink()]), "\n";

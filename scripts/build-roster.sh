@@ -301,7 +301,7 @@ assert sorted(treeResults) == ["error", "notConfigured", "ok", "throttled"], tre
 questResults = re.findall(r"const RESULT_[A-Z_]+ = '([A-Za-z]+)'", (stage / "files/lib/system/lootandorder/QuestRefresh.class.php").read_text())
 assert sorted(questResults) == ["error", "notConfigured", "ok", "throttled"], questResults
 # ab 0.30.0: Auktionshaus und Spielstatus ebenso; Ansichten der Werkbank und Münzen ("wcf.lootandorder.workbench.view.{$…}" usw.)
-for name in ("MarketRefresh", "RulesetStatus", "ItemRefresh"):
+for name in ("MarketRefresh", "RulesetStatus", "ItemRefresh", "QuestLinkRefresh"):
     marketResults = re.findall(r"const RESULT_[A-Z_]+ = '([A-Za-z]+)'", (stage / f"files/lib/system/lootandorder/{name}.class.php").read_text())
     assert sorted(marketResults) == ["error", "notConfigured", "ok", "throttled"], (name, marketResults)
 workbench = (stage / "files/lib/page/LootAndOrderGuildHallWorkbenchPage.class.php").read_text()
@@ -314,9 +314,14 @@ needed |= {f"wcf.lootandorder.coin.{c}" for c in ("gold", "silver", "copper")}
 # im Paket, Vorlagen aus render() ebenso; gelöschte Vorlagen liegen nicht mehr im Paket
 needed.discard("wcf.lootandorder.item.quality")
 needed |= {"wcf.lootandorder.item.quality." + q.lower() for q in armory["qualities"]}
-pickerPhrases = set(re.findall(r"wcf\.lootandorder\.[\w.]+", (stage / "files/js/lootandorder/itemPicker.js").read_text(encoding="utf-8")))
+picker = (stage / "files/js/lootandorder/itemPicker.js").read_text(encoding="utf-8")
+# ab 0.33.0 für Gegenstände und Quests: phrase("…") im Dialog, die Nummer in describe()
+pickerPhrases = {n for call in re.findall(r"phrase\((.*)\)", picker) for n in re.findall(r'"([a-z][\w.]*)"', call)} | {"number"}
+bbcodes = [bb.get("name") for bb in ET.parse(stage / "package/bbcode.xml").getroot().iter(W + "bbcode")]
+assert bbcodes == ["item", "quest"], bbcodes
+pickerPhrases = {f"wcf.lootandorder.{kind}.{n}" for kind in bbcodes for n in pickerPhrases}
 registered = set(re.findall(r"(?:jsphrase name=|registerPhrase\()'([\w.]+)'", (stage / "templates/shared_lootAndOrderItemPickerScript.tpl").read_text(encoding="utf-8")))
-assert pickerPhrases == registered and len(registered) == 9, pickerPhrases ^ registered
+assert pickerPhrases == registered and len(registered) == 18, pickerPhrases ^ registered
 for bb in ET.parse(stage / "package/bbcode.xml").getroot().iter(W + "bbcode"):
     needed.add(bb.find(W + "buttonlabel").text)
     src = (stage / "files/lib" / (bb.find(W + "classname").text[4:].replace("\\", "/") + ".class.php")).read_text(encoding="utf-8")
@@ -324,6 +329,18 @@ for bb in ET.parse(stage / "package/bbcode.xml").getroot().iter(W + "bbcode"):
         assert (stage / "templates" / (t + ".tpl")).is_file(), t
 for t in ET.parse(stage / "package/templateDelete.xml").getroot().iter(W + "template"):
     assert not (stage / "templates" / (t.text + ".tpl")).exists(), t.text
+# ab 0.33.0: zusammengesetzte Sprachvariablen der Quests; Questlinks lesen ausschließlich den Namespace von WoW Forever
+needed = {n for n in needed if not re.fullmatch(r"wcf\.lootandorder\.quest(\.(money|placeholder|rewards))?", n)}
+needed |= {"wcf.lootandorder.quest." + k for k in ("money.gold", "money.silver", "money.copper", "placeholder.name", "placeholder.class",
+           "placeholder.race", "rewards.items", "rewards.choices", "classes", "races")}
+api = (stage / "files/lib/system/lootandorder/BlizzardApiClient.class.php").read_text(encoding="utf-8")
+assert "return 'static-forever-' . self::getRegion();" in api
+groups = api[api.index("function getQuestGroupIndexes("):api.index("return $this->requestMany($requests, $errors);", api.index("function getQuestGroups("))]
+assert groups.count("self::getForeverNamespace()") == 2 and "getStaticNamespace" not in groups, "Quest-Gruppen: Namespace"
+for name in ("QuestDetails", "QuestDirectory", "QuestLinkRefresh"):
+    src = (stage / f"files/lib/system/lootandorder/{name}.class.php").read_text(encoding="utf-8")
+    assert "getStaticNamespace" not in src and "getClassicNamespace" not in src, name
+    assert src.count("->getQuests(") == src.count("$errors, BlizzardApiClient::getForeverNamespace())"), name
 # ab 0.29.0: Reiter der Gildenhalle ("wcf.lootandorder.guildHall.tab.{$…}") und Werte der Ruhmeshalle ("wcf.lootandorder.statistic.{$…}")
 hallPage = (stage / "files/lib/page/AbstractLootAndOrderGuildHallPage.class.php").read_text()
 hallTabs = re.findall(r"^        '(\w+)' => LootAndOrderGuildHall\w*Page::class,$", hallPage, re.M)

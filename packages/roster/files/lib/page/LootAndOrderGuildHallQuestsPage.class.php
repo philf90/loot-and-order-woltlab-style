@@ -2,6 +2,8 @@
 
 namespace wcf\page;
 
+use wcf\data\lootandorder\quest\Quest;
+use wcf\data\lootandorder\quest\QuestList;
 use wcf\system\lootandorder\QuestCompanions;
 use wcf\system\WCF;
 
@@ -50,6 +52,30 @@ class LootAndOrderGuildHallQuestsPage extends AbstractLootAndOrderGuildHallPage
             'maxCharacters' => self::MAX_CHARACTERS,
             'maxLoginDays' => \intdiv(QuestCompanions::MAX_LOGIN_AGE, 86400),
             'onlyMine' => $this->onlyMine,
+            'questLinks' => $this->getQuestLinks(),
         ]);
+    }
+
+    /**
+     * Quests dieser Seite aus dem Verzeichnis, für die Tooltips (ab 0.33.0).
+     *
+     * @return array<int, Quest>
+     */
+    private function getQuestLinks(): array
+    {
+        $questIDs = [];
+        foreach (['dungeons', 'shared', 'wanted'] as $list) {
+            foreach ($this->companions[$list] as $area) {
+                \array_push($questIDs, ...\array_column($area['quests'], 'questID'));
+            }
+        }
+        if ($questIDs === []) {
+            return [];
+        }
+        $quests = new QuestList();
+        $quests->setObjectIDs($questIDs);
+        $quests->readObjects();
+
+        return $quests->getObjects();
     }
 }

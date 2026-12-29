@@ -1,6 +1,7 @@
 {* Quests nach Gebiet (ab Roster 0.28.0): questAreas aus QuestCompanions::evaluate(), classIconUrls = Klassen-ID => Adresse
    des Symbols oder null. Ab 0.28.1: questListID (je Seite eindeutig), maxAreas Gebiete und maxCharacters Charaktere je Quest
-   sichtbar, der Rest hinter „Mehr anzeigen“ (__lootAndOrderMoreScript). *}
+   sichtbar, der Rest hinter „Mehr anzeigen“ (__lootAndOrderMoreScript). Ab 0.33.0: questLinks, Nummer => Quest aus dem
+   Verzeichnis, mit Tooltip; ohne Eintrag nur der Name. *}
 {foreach from=$questAreas item=questArea name=questAreas}
 	<section class="lootAndOrderQuests"{if $tpl[foreach][questAreas][iteration] > $maxAreas} data-more="{$questListID}" hidden{/if}>
 		<header class="lootAndOrderQuests__header">
@@ -10,7 +11,7 @@
 		<ul class="lootAndOrderQuests__list">
 			{foreach from=$questArea[quests] item=quest}
 				<li class="lootAndOrderQuests__quest">
-					<span class="lootAndOrderQuests__title">{$quest[title]}{if $quest[typeName] !== ''} <span class="badge">{$quest[typeName]}</span>{/if}</span>
+					<span class="lootAndOrderQuests__title">{assign var=questID value=$quest[questID]}{if $questLinks[$questID]|isset}{include file='__lootAndOrderQuest' linkedQuest=$questLinks[$questID]}{else}{$quest[title]}{/if}{if $quest[typeName] !== ''} <span class="badge">{$quest[typeName]}</span>{/if}</span>
 					<ul class="lootAndOrderQuests__characters">
 						{foreach from=$quest[characters] item=questEntry name=questCharacters}
 							{assign var=questCharacter value=$questEntry[character]}
