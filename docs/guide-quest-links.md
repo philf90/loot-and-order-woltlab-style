@@ -69,7 +69,7 @@ Gleiche Namen wie „Starfall“ (5250) oder „Elune's Grace“ (5672 bis 5675)
 Quellen sind die Datendateien `content/articles/*/data/*.js` mit `[quest=NUMMER]Name[/quest]`. Verlinkt sind die erste Nennung und die Tabellen im Schlafsack-Guide. Onyxias Hort nannte die Quests nur
 englisch, jetzt steht der deutsche Name als Link und der englische in Klammern. Bilder, Teaser und Titel sind unverändert.
 
-Beide Generatoren halten die Kürzel aus Vorschau, Grafiken und Bildtexten heraus. `LO_MEDIA_SIZE` für `update-raid-article-content.cjs`: Testinstanz `large` (mit `original` bricht das Skript ab, ohne zu
+Beide Generatoren halten die Kürzel aus Vorschau, Grafiken und Bildtexten heraus. `LO_MEDIA_SIZE` für `update-raid-article-content.cjs`: Testinstanz und Zielseite `large` (mit `original` bricht das Skript ab, ohne zu
 speichern).
 
 | Instanz | Artikel | Zeit (UTC) | Ergebnis |
@@ -79,6 +79,8 @@ speichern).
 | Testinstanz, Prüfung | 3 bis 6 | 29.12. 12:01 | als Gast mit 1440 px und iPhone 13: alle 30 Questlinks mit Name, Tooltip, Text und Angaben, alle 50 Gegenstandslinks weiter in Ordnung, 80 von 80 Prüfungen grün |
 | Testinstanz, Nachtrag | 3, 4 | 29.12. 12:05 | 4941 und 97252 ergänzt, zuvor lokal geprüft; gespeichert und zurückgelesen, übrige Felder unverändert |
 | Testinstanz, Prüfung | 3 bis 6 | 29.12. 12:17 | alle 32 Questlinks mit Text und Angaben, alle 50 Gegenstandslinks in Ordnung, 80 von 80 Prüfungen grün |
+| Zielseite | 5, 4, 2 | 29.12. 13:21 bis 13:23 | gespeichert („Danach die Guides mit Questlinks auf lootandorder.de speichern“), nach dem ersten Lauf des Verzeichnisses; Vergleich mit dem alten Stand, zurückgelesen, übrige Felder unverändert |
+| Zielseite, Prüfung | 2 bis 5 | 29.12. 13:30 | als Gast mit 1440 px und iPhone 13: alle 32 Questlinks mit Text und Angaben, alle 50 Gegenstandslinks in Ordnung, 80 von 80 Prüfungen grün |
 
 **Nach dem Speichern** zeigen neue Quests zuerst „Text und Belohnungen sind noch nicht geladen.“ Verlinkte Quests lädt der Cronjob zuerst, höchstens 25 je Lauf (alle 15 Minuten, nur bei Besuchen im
 Browser). Beide Male waren sie nach einem Lauf vollständig, 6 und 12 Minuten nach dem Speichern.
