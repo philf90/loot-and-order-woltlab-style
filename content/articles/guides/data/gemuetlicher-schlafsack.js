@@ -39,13 +39,13 @@ steps: [
    pts: [{ x: 46.1, y: 74.3, l: 'Verbrannter Turm' }], way: ['/way #1413 46.12 74.32'],
    obj: 'Burned-Out Remains (Ausgebrannte Überreste) in den Trümmern des Turms',
    objShort: 'Burned-Out Remains',
-   quest: 'annehmen: <b>…und diese Notiz, die Ihr gefunden habt.</b> (79007)',
+   quest: 'annehmen: <b>[quest=79007]…und diese Notiz, die Ihr gefunden habt.[/quest]</b> (79007)',
    go: 'Startpunkt. Von Orgrimmar über das Wegekreuz nach Süden Richtung Camp Taurajo.' },
  { n: 2, zone: 'Westfall', en: 'Westfall', place: 'Gehöft der Alexstons, am Wagenwrack',
    pts: [{ x: 37.1, y: 50.1, l: 'Wagenwrack' }], way: ['/way #1436 37.14 50.13'],
    obj: 'Nailed Plank (Festgenagelte Planke) neben dem Wagenwrack',
    objShort: 'Nailed Plank',
-   quest: 'abgeben, annehmen: <b>Trittsteine</b> (Stepping Stones, 79192)',
+   quest: 'abgeben, annehmen: <b>[quest=79192]Trittsteine[/quest]</b> (Stepping Stones, 79192)',
    go: "Zeppelin Orgrimmar → Grom'gol-Basislager (Schlingendorntal). Laut Method von dort ins Wasser und an der Küste entlang nach Norden schwimmen; Warcraft Tavern nennt alternativ die Straße.",
    tip: "Auf dem Rückweg nach Grom'gol warnt Method vor feindlichen Naga im Wasser." },
  { n: 3, zone: 'Steinkrallengebirge', en: 'Stonetalon Mountains', place: 'Verlassenes Lager, Bergpfad nordöstlich von Sonnenfels',
@@ -54,28 +54,28 @@ steps: [
    way: ['/way #1442 50.9 52.3', '/way #1442 40.6 52.4'], wayl: ['Einstieg Bergpfad', 'Lager'], wayp: [0, 1],
    obj: 'Pocket Litter (Taschenmüll) auf einer Kiste im Lager',
    objShort: 'Pocket Litter',
-   quest: 'abgeben, annehmen: <b>Weg hier</b> (Scramble, 79980)',
+   quest: 'abgeben, annehmen: <b>[quest=79980]Weg hier[/quest]</b> (Scramble, 79980)',
    go: "Grom'gol → Zeppelin nach Orgrimmar, Flug zum Wegekreuz, westwärts ins Steinkrallengebirge. Dem Pfad bei 50,9 / 52,3 bergauf folgen bis zum Lager.",
    tip: 'Hier gibt es die 12-Platz-Tasche und die Zutaten für die optionale Lagerfeuer-Quest (siehe Quests und Belohnungen).' },
  { n: 4, zone: 'Steinkrallengebirge', en: 'Stonetalon Mountains', place: 'Felsvorsprung nördlich des Lagers',
    pts: [{ x: 40.6, y: 52.4, l: 'Lager', k: 'sub' }, { x: 39.6, y: 49.8, l: 'Erdhaufen' }], way: ['/way #1442 39.61 49.88'],
    obj: 'Mound of Dirt (Erdhaufen) auf dem Vorsprung',
    objShort: 'Mound of Dirt',
-   quest: 'abgeben, annehmen: <b>Feuchte Angelegenheit</b> (Wet Job, 79974)',
+   quest: 'abgeben, annehmen: <b>[quest=79974]Feuchte Angelegenheit[/quest]</b> (Wet Job, 79974)',
    go: 'Vom Lager nach Norden den Hang hinauf, dann von der Kante auf den Vorsprung springen.',
    tip: 'Der Sprung geht leicht zu weit. Erst den Erdhaufen anvisieren, dann springen.' },
  { n: 5, zone: 'Loch Modan', en: 'Loch Modan', place: 'Staudamm am Nordrand der Zone',
    pts: [{ x: 49.4, y: 12.9, l: 'Statuette am Damm' }], way: ['/way #1432 49.45 12.91'],
    obj: 'Carved Figurine (Geschnitzte Figur) auf den Steinköpfen, die Richtung Sumpfland blicken',
    objShort: 'Carved Figurine',
-   quest: "abgeben, annehmen: <b>Adlerfaust</b> (Eagle's Fist, 79975)",
+   quest: "abgeben, annehmen: <b>[quest=79975]Adlerfaust[/quest]</b> (Eagle's Fist, 79975)",
    go: 'Zeppelin Orgrimmar → Unterstadt, dann südwärts durch Silberwald, Vorgebirge des Hügellands und Arathihochland, über die Brücke ins Sumpfland und nach Loch Modan. Ohne Reittier laut Method etwa 40 Minuten.',
    tip: 'Von der Mitte des Damms auf den Vorsprung fallen lassen. Die Wachen am Damm sind laut Method hochstufig, laut Warcraft Tavern Stufe 30; Method warnt unterwegs vor Gegnern bis Stufe 60.' },
  { n: 6, zone: 'Vorgebirge des Hügellands', en: 'Hillsbrad Foothills', place: 'Thoradinswall, Seite des Hügellands',
    pts: [{ x: 87.3, y: 49.6, l: 'Umgestürzter Wagen' }], way: ['/way #1424 87.36 49.62'],
    obj: 'Messenger Bag (Kuriertasche), hängend; direkt darunter der Hastily Rolled-Up Satchel (Hastig eingerollter Beutel)',
    objShort: 'Messenger Bag, dann Satchel darunter',
-   quest: 'Kuriertasche: Adlerfaust abgeben, <b>Das muss der Ort sein</b> annehmen (79976). Danach den Beutel darunter anklicken: Quest fertig, <b>[item=211527]Gemütlicher Schlafsack[/item]</b> erhalten.',
+   quest: 'Kuriertasche: Adlerfaust abgeben, <b>[quest=79976]Das muss der Ort sein[/quest]</b> annehmen (79976). Danach den Beutel darunter anklicken: Quest fertig, <b>[item=211527]Gemütlicher Schlafsack[/item]</b> erhalten.',
    go: 'Zurück durch Sumpfland und Arathihochland nach Norden zum Thoradinswall. Über den umgestürzten Wagen auf die Mauer klettern, dann mehrere Sprünge (Warcraft Tavern zählt sechs).',
    tip: 'Oben durch den Raum in der Mauer, unter dem Frachtnetz hindurch, dann nach rechts schauen. Erst die Kuriertasche, dann den Beutel.' }
 ],
@@ -94,8 +94,8 @@ route: {
 alliance: {
  intro: 'Die Allianz läuft dieselben Koordinaten an, nur Station 1 und 2 sind vertauscht. Ab Station 3 ist alles gleich.',
  rows: [
-  ['1', 'Westfall, Gehöft der Alexstons · 37,1 / 50,1', 'Burned-Out Remains (Ausgebrannte Überreste) im Wagenwrack', 'annehmen: …und diese Notiz, die Ihr gefunden habt. (79008)'],
-  ['2', 'Brachland, verbrannter Turm südlich von Camp Taurajo · 46,1 / 74,3', 'Nailed Plank (Festgenagelte Planke)', 'abgeben, annehmen: Trittsteine (79192)']
+  ['1', 'Westfall, Gehöft der Alexstons · 37,1 / 50,1', 'Burned-Out Remains (Ausgebrannte Überreste) im Wagenwrack', 'annehmen: [quest=79008]…und diese Notiz, die Ihr gefunden habt.[/quest] (79008)'],
+  ['2', 'Brachland, verbrannter Turm südlich von Camp Taurajo · 46,1 / 74,3', 'Nailed Plank (Festgenagelte Planke)', 'abgeben, annehmen: [quest=79192]Trittsteine[/quest] (79192)']
  ],
  travel: [
   '<b>Westfall → Brachland:</b> Schiff Beutebucht–Ratschet. Der Landweg durch Dämmerwald und Schlingendorntal ist laut Method der gefährlichste Teil; mehrere Tode sind einzuplanen. Alternative laut Warcraft Tavern: Schiff Menethil–Theramore.',
@@ -105,15 +105,15 @@ alliance: {
  ]
 },
 quests: [
- ['79007 / 79008', '…und diese Notiz, die Ihr gefunden habt. / …and that note you found', 'Station 2', '[item=2459]Hurtigkeitstrank[/item], [item=3388]Geringes Trollblutelixier[/item]; 1.750 EP (Conquest Capped)'],
- ['79192', 'Trittsteine / Stepping Stones', 'Station 3', '[item=221498]Alter Werkzeugkasten[/item] (Tasche mit 12 Plätzen), [item=2901]Spitzhacke[/item], [item=4470]Einfaches Holz[/item], [item=4471]Feuerstein und Zunder[/item]'],
- ['79980', 'Weg hier / Scramble', 'Station 4', 'Wahl: [item=281660]Eiserner Stern[/item], [item=217314]Mondsichtgewehr[/item] oder [item=217315]Präzisionsbogen[/item]; dazu [item=3464]Gefiederter Pfeil[/item], [item=3465]Explosivgeschoss[/item], [item=216619]Studentenfutter[/item]'],
- ['79974', 'Feuchte Angelegenheit / Wet Job', 'Station 5', '[item=5432]Hickory-Pfeife[/item], [item=20709]Klarer Rumsey-Rum[/item]'],
- ['79975', "Adlerfaust / Eagle's Fist", 'Station 6, Kuriertasche', 'keine Gegenstände'],
- ['79976', 'Das muss der Ort sein / This Must Be The Place', 'Station 6, Beutel', '[item=211527]Gemütlicher Schlafsack[/item], [item=216619]Studentenfutter[/item] (5 Stück); 1.950 EP (Conquest Capped)']
+ ['79007 / 79008', '[quest=79007]…und diese Notiz, die Ihr gefunden habt.[/quest] / …and that note you found', 'Station 2', '[item=2459]Hurtigkeitstrank[/item], [item=3388]Geringes Trollblutelixier[/item]; 1.750 EP (Conquest Capped)'],
+ ['79192', '[quest=79192]Trittsteine[/quest] / Stepping Stones', 'Station 3', '[item=221498]Alter Werkzeugkasten[/item] (Tasche mit 12 Plätzen), [item=2901]Spitzhacke[/item], [item=4470]Einfaches Holz[/item], [item=4471]Feuerstein und Zunder[/item]'],
+ ['79980', '[quest=79980]Weg hier[/quest] / Scramble', 'Station 4', 'Wahl: [item=281660]Eiserner Stern[/item], [item=217314]Mondsichtgewehr[/item] oder [item=217315]Präzisionsbogen[/item]; dazu [item=3464]Gefiederter Pfeil[/item], [item=3465]Explosivgeschoss[/item], [item=216619]Studentenfutter[/item]'],
+ ['79974', '[quest=79974]Feuchte Angelegenheit[/quest] / Wet Job', 'Station 5', '[item=5432]Hickory-Pfeife[/item], [item=20709]Klarer Rumsey-Rum[/item]'],
+ ['79975', "[quest=79975]Adlerfaust[/quest] / Eagle's Fist", 'Station 6, Kuriertasche', 'keine Gegenstände'],
+ ['79976', '[quest=79976]Das muss der Ort sein[/quest] / This Must Be The Place', 'Station 6, Beutel', '[item=211527]Gemütlicher Schlafsack[/item], [item=216619]Studentenfutter[/item] (5 Stück); 1.950 EP (Conquest Capped)']
 ],
 questsIntro: 'Questnamen wie in der Datenbank von Wowhead (deutsch und englisch), Belohnungen laut den Spieldaten von Blizzard (29.12.2026). Stückzahlen und Erfahrung stammen aus den Guides.',
-rekindle: 'Am Lagerfeuer des verlassenen Lagers im Steinkrallengebirge könnt ihr mit <em>Einfaches Holz</em> und <em>Feuerstein und Zunder</em> (beides aus „Trittsteine“) die Quest „Neu entfachen“ (Rekindle, 80001) erledigen. Für den Schlafsack ist sie nicht nötig. Zeigt das Feuer ein blaues Fragezeichen, lässt sich aber nicht anklicken, brennt es noch und muss erst ausgehen (Conquest Capped).',
+rekindle: 'Am Lagerfeuer des verlassenen Lagers im Steinkrallengebirge könnt ihr mit <em>Einfaches Holz</em> und <em>Feuerstein und Zunder</em> (beides aus „Trittsteine“) die Quest [quest=80001]Neu entfachen[/quest] (Rekindle, 80001) erledigen. Für den Schlafsack ist sie nicht nötig. Zeigt das Feuer ein blaues Fragezeichen, lässt sich aber nicht anklicken, brennt es noch und muss erst ausgehen (Conquest Capped).',
 bag: {
  intro: 'Ihr legt den Schlafsack auf den Boden und tretet darauf. Pro Minute Liegen erhaltet ihr einen Stapel mit 1 % mehr Erfahrung: nach 1 Minute +1 %, nach 2 Minuten +2 %, nach 3 Minuten das Maximum von +3 %. Der Bonus gilt für alle Erfahrung, auch aus Quests. Wer erneut schläft, solange der Buff noch läuft, hat laut Method und Warcraft Tavern schon nach einer Minute wieder alle drei Stapel.',
  rules: [

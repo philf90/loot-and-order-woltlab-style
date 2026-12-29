@@ -41,8 +41,8 @@ for (const g of GUIDES) {
 }
 
 fs.mkdirSync(BUILD, { recursive: true });
-// Gegenstandslinks [item=NUMMER]Name[/item] (Paket Roster) stehen nur im Artikel; Vorschau, Grafiken, Bild- und Teaser-Texte zeigen den Namen
-const plainItems = s => String(s).replace(/\[item=\d+\]([^\[]*)\[\/item\]/g, '$1');
+// Gegenstands- und Questlinks, [item=NUMMER]Name[/item] und [quest=NUMMER]Name[/quest] (Paket Roster), stehen nur im Artikel; Vorschau, Grafiken, Bild- und Teaser-Texte zeigen den Namen
+const plainItems = s => String(s).replace(/\[(item|quest)=\d+\]([^\[]*)\[\/\1\]/g, '$2');
 const tpl = fs.readFileSync(path.join(SRC, 'preview/template.html'), 'utf8');
 const data = FILES.map(f => fs.readFileSync(path.join(SRC, 'data', f + '.js'), 'utf8')).join('');
 const preview = tpl.replace('/*DATA*/', () => plainItems(data)).replace('/*APP*/', () => fs.readFileSync(path.join(SRC, 'preview/app.js'), 'utf8'));
