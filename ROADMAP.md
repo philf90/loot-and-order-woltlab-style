@@ -183,7 +183,7 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
 - [ ] Roster 0.33.0: quest links in posts, WoW Forever quests only (`docs/roster-0.33.0-plan.md`, approved 2026-12-29 "Plan freigegeben mit deinen Empfehlungen, baue Roster 0.33.0")
   - [x] Built and tested locally 2026-12-29, 37 of 37 test groups (`docs/roster-package.md` "Versionshinweise 0.33.0")
   - [x] Test instance 2026-12-29 (approved "Installiere Roster 0.33.0 nach grünem Testlauf auf der Testinstanz"); forum and conversations: search, insert and preview checked, nothing posted
-  - [x] Quest links in three of the four guides on the test instance 2026-12-29 (approved "Ja"), 23 quests, 30 links (`docs/guide-quest-links.md`)
+  - [x] Quest links in three of the four guides on the test instance 2026-12-29 (approved "Ja"), 25 quests, 32 links (`docs/guide-quest-links.md`)
   - [ ] Guides on the target site: after installing 0.33.0 there, own approval
   - [ ] Acceptance, release, target site
 
