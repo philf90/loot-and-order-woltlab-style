@@ -190,7 +190,7 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
 - [ ] Roster 0.34.0: quest start and turn-in (NPC, zone, coordinates) in the quest tooltip (owner request 2026-12-29: "Beginn und Abgabe mit Koordinaten, Zone und quest NPC im tooltip"), places in `docs/quest-places.md`
   - [x] Built and tested locally 2026-12-29 (`docs/roster-package.md` "Versionshinweise 0.34.0")
   - [x] Test instance 2026-12-29 (approved "Ja"), 31 of 31 guest checks on the guides
-  - [x] Roster 0.34.1: start and turn-in for the 23 quests of the "Quest-Gefährten" tab (approved "Ja, die 23 Quests der Quest-Gefährten ergänzen"), built 2026-12-29, browser tests pending
+  - [x] Roster 0.34.1: start and turn-in for the 23 quests of the "Quest-Gefährten" tab (approved "Ja, die 23 Quests der Quest-Gefährten ergänzen"), built and tested locally 2026-12-29
   - [ ] 0.34.1 on the test instance, acceptance, release, target site
 - [ ] Quest map (deferred by the owner 2026-12-29, "Das Artefakt für später speichern"): `docs/quest-map-plan.md`
 
