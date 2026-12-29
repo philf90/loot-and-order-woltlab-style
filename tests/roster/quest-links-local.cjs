@@ -37,6 +37,7 @@ const PLACES = {
   'Eitriggs Weisheit': 'Quest · Orgrimmar Beginn Kriegsherr Goretooth Ödland 5,8 / 47,6 Abgabe Thrall Orgrimmar 32,0 / 37,8 „Fragt den Weisen.“ 550 Erfahrung',
   'Der Champion der Horde': 'Quest · Orgrimmar Beginn Thrall Orgrimmar 32,0 / 37,8 Abgabe Rexxar Desolace, läuft umher Text und Belohnungen sind noch nicht geladen.',
   Trittsteine: 'Quest · Brachland Beginn Festgenagelte Planke Westfall 37,1 / 50,1 (Horde) Brachland 46,1 / 74,3 (Allianz) Abgabe Taschenmüll Steinkrallengebirge 40,6 / 52,4 1.950 Erfahrung',
+  'In die Tiefen': 'Dungeon-Quest · Versunkener Tempel Beginn Marvon Rivetseeker Tanaris 52,7 / 45,9 Abgabe Altar von Hakkar Versunkener Tempel Text und Belohnungen sind noch nicht geladen.',
 };
 const TOOLTIP = `${LONG} Quest · Steinkrallengebirge „Gut, dass Ihr da seid, <Name>! Ein <Klasse> vom Volk der <Volk> kommt mir <räuspert sich> gerade recht. Folgt dem Pfad nach Norden, bis Ihr an …“ `
   + 'Ihr erhaltet Goldbarren Trank ohne Eintrag Zur Wahl Kupferner "Schlägel" & Co. Bronzene Axt Kupferhelm der alten Welt '
@@ -76,11 +77,11 @@ const TOOLTIP = `${LONG} Quest · Steinkrallengebirge „Gut, dass Ihr da seid, 
   // 1) Artikel als Gast
   let page = await open(1440);
   const names = await page.locator(`.htmlContent ${QUEST}`).allInnerTexts();
-  check('Namen aus dem Verzeichnis', same(names, [LONG, 'Verborgene Feinde', 'Das Geheimnis', 'Geheim_100%', 'Geheim <b>fett</b>', 'Eitriggs Weisheit', 'Der Champion der Horde', 'Trittsteine']), names);
+  check('Namen aus dem Verzeichnis', same(names, [LONG, 'Verborgene Feinde', 'Das Geheimnis', 'Geheim_100%', 'Geheim <b>fett</b>', 'Eitriggs Weisheit', 'Der Champion der Horde', 'Trittsteine', 'In die Tiefen']), names);
   const text = await flat(page.locator('.htmlContent').first());
   check('Satzzeichen ohne Abstand', text.includes(`Sprecht zuerst über ${LONG}, danach folgt Verborgene Feinde.`), text);
   check('unbekannte Nummer als Text, falsche Schreibweise unverändert', text.includes('Unbekannt: Suche nach dem Nirgendwo. Falsch: [quest=abc]Text[/quest]. Dazu Bronzene Axt.'), text);
-  check('kein HTML aus Namen, Schriftrolle vor jedem', await page.locator(`.htmlContent ${QUEST} b`).count() === 0 && await page.locator(`.htmlContent ${QUEST} fa-icon[name="scroll"]`).count() === 8);
+  check('kein HTML aus Namen, Schriftrolle vor jedem', await page.locator(`.htmlContent ${QUEST} b`).count() === 0 && await page.locator(`.htmlContent ${QUEST} fa-icon[name="scroll"]`).count() === 9);
 
   // 2) Tooltip: Maus, Tastatur
   await page.locator(QUEST).first().hover();
@@ -272,7 +273,7 @@ const TOOLTIP = `${LONG} Quest · Steinkrallengebirge „Gut, dass Ihr da seid, 
   await member.locator(QUEST).last().hover();
   await member.waitForSelector(`${POPOVER}:not([hidden])`);
   tooltip = await flat(member.locator(POPOVER));
-  check('Quest-Gefährten: Einblendung', tooltip === 'Die vergessenen Teiche Quest · Brachland „Seht nach den Teichen.“ 420 Erfahrung', tooltip);
+  check('Quest-Gefährten: Einblendung', tooltip === 'Die vergessenen Teiche Quest · Brachland Beginn Tonga Runetotem Brachland 52,3 / 31,9 Abgabe Tonga Runetotem Brachland 52,3 / 31,9 „Seht nach den Teichen.“ 420 Erfahrung', tooltip);
   await member.waitForTimeout(200);
   await shot(member, 'quest-gefaehrten-1440');
   await member.mouse.move(5, 5);
@@ -337,8 +338,8 @@ const TOOLTIP = `${LONG} Quest · Steinkrallengebirge „Gut, dass Ihr da seid, 
   await acp.goto(`${BASE}/acp/index.php?loot-and-order-character-overview/`);
   const section = acp.locator('#content section.section', { has: acp.getByRole('heading', { name: 'Quests in Beiträgen' }) });
   const overview = await flat(section);
-  // verlinkt: 801, 5728, 811, 814, 815, 4941, 6567, 79192; dazu offen: 870
-  check('ACP-Übersicht', /erfolgreich/.test(overview) && /36 Quests aus WoW Forever\. Stand:/.test(overview) && /8 in Beiträgen, mit den offenen der Charaktere 9, davon 7 mit Text und Belohnungen/.test(overview), overview);
+  // verlinkt: 801, 5728, 811, 814, 815, 4941, 6567, 79192, 3446; dazu offen: 870
+  check('ACP-Übersicht', /erfolgreich/.test(overview) && /37 Quests aus WoW Forever\. Stand:/.test(overview) && /9 in Beiträgen, mit den offenen der Charaktere 10, davon 7 mit Text und Belohnungen/.test(overview), overview);
   if (SHOTS) await section.screenshot({ path: `${SHOTS}/quest-acp-uebersicht.png` });
 
   // 9) Leeres Verzeichnis nach der Installation

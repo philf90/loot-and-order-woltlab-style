@@ -105,9 +105,12 @@ class Quest extends DatabaseObject
         return \array_map(static fn (array $place) => [
             'name' => $place['name'],
             'spots' => \array_map(static function (array $spot) use ($language, $format): string {
-                $text = $spot['point'] !== null
-                    ? \sprintf($language->get('wcf.lootandorder.quest.place.point'), $spot['zone'], $format($spot['point'][0]), $format($spot['point'][1]))
-                    : \sprintf($language->get('wcf.lootandorder.quest.place.wandering'), $spot['zone']);
+                $text = match (true) {
+                    $spot['point'] !== null => \sprintf($language->get('wcf.lootandorder.quest.place.point'), $spot['zone'], $format($spot['point'][0]), $format($spot['point'][1])),
+                    // im Dungeon: nur dessen Name
+                    isset($spot['inside']) => $spot['zone'],
+                    default => \sprintf($language->get('wcf.lootandorder.quest.place.wandering'), $spot['zone']),
+                };
 
                 return $spot['faction'] !== ''
                     ? \sprintf($language->get("wcf.lootandorder.quest.place.{$spot['faction']}"), $text)
