@@ -41,12 +41,14 @@ for (const g of GUIDES) {
 }
 
 fs.mkdirSync(BUILD, { recursive: true });
+// Gegenstandslinks [item=NUMMER]Name[/item] (Paket Roster) stehen nur im Artikel; Vorschau, Grafiken, Bild- und Teaser-Texte zeigen den Namen
+const plainItems = s => String(s).replace(/\[item=\d+\]([^\[]*)\[\/item\]/g, '$1');
 const tpl = fs.readFileSync(path.join(SRC, 'preview/template.html'), 'utf8');
 const data = FILES.map(f => fs.readFileSync(path.join(SRC, 'data', f + '.js'), 'utf8')).join('');
-const preview = tpl.replace('/*DATA*/', () => data).replace('/*APP*/', () => fs.readFileSync(path.join(SRC, 'preview/app.js'), 'utf8'));
+const preview = tpl.replace('/*DATA*/', () => plainItems(data)).replace('/*APP*/', () => fs.readFileSync(path.join(SRC, 'preview/app.js'), 'utf8'));
 fs.writeFileSync(path.join(BUILD, 'preview.html'), preview);
 
-const strip = s => String(s).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+const strip = s => plainItems(s).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // eigene Inhalte enthalten nur <b>, <em> und Entitäten; <b> wird zu <strong> wie im Editor
 const rich = s => String(s).replace(/<b>/g, '<strong>').replace(/<\/b>/g, '</strong>');
@@ -104,8 +106,10 @@ function guideHtml(g) {
   h += `<table><thead><tr><th>Station</th><th>Zone, Koordinaten</th><th>Anklicken</th><th>Quest</th></tr></thead><tbody>` +
     g.alliance.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('') + `</tbody></table>`;
   h += `<h3>Reisewege der Allianz</h3><ul>${g.alliance.travel.map(x => `<li>${rich(x)}</li>`).join('')}</ul>`;
+  // „Belohnung (Spieldaten)“ gibt der Spalte ihre Breite (Tabellenköpfe brechen nicht um): Gegenstandslinks dürfen überall umbrechen, mit „Belohnung“ schrumpfte sie auf dem
+  // iPhone auf 111 px und die Tabelle wurde doppelt so hoch (29.12.2026)
   h += `<h2>Alle Quests und Belohnungen</h2><p>${rich(g.questsIntro)}</p>`;
-  h += `<table><thead><tr><th>ID</th><th>Quest (deutsch / englisch)</th><th>Abgabe an</th><th>Belohnung</th></tr></thead><tbody>` +
+  h += `<table><thead><tr><th>ID</th><th>Quest (deutsch / englisch)</th><th>Abgabe an</th><th>Belohnung (Spieldaten)</th></tr></thead><tbody>` +
     g.quests.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('') + `</tbody></table>`;
   h += `<woltlab-spoiler data-label="Optional: Neu entfachen (Lagerfeuer-Quest)"><p>${rich(g.rekindle)}</p></woltlab-spoiler>`;
   h += `<h2>Der Schlafsack: 1 % pro Minute, höchstens 3 %</h2><p>${rich(g.bag.intro)}</p>`;
