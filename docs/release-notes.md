@@ -2,7 +2,7 @@
 
 ## 1.1.10 (2026-12-30) – Listen des Rosters auf Pergament
 
-Stand: auf der Testinstanz installiert, Abnahme offen. Anlass: Rückmeldung des Inhabers 2026-12-30 mit Bildschirmfotos („die Ansicht des Gilden Roster ohne die Pergament Darstellung. Damit ist keine einheitliche Ansicht mehr gegeben“).
+Stand: abgenommen am 2026-12-30 („Ja und ja“ auf die Frage nach Abnahme, PR und Merge). Anlass: Rückmeldung des Inhabers 2026-12-30 mit Bildschirmfotos („die Ansicht des Gilden Roster ohne die Pergament Darstellung. Damit ist keine einheitliche Ansicht mehr gegeben“).
 
 - **Gilden-Roster, Berufe, Rezepte und Rezepte eines Charakters:** jede Zeile ein Blatt Pergament mit roter Kante, bis 768 px als Karte, gleich der Werkbank (`src/scss/_workbench.scss`).
   Der Inhaber nannte das Roster; die drei anderen Listen haben denselben Aufbau, sind von dort und aus der Armory verlinkt und wären sonst als Einzige dunkel geblieben.

@@ -1,6 +1,6 @@
 # Roster 0.38.0: Ruf je Charakter auf der Armory-Seite
 
-Status: **Plan, wartet auf Freigabe.** Auftrag: „Der Gilden Ruf macht je Charakter auf dessen Armory Seite Sinn.“ und „Ja und ja“ auf die Frage nach diesem Plan (2026-12-30). Keine Übersicht für die Gilde.
+Status: **freigegeben am 2026-12-30 („Ja und ja“ auf die Frage nach der Freigabe mit den Empfehlungen).** Bei E1 bis E5 gilt die Spalte „Empfehlung“. Auftrag: „Der Gilden Ruf macht je Charakter auf dessen Armory Seite Sinn.“ und „Ja und ja“ auf die Frage nach diesem Plan (2026-12-30). Keine Übersicht für die Gilde.
 Die Entwürfe stehen im privaten Artefakt „Plan Roster 0.38.0“.
 
 ## Entscheidungen
