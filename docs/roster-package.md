@@ -1590,7 +1590,8 @@ nicht gut zu erkennen […]. Ein Charakter sollte irgendwie sinnvoll gekennzeich
 - **Geprüft (lokal, WoltLab 6.2.9):** Bau, PHPStan und Lint ohne Fehler. Auf einer Neuinstallation: `companion-map-browser` 253, `quest-place-refresh` 76 und 32, `guild-hall` 90, `guild-hall-browser` 538, `quest-maps-browser` 1003,
   `quest-links-browser` 231, `roster-uninstall`, je 0 Fehler. Update von 0.37.0 im Installationsfenster: 354 Abrufe, 0 Fehler. Alle übrigen Gruppen in der CI (Lauf 52743904403).
 - **Stand:** seit 2026-12-30 auf der Testinstanz (Freigabe „Ja“; gleiche Prüfsumme `5af5fea4…`), 12:17–12:20 UTC, `step=success`, 0 Seitenfehler. Zahl und Reihenfolge der Zonen passen zusammen, Klassensymbol bei 32 von 32 Einträgen, Guide
-  und Gastansicht unverändert, 1440 und 390 px ohne Skriptfehler, Fehlerprotokoll leer.
+  und Gastansicht unverändert, 1440 und 390 px ohne Skriptfehler, Fehlerprotokoll leer. Abruf der Orte um 12:46 UTC, beim ersten Lauf der Cronjobs nach der Fälligkeit (sie hängen dort an Seitenaufrufen):
+  danach 11 von 23 Quests des Reiters mit Zielort, 13 statt 11 Zonen, gleich dem lokalen Ergebnis mit denselben Dateien.
 
 ## Versionshinweise 0.37.0 (2026-12-30)
 
@@ -1611,7 +1612,7 @@ Auftrag des Inhabers: „Plan freigegeben mit deinen Empfehlungen, baue Roster 0
 - **Nicht geprüft:** Orte im Spiel, Safari und Firefox.
 - **Stand:** seit 2026-12-30 auf der Testinstanz (Freigabe „Ja“; CI-Lauf 52733742473, gleiche Prüfsumme `9023cfcb…`), 11:19–11:21 UTC, `step=success`, 0 Seitenfehler. Schlafsack-Guide (Artikel 6) entsprach vorher `747db74`; Inhalt ersetzt,
   Bild der Station 3 samt Alternativtext getauscht (Medium 43). Karte der Gefährten: 23 von 23 Quests des Reiters in 11 Zonen. Guide: Administrator 6 Karten, Gast 7 Bilder ohne Kartenbild, Gildenhalle für Gäste 403; 1440 und 390 px ohne
-  Skriptfehler und ohne seitliches Scrollen, Fehlerprotokoll leer. **Zielorte noch offen:** Das Update löst den Abruf nicht aus, er ist erst 24 Stunden nach dem letzten fällig (2026-12-30 ab 19:31 UTC).
+  Skriptfehler und ohne seitliches Scrollen, Fehlerprotokoll leer. Das Update löste den Abruf der Zielorte nicht aus, siehe 0.37.1.
 
 ## Versionshinweise 0.36.0 (2026-12-30)
 

@@ -209,7 +209,7 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
 - [ ] Roster 0.37.0: maps on the "Quest-Gefährten" tab and in the "Schlafsack" guide (`docs/roster-0.37.0-plan.md`, approved 2026-12-30: "Plan freigegeben mit deinen Empfehlungen, baue Roster 0.37.0")
   - [x] Built and tested locally 2026-12-30 (`docs/roster-package.md` "Versionshinweise 0.37.0")
   - [x] On the test instance 2026-12-30, including the changed guide (approved "Ja")
-  - [ ] Objective locations on the test instance after the next daily fetch
+  - [x] Objective locations on the test instance 2026-12-30: 11 of the 23 quests on the tab
   - [x] 0.37.1: zone number counts shared quests only and is explained, class icon in front of every character on the map (owner feedback 2026-12-30), built, tested locally and on the test instance (approved "Ja")
   - [x] 0.37.2: zone number as a badge that stands out on active and inactive buttons (owner feedback 2026-12-30), built and tested locally
   - [ ] Acceptance, release and target site

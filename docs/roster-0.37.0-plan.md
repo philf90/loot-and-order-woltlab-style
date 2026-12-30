@@ -26,7 +26,7 @@ Kartenbilder gehören nicht in dieses öffentliche Repo.
 
 ## Abweichungen beim Bau
 
-- **Grenze um Beginn und Abgabe 1 statt 3:** 3 strich auch Ziele direkt neben dem Questgeber (1486). Damit haben 1 776 statt 1 730 Quests einen Zielort, auf dem Reiter 12 statt 10 von 23.
+- **Grenze um Beginn und Abgabe 1 statt 3:** 3 strich auch Ziele direkt neben dem Questgeber (1486). Damit haben 1 776 statt 1 730 Quests einen Zielort, auf dem Reiter 11 statt 10 von 23 (auf der Testinstanz bestätigt).
 - **Zielnummer auf einem gesehenen Punkt** (dem mit der kleinsten Abstandssumme), nicht auf dem Mittelwert; der läge zwischen zwei Gruppen auf einer Stelle, an der niemand war.
 - **Text nennt die Zone** neben den Koordinaten, weil die Abgabe oft in einer anderen Zone liegt.
 - **BBCode:** Medienbild als Inhalt wird sauber gespeichert und ausgegeben, der Ausweg war nicht nötig.
