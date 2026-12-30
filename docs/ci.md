@@ -106,6 +106,7 @@ Freigabe des Inhabers: F2 (die CI darf ein vollständiges WoltLab von `assets.wo
 | `quest-place-refresh` | `tests/roster/quest-place-refresh-test.php`, dazu mit abgeschalteter Einstellung | 69, 26 |
 | `quest-map` | `tests/roster/quest-map-test.php` (mit `scripts/testenv/seed-quest-maps.php`, erfundene Karten) | 26 |
 | `quest-maps-browser` | `tests/roster/quest-maps-local.cjs` (mit `scripts/testenv/seed-quest-maps.php`) | 1003 im Browser, mit axe-core und Kontrastmessung |
+| `companion-map-browser` | `tests/roster/companion-map-local.cjs` (mit `scripts/testenv/seed-companion-map.php`) | 251 im Browser, mit axe-core und Kontrastmessung |
 | `item-links-browser` | `tests/roster/item-links-local.cjs` (mit `scripts/testenv/seed-items.php`) | 101 im Browser, mit axe-core und Kontrastmessung |
 | `quest-links-browser` | `tests/roster/quest-links-local.cjs` (mit `scripts/testenv/seed-quests.php`) | 231 im Browser, mit axe-core und Kontrastmessung |
 | `roster-uninstall` | `tests/roster/uninstall-local.sh` (mit `tests/install-window.sh`) | Abrufe während der Deinstallation mit Gegenständen in einem Artikel, danach keine Reste |

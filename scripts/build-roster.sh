@@ -139,6 +139,7 @@ php tests/roster/activity-data-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/quest-companions-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/quest-places-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/quest-map-view-test.php "$STAGE/files/lib" | tail -1
+php tests/roster/quest-companion-map-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/dungeon-chronicle-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/hall-of-fame-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/market-prices-test.php "$STAGE/files/lib" | tail -1
@@ -322,12 +323,16 @@ picker = (stage / "files/js/lootandorder/itemPicker.js").read_text(encoding="utf
 # ab 0.33.0 für Gegenstände und Quests: phrase("…") im Dialog, die Nummer in describe()
 pickerPhrases = {n for call in re.findall(r"phrase\((.*)\)", picker) for n in re.findall(r'"([a-z][\w.]*)"', call)} | {"number"}
 bbcodes = [bb.get("name") for bb in ET.parse(stage / "package/bbcode.xml").getroot().iter(W + "bbcode")]
-assert bbcodes == ["item", "quest"], bbcodes
-pickerPhrases = {f"wcf.lootandorder.{kind}.{n}" for kind in bbcodes for n in pickerPhrases}
+# ab 0.37.0: `karte` ohne Knopf im Editor
+assert bbcodes == ["item", "quest", "karte"], bbcodes
+pickerPhrases = {f"wcf.lootandorder.{kind}.{n}" for kind in ("item", "quest") for n in pickerPhrases}
 registered = set(re.findall(r"(?:jsphrase name=|registerPhrase\()'([\w.]+)'", (stage / "templates/shared_lootAndOrderItemPickerScript.tpl").read_text(encoding="utf-8")))
 assert pickerPhrases == registered and len(registered) == 18, pickerPhrases ^ registered
 for bb in ET.parse(stage / "package/bbcode.xml").getroot().iter(W + "bbcode"):
-    needed.add(bb.find(W + "buttonlabel").text)
+    if bb.find(W + "buttonlabel") is not None:
+        needed.add(bb.find(W + "buttonlabel").text)
+    else:
+        assert bb.get("name") == "karte" and bb.find(W + "wysiwygicon") is None, bb.get("name")
     src = (stage / "files/lib" / (bb.find(W + "classname").text[4:].replace("\\", "/") + ".class.php")).read_text(encoding="utf-8")
     for t in re.findall(r"render\('wcf', '(\w+)'", src):
         assert (stage / "templates" / (t + ".tpl")).is_file(), t
@@ -340,6 +345,9 @@ needed |= {"wcf.lootandorder.quest." + k for k in ("money.gold", "money.silver",
 # ab 0.34.0: Beginn und Abgabe ("wcf.lootandorder.quest.place.{$…}", Schlüssel aus QuestPlaces::get()); Dezimalzeichen des Core
 needed -= {"wcf.global.decimalPoint", "wcf.lootandorder.quest.place"}
 needed |= {"wcf.lootandorder.quest.place." + k for k in ("start", "end", "horde", "alliance")}
+# ab 0.37.0: Karte der Gefährten, Arten aus QuestCompanionMap
+needed.discard("wcf.lootandorder.guildHall.map.legend")
+needed |= {f"wcf.lootandorder.{k}.{v}" for k in ("quest.place", "guildHall.map.legend") for v in ("goal", "end", "start")}
 # ab 0.35.0: weitere Texte aus Quest::getSpots() und Ergebnisse von QuestPlaceRefresh; Seiten fragen nie bei der Datenbank nach
 needed.discard("wcf.acp.lootandorder.questPlaces.result")
 needed |= {"wcf.acp.lootandorder.questPlaces.result." + r for r in ("ok", "paused")}

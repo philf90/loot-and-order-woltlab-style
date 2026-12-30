@@ -32,7 +32,7 @@ bash tests/install-window.sh "$(name_of roster RO)" "/ /index.php?article-list/ 
 left=$(mysql wsc -N -B -e "
 	SELECT 'package', package FROM wcf1_package WHERE package = 'de.pf90.lootandorder.roster'
 	UNION ALL SELECT 'table', table_name FROM information_schema.tables WHERE table_schema = 'wsc' AND table_name LIKE 'wcf1\_lootandorder\_%'
-	UNION ALL SELECT 'bbcode', bbcodeTag FROM wcf1_bbcode WHERE bbcodeTag IN ('item', 'quest')
+	UNION ALL SELECT 'bbcode', bbcodeTag FROM wcf1_bbcode WHERE bbcodeTag IN ('item', 'quest', 'karte')
 	UNION ALL SELECT 'cronjob', cronjobName FROM wcf1_cronjob WHERE cronjobName LIKE '%lootandorder.roster%'
 	UNION ALL SELECT 'object type', objectType FROM wcf1_object_type WHERE objectType LIKE '%lootandorder.roster%'
 	UNION ALL SELECT 'template listener', name FROM wcf1_template_listener WHERE templateCode LIKE '%lootAndOrderItem%'

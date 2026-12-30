@@ -27,6 +27,7 @@ use wcf\util\StringUtil;
  * @property-read string|null $places QuestPlaceData::get() als JSON (ab 0.35.0), null = nicht bekannt
  *
  * @phpstan-import-type LoadedPlace from QuestPlaceData
+ * @phpstan-import-type Goal from QuestPlaceData
  * @phpstan-import-type Place from QuestPlaces
  * @phpstan-import-type Crop from QuestMapView
  * @phpstan-import-type Large from QuestMapView
@@ -57,11 +58,44 @@ class Quest extends DatabaseObject
     }
 
     /**
-     * @return array{start?: LoadedPlace, end?: LoadedPlace}
+     * @return array{start?: LoadedPlace, end?: LoadedPlace, goals?: non-empty-list<Goal>}
      */
     private function getLoadedPlaces(): array
     {
         return $this->places !== null && QuestPlaceRefresh::isEnabled() ? JSON::decode($this->places) : [];
+    }
+
+    /**
+     * Zielorte (ab Roster 0.37.0) für die Karte der Gefährten; der Tooltip zeigt sie nicht.
+     *
+     * @return list<Goal>
+     */
+    public function getGoals(): array
+    {
+        return $this->getLoadedPlaces()['goals'] ?? [];
+    }
+
+    /**
+     * Beginn und Abgabe mit Nummer der Karte und Koordinaten.
+     *
+     * @return array{start?: Place, end?: Place}
+     */
+    public function getMapPlaces(): array
+    {
+        return QuestPlaces::get($this->questID, CharacterArmory::getLocale(), $this->getLoadedPlaces());
+    }
+
+    /**
+     * „Orgrimmar 32,0 / 37,8“, ohne Zone nur die Koordinaten.
+     *
+     * @param array{float, float} $point
+     */
+    public static function getPointLabel(string $zone, array $point): string
+    {
+        $language = WCF::getLanguage();
+        $format = static fn (float $value) => \number_format($value, 1, $language->get('wcf.global.decimalPoint'), '');
+
+        return \trim(\sprintf($language->get('wcf.lootandorder.quest.place.point'), $zone, $format($point[0]), $format($point[1])));
     }
 
     /**
@@ -72,7 +106,7 @@ class Quest extends DatabaseObject
     public function getItemIDs(): array
     {
         $details = $this->getDetails();
-        $starting = \array_filter($this->getLoadedPlaces(), static fn (array $place) => $place['kind'] === 'item');
+        $starting = \array_filter(\array_diff_key($this->getLoadedPlaces(), ['goals' => true]), static fn (array $place) => $place['kind'] === 'item');
 
         return \array_column([...$details['items'] ?? [], ...$details['choices'] ?? [], ...\array_values($starting)], 'id');
     }
@@ -120,7 +154,7 @@ class Quest extends DatabaseObject
      */
     public function getPlaces(): array
     {
-        $places = QuestPlaces::get($this->questID, CharacterArmory::getLocale(), $this->getLoadedPlaces());
+        $places = $this->getMapPlaces();
 
         return \array_map(fn (array $place) => [
             'name' => $this->getStartingItemName($place['loaded'] ?? null)
@@ -146,7 +180,7 @@ class Quest extends DatabaseObject
         }
 
         return QuestMapView::build(
-            QuestPlaces::get($this->questID, CharacterArmory::getLocale(), $this->getLoadedPlaces()),
+            $this->getMapPlaces(),
             $urls,
             static fn (string $zone, string $faction) => $faction !== ''
                 ? \sprintf(WCF::getLanguage()->get("wcf.lootandorder.quest.place.{$faction}"), $zone)
@@ -161,11 +195,9 @@ class Quest extends DatabaseObject
     private static function getSpots(array $place): array
     {
         $language = WCF::getLanguage();
-        $format = static fn (float $value) => \number_format($value, 1, $language->get('wcf.global.decimalPoint'), '');
-
-        $lines = \array_map(static function (array $spot) use ($language, $format): string {
+        $lines = \array_map(static function (array $spot) use ($language): string {
             $text = match (true) {
-                $spot['point'] !== null => \sprintf($language->get('wcf.lootandorder.quest.place.point'), $spot['zone'], $format($spot['point'][0]), $format($spot['point'][1])),
+                $spot['point'] !== null => self::getPointLabel($spot['zone'], $spot['point']),
                 // im Dungeon: nur dessen Name
                 isset($spot['inside']) => $spot['zone'],
                 isset($spot['several']) => $spot['zone'] !== ''
@@ -199,7 +231,7 @@ class Quest extends DatabaseObject
      */
     public function getPlaceSource(): ?array
     {
-        $places = QuestPlaces::get($this->questID, CharacterArmory::getLocale(), $this->getLoadedPlaces());
+        $places = $this->getMapPlaces();
         if ($places === []) {
             return null;
         }

@@ -13,8 +13,11 @@ namespace wcf\system\lootandorder;
  * Personen, Gegenstände in der Welt und startende Gegenstände heißen n, o und i. Orte sind Zahlen zur Basis 36: Karte × 1 000 000 +
  * x × 10 × 1 000 + y × 10.
  *
+ * Ab 0.37.0 dazu die Zielorte: wo Spieler in Forever ein Questziel erfüllt haben oder wohin die Karte des Clients zeigt.
+ *
  * @phpstan-type LoadedPlace array{kind: 'npc'|'object'|'item', id: int, name: string, map?: int, point?: array{float, float}, several?: true, also?: string, classic?: true}
  * @phpstan-type Point array{int, float, float}
+ * @phpstan-type Goal array{map: int, points: non-empty-list<array{float, float}>}
  *
  * @license MIT
  */
@@ -22,7 +25,7 @@ final class QuestPlaceData
 {
     public const FILES = ['QuestAtt', 'QuestClassic', 'QuestForever', 'QuestQuestie'];
 
-    /** Tabelle => Datei und Mindestzahl der Felder, leere am Ende fehlen; qfSeen und qfPoi haben `{s="…",e="…"}` statt Feldern */
+    /** Tabelle => Datei und Mindestzahl der Felder, leere am Ende fehlen; qfSeen und qfPoi haben `{s="…",e="…",o={[1]="…"}}` statt Feldern */
     private const TABLES = [
         'qfQuests' => ['QuestForever', 6],
         'qfSeen' => ['QuestForever', 0],
@@ -47,6 +50,11 @@ final class QuestPlaceData
 
     /** So weit dürfen mehrere Punkte auseinanderliegen und trotzdem als ein Ort gelten (Prozent der Karte) */
     private const SAME_PLACE = 3.0;
+
+    /** Zielpunkte näher an Beginn oder Abgabe zeigen nur, dass dort jemand die Quest abgegeben hat (Prozent der Karte) */
+    private const GIVER_DISTANCE = 1.0;
+
+    private const MAX_GOAL_POINTS = 20;
 
     private const MAX_ALSO = 3;
 
@@ -128,14 +136,81 @@ final class QuestPlaceData
     }
 
     /**
-     * @return array{start?: LoadedPlace, end?: LoadedPlace} ohne Angaben, die dort fehlen
+     * @return array{start?: LoadedPlace, end?: LoadedPlace, goals?: non-empty-list<Goal>} ohne Angaben, die dort fehlen; Zielorte nur mit Beginn oder Abgabe
      */
     public function get(int $questID): array
     {
-        return \array_filter([
+        $places = \array_filter([
             'start' => $this->getPlace($questID, 0),
             'end' => $this->getPlace($questID, 1),
         ]);
+        $goals = $places !== [] ? $this->getGoals($questID, \array_values($places)) : [];
+
+        return $places + ($goals !== [] ? ['goals' => $goals] : []);
+    }
+
+    /**
+     * Je Karte die Punkte aller Ziele, die dort liegen. Dieselbe Stelle steht in den Dateien oft auf mehreren überlappenden Karten; es gilt die
+     * mit den meisten Punkten. Haben mehrere gleich viele, ist die Zone nicht eindeutig, und das Ziel fehlt.
+     *
+     * @param list<LoadedPlace> $places Beginn und Abgabe
+     * @return list<Goal>
+     */
+    private function getGoals(int $questID, array $places): array
+    {
+        $objectives = [];
+        $givers = [];
+        foreach (['qfSeen', 'qfPoi'] as $table) {
+            $row = $this->tables[$table][$questID] ?? '';
+            \array_push($givers, ...$this->getQuestPoints($table, $questID, 0), ...$this->getQuestPoints($table, $questID, 1));
+            if ($objectives === [] && \preg_match('~[{,]o=\{([^{}]*)\}~', $row, $match) === 1) {
+                \preg_match_all('~\[\d+\]="([^"]*)"~', $match[1], $matches);
+                $objectives = \array_map($this->decode(...), $matches[1]);
+            }
+        }
+        foreach ($places as $place) {
+            if (isset($place['map'], $place['point'])) {
+                $givers[] = [$place['map'], ...$place['point']];
+            }
+        }
+
+        $goals = [];
+        foreach ($objectives as $points) {
+            $byMap = [];
+            foreach ($points as [$map, $x, $y]) {
+                foreach ($givers as [$giverMap, $giverX, $giverY]) {
+                    if ($giverMap === $map && \hypot($giverX - $x, $giverY - $y) <= self::GIVER_DISTANCE) {
+                        continue 2;
+                    }
+                }
+                $byMap[$map]["{$x}/{$y}"] = [(float)$x, (float)$y];
+            }
+            \uasort($byMap, static fn (array $a, array $b) => \count($b) <=> \count($a));
+            $counts = \array_map('count', \array_values($byMap));
+            if ($counts !== [] && $counts[0] > ($counts[1] ?? 0)) {
+                $map = \array_key_first($byMap);
+                $goals[$map] = ($goals[$map] ?? []) + $byMap[$map];
+            }
+        }
+
+        return \array_map(
+            static fn (int $map, array $points) => ['map' => $map, 'points' => \array_slice(\array_values($points), 0, self::MAX_GOAL_POINTS)],
+            \array_keys($goals),
+            $goals
+        );
+    }
+
+    /**
+     * Punkte aus qfSeen oder qfPoi.
+     *
+     * @param 0|1 $side
+     * @return list<Point>
+     */
+    private function getQuestPoints(string $table, int $questID, int $side): array
+    {
+        return \preg_match('~[{,]' . ['s', 'e'][$side] . '="([^"]*)"~', $this->tables[$table][$questID] ?? '', $match) === 1
+            ? $this->decode($match[1])
+            : [];
     }
 
     /**
@@ -204,11 +279,9 @@ final class QuestPlaceData
     private function getPoints(int $questID, int $side, string $kind, int $id): array
     {
         foreach (['qfSeen', 'qfPoi'] as $table) {
-            if (\preg_match('~[{,]' . ['s', 'e'][$side] . '="([^"]*)"~', $this->tables[$table][$questID] ?? '', $match) === 1) {
-                $points = $this->decode($match[1]);
-                if ($points !== []) {
-                    return [$points, false];
-                }
+            $points = $this->getQuestPoints($table, $questID, $side);
+            if ($points !== []) {
+                return [$points, false];
             }
         }
         foreach ($kind === 'n' ? ['qfNpcSpots', 'qqNpc', 'qcNpc', 'qaNpc'] : ['qqObj', 'qcObj'] as $table) {

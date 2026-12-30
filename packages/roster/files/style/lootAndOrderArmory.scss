@@ -1039,6 +1039,428 @@ button.lootAndOrderQuestMap {
 	}
 }
 
+/* Karte einer ganzen Zone (ab 0.37.0): Karte der Gefährten in der Gildenhalle und BBCode `karte`. Alle Beschriftungen liegen auf dem Bild und haben
+   deshalb einen eigenen, deckenden Hintergrund */
+.lootAndOrderZoneMap {
+	aspect-ratio: 1.5;
+	background-color: #2a1d10;
+	border: 1px solid #6b5334;
+	border-radius: 3px;
+	box-sizing: content-box;
+	color: #f3e6cf;
+	overflow: hidden;
+	position: relative;
+	width: calc(100% - 2px);
+
+	img {
+		display: block;
+		height: 100%;
+		margin: 0;
+		max-width: none;
+		width: 100%;
+	}
+}
+
+.lootAndOrderZoneMap--large {
+	/* die ganze Karte ohne Scrollen im Dialog, der höchstens 80 % der Fensterhöhe einnimmt */
+	max-width: calc(100% - 2px);
+	width: #{"max(300px, min(900px, (80vh - 130px) * 1.5))"};
+}
+
+/* Die ganze Karte ist die Schaltfläche; Nummern liegen darüber */
+.lootAndOrderZoneMap__open {
+	background: none;
+	border: 0;
+	color: inherit;
+	cursor: zoom-in;
+	inset: 0;
+	padding: 0;
+	position: absolute;
+
+	&:hover .lootAndOrderZoneMap__icon {
+		background-color: #8d1212;
+	}
+
+	&:focus-visible {
+		outline: 3px solid #ffd24a;
+		outline-offset: -4px;
+	}
+}
+
+.lootAndOrderZoneMap__icon,
+.lootAndOrderZoneMap__copyright,
+.lootAndOrderZoneMap__label {
+	background-color: #120e0c;
+	border-radius: 2px;
+	color: #f3e6cf;
+	position: absolute;
+}
+
+.lootAndOrderZoneMap__icon {
+	display: grid;
+	height: 28px;
+	place-items: center;
+	right: 5px;
+	top: 5px;
+	width: 28px;
+}
+
+.lootAndOrderZoneMap__copyright {
+	bottom: 5px;
+	font-size: 11px;
+	line-height: 1.2;
+	padding: 3px 5px;
+	pointer-events: none;
+	right: 5px;
+}
+
+.lootAndOrderZoneMap__dot {
+	background-color: #e02020;
+	border: 1px solid #fff;
+	border-radius: 50%;
+	height: 9px;
+	pointer-events: none;
+	position: absolute;
+	transform: translate(-50%, -50%);
+	width: 9px;
+
+	&--end {
+		background-color: #ffd24a;
+		border-color: #1a0d08;
+	}
+
+	&--start {
+		background-color: #1a0d08;
+		border-color: #ffd24a;
+	}
+}
+
+/* Größe wie in QuestCompanionMap: 24 px je Nummer, 28 px hoch */
+.lootAndOrderZoneMap__pin {
+	align-items: center;
+	background-color: #a81212;
+	border: 2px solid #ffd75a;
+	border-radius: 14px;
+	box-shadow: 0 0 0 1px #1a0d08, 0 2px 5px rgba(0, 0, 0, .6);
+	box-sizing: border-box;
+	color: #fff;
+	display: inline-flex;
+	font-size: 14px;
+	font-weight: 700;
+	height: 28px;
+	left: var(--x);
+	line-height: 24px;
+	position: absolute;
+	top: var(--y);
+	transform: translate(-50%, -50%);
+
+	a {
+		border-radius: 12px;
+		color: inherit;
+		min-width: 24px;
+		text-align: center;
+		text-decoration: none;
+
+		&:hover {
+			text-decoration: underline;
+		}
+
+		&:focus-visible {
+			outline: 2px solid currentColor;
+			outline-offset: -2px;
+		}
+
+		/* Trennlinie zwischen mehreren Nummern */
+		& + a {
+			border-radius: 0 12px 12px 0;
+			box-shadow: -1px 0 0 currentColor;
+		}
+	}
+
+	&--end {
+		background-color: #ffd24a;
+		border-color: #1a0d08;
+		box-shadow: 0 0 0 1px #ffd24a, 0 2px 5px rgba(0, 0, 0, .6);
+		color: #1a0d08;
+	}
+
+	&--start {
+		background-color: #1a0d08;
+		border-color: #ffd24a;
+		color: #ffd24a;
+	}
+
+	&--start,
+	&--end {
+		padding-right: 6px;
+	}
+}
+
+.lootAndOrderZoneMap__spot {
+	background-color: #c41c1c;
+	border: 3px solid #ffd75a;
+	border-radius: 50%;
+	box-shadow: 0 0 0 2px rgba(0, 0, 0, .67), 0 0 0 8px rgba(196, 28, 28, .33);
+	box-sizing: border-box;
+	height: 24px;
+	pointer-events: none;
+	position: absolute;
+	transform: translate(-50%, -50%);
+	width: 24px;
+
+	&--minor {
+		background-color: #efe4d0;
+		border-color: #2b1a0c;
+		box-shadow: 0 0 0 2px rgba(0, 0, 0, .5);
+		height: 16px;
+		width: 16px;
+	}
+}
+
+.lootAndOrderZoneMap__label {
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.2;
+	padding: 4px 7px;
+	pointer-events: none;
+	transform: translateY(-50%);
+	white-space: nowrap;
+
+	&--right {
+		left: calc(var(--x) + 18px);
+	}
+
+	&--left {
+		right: calc(100% - var(--x) + 18px);
+	}
+}
+
+/* Karte der Gefährten (ab 0.37.0) */
+.lootAndOrderCompanionMap__zones {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-bottom: 16px;
+}
+
+.lootAndOrderCompanionMap__zone {
+	background: none;
+	border: 1px solid currentColor;
+	border-radius: 4px;
+	color: var(--wcfContentText);
+	cursor: pointer;
+	font: inherit;
+	font-weight: 600;
+	min-height: 36px;
+	padding: 6px 14px;
+
+	&[hidden] {
+		display: none;
+	}
+
+	small {
+		font-weight: 400;
+	}
+
+	&:hover {
+		text-decoration: underline;
+	}
+
+	&[aria-pressed="true"] {
+		background-color: #8d1212;
+		border-color: #8d1212;
+		color: #fff;
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--wcfContentText);
+		outline-offset: 2px;
+	}
+}
+
+.lootAndOrderCompanionMap__panel {
+	align-items: start;
+	display: grid;
+	gap: 22px;
+	grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+
+	&[hidden] {
+		display: none;
+	}
+}
+
+.lootAndOrderCompanionMap__legend {
+	display: flex;
+	flex-wrap: wrap;
+	font-size: var(--wcfFontSizeSmall);
+	gap: 4px 18px;
+	margin-top: 8px;
+}
+
+.lootAndOrderZoneMap__sign {
+	background-color: #a81212;
+	border-radius: 9px;
+	color: #fff;
+	display: inline-block;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 18px;
+	min-width: 18px;
+	padding: 0 5px;
+	text-align: center;
+
+	&--end {
+		background-color: #ffd24a;
+		color: #1a0d08;
+	}
+
+	&--start {
+		background-color: #1a0d08;
+		color: #ffd24a;
+	}
+}
+
+.lootAndOrderCompanionMap__quests > li {
+	border-top: 1px solid var(--wcfContentBorderInner);
+	display: grid;
+	gap: 10px;
+	grid-template-columns: 26px minmax(0, 1fr);
+	padding: 10px 0;
+	/* Abstand zur festen Kopfzeile beim Sprung von der Karte */
+	scroll-margin-top: 120px;
+
+	&:first-child {
+		border-top: 0;
+		padding-top: 0;
+	}
+
+	> div {
+		display: grid;
+		gap: 2px;
+	}
+
+	.lootAndOrderQuest {
+		margin: 0;
+		min-height: 24px;
+	}
+
+	&:target {
+		outline: 2px solid #8d1212;
+		outline-offset: 4px;
+	}
+
+	a {
+		display: inline-block;
+		line-height: 24px;
+		overflow-wrap: anywhere;
+	}
+}
+
+.lootAndOrderCompanionMap__number {
+	background-color: #2b1a0c;
+	border-radius: 13px;
+	color: #fff;
+	font-size: 14px;
+	font-weight: 700;
+	height: 26px;
+	line-height: 26px;
+	text-align: center;
+}
+
+.lootAndOrderCompanionMap__source {
+	font-size: var(--wcfFontSizeSmall);
+	margin-top: 12px;
+
+	a {
+		text-decoration: underline;
+	}
+}
+
+/* BBCode `karte` (ab 0.37.0): Karte und daneben ein dunkles Feld mit den Koordinaten */
+.lootAndOrderPlaceMap {
+	background-color: #0c0a09;
+	border: 1px solid #6b5334;
+	border-radius: 3px;
+	color: #efe4d0;
+	display: grid;
+	grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+	margin: 0 0 1em;
+
+	> .lootAndOrderZoneMap {
+		align-self: start;
+		border: 0;
+		width: 100%;
+	}
+}
+
+.lootAndOrderPlaceMap__info {
+	overflow-wrap: anywhere;
+	padding: 20px 24px;
+
+	/* Beiträge geben Listen Punkte und Einzug */
+	ul {
+		display: grid;
+		gap: 14px;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	li {
+		display: grid;
+		margin: 0;
+	}
+
+	span {
+		color: #c4b49b;
+	}
+
+	strong {
+		color: #eab54a;
+		font-family: Cinzel, var(--wcfFontFamily);
+		font-size: 24px;
+		line-height: 1.25;
+	}
+
+	a {
+		color: #eab54a;
+		justify-self: start;
+		line-height: 24px;
+		text-decoration: underline;
+
+		&:hover {
+			color: #fff;
+		}
+	}
+}
+
+.lootAndOrderPlaceMap__zone {
+	font-family: Cinzel, var(--wcfFontFamily);
+	font-size: 22px;
+	font-weight: 600;
+	line-height: 1.2;
+	margin: 0 0 14px;
+}
+
+@include screen-sm-down {
+	.lootAndOrderCompanionMap__panel,
+	.lootAndOrderPlaceMap {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.lootAndOrderPlaceMap__info {
+		padding: 14px 16px;
+	}
+}
+
+/* schmale Karte: eigene Anordnung der Nummern (QuestCompanionMap) */
+@include screen-xs {
+	.lootAndOrderZoneMap__pin {
+		left: var(--narrow-x);
+		top: var(--narrow-y);
+	}
+}
+
 /* Tablet: Figur schmaler */
 @include screen-md {
 	.lootAndOrderArmory__doll {

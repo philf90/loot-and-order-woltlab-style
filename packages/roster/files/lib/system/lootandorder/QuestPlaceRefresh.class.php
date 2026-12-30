@@ -32,7 +32,7 @@ final class QuestPlaceRefresh
     private const TIMEOUT = 20;
 
     /** Erhöhen, wenn QuestPlaceData dieselben Dateien anders auswertet: Dann lädt der nächste Lauf sie neu */
-    private const FORMAT = 1;
+    private const FORMAT = 2;
 
     private const REGISTRY_STATUS = 'questPlaceRefresh';
 

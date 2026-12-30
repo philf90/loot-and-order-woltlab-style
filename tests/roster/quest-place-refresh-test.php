@@ -64,22 +64,33 @@ $stored = static function (int $id): ?array {
     return is_string($places) ? json_decode($places, true) : null;
 };
 
-// 1) Dateien nachbilden: Tabelle => Nummer => Text (Felder) oder ['s' => Punkte, 'e' => Punkte]
+// 1) Dateien nachbilden: Tabelle => Nummer => Text (Felder) oder ['s' => Punkte, 'e' => Punkte, 'o' => [Punkte je Ziel]]
 $spot = static fn (int $map, float $x, float $y): string => base_convert((string)($map * 1_000_000 + (int)round($x * 10) * 1000 + (int)round($y * 10)), 10, 36);
 $tables = static fn (): array => [
     'QuestForever' => [
         // Titel | Stufe | Mindeststufe | Ziel | Beginn | Abgabe | Spieler …
         'qfQuests' => [
             201 => 'A|60|56|Text.|n2425|n11878|21|0|0|59||0|', 202 => 'B "x"|22|10|Text \\ y|i5099|n3387|71|0|0|18||18|', 203 => 'C|1|1||n1|n1|3|1',
+            220 => 'M|1|1||n1|n1|1', 221 => 'N|1|1||n1||1', 223 => 'P|1|1||n1||1', 224 => 'R|1|1||n1||1',
             206 => 'F|1|1||n3188|o11|1', 209 => 'I|1|1||n50|o51|1', 211 => 'K|1|1||n60||1',
         ],
         'qfSeen' => [
-            201 => ['s' => $spot(1458, 56.3, 92.2), 'e' => $spot(1423, 22.2, 63.5), 'o' => 1], 202 => ['s' => $spot(1413, 1, 1), 'e' => $spot(1413, 44.9, 59.1)],
+            201 => ['s' => $spot(1458, 56.3, 92.2), 'e' => $spot(1423, 22.2, 63.5), 'o' => ['zzz']], 202 => ['s' => $spot(1413, 1, 1), 'e' => $spot(1413, 44.9, 59.1)],
             // ganzer Kontinent und unbekannte Karte: unbrauchbar
             203 => ['s' => $spot(1414, 51.9, 55.4), 'e' => $spot(9999, 1, 2)], 206 => ['s' => $spot(1454, 1, 2), 'e' => $spot(1413, 46.4, 73.8)],
             209 => ['s' => $spot(1449, 99.9, 0)],
+            // Ziele (ab 0.37.0) eigens unten geprüft
+            220 => ['s' => $spot(1413, 45.9, 35.7), 'e' => $spot(1413, 45.9, 35.6), 'o' => [
+                // bei der Abgabe, doppelt, Kontinent, zwei brauchbare; die Nachbarkarte hat weniger
+                implode(' ', [$spot(1413, 45.8, 35.4), $spot(1413, 46.0, 33.8), $spot(1413, 46.0, 33.8), $spot(1414, 52, 55), $spot(1413, 47.3, 33.5), $spot(1412, 5, 5)]),
+                // gleich viele auf zwei Karten: nicht eindeutig
+                $spot(1411, 10, 10) . ' ' . $spot(1454, 10, 10),
+                $spot(1412, 60, 60),
+            ]],
+            221 => ['o' => [implode(' ', array_map(static fn (int $i) => $spot(1413, 10 + $i, 10), range(1, 30)))]],
+            222 => ['o' => [$spot(1413, 20, 20)]], 223 => ['s' => $spot(1413, 20, 20), 'o' => [$spot(1413, 20.5, 20.5)]],
         ],
-        'qfPoi' => [201 => ['s' => $spot(1411, 9, 9)], 203 => ['e' => $spot(2548, 67.2, 21.7)]],
+        'qfPoi' => [201 => ['s' => $spot(1411, 9, 9)], 203 => ['e' => $spot(2548, 67.2, 21.7)], 221 => ['o' => [$spot(1412, 1, 1)]], 224 => ['o' => [$spot(1412, 7, 7)]]],
         'qfNpcNames' => [2425 => 'Varimathras', 11878 => 'Nathanos Blightcaller', 3387 => 'Jorn Skyseer', 1 => 'Süßer „Wüterich“ À', 3188 => 'Master Gadrin', 60 => 'Six'],
         'qfNpcSpots' => [1 => $spot(2548, 69.6, 25.9), 60 => $spot(1411, 10, 10) . ' ' . $spot(1411, 12, 11)],
         'qfItems' => [5099 => "Hoof of Lakota'mani"],
@@ -106,7 +117,7 @@ $lua = static function (array $tables): string {
         $text .= "ns.{$name} = {\n";
         foreach ($rows as $id => $row) {
             $text .= "[{$id}]=" . (is_array($row)
-                ? '{' . implode(',', array_map(static fn ($key, $value) => $key === 'o' ? 'o={[1]="zzz"}' : "{$key}=\"{$value}\"", array_keys($row), $row)) . '}'
+                ? '{' . implode(',', array_map(static fn ($key, $value) => $key === 'o' ? 'o={' . implode(',', array_map(static fn (int $i, string $spots) => '[' . ($i + 1) . "]=\"{$spots}\"", array_keys($value), $value)) . '}' : "{$key}=\"{$value}\"", array_keys($row), $row)) . '}'
                 : '"' . addcslashes((string)$row, '"\\') . '"') . ",\n";
         }
         $text .= "}\n-- Kommentar\n";
@@ -145,6 +156,13 @@ $is(209, ['start' => $npc(50, '', ['map' => 1449, 'point' => [99.9, 0.0]]), 'end
 $is(210, [], 'ohne Beginn und Abgabe');
 $is(211, ['start' => $npc(60, 'Six', ['map' => 1411, 'point' => [10.0, 10.0]])], 'Stellen der Person dicht beieinander');
 $is(999, [], 'unbekannte Quest');
+$goals = static fn (int $id): ?array => $data->get($id)['goals'] ?? null;
+$check($goals(201) === null, 'unbekannte Karte: kein Ziel', $goals(201));
+$check($goals(220) === [['map' => 1413, 'points' => [[46.0, 33.8], [47.3, 33.5]]], ['map' => 1412, 'points' => [[60.0, 60.0]]]], 'Ziele: ohne Abgabeort, Kontinent und Doppelte, eindeutige Zone je Ziel', $goals(220));
+$check(count($goals(221)[0]['points']) === 20 && $goals(221)[0]['map'] === 1413, 'höchstens 20 Punkte; in Forever gesehen geht vor Karte des Clients', $goals(221));
+$check($data->get(222) === [], 'Ziel ohne Beginn und Abgabe zählt nicht als bekannter Ort', $data->get(222));
+$check($goals(223) === null, 'Ziel am Ort des Beginns entfällt', $goals(223));
+$check($goals(224) === [['map' => 1412, 'points' => [[7.0, 7.0]]]], 'Ziel von der Karte des Clients', $goals(224));
 
 // 3) geänderter Aufbau: Fehler statt geratener Orte
 $change = static function (callable $edit) use ($tables, $files): array {
@@ -161,7 +179,7 @@ foreach (['qfSeen' => 'QuestForever', 'qqNpc' => 'QuestQuestie', 'qcQuests' => '
 }
 $check($error($change(static function (array &$t): void {
     $t['QuestForever']['qfQuests'] = array_map(static fn (string $row) => "neu|{$row}", $t['QuestForever']['qfQuests']);
-})) === 'Unexpected format of qfQuests: 2 of 6 rows', 'Felder verschoben');
+})) === 'Unexpected format of qfQuests: 2 of 10 rows', 'Felder verschoben');
 $check(str_starts_with($error($change(static function (array &$t): void {
     $t['QuestForever']['qfSeen'][201] = 'Text';
 })), 'Unexpected format of qfSeen'), 'Text statt Tabelle');

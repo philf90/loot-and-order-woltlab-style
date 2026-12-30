@@ -6,7 +6,7 @@ const de = v => v.toFixed(1).replace('.', ',');
 const F = 'font-family="Inter"';
 
 // Koordinatenkarte: 0–100-Raster der Zonenkarte, X nach rechts, Y nach unten (wie im Spiel)
-function grid(pts, title, ghost) {
+function grid(pts, title) {
   const P = 48, W = 360, s = W / 100, X = v => P + v * s, Y = v => P + v * s;
   let g = `<rect width="${W + 2 * P}" height="${W + 2 * P}" fill="#0c0a09"/>`;
   g += `<rect x="${P}" y="${P}" width="${W}" height="${W}" fill="#1e1a16" stroke="#6b5d4c" stroke-width="2"/>`;
@@ -39,10 +39,6 @@ function grid(pts, title, ghost) {
   };
   for (const p of sub) g += lab(p, near(p, main) && p.y > main[0].y ? 22 : -12, '#b9b2a8', false);
   for (const p of main) g += lab(p, near(p, sub) ? -12 : 5, '#fff', true);
-  if (ghost) {
-    g += `<circle cx="${X(ghost.x)}" cy="${Y(ghost.y)}" r="7" fill="none" stroke="#b9b2a8" stroke-dasharray="3 3" stroke-width="2"/>`;
-    g += `<text x="${X(ghost.x) + 12}" y="${Y(ghost.y) + 24}" fill="#b9b2a8" font-size="13" ${F} stroke="#0c0a09" stroke-width="4" paint-order="stroke">${esc(ghost.l)}</text>`;
-  }
   return `<svg viewBox="0 0 456 456" role="img" aria-label="${esc(title)}">${g}</svg>`;
 }
 
@@ -51,7 +47,7 @@ function station(gd, s) {
     const p = s.wayp ? s.pts[s.wayp[i]] : s.pts.find(q => q.k !== 'sub');
     return `<div class="c"><b>${de(p.x)} / ${de(p.y)}</b><span>${esc(s.wayl ? s.wayl[i] : 'Zonenkarte ' + s.zone)}</span></div>`;
   }).join('');
-  return `<figure class="st" id="${gd.id}-station-${s.n}">${grid(s.pts, s.zone, s.ghost)}
+  return `<figure class="st" id="${gd.id}-station-${s.n}">${grid(s.pts, s.zone)}
   <div class="pn"><div class="k">Station ${s.n} von ${gd.steps.length} · Route der Horde</div>
   <h2><span class="num">${s.n}</span>${esc(s.zone)}</h2><div class="en">${esc(s.en)} · ${esc(s.place)}</div>${rows}
   <div class="o"><i>Anklicken:</i> ${esc(s.objShort)}</div></div></figure>`;

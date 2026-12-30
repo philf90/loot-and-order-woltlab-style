@@ -1,6 +1,7 @@
-# Roster 0.37.0: Karte der Gefährten und Karten im Schlafsack-Guide (Plan)
+# Roster 0.37.0: Karte der Gefährten und Karten im Schlafsack-Guide 
 
-Status: **Entwurf vom 2026-12-30, nicht freigegeben, nichts gebaut.** Auftrag: „Ja, Plan für Roster 0.37.0 als Artefakt erstellen“ (E4 aus `docs/quest-map-plan.md`). Die Entwürfe stehen im privaten Artefakt „Plan Roster 0.37.0“;
+Status: **freigegeben am 2026-12-30 („Plan freigegeben mit deinen Empfehlungen, baue Roster 0.37.0“), gebaut, lokale Prüfung läuft** (`docs/roster-package.md`, „Versionshinweise 0.37.0“). Bei E1 bis E5 gilt die
+Spalte „Empfehlung“. Auftrag für den Plan: „Ja, Plan für Roster 0.37.0 als Artefakt erstellen“ (E4 aus `docs/quest-map-plan.md`). Die Entwürfe stehen im privaten Artefakt „Plan Roster 0.37.0“;
 Kartenbilder gehören nicht in dieses öffentliche Repo.
 
 ## Entscheidungen
@@ -22,6 +23,13 @@ Kartenbilder gehören nicht in dieses öffentliche Repo.
 - **Stationen:** Beobachtete Punkte weichen bei fünf Stationen höchstens 0,6 vom Guide ab. Station 3: 40,8 / 52,6, der Method-Punkt ist nicht gestützt. Station 6 steht auf der Nachbarkarte (`docs/quest-places.md`).
 - **BBCode:** Der Inhalt eines eigenen BBCodes kommt als fertiges HTML an. Ob ein Medienbild darin im Artikel sauber gespeichert und ausgegeben wird, ist ungeprüft und als Erstes zu testen. Ausweg: Gäste sehen Koordinaten als Text mit Link.
 - **Nicht geprüft:** Orte im Spiel. Zielpunkte sind Standorte von Spielern, oft nur einer oder zwei je Quest; bei Dungeons möglicherweise der Eingang.
+
+## Abweichungen beim Bau
+
+- **Grenze um Beginn und Abgabe 1 statt 3:** 3 strich auch Ziele direkt neben dem Questgeber (1486). Damit haben 1 776 statt 1 730 Quests einen Zielort, auf dem Reiter 12 statt 10 von 23.
+- **Zielnummer auf einem gesehenen Punkt** (dem mit der kleinsten Abstandssumme), nicht auf dem Mittelwert; der läge zwischen zwei Gruppen auf einer Stelle, an der niemand war.
+- **Text nennt die Zone** neben den Koordinaten, weil die Abgabe oft in einer anderen Zone liegt.
+- **BBCode:** Medienbild als Inhalt wird sauber gespeichert und ausgegeben, der Ausweg war nicht nötig.
 
 ## Umsetzung
 

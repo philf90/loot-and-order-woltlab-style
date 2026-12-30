@@ -13,7 +13,7 @@
 			<item name="wcf.acp.option.lootandorder_quest_places"><![CDATA[Beginn und Abgabe der Quests laden]]></item>
 			<item name="wcf.acp.option.lootandorder_quest_places.description"><![CDATA[Blizzard nennt weder Questgeber noch Orte. Ist die Einstellung an, lädt die Website sie für alle Quests aus den frei lizenzierten Datendateien von ForeverDB.net und nennt die Quelle im Tooltip. Übertragen wird dabei nichts über Quests, Mitglieder oder Besucher. Ist sie aus, wird dort nichts abgerufen, und der Tooltip zeigt nur die 47 von Hand gepflegten Quests aus dem Paket.]]></item>
 			<item name="wcf.acp.option.lootandorder_quest_maps"><![CDATA[Karten im Quest-Tooltip zeigen]]></item>
-			<item name="wcf.acp.option.lootandorder_quest_maps.description"><![CDATA[Zeigt Beginn und Abgabe einer Quest auf der Karte der Zone, sofern unter „Benutzer → Questkarten (Loot & Order)“ eine Karte hochgeladen ist. Wer sie sieht, bestimmt das Gruppenrecht „Kann Karten im Quest-Tooltip sehen“. Ist die Einstellung aus, zeigt die Website keine Karte und liefert auch keine aus; Namen, Zonen und Koordinaten bleiben.]]></item>
+			<item name="wcf.acp.option.lootandorder_quest_maps.description"><![CDATA[Zeigt Beginn und Abgabe einer Quest auf der Karte der Zone, sofern unter „Benutzer → Questkarten (Loot & Order)“ eine Karte hochgeladen ist, dazu die Karte der Gefährten in der Gildenhalle und Karten in Beiträgen und Artikeln (BBCode „karte“). Wer sie sieht, bestimmt das Gruppenrecht „Kann Karten im Quest-Tooltip sehen“. Ist die Einstellung aus, zeigt die Website keine Karte und liefert auch keine aus; Namen, Zonen und Koordinaten bleiben.]]></item>
 			<item name="wcf.acp.option.lootandorder_client_secret"><![CDATA[Client-Secret]]></item>
 			<item name="wcf.acp.option.lootandorder_region"><![CDATA[Region]]></item>
 			<item name="wcf.acp.option.lootandorder_region.description"><![CDATA[Bestimmt API-Host und OAuth-Region. World of Warcraft: Forever wurde bisher nur für EU geprüft.]]></item>
@@ -71,7 +71,7 @@
 			<item name="wcf.acp.group.option.user.lootandorder.canViewGuildHall"><![CDATA[Kann die Gildenhalle sehen]]></item>
 			<item name="wcf.acp.group.option.user.lootandorder.canViewGuildHall.description"><![CDATA[Interne Seite „Gildenhalle“ (ab 0.28.0): welche offenen Quests mehrere Charaktere der Gilde gleichzeitig haben, und die Box „Dungeon-Siege“. Ab 0.30.0 auch die Werkbank und die Box „Marktpreise“ mit Preisen aus dem Auktionshaus. Zeigt auch Charaktere ohne Benutzerkonto. Ohne dieses Recht nennt die Box „Quest-Gefährten“ nur die Anzahl der gemeinsamen Quests. Vorgabe nur für Administratoren; für die Gruppen der Gilde einschalten.]]></item>
 			<item name="wcf.acp.group.option.user.lootandorder.canViewQuestMaps"><![CDATA[Kann Karten im Quest-Tooltip sehen]]></item>
-			<item name="wcf.acp.group.option.user.lootandorder.canViewQuestMaps.description"><![CDATA[Kartenausschnitte zu Beginn und Abgabe der Quests (ab 0.36.0). Ohne dieses Recht zeigt der Tooltip nur Namen, Zonen und Koordinaten. Vorgabe: alle angemeldeten Benutzer, Gäste nicht. Die Kartenbilder gehören Blizzard Entertainment.]]></item>
+			<item name="wcf.acp.group.option.user.lootandorder.canViewQuestMaps.description"><![CDATA[Kartenausschnitte zu Beginn und Abgabe der Quests (ab 0.36.0), dazu die Karte der Gefährten in der Gildenhalle und Karten in Beiträgen und Artikeln (ab 0.37.0). Ohne dieses Recht zeigt der Tooltip nur Namen, Zonen und Koordinaten, ein Beitrag statt der Karte den Inhalt des BBCodes „karte“. Vorgabe: alle angemeldeten Benutzer, Gäste nicht. Die Kartenbilder gehören Blizzard Entertainment.]]></item>
 			<item name="wcf.acp.group.option.category.admin.user.lootandorder"><![CDATA[Loot & Order]]></item>
 			<item name="wcf.acp.group.option.admin.lootandorder.canAssignCharacters"><![CDATA[Kann Charaktere Benutzern zuordnen]]></item>
 			<item name="wcf.acp.group.option.admin.lootandorder.canAssignCharacters.description"><![CDATA[Rückfallweg für Mitglieder ohne Battle.net-Verknüpfung: ACP-Seite „Charaktere zuordnen (Loot & Order)“. Setzt den Zugriff auf die Administrationsoberfläche voraus.]]></item>
@@ -395,6 +395,15 @@
 			<item name="wcf.lootandorder.guildHall.noData"><![CDATA[Noch keine Questdaten. Sie erscheinen, sobald die Armory der Gildenmitglieder abgerufen wurde (im Hintergrund alle 15 Minuten).]]></item>
 			<item name="wcf.lootandorder.guildHall.empty"><![CDATA[Gerade gibt es keine gemeinsame Quest und keine offene Dungeon-Quest.]]></item>
 			<item name="wcf.lootandorder.guildHall.emptyMine"><![CDATA[Deine Charaktere haben gerade keine gemeinsame Quest und keine offene Dungeon-Quest.]]></item>
+			<item name="wcf.lootandorder.guildHall.map"><![CDATA[Karte der Gefährten]]></item>
+			<item name="wcf.lootandorder.guildHall.map.zones"><![CDATA[Zone wählen]]></item>
+			<item name="wcf.lootandorder.guildHall.map.moreZones"><![CDATA[{#$count} weitere {if $count == 1}Zone{else}Zonen{/if}]]></item>
+			<item name="wcf.lootandorder.guildHall.map.moreCharacters"><![CDATA[und {#$count} {if $count == 1}weiterer Charakter{else}weitere Charaktere{/if}]]></item>
+			<item name="wcf.lootandorder.guildHall.map.pin"><![CDATA[Quest {$companionNumber}]]></item>
+			<item name="wcf.lootandorder.guildHall.map.legend.goal"><![CDATA[Ziel, von Spielern in Forever gesehen]]></item>
+			<item name="wcf.lootandorder.guildHall.map.legend.end"><![CDATA[Abgabe]]></item>
+			<item name="wcf.lootandorder.guildHall.map.legend.start"><![CDATA[Beginn]]></item>
+			<item name="wcf.lootandorder.guildHall.map.source"><![CDATA[Ortsdaten von <a href="{$mapSource[url]}" class="externalURL" rel="nofollow noopener"{if EXTERNAL_LINK_TARGET_BLANK} target="_blank"{/if}>{$mapSource[name]}</a>]]></item>
 			<item name="wcf.lootandorder.guildHall.title"><![CDATA[Gildenhalle]]></item>
 			<item name="wcf.lootandorder.guildHall.membersOnly"><![CDATA[Nur für Gildenmitglieder]]></item>
 			<item name="wcf.lootandorder.guildHall.tab.overview"><![CDATA[Überblick]]></item>
@@ -686,6 +695,7 @@
 			<item name="wcf.lootandorder.quest.noDetails"><![CDATA[Text und Belohnungen sind noch nicht geladen.]]></item>
 			<item name="wcf.lootandorder.quest.place.start"><![CDATA[Beginn]]></item>
 			<item name="wcf.lootandorder.quest.place.end"><![CDATA[Abgabe]]></item>
+			<item name="wcf.lootandorder.quest.place.goal"><![CDATA[Ziel]]></item>
 			<item name="wcf.lootandorder.quest.place.point"><![CDATA[%s %s / %s]]></item>
 			<item name="wcf.lootandorder.quest.place.wandering"><![CDATA[%s, läuft umher]]></item>
 			<item name="wcf.lootandorder.quest.place.horde"><![CDATA[%s (Horde)]]></item>
