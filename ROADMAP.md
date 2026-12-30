@@ -211,7 +211,7 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] On the test instance 2026-12-30, including the changed guide (approved "Ja")
   - [x] Objective locations on the test instance 2026-12-30: 11 of the 23 quests on the tab
   - [x] 0.37.1: zone number counts shared quests only and is explained, class icon in front of every character on the map (owner feedback 2026-12-30), built, tested locally and on the test instance (approved "Ja")
-  - [x] 0.37.2: zone number as a badge that stands out on active and inactive buttons (owner feedback 2026-12-30), built and tested locally
+  - [x] 0.37.2: zone number as a badge that stands out on active and inactive buttons (owner feedback 2026-12-30), built, tested locally and on the test instance (approved "Ja")
   - [ ] Acceptance, release and target site
 
 - [x] Style 1.1.5: slideshow button always 12 px below the text up to 768 px (owner feedback 2026-12-27 with two iPhone screenshots)
