@@ -210,7 +210,7 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Built and tested locally 2026-12-30 (`docs/roster-package.md` "Versionshinweise 0.37.0")
   - [x] On the test instance 2026-12-30, including the changed guide (approved "Ja")
   - [ ] Objective locations on the test instance after the next daily fetch
-  - [x] 0.37.1: zone number counts shared quests only and is explained, class icon in front of every character on the map (owner feedback 2026-12-30), built and tested locally
+  - [x] 0.37.1: zone number counts shared quests only and is explained, class icon in front of every character on the map (owner feedback 2026-12-30), built, tested locally and on the test instance (approved "Ja")
   - [ ] Acceptance, release and target site
 
 - [x] Style 1.1.5: slideshow button always 12 px below the text up to 768 px (owner feedback 2026-12-27 with two iPhone screenshots)
