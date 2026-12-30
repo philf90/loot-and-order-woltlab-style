@@ -2,7 +2,7 @@
 
 ## 1.1.12 (2026-12-30) – Farben für die Raid-Bereitschaft
 
-Stand: gebaut und lokal getestet (2026-12-30), auf keiner Instanz installiert. Gehört zu Roster 0.39.0 (`docs/roster-package.md`, „Versionshinweise 0.39.0“); ohne diese Roster-Version ändert sich nichts. Update 1.1.11 → 1.1.12 im Installationsfenster: 393 Abrufe, 0 Fehler.
+Stand: gebaut, lokal getestet und seit 2026-12-30 auf der Testinstanz; noch nicht abgenommen. Gehört zu Roster 0.39.0 (`docs/roster-package.md`, „Versionshinweise 0.39.0“); ohne diese Roster-Version ändert sich nichts. Update 1.1.11 → 1.1.12 im Installationsfenster: 393 Abrufe, 0 Fehler.
 
 - **Gildenhalle, Reiter „Raid“, und Armory, Block „Raid-Vorbereitung“** (`src/scss/_armory.scss`): Grün, Ocker und Rot für Texte und Fortschrittsbalken auf dem Pergament. Der Zustand steht immer auch als Text da.
 - **Geprüft:** Kontrast der Texte zum Pergament mindestens 4,5 : 1 bei 390 und 1440 px; Einzelheiten beim Roster-Paket. Nicht geprüft: Safari, Firefox.
