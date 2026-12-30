@@ -6,6 +6,8 @@ use wcf\data\DatabaseObject;
 use wcf\data\lootandorder\item\Item;
 use wcf\system\lootandorder\CharacterArmory;
 use wcf\system\lootandorder\ItemDirectory;
+use wcf\system\lootandorder\QuestMaps;
+use wcf\system\lootandorder\QuestMapView;
 use wcf\system\lootandorder\QuestPlaceData;
 use wcf\system\lootandorder\QuestPlaceRefresh;
 use wcf\system\lootandorder\QuestPlaces;
@@ -26,6 +28,8 @@ use wcf\util\StringUtil;
  *
  * @phpstan-import-type LoadedPlace from QuestPlaceData
  * @phpstan-import-type Place from QuestPlaces
+ * @phpstan-import-type Crop from QuestMapView
+ * @phpstan-import-type Large from QuestMapView
  *
  * @license MIT
  */
@@ -110,9 +114,9 @@ class Quest extends DatabaseObject
 
     /**
      * Beginn und Abgabe, soweit bekannt (ab Roster 0.34.0): Person oder Gegenstand und je Ort eine Zeile wie „Orgrimmar 32,0 / 37,8“;
-     * nicht HTML-kodiert.
+     * nicht HTML-kodiert. `urls` (ab 0.36.0): zu Zeilen mit Koordinaten die Karte von ForeverDB.net, unter der Nummer der Zeile.
      *
-     * @return array{start?: array{name: string, spots: list<string>}, end?: array{name: string, spots: list<string>}}
+     * @return array{start?: array{name: string, spots: list<string>, urls: array<int, string>}, end?: array{name: string, spots: list<string>, urls: array<int, string>}}
      */
     public function getPlaces(): array
     {
@@ -122,7 +126,32 @@ class Quest extends DatabaseObject
             'name' => $this->getStartingItemName($place['loaded'] ?? null)
                 ?? ($place['name'] !== '' ? $place['name'] : WCF::getLanguage()->get('wcf.lootandorder.quest.place.unnamed')),
             'spots' => self::getSpots($place),
+            'urls' => \array_map(
+                static fn (array $spot) => QuestMaps::getSourceUrl($spot['map'], $spot['point'], $place['name']),
+                \array_filter($place['spots'], static fn (array $spot) => $spot['map'] !== 0 && $spot['point'] !== null)
+            ),
         ], $places);
+    }
+
+    /**
+     * Ausschnitte und große Karten zu den Orten (ab Roster 0.36.0).
+     *
+     * @return ?array{shared: ?Crop, crops: array{start: list<Crop>, end: list<Crop>}, large: non-empty-list<Large>} null, wenn der Benutzer keine Karte sieht
+     */
+    public function getMapView(): ?array
+    {
+        $urls = QuestMaps::getVisibleUrls();
+        if ($urls === []) {
+            return null;
+        }
+
+        return QuestMapView::build(
+            QuestPlaces::get($this->questID, CharacterArmory::getLocale(), $this->getLoadedPlaces()),
+            $urls,
+            static fn (string $zone, string $faction) => $faction !== ''
+                ? \sprintf(WCF::getLanguage()->get("wcf.lootandorder.quest.place.{$faction}"), $zone)
+                : $zone
+        );
     }
 
     /**

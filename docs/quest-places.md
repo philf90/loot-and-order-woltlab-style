@@ -21,6 +21,9 @@ in der Box „Quest-Gefährten“ (nur Anzahl). Armory, Raids und Bewerbungen ze
 
 **Keiner der Punkte ist von uns im Spiel geprüft.** Was keine Quelle nennt, fehlt im Tooltip.
 
+**Karten (ab 0.36.0):** Jeder Ort mit Koordinaten führt zur Karte von ForeverDB.net mit Markierung (`https://foreverdb.net/maps/<Karte>?pin=<x>,<y>,<Name>`), auch für Gäste. Mitglieder mit dem Recht „Kann Karten im Quest-Tooltip
+sehen“ bekommen dazu Kartenausschnitte, sobald Karten hochgeladen sind (`docs/quest-map-plan.md`).
+
 ## Selbsttätiger Abruf
 
 | | |

@@ -245,6 +245,10 @@
 			<small>{lang}wcf.acp.lootandorder.questPlaces.description{/lang}</small>
 		</dd>
 	</dl>
+	<dl>
+		<dt>{lang}wcf.acp.lootandorder.questMaps{/lang}</dt>
+		<dd><a href="{$questMapLink}">{lang}wcf.acp.lootandorder.questMaps.count{/lang}</a>{if !$questMapsEnabled} – {lang}wcf.acp.lootandorder.questMaps.disabled{/lang}{/if}</dd>
+	</dl>
 </section>
 
 <section class="section">

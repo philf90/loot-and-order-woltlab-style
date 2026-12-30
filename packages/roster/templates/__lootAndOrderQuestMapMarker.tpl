@@ -1,0 +1,2 @@
+{* Markierung wie im Spiel: „!“ Beginn, „?“ Abgabe; erwartet $mapMarker (QuestMapView::Marker). Den Ort nennt der Text daneben. *}
+<span class="lootAndOrderQuestMap__marker lootAndOrderQuestMap__marker--{$mapMarker[kind]}{if $mapMarker[side]} lootAndOrderQuestMap__marker--{$mapMarker[side]}{/if}" style="left: {$mapMarker[x]}%; top: {$mapMarker[y]}%" aria-hidden="true">{if $mapMarker[kind] === 'start'}!{else}?{/if}</span>

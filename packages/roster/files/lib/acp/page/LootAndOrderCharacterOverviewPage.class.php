@@ -3,6 +3,7 @@
 namespace wcf\acp\page;
 
 use wcf\acp\action\LootAndOrderGuildSyncAction;
+use wcf\acp\form\LootAndOrderQuestMapForm;
 use wcf\data\lootandorder\character\Character;
 use wcf\data\user\group\UserGroup;
 use wcf\page\AbstractPage;
@@ -14,6 +15,7 @@ use wcf\system\lootandorder\CharacterStore;
 use wcf\system\lootandorder\QuestDetails;
 use wcf\system\lootandorder\QuestDirectory;
 use wcf\system\lootandorder\QuestLinkRefresh;
+use wcf\system\lootandorder\QuestMaps;
 use wcf\system\lootandorder\QuestPlaceRefresh;
 use wcf\system\lootandorder\QuestRefresh;
 use wcf\system\lootandorder\RecipeRefresh;
@@ -256,6 +258,10 @@ final class LootAndOrderCharacterOverviewPage extends AbstractPage
             'questPlacesEnabled' => QuestPlaceRefresh::isEnabled(),
             'questPlaceRefresh' => QuestPlaceRefresh::getStatus(),
             'questPlaceCounts' => QuestPlaceRefresh::getCounts(),
+            // ab 0.36.0
+            'questMapsEnabled' => QuestMaps::isEnabled(),
+            'questMapCounts' => QuestMaps::getCounts(),
+            'questMapLink' => LinkHandler::getInstance()->getControllerLink(LootAndOrderQuestMapForm::class),
             'rulesetStatus' => RulesetStatus::getStatus(),
             'rulesetID' => RulesetStatus::getRulesetID(),
             'armoryRefresh' => ArmoryRefresh::getStatus(),

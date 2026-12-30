@@ -1,39 +1,49 @@
-# Karte für Questgeber und Abgabeort: Plan (zurückgestellt)
+# Karte für Questgeber und Abgabeort: Plan
 
-Status: **zurückgestellt am 2026-12-29, nichts davon gebaut.** Inhaber: „Das Artefakt für später speichern. Zuerst eine Abwandlung davon. Beginn und Abgabe mit Koordinaten, Zone und quest NPC im tooltip“. Die Fassung ohne Karte ist Roster 0.34.0; ihre Orte stehen mit Quellen in `docs/quest-places.md` und ersetzen die früheren Startdaten hier. Bilder stehen im privaten Artefakt „Plan Roster 0.34.0“, dessen Versionsnummern nicht mehr gelten. Kartenbilder gehören nicht in dieses öffentliche Repo.
+Status: **freigegeben am 2026-12-30 („Plan freigegeben mit deinen Empfehlungen, baue Roster 0.36.0“), 0.36.0 gebaut und lokal getestet** (`docs/roster-package.md`, „Versionshinweise 0.36.0“). Damit gilt bei E1 bis E6 die Empfehlung.
+0.37.0 (E4) folgt erst nach Abnahme. Die Entwürfe stehen im privaten Artefakt „Plan Questkarte 0.36.0“.
+Kartenbilder gehören nicht in dieses öffentliche Repo.
 
 Vorgabe des Inhabers: „Primär wichtig ist eine Darstellung einer Karte bzw ein kartenausschnitt für die questgeber und die Koordinaten. Selbst erstellte Karten sind daher vermutlich wenig sinnvoll“.
 
+Die erste Fassung (2026-12-29, damals zurückgestellt) ging von Orten aus, die von Hand gepflegt werden. Seit Roster 0.35 lädt die Website sie selbst (`docs/quest-places.md`). Damit entfallen Eintragsformular, Rechte für Offiziere und
+ein eigenes Addon.
+
 ## Entscheidungen
 
-| Nr. | Frage | Empfehlung | Alternative |
+| Nr. | Frage | Empfehlung (beschlossen 2026-12-30) | Alternative |
 |---|---|---|---|
-| E1 | Woher kommen die Karten? | eigene Bildschirmfotos der Zonenkarte aus dem Forever-Client | fertige Kartenbilder von Wowhead (Classic-Stand) |
-| E2 | Woher kommen die Orte? | von Hand mit Quelle für die 25 Quests der Guides | auf ein eigenes Addon warten |
-| E3 | Wo erscheint die Karte? | Tooltip, neue Questseite, Stationen im Schlafsack-Guide | nur Tooltip |
-| E4 | Wer trägt Orte ein? | Offiziere und Administratoren, eigenes Recht | alle Mitglieder mit Freigabe |
-| E5 | Wer sieht die Karten? | jeder, der den Beitrag sieht; Urheberhinweis und Schalter für alle Karten | nur Mitglieder |
-| E6 | Zwei verschiedene Angaben? | ein Punkt, Abweichung auf der Questseite | beide Punkte |
-| E7 | Eigenes Addon? | ja, nach der Abnahme | dauerhaft von Hand |
+| E1 | Woher kommen die Kartenbilder? | Kartendateien des Forever-Clients, alle 54 Zonen, deutsch | eigene Bildschirmfotos (19 für die jetzt sichtbaren Quests) oder nur ein Link zur Karte von ForeverDB |
+| E2 | Wer sieht die Karten? | angemeldete Mitglieder, eigenes Recht je Benutzergruppe | alle Besucher |
+| E3 | Was kommt in 0.36.0? | Ausschnitte im Tooltip, ganze Karte auf Klick | zusätzlich eine Seite je Quest |
+| E4 | Was kommt in 0.37.0? | Karte bei den Quest-Gefährten und an den Stationen im Schlafsack-Guide | gleich mitbauen |
+| E5 | Link zur Karte von ForeverDB? | ja, an jedem Ort mit Koordinaten, auch für Gäste | kein weiterer Link |
+| E6 | Wer lädt die Karten hoch? | vorbereitete Datei im ACP, je Website mit Freigabe | der Inhaber selbst |
 
-## Befunde vom 2026-12-29
+## Befunde vom 2026-12-30 (Build 1.60.1.71619)
 
-- **Orte:** 25 Quests, 50 Orte: 41 mit Punkt, 5 umherlaufend (Rexxar), 4 offen. Quellen: Guide-Quellen des Schlafsack-Artikels, Method, Warcraft Tavern.
-  Abweichungen: Goretooth 47,6 / 47,4 (Y); Emberstrife 55,0 / 84,0 und 56,2 / 86,4; Eitrigg 34,6 / 38,5 und 34,3 / 39,1.
-- **Spieldateien (Build 1.60.1.71619):** Kacheln unter `worldmap/orgrimmar` lassen sich zusammensetzen, zeigen aber den Stadtplan späterer Erweiterungen; Thrall (32,0 / 37,8) liegt darauf neben der Stadt.
-  `worldmap/barrens` enthält nur die unentdeckte Grundkarte. Der Lizenzvertrag untersagt nicht genehmigtes „Data Mining“.
-- **Classic-Karten:** Kargath, Camp Taurajo und Tal der Weisheit liegen auf den Classic-Karten an der erwarteten Stelle.
-- **Recht:** Blizzards Rechts-FAQ bejaht Bildschirmfotos und Bilder auf Fanseiten „within certain limits“: privat, nicht kommerziell, Hinweise behalten, nicht verändern, jederzeit widerruflich. Keine Rechtsberatung.
-- **Wowhead und Warcraft Wiki** sperren automatische Abrufe und sind keine Datenquelle für das Paket.
-- **Nicht geprüft:** Kartenanzeige im Forever-Client (Annahme: wie in Classic nur entdeckte Gebiete), Lizenz und Abdeckung von Questie und „All The Things“, Addon-Schnittstelle des Forever-Clients, deutsche NPC-Namen.
+- **Berichtigung:** Die erste Fassung hielt die Kartendateien aus Forever für falsch, weil `worldmap/orgrimmar` den Stadtplan späterer Erweiterungen zeigt. Der Client verwendet diese Datei nicht. Richtig ist der Weg über die Tabellen
+  `UiMapXMapArt` → `UiMapArtTile`, für entdeckte Gebiete `WorldMapOverlay` → `WorldMapOverlayTile`; Thrall (32,0 / 37,8) liegt auf der so gefundenen Karte 1454 richtig.
+- **Vollständigkeit:** Alle 54 Zonen aus `QuestPlaces::ZONES` haben genau eine Karte mit zwölf Kacheln (1002 × 668 Pixel), zusammen 1 620 Dateien. Deutsche Beschriftung liegt vor. Beim Bau von 0.36.0 sind alle 54
+  zusammengesetzt und angesehen. Als WebP (Qualität 82) wiegen sie zusammen 8,8 MB.
+- **Gegenprobe:** Die Questpunkte von ForeverDB (Datenstand 2026-12-29, 3 752 verschiedene) häufen sich auf 51 Karten an Siedlungen, Wegen und Küsten, auch in den neuen Zonen Flusslande (96 Punkte) und Hyjal (108); kein
+  Punkt liegt außerhalb. Ohne Questpunkt und damit nur angesehen: Warsongschlucht, Arathibecken, Darkspear-Inseln.
+- **Beständigkeit:** In den Builds 70634, 71139 und 71619 verweisen alle 54 Zonen auf dieselben Dateien. Ob sich deren Inhalt geändert hat, ist nicht verglichen.
+- **Abdeckung:** 5 353 von 6 855 gezählten Quests haben mindestens einen Punkt. Alle ihre Punkte zeigen: elf Zonen der ersten Fassung 951 Quests (18 %), die 19 Zonen der jetzt sichtbaren Quests 1 869 (35 %), 54 Zonen alle.
+- **Sichtbare Quests:** 48 Quests in Gildenhalle und Guides, 97 Ortsangaben: 83 mit Punkt, 9 umherlaufend, 3 im Dungeon, 1 startender Gegenstand, 1 fehlende Abgabe.
+- **ForeverDB:** `https://foreverdb.net/maps/<Karte>?pin=<x>,<y>,<Name>` öffnet die Karte mit Markierung. Einbetten geht nicht (`X-Frame-Options: SAMEORIGIN`).
+- **Recht:** Blizzards Rechts-FAQ bejaht Bilder und Bildschirmfotos auf Fanseiten „within certain limits“: privat, nicht kommerziell, Hinweise behalten, nicht verändern oder zerlegen, jederzeit widerruflich; sie nennt auch Bilder
+  „incorporated in or generated by the software“. Der Lizenzvertrag untersagt „Data Mining“ mit nicht genehmigter Software; das Auslesen der Karten kann darunterfallen. Der Inhaber entscheidet (E1). Keine Rechtsberatung.
+- **Nicht geprüft:** Orte im Spiel; ob der Forever-Client auf der Karte nur entdeckte Gebiete zeigt.
 
 ## Umsetzung
 
-1. **Karten:** Tabelle für Zonenkarten (Karten-ID, Name, Datei, Kartenrand). Hochladen im ACP, Rand einmal markieren. Die Datei bleibt unverändert; Ausschnitt per CSS, Punkt als eigenes Element.
-2. **Orte:** Tabelle für Questorte (Quest, Beginn oder Abgabe, Zone, X, Y, Name, Hinweis, fester Ort oder umherlaufend, Quelle, Bearbeiter, Zeit). Startdaten: `docs/quest-places.md`; Updates überschreiben keine geänderten Orte.
-3. **Anzeige:** ein Baustein für Tooltip, Questseite und Guide-Stationen (eigenes Kürzel). Bilder laden erst beim Öffnen.
-4. **Abnahme:** jede Karte an mindestens zwei bekannten Stellen prüfen; 390 bis 1920 px, Tastatur, Kontrast, Rechte, fehlende und abgeschaltete Karten, Neuinstallation, Update, Deinstallation, alle Prüfgruppen.
+1. **Karten verwalten:** Tabelle für Zonenkarten, eine Datei mit allen Karten im ACP hochladen, Übersicht der Zonen mit Karte, Schalter für alle Karten. Bildschirmfotos nutzen dieselbe Verwaltung.
+2. **Anzeigen:** ein Baustein für Ausschnitt, Markierung und große Karte. Bilder laden erst beim Öffnen; fehlt eine Karte oder das Recht, bleibt der Text. Urheberhinweis an jeder Karte.
+3. **Sonderfälle:** zwei Punkte in einem Ausschnitt, wenn sie nah beieinander liegen; ganze Zone ohne Markierung bei „läuft umher“; je Fraktion eine Karte; im Dungeon nur der Name; Zoom begrenzt.
+4. **Prüfen:** jede der 54 Karten gegen die Questpunkte ihrer Zone; 390 bis 1920 px, Tastatur, Kontrast, Rechte, beschädigte und fremde Dateien, Neuinstallation, Update, Deinstallation, alle Prüfgruppen.
 
-Zurückgestellt: Zielorte als dritter Punkt (drei weitere Karten), Karte gemeinsamer Quests in der Gildenhalle (nach dem Addon), Reiseroute, frei verschiebbare Karte.
+**Abweichungen vom Entwurf in 0.36.0:** Ausschnitte im Verhältnis 3:2 nebeneinander statt 212 × 160 Pixel; je Zone eine große Karte mit beiden Markierungen, Reiter nur bei mehreren Zonen; zusätzlich ein Kästchen zum Löschen
+aller Karten. Bei „an mehreren Stellen“ zeigt der Ausschnitt wie bei „läuft umher“ die ganze Zone ohne Markierung, weil die geladenen Daten die einzelnen Punkte nicht enthalten.
 
-Benötigt: elf Bildschirmfotos (Brachland, Westfall, Steinkrallengebirge, Loch Modan, Vorgebirge des Hügellands, Ödland, Orgrimmar, Desolace, Westliche Pestländer, Düstermarschen, Winterquell). Zum Start genügen Brachland, Orgrimmar und Ödland.
+Zurückgestellt: Zielorte als dritter Punkt, Reiseroute, frei verschiebbare Karte, eigene Seite je Quest.

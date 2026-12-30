@@ -26,10 +26,10 @@ log() { printf '[setup] %s\n' "$*"; }
 
 log "installing packages"
 export DEBIAN_FRONTEND=noninteractive
-# php8.3-gmp: test.php of 6.2.9 requires gmp or bcmath (not listed in the release readme)
+# php8.3-gmp: test.php of 6.2.9 requires gmp or bcmath (not listed in the release readme); php8.3-zip: only for scripts/testenv/seed-quest-maps.php
 # A fresh container has empty package lists (seen 2026-12-07: "Unable to locate package apache2")
 apt-get update -q >/dev/null
-apt-get install -y -q mariadb-server apache2 libapache2-mod-php8.3 php8.3-{curl,gd,gmp,intl,mbstring,mysql,xml} rsync unzip >/dev/null
+apt-get install -y -q mariadb-server apache2 libapache2-mod-php8.3 php8.3-{curl,gd,gmp,intl,mbstring,mysql,xml,zip} rsync unzip >/dev/null
 
 mkdir -p "$STATE_DIR"
 chmod 700 "$STATE_DIR"
@@ -109,7 +109,8 @@ a2enmod -q mpm_prefork php8.3 >/dev/null
 service apache2 restart >/dev/null
 
 URL="http://localhost"; [ "$PORT" = "80" ] || URL="http://localhost:${PORT}"
-if [ -f "$DOCROOT/install.php" ] && ! curl -fsS "$URL/install.php" | grep -q 'name="languageCode"'; then
+# not grep -q: it closes the pipe at the first match and curl then fails (exit 23, pipefail)
+if [ -f "$DOCROOT/install.php" ] && ! curl -fsS "$URL/install.php" | grep 'name="languageCode"' >/dev/null; then
 	echo "[setup] ${URL}/install.php does not show the installer:" >&2
 	curl -sS -i "$URL/install.php" | head -c 1500 >&2
 	tail -5 /var/log/apache2/*error.log >&2 || true

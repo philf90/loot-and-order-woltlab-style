@@ -12,6 +12,8 @@
 			<item name="wcf.acp.option.lootandorder_battlenet_login.description"><![CDATA[<strong>Requirement:</strong> Register this redirect URL for the API client in the Blizzard Developer Portal: <kbd>{link controller='LootAndOrderBattleNetAuth' forceFrontend=true}{/link}</kbd> – otherwise Battle.net rejects the login.<br>Shows the button “Log in with Battle.net” on the login and registration pages. Guests with an unknown Battle.net account register through it without a password; existing accounts with a Battle.net link log in through it (except accounts with access to the administration panel or with a second factor). Battle.net does not provide an email address: activation follows the registration settings. When switched off, accounts registered through Battle.net can still log in.<br><strong>Attention:</strong> If the roster package is uninstalled, logging in with Battle.net ends. Users who registered via Battle.net then set a password via “Lost Password”; their account needs a valid email address for that. Installing the package again later does not restore the Battle.net login for these accounts.]]></item>
 			<item name="wcf.acp.option.lootandorder_quest_places"><![CDATA[Load start and turn-in of quests]]></item>
 			<item name="wcf.acp.option.lootandorder_quest_places.description"><![CDATA[Blizzard provides neither quest givers nor locations. If enabled, the website loads them for all quests from the openly licensed data files of ForeverDB.net and names the source in the tooltip. Nothing about quests, members or visitors is transmitted. If disabled, nothing is requested from there and the tooltip only shows the 47 quests maintained by hand in the package.]]></item>
+			<item name="wcf.acp.option.lootandorder_quest_maps"><![CDATA[Show maps in the quest tooltip]]></item>
+			<item name="wcf.acp.option.lootandorder_quest_maps.description"><![CDATA[Shows start and turn-in of a quest on the map of the zone if a map has been uploaded under “User → Quest maps (Loot & Order)”. The group permission “Can view maps in the quest tooltip” determines who sees them. If disabled, the website neither shows nor delivers any map; names, zones and coordinates remain.]]></item>
 			<item name="wcf.acp.option.lootandorder_client_secret"><![CDATA[Client Secret]]></item>
 			<item name="wcf.acp.option.lootandorder_region"><![CDATA[Region]]></item>
 			<item name="wcf.acp.option.lootandorder_region.description"><![CDATA[Selects the API host and the OAuth region. World of Warcraft: Forever has only been tested for EU so far.]]></item>
@@ -58,6 +60,7 @@
 		<category name="wcf.acp.menu">
 			<item name="wcf.acp.menu.link.lootandorder.characters"><![CDATA[Characters (Loot & Order)]]></item>
 			<item name="wcf.acp.menu.link.lootandorder.assign"><![CDATA[Assign characters (Loot & Order)]]></item>
+			<item name="wcf.acp.menu.link.lootandorder.questMaps"><![CDATA[Quest maps (Loot & Order)]]></item>
 		</category>
 		<category name="wcf.acp.group">
 			<item name="wcf.acp.group.option.category.user.lootandorder"><![CDATA[Loot & Order]]></item>
@@ -67,6 +70,8 @@
 			<item name="wcf.acp.group.option.user.lootandorder.canViewLastLogin.description"><![CDATA[Additional column “Last online” on the page “Guild Roster” (from 0.14.0): when a character was last in the game according to Blizzard, delayed by up to about one hour. An online status (“playing now”) is not available from the Blizzard API. Requires “Can view the guild roster”.]]></item>
 			<item name="wcf.acp.group.option.user.lootandorder.canViewGuildHall"><![CDATA[Can view the guild hall]]></item>
 			<item name="wcf.acp.group.option.user.lootandorder.canViewGuildHall.description"><![CDATA[Internal page “Guild Hall” (from 0.28.0): which open quests several characters of the guild have at the same time, and the box “Dungeon Victories”. From 0.30.0 also the workbench and the box “Market prices” with prices from the auction house. Also shows characters without a user account. Without this permission, the box “Quest Companions” only shows the number of shared quests. Default for administrators only; enable it for the guild’s groups.]]></item>
+			<item name="wcf.acp.group.option.user.lootandorder.canViewQuestMaps"><![CDATA[Can view maps in the quest tooltip]]></item>
+			<item name="wcf.acp.group.option.user.lootandorder.canViewQuestMaps.description"><![CDATA[Map sections for start and turn-in of quests (from 0.36.0). Without this permission the tooltip only shows names, zones and coordinates. Default: all registered users, not guests. The map images belong to Blizzard Entertainment.]]></item>
 			<item name="wcf.acp.group.option.category.admin.user.lootandorder"><![CDATA[Loot & Order]]></item>
 			<item name="wcf.acp.group.option.admin.lootandorder.canAssignCharacters"><![CDATA[Can assign characters to users]]></item>
 			<item name="wcf.acp.group.option.admin.lootandorder.canAssignCharacters.description"><![CDATA[Fallback for members without a Battle.net link: ACP page “Assign characters (Loot & Order)”. Requires access to the administration panel.]]></item>
@@ -207,6 +212,32 @@
 			<item name="wcf.acp.lootandorder.questPlaces.description"><![CDATA[Source: <a href="https://foreverdb.net" class="externalURL" rel="nofollow noopener">ForeverDB.net</a> (GPL-3.0), at most once a day and after changes to the quest directory. Stored locations are kept if errors occur.]]></item>
 			<item name="wcf.acp.lootandorder.questPlaces.result.ok"><![CDATA[successful]]></item>
 			<item name="wcf.acp.lootandorder.questPlaces.result.paused"><![CDATA[paused until]]></item>
+			<item name="wcf.acp.lootandorder.questMaps"><![CDATA[Quest maps]]></item>
+			<item name="wcf.acp.lootandorder.questMaps.count"><![CDATA[{#$questMapCounts[stored]} of {#$questMapCounts[zones]} zones]]></item>
+			<item name="wcf.acp.lootandorder.questMaps.description"><![CDATA[Maps of the zones for the quest tooltip. The package does not contain any images; the maps belong to Blizzard Entertainment.]]></item>
+			<item name="wcf.acp.lootandorder.questMaps.disabled"><![CDATA[The option “Show maps in the quest tooltip” is disabled.]]></item>
+			<item name="wcf.acp.lootandorder.questMaps.upload"><![CDATA[Upload maps]]></item>
+			<item name="wcf.acp.lootandorder.questMaps.files"><![CDATA[Files]]></item>
+			<item name="wcf.acp.lootandorder.questMaps.files.description"><![CDATA[ZIP files or single images (WebP, PNG, JPEG). The name of each image starts with the number of the map from the list below, e.g. “1454.webp” for Orgrimmar. An image shows the whole map at a ratio of 3:2, is at least {#$questMapLimits[width]} pixels wide and at most {#$questMapLimits[image]} MB in size. Existing maps of the same zone are replaced. This server accepts at most {$questMapLimits[file]} per file and {$questMapLimits[total]} at once.]]></item>
+			<item name="wcf.acp.lootandorder.questMaps.deleteAll"><![CDATA[Delete all stored maps first]]></item>
+			<item name="wcf.acp.lootandorder.questMaps.deleteAll.description"><![CDATA[Without files, the maps are only deleted. This cannot be undone.]]></item>
+			<item name="wcf.acp.lootandorder.questMaps.saved"><![CDATA[{if $questMapResult[deleted]}All previous maps deleted.{/if}{if $questMapResult[stored]} {if $questMapResult[stored] === 1}One map{else}{#$questMapResult[stored]} maps{/if} saved.{/if}]]></item>
+			<item name="wcf.acp.lootandorder.questMaps.rejected"><![CDATA[Not accepted:]]></item>
+			<item name="wcf.acp.lootandorder.questMaps.rejected.archive"><![CDATA[cannot be read]]></item>
+			<item name="wcf.acp.lootandorder.questMaps.rejected.tooMany"><![CDATA[contains too many files]]></item>
+			<item name="wcf.acp.lootandorder.questMaps.rejected.name"><![CDATA[name does not start with the number of a map]]></item>
+			<item name="wcf.acp.lootandorder.questMaps.rejected.size"><![CDATA[too large]]></item>
+			<item name="wcf.acp.lootandorder.questMaps.rejected.type"><![CDATA[not a readable image (WebP, PNG, JPEG)]]></item>
+			<item name="wcf.acp.lootandorder.questMaps.rejected.width"><![CDATA[too narrow or too wide]]></item>
+			<item name="wcf.acp.lootandorder.questMaps.rejected.ratio"><![CDATA[not at a ratio of 3:2]]></item>
+			<item name="wcf.acp.lootandorder.questMaps.error.tooLarge"><![CDATA[A file is larger than this server permits.]]></item>
+			<item name="wcf.acp.lootandorder.questMaps.error.uploadFailed"><![CDATA[The upload failed.]]></item>
+			<item name="wcf.acp.lootandorder.questMaps.zones"><![CDATA[Zones]]></item>
+			<item name="wcf.acp.lootandorder.questMaps.zone"><![CDATA[Zone]]></item>
+			<item name="wcf.acp.lootandorder.questMaps.number"><![CDATA[Number]]></item>
+			<item name="wcf.acp.lootandorder.questMaps.image"><![CDATA[Image]]></item>
+			<item name="wcf.acp.lootandorder.questMaps.time"><![CDATA[Uploaded]]></item>
+			<item name="wcf.acp.lootandorder.questMaps.missing"><![CDATA[no map]]></item>
 			<item name="wcf.acp.lootandorder.rulesetStatus"><![CDATA[Game status]]></item>
 			<item name="wcf.acp.lootandorder.armoryRefresh.backlogValue"><![CDATA[{#$due} {if $due == 1}character{else}characters{/if} without armory data or with data older than {#$refreshMinutes} minutes]]></item>
 		</category>
@@ -666,6 +697,14 @@
 			<item name="wcf.lootandorder.quest.place.unnamed"><![CDATA[Name not known]]></item>
 			<item name="wcf.lootandorder.quest.place.classic"><![CDATA[Classic data, not confirmed for Forever]]></item>
 			<item name="wcf.lootandorder.quest.place.source"><![CDATA[{if $placeSource[isLoaded]}Location data from <a href="{$placeSource[url]}" class="externalURL" rel="nofollow noopener"{if EXTERNAL_LINK_TARGET_BLANK} target="_blank"{/if}>{$placeSource[name]}</a>{if $placeSource[manual] === 'start'}, start added by hand{elseif $placeSource[manual] === 'end'}, turn-in added by hand{elseif $placeSource[manual] === 'both'}, start and turn-in added by hand{/if}{else}Location data maintained by hand{/if}]]></item>
+			<item name="wcf.lootandorder.quest.map.copyright"><![CDATA[Maps © Blizzard Entertainment]]></item>
+			<item name="wcf.lootandorder.quest.map.enlarge"><![CDATA[Enlarge map]]></item>
+			<item name="wcf.lootandorder.quest.map.start"><![CDATA[Start]]></item>
+			<item name="wcf.lootandorder.quest.map.end"><![CDATA[Turn-in]]></item>
+			<item name="wcf.lootandorder.quest.map.both"><![CDATA[Start and turn-in]]></item>
+			<item name="wcf.lootandorder.quest.map.tabs"><![CDATA[Maps]]></item>
+			<item name="wcf.lootandorder.quest.map.alt"><![CDATA[Map: {$largeMap[zone]}]]></item>
+			<item name="wcf.lootandorder.quest.map.open"><![CDATA[Open on ForeverDB.net]]></item>
 			<item name="wcf.lootandorder.quest.rewards.items"><![CDATA[You will receive]]></item>
 			<item name="wcf.lootandorder.quest.rewards.choices"><![CDATA[Choose one of]]></item>
 			<item name="wcf.lootandorder.quest.experience"><![CDATA[%s experience]]></item>

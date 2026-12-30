@@ -289,8 +289,8 @@ try {
         $exec("UPDATE wcf1_lootandorder_quest_directory SET places = NULL WHERE questID = 4941");
         $check(QuestPlaces::get(201, 'en_US', $data->get(201))['end']['spots'][0]['zone'] === 'Eastern Plaguelands', 'englische Zonen');
         $html = $tooltip(201)['html'];
-        $check(preg_match('~Ortsdaten von <a href="https://foreverdb\.net" class="externalURL" rel="nofollow noopener"(?: target="_blank")?>ForeverDB\.net</a>~', $html) === 1 && str_contains($html, '<strong>Varimathras</strong><span>Undercity 56,3 / 92,2</span>'), 'Quelle mit Link, wie die Lizenz verlangt', $html);
-        $check(str_contains($tooltip(4941)['html'], '>Ortsdaten von Hand gepflegt</p>') && !str_contains($tooltip(4941)['html'], 'ForeverDB') && !str_contains($tooltip(210)['html'], '<dl'), 'ohne geladene Orte ForeverDB nicht genannt, ohne Orte keine Liste');
+        $check(preg_match('~Ortsdaten von <a href="https://foreverdb\.net" class="externalURL" rel="nofollow noopener"(?: target="_blank")?>ForeverDB\.net</a>~', $html) === 1 && preg_match('~<strong>Varimathras</strong><span><a href="https://foreverdb\.net/maps/1458\?pin=56\.3%2C92\.2%2CVarimathras" class="externalURL" title="Auf ForeverDB\.net öffnen" rel="nofollow noopener"(?: target="_blank")?>Undercity 56,3 / 92,2</a></span>~', $html) === 1, 'Quelle mit Link, wie die Lizenz verlangt', $html);
+        $check(str_contains($tooltip(4941)['html'], '>Ortsdaten von Hand gepflegt</p>') && !str_contains($tooltip(4941)['html'], 'ForeverDB.net</a>') && !str_contains($tooltip(210)['html'], '<dl'), 'ohne geladene Orte ForeverDB nicht als Quelle genannt, ohne Orte keine Liste');
         $evil = '"><script>x</script>%s';
         $exec("UPDATE wcf1_lootandorder_quest_directory SET places = ? WHERE questID = 201", [json_encode(['start' => ['kind' => 'npc', 'id' => 1, 'name' => $evil, 'also' => $evil]])]);
         $check(!str_contains($tooltip(201)['html'], '<script') && substr_count($tooltip(201)['html'], '&lt;script&gt;') === 2, 'eingeschleuster Code maskiert', $tooltip(201)['html']);

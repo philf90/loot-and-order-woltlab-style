@@ -18,25 +18,25 @@ $check = static function (bool $ok, string $label) use (&$checks, &$failed): voi
 
 $check(
     QuestPlaces::get(4941, 'de_DE') === [
-        'start' => ['name' => 'Kriegsherr Goretooth', 'spots' => [['zone' => 'Ödland', 'point' => [5.8, 47.6], 'faction' => '']], 'manual' => true],
-        'end' => ['name' => 'Thrall', 'spots' => [['zone' => 'Orgrimmar', 'point' => [32.0, 37.8], 'faction' => '']], 'manual' => true],
+        'start' => ['name' => 'Kriegsherr Goretooth', 'spots' => [['map' => 1418, 'zone' => 'Ödland', 'point' => [5.8, 47.6], 'faction' => '']], 'manual' => true],
+        'end' => ['name' => 'Thrall', 'spots' => [['map' => 1454, 'zone' => 'Orgrimmar', 'point' => [32.0, 37.8], 'faction' => '']], 'manual' => true],
     ],
     'Beginn und Abgabe, deutsch'
 );
 $check(QuestPlaces::get(6568, 'en_US')['end']['name'] === 'Myranda the Hag' && QuestPlaces::get(6568, 'fr_FR')['end']['name'] === 'Myranda the Hag', 'sonst englisch');
-$check(QuestPlaces::get(6567, 'de_DE')['end'] === ['name' => 'Rexxar', 'spots' => [['zone' => 'Desolace', 'point' => null, 'faction' => '']], 'manual' => true], 'umherlaufend: ohne Koordinaten');
+$check(QuestPlaces::get(6567, 'de_DE')['end'] === ['name' => 'Rexxar', 'spots' => [['map' => 1443, 'zone' => 'Desolace', 'point' => null, 'faction' => '']], 'manual' => true], 'umherlaufend: ohne Koordinaten');
 $check(
     QuestPlaces::get(79192, 'de_DE')['start'] === ['name' => 'Festgenagelte Planke', 'spots' => [
-        ['zone' => 'Westfall', 'point' => [37.1, 50.1], 'faction' => 'horde'],
-        ['zone' => 'Brachland', 'point' => [46.1, 74.3], 'faction' => 'alliance'],
+        ['map' => 1436, 'zone' => 'Westfall', 'point' => [37.1, 50.1], 'faction' => 'horde'],
+        ['map' => 1413, 'zone' => 'Brachland', 'point' => [46.1, 74.3], 'faction' => 'alliance'],
     ], 'manual' => true],
     'je Fraktion ein Ort'
 );
 $check(
-    QuestPlaces::get(5722, 'de_DE')['end'] === ['name' => 'Maur Grimmtotem', 'spots' => [['zone' => 'Ragefireabgrund', 'point' => null, 'faction' => '', 'inside' => true]], 'manual' => true],
+    QuestPlaces::get(5722, 'de_DE')['end'] === ['name' => 'Maur Grimmtotem', 'spots' => [['map' => 0, 'zone' => 'Ragefireabgrund', 'point' => null, 'faction' => '', 'inside' => true]], 'manual' => true],
     'Abgabe im Dungeon: ohne Koordinaten, gekennzeichnet'
 );
-$check(QuestPlaces::get(765, 'de_DE')['start'] === ['name' => 'Morin Cloudstalker', 'spots' => [['zone' => 'Mulgore', 'point' => null, 'faction' => '']], 'manual' => true], 'Morin läuft umher');
+$check(QuestPlaces::get(765, 'de_DE')['start'] === ['name' => 'Morin Cloudstalker', 'spots' => [['map' => 1412, 'zone' => 'Mulgore', 'point' => null, 'faction' => '']], 'manual' => true], 'Morin läuft umher');
 $check(array_keys(QuestPlaces::get(98325, 'de_DE')) === ['end'], 'nur die Abgabe belegt');
 $check(QuestPlaces::get(97252, 'de_DE') === [] && QuestPlaces::get(1, 'de_DE') === [], 'nicht belegt: leer');
 
@@ -96,12 +96,17 @@ foreach ($ids as $id) {
         foreach (QuestPlaces::get($id, $locale) as $kind => $place) {
             $valid = $place['name'] !== '' && $place['spots'] !== [];
             foreach ($place['spots'] as $spot) {
-                $valid = $valid && $spot['zone'] !== '' && ($spot['point'] === null || (min($spot['point']) > 0 && max($spot['point']) < 100));
+                $valid = $valid && $spot['zone'] !== '' && ($spot['map'] !== 0) === (($spot['inside'] ?? false) === false) && ($spot['point'] === null || (min($spot['point']) > 0 && max($spot['point']) < 100));
             }
             $check($valid, "{$id} {$locale} {$kind}: Name, Zone, Koordinaten");
         }
     }
 }
+
+// ab 0.36.0: Namen aller Karten
+$names = QuestPlaces::getMapNames('de_DE');
+$check(count($names) === 54 && array_keys($names) === QuestPlaces::getMapIDs() && $names[1454] === 'Orgrimmar' && $names[2548] === 'Flusslande', '54 Karten mit Namen');
+$check(QuestPlaces::getMapNames('en_US')[1418] === 'Badlands', 'Namen englisch');
 
 echo "quest-places: {$checks} checks, {$failed} failed\n";
 exit($failed ? 1 : 0);

@@ -1,7 +1,8 @@
 /**
  * Tooltip eines Gegenstands (Rezept-Verzeichnis und Werkbank seit 0.18.0, Beiträge ab 0.32.0) oder einer Quest (ab 0.33.0): Maus als Einblendung neben der
  * Schaltfläche, Tippen, Klicken und Tastatur als Dialog. Den Inhalt liefert das <template> direkt hinter der Schaltfläche. Über Ereignisse
- * am Dokument statt an den Schaltflächen, weil Listen, Kommentare und Vorschauen Inhalte nachladen und ersetzen.
+ * am Dokument statt an den Schaltflächen, weil Listen, Kommentare und Vorschauen Inhalte nachladen und ersetzen. Ab 0.36.0 öffnet im Dialog
+ * einer Quest ein Klick auf einen Kartenausschnitt die große Karte mit einem Reiter je Zone.
  *
  * Geladen von __lootAndOrderItemTooltipScript, sobald die erste Schaltfläche auf der Seite steht.
  *
@@ -62,6 +63,41 @@ define(["require", "exports", "WoltLabSuite/Core/Component/Dialog"], (require, e
 		place(button);
 	};
 
+	/** Reiter der großen Karten: genau einer ist sichtbar und mit Tab erreichbar, dazwischen wechseln die Pfeiltasten */
+	const selectMap = (tabs, index) => {
+		tabs.forEach((tab, i) => {
+			tab.setAttribute("aria-selected", String(i === index));
+			tab.tabIndex = i === index ? 0 : -1;
+			tab.closest(".lootAndOrderQuestMaps").querySelectorAll('[role="tabpanel"]')[i].hidden = i !== index;
+		});
+	};
+	const openMap = (button) => {
+		const tooltip = button.closest(".lootAndOrderArmoryTooltip");
+		const template = tooltip?.querySelector(".lootAndOrderQuestMaps__template");
+		if (!(template instanceof HTMLTemplateElement)) {
+			return;
+		}
+		const dialog = dialogFactory().fromElement(template).withoutControls();
+		dialog.show(tooltip.querySelector(".lootAndOrderArmoryTooltip__name").textContent);
+		const tabs = [...dialog.content.querySelectorAll('[role="tab"]')];
+		if (tabs.length === 0) {
+			return;
+		}
+		selectMap(tabs, Number(button.dataset.questMap));
+		tabs.forEach((tab, i) => {
+			tab.addEventListener("click", () => selectMap(tabs, i));
+			tab.addEventListener("keydown", (event) => {
+				const target = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: tabs.length - 1 }[event.key];
+				if (target !== undefined) {
+					event.preventDefault();
+					const next = (target + tabs.length) % tabs.length;
+					selectMap(tabs, next);
+					tabs[next].focus();
+				}
+			});
+		});
+	};
+
 	let isReady = false;
 	exports.setup = () => {
 		if (isReady) {
@@ -90,6 +126,11 @@ define(["require", "exports", "WoltLabSuite/Core/Component/Dialog"], (require, e
 		});
 		document.addEventListener("click", (event) => {
 			if (!(event.target instanceof Element)) {
+				return;
+			}
+			const map = event.target.closest("[data-quest-map]");
+			if (map !== null) {
+				openMap(map);
 				return;
 			}
 			const button = event.target.closest(SELECTOR);

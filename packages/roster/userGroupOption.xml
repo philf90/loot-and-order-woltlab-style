@@ -34,6 +34,13 @@
 				<defaultvalue>0</defaultvalue>
 				<admindefaultvalue>1</admindefaultvalue>
 			</option>
+			<!-- ab 0.36.0: Karten im Quest-Tooltip nur für Angemeldete (Entscheidung des Inhabers 2026-12-30, docs/quest-map-plan.md E2) -->
+			<option name="user.lootandorder.canViewQuestMaps">
+				<categoryname>user.lootandorder</categoryname>
+				<optiontype>boolean</optiontype>
+				<defaultvalue>0</defaultvalue>
+				<userdefaultvalue>1</userdefaultvalue>
+			</option>
 			<!-- nur Administratorgruppen (admindefaultvalue, UserGroup::isAdminGroup); Offiziersgruppe im ACP
 			     freischalten, zusammen mit admin.general.canUseAcp -->
 			<option name="admin.lootandorder.canAssignCharacters">

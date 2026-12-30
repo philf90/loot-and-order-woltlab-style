@@ -20,11 +20,11 @@ exports.accessibility = (check) => {
   async function contrast(page, label, selector) {
     const element = page.locator(selector).first();
     const colors = await element.evaluate((root) => [...root.querySelectorAll('p, a:not(.button), small, strong, span:not(.badge), h2:not(.sectionTitle), h3, dt, dd, time')]
-      .filter((el) => el.checkVisibility() && !el.closest('.boxTitle, .button, .badge') && [...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim()))
+      .filter((el) => el.checkVisibility() && !el.closest('.boxTitle, .button, .badge, .lootAndOrderQuestMap') && [...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim()))
       .map((el) => getComputedStyle(el).color)
       // Beschriftung der Felder auf den Karten bis 768 px, siehe src/scss/_cards.scss
       .concat([...root.querySelectorAll('.lootAndOrderCard__label')].filter((el) => !['none', 'normal'].includes(getComputedStyle(el, '::before').content)).map((el) => getComputedStyle(el, '::before').color)));
-    const style = await page.addStyleTag({ content: `${selector} *, ${selector} *::before, ${selector} *::after { border-color: transparent !important; color: transparent !important; } ${selector} :is(img, .button, .badge, .boxTitle, .lootAndOrderArmory__icon, .lootAndOrderGameIcon) { visibility: hidden !important; }` });
+    const style = await page.addStyleTag({ content: `${selector} *, ${selector} *::before, ${selector} *::after { border-color: transparent !important; color: transparent !important; } ${selector} :is(img, .button, .badge, .boxTitle, .lootAndOrderArmory__icon, .lootAndOrderGameIcon, .lootAndOrderQuestMap, .lootAndOrderQuestMap *) { visibility: hidden !important; }` });
     const png = (await element.screenshot()).toString('base64');
     await style.evaluate((el) => el.remove());
     const ratio = await page.evaluate(async ([data, list]) => {

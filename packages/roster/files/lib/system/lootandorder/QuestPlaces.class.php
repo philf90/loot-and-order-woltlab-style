@@ -12,7 +12,7 @@ namespace wcf\system\lootandorder;
  * `manual` kennzeichnet Angaben, die ganz oder teilweise aus der Liste stammen.
  *
  * @phpstan-import-type LoadedPlace from QuestPlaceData
- * @phpstan-type Place array{name: string, spots: list<array{zone: string, point: ?array{float, float}, faction: ''|'horde'|'alliance', inside?: true, several?: true}>, manual?: true, loaded?: LoadedPlace, classic?: true}
+ * @phpstan-type Place array{name: string, spots: list<array{map: int, zone: string, point: ?array{float, float}, faction: ''|'horde'|'alliance', inside?: true, several?: true}>, manual?: true, loaded?: LoadedPlace, classic?: true}
  *
  * @license MIT
  */
@@ -234,6 +234,17 @@ final class QuestPlaces
     }
 
     /**
+     * @return non-empty-array<int, string> Nummer der Karte => Name der Zone
+     */
+    public static function getMapNames(string $locale): array
+    {
+        $names = \array_column(self::ZONES, \str_starts_with($locale, 'de') ? 1 : 2, 0);
+        unset($names[0]);
+
+        return $names;
+    }
+
+    /**
      * Die Liste ergänzt, was die geladenen Angaben nicht enthalten: deutsche Namen, „läuft umher“ statt eines Punkts und den Dungeon.
      *
      * @param LoadedPlace $loaded
@@ -257,6 +268,7 @@ final class QuestPlaces
         $spots = [];
         if ($isPlaced) {
             $spots[] = [
+                'map' => $loaded['map'] ?? 0,
                 'zone' => \array_column(self::ZONES, 1 + $language, 0)[$loaded['map'] ?? -1] ?? '',
                 'point' => $loaded['point'] ?? null,
                 'faction' => '',
@@ -278,6 +290,8 @@ final class QuestPlaces
             $place = self::PLACES[$key];
             $name = $place[0][$language];
             $spots[] = [
+                // 0: im Dungeon
+                'map' => self::ZONES[$place[1]][0],
                 'zone' => self::ZONES[$place[1]][1 + $language],
                 'point' => isset($place[2], $place[3]) ? [$place[2], $place[3]] : null,
                 'faction' => $faction,

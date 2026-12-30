@@ -37,8 +37,9 @@ left=$(mysql wsc -N -B -e "
 	UNION ALL SELECT 'object type', objectType FROM wcf1_object_type WHERE objectType LIKE '%lootandorder.roster%'
 	UNION ALL SELECT 'template listener', name FROM wcf1_template_listener WHERE templateCode LIKE '%lootAndOrderItem%'
 	UNION ALL SELECT 'option', optionName FROM wcf1_option WHERE optionName LIKE 'lootandorder\_%' AND optionName NOT LIKE '%slideshow%'
-	UNION ALL SELECT 'phrase', languageItem FROM wcf1_language_item WHERE languageItem LIKE 'wcf.lootandorder.item.%' OR languageItem LIKE 'wcf.lootandorder.quest.%'")
-files=$(find "$DOCROOT" -path "$DOCROOT/log" -prune -o -path '*compiled*' -prune -o \( -iname '*lootandorderitem*' -o -iname '*lootandorderquest*' \) -print -o -path '*js/lootandorder/item*' -print)
+	UNION ALL SELECT 'group option', optionName FROM wcf1_user_group_option WHERE optionName LIKE '%QuestMaps'
+	UNION ALL SELECT 'phrase', languageItem FROM wcf1_language_item WHERE languageItem LIKE 'wcf.lootandorder.item.%' OR languageItem LIKE 'wcf.lootandorder.quest.%' OR languageItem LIKE '%.lootandorder.questMaps%'")
+files=$(find "$DOCROOT" -path "$DOCROOT/log" -prune -o -path '*compiled*' -prune -o \( -iname '*lootandorderitem*' -o -iname '*lootandorderquest*' \) -print -o -path '*js/lootandorder/item*' -print -o -path '*system/lootandorder/Quest*' -print)
 [[ -z "$left$files" ]] || { printf 'left behind:\n%s\n%s\n' "$left" "$files"; exit 1; }
 curl -fsS "$url" | grep -F ']Schlägel[/item]' >/dev/null || { echo "item text missing after uninstall" >&2; exit 1; }
 curl -fsS "$quest_url" | grep -F ']Umweg[/quest]' >/dev/null || { echo "quest text missing after uninstall" >&2; exit 1; }
