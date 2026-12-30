@@ -27,6 +27,7 @@ abstract class AbstractLootAndOrderGuildHallPage extends AbstractPage
         'chronicle' => LootAndOrderGuildHallChroniclePage::class,
         'fame' => LootAndOrderGuildHallFamePage::class,
         'workbench' => LootAndOrderGuildHallWorkbenchPage::class,
+        'raid' => LootAndOrderGuildHallRaidPage::class,
     ];
 
     /**

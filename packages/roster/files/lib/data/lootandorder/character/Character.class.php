@@ -38,7 +38,7 @@ use wcf\util\StringUtil;
  * @property-read string|null $username nur in RosterCharacterList
  * @property-read int|null $specializationID ab 0.9.0, nur in UserCharacterList und RosterCharacterList
  * @property-read string|null $role ab 0.9.0, nur in UserCharacterList und RosterCharacterList
- * @property-read int|null $hideQuests ab 0.28.0, nur in UserCharacterList: offene Quests in der Gildenhalle ausgeblendet
+ * @property-read int|null $hideQuests ab 0.28.0, nur in UserCharacterList: offene Quests und (ab 0.39.0) Einstimmung ausgeblendet
  * @property-read int|null $hideStatistics ab 0.29.0, nur in UserCharacterList: nicht in den Bestwerten der Ruhmeshalle genannt
  * @property-read int|null $hideReputation ab 0.38.0, nur in UserCharacterList: Ruf nicht auf der Armory-Seite
  *

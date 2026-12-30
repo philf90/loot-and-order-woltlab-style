@@ -24,7 +24,7 @@ exports.accessibility = (check) => {
       .map((el) => getComputedStyle(el).color)
       // Beschriftung der Felder auf den Karten bis 768 px, siehe src/scss/_cards.scss
       .concat([...root.querySelectorAll('.lootAndOrderCard__label')].filter((el) => !['none', 'normal'].includes(getComputedStyle(el, '::before').content)).map((el) => getComputedStyle(el, '::before').color)));
-    const style = await page.addStyleTag({ content: `${selector} *, ${selector} *::before, ${selector} *::after { border-color: transparent !important; color: transparent !important; } ${selector} :is(img, .button, .badge, .boxTitle, .lootAndOrderArmory__icon, .lootAndOrderArmory__bar, .lootAndOrderGameIcon, .lootAndOrderQuestMap, .lootAndOrderQuestMap *, .lootAndOrderCompanionMap__number, .lootAndOrderZoneMap__sign) { visibility: hidden !important; }` });
+    const style = await page.addStyleTag({ content: `${selector} *, ${selector} *::before, ${selector} *::after { border-color: transparent !important; color: transparent !important; } ${selector} :is(img, .button, .badge, .boxTitle, .lootAndOrderArmory__icon, .lootAndOrderArmory__bar, .lootAndOrderReadiness__bar, .lootAndOrderGameIcon, .lootAndOrderQuestMap, .lootAndOrderQuestMap *, .lootAndOrderCompanionMap__number, .lootAndOrderZoneMap__sign) { visibility: hidden !important; }` });
     const png = (await element.screenshot()).toString('base64');
     await style.evaluate((el) => el.remove());
     const ratio = await page.evaluate(async ([data, list]) => {

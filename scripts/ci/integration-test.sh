@@ -12,7 +12,7 @@ export TZ=Europe/Berlin   # wie die Instanz, sonst weicht „heute“ um Mittern
 [[ $EUID -eq 0 ]] || { echo "run as root" >&2; exit 1; }
 [[ -s "$STATE/integration.sql" && -d "$STATE/integration-files" ]] || { echo "no snapshot, run scripts/ci/integration-setup.sh first" >&2; exit 1; }
 
-TESTS=(api-client armory-lock armory-refresh battlenet-link character-store game-icons guild-member-group incomplete-responses log-secrets recipe-refresh talent-tree-refresh guild-photo talent-photo guild-hall market-refresh item-refresh quest-link-refresh quest-place-refresh quest-map guild-hall-browser workbench-browser item-links-browser quest-links-browser quest-maps-browser companion-map-browser reputation-browser roster-uninstall
+TESTS=(api-client armory-lock armory-refresh battlenet-link character-store game-icons guild-member-group incomplete-responses log-secrets recipe-refresh talent-tree-refresh guild-photo talent-photo guild-hall market-refresh item-refresh quest-link-refresh quest-place-refresh quest-map guild-hall-browser workbench-browser item-links-browser quest-links-browser quest-maps-browser companion-map-browser reputation-browser raid-readiness-browser roster-uninstall
 	avatars application-store applications trophies raids raids-leadership raids-store raids-install privacy style-media style-cards winter winter-install slideshow slideshow-install)
 
 restore() {
@@ -85,6 +85,7 @@ run() {
 			# Benutzer und Gruppe „Hallentest“ aus dem ersten Skript, Charaktere mit Armory aus dem zweiten
 			as_www php scripts/testenv/seed-guild-hall.php "$DOCROOT" e2e-Kennwort-1 >/dev/null \
 				&& as_www php scripts/testenv/seed-character-recipes.php "$DOCROOT" >/dev/null && timeout 300 node tests/roster/reputation-local.cjs ;;
+		raid-readiness-browser) timeout 300 node tests/roster/raid-readiness-local.cjs "$DOCROOT" ;;
 		roster-uninstall) timeout 300 bash tests/roster/uninstall-local.sh "$DOCROOT" ;;
 		*) [[ -f "tests/roster/$1-test.php" ]] || { echo "unknown test: $1"; return 2; }
 			as_www php "tests/roster/$1-test.php" "$DOCROOT" ;;

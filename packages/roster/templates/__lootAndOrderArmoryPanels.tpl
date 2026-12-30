@@ -6,10 +6,12 @@
    $talentTrees (ArmoryView::variables(), je Baum `iconUrl`: Symbol der Spezialisierung, Platzhalter ohne Symbol). Ab 0.27.0
    je Baum optional `grid`: der ganze Baum (__lootAndOrderArmoryTalentTree) statt nur der Punkte; Bäume ohne Punkte
    in der mobilen Ansicht eingeklappt, sonst offen daneben (ab 0.27.2; reines CSS: Der Baum folgt auf das leere <details>). Ab 0.38.0
-   optional $reputationGroups: der Ruf (__lootAndOrderArmoryReputation); ohne diesen Wert (Bewerbungspaket) fehlt der Block. *}
+   optional $reputationGroups: der Ruf (__lootAndOrderArmoryReputation), ab 0.39.0 optional $raidReadiness und
+   $isOwnCharacter: die Raid-Vorbereitung (__lootAndOrderArmoryReadiness); ohne diese Werte (Bewerbungspaket) fehlen die Blöcke. *}
 {if !$reputationGroups|isset}{assign var=reputationGroups value=[]}{/if}
+{if !$raidReadiness|isset}{assign var=raidReadiness value=null}{/if}
 {if $armory !== null && !$talentTrees|isset}{assign var=talentTrees value=$armory[talents]}{/if}
-{if $armory !== null && ($statGroups|count || $armory[talents]|count || $professions|count || $reputationGroups|count)}
+{if $armory !== null && ($statGroups|count || $armory[talents]|count || $professions|count || $reputationGroups|count || $raidReadiness !== null)}
 	<div class="lootAndOrderArmory__panels">
 		{if $statGroups|count}
 			<section class="section lootAndOrderArmory__panel lootAndOrderArmory__panel--stats">
@@ -84,6 +86,7 @@
 			</section>
 		{/if}
 		{if $reputationGroups|count}{include file='__lootAndOrderArmoryReputation'}{/if}
+		{if $raidReadiness !== null}{include file='__lootAndOrderArmoryReadiness' raidIsOwn=$isOwnCharacter}{/if}
 	</div>
 {/if}
 

@@ -136,6 +136,7 @@ php tests/roster/refresh-backoff-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/talent-tree-data-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/guild-photo-layout-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/activity-data-test.php "$STAGE/files/lib" | tail -1
+php tests/roster/raid-readiness-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/quest-companions-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/quest-places-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/quest-map-view-test.php "$STAGE/files/lib" | tail -1
@@ -377,7 +378,7 @@ for name in ("QuestDetails", "QuestDirectory", "QuestLinkRefresh"):
 # ab 0.29.0: Reiter der Gildenhalle ("wcf.lootandorder.guildHall.tab.{$…}") und Werte der Ruhmeshalle ("wcf.lootandorder.statistic.{$…}")
 hallPage = (stage / "files/lib/page/AbstractLootAndOrderGuildHallPage.class.php").read_text()
 hallTabs = re.findall(r"^        '(\w+)' => LootAndOrderGuildHall\w*Page::class,$", hallPage, re.M)
-assert hallTabs == ["overview", "quests", "chronicle", "fame", "workbench"], hallTabs
+assert hallTabs == ["overview", "quests", "chronicle", "fame", "workbench", "raid"], hallTabs
 activity = (stage / "files/lib/system/lootandorder/ActivityData.class.php").read_text()
 statistics = re.findall(r"^        '(\w+)' => \d+,$", activity[activity.index("const STATISTICS = ["):], re.M)
 assert len(statistics) == 8, statistics
@@ -392,6 +393,14 @@ reputationGroups = re.findall(r"^        '(\w+)' => \[\d+[\d, ]*\],$", reputatio
 assert len(reputationGroups) == 5, reputationGroups
 needed -= {"wcf.lootandorder.armory.reputation.group"}
 needed |= {"wcf.lootandorder.armory.reputation.group." + g for g in reputationGroups}
+# ab 0.39.0: Etappen der Einstimmung (RaidAttunement), Zustände der Schritte und Plätze aus GearCheck; Vorsilbe „readiness“, weil
+# "wcf.lootandorder.raid." dem Raid-Paket gehört
+attunement = (stage / "files/lib/system/lootandorder/RaidAttunement.class.php").read_text(encoding="utf-8")
+stages = re.findall(r"^        '(\w+)' => \[[^\]]*\],$", attunement[attunement.index("const STAGES = ["):attunement.index("const ALIASES")], re.M)
+assert len(stages) == 4, stages
+needed -= {"wcf.lootandorder.readiness." + k for k in ("stage", "step", "slot")}
+needed |= {"wcf.lootandorder.readiness.stage." + k for k in stages} | {"wcf.lootandorder.readiness.step." + k for k in ("done", "next", "open")}
+needed |= {"wcf.lootandorder.readiness.slot." + k for k in [s for s in armory["slots"] if s not in ("SHIRT", "TABARD")] + ["SHIELD", "RELIC"]}
 ratio = re.search(r"const ASPECT_RATIO = ([\d.]+);", (stage / "files/lib/system/lootandorder/GuildPhotoLayout.class.php").read_text())
 stageRatio = re.search(r"\.lootAndOrderGuildPhoto__stage \{\s*aspect-ratio: ([\d.]+);", (stage / "files/style/lootAndOrderCharacter.scss").read_text())
 assert float(ratio.group(1)) == float(stageRatio.group(1)), (ratio, stageRatio)

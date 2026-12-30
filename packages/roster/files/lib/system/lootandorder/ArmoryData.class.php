@@ -202,6 +202,10 @@ final class ArmoryData
                 'quality' => \in_array($quality, self::QUALITIES, true) ? $quality : null,
                 // ab 0.32.0: Zufallszusatz wie „des Adlers“; Name und Werte gelten dann nur für dieses Exemplar (ItemDirectory)
                 'isVariant' => !empty($item['bonus_list']),
+                // ab 0.39.0 für GearCheck; ältere Stände ohne diese Felder bleiben gültig (VERSION unverändert)
+                'inventoryType' => self::str($item['inventory_type']['type'] ?? null),
+                'isEnchanted' => self::isEnchanted($item['enchantments'] ?? null),
+                'durability' => self::durability($item['durability'] ?? null),
                 // setzt CharacterArmory, sobald das Symbol lokal gespeichert ist
                 'hasIcon' => false,
                 'tooltip' => self::tooltip($item),
@@ -209,6 +213,37 @@ final class ArmoryData
         }
 
         return $result;
+    }
+
+    /**
+     * Trägt der Gegenstand eine dauerhafte Verzauberung? Öle und Wetzsteine sind befristet und zählen nicht. Ab 0.39.0.
+     */
+    private static function isEnchanted(mixed $enchantments): bool
+    {
+        foreach (\is_array($enchantments) ? $enchantments : [] as $enchantment) {
+            if (($enchantment['enchantment_slot']['type'] ?? null) === 'PERMANENT') {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Den Höchstwert nennt die API nur im Text („Haltbarkeit 94 / 100“). Ab 0.39.0.
+     *
+     * @return ?array{value: int, max: int} null bei Gegenständen ohne Haltbarkeit und unbekanntem Aufbau
+     */
+    private static function durability(mixed $durability): ?array
+    {
+        $value = $durability['value'] ?? null;
+        $text = $durability['display_string'] ?? null;
+        if (!\is_int($value) || !\is_string($text) || \preg_match('~(\d+)\s*/\s*(\d+)~', $text, $match) !== 1) {
+            return null;
+        }
+        $max = (int)$match[2];
+
+        return (int)$match[1] === $value && $max > 0 && $value <= $max ? ['value' => $value, 'max' => $max] : null;
     }
 
     /**

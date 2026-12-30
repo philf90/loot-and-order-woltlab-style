@@ -1,6 +1,6 @@
 <?php
 // Integrationstest für Quests, Dungeon-Siege (Roster 0.28.0), Statistikwerte, Chronik und Ruhmeshalle (0.29.0): CharacterActivity über den Armory-Abruf, QuestRefresh,
-// QuestCompanions, Schalter, Löschfristen und Datenexport, gegen eine lokale Testinstanz mit installiertem Roster-Paket und
+// QuestCompanions, Ruf (0.38.0), Einstimmung (0.39.0), Schalter, Löschfristen und Datenexport, gegen eine lokale Testinstanz mit installiertem Roster-Paket und
 // gesetzten API-Optionen. Aufruf (als Webserver-Benutzer, z. B. www-data):
 //   php tests/roster/guild-hall-test.php /var/www/wsc
 // HTTP über einen Guzzle-Handler, der nach URL antwortet (bereinigte Fixtures): es geht keine Anfrage an Blizzard. Alles läuft
@@ -26,7 +26,10 @@ use wcf\system\lootandorder\DungeonChronicle;
 use wcf\system\lootandorder\HallOfFame;
 use wcf\system\lootandorder\ProfileRefresh;
 use wcf\system\lootandorder\QuestCompanions;
+use wcf\system\lootandorder\QuestDirectory;
 use wcf\system\lootandorder\QuestRefresh;
+use wcf\system\lootandorder\RaidAttunement;
+use wcf\system\lootandorder\RaidReadiness;
 use wcf\system\registry\RegistryHandler;
 use wcf\system\WCF;
 
@@ -96,6 +99,9 @@ $handler = static function (RequestInterface $request) use (&$requests, &$mode, 
             $answer = $load($file);
             if ($resource === 'profile' && $mode['login'][$m[1]] !== null) {
                 $answer['last_login_timestamp'] = $mode['login'][$m[1]] * 1000;
+            }
+            if ($resource === 'profile' && isset($mode['level'][$m[1]])) {
+                $answer['level'] = $mode['level'][$m[1]];
             }
         }
     }
@@ -440,6 +446,80 @@ try {
     $refresh('m01', $start + 7000);
     $check(count($reputation('m01')) === 17, 'reputation: fetched again');
 
+    // 12) Einstimmung (ab 0.39.0): erst ab Stufe 55, nur Gilde, nur die Nummern der Reihe, Schalter der Quests löscht
+    $start = $noon('2028-01-08');
+    $attunement = static fn (string $n): array => array_map('intval', array_column($rows("SELECT questID FROM wcf1_lootandorder_character_attunement WHERE characterID = ? ORDER BY questID", [$ids[$n]]), 0));
+    $attunementState = static fn (string $n): array => array_map('intval', $rows("SELECT attunementLogin, attunementTime FROM wcf1_lootandorder_character_activity WHERE characterID = ?", [$ids[$n]])[0] ?? []);
+    $askedCompleted = static function () use (&$requests): bool {
+        return in_array('m01/quests/completed', $requests, true);
+    };
+    $completedQuests = static fn (array $quests, int $id = 900001): array => ['quests/completed' => ['character' => ['id' => $id], 'quests' => array_map(static fn (int $q) => ['id' => $q, 'name' => 'x'], $quests)]];
+    $entries = static fn (int $userID = 0, bool $isLead = false): array => array_column(array_map(
+        static fn (array $e) => ['name' => $e['character']->name, 'count' => $e['attunement']['count'] ?? null, 'gear' => $e['gear'] !== null, 'hidden' => $e['isHidden'], 'stale' => $e['isStale']],
+        RaidReadiness::getEntries($userID, $isLead, $start + 9000)
+    ), null, 'name');
+    $mode['login']['m01'] = $start;
+    $mode['respond'] = $completedQuests([4941]);
+    $check($refresh('m01', $start + 100) === 'ok' && !$askedCompleted() && $attunementState('m01') === [0, 0], 'attunement: not requested below level 55 (50)');
+    $mode['level'] = ['m01' => 54];
+    $refresh('m01', $start + 200);
+    $check(!$askedCompleted() && $entries() === [] && array_column(RaidReadiness::getNearest() ?? [], 'name') === ['M01', 'M07', 'M03'], 'attunement: not requested at level 54, nearest characters named (' . json_encode(array_map(static fn (Character $c) => [$c->name, $c->level], RaidReadiness::getNearest() ?? [])) . ')');
+    $usedSteps = static fn (): int => (int)$scalar("SELECT COUNT(*) FROM wcf1_lootandorder_quest_directory WHERE questID IN (" . implode(',', RaidAttunement::getSteps()) . ") AND questID IN (" . QuestDirectory::getUsedSql() . ")");
+    foreach (RaidAttunement::getSteps() as $questID) {
+        $exec("REPLACE INTO wcf1_lootandorder_quest_directory (questID, name, lastSeen) VALUES (?, 'Schritt', ?)", [$questID, $now]);
+    }
+    $check($usedSteps() === 0, 'directory: details of the steps not loaded before someone has level 55');
+    $mode['level'] = ['m01' => 55];
+    $check($refresh('m01', $start + 300) === 'ok' && $askedCompleted() && $activityRequests() === [] && $attunement('m01') === [4941] && $attunementState('m01') === [$start, $start + 300], 'attunement: requested at level 55 without a new login (' . json_encode([$requests, $attunement('m01')]) . ')');
+    $check($usedSteps() === 15 && $entries()['M01']['count'] === 3, 'directory: details of the 15 steps needed now');
+    $exec("INSERT INTO wcf1_lootandorder_quest_directory (questID, name, lastSeen) VALUES (999999, 'alt', 1)");
+    $exec("UPDATE wcf1_lootandorder_quest_directory SET lastSeen = 1 WHERE questID = 98325");
+    $check(RaidReadiness::getNearest() === null, 'nearest: none as soon as someone has level 55');
+    QuestDirectory::deleteExpired($now);
+    $check($usedSteps() === 15 && (int)$scalar("SELECT COUNT(*) FROM wcf1_lootandorder_quest_directory WHERE questID = 999999") === 0, 'directory: expired quests deleted, the steps stay');
+    $check($refresh('m01', $start + 400) === 'ok' && !$askedCompleted() && $attunementState('m01')[1] === $start + 400, 'attunement, same login: no request, confirmed');
+    $mode['login']['m01'] = $start + 1000;
+    foreach ([500, 404, $completedQuests([6602], 900003)['quests/completed']] as $answer) {
+        $mode['respond'] = ['quests/completed' => $answer];
+        $check($refresh('m01', $start + 2000) === 'ok' && $armory->activityError !== null && $attunement('m01') === [4941] && $attunementState('m01') === [$start, $start + 400], 'attunement, unusable answer: old progress kept (' . (is_int($answer) ? $answer : 'other character') . ')');
+    }
+    $mode['respond'] = $completedQuests([1, 98325, 85883, 870, 6566]);
+    $check($refresh('m01', $start + 2100) === 'ok' && $armory->activityError === null && $attunement('m01') === [6566, 85883, 98325], 'attunement: replaced, only the quests of the line stored');
+    // Rechte: Ausrüstung nur für die Raidleitung
+    $check($entries()['M01'] === ['name' => 'M01', 'count' => 5, 'gear' => false, 'hidden' => false, 'stale' => false] && $entries(0, true)['M01']['gear'], 'entries: equipment only for the raid leadership');
+    $check(array_column(CharacterExport::export($other)['characters'], null, 'name')['M01']['attunementQuests'] === [['questID' => 6566, 'name' => 'Schritt'], ['questID' => 85883, 'name' => null], ['questID' => 98325, 'name' => 'Schritt']], 'attunement: exported');
+    // Schalter der Quests
+    CharacterSelection::setQuestVisibility(1, $ids['m01'], false);
+    CharacterSelection::setQuestVisibility($other, $ids['m01'], true);
+    $check(count($attunement('m01')) === 3, 'attunement switch: neither other users nor saving without a change delete anything');
+    CharacterSelection::setQuestVisibility($other, $ids['m01'], false);
+    $check($attunement('m01') === [] && $attunementState('m01')[0] === 0, 'attunement switch: progress deleted');
+    $check($entries() === [] && $entries(1) === [] && $entries($other)['M01']['hidden'] && $entries($other)['M01']['count'] === null && $entries(1, true)['M01']['hidden'], 'attunement switch: only the owner and the raid leadership see the character, without progress');
+    $mode['login']['m01'] = $start + 3000;
+    $check($refresh('m01', $start + 4000) === 'ok' && !$askedCompleted() && $activityRequests() !== [] && $attunementState('m01')[0] === 0, 'attunement switch: not requested any more, the rest is');
+    $check(!RaidAttunement::store($ids['m01'], [6602]) && $attunement('m01') === [], 'attunement switch: an answer that arrives afterwards is not stored');
+    CharacterSelection::setQuestVisibility($other, $ids['m01'], true);
+    $check($entries()['M01']['count'] === null, 'attunement switch: no progress until the next request');
+    $check($refresh('m01', $start + 4100) === 'ok' && $askedCompleted() && count($attunement('m01')) === 3, 'attunement switch: back with the next request, without a new login');
+    // außerhalb der Gilde: weder Abruf noch Bestätigung noch Anzeige
+    $exec("UPDATE wcf1_lootandorder_character SET guildRank = NULL WHERE characterID = ?", [$ids['m01']]);
+    $mode['login']['m01'] = $start + 5000;
+    $check($refresh('m01', $start + 6000) === 'ok' && !$askedCompleted() && $attunementState('m01')[1] === $start + 4100 && $entries() === [], 'attunement: former members are neither requested, confirmed nor shown');
+    $exec("UPDATE wcf1_lootandorder_character SET guildRank = 3 WHERE characterID = ?", [$ids['m01']]);
+    // fertig: kein Abruf mehr, nur Bestätigung
+    $mode['respond'] = $completedQuests([6602]);
+    $refresh('m01', $start + 6100);
+    $mode['login']['m01'] = $start + 7000;
+    $mode['respond'] = [];
+    $check($refresh('m01', $start + 8000) === 'ok' && !$askedCompleted() && $attunement('m01') === [6602] && $attunementState('m01') === [$start + 7000, $start + 8000] && $entries()['M01']['count'] === 15, 'attunement: complete characters are confirmed without a request');
+    $check(RaidReadiness::getEntries(0, false, $start + 7000 + RaidReadiness::STALE_AGE)[0]['isStale'] === false && RaidReadiness::getEntries(0, false, $start + 7001 + RaidReadiness::STALE_AGE)[0]['isStale'], 'entries: outdated after seven days');
+    $exec("UPDATE wcf1_lootandorder_character_activity SET attunementTime = ? WHERE characterID = ?", [$now - 100, $ids['m01']]);
+    CharacterArmory::deleteExpired($now);
+    $check($attunement('m01') === [] && $attunementState('m01')[0] === 0, 'attunement: deleted without confirmation');
+    $mode['respond'] = $completedQuests([6601]);
+    $refresh('m01', $start + 8100);
+    $check($attunement('m01') === [6601], 'attunement: fetched again');
+
     // Löschfristen
     CharacterStatistics::deleteExpired($noon('2028-01-31'));
     $check(count($gains('m01')) === 5, 'gain: previous month kept');
@@ -455,7 +535,7 @@ try {
 
     $exec("DELETE FROM wcf1_lootandorder_character WHERE characterID = ?", [$ids['m01']]);
     $check($values('m01') === [] && $gains('m01') === [], 'character deleted: values and gain gone');
-    $check($questCount('m01') === 0 && $kills('m01') === [] && $activity('m01') === [] && $reputation('m01') === [], 'character deleted: everything gone');
+    $check($questCount('m01') === 0 && $kills('m01') === [] && $activity('m01') === [] && $reputation('m01') === [] && $attunement('m01') === [], 'character deleted: everything gone');
     $check(ProfileRefresh::EXPIRE_AGE > QuestRefresh::MAX_AGE, 'limits: catalog is refreshed before 30 days');
 } finally {
     $db->rollBackTransaction();

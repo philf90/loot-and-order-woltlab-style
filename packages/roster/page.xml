@@ -99,6 +99,21 @@
 				<title>Workbench</title>
 			</content>
 		</page>
+		<!-- Reiter „Raid“ (ab 0.39.0) -->
+		<page identifier="de.pf90.lootandorder.roster.GuildHallRaid">
+			<pageType>system</pageType>
+			<controller>wcf\page\LootAndOrderGuildHallRaidPage</controller>
+			<name language="de">Raid-Bereitschaft</name>
+			<name language="en">Raid Readiness</name>
+			<parent>de.pf90.lootandorder.roster.GuildHall</parent>
+			<permissions>user.lootandorder.canViewGuildHall</permissions>
+			<content language="de">
+				<title>Raid-Bereitschaft</title>
+			</content>
+			<content language="en">
+				<title>Raid Readiness</title>
+			</content>
+		</page>
 		<!-- Berufe-Verzeichnis (ab 0.10.0): Berufe der Gildenmitglieder aus dem Armory-Abruf; Recht wie das Roster -->
 		<page identifier="de.pf90.lootandorder.roster.ProfessionList">
 			<pageType>system</pageType>
