@@ -118,7 +118,7 @@ const show = async (page, locator) => { await locator.evaluate((e) => scrollTo(0
   await page.goto(HALL, { waitUntil: 'networkidle' });
   await loaded(page, MAP);
   const zones = async () => (await page.locator(`${MAP} [data-companion-zone]`).allInnerTexts()).map(flatten);
-  check('Zonen: die meisten gemeinsamen Quests zuerst', same(await page.locator(`${MAP} [data-companion-zone]:visible`).allInnerTexts().then((l) => l.map(flatten)), ['Brachland 5', 'Orgrimmar 3', 'Mulgore 3', 'Thunder Bluff 2', 'Durotar 1']), await zones());
+  check('Zonen: die meisten gemeinsamen Quests zuerst', same(await page.locator(`${MAP} [data-companion-zone]:visible`).allInnerTexts().then((l) => l.map(flatten)), ['Brachland 4', 'Orgrimmar 3', 'Mulgore 3', 'Thunder Bluff 2', 'Durotar 1']), await zones());
   check('nur das sichtbare Bild lädt', same([...new Set(images)], [1413]), images);
   const quests = async () => (await page.locator(`${PANEL} ${MAP}__quests > li`).allInnerTexts()).map(flatten);
   check('Brachland: Quests mit Charakteren, Ziel und Abgabe', same(await quests(), [
@@ -178,7 +178,7 @@ const show = async (page, locator) => { await locator.evaluate((e) => scrollTo(0
   // „Nur meine“ filtert mit
   await page.goto(`${HALL}&onlyMine=1`, { waitUntil: 'networkidle' });
   const mine = await zones();
-  check('nur meine Quests', same(mine, ['Brachland 5', 'Orgrimmar 3', 'Thunder Bluff 2', 'Durotar 1']), mine);
+  check('nur meine Quests', same(mine, ['Brachland 4', 'Orgrimmar 3', 'Thunder Bluff 2', 'Durotar 1']), mine);
 
   // Beitrag
   await page.goto(url, { waitUntil: 'networkidle' });

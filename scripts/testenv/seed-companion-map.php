@@ -52,6 +52,16 @@ foreach (QuestPlaces::getMapIDs() as $mapID) {
     }
 }
 
+// Klassensymbole der Charaktere aus seed-guild-hall.php: einfarbige Quadrate
+foreach ([1, 3, 5, 7, 8, 11] as $classID) {
+    $gd = imagecreatetruecolor(56, 56);
+    imagefill($gd, 0, 0, imagecolorallocate($gd, 60 + $classID * 37 % 180, 60 + $classID * 91 % 180, 60 + $classID * 53 % 180));
+    ob_start();
+    imagejpeg($gd);
+    WCF::getDB()->prepare("REPLACE INTO wcf1_lootandorder_armory_image (imageKey, characterID, mimeType, data, width, height, time) VALUES (?, NULL, 'image/jpeg', ?, 56, 56, ?)")
+        ->execute(["class-{$classID}", ob_get_clean(), TIME_NOW]);
+}
+
 $npc = static fn (int $id, string $name, ?int $map = null, ?array $point = null): array => ['kind' => 'npc', 'id' => $id, 'name' => $name] + ($map === null ? [] : ['map' => $map] + ($point !== null ? ['point' => $point] : ['several' => true]));
 $goal = static fn (int $map, array ...$points): array => ['map' => $map, 'points' => $points];
 // Nummer => [Name, Gebiet, Art, Beginn, Abgabe, Ziele]
