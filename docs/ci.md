@@ -103,7 +103,7 @@ Freigabe des Inhabers: F2 (die CI darf ein vollständiges WoltLab von `assets.wo
 | `market-refresh` | `tests/roster/market-refresh-test.php` | 68 |
 | `workbench-browser` | `tests/roster/workbench-local.cjs` | 359 im Browser, mit axe-core und Kontrastmessung |
 | `item-refresh`, `quest-link-refresh` | `tests/roster/<name>-test.php` | 46, 55 |
-| `quest-place-refresh` | `tests/roster/quest-place-refresh-test.php`, dazu mit abgeschalteter Einstellung | 69, 26 |
+| `quest-place-refresh` | `tests/roster/quest-place-refresh-test.php`, dazu mit abgeschalteter Einstellung | 75, 32 |
 | `quest-map` | `tests/roster/quest-map-test.php` (mit `scripts/testenv/seed-quest-maps.php`, erfundene Karten) | 26 |
 | `quest-maps-browser` | `tests/roster/quest-maps-local.cjs` (mit `scripts/testenv/seed-quest-maps.php`) | 1003 im Browser, mit axe-core und Kontrastmessung |
 | `companion-map-browser` | `tests/roster/companion-map-local.cjs` (mit `scripts/testenv/seed-companion-map.php`) | 251 im Browser, mit axe-core und Kontrastmessung |

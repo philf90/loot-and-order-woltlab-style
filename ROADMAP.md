@@ -207,7 +207,7 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Accepted 2026-12-30 ("Abgenommen, PR öffnen und bei grüner CI mergen")
   - [x] Released (PR #105, tag `roster-v0.36.0`) and on the target site 2026-12-30 with 54 of 54 maps (approved "Ja, auf lootandorder.de installieren und Karten hochladen")
 - [ ] Roster 0.37.0: maps on the "Quest-Gefährten" tab and in the "Schlafsack" guide (`docs/roster-0.37.0-plan.md`, approved 2026-12-30: "Plan freigegeben mit deinen Empfehlungen, baue Roster 0.37.0")
-  - [ ] Built 2026-12-30, local tests in progress (`docs/roster-package.md` "Versionshinweise 0.37.0")
+  - [x] Built and tested locally 2026-12-30 (`docs/roster-package.md` "Versionshinweise 0.37.0")
   - [ ] Test instance, including the changed guide
   - [ ] Acceptance, release and target site
 
