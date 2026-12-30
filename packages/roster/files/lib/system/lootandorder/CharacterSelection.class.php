@@ -110,16 +110,33 @@ final class CharacterSelection
     }
 
     /**
-     * Blendet die offenen Quests eines eigenen Charakters in der Gildenhalle ein oder aus (ab 0.28.0). Die Zuordnung prüft der
-     * Aufrufer; ohne Zuordnung ändert sich nichts.
+     * Zeigt die offenen Quests (ab 0.28.0) und die Einstimmung (ab 0.39.0) eines eigenen Charakters der Gilde oder nicht. Die Zuordnung prüft
+     * der Aufrufer; ohne Zuordnung ändert sich nichts. Abgeschaltet wird die Einstimmung gelöscht und nicht mehr abgerufen.
      */
     public static function setQuestVisibility(int $userID, int $characterID, bool $isVisible): void
     {
-        $sql = "UPDATE  wcf1_lootandorder_character_to_user
-                SET     hideQuests = ?
-                WHERE   userID = ?
-                    AND characterID = ?";
-        WCF::getDB()->prepare($sql)->execute([$isVisible ? 0 : 1, $userID, $characterID]);
+        WCF::getDB()->beginTransaction();
+        try {
+            $sql = "UPDATE  wcf1_lootandorder_character_to_user
+                    SET     hideQuests = ?
+                    WHERE   userID = ?
+                        AND characterID = ?
+                        AND hideQuests <> ?";
+            $statement = WCF::getDB()->prepare($sql);
+            $statement->execute([$isVisible ? 0 : 1, $userID, $characterID, $isVisible ? 0 : 1]);
+            if ($statement->getAffectedRows() && !$isVisible) {
+                RaidAttunement::delete($characterID);
+                $sql = "UPDATE  wcf1_lootandorder_character_activity
+                        SET     attunementLogin = 0
+                        WHERE   characterID = ?";
+                WCF::getDB()->prepare($sql)->execute([$characterID]);
+            }
+            WCF::getDB()->commitTransaction();
+        } catch (\Throwable $e) {
+            WCF::getDB()->rollBackTransaction();
+
+            throw $e;
+        }
     }
 
     /**

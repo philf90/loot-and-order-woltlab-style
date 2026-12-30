@@ -10,6 +10,8 @@ use wcf\system\lootandorder\HallOfFame;
 use wcf\system\lootandorder\MarketRefresh;
 use wcf\system\lootandorder\MarketView;
 use wcf\system\lootandorder\QuestCompanions;
+use wcf\system\lootandorder\RaidAttunement;
+use wcf\system\lootandorder\RaidReadiness;
 use wcf\system\request\LinkHandler;
 use wcf\system\WCF;
 use wcf\util\HeaderUtil;
@@ -57,6 +59,8 @@ class LootAndOrderGuildHallPage extends AbstractLootAndOrderGuildHallPage
         $companions = QuestCompanions::get((int)WCF::getUser()->userID);
         $chronicle = DungeonChronicle::get();
         $fame = HallOfFame::get();
+        // ohne die Rechte der Raidleitung: Die Kachel zeigt nur Zahlen, für alle dieselben
+        $raidEntries = RaidReadiness::getEntries(0, false);
         $marketState = MarketRefresh::getDataState(\TIME_NOW);
         $recipeList = new WorkbenchRecipeList(BlizzardApiClient::getRegion(), true);
         $recipeList->sqlOrderBy = 'value.difference DESC, value.recipeID';
@@ -80,6 +84,10 @@ class LootAndOrderGuildHallPage extends AbstractLootAndOrderGuildHallPage
             'fameRows' => $fame['hasData']
                 ? \array_values(\array_filter($fame['rows'], static fn (array $row) => \in_array($row['key'], self::FAME_KEYS, true)))
                 : [],
+            'raidCount' => RaidReadiness::count($raidEntries),
+            'raidHasEntries' => $raidEntries !== [],
+            'raidMinLevel' => RaidAttunement::MIN_LEVEL,
+            'raidNearest' => $raidEntries === [] ? RaidReadiness::getNearest() : null,
             'marketState' => $marketState,
             'workbenchCount' => $marketState !== null ? $recipeList->countObjects() : 0,
             'workbenchMinOffers' => WorkbenchRecipeList::MIN_OFFERS,

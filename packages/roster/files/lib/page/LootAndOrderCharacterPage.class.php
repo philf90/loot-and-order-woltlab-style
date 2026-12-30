@@ -15,6 +15,7 @@ use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterArmory;
 use wcf\system\lootandorder\CharacterReputation;
 use wcf\system\lootandorder\GuildRosterSync;
+use wcf\system\lootandorder\RaidReadiness;
 use wcf\system\request\LinkHandler;
 use wcf\system\WCF;
 
@@ -128,10 +129,11 @@ class LootAndOrderCharacterPage extends AbstractPage
         }
         unset($profession);
 
+        $isOwn = $this->ownerUserID !== null && $this->ownerUserID === (int)WCF::getUser()->userID;
         WCF::getTPL()->assign([
             'character' => $this->character,
             'owner' => $this->owner,
-            'isOwnCharacter' => $this->ownerUserID !== null && $this->ownerUserID === (int)WCF::getUser()->userID,
+            'isOwnCharacter' => $isOwn,
             'guildSynced' => GuildRosterSync::hasSucceeded(),
             'armory' => $data,
             'armoryStatus' => $this->armory['status'],
@@ -142,6 +144,8 @@ class LootAndOrderCharacterPage extends AbstractPage
             'raceIconUrl' => ArmoryView::imageUrl('race-' . $this->character->raceID, $imageTimes),
             // ab 0.38.0; ohne diesen Wert (Bewerbungspaket) fehlt der Block
             'reputationGroups' => CharacterReputation::canView($this->character) ? CharacterReputation::getGroups($id) : [],
+            // ab 0.39.0, ebenso
+            'raidReadiness' => RaidReadiness::getForCharacter($this->character, $isOwn, $data),
             'recipeCountTotal' => \array_sum($recipeCounts),
             'recipeListUrl' => LinkHandler::getInstance()->getControllerLink(
                 LootAndOrderCharacterRecipeListPage::class,

@@ -10,7 +10,7 @@ use wcf\util\JSON;
  * Daten eines Benutzers für den Export persönlicher Daten (UserExportGdprAction, Q1, ab 0.23.0).
  *
  * Enthält die Battle.net-Verknüpfung und alle zugeordneten Charaktere, auch ruhende Zuordnungen, mit Berufen, Rezepten,
- * Aufstiegen, offenen Quests, Dungeon-Siegen (ab 0.28.0), Statistikwerten mit Zuwachs je Monat (ab 0.29.0) und dem gespeicherten Armory-Stand. Zeiten sind Unix-Zeitstempel wie im Export des Core.
+ * Aufstiegen, offenen Quests, Dungeon-Siegen (ab 0.28.0), Statistikwerten mit Zuwachs je Monat (ab 0.29.0), Ruf (ab 0.38.0), Einstimmung (ab 0.39.0) und dem gespeicherten Armory-Stand. Zeiten sind Unix-Zeitstempel wie im Export des Core.
  * Nicht enthalten: Bilder (Darstellungen von Blizzard, nur zwischengespeichert), wer einen Charakter zugeordnet hat
  * (Daten eines anderen Benutzers) und interne Zähler der Abrufe.
  *
@@ -141,6 +141,16 @@ final class CharacterExport
                 FROM        wcf1_lootandorder_character_reputation
                 WHERE       characterID = ?
                 ORDER BY    tier DESC, value DESC, name",
+                $characterID
+            ),
+            // ab 0.39.0: erledigte Quests der Einstimmung für Onyxias Hort
+            'attunementQuests' => self::fetch(
+                "SELECT     attunement.questID, quest.name
+                FROM        wcf1_lootandorder_character_attunement attunement
+                LEFT JOIN   wcf1_lootandorder_quest_directory quest
+                ON          quest.questID = attunement.questID
+                WHERE       attunement.characterID = ?
+                ORDER BY    attunement.questID",
                 $characterID
             ),
             'armory' => self::decodeArmory($row['armoryData']),

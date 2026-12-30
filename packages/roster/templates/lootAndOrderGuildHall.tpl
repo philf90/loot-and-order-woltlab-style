@@ -106,6 +106,17 @@
 		{/if}
 		<p class="lootAndOrderHallTile__link"><a href="{$guildHallTabs[workbench][link]}" class="button small">{lang}wcf.lootandorder.workbench.link{/lang}</a></p>
 	</section>
+
+	<section class="section lootAndOrderArmory__panel lootAndOrderHallTile lootAndOrderHallTile--wide">
+		<h2 class="sectionTitle">{lang}wcf.lootandorder.guildHall.tab.raid{/lang}</h2>
+		{if $raidHasEntries}
+			<h3 class="lootAndOrderReadiness__tileTitle">{lang}wcf.lootandorder.readiness.attunement{/lang}</h3>
+			{include file='__lootAndOrderReadinessCount'}
+		{else}
+			{include file='__lootAndOrderReadinessNearest'}
+		{/if}
+		<p class="lootAndOrderHallTile__link"><a href="{$guildHallTabs[raid][link]}" class="button small">{lang}wcf.lootandorder.guildHall.overview.raid{/lang}</a></p>
+	</section>
 </div>
 
 {include file='footer'}

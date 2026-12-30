@@ -13,6 +13,8 @@ $lo-armory-padding: 20px;
 $lo-armory-padding-sm: 12px;
 $lo-reputation-friendly: #3d6b1f;
 $lo-reputation-neutral: #7d580a;
+$lo-readiness-good: #2a4d12;
+$lo-readiness-warning: #5e3f00;
 
 @mixin lo-armory-sheet {
 	@include lo-parchment-surface;
@@ -108,4 +110,32 @@ $lo-reputation-neutral: #7d580a;
 
 .lootAndOrderArmory__panel .lootAndOrderReputation__faction--hostile .lootAndOrderArmory__bar > span {
 	background-color: $lo-red-dark;
+}
+
+// Raid-Bereitschaft (ab Roster 0.39.0): Texte mindestens 4,5 : 1, Balken mindestens 3 : 1 zum Pergament; der Zustand steht immer als Text daneben
+.lootAndOrderArmory__panel {
+	.lootAndOrderReadiness__good,
+	.lootAndOrderReadiness__step--done > fa-icon {
+		color: $lo-readiness-good;
+	}
+
+	.lootAndOrderReadiness__warning {
+		color: $lo-readiness-warning;
+	}
+
+	.lootAndOrderReadiness__bad {
+		color: $lo-red-dark;
+	}
+
+	.lootAndOrderReadiness__bar > span {
+		background-color: rgba($lo-parchment-ink, 0.2);
+
+		> span {
+			background-color: $lo-red-dark;
+		}
+	}
+
+	.lootAndOrderReadiness__bar--complete > span > span {
+		background-color: $lo-reputation-friendly;
+	}
 }

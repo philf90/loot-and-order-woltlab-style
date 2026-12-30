@@ -49,6 +49,7 @@ const QUESTPAGE = 'loot-and-order-guild-hall-quests/';
 const CHRONICLE = 'loot-and-order-guild-hall-chronicle/';
 const FAME = 'loot-and-order-guild-hall-fame/';
 const WORKBENCH = 'loot-and-order-guild-hall-workbench/'; // Inhalt in workbench-local.cjs
+const RAID = 'loot-and-order-guild-hall-raid/'; // Inhalt in raid-readiness-local.cjs
 const QUESTS = '[data-box-identifier="de.pf90.lootandorder.roster.Quests"]';
 const KILLS = '[data-box-identifier="de.pf90.lootandorder.roster.BossKills"]';
 const LEVELS = '[data-box-identifier="de.pf90.lootandorder.roster.LevelUps"]';
@@ -212,7 +213,7 @@ const LEVELS = '[data-box-identifier="de.pf90.lootandorder.roster.LevelUps"]';
   sql(`UPDATE wcf1_user SET styleID = 0 WHERE userID = ${Number(seed.users.HallMember)}`);
 
   // 4a) Reiter, Überblick, Chronik und Ruhmeshalle (ab 0.29.0)
-  const PAGES = { Überblick: HALL, 'Quest-Gefährten': QUESTPAGE, 'Dungeon-Chronik': CHRONICLE, Ruhmeshalle: FAME, Werkbank: WORKBENCH };
+  const PAGES = { Überblick: HALL, 'Quest-Gefährten': QUESTPAGE, 'Dungeon-Chronik': CHRONICLE, Ruhmeshalle: FAME, Werkbank: WORKBENCH, Raid: RAID };
   const flat = async (locator) => (await locator.innerText()).replace(/\s+/g, ' ').trim();
   const zone = sql("SELECT optionValue FROM wcf1_option WHERE optionName = 'timezone'") || 'Europe/Berlin';
   const now = Number(sql("SELECT MAX(time) FROM wcf1_lootandorder_character_boss_kill WHERE statisticID = 1093"));
@@ -288,12 +289,12 @@ const LEVELS = '[data-box-identifier="de.pf90.lootandorder.roster.LevelUps"]';
 
   for (const [style, styleID] of Object.entries(styles)) {
     sql(`UPDATE wcf1_user SET styleID = ${Number(styleID)} WHERE userID = ${Number(seed.users.HallMember)}`);
-    await Promise.all([390, 768, 1024, 1440].flatMap((width) => Object.entries(PAGES).filter(([, url]) => url !== QUESTPAGE && url !== WORKBENCH).map(async ([name, url]) => {
+    await Promise.all([390, 768, 1024, 1440].flatMap((width) => Object.entries(PAGES).filter(([, url]) => ![QUESTPAGE, WORKBENCH, RAID].includes(url)).map(async ([name, url]) => {
       const label = `${name}, ${style} ${width} px`;
       const tab = await open('member', url, width);
       const r = await tab.evaluate(inspectHall);
       check(`${label}: passt`, !r.scroll && r.outside.length === 0, [r.scroll, r.outside]);
-      check(`${label}: Pergament nur im Stil „Loot & Order“`, r.parchment === (style === 'Core' ? 0 : { Überblick: 4, 'Dungeon-Chronik': 3, Ruhmeshalle: 8 }[name]), r.parchment);
+      check(`${label}: Pergament nur im Stil „Loot & Order“`, r.parchment === (style === 'Core' ? 0 : { Überblick: 5, 'Dungeon-Chronik': 3, Ruhmeshalle: 8 }[name]), r.parchment);
       check(`${label}: aktiver Reiter sichtbar, Links ≥ 24 px`, await tab.evaluate(() => {
         const a = document.querySelector('.lootAndOrderGuildHall__tabs .active').getBoundingClientRect();
         return a.left >= 0 && a.right <= innerWidth + 0.5 && [...document.querySelectorAll('.lootAndOrderHallCharacters a')].every((el) => el.closest('li').getBoundingClientRect().height >= 24);

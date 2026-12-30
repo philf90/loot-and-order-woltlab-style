@@ -178,11 +178,25 @@ final class QuestDirectory
     }
 
     /**
-     * Unterabfrage der Nummern, deren Angaben gebraucht werden: verlinkte und offene Quests der Charaktere (Gildenhalle).
+     * Unterabfrage der Nummern, deren Angaben gebraucht werden: verlinkte und offene Quests der Charaktere (Gildenhalle), ab 0.39.0 auch die der
+     * Einstimmung, sobald ein Charakter der Gilde die Mindeststufe hat. Steht auch in deleteExpired(), darf also das Verzeichnis nicht selbst lesen
+     * (MySQL-Fehler 1093).
      */
     public static function getUsedSql(): string
     {
-        return self::getLinkedSql() . " UNION SELECT questID FROM wcf1_lootandorder_character_quest";
+        $steps = \implode(' UNION ALL SELECT ', RaidAttunement::getSteps());
+
+        return self::getLinkedSql() . " UNION SELECT questID FROM wcf1_lootandorder_character_quest
+                UNION
+                SELECT  step.questID
+                FROM    (SELECT 0 AS questID UNION ALL SELECT {$steps}) step
+                WHERE   step.questID <> 0
+                    AND EXISTS (
+                            SELECT  1
+                            FROM    wcf1_lootandorder_character
+                            WHERE   guildRank IS NOT NULL
+                                AND level >= " . RaidAttunement::MIN_LEVEL . "
+                        )";
     }
 
     /**

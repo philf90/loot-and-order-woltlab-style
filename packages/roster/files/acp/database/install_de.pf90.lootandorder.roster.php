@@ -34,6 +34,8 @@
  *   Zuwachs je Monat (CharacterStatistics); Löschung wie bei den Quests, der Zuwachs außerdem nach dem Folgemonat.
  * - lootandorder_character_reputation (ab 0.38.0): Ruf je Charakter der Gilde und Fraktion (CharacterReputation); Löschung wie bei den
  *   Quests, außerdem sofort, wenn der Besitzer die Anzeige abschaltet.
+ * - lootandorder_character_attunement (ab 0.39.0): erledigte Quests der Einstimmung für Onyxias Hort je Charakter der Gilde ab Stufe 55
+ *   (RaidAttunement); Löschung wie bei den Quests, außerdem sofort, wenn der Besitzer die Quests verbirgt.
  * - lootandorder_quest (ab 0.28.0): Quest-Katalog (Spieldaten, keine Personendaten) mit Titel, Gebiet und Typ in der
  *   Forensprache aus /data/wow/quest/{id} (QuestRefresh); Quests, die niemand mehr offen hat, entfallen nach 30 Tagen.
  * - lootandorder_market_item (ab 0.30.0): Preise des Auktionshauses für das Material der Rezepte und die Waren der Box
@@ -180,7 +182,7 @@ return [
             VarcharDatabaseTableColumn::create('role')
                 ->length(10)
                 ->defaultValue(null),
-            // ab 0.28.0: Der Besitzer blendet die offenen Quests in der Gildenhalle aus (Vorgabe sichtbar)
+            // ab 0.28.0: Der Besitzer blendet die offenen Quests und (ab 0.39.0) die Einstimmung aus (Vorgabe sichtbar)
             DefaultFalseBooleanDatabaseTableColumn::create('hideQuests'),
             // ab 0.29.0: Der Besitzer lässt den Charakter nicht in den Bestwerten der Ruhmeshalle nennen (Vorgabe sichtbar)
             DefaultFalseBooleanDatabaseTableColumn::create('hideStatistics'),
@@ -540,6 +542,11 @@ return [
                 ->defaultValue(0),
             NotNullInt10DatabaseTableColumn::create('reputationTime')
                 ->defaultValue(0),
+            // ab 0.39.0: dasselbe für die Einstimmung
+            NotNullInt10DatabaseTableColumn::create('attunementLogin')
+                ->defaultValue(0),
+            NotNullInt10DatabaseTableColumn::create('attunementTime')
+                ->defaultValue(0),
         ])
         ->indices([
             DatabaseTablePrimaryIndex::create()
@@ -596,6 +603,24 @@ return [
                 ->columns(['characterID', 'statisticID', 'quantity']),
             DatabaseTableIndex::create('time')
                 ->columns(['time']),
+        ])
+        ->foreignKeys([
+            DatabaseTableForeignKey::create()
+                ->columns(['characterID'])
+                ->referencedTable('wcf1_lootandorder_character')
+                ->referencedColumns(['characterID'])
+                ->onDelete('CASCADE'),
+        ]),
+
+    // erledigte Quests der Einstimmung (ab 0.39.0)
+    DatabaseTable::create('wcf1_lootandorder_character_attunement')
+        ->columns([
+            NotNullInt10DatabaseTableColumn::create('characterID'),
+            NotNullInt10DatabaseTableColumn::create('questID'),
+        ])
+        ->indices([
+            DatabaseTablePrimaryIndex::create()
+                ->columns(['characterID', 'questID']),
         ])
         ->foreignKeys([
             DatabaseTableForeignKey::create()

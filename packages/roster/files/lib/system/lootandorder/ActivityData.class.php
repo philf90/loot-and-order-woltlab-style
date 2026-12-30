@@ -73,6 +73,31 @@ final class ActivityData
     }
 
     /**
+     * Welche der Quests `$questIDs` hat der Charakter erledigt? Aus `/quests/completed` (ab 0.39.0), alle übrigen entfallen.
+     *
+     * @param list<int> $questIDs
+     * @return ?list<int> null bei unbrauchbarer Antwort
+     */
+    public static function completedQuests(?array $response, int $blizzardCharacterID, array $questIDs): ?array
+    {
+        $list = $response['quests'] ?? null;
+        if (!\is_array($list) || ($response['character']['id'] ?? null) !== $blizzardCharacterID) {
+            return null;
+        }
+
+        $completed = [];
+        foreach ($list as $quest) {
+            $id = \is_array($quest) ? $quest['id'] ?? null : null;
+            if (!\is_int($id) || $id <= 0) {
+                return null;
+            }
+            $completed[] = $id;
+        }
+
+        return \array_values(\array_intersect($questIDs, $completed));
+    }
+
+    /**
      * Angaben zu einer Quest aus `/data/wow/quest/{id}`. `areaName` ist das Gebiet, ohne Gebiet die Kategorie (z. B. „Druide“),
      * außer bei Dungeon-Quests: Dort stünde sonst „Paladin“ als Name des Dungeons (Quest 99187).
      *

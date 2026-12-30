@@ -19,15 +19,17 @@ use wcf\system\WCF;
  *   Nach dem Update auf 0.29.0 werden sie dadurch einmal geholt, auch ohne neuen Login.
  * - Ruf (ab 0.38.0, CharacterReputation): ebenso mit eigenem Login; nur für Charaktere der Gilde und nur, solange der Besitzer ihn nicht
  *   abgeschaltet hat.
+ * - Einstimmung (ab 0.39.0, RaidAttunement): ebenso, dazu erst ab RaidAttunement::MIN_LEVEL. Nach der letzten Quest wird nicht mehr abgerufen,
+ *   nur noch bestätigt.
  *
  * @license MIT
  */
 final class CharacterActivity
 {
-    private const COLUMNS = ['quests' => 'quest', 'bossKills' => 'bossKill', 'statistics' => 'statistic', 'reputations' => 'reputation'];
+    private const COLUMNS = ['quests' => 'quest', 'bossKills' => 'bossKill', 'statistics' => 'statistic', 'reputations' => 'reputation', 'attunement' => 'attunement'];
 
     /** Antwort (BlizzardApiClient::ACTIVITY_RESOURCES), in der die Daten stehen */
-    private const RESPONSES = ['quests' => 'quests', 'bossKills' => 'bossKills', 'statistics' => 'bossKills', 'reputations' => 'reputations'];
+    private const RESPONSES = ['quests' => 'quests', 'bossKills' => 'bossKills', 'statistics' => 'bossKills', 'reputations' => 'reputations', 'attunement' => 'completedQuests'];
 
     private function __construct()
     {
@@ -51,6 +53,13 @@ final class CharacterActivity
         if (!$character->isInGuild() || $row['hideReputation'] !== 0) {
             // auch nicht bestätigen: Der Stand eines ausgetretenen Charakters läuft dadurch ab
             unset($columns['reputations']);
+        }
+        if (!$character->isInGuild() || $row['hideQuests'] !== 0 || $row['level'] < RaidAttunement::MIN_LEVEL) {
+            unset($columns['attunement']);
+        }
+        if ($row['isAttuned']) {
+            // eine erledigte Quest bleibt erledigt
+            $row['attunementLogin'] = $login;
         }
         $due = \array_keys(\array_filter($columns, static fn (string $c) => $row["{$c}Login"] !== $login));
         foreach (\array_diff_key($columns, \array_flip($due)) as $column) {
@@ -77,6 +86,7 @@ final class CharacterActivity
                 'bossKills' => ActivityData::bossKills($response, $character->blizzardCharacterID),
                 'statistics' => ActivityData::statistics($response, $character->blizzardCharacterID),
                 'reputations' => ActivityData::reputations($response, $character->blizzardCharacterID),
+                'attunement' => ActivityData::completedQuests($response, $character->blizzardCharacterID, RaidAttunement::getQuestIDs()),
             };
             if ($data === null) {
                 $message ??= "Character {$characterID}, {$key}: " . ($response === null ? 'HTTP 404' : 'unexpected response');
@@ -89,6 +99,7 @@ final class CharacterActivity
                     'bossKills' => self::storeBossKills($characterID, $data, $time),
                     'statistics' => CharacterStatistics::store($characterID, $data, $row['statisticLogin'] !== 0, $time),
                     'reputations' => CharacterReputation::store($characterID, $data),
+                    'attunement' => RaidAttunement::store($characterID, $data),
                 };
                 if ($stored !== false) {
                     self::confirm($characterID, self::COLUMNS[$key], $login, $time);
@@ -170,19 +181,23 @@ final class CharacterActivity
     }
 
     /**
-     * @return array{lastLogin: int, questLogin: int, bossKillLogin: int, statisticLogin: int, reputationLogin: int, hideReputation: int}
+     * @return array{lastLogin: int, questLogin: int, bossKillLogin: int, statisticLogin: int, reputationLogin: int, attunementLogin: int, hideReputation: int, hideQuests: int, level: int, isAttuned: bool}
      */
     private static function read(int $characterID): array
     {
-        $sql = "SELECT      c.lastLogin, a.questLogin, a.bossKillLogin, a.statisticLogin, a.reputationLogin, ctu.hideReputation
+        $sql = "SELECT      c.lastLogin, c.level, a.questLogin, a.bossKillLogin, a.statisticLogin, a.reputationLogin, a.attunementLogin,
+                            ctu.hideReputation, ctu.hideQuests, attunement.questID AS finalQuestID
                 FROM        wcf1_lootandorder_character c
                 LEFT JOIN   wcf1_lootandorder_character_activity a
                 ON          a.characterID = c.characterID
                 LEFT JOIN   wcf1_lootandorder_character_to_user ctu
                 ON          ctu.characterID = c.characterID
+                LEFT JOIN   wcf1_lootandorder_character_attunement attunement
+                ON          attunement.characterID = c.characterID
+                        AND attunement.questID = ?
                 WHERE       c.characterID = ?";
         $statement = WCF::getDB()->prepare($sql);
-        $statement->execute([$characterID]);
+        $statement->execute([RaidAttunement::FINAL_QUEST_ID, $characterID]);
         $row = $statement->fetchArray() ?: [];
 
         return [
@@ -191,17 +206,21 @@ final class CharacterActivity
             'bossKillLogin' => (int)($row['bossKillLogin'] ?? 0),
             'statisticLogin' => (int)($row['statisticLogin'] ?? 0),
             'reputationLogin' => (int)($row['reputationLogin'] ?? 0),
+            'attunementLogin' => (int)($row['attunementLogin'] ?? 0),
             'hideReputation' => (int)($row['hideReputation'] ?? 0),
+            'hideQuests' => (int)($row['hideQuests'] ?? 0),
+            'level' => (int)($row['level'] ?? 0),
+            'isAttuned' => isset($row['finalQuestID']),
         ];
     }
 
     /**
-     * Löscht Quests, Siege, Statistikwerte und Ruf, die Blizzard seit `$before` nicht bestätigt hat (30-Tage-Regel wie
+     * Löscht Quests, Siege, Statistikwerte, Ruf und Einstimmung, die Blizzard seit `$before` nicht bestätigt hat (30-Tage-Regel wie
      * CharacterArmory::deleteExpired()), und Katalogeinträge, die so lange niemand mehr offen hat.
      */
     public static function deleteExpired(int $before): void
     {
-        foreach (['quest' => ['quest'], 'bossKill' => ['boss_kill'], 'statistic' => ['statistic', 'statistic_gain'], 'reputation' => ['reputation']] as $column => $tables) {
+        foreach (['quest' => ['quest'], 'bossKill' => ['boss_kill'], 'statistic' => ['statistic', 'statistic_gain'], 'reputation' => ['reputation'], 'attunement' => ['attunement']] as $column => $tables) {
             foreach ($tables as $table) {
                 $sql = "DELETE      data
                         FROM        wcf1_lootandorder_character_{$table} data

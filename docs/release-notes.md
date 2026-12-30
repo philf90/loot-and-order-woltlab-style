@@ -1,5 +1,18 @@
 # Versionshinweise – Loot & Order – Horde Edition
 
+## 1.1.12 (2026-12-30) – Farben für die Raid-Bereitschaft
+
+Stand: gebaut und lokal getestet (2026-12-30), auf keiner Instanz installiert. Gehört zu Roster 0.39.0 (`docs/roster-package.md`, „Versionshinweise 0.39.0“); ohne diese Roster-Version ändert sich nichts. Update 1.1.11 → 1.1.12 im Installationsfenster: 393 Abrufe, 0 Fehler.
+
+- **Gildenhalle, Reiter „Raid“, und Armory, Block „Raid-Vorbereitung“** (`src/scss/_armory.scss`): Grün, Ocker und Rot für Texte und Fortschrittsbalken auf dem Pergament. Der Zustand steht immer auch als Text da.
+- **Geprüft:** Kontrast der Texte zum Pergament mindestens 4,5 : 1 bei 390 und 1440 px; Einzelheiten beim Roster-Paket. Nicht geprüft: Safari, Firefox.
+- **Update-Weg:** aus `1.*` und `0.*` (unverändert).
+
+| Datei | Größe | SHA-256 |
+|---|---|---|
+| `de.pf90.lootandorder.style_v1.1.12.tar.gz` (Paket, empfohlen) | 2 165 309 Byte | `c9fc78c23a7719ea69dff61eb9f59d15c31ee46a2c225743351f3f18a4a0dffd` |
+| `de.pf90.lootandorder.style_v1.1.12_import.tgz` (nur Stil, ohne Cinzel) | 2 113 402 Byte | `34f5053a8440b2296e2e81f2fc65ecae41ace2039165960002779c352e99390b` |
+
 ## 1.1.11 (2026-12-30) – Farben für den Ruf
 
 Stand: gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-30, 16:21–16:23 UTC, `step=success`, Archiv aus CI-Lauf 52784830340, Prüfsumme gleich), abgenommen am selben Tag („Abgenommen, PR öffnen und bei grüner CI mergen“), veröffentlicht (PR #110, Release-Commit `42001c2`, Tag `style-v1.1.11`) und auf der Zielseite installiert (16:53–16:55 UTC, 1.1.9 → 1.1.11 in einem Schritt, enthält 1.1.10). Gehört zu Roster 0.38.0 (`docs/roster-package.md`, „Versionshinweise 0.38.0“); ohne diese Roster-Version ändert sich nichts. Update 1.1.10 → 1.1.11 im Installationsfenster: 638 Abrufe, 0 Fehler.

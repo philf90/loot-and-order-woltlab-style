@@ -73,6 +73,8 @@ final class BlizzardApiClient
         'bossKills' => 'achievements/statistics',
         // ab 0.38.0 (geprüft 2026-12-30 an 7 Charakteren: je HTTP 200, höchstens 4,4 KB)
         'reputations' => 'reputations',
+        // ab 0.39.0 (geprüft 2026-12-30 an 7 Charakteren: je HTTP 200, höchstens 122 KB bei 834 Quests)
+        'completedQuests' => 'quests/completed',
     ];
 
     private ClientInterface $httpClient;

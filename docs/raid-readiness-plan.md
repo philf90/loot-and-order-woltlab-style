@@ -1,6 +1,6 @@
 # Raid-Bereitschaft: Einstimmung und Ausrüstung
 
-Status: **Entwurf, nicht freigegeben.** Auftrag: „Jetzt ist noch die Raid Bereitschaft offen. Erarbeite einen detaillierten Plan als Artefakt dafür.“ (2026-12-30). Die gerenderten Entwürfe stehen im privaten Artefakt „Plan Raid-Bereitschaft“.
+Status: **freigegeben am 2026-12-30 („Plan freigegeben mit deinen Empfehlungen, baue Roster 0.39.0“); es gilt die Spalte „Empfehlung“.** Auftrag: „Jetzt ist noch die Raid Bereitschaft offen. Erarbeite einen detaillierten Plan als Artefakt dafür.“ (2026-12-30). Die gerenderten Entwürfe stehen im privaten Artefakt „Plan Raid-Bereitschaft“.
 
 ## Entscheidungen
 

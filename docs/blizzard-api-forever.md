@@ -415,3 +415,11 @@ Namespace `profile-forever-eu` und `static-forever-eu`, `locale=de_DE`, 7 Gilden
 - `GET /profile/wow/character/{slug}/reputations` → `reputations[]` mit `faction.id`, `faction.name` und `standing` (`raw`, `value`, `max`, `tier`, `name`); 7 von 7 mit HTTP 200. Namen der Stufen deutsch, Ortsnamen englisch.
 - `tier` 0 (Hasserfüllt) bis 7 (Ehrfürchtig). Neutral mit 0 Punkten kommt vor (2 von 66 Einträgen). Fraktion 2807 hat im Verzeichnis keinen Namen.
 - **Nicht beobachtet:** Feindselig, Unfreundlich und Ehrfürchtig; der Wert von `max` bei Ehrfürchtig ist deshalb nicht belegt, die Anzeige kommt dort ohne ihn aus.
+
+## 18. Erledigte Quests, Verzauberungen und Haltbarkeit (2026-12-30, Roster 0.39.0)
+
+Namespace `profile-forever-eu`, 7 Gildencharaktere. Zahlen: `docs/raid-readiness-plan.md`, Abschnitt „Befunde“.
+
+- `GET /profile/wow/character/{slug}/quests/completed` → `character.id` und `quests[]` mit `id` und `name` (Name englisch); 7 von 7 mit HTTP 200, 8 bis 122 KB, größte Liste 834 Quests.
+- `/equipment`: dauerhafte Verzauberung = `enchantments[].enchantment_slot.type` `PERMANENT`. `durability.value` ist der aktuelle Wert, den **Höchstwert nennt nur der Text** `durability.display_string` („Haltbarkeit 94 / 100“).
+- **Nicht beobachtet:** ein Charakter mit einem erledigten Schritt der Einstimmung für Onyxias Hort (höchster Charakter Stufe 53). Quest „Für die Horde!“ gibt es unter 4974 und 85883; welche Nummer die Liste nennt, ist nicht belegt, das Paket nimmt beide.
