@@ -1569,7 +1569,7 @@ Auftrag des Inhabers: „Plan freigegeben mit deinen Empfehlungen, baue Roster 0
 - **Datenbank:** eine neue Tabelle `wcf1_lootandorder_quest_map`; die Bilder liegen darin und verschwinden mit dem Paket. Keine neuen Abrufe bei Blizzard oder ForeverDB.
 - **Geprüft (lokal, WoltLab 6.2.9):** Lint, PHPStan und Bau ohne Fehler; Anordnung der Karten 68, Liste 253 Prüfungen. Integrationsgruppen: `quest-map` 26 (Einlesen, Ablehnungsgründe, Rechte, Auslieferung), `quest-maps-browser` 1003
   (390 bis 1920 px in beiden Stilen, Lage jeder Markierung, Tastatur, axe, Kontrast), `quest-place-refresh` 69 und 26, `quest-links-browser` 231, `guild-hall` 90, `guild-hall-browser` 538, `item-links-browser` 101,
-  `quest-link-refresh` 55, `log-secrets` 147, `roster-uninstall`. Update von 0.35.1 im Installationsfenster: 420 Abrufe, 0 Fehler.
+  `quest-link-refresh` 55, `log-secrets` 147, `roster-uninstall`. Update von 0.35.1 im Installationsfenster: 330 Abrufe, 0 Fehler.
 - **Dabei gefunden und behoben:** Reiter der großen Karte am Laptop abgeschnitten, Links nur 17 px hoch, Bild um 0,7 % verzerrt, Maße eines Bilds erst nach dem Lesen geprüft, Bild für fremde Zwischenspeicher freigegeben.
 
 ## Versionshinweise 0.35.1 (2026-12-29)
