@@ -2,7 +2,7 @@
 
 ## 1.1.11 (2026-12-30) – Farben für den Ruf
 
-Stand: gebaut und lokal getestet (2026-12-30), auf keiner Instanz installiert. Gehört zu Roster 0.38.0 (`docs/roster-package.md`, „Versionshinweise 0.38.0“); ohne diese Roster-Version ändert sich nichts. Update 1.1.10 → 1.1.11 im Installationsfenster: 638 Abrufe, 0 Fehler.
+Stand: gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-30, 16:21–16:23 UTC, `step=success`, Archiv aus CI-Lauf 52784830340, Prüfsumme gleich). Gehört zu Roster 0.38.0 (`docs/roster-package.md`, „Versionshinweise 0.38.0“); ohne diese Roster-Version ändert sich nichts. Update 1.1.10 → 1.1.11 im Installationsfenster: 638 Abrufe, 0 Fehler.
 
 - **Armory, Block „Ruf“** (`src/scss/_armory.scss`): Balken auf dem Pergament grün ab Freundlich, ocker bei Neutral, rot darunter. Die Rufstufe steht immer als Text daneben.
 - **Geprüft:** Kontrast der Balken zum Pergament mindestens 3 : 1, Texte mindestens 4,5 : 1; Einzelheiten beim Roster-Paket. Nicht geprüft: Safari, Firefox.
