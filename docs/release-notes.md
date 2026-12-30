@@ -2,7 +2,7 @@
 
 ## 1.1.10 (2026-12-30) – Listen des Rosters auf Pergament
 
-Stand: gebaut und lokal getestet. Anlass: Rückmeldung des Inhabers 2026-12-30 mit Bildschirmfotos („die Ansicht des Gilden Roster ohne die Pergament Darstellung. Damit ist keine einheitliche Ansicht mehr gegeben“).
+Stand: auf der Testinstanz installiert, Abnahme offen. Anlass: Rückmeldung des Inhabers 2026-12-30 mit Bildschirmfotos („die Ansicht des Gilden Roster ohne die Pergament Darstellung. Damit ist keine einheitliche Ansicht mehr gegeben“).
 
 - **Gilden-Roster, Berufe, Rezepte und Rezepte eines Charakters:** jede Zeile ein Blatt Pergament mit roter Kante, bis 768 px als Karte, gleich der Werkbank (`src/scss/_workbench.scss`).
   Der Inhaber nannte das Roster; die drei anderen Listen haben denselben Aufbau, sind von dort und aus der Armory verlinkt und wären sonst als Einzige dunkel geblieben.
@@ -13,6 +13,9 @@ Stand: gebaut und lokal getestet. Anlass: Rückmeldung des Inhabers 2026-12-30 m
   Beschriftung und Wert überlagern sich nicht; Gegenprobe mit zu hoher Spezifität fällt in 9 Fällen durch), `workbench-local.cjs` 359, `media-local.cjs` 40, `talent-photo-local.cjs` 133,
   `guild-hall-local.cjs` 538, `companion-map-local.cjs` 263: 0 Fehler. Dazu die neuen Regeln im eigenen Browser über die Zielseite gelegt (nur lesend): Roster, Berufe und Rezepte bei
   1440, 1024, 768 und 390 px ohne seitliches Scrollen. Nicht geprüft: 1920 px, Safari und Firefox.
+- **Testinstanz (2026-12-30, 15:25–15:27 UTC, Freigabe „Ja und ja“):** Archiv aus CI-Lauf 52775853997, Prüfsumme gleich; Update 1.1.9 → 1.1.10 `step=success`, keine Seitenfehler. Danach nur gelesen: Roster, Berufe,
+  Rezepte und Werkbank bei 390, 768, 1024, 1440 und 1920 px vollständig auf Pergament mit dunkler Schrift, keine Überlagerung; Gildenhalle und Startseite ebenfalls ohne seitliches Scrollen; keine Skriptfehler, Fehlerprotokoll
+  leer. Nicht geprüft: Safari, Firefox.
 - **Update-Weg:** aus `1.*` und `0.*` (unverändert).
 
 | Datei | Größe | SHA-256 |
