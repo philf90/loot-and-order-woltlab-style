@@ -3,7 +3,7 @@
 namespace wcf\system\lootandorder;
 
 /**
- * Liest offene Quests, Quest-Angaben, Dungeon-Siege und (ab 0.29.0) ausgewählte Statistikwerte aus den Antworten der Blizzard-API (ab Roster 0.28.0,
+ * Liest offene Quests, Quest-Angaben, Dungeon-Siege, (ab 0.29.0) ausgewählte Statistikwerte und (ab 0.38.0) den Ruf aus den Antworten der Blizzard-API (ab Roster 0.28.0,
  * docs/roster-0.28.0-plan.md §3).
  *
  * Die API ist nicht dokumentiert. Passt eine Antwort nicht (anderer Charakter, Liste fehlt), ist das Ergebnis null und der
@@ -167,6 +167,40 @@ final class ActivityData
         }
 
         return $values;
+    }
+
+    /**
+     * Ruf aus `/profile/wow/character/{slug}/reputations` (ab 0.38.0): Fraktions-ID => Name, Stufe (0 Hasserfüllt bis 7 Ehrfürchtig), Name der
+     * Stufe und Fortschritt innerhalb der Stufe. Es entfallen Einträge ohne Namen (Blizzards Liste enthält einen, ID 2807), mit unbekannter
+     * Stufe und unberührte Fraktionen (Neutral mit 0 Punkten).
+     *
+     * @return ?array<int, array{name: string, tier: int, tierName: string, value: int, max: int}>
+     */
+    public static function reputations(?array $response, int $blizzardCharacterID): ?array
+    {
+        $list = $response['reputations'] ?? null;
+        if (!\is_array($list) || ($response['character']['id'] ?? null) !== $blizzardCharacterID) {
+            return null;
+        }
+
+        $reputations = [];
+        foreach ($list as $entry) {
+            $id = $entry['faction']['id'] ?? null;
+            $name = self::text($entry['faction']['name'] ?? null, self::NAME_LENGTH);
+            $tier = $entry['standing']['tier'] ?? null;
+            $tierName = self::text($entry['standing']['name'] ?? null, self::TYPE_LENGTH);
+            $value = $entry['standing']['value'] ?? null;
+            $max = $entry['standing']['max'] ?? null;
+            if (!\is_int($id) || $id <= 0 || $name === '' || !\is_int($tier) || $tier < 0 || $tier > 7 || $tierName === ''
+                || !\is_int($value) || $value < 0 || $value > self::MAX_STATISTIC || !\is_int($max) || $max < 0 || $max > self::MAX_STATISTIC
+                || ($tier === 3 && $value === 0)
+            ) {
+                continue;
+            }
+            $reputations[$id] = ['name' => $name, 'tier' => $tier, 'tierName' => $tierName, 'value' => $value, 'max' => $max];
+        }
+
+        return $reputations;
     }
 
     /**

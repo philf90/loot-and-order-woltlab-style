@@ -71,6 +71,8 @@ final class BlizzardApiClient
     public const ACTIVITY_RESOURCES = [
         'quests' => 'quests',
         'bossKills' => 'achievements/statistics',
+        // ab 0.38.0 (geprüft 2026-12-30 an 7 Charakteren: je HTTP 200, höchstens 4,4 KB)
+        'reputations' => 'reputations',
     ];
 
     private ClientInterface $httpClient;

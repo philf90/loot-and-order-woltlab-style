@@ -248,7 +248,8 @@ $lootAndOrderArmoryQualities: (
 
 	.lootAndOrderArmory__panel--stats,
 	.lootAndOrderArmory__panel--talents,
-	.lootAndOrderArmory__panel--talents + .lootAndOrderArmory__panel {
+	.lootAndOrderArmory__panel--talents + .lootAndOrderArmory__panel,
+	.lootAndOrderArmory__panel--reputation {
 		grid-column: 1 / -1;
 	}
 
@@ -258,6 +259,110 @@ $lootAndOrderArmoryQualities: (
 		gap: 10px 40px;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
 	}
+}
+
+/* Ruf (ab 0.38.0, Template __lootAndOrderArmoryReputation): je Gruppe eine Spalte, je Fraktion Name und Rufstufe, darunter Balken und
+   Punkte. Bis 768 px untereinander, ab der zweiten Gruppe eingeklappt. */
+.lootAndOrderReputation__hint {
+	font-size: var(--wcfFontSizeSmall);
+	margin-bottom: 15px;
+}
+
+.lootAndOrderReputation {
+	align-items: start;
+	display: grid;
+	gap: 25px 32px;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+
+	@media (max-width: 1200px) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	@include screen-sm-down {
+		gap: 10px;
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.lootAndOrderReputation__title,
+.lootAndOrderReputation__toggle > summary {
+	color: var(--wcfContentHeadlineText);
+	font-weight: 600;
+}
+
+.lootAndOrderReputation__title {
+	margin-bottom: 8px;
+}
+
+.lootAndOrderReputation__count {
+	font-size: var(--wcfFontSizeSmall);
+	font-weight: 400;
+}
+
+.lootAndOrderReputation__toggle {
+	> summary {
+		cursor: pointer;
+		padding: 10px 0;
+	}
+
+	@include screen-md-up {
+		display: none;
+	}
+}
+
+@include screen-sm-down {
+	.lootAndOrderReputation__group--folded {
+		> .lootAndOrderReputation__title,
+		> .lootAndOrderReputation__toggle:not([open]) + .lootAndOrderReputation__factions {
+			display: none;
+		}
+	}
+}
+
+.lootAndOrderReputation__faction {
+	align-items: center;
+	display: grid;
+	gap: 3px 12px;
+	grid-template-columns: minmax(0, 1fr) minmax(104px, auto);
+	padding: 6px 0 8px;
+
+	.lootAndOrderArmory__bar {
+		grid-column: 1;
+		height: 8px;
+
+		> span {
+			background-color: var(--wcfStatusSuccessText);
+		}
+	}
+
+	&--neutral .lootAndOrderArmory__bar > span {
+		background-color: var(--wcfStatusWarningText);
+	}
+
+	&--hostile .lootAndOrderArmory__bar > span {
+		background-color: var(--wcfStatusErrorText);
+	}
+}
+
+.lootAndOrderReputation__name {
+	overflow-wrap: anywhere;
+}
+
+.lootAndOrderReputation__tier,
+.lootAndOrderReputation__value {
+	text-align: right;
+}
+
+.lootAndOrderReputation__tier {
+	align-self: start; /* neben der ersten Zeile eines umbrochenen Namens */
+	font-weight: 600;
+}
+
+.lootAndOrderReputation__value {
+	/* keine gedämpfte Schriftfarbe, siehe Talentbaum */
+	font-size: var(--wcfFontSizeSmall);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
 }
 
 /* Talentbaum (ab 0.27.0, Template __lootAndOrderArmoryTalentTree): Raster mit 4 Spalten, je Talent ein Symbol mit Rang.

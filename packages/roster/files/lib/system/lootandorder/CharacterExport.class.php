@@ -33,7 +33,7 @@ final class CharacterExport
         )[0] ?? null;
 
         $sql = "SELECT      c.*, character_to_user.verification, character_to_user.isMain, character_to_user.specializationID,
-                            character_to_user.role, character_to_user.hideQuests, character_to_user.hideStatistics,
+                            character_to_user.role, character_to_user.hideQuests, character_to_user.hideStatistics, character_to_user.hideReputation,
                             character_to_user.time AS assignmentTime,
                             armory.data AS armoryData, armory.lastFetch AS armoryTime
                 FROM        wcf1_lootandorder_character_to_user character_to_user
@@ -81,6 +81,7 @@ final class CharacterExport
                 'role' => $row['role'],
                 'hideQuests' => (bool)$row['hideQuests'],
                 'hideStatistics' => (bool)$row['hideStatistics'],
+                'hideReputation' => (bool)$row['hideReputation'],
             ],
             'professions' => self::fetch(
                 "SELECT     name, skill, maxSkill, isPrimary, time
@@ -135,6 +136,13 @@ final class CharacterExport
                 ORDER BY    month, statisticID",
                 $characterID
             )),
+            'reputations' => self::fetch(
+                "SELECT     factionID, name, tierName, value, valueMax
+                FROM        wcf1_lootandorder_character_reputation
+                WHERE       characterID = ?
+                ORDER BY    tier DESC, value DESC, name",
+                $characterID
+            ),
             'armory' => self::decodeArmory($row['armoryData']),
             'armoryTime' => (int)$row['armoryTime'],
         ];

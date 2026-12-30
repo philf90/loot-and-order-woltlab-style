@@ -40,3 +40,10 @@ gespeicherte Werte löschen wir dann.“ Einfügen erst mit eigener Freigabe. Ch
 ## Nicht enthalten
 
 Übersicht für die Gilde, Verlauf über die Zeit, Belohnungen je Rufstufe.
+
+## Abweichungen beim Bau
+
+- Ocker `#7d580a` statt `#87600c`: Der Entwurf lag mit 3,09 nur knapp über 3 : 1, dunklere Stellen des Pergaments hätten ihn unterschritten. Rot ist das vorhandene Dunkelrot des Stils (`$lo-red-dark`, `#7a110d`) statt `#8d1212`.
+- Die Punkte stehen in normaler statt gedämpfter Schriftfarbe: Im Core-Stil hätte sie nur 4,44 : 1.
+- Block als eigenes Template `__lootAndOrderArmoryReputation.tpl` in den gemeinsamen Armory-Bereichen; das Bewerbungspaket übergibt keinen Ruf und zeigt deshalb keinen Block.
+- Ab Ehrfürchtig entfällt die Zahl, der Balken ist voll: Es gibt keine nächste Stufe, und der Höchstwert von Blizzard ist dort nicht belegt.

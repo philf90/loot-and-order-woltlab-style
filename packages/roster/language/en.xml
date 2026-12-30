@@ -315,6 +315,9 @@
 			<item name="wcf.lootandorder.character.showStatistics"><![CDATA[Name in the best values of the hall of fame]]></item>
 			<item name="wcf.lootandorder.character.showStatistics.description"><![CDATA[The hall of fame shows guild members which character leads for a value, for example creatures killed or quests completed. If switched off, this character only counts towards the totals of the guild, without its name.]]></item>
 			<item name="wcf.lootandorder.character.statisticsHidden"><![CDATA[Not in the best values]]></item>
+			<item name="wcf.lootandorder.character.showReputation"><![CDATA[Show reputation on the armory page]]></item>
+			<item name="wcf.lootandorder.character.showReputation.description"><![CDATA[The armory page shows guild members the reputation of this character with the factions of the game. If switched off, the stored values are deleted and no longer requested from Blizzard. After switching it on again, they reappear with the next request.]]></item>
+			<item name="wcf.lootandorder.character.reputationHidden"><![CDATA[Reputation hidden]]></item>
 			<item name="wcf.lootandorder.role.tank"><![CDATA[Tank]]></item>
 			<item name="wcf.lootandorder.role.healer"><![CDATA[Healer]]></item>
 			<item name="wcf.lootandorder.role.damage"><![CDATA[Damage]]></item>
@@ -543,6 +546,13 @@
 			<item name="wcf.lootandorder.armory.talentRequires"><![CDATA[Requires {$talents}]]></item>
 			<item name="wcf.lootandorder.armory.talentFirstRank"><![CDATA[With the first rank:]]></item>
 			<item name="wcf.lootandorder.armory.talentNextRank"><![CDATA[Next rank:]]></item>
+			<item name="wcf.lootandorder.armory.reputation"><![CDATA[Reputation]]></item>
+			<item name="wcf.lootandorder.armory.reputation.hint"><![CDATA[Visible to guild members only. The number shows the progress towards the next standing.]]></item>
+			<item name="wcf.lootandorder.armory.reputation.group.horde"><![CDATA[Horde]]></item>
+			<item name="wcf.lootandorder.armory.reputation.group.steamwheedle"><![CDATA[Steamwheedle Cartel]]></item>
+			<item name="wcf.lootandorder.armory.reputation.group.hordeForces"><![CDATA[Horde Forces]]></item>
+			<item name="wcf.lootandorder.armory.reputation.group.other"><![CDATA[Other factions]]></item>
+			<item name="wcf.lootandorder.armory.reputation.group.hostile"><![CDATA[Hostile]]></item>
 			<item name="wcf.lootandorder.armory.professions"><![CDATA[Professions]]></item>
 			<item name="wcf.lootandorder.armory.professionSkill"><![CDATA[{#$skill} / {#$max}]]></item>
 			<item name="wcf.lootandorder.armory.professionRecipes"><![CDATA[{if $count == 1}1 recipe{else}{#$count} recipes{/if}]]></item>

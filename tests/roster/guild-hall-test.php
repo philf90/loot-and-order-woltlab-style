@@ -18,6 +18,7 @@ use wcf\system\lootandorder\ArmoryRefresh;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterArmory;
 use wcf\system\lootandorder\CharacterExport;
+use wcf\system\lootandorder\CharacterReputation;
 use wcf\system\lootandorder\CharacterSelection;
 use wcf\system\lootandorder\CharacterStatistics;
 use wcf\system\lootandorder\CharacterStore;
@@ -388,6 +389,57 @@ try {
     $check(count($chronicle) === 14 && $chronicle[1093]['exact'] && $chronicle[1093]['time'] === $first && $chronicle[1093]['kills'] === 3, 'chronicle: 14 bosses, the oldest entry is the first kill');
     $check(!$chronicle[1094]['exact'] && $chronicle[1094]['kills'] === 4 && $chronicle[1094]['first'][0]->characterID === $ids['m01'], 'chronicle: four kills in one entry, first day unknown');
 
+    // 11) Ruf (ab 0.38.0): eigener Login, nur Gilde, Schalter löscht, Datenexport
+    $reputation = static fn (string $n): array => array_map('intval', array_column($rows("SELECT factionID, value FROM wcf1_lootandorder_character_reputation WHERE characterID = ? ORDER BY factionID", [$ids[$n]]), 1, 0));
+    $reputationState = static fn (string $n): array => array_map('intval', $rows("SELECT reputationLogin, reputationTime FROM wcf1_lootandorder_character_activity WHERE characterID = ?", [$ids[$n]])[0] ?? []);
+    $asked = static function () use (&$requests): bool {
+        return in_array('m01/reputations', $requests, true);
+    };
+    $check(count($reputation('m01')) === 17 && count($reputation('m03')) === 11 && count($reputation('m07')) === 5, 'reputation: stored with the other data');
+    $mode['respond'] = [];
+    $exec("DELETE FROM wcf1_lootandorder_character_reputation WHERE characterID = ?", [$ids['m01']]);
+    $exec("UPDATE wcf1_lootandorder_character_activity SET questLogin = ?, bossKillLogin = ?, statisticLogin = ?, reputationLogin = 0, reputationTime = 0 WHERE characterID = ?", [...array_fill(0, 3, $mode['login']['m01']), $ids['m01']]);
+    $start = $noon('2028-01-05');
+    $check($refresh('m01', $start) === 'ok' && $asked() && $activityRequests() === [] && $reputation('m01')[76] === 8448 && $reputationState('m01') === [$mode['login']['m01'], $start], 'reputation, update from 0.37.2: one request without a new login');
+    $check($refresh('m01', $start + 100) === 'ok' && !$asked() && $reputationState('m01')[1] === $start + 100, 'reputation, same login: no request, confirmed');
+    // neuer Stand ersetzt den alten; Fehler lassen ihn stehen
+    $short = $load('armory-reputations-m01.json');
+    $short['reputations'] = array_slice($short['reputations'], 0, 2);
+    $short['reputations'][0]['standing']['value'] = 5000;
+    $mode['login']['m01'] = $start + 1000;
+    foreach ([500, 404, ['character' => ['id' => 900003], 'reputations' => []]] as $answer) {
+        $mode['respond'] = ['reputations' => $answer];
+        $check($refresh('m01', $start + 2000) === 'ok' && $armory->activityError !== null && count($reputation('m01')) === 17 && $reputationState('m01')[1] === $start + 100, 'reputation, unusable answer: old values kept (' . (is_int($answer) ? $answer : 'other character') . ')');
+    }
+    $mode['respond'] = ['reputations' => $short];
+    $check($refresh('m01', $start + 2100) === 'ok' && $armory->activityError === null && $reputation('m01') === [81 => 4900, 577 => 5000], 'reputation: replaced');
+    // Schalter: nur der Besitzer; löscht sofort, kein Abruf mehr
+    CharacterSelection::setReputationVisibility(1, $ids['m01'], false);
+    $check(count($reputation('m01')) === 2, 'reputation switch: other users cannot change it');
+    CharacterSelection::setReputationVisibility($other, $ids['m01'], true);
+    $check(count($reputation('m01')) === 2, 'reputation switch: saving without a change keeps the values');
+    $check(count(array_column(CharacterExport::export($other)['characters'], null, 'name')['M01']['reputations']) === 2, 'reputation: exported');
+    CharacterSelection::setReputationVisibility($other, $ids['m01'], false);
+    $check($reputation('m01') === [] && $reputationState('m01')[0] === 0, 'reputation switch: values deleted');
+    $mode['login']['m01'] = $start + 3000;
+    $check($refresh('m01', $start + 4000) === 'ok' && !$asked() && $activityRequests() !== [] && $reputation('m01') === [] && $reputationState('m01')[0] === 0, 'reputation switch: not requested any more, the rest is');
+    $check(!CharacterReputation::store($ids['m01'], [1 => ['name' => 'x', 'tier' => 4, 'tierName' => 'x', 'value' => 1, 'max' => 2]]) && $reputation('m01') === [], 'reputation switch: an answer that arrives afterwards is not stored');
+    $export = array_column(CharacterExport::export($other)['characters'], null, 'name')['M01'];
+    $check($export['assignment']['hideReputation'] === true && $export['reputations'] === [], 'reputation: export with the switch');
+    CharacterSelection::setReputationVisibility($other, $ids['m01'], true);
+    $check($refresh('m01', $start + 4100) === 'ok' && $asked() && count($reputation('m01')) === 2, 'reputation switch: back with the next request, without a new login');
+    // außerhalb der Gilde: kein Abruf, keine Bestätigung
+    $exec("UPDATE wcf1_lootandorder_character SET guildRank = NULL WHERE characterID = ?", [$ids['m01']]);
+    $mode['login']['m01'] = $start + 5000;
+    $check($refresh('m01', $start + 6000) === 'ok' && !$asked() && $reputationState('m01')[1] === $start + 4100, 'reputation: former members are neither requested nor confirmed');
+    $exec("UPDATE wcf1_lootandorder_character SET guildRank = 3 WHERE characterID = ?", [$ids['m01']]);
+    $exec("UPDATE wcf1_lootandorder_character_activity SET reputationTime = ? WHERE characterID = ?", [$now - 100, $ids['m01']]);
+    CharacterArmory::deleteExpired($now);
+    $check($reputation('m01') === [] && $reputationState('m01')[0] === 0 && count($reputation('m03')) === 11, 'reputation: deleted without confirmation, others kept');
+    $mode['respond'] = [];
+    $refresh('m01', $start + 7000);
+    $check(count($reputation('m01')) === 17, 'reputation: fetched again');
+
     // Löschfristen
     CharacterStatistics::deleteExpired($noon('2028-01-31'));
     $check(count($gains('m01')) === 5, 'gain: previous month kept');
@@ -403,7 +455,7 @@ try {
 
     $exec("DELETE FROM wcf1_lootandorder_character WHERE characterID = ?", [$ids['m01']]);
     $check($values('m01') === [] && $gains('m01') === [], 'character deleted: values and gain gone');
-    $check($questCount('m01') === 0 && $kills('m01') === [] && $activity('m01') === [], 'character deleted: everything gone');
+    $check($questCount('m01') === 0 && $kills('m01') === [] && $activity('m01') === [] && $reputation('m01') === [], 'character deleted: everything gone');
     $check(ProfileRefresh::EXPIRE_AGE > QuestRefresh::MAX_AGE, 'limits: catalog is refreshed before 30 days');
 } finally {
     $db->rollBackTransaction();

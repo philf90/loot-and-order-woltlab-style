@@ -5,9 +5,11 @@
    <Charakter>“; ohne diese Werte (Bewerbungspaket) bleibt der Berufe-Block wie bisher. Ab 0.20.0 die Talentbäume aus
    $talentTrees (ArmoryView::variables(), je Baum `iconUrl`: Symbol der Spezialisierung, Platzhalter ohne Symbol). Ab 0.27.0
    je Baum optional `grid`: der ganze Baum (__lootAndOrderArmoryTalentTree) statt nur der Punkte; Bäume ohne Punkte
-   in der mobilen Ansicht eingeklappt, sonst offen daneben (ab 0.27.2; reines CSS: Der Baum folgt auf das leere <details>). *}
+   in der mobilen Ansicht eingeklappt, sonst offen daneben (ab 0.27.2; reines CSS: Der Baum folgt auf das leere <details>). Ab 0.38.0
+   optional $reputationGroups: der Ruf (__lootAndOrderArmoryReputation); ohne diesen Wert (Bewerbungspaket) fehlt der Block. *}
+{if !$reputationGroups|isset}{assign var=reputationGroups value=[]}{/if}
 {if $armory !== null && !$talentTrees|isset}{assign var=talentTrees value=$armory[talents]}{/if}
-{if $armory !== null && ($statGroups|count || $armory[talents]|count || $professions|count)}
+{if $armory !== null && ($statGroups|count || $armory[talents]|count || $professions|count || $reputationGroups|count)}
 	<div class="lootAndOrderArmory__panels">
 		{if $statGroups|count}
 			<section class="section lootAndOrderArmory__panel lootAndOrderArmory__panel--stats">
@@ -81,6 +83,7 @@
 				{/if}
 			</section>
 		{/if}
+		{if $reputationGroups|count}{include file='__lootAndOrderArmoryReputation'}{/if}
 	</div>
 {/if}
 

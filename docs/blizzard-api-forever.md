@@ -407,3 +407,11 @@ Geprüft auf die Frage, ob sich Questgeber und Abgabeort mit Koordinaten und Kar
 - **Kartenbilder:** Blizzards Rechts-FAQ erlaubt Material nur privat und nichtkommerziell und nicht verändert. Ob ein zugeschnittener Ausschnitt auf der Gildenseite darunterfällt, ist nicht geklärt.
 - **Andere Quellen:** Method und Warcraft Tavern nennen für die Einstimmung (Horde) Koordinaten, nicht immer gleiche (Emberstrife: 55,0 / 84,0 und 56,2 / 86,4). Die Datenbank des Addons „All The Things“ steht laut
   Websuche unter der MIT-Lizenz; Lizenz, Abdeckung und Abgabeorte sind nicht geprüft.
+
+## 17. Ruf (2026-12-30, Roster 0.38.0)
+
+Namespace `profile-forever-eu` und `static-forever-eu`, `locale=de_DE`, 7 Gildencharaktere. Zahlen: `docs/roster-0.38.0-plan.md`, Abschnitt „Befunde“.
+
+- `GET /profile/wow/character/{slug}/reputations` → `reputations[]` mit `faction.id`, `faction.name` und `standing` (`raw`, `value`, `max`, `tier`, `name`); 7 von 7 mit HTTP 200. Namen der Stufen deutsch, Ortsnamen englisch.
+- `tier` 0 (Hasserfüllt) bis 7 (Ehrfürchtig). Neutral mit 0 Punkten kommt vor (2 von 66 Einträgen). Fraktion 2807 hat im Verzeichnis keinen Namen.
+- **Nicht beobachtet:** Feindselig, Unfreundlich und Ehrfürchtig; der Wert von `max` bei Ehrfürchtig ist deshalb nicht belegt, die Anzeige kommt dort ohne ihn aus.

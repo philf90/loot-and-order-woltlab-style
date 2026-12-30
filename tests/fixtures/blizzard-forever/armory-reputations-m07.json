@@ -1,0 +1,98 @@
+{
+ "_links": {
+  "self": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m07-surname/reputations?namespace=profile-forever-eu"
+  }
+ },
+ "character": {
+  "id": 900007,
+  "key": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m07-surname?namespace=profile-forever-eu"
+  },
+  "name": "M07",
+  "slug": "m07-surname",
+  "surname": "Surname"
+ },
+ "reputations": [
+  {
+   "faction": {
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/reputation-faction/81?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Thunder Bluff",
+    "id": 81
+   },
+   "standing": {
+    "raw": 6790,
+    "value": 3790,
+    "max": 6000,
+    "tier": 4,
+    "name": "Freundlich"
+   }
+  },
+  {
+   "faction": {
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/reputation-faction/609?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Zirkel des Cenarius",
+    "id": 609
+   },
+   "standing": {
+    "raw": 2200,
+    "value": 2200,
+    "max": 3000,
+    "tier": 3,
+    "name": "Neutral"
+   }
+  },
+  {
+   "faction": {
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/reputation-faction/76?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Orgrimmar",
+    "id": 76
+   },
+   "standing": {
+    "raw": 3252,
+    "value": 252,
+    "max": 6000,
+    "tier": 4,
+    "name": "Freundlich"
+   }
+  },
+  {
+   "faction": {
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/reputation-faction/530?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Darkspear",
+    "id": 530
+   },
+   "standing": {
+    "raw": 3252,
+    "value": 252,
+    "max": 6000,
+    "tier": 4,
+    "name": "Freundlich"
+   }
+  },
+  {
+   "faction": {
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/reputation-faction/68?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Undercity",
+    "id": 68
+   },
+   "standing": {
+    "raw": 652,
+    "value": 652,
+    "max": 3000,
+    "tier": 3,
+    "name": "Neutral"
+   }
+  }
+ ]
+}

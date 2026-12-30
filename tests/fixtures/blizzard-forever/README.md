@@ -109,5 +109,6 @@ haben 870 und 5726 gemeinsam. Verwendet von `tests/roster/activity-data-test.php
 | Datei | Abruf |
 |---|---|
 | `armory-quests-mNN.json` | `/profile/wow/character/{slug}/quests` (24, 8 und 11 offene Quests, Namen englisch) |
+| `armory-reputations-mNN.json` | `/profile/wow/character/{slug}/reputations` (17, 12 und 5 Fraktionen; abgerufen 2026-12-30) |
 | `armory-achievements_statistics-mNN.json` | `…/achievements/statistics` (13, 1 und 0 Siege) |
 | `quests-de.json` | `/data/wow/quest/{id}` für 99 Quests, gesammelt als `{"quests": [...]}`, nach ID sortiert |

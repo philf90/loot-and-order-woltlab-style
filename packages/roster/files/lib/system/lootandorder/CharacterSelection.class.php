@@ -135,6 +135,36 @@ final class CharacterSelection
     }
 
     /**
+     * Zeigt den Ruf eines eigenen Charakters auf der Armory-Seite oder nicht (ab 0.38.0), sonst wie setQuestVisibility(). Abgeschaltet
+     * werden die gespeicherten Werte gelöscht; eingeschaltet holt sie der nächste Armory-Abruf wieder.
+     */
+    public static function setReputationVisibility(int $userID, int $characterID, bool $isVisible): void
+    {
+        WCF::getDB()->beginTransaction();
+        try {
+            $sql = "UPDATE  wcf1_lootandorder_character_to_user
+                    SET     hideReputation = ?
+                    WHERE   userID = ?
+                        AND characterID = ?
+                        AND hideReputation <> ?";
+            $statement = WCF::getDB()->prepare($sql);
+            $statement->execute([$isVisible ? 0 : 1, $userID, $characterID, $isVisible ? 0 : 1]);
+            if ($statement->getAffectedRows() && !$isVisible) {
+                CharacterReputation::delete($characterID);
+                $sql = "UPDATE  wcf1_lootandorder_character_activity
+                        SET     reputationLogin = 0
+                        WHERE   characterID = ?";
+                WCF::getDB()->prepare($sql)->execute([$characterID]);
+            }
+            WCF::getDB()->commitTransaction();
+        } catch (\Throwable $e) {
+            WCF::getDB()->rollBackTransaction();
+
+            throw $e;
+        }
+    }
+
+    /**
      * Spezialisierung und Rolle eines Charakters (ab 0.9.0); null ohne wirksame Zuordnung.
      *
      * @return array{userID: int, specializationID: ?int, role: ?string}|null

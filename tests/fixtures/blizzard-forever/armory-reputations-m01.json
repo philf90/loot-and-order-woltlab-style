@@ -1,0 +1,290 @@
+{
+ "_links": {
+  "self": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m01-surname/reputations?namespace=profile-forever-eu"
+  }
+ },
+ "character": {
+  "id": 900001,
+  "key": {
+   "href": "https://eu.api.blizzard.com/profile/wow/character/m01-surname?namespace=profile-forever-eu"
+  },
+  "name": "M01",
+  "slug": "m01-surname",
+  "surname": "Surname"
+ },
+ "reputations": [
+  {
+   "faction": {
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/reputation-faction/577?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Everlook",
+    "id": 577
+   },
+   "standing": {
+    "raw": 7516,
+    "value": 4516,
+    "max": 6000,
+    "tier": 4,
+    "name": "Freundlich"
+   }
+  },
+  {
+   "faction": {
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/reputation-faction/81?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Thunder Bluff",
+    "id": 81
+   },
+   "standing": {
+    "raw": 13900,
+    "value": 4900,
+    "max": 12000,
+    "tier": 5,
+    "name": "Wohlwollend"
+   }
+  },
+  {
+   "faction": {
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/reputation-faction/92?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Gelkisklan",
+    "id": 92
+   },
+   "standing": {
+    "raw": 5890,
+    "value": 2890,
+    "max": 6000,
+    "tier": 4,
+    "name": "Freundlich"
+   }
+  },
+  {
+   "faction": {
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/reputation-faction/87?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Blutsegelbukaniere",
+    "id": 87
+   },
+   "standing": {
+    "raw": -28650,
+    "value": 13350,
+    "max": 36000,
+    "tier": 0,
+    "name": "Hasserfüllt"
+   }
+  },
+  {
+   "faction": {
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/reputation-faction/609?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Zirkel des Cenarius",
+    "id": 609
+   },
+   "standing": {
+    "raw": 150,
+    "value": 150,
+    "max": 3000,
+    "tier": 3,
+    "name": "Neutral"
+   }
+  },
+  {
+   "faction": {
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/reputation-faction/470?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Ratchet",
+    "id": 470
+   },
+   "standing": {
+    "raw": 9174,
+    "value": 174,
+    "max": 12000,
+    "tier": 5,
+    "name": "Wohlwollend"
+   }
+  },
+  {
+   "faction": {
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/reputation-faction/76?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Orgrimmar",
+    "id": 76
+   },
+   "standing": {
+    "raw": 17448,
+    "value": 8448,
+    "max": 12000,
+    "tier": 5,
+    "name": "Wohlwollend"
+   }
+  },
+  {
+   "faction": {
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/reputation-faction/530?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Darkspear",
+    "id": 530
+   },
+   "standing": {
+    "raw": 12976,
+    "value": 3976,
+    "max": 12000,
+    "tier": 5,
+    "name": "Wohlwollend"
+   }
+  },
+  {
+   "faction": {
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/reputation-faction/21?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Booty Bay",
+    "id": 21
+   },
+   "standing": {
+    "raw": 9774,
+    "value": 774,
+    "max": 12000,
+    "tier": 5,
+    "name": "Wohlwollend"
+   }
+  },
+  {
+   "faction": {
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/reputation-faction/2587?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Versorgung und Logistik Durotar",
+    "id": 2587
+   },
+   "standing": {
+    "raw": 575,
+    "value": 575,
+    "max": 3000,
+    "tier": 3,
+    "name": "Neutral"
+   }
+  },
+  {
+   "faction": {
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/reputation-faction/529?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Argentumdämmerung",
+    "id": 529
+   },
+   "standing": {
+    "raw": 1300,
+    "value": 1300,
+    "max": 3000,
+    "tier": 3,
+    "name": "Neutral"
+   }
+  },
+  {
+   "faction": {
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/reputation-faction/369?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Gadgetzan",
+    "id": 369
+   },
+   "standing": {
+    "raw": 9158,
+    "value": 158,
+    "max": 12000,
+    "tier": 5,
+    "name": "Wohlwollend"
+   }
+  },
+  {
+   "faction": {
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/reputation-faction/93?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Magramklan",
+    "id": 93
+   },
+   "standing": {
+    "raw": -17550,
+    "value": 24450,
+    "max": 36000,
+    "tier": 0,
+    "name": "Hasserfüllt"
+   }
+  },
+  {
+   "faction": {
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/reputation-faction/68?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Undercity",
+    "id": 68
+   },
+   "standing": {
+    "raw": 22306,
+    "value": 1306,
+    "max": 21000,
+    "tier": 6,
+    "name": "Respektvoll"
+   }
+  },
+  {
+   "faction": {
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/reputation-faction/2782?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Klan der Bolder'ok",
+    "id": 2782
+   },
+   "standing": {
+    "raw": 801,
+    "value": 801,
+    "max": 3000,
+    "tier": 3,
+    "name": "Neutral"
+   }
+  },
+  {
+   "faction": {
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/reputation-faction/2787?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Der Irdene Ring",
+    "id": 2787
+   },
+   "standing": {
+    "raw": 1150,
+    "value": 1150,
+    "max": 3000,
+    "tier": 3,
+    "name": "Neutral"
+   }
+  },
+  {
+   "faction": {
+    "key": {
+     "href": "https://eu.api.blizzard.com/data/wow/reputation-faction/2827?namespace=static-1.60.1_70399-forever-eu"
+    },
+    "name": "Powderfuse",
+    "id": 2827
+   },
+   "standing": {
+    "raw": 8538,
+    "value": 5538,
+    "max": 6000,
+    "tier": 4,
+    "name": "Freundlich"
+   }
+  }
+ ]
+}

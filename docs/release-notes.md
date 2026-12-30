@@ -1,5 +1,18 @@
 # Versionshinweise – Loot & Order – Horde Edition
 
+## 1.1.11 (2026-12-30) – Farben für den Ruf
+
+Stand: gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-30, 16:21–16:23 UTC, `step=success`, Archiv aus CI-Lauf 52784830340, Prüfsumme gleich), abgenommen am selben Tag („Abgenommen, PR öffnen und bei grüner CI mergen“). Gehört zu Roster 0.38.0 (`docs/roster-package.md`, „Versionshinweise 0.38.0“); ohne diese Roster-Version ändert sich nichts. Update 1.1.10 → 1.1.11 im Installationsfenster: 638 Abrufe, 0 Fehler.
+
+- **Armory, Block „Ruf“** (`src/scss/_armory.scss`): Balken auf dem Pergament grün ab Freundlich, ocker bei Neutral, rot darunter. Die Rufstufe steht immer als Text daneben.
+- **Geprüft:** Kontrast der Balken zum Pergament mindestens 3 : 1, Texte mindestens 4,5 : 1; Einzelheiten beim Roster-Paket. Nicht geprüft: Safari, Firefox.
+- **Update-Weg:** aus `1.*` und `0.*` (unverändert).
+
+| Datei | Größe | SHA-256 |
+|---|---|---|
+| `de.pf90.lootandorder.style_v1.1.11.tar.gz` (Paket, empfohlen) | 2 165 212 Byte | `56abe60111ebbe6a9101912c5d3667591d1b8f2818610798210c25581ad62f4e` |
+| `de.pf90.lootandorder.style_v1.1.11_import.tgz` (nur Stil, ohne Cinzel) | 2 113 147 Byte | `b9b902c59cc4626bddb272083878dfcdda6f9c464789be9954ca9a4f00d46101` |
+
 ## 1.1.10 (2026-12-30) – Listen des Rosters auf Pergament
 
 Stand: abgenommen am 2026-12-30 („Ja und ja“ auf die Frage nach Abnahme, PR und Merge). Anlass: Rückmeldung des Inhabers 2026-12-30 mit Bildschirmfotos („die Ansicht des Gilden Roster ohne die Pergament Darstellung. Damit ist keine einheitliche Ansicht mehr gegeben“).
@@ -16,6 +29,7 @@ Stand: abgenommen am 2026-12-30 („Ja und ja“ auf die Frage nach Abnahme, PR 
 - **Testinstanz (2026-12-30, 15:25–15:27 UTC, Freigabe „Ja und ja“):** Archiv aus CI-Lauf 52775853997, Prüfsumme gleich; Update 1.1.9 → 1.1.10 `step=success`, keine Seitenfehler. Danach nur gelesen: Roster, Berufe,
   Rezepte und Werkbank bei 390, 768, 1024, 1440 und 1920 px vollständig auf Pergament mit dunkler Schrift, keine Überlagerung; Gildenhalle und Startseite ebenfalls ohne seitliches Scrollen; keine Skriptfehler, Fehlerprotokoll
   leer. Nicht geprüft: Safari, Firefox.
+- **Veröffentlicht** am 2026-12-30 (PR #109, Release-Commit `33ef37e`, Tag `style-v1.1.10`).
 - **Update-Weg:** aus `1.*` und `0.*` (unverändert).
 
 | Datei | Größe | SHA-256 |
