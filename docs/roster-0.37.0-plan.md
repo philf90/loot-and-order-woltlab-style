@@ -1,6 +1,6 @@
 # Roster 0.37.0: Karte der Gefährten und Karten im Schlafsack-Guide 
 
-Status: **freigegeben am 2026-12-30 („Plan freigegeben mit deinen Empfehlungen, baue Roster 0.37.0“), gebaut und lokal getestet** (`docs/roster-package.md`, „Versionshinweise 0.37.0“). Bei E1 bis E5 gilt die
+Status: **freigegeben am 2026-12-30 („Plan freigegeben mit deinen Empfehlungen, baue Roster 0.37.0“), als 0.37.2 abgenommen** (`docs/roster-package.md`, „Versionshinweise 0.37.0“). Bei E1 bis E5 gilt die
 Spalte „Empfehlung“. Auftrag für den Plan: „Ja, Plan für Roster 0.37.0 als Artefakt erstellen“ (E4 aus `docs/quest-map-plan.md`). Die Entwürfe stehen im privaten Artefakt „Plan Roster 0.37.0“;
 Kartenbilder gehören nicht in dieses öffentliche Repo.
 

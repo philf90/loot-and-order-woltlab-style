@@ -212,7 +212,8 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] Objective locations on the test instance 2026-12-30: 11 of the 23 quests on the tab
   - [x] 0.37.1: zone number counts shared quests only and is explained, class icon in front of every character on the map (owner feedback 2026-12-30), built, tested locally and on the test instance (approved "Ja")
   - [x] 0.37.2: zone number as a badge that stands out on active and inactive buttons (owner feedback 2026-12-30), built, tested locally and on the test instance (approved "Ja")
-  - [ ] Acceptance, release and target site
+  - [x] Accepted 2026-12-30 as 0.37.2 including the guide ("Abgenommen, PR öffnen und bei grüner CI mergen")
+  - [ ] Release and target site, including the changed guide
 
 - [x] Style 1.1.5: slideshow button always 12 px below the text up to 768 px (owner feedback 2026-12-27 with two iPhone screenshots)
   - [x] Build, 215 contrast pairs/0, read-only preview with the compiled CSS (12 widths, 470 checks, 0 failures; Chromium only) — **tested** (`docs/release-notes.md` 1.1.5)
