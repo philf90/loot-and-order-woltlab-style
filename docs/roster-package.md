@@ -1590,7 +1590,7 @@ gelten die Farben des Cores.
 - **Zielseite** (Freigabe „Ja, Satz einfügen und danach beide auf lootandorder.de installieren“), 2026-12-30: 16:52 UTC Satz zum Ruf in der Datenschutzerklärung, deutsch und englisch, übriger Text und 23 Verweise unverändert, als Gast in beiden
   Sprachen sichtbar. 16:53–16:55 UTC Stil 1.1.9 → 1.1.11, 16:55–16:58 UTC Roster 0.37.2 → 0.38.0, je `step=success`, 0 Seitenfehler. Beide Updates vorher lokal in dieser Reihenfolge ohne Fehler. Roster, Berufe, Rezepte, Werkbank, Gildenhalle
   und Startseite bei 390, 768, 1024, 1440 und 1920 px ohne seitliches Scrollen und Skriptfehler, Listen vollständig auf Pergament; Gäste ohne Ruf. Fehlerprotokoll: nur der bekannte Eintrag vom 2026-12-24 (`LOOTANDORDER_WINTER_ENABLE`).
-  Ruf um 17:18 UTC bei 2 von 7 Charakteren geholt, die übrigen erst nach Ablauf der 45 Minuten seit ihrem letzten Abruf (16:49 UTC).
+  Ruf um 17:18 UTC bei 2 von 7 Charakteren geholt, um 17:48 UTC bei allen 7 (die übrigen waren erst 45 Minuten nach ihrem Abruf von 16:49 UTC fällig); alle 64 Werte gleich der API-Antwort vom selben Tag, Block bei allen fünf Breiten in Ordnung.
 - **Nicht geprüft:** Schalter auf Test- und Zielseite (hätte dort Werte gelöscht), ein Mitgliedskonto auf beiden, Safari, Firefox. Ehrfürchtig, Feindselig und Unfreundlich nur mit nachgebauten Werten, in der Gilde kommen sie nicht vor.
 
 ## Versionshinweise 0.37.2 (2026-12-30)
