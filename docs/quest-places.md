@@ -24,6 +24,10 @@ in der Box „Quest-Gefährten“ (nur Anzahl). Armory, Raids und Bewerbungen ze
 **Karten (ab 0.36.0):** Jeder Ort mit Koordinaten führt zur Karte von ForeverDB.net mit Markierung (`https://foreverdb.net/maps/<Karte>?pin=<x>,<y>,<Name>`), auch für Gäste. Mitglieder mit dem Recht „Kann Karten im Quest-Tooltip
 sehen“ bekommen dazu Kartenausschnitte, sobald Karten hochgeladen sind (`docs/quest-map-plan.md`).
 
+**Zielorte (ab 0.37.0):** nur auf der Karte der Gefährten, nicht im Tooltip. `qfSeen[quest].o` in `QuestForever` nennt je Ziel die Punkte, an denen Spieler es in Forever erfüllt haben. `QuestPlaceData::getGoals()` übernimmt sie
+nur, wenn Beginn oder Abgabe bekannt ist, ohne Kontinentkarten und ohne Punkte im Abstand bis 1 um Beginn und Abgabe, je Ziel nur in der Zone mit eindeutig den meisten Punkten und höchstens 20. In den Dateien vom 2026-12-29 haben danach
+1 776 von 6 828 Quests (26,0 %) einen Zielort. Es sind Standorte von Spielern, oft nur ein oder zwei je Quest, keine geprüften Fundorte.
+
 ## Selbsttätiger Abruf
 
 | | |

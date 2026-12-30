@@ -32,7 +32,7 @@ final class QuestPlaceRefresh
     private const TIMEOUT = 20;
 
     /** Erhöhen, wenn QuestPlaceData dieselben Dateien anders auswertet: Dann lädt der nächste Lauf sie neu */
-    private const FORMAT = 1;
+    private const FORMAT = 2;
 
     private const REGISTRY_STATUS = 'questPlaceRefresh';
 
@@ -52,7 +52,8 @@ final class QuestPlaceRefresh
         if (
             $quests === 0
             || $status['pausedUntil'] > $time
-            || ($status['result'] === self::RESULT_OK && $status['time'] > $time - self::INTERVAL && $status['quests'] === $quests)
+            || ($status['result'] === self::RESULT_OK && $status['time'] > $time - self::INTERVAL && $status['quests'] === $quests
+                && \str_starts_with($status['hash'], self::FORMAT . ':'))
         ) {
             return;
         }

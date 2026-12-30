@@ -19,6 +19,7 @@
 	<woltlab-core-notice type="info">{if $onlyMine}{lang}wcf.lootandorder.guildHall.emptyMine{/lang}{else}{lang}wcf.lootandorder.guildHall.empty{/lang}{/if}</woltlab-core-notice>
 {else}
 	<div class="lootAndOrderArmory__panels lootAndOrderGuildHall">
+		{if $companionMap|isset && $companionMap|count}{include file='__lootAndOrderCompanionMap'}{/if}
 		{if $companions[dungeons]|count}
 			<section class="section lootAndOrderArmory__panel">
 				<h2 class="sectionTitle">{lang}wcf.lootandorder.guildHall.dungeons{/lang}</h2>

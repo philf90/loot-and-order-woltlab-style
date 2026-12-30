@@ -39,7 +39,8 @@ im Artikel mit der Quelle benannt (z. B. 1.750 und 1.950 EP, Hotfix vom 17.11.20
 **Koordinaten:** Je Station die Mehrheit der Quellen; Method liefert zwei Nachkommastellen und die Karten-IDs für die
 TomTom-Befehle (`#1413` Brachland, `#1436` Westfall, `#1442` Steinkrallengebirge, `#1432` Loch Modan, `#1424`
 Vorgebirge des Hügellands). Für das Lager im Steinkrallengebirge weicht Method ab (54,63 / 52,44 statt 40,6 / 52,4);
-der Artikel nennt das und zeigt den Punkt gestrichelt. Station 6 gilt auf der Karte des Hügellands, nicht des
+der Artikel nennt das. Bis 0.36.0 zeigte die Grafik den Punkt gestrichelt; er ist auf Wunsch entfernt (30.12.2026), weil ihn keine Beobachtung in
+Forever stützt (ForeverDB.net: Abgaben bei 40,8 / 52,6). Station 6 gilt auf der Karte des Hügellands, nicht des
 Arathihochlands (wow.gg beschriftet sein Bild anders).
 
 **Bilder im Text:** Keine Screenshots aus dem Spiel und keine Bilder fremder Seiten. Die Koordinatenkarten zeigen nur

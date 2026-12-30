@@ -71,14 +71,18 @@ function stationAlt(s) {
   let a = `Station ${s.n}, schematische Koordinatenkarte ${s.zone} (Raster 0–100 der Zonenkarte, keine Spielgrafik): `;
   a += main.map(p => `${p.l} bei ${de(p.x)} / ${de(p.y)}`).join(', ');
   if (sub.length) a += '; zur Orientierung ' + sub.map(p => `${p.l} bei ${de(p.x)} / ${de(p.y)}`).join(', ');
-  if (s.ghost) a += `; gestrichelt Methods abweichender Punkt ${de(s.ghost.x)} / ${de(s.ghost.y)}`;
   return a + `. Anklicken: ${s.objShort}.`;
 }
 
 function stepHtml(g, s) {
   let h = `<h3>Station ${s.n}: ${esc(s.zone)}</h3>`;
   h += `<p><em>${esc(s.en)} · ${esc(s.place)}</em></p>`;
+  // BBCode `karte` (Paket Roster ab 0.37.0): Wer Karten sehen darf, sieht die Karte der Zone, alle anderen das Bild darin. Hauptpunkt zuerst.
+  const points = [...s.pts].sort((a, b) => (a.k === 'sub') - (b.k === 'sub')).map(p => `${p.x.toFixed(1)}/${p.y.toFixed(1)} ${p.full || p.l}`).join('; ');
+  if (/[';\]\[\\]/.test(points.replace(/; /g, ''))) throw new Error('Zeichen im Punktnamen nicht erlaubt: ' + points);
+  h += `<p>[karte=${s.map},'${esc(points)}']</p>`;
   h += addImage(g, `${g.id}-station-${s.n}.png`, `#${g.id}-station-${s.n}`, `${g.name}: Station ${s.n} – ${s.zone}`, stationAlt(s));
+  h += '<p>[/karte]</p>';
   const items = s.way.map((w, i) => {
     const p = s.wayp ? s.pts[s.wayp[i]] : s.pts.find(q => q.k !== 'sub');
     const label = s.wayl ? ` (${esc(s.wayl[i])})` : '';

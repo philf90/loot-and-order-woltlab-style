@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Questlinks (ab 0.33.0, docs/roster-0.33.0-plan.md): [quest=96266]Das Geheimnis der Tiefengrabhügel[/quest], Klasse LootAndOrderQuestBBCode.
      Gegenstandslinks (ab 0.32.0, docs/roster-0.32.0-plan.md): [item=2840]Kupferbarren[/item], Klasse LootAndOrderItemBBCode. Beide
-     Knöpfe fängt shared_lootAndOrderItemPickerScript ab und öffnet die Suche. -->
+     Knöpfe fängt shared_lootAndOrderItemPickerScript ab und öffnet die Suche.
+     Karte einer Zone (ab 0.37.0, docs/roster-0.37.0-plan.md), ohne Knopf: [karte=1442,'40.6/52.4 Lager; 50.9/52.3 Pfad']Inhalt für Leser
+     ohne Karten[/karte], Klasse LootAndOrderMapBBCode. -->
 <data xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/bbcode.xsd">
 	<import>
 		<bbcode name="item">
@@ -23,6 +25,19 @@
 				<attribute name="0">
 					<required>1</required>
 					<validationpattern>^[1-9]\d{0,8}$</validationpattern>
+				</attribute>
+			</attributes>
+		</bbcode>
+		<bbcode name="karte">
+			<classname>wcf\system\bbcode\LootAndOrderMapBBCode</classname>
+			<isBlockElement>1</isBlockElement>
+			<attributes>
+				<attribute name="0">
+					<required>1</required>
+					<validationpattern>^[1-9]\d{0,8}$</validationpattern>
+				</attribute>
+				<attribute name="1">
+					<required>1</required>
 				</attribute>
 			</attributes>
 		</bbcode>
