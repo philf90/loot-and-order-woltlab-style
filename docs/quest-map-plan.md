@@ -1,7 +1,7 @@
 # Karte für Questgeber und Abgabeort: Plan
 
-Status: **freigegeben am 2026-12-30 („Plan freigegeben mit deinen Empfehlungen, baue Roster 0.36.0“), 0.36.0 gebaut und lokal getestet** (`docs/roster-package.md`, „Versionshinweise 0.36.0“). Damit gilt bei E1 bis E6 die Empfehlung.
-0.37.0 (E4) folgt erst nach Abnahme. Die Entwürfe stehen im privaten Artefakt „Plan Questkarte 0.36.0“.
+Status: **freigegeben am 2026-12-30 („Plan freigegeben mit deinen Empfehlungen, baue Roster 0.36.0“), 0.36.0 abgenommen und auf der Zielseite** (`docs/roster-package.md`, „Versionshinweise 0.36.0“). Damit gilt bei E1 bis E6 die Empfehlung.
+0.37.0 (E4) ist noch nicht gebaut. Die Entwürfe stehen im privaten Artefakt „Plan Questkarte 0.36.0“.
 Kartenbilder gehören nicht in dieses öffentliche Repo.
 
 Vorgabe des Inhabers: „Primär wichtig ist eine Darstellung einer Karte bzw ein kartenausschnitt für die questgeber und die Koordinaten. Selbst erstellte Karten sind daher vermutlich wenig sinnvoll“.

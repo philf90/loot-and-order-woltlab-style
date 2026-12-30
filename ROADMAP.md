@@ -201,11 +201,11 @@ Status legend: [x] done · [~] in progress / partially done · [ ] open. "Tested
   - [x] 0.35.1 on the test instance 2026-12-29, 47 of 48 quests shown there name ForeverDB.net
   - [x] Accepted 2026-12-29 ("Abgenommen, PR öffnen und bei grüner CI mergen")
   - [x] Released (PR #103, tag `roster-v0.35.1`) and installed on the target site 2026-12-29 (approved "Ja"); its server may load the files, 137 of 137 quests have places
-- [ ] Roster 0.36.0: maps in the quest tooltip (`docs/quest-map-plan.md`, approved 2026-12-30: "Plan freigegeben mit deinen Empfehlungen, baue Roster 0.36.0")
+- [x] Roster 0.36.0: maps in the quest tooltip (`docs/quest-map-plan.md`, approved 2026-12-30: "Plan freigegeben mit deinen Empfehlungen, baue Roster 0.36.0")
   - [x] Built and tested locally 2026-12-30 (`docs/roster-package.md` "Versionshinweise 0.36.0")
   - [x] On the test instance 2026-12-30 with 54 of 54 maps (approved "Ja, nach grüner CI auf der Testinstanz installieren und Karten hochladen"); all 48 quests shown there have a map
   - [x] Accepted 2026-12-30 ("Abgenommen, PR öffnen und bei grüner CI mergen")
-  - [ ] Install on the target site and upload the maps there (approval open)
+  - [x] Released (PR #105, tag `roster-v0.36.0`) and on the target site 2026-12-30 with 54 of 54 maps (approved "Ja, auf lootandorder.de installieren und Karten hochladen")
 - [ ] Roster 0.37.0: maps on the "Quest-Gefährten" tab and in the "Schlafsack" guide (after acceptance of 0.36.0)
 
 - [x] Style 1.1.5: slideshow button always 12 px below the text up to 768 px (owner feedback 2026-12-27 with two iPhone screenshots)
