@@ -1,5 +1,8 @@
 // ---------------------------------------------------------------------------
 // Werkbank der Gildenhalle und Preise (Paket de.pf90.lootandorder.roster ab 0.30.0, docs/roster-0.30.0-plan.md). Ab 1.1.9.
+// Ab 1.1.10 ebenso die Listen Gilden-Roster, Berufe, Rezepte und Rezepte eines Charakters: Sie stehen alle hinter einem
+// Hinweistext .lootAndOrderRoster__hint; der Text selbst bleibt wie der Preishinweis der Werkbank auf dunklem Grund.
+// :where() hält die Spezifität auf der von .lootAndOrderWorkbench, sonst überstimmen die Abstände die Karten aus _cards.scss.
 // Jede Zeile der Tabelle ist ein Blatt Pergament mit roter Kante und Abstand zur nächsten; bis 768 px sind es die Karten aus
 // _cards.scss (diese Datei steht in order.txt danach). Aufbau und Abstände setzt das Paket, ohne Paket wirkungslos.
 // ---------------------------------------------------------------------------
@@ -27,7 +30,8 @@ $lo-item-qualities: (
 	color: $lo-gain;
 }
 
-.lootAndOrderWorkbench {
+.lootAndOrderWorkbench,
+:where(.lootAndOrderRoster__hint) ~ .gridView {
 	.gridView__table {
 		border-bottom-width: 0;
 		border-spacing: 0 6px;
@@ -72,18 +76,14 @@ $lo-item-qualities: (
 }
 
 @include screen-sm-down {
-	.lootAndOrderWorkbench .gridView__tableContainer:has(.lootAndOrderCard__column) {
+	.lootAndOrderWorkbench .gridView__tableContainer:has(.lootAndOrderCard__column),
+	:where(.lootAndOrderRoster__hint) ~ .gridView .gridView__tableContainer:has(.lootAndOrderCard__column) {
 		.gridView__row {
 			background-color: $lo-parchment-bg;
 			border-color: $lo-parchment-rule;
 			border-left: 4px solid $lo-red-dark;
 			border-radius: 0;
 			padding: 12px;
-		}
-
-		// Platz für „Günstigstes Angebot“; die Vorgabe aus _cards.scss sind 122 px
-		td.lootAndOrderCard__column--field {
-			padding-left: 134px;
 		}
 
 		td.gridView__column {
@@ -96,5 +96,10 @@ $lo-item-qualities: (
 				padding-left: 0;
 			}
 		}
+	}
+
+	// Platz für „Günstigstes Angebot“; die Vorgabe aus _cards.scss sind 122 px
+	.lootAndOrderWorkbench .gridView__tableContainer:has(.lootAndOrderCard__column) td.lootAndOrderCard__column--field {
+		padding-left: 134px;
 	}
 }
