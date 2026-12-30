@@ -43,6 +43,7 @@
  * - lootandorder_quest_directory (ab 0.33.0): Verzeichnis aller Quests aus WoW Forever (Spieldaten, keine Personendaten) für die Links in
  *   Beiträgen, mit den Angaben der verlinkten und der offenen (QuestDirectory, QuestDetails, QuestLinkRefresh), ab 0.35.0 auch mit Beginn
  *   und Abgabe (QuestPlaceRefresh); bleibt bestehen.
+ * - lootandorder_quest_map (ab 0.36.0): Karten der Zonen für den Quest-Tooltip, im ACP hochgeladen (QuestMaps); keine Personendaten.
  *
  * Wird bei Installation und Update ausgeführt (idempotent, DatabaseTableChangeProcessor); die Tabellen entfernt der
  * Core bei der Deinstallation über das SQL-Log des Pakets.
@@ -788,6 +789,35 @@ return [
             // gleichnamige Quests (QuestDirectory::getAmbiguous())
             DatabaseTableIndex::create('nameKey')
                 ->columns(['name']),
+        ]),
+
+    DatabaseTable::create('wcf1_lootandorder_quest_map')
+        ->columns([
+            // Nummer der Karte im Spiel (QuestPlaces::ZONES)
+            NotNullInt10DatabaseTableColumn::create('mapID'),
+            VarcharDatabaseTableColumn::create('mimeType')
+                ->length(20)
+                ->notNull()
+                ->defaultValue(''),
+            MediumblobDatabaseTableColumn::create('data'),
+            // SHA-256 des Bilds
+            VarcharDatabaseTableColumn::create('hash')
+                ->length(64)
+                ->notNull()
+                ->defaultValue(''),
+            NotNullInt10DatabaseTableColumn::create('width')
+                ->defaultValue(0),
+            NotNullInt10DatabaseTableColumn::create('height')
+                ->defaultValue(0),
+            // Byte
+            NotNullInt10DatabaseTableColumn::create('size')
+                ->defaultValue(0),
+            NotNullInt10DatabaseTableColumn::create('time')
+                ->defaultValue(0),
+        ])
+        ->indices([
+            DatabaseTablePrimaryIndex::create()
+                ->columns(['mapID']),
         ]),
 
     DatabaseTable::create('wcf1_lootandorder_recipe_value')

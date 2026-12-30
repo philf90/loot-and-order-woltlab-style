@@ -138,6 +138,7 @@ php tests/roster/guild-photo-layout-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/activity-data-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/quest-companions-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/quest-places-test.php "$STAGE/files/lib" | tail -1
+php tests/roster/quest-map-view-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/dungeon-chronicle-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/hall-of-fame-test.php "$STAGE/files/lib" | tail -1
 php tests/roster/market-prices-test.php "$STAGE/files/lib" | tail -1
@@ -196,6 +197,8 @@ needed -= {"wcf.acp.menu.link.user.management", "wcf.user.username", "wcf.user.b
 # ab 0.17.0 (AvatarProfile::getLabel()): „keine Angabe“ des Core; Präfix der Auswahlwerte des Avatar-Pakets
 # (wcf.user.option.lootAndOrderRace.* / lootAndOrderClass.*, dort definiert und nur bei installiertem Paket genutzt)
 needed -= {"wcf.global.noDeclaration", "wcf.user.option"}
+# ab 0.36.0: Phrasen des Core im Formular der Questkarten
+needed -= {"wcf.global.button.submit", "wcf.global.form.error.empty"}
 # Optionen: Kategorien, Optionen, Auswahlwerte
 opt = ET.parse(stage / "package/option.xml").getroot()
 for c in opt.iter(W + "category"):
@@ -343,6 +346,14 @@ needed |= {"wcf.acp.lootandorder.questPlaces.result." + r for r in ("ok", "pause
 needed |= {"wcf.lootandorder.quest.place." + k for k in ("also", "classic", "item", "several", "severalZones", "source", "unnamed")}
 users = {str(f.relative_to(stage / "files/lib")) for f in (stage / "files/lib").rglob("*.php") if "QuestPlaceRefresh::run(" in f.read_text(encoding="utf-8")}
 assert users == {"system/cronjob/LootAndOrderQuestLinkRefreshCronjob.class.php"}, users
+# ab 0.36.0: Texte zu den Karten; Gründe aus QuestMapImport, Fehler aus dem Formular; kein Kartenbild im Paket
+needed -= {"wcf.lootandorder.quest.map", "wcf.acp.lootandorder.questMaps.rejected", "wcf.acp.lootandorder.questMaps.error"}
+needed |= {"wcf.lootandorder.quest.map." + k for k in ("start", "end", "both")}
+rejections = set(re.findall(r"->reject\([^,]+, '(\w+)'\)", (stage / "files/lib/system/lootandorder/QuestMapImport.class.php").read_text(encoding="utf-8")))
+assert rejections == {"archive", "tooMany", "name", "size", "type", "width", "ratio"}, rejections
+needed |= {"wcf.acp.lootandorder.questMaps.rejected"} | {"wcf.acp.lootandorder.questMaps.rejected." + r for r in rejections}
+needed |= {"wcf.acp.lootandorder.questMaps.error." + e for e in ("tooLarge", "uploadFailed")}
+assert not [f for f in stage.rglob("*") if re.match(r"(?:m(?:apde-)?)?\d{4}\D.*(?:webp|png|jpe?g|zip)$", f.name)], "Kartenbild im Paket"
 api = (stage / "files/lib/system/lootandorder/BlizzardApiClient.class.php").read_text(encoding="utf-8")
 # die Lizenz der Orte (GPL-3.0) gilt nicht für dieses Paket: keine Datendatei darin; Name und Adresse der Quelle in jeder Sprache
 assert not [f for f in stage.rglob("*") if f.suffix == ".lua"], "Datendatei im Paket"
@@ -391,7 +402,7 @@ for t in ("__lootAndOrderArmoryDoll", "__lootAndOrderArmoryPanels"):
     assert "{include file='" + t + "'" in tpl, t
     assert "$character" not in (stage / "templates" / (t + ".tpl")).read_text(encoding="utf-8"), t
 # jedes eingebundene Template, das nicht aus dem Core kommt, liegt im Paket
-CORE_TEMPLATES = {"header", "footer", "userMenuSidebar"}
+CORE_TEMPLATES = {"header", "footer", "userMenuSidebar", "shared_formError"}
 for p in list((stage / "templates").glob("*.tpl")):
     for t in re.findall(r"\{include file='([A-Za-z0-9_]+)'", p.read_text(encoding="utf-8")):
         if t not in CORE_TEMPLATES:

@@ -8,12 +8,13 @@
  * automatische Trophäen mit Roster-Bedingungen auf manuelle Vergabe umgestellt (TrophyUninstallGuard), ab 0.21.0 auch
  * die Anmeldedaten der Battle.net-Konten geleert (LoginUninstallGuard), ab 0.32.0 die Gegenstände in Beiträgen abgemeldet
  * (ItemUninstallGuard, ab 0.33.0 auch die Quests). Ab 0.32.0: RPC-Endpunkte unter api/rpc/lootandorder/roster/items für den Knopf
- * „Gegenstand einfügen“ im Editor, ab 0.33.0 unter …/quests für „Quest einfügen“.
+ * „Gegenstand einfügen“ im Editor, ab 0.33.0 unter …/quests für „Quest einfügen“. Ab 0.36.0 auch das Formular „Questkarten (Loot & Order)“.
  *
  * @license MIT
  */
 
 use wcf\acp\form\LootAndOrderCharacterAssignForm;
+use wcf\acp\form\LootAndOrderQuestMapForm;
 use wcf\acp\page\LootAndOrderCharacterOverviewPage;
 use wcf\event\acp\menu\item\ItemCollecting;
 use wcf\event\endpoint\ControllerCollecting;
@@ -41,6 +42,11 @@ return static function (): void {
                     'wcf.acp.menu.link.lootandorder.characters',
                     parentMenuItem: 'wcf.acp.menu.link.user.management',
                     link: LinkHandler::getInstance()->getControllerLink(LootAndOrderCharacterOverviewPage::class),
+                ));
+                $event->register(new AcpMenuItem(
+                    'wcf.acp.menu.link.lootandorder.questMaps',
+                    parentMenuItem: 'wcf.acp.menu.link.user.management',
+                    link: LinkHandler::getInstance()->getControllerLink(LootAndOrderQuestMapForm::class),
                 ));
             }
 

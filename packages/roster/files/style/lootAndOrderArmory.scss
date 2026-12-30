@@ -761,6 +761,246 @@ $lootAndOrderItemShares: (
 	}
 }
 
+/* Karten zu Beginn und Abgabe (ab 0.36.0). `--x`/`--y`: Mitte des Ausschnitts in Prozent der Karte, `--zoom`: Breite der Karte im Verhältnis
+   zum Ausschnitt, `--aspect`: Breite zu Höhe des Ausschnitts; die Karte selbst ist 1,5-mal so breit wie hoch. Der Ausschnitt endet am Rand
+   der Karte */
+.lootAndOrderArmoryTooltip--maps {
+	max-width: 100%;
+	width: 440px;
+}
+
+.lootAndOrderQuestMap {
+	--aspect: 1.5;
+	--zoom: 2.4;
+	aspect-ratio: var(--aspect);
+	background-color: #2a1d10;
+	border: 1px solid #6b5334;
+	border-radius: 3px;
+	/* Seitenverhältnis ohne den Rahmen, sonst wird das Bild verzerrt */
+	box-sizing: content-box;
+	color: #f3e6cf;
+	display: block;
+	overflow: hidden;
+	padding: 0;
+	position: relative;
+	width: calc(100% - 2px);
+
+	&--zone,
+	&--large {
+		--zoom: 1;
+	}
+
+	&--shared,
+	&--near {
+		--aspect: 2.2;
+		--zoom: 1.8;
+	}
+
+	&--near {
+		--zoom: 3;
+	}
+}
+
+button.lootAndOrderQuestMap {
+	cursor: zoom-in;
+
+	&:hover .lootAndOrderQuestMap__enlarge {
+		background-color: #8d1212;
+	}
+
+	&:focus-visible {
+		outline: 2px solid currentColor;
+		outline-color: var(--wcfContentText);
+		outline-offset: 2px;
+	}
+}
+
+.lootAndOrderQuestMap__area {
+	height: calc(var(--zoom) * var(--aspect) / 1.5 * 100%);
+	left: #{"clamp(100% - var(--zoom) * 100%, 50% - var(--zoom) * var(--x, 50) * 1%, 0%)"};
+	position: absolute;
+	top: #{"clamp(100% - var(--zoom) * var(--aspect) / 1.5 * 100%, 50% - var(--zoom) * var(--aspect) / 1.5 * var(--y, 50) * 1%, 0%)"};
+	width: calc(var(--zoom) * 100%);
+
+	img {
+		display: block;
+		height: 100%;
+		max-width: none;
+		width: 100%;
+	}
+}
+
+.lootAndOrderQuestMap__marker {
+	background-color: #1a0d08;
+	border: 2px solid #ffd24a;
+	border-radius: 50%;
+	box-shadow: 0 0 0 2px #1a0d08, 0 2px 7px rgba(0, 0, 0, .67);
+	box-sizing: border-box;
+	color: #ffd24a;
+	font-size: 18px;
+	font-weight: 700;
+	height: 26px;
+	line-height: 22px;
+	position: absolute;
+	text-align: center;
+	transform: translate(-50%, -50%);
+	width: 26px;
+
+	&--end {
+		background-color: #ffd24a;
+		border-color: #1a0d08;
+		box-shadow: 0 0 0 2px #ffd24a, 0 2px 7px rgba(0, 0, 0, .67);
+		color: #1a0d08;
+	}
+
+	/* zwei Markierungen am selben Ort stehen links und rechts davon */
+	&--left {
+		transform: translate(-108%, -50%);
+	}
+
+	&--right {
+		transform: translate(8%, -50%);
+	}
+}
+
+.lootAndOrderQuestMap__zone,
+.lootAndOrderQuestMap__enlarge,
+.lootAndOrderQuestMap__copyright {
+	background-color: #120e0c;
+	border-radius: 2px;
+	color: #f3e6cf;
+	position: absolute;
+}
+
+.lootAndOrderQuestMap__zone {
+	font-size: 12px;
+	font-weight: 600;
+	left: 5px;
+	line-height: 1.2;
+	max-width: calc(100% - 46px);
+	overflow: hidden;
+	padding: 4px 7px;
+	text-overflow: ellipsis;
+	top: 5px;
+	white-space: nowrap;
+}
+
+.lootAndOrderQuestMap__enlarge {
+	display: grid;
+	height: 24px;
+	place-items: center;
+	right: 5px;
+	top: 5px;
+	width: 24px;
+
+	/* Die Einblendung bei der Maus ist nur Vorschau; vergrößern lässt sich die Karte im Dialog nach dem Klick auf die Quest */
+	.lootAndOrderArmoryTooltip__popover & {
+		display: none;
+	}
+}
+
+.lootAndOrderQuestMap__copyright {
+	bottom: 5px;
+	font-size: 11px;
+	line-height: 1.2;
+	padding: 3px 5px;
+	right: 5px;
+}
+
+/* mit Karten: Beginn und Abgabe nebeneinander, die Karte jeweils oben */
+.lootAndOrderQuestTooltip__places--maps {
+	gap: 12px;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+
+	> div {
+		display: flex;
+		flex-direction: column;
+		gap: 0;
+	}
+
+	dt {
+		margin-top: 6px;
+		order: 1;
+	}
+
+	dd {
+		display: contents;
+
+		> * {
+			order: 2;
+		}
+
+		> .lootAndOrderQuestMap {
+			order: 0;
+
+			& + .lootAndOrderQuestMap {
+				margin-top: 6px;
+			}
+		}
+	}
+}
+
+.lootAndOrderQuestTooltip__places a {
+	color: inherit;
+	display: inline-block;
+	min-height: 24px;
+	text-decoration: underline;
+}
+
+.lootAndOrderQuestMaps {
+	max-width: 100%;
+	/* die ganze Karte mit Reitern und Orten ohne Scrollen im Dialog, der höchstens 80 % der Fensterhöhe einnimmt */
+	width: #{"max(300px, min(850px, (80vh - 230px) * 1.5))"};
+}
+
+.lootAndOrderQuestMaps__tabs {
+	border-bottom: 1px solid var(--wcfContentBorderInner);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 20px;
+	margin-bottom: 12px;
+
+	button {
+		background: none;
+		border: 0;
+		border-bottom: 3px solid transparent;
+		color: var(--wcfContentLink);
+		cursor: pointer;
+		font: inherit;
+		padding: 6px 0;
+
+		&[aria-selected="true"] {
+			border-bottom-color: currentColor;
+			font-weight: 600;
+		}
+
+		&:focus-visible {
+			outline: 2px solid currentColor;
+			outline-offset: 2px;
+		}
+	}
+}
+
+.lootAndOrderQuestMaps__panel[hidden] {
+	display: none;
+}
+
+.lootAndOrderQuestMaps__places {
+	display: grid;
+	gap: 4px;
+	margin-top: 10px;
+
+	a {
+		margin-left: 8px;
+		text-decoration: underline;
+	}
+}
+
+.lootAndOrderQuestMaps__kind {
+	display: inline-block;
+	min-width: 58px;
+}
+
 .lootAndOrderQuestTooltip__source {
 	font-size: var(--wcfFontSizeSmall);
 
@@ -869,5 +1109,17 @@ $lootAndOrderItemShares: (
 	.lootAndOrderArmory__slotName {
 		overflow: visible;
 		white-space: normal;
+	}
+}
+
+/* Smartphone: Karten untereinander in voller Breite */
+@include screen-xs {
+	.lootAndOrderQuestTooltip__places--maps {
+		grid-template-columns: minmax(0, 1fr);
+
+		.lootAndOrderQuestMap--normal {
+			--aspect: 2;
+			--zoom: 1.8;
+		}
 	}
 }

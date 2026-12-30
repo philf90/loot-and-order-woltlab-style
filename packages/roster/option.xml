@@ -81,6 +81,13 @@ tw:wcf.acp.option.lootandorder_region.tw]]></selectoptions>
 				<defaultvalue>1</defaultvalue>
 				<showorder>7</showorder>
 			</option>
+			<!-- ab 0.36.0: Karten zu den Orten (QuestMaps, docs/quest-map-plan.md); aus = keine Karte wird gezeigt oder ausgeliefert -->
+			<option name="lootandorder_quest_maps">
+				<categoryname>lootandorder.api</categoryname>
+				<optiontype>boolean</optiontype>
+				<defaultvalue>1</defaultvalue>
+				<showorder>8</showorder>
+			</option>
 			<option name="lootandorder_guild_slug">
 				<categoryname>lootandorder.guild</categoryname>
 				<optiontype>text</optiontype>

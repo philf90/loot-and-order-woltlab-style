@@ -2,9 +2,10 @@
 {assign var=questRewards value=$linkedQuest->getRewards()}
 {assign var=questFacts value=$linkedQuest->getFacts()}
 {assign var=questText value=$linkedQuest->getText()}
-{* während eines Updates kann noch die Klasse vor 0.34.0, 0.35.0 oder 0.35.1 im Opcache liegen *}
+{* während eines Updates kann noch die Klasse vor 0.34.0, 0.35.0, 0.35.1 oder 0.36.0 im Opcache liegen *}
 {if $linkedQuest|method_exists:'getPlaces'}{assign var=questPlaces value=$linkedQuest->getPlaces()}{else}{assign var=questPlaces value=[]}{/if}
-<div class="lootAndOrderArmoryTooltip">
+{if $linkedQuest|method_exists:'getMapView'}{assign var=questMap value=$linkedQuest->getMapView()}{else}{assign var=questMap value=null}{/if}
+<div class="lootAndOrderArmoryTooltip{if $questMap !== null} lootAndOrderArmoryTooltip--maps{/if}">
 	<div class="lootAndOrderArmoryTooltip__head">
 		<span class="lootAndOrderQuestTooltip__icon">{icon name='scroll' size=24}</span>
 		<div class="lootAndOrderArmoryTooltip__title">
@@ -14,18 +15,20 @@
 	</div>
 
 	{if $questPlaces|count}
-		<dl class="plain lootAndOrderQuestTooltip__places">
+		{if $questMap[shared]|isset}{include file='__lootAndOrderQuestMap' mapCrop=$questMap[shared] mapKinds='both'}{/if}
+		<dl class="plain lootAndOrderQuestTooltip__places{if $questMap !== null} lootAndOrderQuestTooltip__places--maps{/if}">
 			{foreach from=$questPlaces key=placeKind item=questPlace}
 				<div>
 					<dt>{lang}wcf.lootandorder.quest.place.{$placeKind}{/lang}</dt>
-					<dd><strong>{$questPlace[name]}</strong>{foreach from=$questPlace[spots] item=placeSpot}<span>{$placeSpot}</span>{/foreach}</dd>
+					<dd>{if $questMap[crops][$placeKind]|isset}{foreach from=$questMap[crops][$placeKind] item=mapCrop}{include file='__lootAndOrderQuestMap' mapKinds=$placeKind}{/foreach}{/if}<strong>{$questPlace[name]}</strong>{foreach from=$questPlace[spots] key=spotIndex item=placeSpot}<span>{if $questPlace[urls][$spotIndex]|isset}<a href="{$questPlace[urls][$spotIndex]}" class="externalURL" title="{lang}wcf.lootandorder.quest.map.open{/lang}" rel="nofollow noopener"{if EXTERNAL_LINK_TARGET_BLANK} target="_blank"{/if}>{$placeSpot}</a>{else}{$placeSpot}{/if}</span>{/foreach}</dd>
 				</div>
 			{/foreach}
 		</dl>
 		{if $linkedQuest|method_exists:'getPlaceSource'}{assign var=questPlaceSource value=$linkedQuest->getPlaceSource()}{else}{assign var=questPlaceSource value=[]}{/if}
 		{if $questPlaceSource[isLoaded]|isset}
-			<p class="lootAndOrderQuestTooltip__source">{lang placeSource=$questPlaceSource}wcf.lootandorder.quest.place.source{/lang}</p>
+			<p class="lootAndOrderQuestTooltip__source">{lang placeSource=$questPlaceSource}wcf.lootandorder.quest.place.source{/lang}{if $questMap !== null} · {lang}wcf.lootandorder.quest.map.copyright{/lang}{/if}</p>
 		{/if}
+		{if $questMap !== null}{include file='__lootAndOrderQuestMaps'}{/if}
 	{/if}
 
 	{if $questText !== ''}<p class="lootAndOrderArmoryTooltip__description">„{$questText}“</p>{/if}
