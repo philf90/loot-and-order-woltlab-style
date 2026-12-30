@@ -52,7 +52,8 @@ final class QuestPlaceRefresh
         if (
             $quests === 0
             || $status['pausedUntil'] > $time
-            || ($status['result'] === self::RESULT_OK && $status['time'] > $time - self::INTERVAL && $status['quests'] === $quests)
+            || ($status['result'] === self::RESULT_OK && $status['time'] > $time - self::INTERVAL && $status['quests'] === $quests
+                && \str_starts_with($status['hash'], self::FORMAT . ':'))
         ) {
             return;
         }

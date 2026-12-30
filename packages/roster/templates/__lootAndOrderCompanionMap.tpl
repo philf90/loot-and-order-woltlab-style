@@ -1,18 +1,20 @@
 {* Karte der Gefährten oben auf dem Reiter „Quest-Gefährten“ (ab Roster 0.37.0): je Zone eine Karte mit nummerierten Markierungen, daneben die
-   Quests dazu. Erwartet $companionMap (LootAndOrderGuildHallQuestsPage::getCompanionMap()), $maxZones, $maxCharacters und $mapSource. Zonen und große
+   Quests dazu. Erwartet $companionMap (LootAndOrderGuildHallQuestsPage::getCompanionMap()), $maxZones, $maxCharacters, $classIconUrls und $mapSource. Die Zahl
+   an der Zone zählt nur gemeinsame Quests (ab 0.37.1). Zonen und große
    Karte schaltet js/lootandorder/zoneMap.js; das Bild einer ausgeblendeten Zone lädt erst mit der Auswahl (loading="lazy"). *}
 <section class="section lootAndOrderArmory__panel lootAndOrderCompanionMap">
 	<h2 class="sectionTitle">{lang}wcf.lootandorder.guildHall.map{/lang}</h2>
 	{if $companionMap|count > 1}
-		<div class="lootAndOrderCompanionMap__zones" role="group" aria-label="{lang}wcf.lootandorder.guildHall.map.zones{/lang}">
+		<div class="lootAndOrderCompanionMap__zones" role="group" aria-label="{lang}wcf.lootandorder.guildHall.map.zones{/lang}" aria-describedby="companionMapCount">
 			{foreach from=$companionMap key=zoneIndex item=companionZone}
-				<button type="button" class="lootAndOrderCompanionMap__zone" data-companion-zone="{$zoneIndex}" aria-pressed="{if $zoneIndex === 0}true{else}false{/if}"{if $zoneIndex >= $maxZones} data-more="companionZones" hidden{/if}>{$companionZone[name]} <small>{#$companionZone[quests]|count}</small></button>
+				<button type="button" class="lootAndOrderCompanionMap__zone" data-companion-zone="{$zoneIndex}" aria-pressed="{if $zoneIndex === 0}true{else}false{/if}"{if $zoneIndex >= $maxZones} data-more="companionZones" hidden{/if}>{$companionZone[name]} <small>{#$companionZone[shared]}</small></button>
 			{/foreach}
 			{if $companionMap|count > $maxZones}
 				{assign var=moreZones value=$companionMap|count}
 				<button type="button" class="lootAndOrderCompanionMap__zone lootAndOrderMore" aria-expanded="false" data-more-target="companionZones" data-less="{lang}wcf.lootandorder.more.less{/lang}">{lang count=$moreZones-$maxZones}wcf.lootandorder.guildHall.map.moreZones{/lang}</button>
 			{/if}
 		</div>
+		<p class="lootAndOrderCompanionMap__count" id="companionMapCount">{lang}wcf.lootandorder.guildHall.map.count{/lang}</p>
 	{/if}
 	{foreach from=$companionMap key=zoneIndex item=companionZone}
 		<div class="lootAndOrderCompanionMap__panel" data-companion-panel="{$zoneIndex}"{if $zoneIndex !== 0} hidden{/if}>
@@ -35,7 +37,7 @@
 						<span class="lootAndOrderCompanionMap__number">{$companionQuest[number]}</span>
 						<div>
 							<p class="lootAndOrderQuests__title">{include file='__lootAndOrderQuest' linkedQuest=$companionQuest[quest]}{if $companionQuest[typeName] !== ''} <span class="badge">{$companionQuest[typeName]}</span>{/if}</p>
-							<p>{foreach from=$companionQuest[characters] item=companionEntry name=companionCharacters}{if $tpl[foreach][companionCharacters][iteration] <= $maxCharacters}{if !$tpl[foreach][companionCharacters][first]}, {/if}<a href="{$companionEntry[character]->getLink()}">{$companionEntry[character]->getTitle()}</a>{/if}{/foreach}{if $companionQuest[characters]|count > $maxCharacters}{assign var=moreCharacters value=$companionQuest[characters]|count} {lang count=$moreCharacters-$maxCharacters}wcf.lootandorder.guildHall.map.moreCharacters{/lang}{/if}</p>
+							<ul class="lootAndOrderQuests__characters">{include file='__lootAndOrderGuildHallCharacters' hallCharacters=$companionQuest[characters] hallLimit=$maxCharacters hallListID='companion-'|concat:$companionZone[map]:'-':$companionQuest[number]:'-characters'}</ul>
 							{if $companionQuest[goals] !== ''}<p>{lang}wcf.lootandorder.quest.place.goal{/lang}: {$companionQuest[goals]}</p>{/if}
 							{if $companionQuest[hasStart] && $companionPlaces[start]|isset}<p>{lang}wcf.lootandorder.quest.place.start{/lang}: {$companionPlaces[start][name]}{foreach from=$companionPlaces[start][spots] item=companionSpot} · {$companionSpot}{/foreach}</p>{/if}
 							{if $companionPlaces[end]|isset}<p>{lang}wcf.lootandorder.quest.place.end{/lang}: {$companionPlaces[end][name]}{foreach from=$companionPlaces[end][spots] item=companionSpot} · {$companionSpot}{/foreach}</p>{/if}

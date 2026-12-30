@@ -101,7 +101,7 @@ class LootAndOrderGuildHallQuestsPage extends AbstractLootAndOrderGuildHallPage
                     $rows[$quest->questID] = [
                         'quest' => $quest,
                         'typeName' => $row['typeName'],
-                        'characters' => $row['characters'],
+                        'characters' => \array_column($row['characters'], 'character'),
                         'goals' => \implode(' · ', \array_map(static fn (array $goal) => Quest::getPointLabel($names[$goal['map']] ?? '', QuestCompanionMap::getCenter($goal['points'])), $goals)),
                     ];
                 }

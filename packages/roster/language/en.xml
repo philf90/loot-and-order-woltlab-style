@@ -398,7 +398,7 @@
 			<item name="wcf.lootandorder.guildHall.map"><![CDATA[Map of the companions]]></item>
 			<item name="wcf.lootandorder.guildHall.map.zones"><![CDATA[Choose a zone]]></item>
 			<item name="wcf.lootandorder.guildHall.map.moreZones"><![CDATA[{#$count} more {if $count == 1}zone{else}zones{/if}]]></item>
-			<item name="wcf.lootandorder.guildHall.map.moreCharacters"><![CDATA[and {#$count} more {if $count == 1}character{else}characters{/if}]]></item>
+			<item name="wcf.lootandorder.guildHall.map.count"><![CDATA[The number counts the shared quests of the zone: At least two players have them open. Dungeon quests still lacking companions are on the map as well but are not counted.]]></item>
 			<item name="wcf.lootandorder.guildHall.map.pin"><![CDATA[Quest {$companionNumber}]]></item>
 			<item name="wcf.lootandorder.guildHall.map.legend.goal"><![CDATA[Objective, seen by players in Forever]]></item>
 			<item name="wcf.lootandorder.guildHall.map.legend.end"><![CDATA[Turn-in]]></item>

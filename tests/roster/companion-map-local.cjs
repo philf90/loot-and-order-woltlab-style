@@ -122,16 +122,20 @@ const show = async (page, locator) => { await locator.evaluate((e) => scrollTo(0
   check('nur das sichtbare Bild lädt', same([...new Set(images)], [1413]), images);
   const quests = async () => (await page.locator(`${PANEL} ${MAP}__quests > li`).allInnerTexts()).map(flatten);
   check('Brachland: Quests mit Charakteren, Ziel und Abgabe', same(await quests(), [
-    '1 Die vergessenen Teiche Tharok Aschenfaust, Zinji Knochenlied, Vela Windschnitt Ziel: Brachland 45,0 / 22,5 Abgabe: Tonga Runetotem · Brachland 52,2 / 31,9',
-    '2 Ebenenschreiter-Bedrohung Zinji Knochenlied, Vela Windschnitt Abgabe: Sergra Darkthorn · Brachland 52,2 / 31,0',
-    '3 Pilzsporen Tharok Aschenfaust, Murgan Steinhuf Ziel: Brachland 54,0 / 41,0 Abgabe: Apothecary Helbrim · Brachland, an mehreren Stellen',
-    '4 Von Hass zerfressen Zinji Knochenlied, Vela Windschnitt Abgabe: Mankrik · Brachland 52,0 / 31,6',
+    '1 Die vergessenen Teiche Tharok Aschenfaust Zinji Knochenlied Vela Windschnitt Ziel: Brachland 45,0 / 22,5 Abgabe: Tonga Runetotem · Brachland 52,2 / 31,9',
+    '2 Ebenenschreiter-Bedrohung Zinji Knochenlied Vela Windschnitt Abgabe: Sergra Darkthorn · Brachland 52,2 / 31,0',
+    '3 Pilzsporen Tharok Aschenfaust Murgan Steinhuf Ziel: Brachland 54,0 / 41,0 Abgabe: Apothecary Helbrim · Brachland, an mehreren Stellen',
+    '4 Von Hass zerfressen Zinji Knochenlied Vela Windschnitt Abgabe: Mankrik · Brachland 52,0 / 31,6',
     '5 Klugheitstränke Tharok Aschenfaust Ziel: Brachland 47,4 / 32,7 Abgabe: Mebok Mizzyrix · Brachland 62,4 / 37,6',
   ]), await quests());
   const pins = async (scope = PANEL) => (await page.locator(`${scope} .lootAndOrderZoneMap__pin`).evaluateAll((l) => l.map((e) => `${e.className.match(/--(\w+)/)[1]} ${[...e.querySelectorAll('a')].map((a) => a.textContent).join('+')}`)));
   check('Brachland: Markierungen, selber Ort geteilt', same(await pins(), ['goal 1', 'end 1+2+4', 'goal 3', 'goal 5', 'end 5']), await pins());
   check('Brachland: jeder Punkt am genauen Ort', await page.locator(`${PANEL} .lootAndOrderZoneMap__dot--goal`).count() === 7 && await page.locator(`${PANEL} .lootAndOrderZoneMap__dot--end`).count() === 4);
   check('Nummern haben Namen', same(await page.locator(`${PANEL} .lootAndOrderZoneMap__pin a`).evaluateAll((l) => l.map((a) => a.getAttribute('aria-label'))), ['Quest 1, Ziel', 'Quest 1, Abgabe', 'Quest 2, Abgabe', 'Quest 4, Abgabe', 'Quest 3, Ziel', 'Quest 5, Ziel', 'Quest 5, Abgabe']));
+  const hint = page.locator('#companionMapCount');
+  check('Hinweis zur Zahl, auch für Vorleseprogramme', /gemeinsamen Quests der Zone: Mindestens zwei Spieler/.test(await flat(hint)) && await hint.isVisible() && await page.locator(`${MAP}__zones`).getAttribute('aria-describedby') === 'companionMapCount');
+  const names = await page.locator(`${MAP}__quests .lootAndOrderQuests__characters > li:not(:has(button))`).evaluateAll((l) => l.map((e) => { const icon = e.querySelector('img.lootAndOrderGameIcon'); return Boolean(icon && icon.title && icon.nextElementSibling?.matches('a')); }));
+  check('Klassensymbol vor jedem Charakter', names.length > 10 && names.every(Boolean), names);
   check('Legende und Quellen', await flat(page.locator(`${PANEL} ${MAP}__legend`)) === '1 Ziel, von Spielern in Forever gesehen 1 ? Abgabe' && await flat(page.locator(`${MAP}__source`)) === 'Ortsdaten von ForeverDB.net · Karten © Blizzard Entertainment' && await page.locator(`${MAP}__source a`).getAttribute('href') === 'https://foreverdb.net', await flat(page.locator(MAP)));
   check('Listen darunter unverändert', await page.locator('.lootAndOrderGuildHall > section').count() === 4 && await page.locator('.lootAndOrderQuests').count() > 5);
 
@@ -140,7 +144,7 @@ const show = async (page, locator) => { await locator.evaluate((e) => scrollTo(0
   await page.keyboard.press('Enter');
   await loaded(page, MAP);
   check('Zone gewechselt', same(await page.locator(`${MAP} [data-companion-zone][aria-pressed=true]`).allInnerTexts().then((l) => l.map(flatten)), ['Mulgore 3']) && await page.locator(PANEL).count() === 1 && images.includes(1412) && !images.includes(1454), images);
-  check('Mulgore: ohne Karte der Abgabe steht der Beginn', same(await pins(), ['goal 1', 'end 1', 'end 2', 'start 3']) && (await quests())[2] === '3 Arikara Elite Halka Donnerhuf, Murgan Steinhuf Beginn: Magatha · Mulgore 99,0 / 1,0 Abgabe: Dorn · Tausend Nadeln 53,9 / 41,5', [await pins(), await quests()]);
+  check('Mulgore: ohne Karte der Abgabe steht der Beginn', same(await pins(), ['goal 1', 'end 1', 'end 2', 'start 3']) && (await quests())[2] === '3 Arikara Elite Halka Donnerhuf Murgan Steinhuf Beginn: Magatha · Mulgore 99,0 / 1,0 Abgabe: Dorn · Tausend Nadeln 53,9 / 41,5', [await pins(), await quests()]);
   await page.locator(`${MAP} .lootAndOrderMore`).focus();
   await page.keyboard.press('Enter');
   check('weitere Zonen eingeblendet', await page.locator(`${MAP} [data-companion-zone]:visible`).count() === 6 && await flat(page.locator(`${MAP} .lootAndOrderMore`)) === 'Weniger anzeigen', await flat(page.locator(`${MAP}__zones`)));

@@ -1243,6 +1243,11 @@ button.lootAndOrderQuestMap {
 	margin-bottom: 16px;
 }
 
+.lootAndOrderCompanionMap__count {
+	font-size: var(--wcfFontSizeSmall);
+	margin: -6px 0 16px;
+}
+
 .lootAndOrderCompanionMap__zone {
 	background: none;
 	border: 1px solid currentColor;

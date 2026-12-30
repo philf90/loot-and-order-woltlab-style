@@ -398,7 +398,7 @@
 			<item name="wcf.lootandorder.guildHall.map"><![CDATA[Karte der Gefährten]]></item>
 			<item name="wcf.lootandorder.guildHall.map.zones"><![CDATA[Zone wählen]]></item>
 			<item name="wcf.lootandorder.guildHall.map.moreZones"><![CDATA[{#$count} weitere {if $count == 1}Zone{else}Zonen{/if}]]></item>
-			<item name="wcf.lootandorder.guildHall.map.moreCharacters"><![CDATA[und {#$count} {if $count == 1}weiterer Charakter{else}weitere Charaktere{/if}]]></item>
+			<item name="wcf.lootandorder.guildHall.map.count"><![CDATA[Die Zahl nennt die gemeinsamen Quests der Zone: Mindestens zwei Spieler haben sie offen. Dungeon-Quests, für die noch Mitspieler fehlen, stehen auch auf der Karte, zählen aber nicht mit.]]></item>
 			<item name="wcf.lootandorder.guildHall.map.pin"><![CDATA[Quest {$companionNumber}]]></item>
 			<item name="wcf.lootandorder.guildHall.map.legend.goal"><![CDATA[Ziel, von Spielern in Forever gesehen]]></item>
 			<item name="wcf.lootandorder.guildHall.map.legend.end"><![CDATA[Abgabe]]></item>

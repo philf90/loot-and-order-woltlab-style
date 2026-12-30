@@ -316,6 +316,10 @@ try {
 
         // 7) danach
         $check($run($t + 900) === $status && $requests === [], 'am selben Tag keine Abrufe');
+        $store = new ReflectionMethod(QuestPlaceRefresh::class, 'storeStatus');
+        $store->invoke(null, ['hash' => preg_replace('/^\d+:/', '0:', $status['hash'])] + $status);
+        $check($run($t + 900)['hash'] === $status['hash'] && count($requests) === 5, 'nach einem Update mit anderer Auswertung: sofort neu eingelesen', $requests);
+        $store->invoke(null, $status);
         $status = $run($t + 86400);
         $check(count($requests) === 1 && $status['time'] === $t + 86400 && $status['result'] === 'ok' && $status['loaded'] === 8, 'nächster Tag: unverändert, nur das Verzeichnis', $requests);
         $exec("INSERT INTO wcf1_lootandorder_quest_directory (questID, name, lastSeen) VALUES (211, 'Quest 211', ?)", [$t]);
