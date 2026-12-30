@@ -17,15 +17,17 @@ use wcf\system\WCF;
  *   vorhandenen Stand an. Sinkt eine Anzahl, geschieht nichts.
  * - Statistikwerte (ab 0.29.0, CharacterStatistics) stehen in derselben Antwort wie die Siege, haben aber einen eigenen Login:
  *   Nach dem Update auf 0.29.0 werden sie dadurch einmal geholt, auch ohne neuen Login.
+ * - Ruf (ab 0.38.0, CharacterReputation): ebenso mit eigenem Login; nur für Charaktere der Gilde und nur, solange der Besitzer ihn nicht
+ *   abgeschaltet hat.
  *
  * @license MIT
  */
 final class CharacterActivity
 {
-    private const COLUMNS = ['quests' => 'quest', 'bossKills' => 'bossKill', 'statistics' => 'statistic'];
+    private const COLUMNS = ['quests' => 'quest', 'bossKills' => 'bossKill', 'statistics' => 'statistic', 'reputations' => 'reputation'];
 
     /** Antwort (BlizzardApiClient::ACTIVITY_RESOURCES), in der die Daten stehen */
-    private const RESPONSES = ['quests' => 'quests', 'bossKills' => 'bossKills', 'statistics' => 'bossKills'];
+    private const RESPONSES = ['quests' => 'quests', 'bossKills' => 'bossKills', 'statistics' => 'bossKills', 'reputations' => 'reputations'];
 
     private function __construct()
     {
@@ -45,8 +47,13 @@ final class CharacterActivity
             return null;
         }
 
-        $due = \array_keys(\array_filter(self::COLUMNS, static fn (string $c) => $row["{$c}Login"] !== $login));
-        foreach (\array_diff_key(self::COLUMNS, \array_flip($due)) as $column) {
+        $columns = self::COLUMNS;
+        if (!$character->isInGuild() || $row['hideReputation'] !== 0) {
+            // auch nicht bestätigen: Der Stand eines ausgetretenen Charakters läuft dadurch ab
+            unset($columns['reputations']);
+        }
+        $due = \array_keys(\array_filter($columns, static fn (string $c) => $row["{$c}Login"] !== $login));
+        foreach (\array_diff_key($columns, \array_flip($due)) as $column) {
             self::confirm($characterID, $column, $login, $time);
         }
         if ($due === []) {
@@ -69,6 +76,7 @@ final class CharacterActivity
                 'quests' => ActivityData::openQuests($response, $character->blizzardCharacterID),
                 'bossKills' => ActivityData::bossKills($response, $character->blizzardCharacterID),
                 'statistics' => ActivityData::statistics($response, $character->blizzardCharacterID),
+                'reputations' => ActivityData::reputations($response, $character->blizzardCharacterID),
             };
             if ($data === null) {
                 $message ??= "Character {$characterID}, {$key}: " . ($response === null ? 'HTTP 404' : 'unexpected response');
@@ -76,12 +84,15 @@ final class CharacterActivity
             }
             WCF::getDB()->beginTransaction();
             try {
-                match ($key) {
+                $stored = match ($key) {
                     'quests' => self::storeQuests($characterID, $data),
                     'bossKills' => self::storeBossKills($characterID, $data, $time),
                     'statistics' => CharacterStatistics::store($characterID, $data, $row['statisticLogin'] !== 0, $time),
+                    'reputations' => CharacterReputation::store($characterID, $data),
                 };
-                self::confirm($characterID, self::COLUMNS[$key], $login, $time);
+                if ($stored !== false) {
+                    self::confirm($characterID, self::COLUMNS[$key], $login, $time);
+                }
                 WCF::getDB()->commitTransaction();
             } catch (\Throwable $e) {
                 WCF::getDB()->rollBackTransaction();
@@ -159,14 +170,16 @@ final class CharacterActivity
     }
 
     /**
-     * @return array{lastLogin: int, questLogin: int, bossKillLogin: int, statisticLogin: int}
+     * @return array{lastLogin: int, questLogin: int, bossKillLogin: int, statisticLogin: int, reputationLogin: int, hideReputation: int}
      */
     private static function read(int $characterID): array
     {
-        $sql = "SELECT      c.lastLogin, a.questLogin, a.bossKillLogin, a.statisticLogin
+        $sql = "SELECT      c.lastLogin, a.questLogin, a.bossKillLogin, a.statisticLogin, a.reputationLogin, ctu.hideReputation
                 FROM        wcf1_lootandorder_character c
                 LEFT JOIN   wcf1_lootandorder_character_activity a
                 ON          a.characterID = c.characterID
+                LEFT JOIN   wcf1_lootandorder_character_to_user ctu
+                ON          ctu.characterID = c.characterID
                 WHERE       c.characterID = ?";
         $statement = WCF::getDB()->prepare($sql);
         $statement->execute([$characterID]);
@@ -177,16 +190,18 @@ final class CharacterActivity
             'questLogin' => (int)($row['questLogin'] ?? 0),
             'bossKillLogin' => (int)($row['bossKillLogin'] ?? 0),
             'statisticLogin' => (int)($row['statisticLogin'] ?? 0),
+            'reputationLogin' => (int)($row['reputationLogin'] ?? 0),
+            'hideReputation' => (int)($row['hideReputation'] ?? 0),
         ];
     }
 
     /**
-     * Löscht Quests, Siege und Statistikwerte, die Blizzard seit `$before` nicht bestätigt hat (30-Tage-Regel wie
+     * Löscht Quests, Siege, Statistikwerte und Ruf, die Blizzard seit `$before` nicht bestätigt hat (30-Tage-Regel wie
      * CharacterArmory::deleteExpired()), und Katalogeinträge, die so lange niemand mehr offen hat.
      */
     public static function deleteExpired(int $before): void
     {
-        foreach (['quest' => ['quest'], 'bossKill' => ['boss_kill'], 'statistic' => ['statistic', 'statistic_gain']] as $column => $tables) {
+        foreach (['quest' => ['quest'], 'bossKill' => ['boss_kill'], 'statistic' => ['statistic', 'statistic_gain'], 'reputation' => ['reputation']] as $column => $tables) {
             foreach ($tables as $table) {
                 $sql = "DELETE      data
                         FROM        wcf1_lootandorder_character_{$table} data

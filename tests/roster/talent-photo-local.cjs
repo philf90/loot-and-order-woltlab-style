@@ -151,7 +151,8 @@ const inspectPhoto = () => {
       check(`${label}: Verbindungen treffen die Symbole`, t.links >= 5 && t.badLinks === 0, t);
       check(`${label}: Bäume mittig`, t.offCenter <= 1, t.offCenter);
       const s = await page.evaluate(inspectSheets);
-      check(`${label}: Pergament nur im Stil „Loot & Order“`, s.sheets === 4 && s.parchment === (style === 'Core' ? 0 : 4) && s.figureFree, s);
+      // Ausrüstung, Werte, Talente, Berufe und ab 0.38.0 der Ruf
+      check(`${label}: Pergament nur im Stil „Loot & Order“`, s.sheets === 5 && s.parchment === (style === 'Core' ? 0 : 5) && s.figureFree, s);
       await axe(page, `${label} Ausrüstung`, '.section.lootAndOrderArmory');
       // Core-Stil nur die Talente: Die Datenlisten daneben sind Core-Bausteine, deren gedämpfte Schrift dort 4,44 : 1 hat
       await axe(page, `${label} ${style === 'Core' ? 'Talente' : 'Werte, Talente, Berufe'}`, style === 'Core' ? '.lootAndOrderArmory__panel--talents' : '.lootAndOrderArmory__panels');

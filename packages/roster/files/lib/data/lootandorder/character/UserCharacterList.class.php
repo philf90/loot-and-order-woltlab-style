@@ -15,7 +15,7 @@ class UserCharacterList extends CharacterList
     {
         parent::__construct();
 
-        $this->sqlSelects = 'character_to_user.verification, character_to_user.isMain, character_to_user.specializationID, character_to_user.role, character_to_user.hideQuests, character_to_user.hideStatistics';
+        $this->sqlSelects = 'character_to_user.verification, character_to_user.isMain, character_to_user.specializationID, character_to_user.role, character_to_user.hideQuests, character_to_user.hideStatistics, character_to_user.hideReputation';
         // Join für das Lesen (sqlJoins) und für Zählen/IDs (sqlConditionJoins), da die Bedingung die Join-Tabelle nutzt
         $this->sqlJoins = $this->sqlConditionJoins = 'INNER JOIN wcf1_lootandorder_character_to_user character_to_user
                            ON character_to_user.characterID = ' . $this->getDatabaseTableAlias() . '.characterID';

@@ -386,6 +386,12 @@ statisticImages = {f.name for f in (stage / "files/images/lootandorder/statistic
 assert statisticImages == {f"{s}.webp" for s in statistics}, sorted(statisticImages)
 needed -= {"wcf.lootandorder.guildHall.tab", "wcf.lootandorder.statistic"}
 needed |= {"wcf.lootandorder.guildHall.tab." + t for t in hallTabs} | {"wcf.lootandorder.statistic." + s for s in statistics}
+# ab 0.38.0: Gruppen des Rufs auf der Armory-Seite ("wcf.lootandorder.armory.reputation.group.{$…}")
+reputation = (stage / "files/lib/system/lootandorder/CharacterReputation.class.php").read_text(encoding="utf-8")
+reputationGroups = re.findall(r"^        '(\w+)' => \[\d+[\d, ]*\],$", reputation[reputation.index("const GROUPS = ["):], re.M) + ["other", "hostile"]
+assert len(reputationGroups) == 5, reputationGroups
+needed -= {"wcf.lootandorder.armory.reputation.group"}
+needed |= {"wcf.lootandorder.armory.reputation.group." + g for g in reputationGroups}
 ratio = re.search(r"const ASPECT_RATIO = ([\d.]+);", (stage / "files/lib/system/lootandorder/GuildPhotoLayout.class.php").read_text())
 stageRatio = re.search(r"\.lootAndOrderGuildPhoto__stage \{\s*aspect-ratio: ([\d.]+);", (stage / "files/style/lootAndOrderCharacter.scss").read_text())
 assert float(ratio.group(1)) == float(stageRatio.group(1)), (ratio, stageRatio)

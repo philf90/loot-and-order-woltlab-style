@@ -168,6 +168,17 @@ class LootAndOrderCharacterEditForm extends AbstractFormBuilderForm
                         ->value(!$this->character->hideStatistics),
                 ])
         );
+        // ab 0.38.0 (Entscheidung des Inhabers 2026-12-30, E5): Vorgabe sichtbar
+        $this->form->appendChild(
+            FormContainer::create('armorySection')
+                ->label('wcf.lootandorder.armory')
+                ->appendChildren([
+                    BooleanFormField::create('showReputation')
+                        ->label('wcf.lootandorder.character.showReputation')
+                        ->description('wcf.lootandorder.character.showReputation.description')
+                        ->value(!$this->character->hideReputation),
+                ])
+        );
     }
 
     /**
@@ -209,6 +220,11 @@ class LootAndOrderCharacterEditForm extends AbstractFormBuilderForm
             (int)WCF::getUser()->userID,
             $this->character->characterID,
             (bool)($data['showStatistics'] ?? true)
+        );
+        CharacterSelection::setReputationVisibility(
+            (int)WCF::getUser()->userID,
+            $this->character->characterID,
+            (bool)($data['showReputation'] ?? true)
         );
 
         $this->saved();

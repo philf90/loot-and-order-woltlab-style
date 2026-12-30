@@ -11,6 +11,8 @@
 
 $lo-armory-padding: 20px;
 $lo-armory-padding-sm: 12px;
+$lo-reputation-friendly: #3d6b1f;
+$lo-reputation-neutral: #7d580a;
 
 @mixin lo-armory-sheet {
 	@include lo-parchment-surface;
@@ -92,5 +94,18 @@ $lo-armory-padding-sm: 12px;
 }
 
 .lootAndOrderArmory__panel .lootAndOrderArmory__bar > span {
+	background-color: $lo-red-dark;
+}
+
+// Ruf (ab Roster 0.38.0): Farbe nach Rufstufe, die Stufe steht immer als Text daneben. Mindestens 3 : 1 zum Pergament
+.lootAndOrderArmory__panel .lootAndOrderReputation__faction--friendly .lootAndOrderArmory__bar > span {
+	background-color: $lo-reputation-friendly;
+}
+
+.lootAndOrderArmory__panel .lootAndOrderReputation__faction--neutral .lootAndOrderArmory__bar > span {
+	background-color: $lo-reputation-neutral;
+}
+
+.lootAndOrderArmory__panel .lootAndOrderReputation__faction--hostile .lootAndOrderArmory__bar > span {
 	background-color: $lo-red-dark;
 }

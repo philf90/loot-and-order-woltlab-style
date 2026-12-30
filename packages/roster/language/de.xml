@@ -315,6 +315,9 @@
 			<item name="wcf.lootandorder.character.showStatistics"><![CDATA[In den Bestwerten der Ruhmeshalle nennen]]></item>
 			<item name="wcf.lootandorder.character.showStatistics.description"><![CDATA[Die Ruhmeshalle nennt Gildenmitgliedern, welcher Charakter bei einem Wert vorn liegt, zum Beispiel bei besiegten Kreaturen oder abgeschlossenen Quests. Ausgeschaltet zählt dieser Charakter nur noch ohne Namen in den Summen der Gilde.]]></item>
 			<item name="wcf.lootandorder.character.statisticsHidden"><![CDATA[Nicht in den Bestwerten]]></item>
+			<item name="wcf.lootandorder.character.showReputation"><![CDATA[Ruf auf der Armory-Seite zeigen]]></item>
+			<item name="wcf.lootandorder.character.showReputation.description"><![CDATA[Die Armory-Seite zeigt Gildenmitgliedern den Ruf dieses Charakters bei den Fraktionen des Spiels. Ausgeschaltet werden die gespeicherten Werte gelöscht und nicht mehr bei Blizzard abgerufen. Nach dem Einschalten erscheinen sie mit dem nächsten Abruf wieder.]]></item>
+			<item name="wcf.lootandorder.character.reputationHidden"><![CDATA[Ruf verborgen]]></item>
 			<item name="wcf.lootandorder.role.tank"><![CDATA[Tank]]></item>
 			<item name="wcf.lootandorder.role.healer"><![CDATA[Heiler]]></item>
 			<item name="wcf.lootandorder.role.damage"><![CDATA[Schaden]]></item>
@@ -543,6 +546,13 @@
 			<item name="wcf.lootandorder.armory.talentRequires"><![CDATA[Benötigt {$talents}]]></item>
 			<item name="wcf.lootandorder.armory.talentFirstRank"><![CDATA[Mit dem ersten Rang:]]></item>
 			<item name="wcf.lootandorder.armory.talentNextRank"><![CDATA[Nächster Rang:]]></item>
+			<item name="wcf.lootandorder.armory.reputation"><![CDATA[Ruf]]></item>
+			<item name="wcf.lootandorder.armory.reputation.hint"><![CDATA[Nur für Gildenmitglieder sichtbar. Die Zahl zeigt den Fortschritt bis zur nächsten Rufstufe.]]></item>
+			<item name="wcf.lootandorder.armory.reputation.group.horde"><![CDATA[Horde]]></item>
+			<item name="wcf.lootandorder.armory.reputation.group.steamwheedle"><![CDATA[Steamwheedle-Kartell]]></item>
+			<item name="wcf.lootandorder.armory.reputation.group.hordeForces"><![CDATA[Streitkräfte der Horde]]></item>
+			<item name="wcf.lootandorder.armory.reputation.group.other"><![CDATA[Weitere Fraktionen]]></item>
+			<item name="wcf.lootandorder.armory.reputation.group.hostile"><![CDATA[Verfeindet]]></item>
 			<item name="wcf.lootandorder.armory.professions"><![CDATA[Berufe]]></item>
 			<item name="wcf.lootandorder.armory.professionSkill"><![CDATA[{#$skill} / {#$max}]]></item>
 			<item name="wcf.lootandorder.armory.professionRecipes"><![CDATA[{if $count == 1}1 Rezept{else}{#$count} Rezepte{/if}]]></item>

@@ -13,6 +13,7 @@ use wcf\system\lootandorder\ArmoryImages;
 use wcf\system\lootandorder\ArmoryView;
 use wcf\system\lootandorder\BlizzardApiClient;
 use wcf\system\lootandorder\CharacterArmory;
+use wcf\system\lootandorder\CharacterReputation;
 use wcf\system\lootandorder\GuildRosterSync;
 use wcf\system\request\LinkHandler;
 use wcf\system\WCF;
@@ -139,6 +140,8 @@ class LootAndOrderCharacterPage extends AbstractPage
             'figureUrl' => ArmoryView::imageUrl("character-{$id}-main", $imageTimes),
             'classIconUrl' => ArmoryView::imageUrl('class-' . $this->character->classID, $imageTimes),
             'raceIconUrl' => ArmoryView::imageUrl('race-' . $this->character->raceID, $imageTimes),
+            // ab 0.38.0; ohne diesen Wert (Bewerbungspaket) fehlt der Block
+            'reputationGroups' => CharacterReputation::canView($this->character) ? CharacterReputation::getGroups($id) : [],
             'recipeCountTotal' => \array_sum($recipeCounts),
             'recipeListUrl' => LinkHandler::getInstance()->getControllerLink(
                 LootAndOrderCharacterRecipeListPage::class,

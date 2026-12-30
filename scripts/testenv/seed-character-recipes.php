@@ -61,6 +61,8 @@ $resources = [
     'equipment' => 'equipment', 'character-media' => 'character-media', 'statistics' => 'statistics',
     'pvp-summary' => 'pvp-summary', 'specializations' => 'specializations', 'professions' => 'professions',
     'collections/mounts' => 'collections_mounts',
+    // ab 0.38.0
+    'reputations' => 'reputations',
 ];
 $json = static fn (int $status, mixed $body): Response
     => new Response($status, ['Content-Type' => 'application/json'], is_string($body) ? $body : json_encode($body));
@@ -77,6 +79,10 @@ $handler = static function (RequestInterface $request) use ($fixtures, $recipes,
     }
     if (preg_match('~^/profile/wow/character/(m\d\d)-surname(?:/(.+))?$~', $path, $m)) {
         $file = isset($m[2]) ? ($resources[$m[2]] ?? null) : 'profile';
+        if ($file === 'profile') {
+            // Login ist in den Fixtures entfernt; ohne ihn fragt CharacterActivity nichts ab (Ruf ab 0.38.0)
+            return Create::promiseFor($json(200, ['last_login_timestamp' => (TIME_NOW - 7200) * 1000] + $load("armory-profile-{$m[1]}.json")));
+        }
         if ($file !== null && is_file($fixtures . "armory-{$file}-{$m[1]}.json")) {
             return Create::promiseFor($json(200, file_get_contents($fixtures . "armory-{$file}-{$m[1]}.json")));
         }

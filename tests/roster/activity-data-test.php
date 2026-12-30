@@ -5,8 +5,10 @@
 declare(strict_types=1);
 
 use wcf\system\lootandorder\ActivityData;
+use wcf\system\lootandorder\CharacterReputation;
 
 require rtrim($argv[1] ?? '', '/') . '/system/lootandorder/ActivityData.class.php';
+require rtrim($argv[1] ?? '', '/') . '/system/lootandorder/CharacterReputation.class.php';
 $fixtures = __DIR__ . '/../fixtures/blizzard-forever/';
 $load = static fn (string $f): array => json_decode(file_get_contents($fixtures . $f), true, 512, JSON_THROW_ON_ERROR);
 $checks = $failed = 0;
@@ -101,6 +103,49 @@ $check(ActivityData::statistics(['character' => ['id' => 1], 'categories' => [
     ]],
     'x',
 ]], 1) === [60 => 3, 107 => 12, 345 => 2147483647, 1518 => 0], 'statistics: nested, unusable values skipped');
+
+// 7) Ruf (ab 0.38.0): Werte aus den Antworten, unabhängig in Python gezählt (2026-12-30)
+foreach (['m01' => [900001, 17], 'm03' => [900003, 11], 'm07' => [900007, 5]] as $n => [$id, $count]) {
+    $reputations = ActivityData::reputations($load("armory-reputations-{$n}.json"), $id);
+    // m03: „Versorgung und Logistik Durotar“ steht auf Neutral mit 0 Punkten und entfällt
+    $check($reputations !== null && count($reputations) === $count, "reputation {$n}: {$count} factions");
+}
+$reputation = $load('armory-reputations-m01.json');
+$m01 = ActivityData::reputations($reputation, 900001);
+$check($m01[76] === ['name' => 'Orgrimmar', 'tier' => 5, 'tierName' => 'Wohlwollend', 'value' => 8448, 'max' => 12000], 'reputation m01: Orgrimmar');
+$check(ActivityData::reputations($reputation, 900003) === null && ActivityData::reputations(null, 900001) === null
+    && ActivityData::reputations(['character' => ['id' => 1]], 1) === null, 'reputation: other character, 404 and missing list unusable');
+$check(ActivityData::reputations(['character' => ['id' => 1], 'reputations' => []], 1) === [], 'reputation: empty list is a valid state');
+$entry = static fn (mixed $id, mixed $name, mixed $tier, mixed $value, mixed $max, mixed $tierName = 'Stufe'): array
+    => ['faction' => ['id' => $id, 'name' => $name], 'standing' => ['raw' => 0, 'value' => $value, 'max' => $max, 'tier' => $tier, 'name' => $tierName]];
+$check(array_keys(ActivityData::reputations(['character' => ['id' => 1], 'reputations' => [
+    // Blizzards Liste enthält eine Fraktion ohne Namen (2807)
+    $entry(2807, null, 4, 10, 6000), $entry(1, 'ohne Punkte', 3, 0, 3000), $entry(2, 'Stufe unbekannt', 8, 1, 1), $entry(3, 'Stufe fehlt', null, 1, 1),
+    $entry('4', 'x', 4, 1, 1), $entry(5, 'negativ', 4, -1, 1), $entry(6, 'zu groß', 4, 1, 4294967295), $entry(7, 'ohne Stufenname', 4, 1, 1, null), 'x', ['faction' => 'x'],
+    $entry(8, 'Ende der Skala', 7, 0, 0), $entry(9, 'Beginn von Freundlich', 4, 0, 6000),
+]], 1)) === [8, 9], 'reputation: unusable entries skipped, zero points only skipped at Neutral');
+
+// Gruppen: Reihenfolge, Verfeindet unter Neutral, höchster Ruf zuerst
+$rowsOf = static fn (array $list): array => array_map(static fn (int $id, array $r) => ['factionID' => $id] + $r, array_keys($list), $list);
+$names = static fn (array $groups): array => array_map(static fn (array $g) => array_column($g['factions'], 'name'), array_column($groups, null, 'key'));
+$check($names(CharacterReputation::group($rowsOf($m01))) === [
+    'horde' => ['Undercity', 'Orgrimmar', 'Thunder Bluff', 'Darkspear'],
+    'steamwheedle' => ['Booty Bay', 'Ratchet', 'Gadgetzan', 'Powderfuse', 'Everlook'],
+    'other' => ['Gelkisklan', 'Argentumdämmerung', 'Der Irdene Ring', "Klan der Bolder'ok", 'Versorgung und Logistik Durotar', 'Zirkel des Cenarius'],
+    'hostile' => ['Magramklan', 'Blutsegelbukaniere'],
+], 'groups m01: like the draft');
+$check(CharacterReputation::group([]) === [], 'groups: none without reputation');
+$all = [];
+foreach (['Hasserfüllt', 'Feindselig', 'Unfreundlich', 'Neutral', 'Freundlich', 'Wohlwollend', 'Respektvoll', 'Ehrfürchtig'] as $tier => $name) {
+    $all[] = ['factionID' => $tier === 6 ? 889 : ($tier === 2 ? 76 : 1000 + $tier), 'name' => $name, 'tier' => $tier, 'tierName' => $name, 'value' => 500, 'max' => $tier === 7 ? 0 : 1000];
+}
+$groups = array_column(CharacterReputation::group($all), 'factions', 'key');
+$check(array_map(static fn (array $f) => array_column($f, 'name'), $groups) === [
+    'hordeForces' => ['Respektvoll'], 'other' => ['Ehrfürchtig', 'Wohlwollend', 'Freundlich', 'Neutral'], 'hostile' => ['Unfreundlich', 'Feindselig', 'Hasserfüllt'],
+], 'groups: all eight tiers, a capital below Neutral is hostile, battleground group (' . json_encode(array_keys($groups)) . ')');
+$check(array_column($groups['other'], 'standing') === ['friendly', 'friendly', 'friendly', 'neutral'] && array_unique(array_column($groups['hostile'], 'standing')) === ['hostile'], 'groups: standing for the colour');
+$check(array_column($groups['other'], 'percent') === [100.0, 50.0, 50.0, 50.0], 'groups: full bar at the last tier, also without a maximum');
+$check(CharacterReputation::group([['factionID' => 1, 'name' => 'x', 'tier' => '4', 'tierName' => 'x', 'value' => '7000', 'max' => '6000']])[0]['factions'][0]['percent'] === 100.0, 'groups: never more than 100 percent');
 
 echo "activity-data-test: " . ($checks - $failed) . " of {$checks} checks passed\n";
 exit($failed === 0 ? 0 : 1);
