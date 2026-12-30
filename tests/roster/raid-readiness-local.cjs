@@ -199,6 +199,9 @@ const inspect = () => {
   };
   for (const [style, styleID] of Object.entries(styles)) {
     sql(`UPDATE wcf1_user SET styleID = ${styleID} WHERE username = 'HallMember' OR userID = 1`);
+    // erst ein einzelner Aufruf: Fehlt das CSS des Stils, schreibt es der Core (StyleCompiler::writeCss(), 6.2.9) direkt in die Zieldatei. Bei
+    // gleichzeitigen Aufrufen ist sie kurz leer, eine Seite stünde dann ohne CSS da (2026-12-30 gemessen: 6 von 6 Durchgängen, einzeln 0 von 6)
+    await (await open('admin', RAID)).context().close();
     for (let i = 0; i < WIDTHS.length; i += 2) await Promise.all(WIDTHS.slice(i, i + 2).map((width) => checkWidth(style, width)));
   }
   sql(`UPDATE wcf1_user SET styleID = ${styles['Loot & Order']} WHERE username = 'HallMember' OR userID = 1`);

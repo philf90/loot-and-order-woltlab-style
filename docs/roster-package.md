@@ -1588,8 +1588,10 @@ Angaben in die Raid-Termine. Die Farben auf dem Pergament bringt Stil 1.1.12; oh
 - **Abweichungen vom Entwurf:** Die drei Schädel-Quests stehen einzeln da, weil es drei Quests mit eigenem Tooltip sind. Statt „Stand“ heißt die Spalte „Letzter Login“: Die Schnittstelle nennt den Login, nicht das Ausloggen. Bei „Reparieren“ steht
   das am stärksten beschädigte Teil dabei.
 - **Geprüft (lokal, WoltLab 6.2.9):** Bau, PHPStan und Lint ohne Fehler. `raid-readiness` 56 Prüfungen (neu, Logik), `guild-hall` 134 (vorher 108; neu: Abruf erst ab Stufe 55, HTTP 500 und 404, Schalter, Export, ehemalige Mitglieder, Löschfrist, kein Abruf nach der
-  letzten Quest), `raid-readiness-browser` 176 (neu: 390 bis 1920 px in beiden Stilen, Gast, Mitglied, Besitzer, Raidleitung, Leerzustand, Einklappen, Tastatur, axe, Texte mindestens 4,5 : 1 zum Pergament, Schalter), je 0 Fehler. Update
-  0.38.0 → 0.39.0 im Installationsfenster: 396 Abrufe, 0 Fehler, Fehlerprotokoll leer. Der Lauf über alle 43 Prüfgruppen ist noch nicht abgeschlossen.
+  letzten Quest), `raid-readiness-browser` 178 (neu: 390 bis 1920 px in beiden Stilen, Gast, Mitglied, Besitzer, Raidleitung, Leerzustand, Einklappen, Tastatur, axe, Texte mindestens 4,5 : 1 zum Pergament, Schalter), je 0 Fehler. Update
+  0.38.0 → 0.39.0 im Installationsfenster: 396 Abrufe, 0 Fehler, Fehlerprotokoll leer. Alle 43 Prüfgruppen ohne Fehler;
+  `raid-readiness-browser` fiel im Gesamtlauf zuerst durch, weil zwei parallele Aufrufe das CSS des Core-Stils gleichzeitig erzeugten (Core schreibt nicht atomar; 6 von 6 Durchgängen bei vier Aufrufen, 0 von 6 bei einem). Der Test ruft jeden Stil jetzt
+  erst einmal einzeln auf, danach zweimal ohne Fehler. Das Paket ist unverändert.
 - **Nicht geprüft:** echte Einstimmungsdaten (der höchste Charakter der Gilde hat Stufe 53; alle Antworten dafür sind nachgebaut), Abruf durch das Paket bei Blizzard, Safari, Firefox. Offen, siehe Plan: ob „Blut und Donner“ (98325) Pflicht ist und ob
   Paladine, Schamanen und Druiden den Platz der Distanzwaffe immer als Relikt haben.
 
