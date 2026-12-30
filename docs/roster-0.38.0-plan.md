@@ -35,7 +35,7 @@ Die Entwürfe stehen im privaten Artefakt „Plan Roster 0.38.0“.
 ## Datenschutz
 
 Vorschlag für den Battle.net-Abschnitt nach dem Satz zu den Monatswerten: „Den Ruf Ihrer Charaktere bei den Fraktionen des Spiels zeigen wir ebenfalls nur Mitgliedern der Gilde. Sie können diese Anzeige unter „Meine Charaktere“ abschalten;
-gespeicherte Werte löschen wir dann.“ Einfügen erst mit eigener Freigabe. Charaktere ohne Benutzerkonto haben den Schalter nicht (wie bei 0.28.0); das ist ein Hinweis, keine Rechtsberatung.
+gespeicherte Werte löschen wir dann.“ Eingefügt am 2026-12-30 auf der Zielseite (Freigabe „Ja, Satz einfügen und danach beide auf lootandorder.de installieren“), mit englischer Fassung. Charaktere ohne Benutzerkonto haben den Schalter nicht (wie bei 0.28.0); das ist ein Hinweis, keine Rechtsberatung.
 
 ## Nicht enthalten
 
