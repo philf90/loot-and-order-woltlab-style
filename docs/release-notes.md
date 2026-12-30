@@ -1,5 +1,28 @@
 # Versionshinweise – Loot & Order – Horde Edition
 
+## 1.1.10 (2026-12-30) – Listen des Rosters auf Pergament
+
+Stand: abgenommen am 2026-12-30 („Ja und ja“ auf die Frage nach Abnahme, PR und Merge). Anlass: Rückmeldung des Inhabers 2026-12-30 mit Bildschirmfotos („die Ansicht des Gilden Roster ohne die Pergament Darstellung. Damit ist keine einheitliche Ansicht mehr gegeben“).
+
+- **Gilden-Roster, Berufe, Rezepte und Rezepte eines Charakters:** jede Zeile ein Blatt Pergament mit roter Kante, bis 768 px als Karte, gleich der Werkbank (`src/scss/_workbench.scss`).
+  Der Inhaber nannte das Roster; die drei anderen Listen haben denselben Aufbau, sind von dort und aus der Armory verlinkt und wären sonst als Einzige dunkel geblieben.
+- **Unverändert:** Hinweistext, Filter und Sortierleiste auf dunklem Grund wie bei der Werkbank; Bewerbungsliste. Kein neues Bild, keine Änderung am Roster-Paket.
+- **Ursache:** kein Fehler aus Roster 0.37.x. Diese Listen waren im Stil nie auf Pergament; die dunklen Karten am Handy stammen aus 1.1.0 (`_cards.scss`). Aufgefallen ist es, seit
+  Armory (1.1.7) und Werkbank (1.1.9) Pergament sind.
+- **Geprüft (lokal, Chromium):** Kontrastprüfung 222 Paare, 0 Fehler; Update 1.1.9 → 1.1.10 `step=success`, 666 Abrufe ohne Fehler; `cards-local.cjs` 73 (vorher 44; neu: Pergament, Schriftfarbe,
+  Beschriftung und Wert überlagern sich nicht; Gegenprobe mit zu hoher Spezifität fällt in 9 Fällen durch), `workbench-local.cjs` 359, `media-local.cjs` 40, `talent-photo-local.cjs` 133,
+  `guild-hall-local.cjs` 538, `companion-map-local.cjs` 263: 0 Fehler. Dazu die neuen Regeln im eigenen Browser über die Zielseite gelegt (nur lesend): Roster, Berufe und Rezepte bei
+  1440, 1024, 768 und 390 px ohne seitliches Scrollen. Nicht geprüft: 1920 px, Safari und Firefox.
+- **Testinstanz (2026-12-30, 15:25–15:27 UTC, Freigabe „Ja und ja“):** Archiv aus CI-Lauf 52775853997, Prüfsumme gleich; Update 1.1.9 → 1.1.10 `step=success`, keine Seitenfehler. Danach nur gelesen: Roster, Berufe,
+  Rezepte und Werkbank bei 390, 768, 1024, 1440 und 1920 px vollständig auf Pergament mit dunkler Schrift, keine Überlagerung; Gildenhalle und Startseite ebenfalls ohne seitliches Scrollen; keine Skriptfehler, Fehlerprotokoll
+  leer. Nicht geprüft: Safari, Firefox.
+- **Update-Weg:** aus `1.*` und `0.*` (unverändert).
+
+| Datei | Größe | SHA-256 |
+|---|---|---|
+| `de.pf90.lootandorder.style_v1.1.10.tar.gz` (Paket, empfohlen) | 2 165 026 Byte | `094b3f04e41c568a9af9365e849e082373529bb04a99568c0042816a68354167` |
+| `de.pf90.lootandorder.style_v1.1.10_import.tgz` (nur Stil, ohne Cinzel) | 2 113 013 Byte | `32a19cfdfb6de6ffb34279a862c1177af195a603f47a2e2d3dc8205746b0b73f` |
+
 ## 1.1.9 (2026-12-28) – Werkbank auf Pergament
 
 Stand: gebaut, lokal getestet und am 2026-12-28 auf der Testinstanz installiert (Paket 14, 15:22:23–15:24:37 UTC, `step=success`), am selben Tag abgenommen, veröffentlicht (PR #92, Tag `style-v1.1.9`) und auf der Zielseite installiert (Paket 9, 15:52:08–15:54:12 UTC, `step=success`). Gehört zu Roster 0.30.0 (`docs/roster-0.30.0-plan.md` §9); ohne dieses Paket wirkungslos.

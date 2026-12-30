@@ -13,8 +13,10 @@ const VIEWS = {
   roster: { path: 'loot-and-order-roster', wanted: ['name', 'level', 'classID', 'raceID', 'role', 'guildRank', 'userID', 'lastLogin'] },
   berufe: { path: 'loot-and-order-profession-list', wanted: ['professionID', 'characterName', 'skill', 'isPrimary', 'userID'] },
   rezepte: { path: 'loot-and-order-recipe-list', wanted: ['name', 'craftedItemName', 'professionID', 'knownBy'], hidden: ['knownCount'] },
-  bewerbungen: { path: 'loot-and-order-application-list', wanted: ['time', 'characterName', 'classID', 'level', 'roles', 'status', 'lastActivity'] },
+  bewerbungen: { path: 'loot-and-order-application-list', wanted: ['time', 'characterName', 'classID', 'level', 'roles', 'status', 'lastActivity'], dark: true },
 };
+// $lo-parchment-ink; Pergament ab Stil 1.1.10 (src/scss/_workbench.scss), Bewerbungen bleiben dunkel
+const INK = 'rgb(30, 14, 10)';
 let failed = 0;
 let passed = 0;
 function check(name, ok, detail = '') {
@@ -45,11 +47,26 @@ const inspect = () => {
   const small = [...table.querySelectorAll('tbody a, thead button')].filter(shown)
     .map((el) => (el.matches('.gridView__rowLink, .gridView__headerColumn__button') ? el.closest('td, th') : el))
     .filter((el) => el.getBoundingClientRect().height < 23.99).map((el) => `${el.className} ${el.innerText.trim()} ${el.getBoundingClientRect().height}`);
+  // Beschriftung (::before, absolut links) und Wert dürfen sich nicht überlagern: Der Wert beginnt rechts der Beschriftung
+  const overlap = [...table.querySelectorAll('td.lootAndOrderCard__column--field')].filter(shown).filter((td) => {
+    const marker = td.querySelector('.lootAndOrderCard__label');
+    if (!marker || getComputedStyle(marker, '::before').content === 'none') return false; // breite Tabelle, leeres Feld
+    const probe = document.createElement('span');
+    const style = getComputedStyle(marker, '::before');
+    probe.textContent = marker.dataset.label;
+    probe.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font:${style.font}`;
+    document.body.append(probe);
+    const wide = probe.getBoundingClientRect().width;
+    probe.remove();
+    return parseFloat(getComputedStyle(td).paddingLeft) < wide;
+  }).map((td) => td.innerText.trim());
+  const surface = getComputedStyle(rows[0]);
   // Datumsangaben des Core stehen im Shadow-DOM, innerText ist dort leer
   return {
     cards: getComputedStyle(rows[0]).display === 'flex',
     scroll: table.parentElement.scrollWidth > table.parentElement.clientWidth || document.documentElement.scrollWidth > width,
-    visible: Object.keys(visible), label, over, small,
+    visible: Object.keys(visible), label, over, small, overlap,
+    parchment: rows.every((row) => /parchment-light/.test(getComputedStyle(row).backgroundImage)), ink: surface.color,
     emptyShown: rows.flatMap((row) => [...row.cells]).filter((td) => shown(td) && !td.innerText.trim() && !td.querySelector('img, svg, fa-icon, woltlab-core-date-time')).length,
     sortBar: getComputedStyle(table.tHead.rows[0], '::before').content,
     titles: rows.map((row) => row.querySelector('.gridView__column--title').innerText.trim()),
@@ -87,11 +104,16 @@ const same = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].s
       const state = await page.evaluate(inspect);
       check(`${name} ${width} px: Karten, alle Felder sichtbar, nichts außerhalb`,
         state.cards && !state.scroll && state.over.length === 0 && same(state.visible, view.wanted), state);
+      check(`${name} ${width} px: Beschriftung und Wert überlagern sich nicht`, state.overlap.length === 0, state.overlap.slice(0, 4));
+      check(`${name} ${width} px: ${view.dark ? 'dunkle Karten' : 'Karten auf Pergament mit dunkler Schrift'}`,
+        view.dark ? !state.parchment : state.parchment && state.ink === INK, [state.parchment, state.ink]);
       check(`${name} ${width} px: Ziele ≥ 24 px, keine leeren Felder`, state.small.length === 0 && state.emptyShown === 0, [state.small.slice(0, 4), state.emptyShown]);
     }
     await page.setViewportSize({ width: 769, height: 900 });
     const wide = await page.evaluate(inspect);
     check(`${name} 769 px: Tabelle ohne Beschriftung`, !wide.cards && Object.keys(wide.label).length === 0 && same(wide.visible, [...view.wanted, ...(view.hidden || [])]), wide.visible);
+
+    check(`${name} 769 px: ${view.dark ? 'dunkle Tabelle' : 'Zeilen auf Pergament'}`, view.dark ? !wide.parchment : wide.parchment && wide.ink === INK, [wide.parchment, wide.ink]);
 
     // PC: Die Markierungen dürfen Maße und Text nicht verändern
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -154,6 +176,7 @@ const same = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].s
   state = await page.evaluate(inspect);
   check('Rezepte eines Charakters: Karten ohne Überstand', state.cards && !state.scroll && state.over.length === 0
     && same(state.visible, ['name', 'craftedItemName', 'professionID']), state.visible);
+  check('Rezepte eines Charakters: auf Pergament, nichts überlagert', state.parchment && state.ink === INK && state.overlap.length === 0, [state.parchment, state.ink, state.overlap]);
   await page.context().close();
 
   // Antippen einer Bewerbung öffnet sie
