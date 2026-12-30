@@ -42,7 +42,7 @@ Reihenfolge: 98325, 4903, 4941, 4974 (oder 85883), 6566, 6567, 6568, 6569, 6570,
 ## Datenschutz
 
 Vorschlag nach dem Satz zum Ruf: „Ab Stufe 55 speichern wir außerdem, welche Quests der Einstimmung für Schlachtzüge Ihre Charaktere abgeschlossen haben, und zeigen dies Mitgliedern der Gilde. Hinweise zur Ausrüstung sehen nur Sie selbst und die
-Raidleitung. Den Questfortschritt können Sie unter „Meine Charaktere“ abschalten; gespeicherte Werte löschen wir dann.“ Einfügen erst mit eigener Freigabe. Haltbarkeit und Verzauberungen stehen schon heute für Gäste in den Tooltips der Armory.
+Raidleitung. Den Questfortschritt können Sie unter „Meine Charaktere“ abschalten; gespeicherte Werte löschen wir dann.“ Am 2026-12-30 mit eigener Freigabe auf der Zielseite eingefügt, dazu die englische Fassung. Haltbarkeit und Verzauberungen stehen schon heute für Gäste in den Tooltips der Armory.
 
 ## Offen
 
