@@ -2,10 +2,12 @@
 
 ## 1.1.11 (2026-12-30) – Farben für den Ruf
 
-Stand: gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-30, 16:21–16:23 UTC, `step=success`, Archiv aus CI-Lauf 52784830340, Prüfsumme gleich), abgenommen am selben Tag („Abgenommen, PR öffnen und bei grüner CI mergen“). Gehört zu Roster 0.38.0 (`docs/roster-package.md`, „Versionshinweise 0.38.0“); ohne diese Roster-Version ändert sich nichts. Update 1.1.10 → 1.1.11 im Installationsfenster: 638 Abrufe, 0 Fehler.
+Stand: gebaut, lokal getestet und auf der Testinstanz installiert (2026-12-30, 16:21–16:23 UTC, `step=success`, Archiv aus CI-Lauf 52784830340, Prüfsumme gleich), abgenommen am selben Tag („Abgenommen, PR öffnen und bei grüner CI mergen“), veröffentlicht (PR #110, Release-Commit `42001c2`, Tag `style-v1.1.11`) und auf der Zielseite installiert (16:53–16:55 UTC, 1.1.9 → 1.1.11 in einem Schritt, enthält 1.1.10). Gehört zu Roster 0.38.0 (`docs/roster-package.md`, „Versionshinweise 0.38.0“); ohne diese Roster-Version ändert sich nichts. Update 1.1.10 → 1.1.11 im Installationsfenster: 638 Abrufe, 0 Fehler.
 
 - **Armory, Block „Ruf“** (`src/scss/_armory.scss`): Balken auf dem Pergament grün ab Freundlich, ocker bei Neutral, rot darunter. Die Rufstufe steht immer als Text daneben.
 - **Geprüft:** Kontrast der Balken zum Pergament mindestens 3 : 1, Texte mindestens 4,5 : 1; Einzelheiten beim Roster-Paket. Nicht geprüft: Safari, Firefox.
+- **Hinweis zur Installation:** Ruft jemand die Seite genau im Moment des Updates auf, kann der Core `style/style-<ID>.css` noch mit dem alten Stand schreiben (lokal am 2026-12-30 einmal beobachtet: nach dem Update stand dort `?v=1.1.9`). Danach
+  die ausgelieferte Datei prüfen (`cinzel-wght.woff2?v=<Version>`); steht dort die alte Version, den Cache im ACP leeren. Werden Stil und Roster zusammen aktualisiert, zuerst den Stil: Die Roster-Installation verwirft die Stil-Dateien noch einmal.
 - **Update-Weg:** aus `1.*` und `0.*` (unverändert).
 
 | Datei | Größe | SHA-256 |
