@@ -215,6 +215,18 @@ const show = async (page, locator) => { await locator.evaluate((e) => scrollTo(0
         const ratio = await view.locator(scope).first().evaluate(labels);
         check(`${label}: Nummern und Beschriftung auf der Karte lesbar`, ratio >= 4.5, ratio);
         check(`${label}: läuft nicht über`, await view.locator(scope).first().evaluate((e) => [e, ...e.querySelectorAll('div, li, p, ul, ol')].filter((n) => n.checkVisibility()).every((n) => n.scrollWidth <= n.clientWidth + 1)));
+        if (name === 'Gefährten') {
+          // Badge mit der Zahl: gegen den Knopf bzw. dessen Hintergrund mindestens 3 : 1, die Zahl darauf 4,5 : 1
+          const badges = await view.locator(`${MAP} [data-companion-zone]:visible`).evaluateAll((l) => l.map((button) => {
+            const light = (c) => { const v = c.match(/[\d.]+/g).map(Number); return v[3] === 0 ? null : v.slice(0, 3).map((x) => x / 255).map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)).reduce((sum, x, i) => sum + x * [0.2126, 0.7152, 0.0722][i], 0); };
+            const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+            const badge = getComputedStyle(button.querySelector('.lootAndOrderCompanionMap__badge'));
+            const own = light(badge.backgroundColor);
+            // unausgewählt durchsichtig: Pergament (rund #d9bf94) bzw. Weiß im Core, hier der dunklere der beiden
+            return { active: button.getAttribute('aria-pressed'), text: ratio(light(badge.color), own), button: ratio(own, light(getComputedStyle(button).backgroundColor) ?? 0.54) };
+          }));
+          check(`${label}: Badge hebt sich vom Knopf ab`, badges.length === 5 && badges.filter((b) => b.active === 'true').length === 1 && badges.every((b) => b.text >= 4.5 && b.button >= 3), badges);
+        }
         await axe(view, label, scope);
         await contrast(view, label, name === 'Beitrag' ? `${PLACE}__info` : `${PANEL} ${MAP}__quests`);
         if (name === 'Gefährten') {

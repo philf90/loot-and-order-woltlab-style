@@ -7,7 +7,7 @@
 	{if $companionMap|count > 1}
 		<div class="lootAndOrderCompanionMap__zones" role="group" aria-label="{lang}wcf.lootandorder.guildHall.map.zones{/lang}" aria-describedby="companionMapCount">
 			{foreach from=$companionMap key=zoneIndex item=companionZone}
-				<button type="button" class="lootAndOrderCompanionMap__zone" data-companion-zone="{$zoneIndex}" aria-pressed="{if $zoneIndex === 0}true{else}false{/if}"{if $zoneIndex >= $maxZones} data-more="companionZones" hidden{/if}>{$companionZone[name]} <small>{#$companionZone[shared]}</small></button>
+				<button type="button" class="lootAndOrderCompanionMap__zone" data-companion-zone="{$zoneIndex}" aria-pressed="{if $zoneIndex === 0}true{else}false{/if}"{if $zoneIndex >= $maxZones} data-more="companionZones" hidden{/if}>{$companionZone[name]} <span class="lootAndOrderCompanionMap__badge">{#$companionZone[shared]}</span></button>
 			{/foreach}
 			{if $companionMap|count > $maxZones}
 				{assign var=moreZones value=$companionMap|count}

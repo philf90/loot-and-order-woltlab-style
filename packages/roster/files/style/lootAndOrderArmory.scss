@@ -1263,10 +1263,6 @@ button.lootAndOrderQuestMap {
 		display: none;
 	}
 
-	small {
-		font-weight: 400;
-	}
-
 	&:hover {
 		text-decoration: underline;
 	}
@@ -1275,6 +1271,27 @@ button.lootAndOrderQuestMap {
 		background-color: #8d1212;
 		border-color: #8d1212;
 		color: #fff;
+	}
+
+	/* Zahl der gemeinsamen Quests: Farben wie die Nummern der Liste, auf dem roten Knopf wie die Abgabe auf der Karte */
+	.lootAndOrderCompanionMap__badge {
+		background-color: #2b1a0c;
+		border-radius: 11px;
+		color: #fff;
+		display: inline-block;
+		font-size: 14px;
+		font-weight: 700;
+		line-height: 22px;
+		margin-left: 4px;
+		min-width: 22px;
+		padding: 0 7px;
+		text-align: center;
+		vertical-align: middle;
+	}
+
+	&[aria-pressed="true"] .lootAndOrderCompanionMap__badge {
+		background-color: #ffd24a;
+		color: #1a0d08;
 	}
 
 	&:focus-visible {
